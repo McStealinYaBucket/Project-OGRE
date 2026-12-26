@@ -62,3 +62,9 @@ Both are IDENTICAL after relocation masking:
 | `StatsUpdateJob::updateStats` | 0x005c4190 | 409 |
 
 STUDIO counterparts: constructor 0x00620fd0, updateStats 0x0061f050. Markers remain STUB until linked-image reccmp.
+
+## addStats
+
+Added the peer-locking `updateStats(StatsMap::value_type&)` wrapper (IDENTICAL to PLAYER 0x005c4680) and the full `addStats` path: construct and update a value, lock and insert it, save the callback, then invoke it immediately. `rawPeer` remains on its original assert line 257.
+
+`addStats` is not yet a match: it is 509/509 bytes but has 144 differing bytes in temporary cleanup/register scheduling, and its assert is currently at line 286 instead of 191. It remains STUB. The wrapper's exact match is also left STUB until linked-image reccmp.

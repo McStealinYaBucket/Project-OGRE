@@ -257,7 +257,12 @@ RakNet::RakPeerInterface* ConcurrentRakPeer::rawPeer()
 	RBXASSERT(dataModel->write_requested);
 	return peer.get();
 }
-
+// STUB: PLAYER 0x005c4680
+void ConcurrentRakPeer::StatsUpdateJob::updateStats(StatsMap::value_type& x)
+{
+	if (shared_ptr<RakNet::RakPeerInterface> safePeer = peer.lock())
+		updateStats(x, safePeer.get());
+}
 // STUB: PLAYER 0x005c4190
 // STUB: STUDIO 0x0061f050
 void ConcurrentRakPeer::StatsUpdateJob::updateStats(StatsMap::value_type& x, RakNet::RakPeerInterface* peer)
@@ -266,7 +271,6 @@ void ConcurrentRakPeer::StatsUpdateJob::updateStats(StatsMap::value_type& x, Rak
 	x.second.averagePing = peer->GetAveragePing(x.first);
 	x.second.lastPing = peer->GetLastPing(x.first);
 	x.second.lowestPing = peer->GetLowestPing(x.first);
-
 	RakNet::RakNetStatistics* stats = peer->GetStatistics(x.first);
 	if (stats)
 	{
@@ -274,6 +278,19 @@ void ConcurrentRakPeer::StatsUpdateJob::updateStats(StatsMap::value_type& x, Rak
 		x.second.averageBandwidthExceeded.sample(stats->isLimitedByOutgoingBandwidthLimit ? 1.0 : 0.0);
 		x.second.averageCongestionControlExceeded.sample(stats->isLimitedByCongestionControl ? 1.0 : 0.0);
 	}
+}
+// STUB: PLAYER 0x005c6580
+// STUB: STUDIO 0x006217e0
+void ConcurrentRakPeer::addStats(RakNet::SystemAddress address, boost::function<void(const ConcurrentRakPeerStats&)> callback)
+{
+	RBXASSERT(dataModel->write_requested);
+	StatsUpdateJob::StatsMap::value_type p(address, StatsUpdateJob::ConnectionStats());
+	statsUpdateJob->updateStats(p);
+
+	boost::mutex::scoped_lock lock(statsUpdateJob->mapMutex);
+	statsUpdateJob->statsMap.insert(p);
+	statsUpdateJob->updateCallbackMap[address] = callback;
+	callback(p.second);
 }
 
 // FUNCTION: PLAYER 0x005c4330
@@ -407,13 +424,6 @@ TaskScheduler::StepResult ConcurrentRakPeer::StatsUpdateJob::stepDataModelJob(co
 		return TaskScheduler::Stepped;
 	}
 	return TaskScheduler::Done;
-}
-
-// STUB: PLAYER 0x005c6580
-// STUB: STUDIO 0x006217e0
-void ConcurrentRakPeer::addStats(RakNet::SystemAddress address, boost::function<void(const ConcurrentRakPeerStats&)> callback)
-{
-	STUB(0x005c6580);
 }
 
 // FUNCTION: PLAYER 0x005c6770

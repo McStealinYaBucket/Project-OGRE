@@ -146,6 +146,9 @@ namespace Network {
 		/*override*/ Error error(const Stats& stats);                                    // vtable+0x08
 		/*override*/ TaskScheduler::StepResult stepDataModelJob(const Stats& stats);     // vtable+0x18
 
+		// STUB: PLAYER 0x005c4680
+		void updateStats(StatsMap::value_type& x);
+
 	private:
 		// 2016 name; PLAYER 0x005c4190 / STUDIO 0x0061f050, not written yet.
 		void updateStats(StatsMap::value_type& x, RakNet::RakPeerInterface* peer);
