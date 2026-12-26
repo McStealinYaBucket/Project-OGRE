@@ -83,11 +83,14 @@
 #include "Util/BrickColor.h"
 #include "Util/Faces.h"
 #include "Util/Guid.h"
+#include <boost/scoped_ptr.hpp>
 #include "Util/InterpolatedCFrame.h"
 #include "Util/Material.h"
+#include "rbx/Intrusive/Set.h"
 
 namespace RBX {
 
+	class PhysicsService;
 	class Surface;
 
 	extern const char* const sPart;
@@ -137,12 +140,11 @@ namespace RBX {
 	class PartInstance
 		: public DescribedNonCreatable<PartInstance, PVInstance, sPart, Reflection::ClassDescriptor::PERSISTENT>
 		, public IMoving        // +0x68 (2013 RTTI 0x00b4c784; +0x60 is PVInstance's IHasPrimaryPart)
-		, public IAdornable     // +0x74 (2013 subobject is 0x18: its `float depth` is not in our IAdornable yet)
+		, public IAdornable     // +0x74 (2013 subobject is 0x18; Rendering's +0x14 depth is pending)
 		, public CameraSubject  // 2013 +0x8c
 		, public Selectable     // 2013 +0xa0
-		// 2013 also lists Diagnostics::Countable<PartInstance> and Intrusive::Set<PartInstance,
-		// PhysicsService>::Hook at +0xa4 and the virtual IHasLocation at +0x15c (vtordisp +0x158);
-		// the members below are still the Mac layout (primitive is +0xb8 in 2013).
+		, public Intrusive::Set<PartInstance, PhysicsService>::Hook // 2013 +0xa4
+		// The virtual IHasLocation is at +0x15c (vtordisp +0x158); primitive is +0xb8 in 2013.
 	{
 		friend class InterpolatedCFrame;  // +73/+257 latch sync (see header note).
 public:
@@ -378,9 +380,6 @@ public:
 		const G3D::CoordinateFrame& getCoordinateFrame() const;
 		void setCoordinateFrameRoot(const G3D::CoordinateFrame& value);  // not virtual in 2013
 
-		// Bring-up view of the +24 Guid (binary: FW-pushed, no getter).
-		const Guid& getGuid() const { return guid; }
-
 		// OnDemand-driven IMoving-override helpers (moverrides/ondemand EAs).
 		TouchedSignal& getOrCreateTouchedSignal();  // 0x44B6A0: onDemandWrite+48.
 		TouchedSignal& getOrCreateTouchedEndedSignal();  // 0x44B6E4: onDemandWrite+56.
@@ -515,14 +514,11 @@ public:
 		static const Reflection::PropDescriptor<PartInstance, G3D::Vector3> prop_Size;
 
 	private:
-		// +6 dwords/+24: Guid pushed to the Primitive by onGuidChanged
-		// mac: 0x44428A (passed by const ref to Primitive::setGuid).
-		Guid guid;
-		// +43 (dword): physics Primitive (live state — friction/elasticity/
-		// anchored/dragging/specificGravity live here, NOT in FW). Created
-		// eagerly per part (2016 ctor pattern); creator-EA and exact
-		// geometry-type mapping TODO.
-		shared_ptr<Primitive> primitive;
+		// +0xb8: physics Primitive (live state — friction/elasticity/
+		// anchored/dragging/specificGravity live here, NOT in FW). The 2013
+		// constructor stores only this raw pointer; ownership is scoped_ptr,
+		// not shared_ptr (2016 shape agrees).
+		boost::scoped_ptr<Primitive> primitive;
 		int sleepingState;
 		bool lastWasRemote;  // +256 latch (addInterpolationSample 0x447962).
 		// +260 (a2[65]): ui-step latch for calcRenderingCoordinateFrame.

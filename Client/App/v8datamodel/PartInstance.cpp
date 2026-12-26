@@ -562,7 +562,9 @@ namespace RBX {
 	// STUB: STUDIO 0x007b89d0
 	void PartInstance::onGuidChanged()
 	{
-		primitive->setGuid(guid);
+		// 2013 calls this through GuidItem<Instance> (this+4): getGuid()
+		// reads the inherited registry GUID at primary this+0x10.
+		primitive->setGuid(this->getGuid());
 	}
 
 	// [10] +0x28 onServiceProvider 0x44523E (166B).  fw read is +68
