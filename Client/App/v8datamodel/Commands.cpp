@@ -1306,6 +1306,20 @@ namespace RBX {
 	{
 	}
 
+	// STUB: PLAYER 0x008575a0
+	// STUB: STUDIO 0x00781d00
+	static bool HasTrueProperty(const char* propertyName, shared_ptr<Instance> instance)
+	{
+		if (Reflection::PropertyDescriptor* desc = instance->findPropertyDescriptor(propertyName))
+		{
+			Reflection::Property prop(*desc, instance.get());
+			if (prop.isValueType<bool>())
+				if (prop.getValue<bool>())
+					return true;
+		}
+		return false;
+	}
+
 	// FUNCTION: PLAYER 0x00857780
 	// FUNCTION: STUDIO 0x00781ee0
 	RunStateVerb::RunStateVerb(std::string name, DataModel* dataModel)
@@ -1522,8 +1536,8 @@ namespace RBX {
 	// STUB: STUDIO 0x007864c0
 	bool BoolPropertyVerb::isChecked() const
 	{
-		STUB(0x0085bbd0);
-		return false;
+		return std::find_if(selection->begin(), selection->end(),
+			boost::bind(&HasTrueProperty, propertyName->c_str(), _1)) != selection->end();
 	}
 
 	// STUB: PLAYER 0x0085bc60
@@ -1575,8 +1589,7 @@ namespace RBX {
 	// STUB: STUDIO 0x00786d70
 	bool EditSelectionVerb::isEnabled() const
 	{
-		STUB(0x0085c480);
-		return false;
+		return selection->size() > 0;
 	}
 
 	// STUB: PLAYER 0x0085c530

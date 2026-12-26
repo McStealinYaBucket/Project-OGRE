@@ -91,3 +91,8 @@ namespace DFFlag {
 	bool UseClusterCache = false;
 	int UseClusterCacheIniter = FLog::RegisterFlag("UseClusterCache", &UseClusterCache, NULL, FASTVARTYPE_DYNAMIC);
 }
+
+// Default 0; Document::Shutdown reads it when giving scripts a deadline. Registration
+// initializer PLAYER 0x00a663b0; .bss PLAYER 0x00de3f92.
+// GLOBAL: PLAYER 0x00de3f92
+LOGVARIABLE(PlayerShutdownLuaTimeoutSeconds, 0)
