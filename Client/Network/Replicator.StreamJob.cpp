@@ -72,7 +72,8 @@ void Replicator::StreamJob::readRegionRemoval(RakNet::BitStream& bitStream)
 	RakNet::BitStream* idList;
 	if (compressed)
 	{
-		std::string decompressedData = Replicator::decompressBitStream(bitStream);
+		std::string decompressedData;
+		Replicator::decompressBitStream(bitStream, decompressedData);
 		decompressedIds.Write(decompressedData.c_str(), decompressedData.length());
 		idList = &decompressedIds;
 	}

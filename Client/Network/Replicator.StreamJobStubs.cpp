@@ -16,10 +16,11 @@ __declspec(noinline) bool Replicator::StreamJob::setStreamCenter(const G3D::Vect
 
 // STUB: PLAYER 0x005f5980
 // STUB: STUDIO 0x0068df90
-__declspec(noinline) std::string Replicator::decompressBitStream(RakNet::BitStream& inCompressedBitStream)
+__declspec(noinline) void Replicator::decompressBitStream(RakNet::BitStream& inCompressedBitStream, std::string& outUncompressedData)
 {
+	(void)inCompressedBitStream;
+	(void)outUncompressedData;
 	STUB(0x005f5980);
-	return std::string();
 }
 
 } // namespace Network

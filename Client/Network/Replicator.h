@@ -229,7 +229,8 @@ protected:
 	void readDataPing(RakNet::BitStream& bitStream);
 	void readEventInvocation(RakNet::BitStream& bitStream);
 	unsigned int readJoinData(RakNet::BitStream& bitStream);
-	static std::string decompressBitStream(RakNet::BitStream& inCompressedBitStream);
+	// 2013 writes the decompressed bytes into a caller-owned string.
+	static void decompressBitStream(RakNet::BitStream& inCompressedBitStream, std::string& outUncompressedData);
 public:
 
 protected:
