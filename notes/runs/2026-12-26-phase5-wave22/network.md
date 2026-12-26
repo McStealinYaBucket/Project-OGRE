@@ -68,3 +68,9 @@ STUDIO counterparts: constructor 0x00620fd0, updateStats 0x0061f050. Markers rem
 Added the peer-locking `updateStats(StatsMap::value_type&)` wrapper (IDENTICAL to PLAYER 0x005c4680) and the full `addStats` path: construct and update a value, lock and insert it, save the callback, then invoke it immediately. `rawPeer` remains on its original assert line 257.
 
 `addStats` is not yet a match: it is 509/509 bytes but has 144 differing bytes in temporary cleanup/register scheduling, and its assert is currently at line 286 instead of 191. It remains STUB. The wrapper's exact match is also left STUB until linked-image reccmp.
+
+## readRegionRemoval
+
+Added the minimal 2013 `StreamRegion::Id`, RegionSet, region iterator and offsets needed by `readRegionRemoval` without pulling in the unfinished Voxel headers. `possibleExtentsStreamed` is IDENTICAL to PLAYER 0x005ceac0 (STUDIO 0x0066d8c0).
+
+The 2013 `decompressBitStream` returns `std::string` by value; the reader writes that string into the output `BitStream` before iterating IDs. `setStreamCenter` and decompression are isolated in marked stand-ins in `Replicator.StreamJobStubs.cpp` to avoid same-TU STUB codegen. `readRegionRemoval` is close at 399/400 bytes with 130 differing bytes in string-lifetime/register handling, but is not claimed as a match and remains STUB.
