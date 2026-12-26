@@ -10,6 +10,7 @@
 
 #include "RakPeerInterface.h"
 #include "RakNetStatistics.h"
+#include "MTUSize.h"
 #include "V8DataModel/DataModelJob.h"
 #include "rbx/threadsafe.h"
 #include <boost/function.hpp>
@@ -44,8 +45,13 @@ namespace Network {
 	struct ConcurrentRakPeerStats
 	{
 		int mtuSize;                           // 0x00 Replicator::getAdjustedMtuSize 0x00581c10
-		undefined m_unk0x04[0x10 - 0x04];      // 0x04 2016: averagePing, lastPing, lowestPing
+		int averagePing;                       // 0x04 updateStats 0x005c4190
+		int lastPing;                          // 0x08
+		int lowestPing;                        // 0x0c
 		RakNet::RakNetStatistics rakStats;     // 0x10 Replicator::getRakStatsString 0x00583a60
+
+		ConcurrentRakPeerStats()
+			: mtuSize(MAXIMUM_MTU_SIZE), averagePing(0), lastPing(0), lowestPing(0) {}
 	};
 
 	// SIZE 0x1c (operator new in Peer::onServiceProvider 0x005ba1d0)

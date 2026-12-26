@@ -260,10 +260,20 @@ RakNet::RakPeerInterface* ConcurrentRakPeer::rawPeer()
 
 // STUB: PLAYER 0x005c4190
 // STUB: STUDIO 0x0061f050
-__declspec(noinline) void ConcurrentRakPeer::StatsUpdateJob::updateStats(StatsMap::value_type& x, RakNet::RakPeerInterface* peer)
+void ConcurrentRakPeer::StatsUpdateJob::updateStats(StatsMap::value_type& x, RakNet::RakPeerInterface* peer)
 {
-	STUB(0x005c4190);
-	RBX::Time::now<RBX::Time::Fast>(); // stand-in cross-TU call: a same-TU STUB that clobbers nothing changes the caller's registers
+	x.second.mtuSize = peer->GetMTUSize(x.first);
+	x.second.averagePing = peer->GetAveragePing(x.first);
+	x.second.lastPing = peer->GetLastPing(x.first);
+	x.second.lowestPing = peer->GetLowestPing(x.first);
+
+	RakNet::RakNetStatistics* stats = peer->GetStatistics(x.first);
+	if (stats)
+	{
+		x.second.rakStats = *stats;
+		x.second.averageBandwidthExceeded.sample(stats->isLimitedByOutgoingBandwidthLimit ? 1.0 : 0.0);
+		x.second.averageCongestionControlExceeded.sample(stats->isLimitedByCongestionControl ? 1.0 : 0.0);
+	}
 }
 
 // FUNCTION: PLAYER 0x005c4330
@@ -330,6 +340,15 @@ TaskScheduler::Job::Error ConcurrentRakPeer::PacketJob::error(const Stats& stats
 			result.error = 0;
 	}
 	return result;
+}
+
+// STUB: PLAYER 0x005c5d70
+// STUB: STUDIO 0x00620fd0
+ConcurrentRakPeer::StatsUpdateJob::ConnectionStats::ConnectionStats()
+	: ConcurrentRakPeerStats()
+	, averageBandwidthExceeded(0.1)
+	, averageCongestionControlExceeded(0.1)
+{
 }
 
 // FUNCTION: PLAYER 0x005c5f60

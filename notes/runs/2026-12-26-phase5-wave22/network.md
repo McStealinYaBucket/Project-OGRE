@@ -49,3 +49,16 @@ Three more methods are IDENTICAL after relocation masking:
 The created-item and existing-version time additions use different operand orders; matching `expirationTime + now` in the latter required the missing `Time::Interval::operator+(const Time&)`.
 
 `Base<MasterItem>::expireItems` is 490/490 bytes with 17 differing bytes confined to the inlined PropertyKey hash scheduling. It remains a near match, not a claimed 100%. All markers, including these three exact object-level matches, remain STUB until linked-image reccmp.
+
+## ConnectionStats and updateStats
+
+Completed `ConcurrentRakPeer::StatsUpdateJob::ConnectionStats` with the 2013 layout: mtuSize, averagePing, lastPing, lowestPing, rakStats, and the two RunningAverage members. Its constructor initializes MAXIMUM_MTU_SIZE and weight 0.1. `updateStats` uses the smaller 2013 body (MTU and three ping getters, rakStats, and the two threshold averages), not 2016's buffer-health or byte-rate code.
+
+Both are IDENTICAL after relocation masking:
+
+| Function | PLAYER | Bytes |
+|---|---:|---:|
+| `ConnectionStats::ConnectionStats` | 0x005c5d70 | 154 |
+| `StatsUpdateJob::updateStats` | 0x005c4190 | 409 |
+
+STUDIO counterparts: constructor 0x00620fd0, updateStats 0x0061f050. Markers remain STUB until linked-image reccmp.
