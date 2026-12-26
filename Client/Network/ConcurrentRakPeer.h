@@ -77,6 +77,8 @@ namespace Network {
 			bool broadcast);
 		// mac: addStats(RakNet::SystemAddress, boost::function<void (ConcurrentRakPeerStats const&)>)
 		void addStats(RakNet::SystemAddress address, boost::function<void(const ConcurrentRakPeerStats&)> callback);
+		// PLAYER 0x005c5e10 / STUDIO 0x00621070.
+		void removeStats(RakNet::SystemAddress address);
 		// Inline: 0x005b95f6 calls the raw peer's DeallocatePacket (slot +0x60) without rawPeer().
 		void DeallocatePacket(RakNet::Packet* packet) { peer->DeallocatePacket(packet); }
 	};

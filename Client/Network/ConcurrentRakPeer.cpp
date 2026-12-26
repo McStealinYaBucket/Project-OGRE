@@ -184,26 +184,26 @@ TaskScheduler::StepResult ConcurrentRakPeer::PacketJob::stepDataModelJob(const S
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// STUB: PLAYER 0x005c6580
+// STUB: STUDIO 0x006217e0
+void ConcurrentRakPeer::addStats(RakNet::SystemAddress address, boost::function<void(const ConcurrentRakPeerStats&)> callback)
+{
+	RBXASSERT(dataModel->write_requested);
+	StatsUpdateJob::StatsMap::value_type p(address, StatsUpdateJob::ConnectionStats());
+	statsUpdateJob->updateStats(p);
+	boost::mutex::scoped_lock lock(statsUpdateJob->mapMutex);
+	statsUpdateJob->statsMap.insert(p);
+	statsUpdateJob->updateCallbackMap[address] = callback;
+}
+// STUB: PLAYER 0x005c5e10
+// STUB: STUDIO 0x00621070
+void ConcurrentRakPeer::removeStats(RakNet::SystemAddress address)
+{
+	RBXASSERT(dataModel->write_requested);
+	boost::mutex::scoped_lock lock(statsUpdateJob->mapMutex);
+	statsUpdateJob->statsMap.erase(address);
+	statsUpdateJob->updateCallbackMap.erase(address);
+}
 
 
 
@@ -279,20 +279,6 @@ void ConcurrentRakPeer::StatsUpdateJob::updateStats(StatsMap::value_type& x, Rak
 		x.second.averageCongestionControlExceeded.sample(stats->isLimitedByCongestionControl ? 1.0 : 0.0);
 	}
 }
-// STUB: PLAYER 0x005c6580
-// STUB: STUDIO 0x006217e0
-void ConcurrentRakPeer::addStats(RakNet::SystemAddress address, boost::function<void(const ConcurrentRakPeerStats&)> callback)
-{
-	RBXASSERT(dataModel->write_requested);
-	StatsUpdateJob::StatsMap::value_type p(address, StatsUpdateJob::ConnectionStats());
-	statsUpdateJob->updateStats(p);
-
-	boost::mutex::scoped_lock lock(statsUpdateJob->mapMutex);
-	statsUpdateJob->statsMap.insert(p);
-	statsUpdateJob->updateCallbackMap[address] = callback;
-	callback(p.second);
-}
-
 // FUNCTION: PLAYER 0x005c4330
 // FUNCTION: STUDIO 0x0061f1f0
 ConcurrentRakPeer::~ConcurrentRakPeer()

@@ -65,9 +65,17 @@ STUDIO counterparts: constructor 0x00620fd0, updateStats 0x0061f050. Markers rem
 
 ## addStats
 
-Added the peer-locking `updateStats(StatsMap::value_type&)` wrapper (IDENTICAL to PLAYER 0x005c4680) and the full `addStats` path: construct and update a value, lock and insert it, save the callback, then invoke it immediately. `rawPeer` remains on its original assert line 257.
+Added the peer-locking `updateStats(StatsMap::value_type&)` wrapper (IDENTICAL to PLAYER 0x005c4680) and the full `addStats` path: construct and update a value, lock and insert it, then save the callback. Unlike the later source, 2013 does not invoke the callback immediately. Added the missing `removeStats`, which locks and erases the address from both maps.
 
-`addStats` is not yet a match: it is 509/509 bytes but has 144 differing bytes in temporary cleanup/register scheduling, and its assert is currently at line 286 instead of 191. It remains STUB. The wrapper's exact match is also left STUB until linked-image reccmp.
+All three functions are IDENTICAL after relocation masking in both targets:
+
+| Function | PLAYER | STUDIO | Bytes |
+|---|---:|---:|---:|
+| `ConcurrentRakPeer::addStats` | 0x005c6580 | 0x006217e0 | 492 |
+| `ConcurrentRakPeer::removeStats` | 0x005c5e10 | 0x00621070 | 257 |
+| `ConcurrentRakPeer::rawPeer` | 0x005c3a10 | 0x0061e8d0 | 83 |
+
+STUDIO comparisons used a separately compiled `OGRE_TARGET_STUDIO` object because its DataModel write-request offset differs. The four ConcurrentRakPeer.cpp assertions now match both originals exactly: result at 70, addStats at 191, removeStats at 202, and rawPeer at 257. The wrapper remains IDENTICAL to PLAYER 0x005c4680. Newly reconstructed functions retain STUB markers pending linked-image reccmp.
 
 ## readRegionRemoval
 
