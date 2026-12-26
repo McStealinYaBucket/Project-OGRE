@@ -104,12 +104,17 @@ bool ServerReplicator::sendItemsPacket()
 	return true;
 }
 
-// The FLog::ForEachVariable visitor serializeSFFlags passes (2016 name; a file static). Not written yet.
+// The FLog::ForEachVariable visitor serializeSFFlags passes (2016 name; a file static).
 // STUB: PLAYER 0x00571af0
 // STUB: STUDIO 0x00654280
 static void serializeSFFlag(const std::string& name, const std::string& value, void* context)
 {
-	STUB(0x00571af0);
+	RakNet::BitStream* bitStream = reinterpret_cast<RakNet::BitStream*>(context);
+	RakNet::RakString rakName = name.c_str();
+	RakNet::RakString rakValue = value.c_str();
+	bitStream->Write(rakName);
+	bitStream->Write(rakValue);
+	FLog::SetValueFromServer(name, value);
 }
 
 // File statics (2016 names; the 2013 assert at line 244 spells the const one), inlined.

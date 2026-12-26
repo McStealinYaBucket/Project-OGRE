@@ -84,3 +84,17 @@ Added the minimal 2013 `StreamRegion::Id`, RegionSet, region iterator and offset
 The 2013 `decompressBitStream` takes a caller-owned `std::string&` output parameter; it does not return `std::string` by value. The reader default-constructs that string, passes it to the decompressor, and writes it into the output `BitStream` before iterating IDs. This ABI correction reproduces the original constructor/destructor and EH sequence exactly. `setStreamCenter` and decompression remain isolated in marked stand-ins in `Replicator.StreamJobStubs.cpp` to avoid same-TU STUB codegen.
 
 `readRegionRemoval` is IDENTICAL to PLAYER `0x005d2860` and STUDIO `0x00671010`: 400 bytes and 15 relocations after masking. Neighboring `possibleExtentsStreamed` (160 bytes; PLAYER `0x005ceac0`, STUDIO `0x0066d8c0`) and `readInstanceRemoval` (46 bytes; PLAYER `0x005d29f0`, STUDIO `0x006711a0`) are also IDENTICAL in both targets. All markers remain STUB pending linked-image reccmp.
+
+## ServerReplicator small functions
+
+Implemented the FLog synchronized-variable visitor `serializeSFFlag`: construct two RakStrings, write them to the BitStream supplied through `context`, then call `FLog::SetValueFromServer`. Fresh comparisons also confirmed the existing `filterPhysics` and `setBasicFilteringEnabled` bodies.
+
+All three are IDENTICAL after relocation masking in both targets:
+
+| Function | PLAYER | STUDIO | Bytes |
+|---|---:|---:|---:|
+| `serializeSFFlag` | 0x00571af0 | 0x00654280 | 188 |
+| `ServerReplicator::filterPhysics` | 0x00579410 | 0x006586b0 | 67 |
+| `ServerReplicator::setBasicFilteringEnabled` | 0x00573350 | 0x006551c0 | 141 |
+
+STUDIO comparisons used a separately compiled `OGRE_TARGET_STUDIO` object for the class-layout-dependent functions. These remain targeted object results, not linked-image scores; markers stay STUB.
