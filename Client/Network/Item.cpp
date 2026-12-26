@@ -4,6 +4,7 @@
 // calls pop_if_present, defined later, so it is compiled after it; the markers below follow the
 // source, not the address order, for those two.
 #include "Item.h"
+#include "BitStream.h"
 #include "decomp.h"
 
 namespace RBX {
@@ -43,7 +44,17 @@ namespace Network {
 // STUB: STUDIO 0x0066d120
 void Item::writeItemType(RakNet::BitStream& bitStream, ItemType type)
 {
-	STUB(0x005d3da0);
+	if (type >= 1 && type <= 3)
+	{
+		bitStream.WriteBits((const unsigned char*)&type, 2);
+	}
+	else
+	{
+		const char zero = 0;
+		bitStream.WriteBits((const unsigned char*)&zero, 2);
+		// 2013 uses four bits for the long form (types through 15), not 2016's five.
+		bitStream.WriteBits((const unsigned char*)&type, 4);
+	}
 }
 // FUNCTION: PLAYER 0x005d3e20
 // FUNCTION: STUDIO 0x0066d1a0

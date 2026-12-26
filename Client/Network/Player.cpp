@@ -54,6 +54,8 @@ namespace Network {
 	// Dynamic initializers 0x00a60430 / 0x00a60490: flags 0x1f (STANDARD), security 0.
 	static Reflection::PropDescriptor<Player, BrickColor> prop_teamColor("TeamColor", category_Team, &Player::getTeamColor, &Player::setTeamColor);
 	static Reflection::PropDescriptor<Player, bool> prop_Neutral("Neutral", category_Team, &Player::getNeutral, &Player::setNeutral);
+	// Read-only UI descriptor used by setUserId's second change notification.
+	static Reflection::PropDescriptor<Player, bool> prop_Guest("Guest", category_Data, &Player::isGuest, NULL, Reflection::PropertyDescriptor::UI, Security::RobloxScript);
 
 	// 0x00a60530 / 0x00a60570 / 0x00a605c0 / 0x00a60600: a read-only UI property plus a
 	// REPLICATE_ONLY twin that carries the setter.
@@ -266,12 +268,17 @@ namespace Network {
 		Instance::setName(value);
 	}
 
-	// Needs the "userId"/"UserId" descriptors (0x00dd8cf4, 0x00dd8f50); not written yet.
 	// STUB: PLAYER 0x0053ace0
 	// STUB: STUDIO 0x005e9d50
 	void Player::setUserId(int value)
 	{
-		STUB(0x0053ace0);
+		if (value != userId)
+		{
+			Security::Context::current().requirePermission(Security::WritePlayer);
+			userId = value;
+			raisePropertyChanged(prop_userId);
+			raisePropertyChanged(prop_Guest);
+		}
 	}
 
 	// FUNCTION: PLAYER 0x0053eab0
