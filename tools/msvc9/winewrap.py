@@ -34,6 +34,7 @@ Normally invoked through the shell wrappers tools/msvc9/{cl,link,lib,rc,mt,ml}.
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -46,7 +47,8 @@ EXE = {"cl": "VC/bin/cl.exe", "link": "VC/bin/link.exe", "lib": "VC/bin/lib.exe"
        "ml": "VC/bin/ml.exe", "nmake": "VC/bin/nmake.exe", "dumpbin": "VC/bin/dumpbin.exe",
        "cvtres": "VC/bin/cvtres.exe", "mspdbsrv": "VC/bin/mspdbsrv.exe",
        "rc": "SDK/bin/RC.Exe", "mt": "SDK/bin/mt.exe"}
-WINESERVER = "/usr/lib/x86_64-linux-gnu/wine/wineserver"
+WINESERVER = (os.environ.get("OGRE_WINESERVER") or shutil.which("wineserver")
+              or "/usr/lib/x86_64-linux-gnu/wine/wineserver")
 PREFIX = re.compile(r"^(@|[-/][A-Za-z]+:?)?(/.+)$")
 DRIVE_C = os.path.join(TC, "wineprefix", "drive_c")
 # The 2013 build machines: checkout (assert strings) and boost include directory, per target.
