@@ -368,9 +368,18 @@ void ServerReplicator::onPropertyChanged(Instance* instance, const Reflection::P
 }
 
 // STUB: PLAYER 0x005799f0
-__declspec(noinline) void ServerReplicator::readPropAcknowledgement(RakNet::BitStream& bitStream)
+void ServerReplicator::readPropAcknowledgement(RakNet::BitStream& bitStream)
 {
-	STUB(0x005799f0);
+	int version;
+	RBX::operator>>(bitStream, version);
+
+	const Reflection::PropertyDescriptor* propertyDescriptor;
+	propDictionary.receive(bitStream, propertyDescriptor, true);
+
+	Instance* instance;
+	RBX::Guid::Data id;
+	if (deserializeInstanceRef(bitStream, instance, id))
+		propSync.onReceivedAcknowledgement(Reflection::ConstProperty(*propertyDescriptor, instance), version);
 }
 
 // FUNCTION: PLAYER 0x0057b210

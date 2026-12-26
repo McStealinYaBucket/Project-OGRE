@@ -51,6 +51,7 @@ public:
 	// 0x00578e70), not written yet.
 	void onPropertyChanged(Reflection::ConstProperty prop);
 	FilterResult onReceivedPropertyChanged(Reflection::ConstProperty prop);
+	void onReceivedAcknowledgement(Reflection::ConstProperty prop, int version);
 
 	void setExpiration(RBX::Time::Interval expirationTime)
 	{

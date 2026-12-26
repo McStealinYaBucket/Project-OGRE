@@ -82,9 +82,19 @@ public:
 	IdSerializer();
 
 	void deserializeId(RakNet::BitStream& stream, RBX::Guid::Data& id);
+	bool deserializeInstanceRef(RakNet::BitStream& stream, Instance*& instance, RBX::Guid::Data& id);
 
 	virtual void setMaxGuidIndexBit(int bits);                         // vtable+0x74
 };
+
+// Reads a bit-field without changing its value on failure; the 2013 copies take
+// alignBitsToRight as a fourth argument with a default of true.
+template<class T>
+void readFastN(RakNet::BitStream& stream, T& value, int bits, bool alignBitsToRight = true)
+{
+	value = 0;
+	stream.ReadBits((unsigned char*)&value, bits, alignBitsToRight);
+}
 
 // Reflection-descriptor dictionaries. The senders' ctors are explicit specializations in
 // Streaming.cpp (PLAYER ClassDescriptor 0x005a9b30, PropertyDescriptor 0x005aa120, EventDescriptor
@@ -113,6 +123,16 @@ class DescriptorReceiver
 {
 	std::vector<const T*> idToDesc;                                    // 0x00
 	int idBits;                                                        // 0x10
+
+public:
+	unsigned int receive(RakNet::BitStream& stream, const T*& value, bool versionCheck) const
+	{
+		unsigned int id = 0;
+		readFastN(stream, id, idBits);
+		value = idToDesc.at(id);
+		(void)versionCheck; // 2013 has no IdContainer::outdated flag.
+		return id;
+	}
 };
 
 // SIZE 0x28: Replicator's four dictionaries are 0x28 apart (ctor 0x005a5e70); boost::noncopyable
