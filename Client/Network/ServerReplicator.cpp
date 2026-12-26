@@ -315,15 +315,6 @@ void ServerReplicator::setBasicFilteringEnabled(bool value)
 }
 
 // 2016 inlines this template member in PropertySynchronization.h; 2013's copy sits in ServerReplicator.obj.
-// STUB: PLAYER 0x00574f90
-// STUB: STUDIO 0x006502d0
-template<>
-__declspec(noinline) void PropSync::detail::Base<PropSync::detail::MasterItem>::expireItems()
-{
-	STUB(0x00574f90);
-	RBX::Time::now<RBX::Time::Fast>(); // stand-in cross-TU call: keeps dataOutStep's `this` in esi, as 2013's real body does
-}
-
 // Folded with ClientReplicator::dataOutStep in both targets.
 // FUNCTION: PLAYER 0x00576990
 // FUNCTION: STUDIO 0x00650b30
@@ -331,23 +322,6 @@ void ServerReplicator::dataOutStep()
 {
 	propSync.expireItems();
 	Super::dataOutStep();
-}
-
-// STUB: PLAYER 0x00578a70
-// STUB: STUDIO 0x00657d20
-__declspec(noinline) void PropSync::Master::onPropertyChanged(Reflection::ConstProperty prop)
-{
-	STUB(0x00578a70);
-	RBX::Time::now<RBX::Time::Fast>(); // stand-in cross-TU call (see expireItems)
-}
-
-// STUB: PLAYER 0x00578e70
-// STUB: STUDIO 0x00658120
-__declspec(noinline) FilterResult PropSync::Master::onReceivedPropertyChanged(Reflection::ConstProperty prop)
-{
-	STUB(0x00578e70);
-	RBX::Time::now<RBX::Time::Fast>(); // stand-in cross-TU call (see expireItems)
-	return Accept;
 }
 
 // STUB: PLAYER 0x00579410

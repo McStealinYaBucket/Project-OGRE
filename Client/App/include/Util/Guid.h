@@ -26,7 +26,7 @@ namespace RBX
 			void set(const std::string& s) { name = RBX::Name::declare(s.c_str()); }
 			void set(const char* s) { name = RBX::Name::declare(s); }
 			const RBX::Name* getName() const { return name; }
-			operator const RBX::Name*() const { return name; }
+			operator const RBX::Name*() const { return name; } Scope& operator=(const RBX::Name* value) { name = value; return *this; }
 			int compare(const Scope& other) const { return name->compare(*other.name); }
 			bool operator==(const Scope& other) const { return name->compare(*other.name) == 0; }
 			bool operator<(const Scope& other) const { return name->compare(*other.name) < 0; }

@@ -33,3 +33,19 @@ The standalone out-of-line `readFastN` copy is not identified with PLAYER 0x005c
 - `tools/reccmp_addr_padding.py`: 1,726 files, 0 badly padded markers.
 - `tools/check_2016_copies.py`: silent; `git diff --check`: clean.
 - New functions retain STUB markers pending linked-image reccmp. Full builds remain deferred at the user's request.
+
+## PropertySynchronization containers and methods
+
+Completed `PropertyKey`, `MasterItem`, the `boost::unordered_map` and expiration queue in `PropertySynchronization.h`, plus the `Time::Interval + Time` overload needed by the original existing-version branch. `PropertyKey` explicitly assigns a null raw scope pointer and zero index; this is distinct from `Guid::Scope::setNull()` and is required by the 2013 constructor bytes.
+
+Three more methods are IDENTICAL after relocation masking:
+
+| Function | PLAYER | Bytes |
+|---|---:|---:|
+| `PropSync::Master::onPropertyChanged` | 0x00578a70 | 485 |
+| `PropSync::Master::onReceivedPropertyChanged` | 0x00578e70 | 143 |
+| `PropSync::Master::onReceivedAcknowledgement` | 0x00578df0 | 125 |
+
+The created-item and existing-version time additions use different operand orders; matching `expirationTime + now` in the latter required the missing `Time::Interval::operator+(const Time&)`.
+
+`Base<MasterItem>::expireItems` is 490/490 bytes with 17 differing bytes confined to the inlined PropertyKey hash scheduling. It remains a near match, not a claimed 100%. All markers, including these three exact object-level matches, remain STUB until linked-image reccmp.

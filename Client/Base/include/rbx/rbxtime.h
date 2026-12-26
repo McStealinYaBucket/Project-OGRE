@@ -60,6 +60,7 @@ namespace RBX {
 				return Interval(i.sec-j.sec);
 			}
 
+			RBX::Time operator+( const RBX::Time& j ) const { return RBX::Time(sec + j.sec); }
 			Interval& operator+=( const Interval& i ) {sec += i.sec; return *this;}
 
 			Interval& operator-=( const Interval& i ) {sec -= i.sec; return *this;}
