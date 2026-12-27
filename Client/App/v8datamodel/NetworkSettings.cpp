@@ -83,7 +83,7 @@ NetworkSettings::NetworkSettings()
 	, m_unk0x69(false)
 	, m_unk0x6a(false)
 	, m_unk0x6b(false)
-	, m_unk0x6c(false)
+	, trackDataTypes(false)
 #ifdef OGRE_TARGET_PLAYER	// STUDIO's ctor 0x00609e80 stores only 0x64-0x6c (older revision, 2 days apart)
 	, m_unk0x6d(false)
 #endif

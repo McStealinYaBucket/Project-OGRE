@@ -14,9 +14,27 @@
 namespace RBX {
 namespace Network {
 
+// 2016 names, also used by the 2013 ping writers.
+enum PacketType
+{
+	PACKET_TYPE_InstanceNew = 0,
+	PACKET_TYPE_InstanceDelete,
+	PACKET_TYPE_Ping,
+	PACKET_TYPE_CategoryData,
+	PACKET_TYPE_CategoryBehavior,
+	PACKET_TYPE_CategoryState,
+	PACKET_TYPE_CategoryAppearance,
+	PACKET_TYPE_CategoryTeam,
+	PACKET_TYPE_CategoryVideo,
+	PACKET_TYPE_CategoryControl,
+	PACKET_TYPE_Event,
+	PACKET_TYPE_MAX,
+};
+
 // SIZE 0xf68 (PLAYER), 0x7e8 (STUDIO)
 struct ReplicatorStats
 {
+	void incrementPacketsSent(PacketType type);
 	ReplicatorStats();
 	~ReplicatorStats();
 

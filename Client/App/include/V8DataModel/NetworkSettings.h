@@ -47,7 +47,9 @@ namespace RBX {
 		bool m_unk0x69;					// 0x69  false (one byte store each in the ctor)
 		bool m_unk0x6a;					// 0x6a  false (one byte store each in the ctor)
 		bool m_unk0x6b;					// 0x6b  false (one byte store each in the ctor)
-		bool m_unk0x6c;					// 0x6c  false (one byte store each in the ctor)
+	public:
+		bool trackDataTypes;			// 0x6c  false (PingItem/PingBackItem stats gate)					// 0x6c  false (one byte store each in the ctor)
+	private:
 		bool m_unk0x6d;					// 0x6d  false (one byte store each in the ctor)
 		double m_unk0x70;				// 0x70  0
 	public:

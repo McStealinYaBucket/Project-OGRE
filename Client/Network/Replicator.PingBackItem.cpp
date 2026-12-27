@@ -2,6 +2,11 @@
 // is VMProtect-mutated in PLAYER and needs Replicator's members; not written yet. The ctor is 100% once the CSVs carry the ??_7 vftable row (private CSV run).
 
 #include "Replicator.PingBackItem.h"
+#include "ReplicatorStats.h"
+#include "V8DataModel/DataModel.h"
+#include "BitStream.h"
+#include "streaming.h"
+#include "Network/VMProtect.h"
 #include "decomp.h"
 
 namespace RBX {
@@ -11,7 +16,15 @@ namespace Network {
 // STUB: STUDIO 0x00681ed0
 bool Replicator::PingBackItem::write(RakNet::BitStream& bitStream)
 {
-	STUB(0x005e9da0);
+	VMProtectBeginMutation("32");
+	if (replicator.settings().trackDataTypes)
+		replicator.replicatorStats.incrementPacketsSent(PACKET_TYPE_Ping);
+	writeItemType(bitStream, ItemTypePingBack);
+	bitStream << true;
+	RBX::operator<<(bitStream, time);
+	unsigned int sendStats = DataModel::sendStats | DataModel::get(&replicator)->allHackFlagsOredTogether();
+	bitStream << sendStats;
+	VMProtectEnd();
 	return true;
 }
 

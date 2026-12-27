@@ -3,6 +3,7 @@
 #include "Replicator.h"
 #include "Replicator.PingJob.h"
 #include "Replicator.ProcessPacketsJob.h"
+#include "Network/VMProtect.h"
 #include "Util.h"
 #include "V8DataModel/NetworkSettings.h"
 #include "FastLog.h"
@@ -280,7 +281,14 @@ bool Replicator::remoteDeleteOnDisconnect(const Instance* instance) const
 // STUB: STUDIO 0x00642040
 TaskScheduler::StepResult Replicator::PingJob::stepDataModelJob(const Stats& stats) // VMProtect-mutated in PLAYER
 {
-	STUB(0x0059ea20);
+	VMProtectBeginMutation("20");
+	if (replicator)
+	{
+		DataModel::scoped_write_request request(replicator.get());
+		replicator->sendDataPing();
+		return TaskScheduler::Stepped;
+	}
+	VMProtectEnd();
 	return TaskScheduler::Done;
 }
 

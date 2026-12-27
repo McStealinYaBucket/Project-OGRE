@@ -128,6 +128,9 @@ public:
 
 	const NetworkSettings& settings() const { return *networkSettings; }
 
+	// PLAYER 0x0059cf00 / STUDIO 0x00640250.
+	void sendDataPing();
+
 	// Bound as "DisableProcessPackets" (BoundFuncDesc initializer PLAYER 0x00a61a20).
 	void disableProcessPackets();
 

@@ -5,6 +5,7 @@
 #include "stdafx.h"
 
 #include "Network/Client.h"
+#include "ConcurrentRakPeer.h"
 #include "Network/Players.h"
 #include "V8DataModel/DataModel.h"
 #include <boost/bind.hpp>
@@ -102,14 +103,19 @@ namespace Network {
 		return Client::findClient(context, testInDatamodel) != NULL;
 	}
 
-	// Not written yet. __declspec(noinline) and the opaque call are stand-ins (see Player::setCharacter):
-	// they keep VC9 from inlining the stub or proving it nothrow inside onServiceProvider.
 	// STUB: PLAYER 0x005ac7a0
 	// STUB: STUDIO 0x0060b350
-	__declspec(noinline) void Client::disconnect(int blockDuration)
+	void Client::disconnect(int blockDuration)
 	{
-		STUB(0x005ac7a0);
-		Players::backendProcessing(this, false);
+		FASTLOG(FLog::Network, "Client:Disconnect");
+		this->visitChildren(boost::bind(&Instance::unlockParent, _1));
+		this->removeAllChildren();
+
+		if (rakPeer)
+		{
+			rakPeer->rawPeer()->CloseConnection(this->serverId, true);
+			rakPeer->rawPeer()->Shutdown(blockDuration);
+		}
 	}
 
 	// FUNCTION: PLAYER 0x005aca00

@@ -30,6 +30,7 @@
 
 #include "stdafx.h"
 #include "decomp.h"
+#include "Network/VMProtect.h"
 #ifdef OGRE_TARGET_PLAYER
 #include "util/object.h"
 #endif
@@ -192,6 +193,17 @@ namespace RBX {
 
 	// BSS-zero tamper bitmask (0xFA6E5C proven in the Oct 2013 binary).
 	unsigned int DataModel::sendStats = 0;
+
+	unsigned int DataModel::allHackFlagsOredTogether()
+	{
+		VMProtectBeginMutation("18");
+		boost::mutex::scoped_lock l(hackFlagSetMutex);
+		unsigned int result = 0;
+		for (boost::unordered_set<unsigned int>::iterator itr = hackFlagSet.begin(); itr != hackFlagSet.end(); ++itr)
+			result |= *itr;
+		VMProtectEnd();
+		return result;
+	}
 
 	// Class registrar (see Instance.cpp/Service.cpp note).
 	RBX_REGISTER_CLASS(DataModel);

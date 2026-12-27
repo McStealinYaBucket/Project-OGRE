@@ -456,6 +456,7 @@ public:
 		boost::mutex::scoped_lock l(hackFlagSetMutex);
 		hackFlagSet.insert(flag);
 	}
+	unsigned int allHackFlagsOredTogether();
 
 	// Live DataModels (ctor ++ at 0x0064f179, dtor -- at 0x0064d8c3); separate from
 	// Diagnostics::Countable<DataModel>::count, which the base counts.
