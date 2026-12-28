@@ -22,7 +22,7 @@ namespace RBX {
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_60[0x2c];
 		RBX::TextureId textureId;	// +0x8c
-		char unk_a8[0x24];
+		char unk_ac[0x20];
 
 	public:
 		RBX::TextureId getTextureId() const;

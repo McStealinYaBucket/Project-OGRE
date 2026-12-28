@@ -36,15 +36,15 @@ static Reflection::BoundProp<int> prop_MouseDragConnectionCount("MouseDragConnec
 static Reflection::BoundProp<int> prop_MouseButton1DownConnectionCount("MouseButton1DownConnectionCount", "EventReplicator", &Handles::mouseButton1DownConnectionCount, Reflection::PropertyDescriptor::REPLICATE_ONLY);
 static Reflection::BoundProp<int> prop_MouseButton1UpConnectionCount("MouseButton1UpConnectionCount", "EventReplicator", &Handles::mouseButton1UpConnectionCount, Reflection::PropertyDescriptor::REPLICATE_ONLY);
 
-// STUB: PLAYER 0x00927aa0
-// STUB: STUDIO 0x0094fda0
+// FUNCTION: PLAYER 0x00927aa0
+// FUNCTION: STUDIO 0x0094fda0
 RBX::Handles::VisualStyle Handles::getVisualStyle() const
 {
 	return visualStyle;
 }
 
-// STUB: PLAYER 0x00927b20
-// STUB: STUDIO 0x0094fe20
+// FUNCTION: PLAYER 0x00927b20
+// FUNCTION: STUDIO 0x0094fe20
 void Handles::setVisualStyle(RBX::Handles::VisualStyle value)
 {
 	if(visualStyle != value){

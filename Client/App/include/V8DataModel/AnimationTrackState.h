@@ -18,13 +18,9 @@ namespace RBX {
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_60[0x50];
 		rbx::remote_signal<void (float, float, float, float)> internalPlaySignal;	// +0xb0
-		char unk_b4[0x4];
 		rbx::remote_signal<void (float, float)> internalStopSignal;	// +0xb8
-		char unk_bc[0x4];
 		rbx::remote_signal<void (float, float, float)> internalAdjustSpeedSignal;	// +0xc0
-		char unk_c4[0x4];
 		rbx::remote_signal<void (float, float)> adjustAnimation_Signal;	// +0xc8
-		char unk_cc[0x4];
 		rbx::remote_signal<void (std::string)> keyframeReachedSignal;	// +0xd0
 	};
 

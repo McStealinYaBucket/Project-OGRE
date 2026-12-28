@@ -98,7 +98,7 @@ static Reflection::EventDesc<Humanoid, void (RBX::Humanoid::Status)> event_Statu
 static Reflection::EventDesc<Humanoid, void (RBX::Humanoid::Status)> event_StatusRemoved(&Humanoid::statusRemovedSignal, "StatusRemoved", "status", Security::None);
 static Reflection::EventDesc<Humanoid, void (std::string)> event_CustomStatusAdded(&Humanoid::customStatusAddedSignal, "CustomStatusAdded", "status", Security::None);
 static Reflection::EventDesc<Humanoid, void (std::string)> event_CustomStatusRemoved(&Humanoid::customStatusRemovedSignal, "CustomStatusRemoved", "status", Security::None);
-static Reflection::RemoteEventDesc<Humanoid, void (boost::shared_ptr<RBX::Instance>)> desc_serverEquipTool(&Humanoid::serverEquipToolSignal, "ServerEquipTool", "tool", Security::Roblox, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
+static Reflection::RemoteEventDesc<Humanoid, void (boost::shared_ptr<RBX::Instance>)> desc_serverEquipTool(&Humanoid::serverEquipToolSignal, "ServerEquipTool", "tool", Security::Roblox, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
 
 }
 

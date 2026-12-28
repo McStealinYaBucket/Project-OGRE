@@ -1030,12 +1030,12 @@ namespace RBX
 		template<
 			class EventClass,	// The class type that fires the event
 			typename Signature, // The signature of the event
-			typename SignalType = rbx::remote_signal<Signature>, // Optional specialization of the signal type
-			typename SignalGetter = SignalType EventClass::*  // Optional signal getter, raw member pointer by default
+			typename SignalType = rbx::remote_signal<Signature> // Optional specialization of the signal type
+			// (2013 RTTI: no signal getter parameter)
 		>
-		class RemoteEventDesc : public RemoteEventDescImpl<boost::function_traits<Signature>::arity, EventClass, Signature, SignalType, SignalGetter>
+		class RemoteEventDesc : public RemoteEventDescImpl<boost::function_traits<Signature>::arity, EventClass, Signature, SignalType, SignalType EventClass::*>
 			, public RemoteEventCommon
-		{
+		{	typedef SignalType EventClass::* SignalGetter;
 		protected:
 			const RemoteEventCommon::Behavior behavior;
 			const RemoteEventCommon::Functionality flags;

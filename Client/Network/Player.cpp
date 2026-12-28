@@ -1311,15 +1311,15 @@ void Player::checkContextReadyToSpawnCharacter()
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX { namespace Network {
-static Reflection::RemoteEventDesc<Player, void (bool, int)> event_RemoteFriendServiceSignal(&Player::remoteFriendServiceSignal, "RemoteFriendServiceSignal", "makeFriends", "userId", Security::RobloxScript, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
+static Reflection::RemoteEventDesc<Player, void (bool, int)> event_RemoteFriendServiceSignal(&Player::remoteFriendServiceSignal, "RemoteFriendServiceSignal", "makeFriends", "userId", Security::RobloxScript, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
 static Reflection::BoundProp<std::string> prop_OsPlatform("OsPlatform", "Data", &Player::osPlatform, Reflection::PropertyDescriptor::REPLICATE_ONLY, Security::RobloxScript);
 static Reflection::EventDesc<Player, void (std::string, boost::shared_ptr<RBX::Instance>)> event_Chatted(&Player::chattedSignal, "Chatted", "message", "recipient", Security::None);
 static Reflection::EventDesc<Player, void (boost::shared_ptr<RBX::Instance>)> event_CharacterAdded(&Player::characterAddedSignal, "CharacterAdded", "character", Security::None);
 static Reflection::EventDesc<Player, void (boost::shared_ptr<RBX::Instance>)> event_CharacterRemoving(&Player::characterRemovingSignal, "CharacterRemoving", "character", Security::None);
 static Reflection::EventDesc<Player, void (double)> event_Idled(&Player::idledSignal, "Idled", "time", Security::None);
 static Reflection::EventDesc<Player, void (boost::shared_ptr<RBX::Instance>, RBX::FriendService::FriendStatus)> event_FriendStatusChanged(&Player::friendStatusChangedSignal, "FriendStatusChanged", "player", "friendStatus", Security::RobloxScript);
-static Reflection::RemoteEventDesc<Player, void (std::string, std::string, std::string)> event_ScriptSecurityError(&Player::scriptSecurityErrorSignal, "ScriptSecurityError", "hash", "error", "stack", Security::LocalUser, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
-static Reflection::RemoteEventDesc<Player, void (std::string, G3D::Vector3)> event_RemoteInsert(&Player::remoteInsertSignal, "RemoteInsert", "url", "position", Security::LocalUser, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
-static Reflection::RemoteEventDesc<Player, void (std::string)> event_StatsAvailable(&Player::statsAvailableSignal, "StatsAvailable", "info", Security::LocalUser, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
+static Reflection::RemoteEventDesc<Player, void (std::string, std::string, std::string)> event_ScriptSecurityError(&Player::scriptSecurityErrorSignal, "ScriptSecurityError", "hash", "error", "stack", Security::LocalUser, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
+static Reflection::RemoteEventDesc<Player, void (std::string, G3D::Vector3)> event_RemoteInsert(&Player::remoteInsertSignal, "RemoteInsert", "url", "position", Security::LocalUser, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
+static Reflection::RemoteEventDesc<Player, void (std::string)> event_StatsAvailable(&Player::statsAvailableSignal, "StatsAvailable", "info", Security::LocalUser, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
 
 }}

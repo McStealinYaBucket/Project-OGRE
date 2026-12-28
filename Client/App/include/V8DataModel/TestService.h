@@ -41,7 +41,7 @@ namespace RBX {
 		int numberOfPlayers;	// +0xdc
 		char unk_e0[0xc8];
 		rbx::remote_signal<void (std::string, boost::shared_ptr<RBX::Instance>, int)> serverCollectResultSignal;	// +0x1a8
-		char unk_1ac[0x14];
+		char unk_1b0[0x10];
 
 	public:
 		void run(boost::function<void()> resumeFunction, boost::function<void(std::string)> errorFunction);

@@ -30,8 +30,8 @@ namespace RBX {
 static Reflection::PropDescriptor<Texture, float> prop_StudsPerTileU("StudsPerTileU", "Appearance", &Texture::getStudsPerTileU, &Texture::setStudsPerTileU);
 static Reflection::PropDescriptor<Texture, float> prop_StudsPerTileV("StudsPerTileV", "Appearance", &Texture::getStudsPerTileV, &Texture::setStudsPerTileV);
 
-// STUB: PLAYER 0x00737c80
-// STUB: STUDIO 0x007fae30
+// FUNCTION: PLAYER 0x00737c80
+// FUNCTION: STUDIO 0x007fae30
 float Texture::getStudsPerTileU() const
 {
 	return studsPerTileU;
@@ -48,8 +48,8 @@ void Texture::setStudsPerTileU(float value)
 	}
 }
 
-// STUB: PLAYER 0x00737c90
-// STUB: STUDIO 0x007fae40
+// FUNCTION: PLAYER 0x00737c90
+// FUNCTION: STUDIO 0x007fae40
 float Texture::getStudsPerTileV() const
 {
 	return studsPerTileV;

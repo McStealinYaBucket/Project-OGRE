@@ -13,6 +13,7 @@ namespace RBX {
 	{
 	private:
 		rbx::signals::scoped_connection steppedConnection;	// +4
+		int unk8;											// +8 (Service follows at +0x6c in FlagStandService)
 
 	protected:
 		void onServiceProviderIStepped(ServiceProvider* oldProvider, ServiceProvider* newProvider);

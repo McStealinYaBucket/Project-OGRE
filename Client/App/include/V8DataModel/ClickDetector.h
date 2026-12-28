@@ -24,11 +24,8 @@ namespace RBX {
 		float maxActivationDistance;	// +0x7c
 		char unk_80[0x8];
 		rbx::remote_signal<void (boost::shared_ptr<RBX::Instance>)> mouseClickSignal;	// +0x88
-		char unk_8c[0x4];
 		rbx::remote_signal<void (boost::shared_ptr<RBX::Instance>)> mouseHoverSignal;	// +0x90
-		char unk_94[0x4];
 		rbx::remote_signal<void (boost::shared_ptr<RBX::Instance>)> mouseHoverLeaveSignal;	// +0x98
-		char unk_9c[0x4];
 	};
 
 } // namespace RBX

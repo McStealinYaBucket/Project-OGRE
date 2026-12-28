@@ -23,15 +23,10 @@ namespace RBX {
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_88[0x18];
 		rbx::remote_signal<void (G3D::Vector3::Axis)> mouseEnterSignal;	// +0xa0
-		char unk_a4[0x4];
 		rbx::remote_signal<void (G3D::Vector3::Axis)> mouseLeaveSignal;	// +0xa8
-		char unk_ac[0x4];
 		rbx::remote_signal<void (G3D::Vector3::Axis, float, float)> mouseDragSignal;	// +0xb0
-		char unk_b4[0x4];
 		rbx::remote_signal<void (G3D::Vector3::Axis)> mouseButton1DownSignal;	// +0xb8
-		char unk_bc[0x4];
 		rbx::remote_signal<void (G3D::Vector3::Axis)> mouseButton1UpSignal;	// +0xc0
-		char unk_c4[0x4];
 		int mouseEnterConnectionCount;	// +0xc8
 		char unk_cc[0x1c];
 		int mouseLeaveConnectionCount;	// +0xe8

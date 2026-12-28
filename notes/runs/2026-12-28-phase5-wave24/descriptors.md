@@ -35,3 +35,11 @@ PLAYER 20,538 and STUDIO 19,822 functions at 100% (from 20,049 and 19,348).
 - TextBox and GuiTextButton derive from `GuiTextMixin` (RTTI: +0x224 and +0x33c; TextButton's size 0x390 agrees), TextBox also from `HeartbeatInstance` (+0x21c). Their setters are TextLabel's.
 - 96 descriptors bind fields the headers already had by offset, or base-class getters.
 - Next: about 220 descriptors per target wait on getters 2013 merged (`return field;` in classes whose fields are not placed yet); the fields and helpers that the other 1,170 or so 2016 bodies need.
+
+## Wave 24e: sizes and remote events
+
+**PLAYER 54.38% / 20,709 and STUDIO 50.13% / 19,989.**
+
+- `rbx::remote_signal` is 8 bytes and `ContentId`/`TextureId` 32; the generator had 4 and 28, which moved every later field of 38 members.
+- 2013's `RemoteEventDesc` has no signal getter parameter (RTTI). The words after its base are behavior, then flags; 42 events were written with them swapped.
+- `IStepped` is 0xc.

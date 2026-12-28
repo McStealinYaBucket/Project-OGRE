@@ -44,7 +44,7 @@ namespace RBX {
 		rbx::signal<void (std::string)> customStatusAddedSignal;	// +0x178
 		rbx::signal<void (std::string)> customStatusRemovedSignal;	// +0x17c
 		rbx::remote_signal<void (boost::shared_ptr<RBX::Instance>)> serverEquipToolSignal;	// +0x180
-		char unk_184[0x8];
+		char unk_188[0x4];
 		rbx::signal<void (float)> swimmingSignal;	// +0x18c
 		rbx::signal<void (float)> runningSignal;	// +0x190
 		rbx::signal<void (float)> climbingSignal;	// +0x194

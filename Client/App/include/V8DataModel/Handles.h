@@ -28,15 +28,10 @@ namespace RBX {
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_88[0x18];
 		rbx::remote_signal<void (RBX::NormalId)> mouseEnterSignal;	// +0xa0
-		char unk_a4[0x4];
 		rbx::remote_signal<void (RBX::NormalId)> mouseLeaveSignal;	// +0xa8
-		char unk_ac[0x4];
 		rbx::remote_signal<void (RBX::NormalId, float)> mouseDragSignal;	// +0xb0
-		char unk_b4[0x4];
 		rbx::remote_signal<void (RBX::NormalId)> mouseButton1DownSignal;	// +0xb8
-		char unk_bc[0x4];
 		rbx::remote_signal<void (RBX::NormalId)> mouseButton1UpSignal;	// +0xc0
-		char unk_c4[0x4];
 		int mouseEnterConnectionCount;	// +0xc8
 		char unk_cc[0x1c];
 		int mouseLeaveConnectionCount;	// +0xe8

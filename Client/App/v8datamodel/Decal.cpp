@@ -59,15 +59,15 @@ void Decal::setTexture(RBX::TextureId value)
 	}
 }
 
-// STUB: PLAYER 0x00737c60
-// STUB: STUDIO 0x007fae10
+// FUNCTION: PLAYER 0x00737c60
+// FUNCTION: STUDIO 0x007fae10
 float Decal::getSpecular() const
 {
 	return specular;
 }
 
-// STUB: PLAYER 0x00737ca0
-// STUB: STUDIO 0x007fae50
+// FUNCTION: PLAYER 0x00737ca0
+// FUNCTION: STUDIO 0x007fae50
 void Decal::setSpecular(float value)
 {
 
@@ -78,15 +78,15 @@ void Decal::setSpecular(float value)
 	}
 }
 
-// STUB: PLAYER 0x00737c70
-// STUB: STUDIO 0x007fae20
+// FUNCTION: PLAYER 0x00737c70
+// FUNCTION: STUDIO 0x007fae20
 float Decal::getShiny() const
 {
 	return shiny;
 }
 
-// STUB: PLAYER 0x00737ce0
-// STUB: STUDIO 0x007fae90
+// FUNCTION: PLAYER 0x00737ce0
+// FUNCTION: STUDIO 0x007fae90
 void Decal::setShiny(float value)
 {
 
@@ -97,15 +97,15 @@ void Decal::setShiny(float value)
 	}
 }
 
-// STUB: PLAYER 0x005051c0
-// STUB: STUDIO 0x00595410
+// FUNCTION: PLAYER 0x005051c0
+// FUNCTION: STUDIO 0x00595410
 float Decal::getTransparency() const
 {
 	return transparency;
 }
 
-// STUB: PLAYER 0x00737d20
-// STUB: STUDIO 0x007faed0
+// FUNCTION: PLAYER 0x00737d20
+// FUNCTION: STUDIO 0x007faed0
 void Decal::setTransparency(float value)
 {
 	if (value != transparency)

@@ -23,13 +23,10 @@ namespace RBX {
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_60[0x40];
 		rbx::remote_signal<void (int, boost::shared_ptr<RBX::Instance>, boost::shared_ptr<const RBX::Reflection::Tuple>)> remoteOnInvokeServer;	// +0xa0
-		char unk_a4[0x4];
 		rbx::remote_signal<void (int, boost::shared_ptr<const RBX::Reflection::Tuple>)> remoteOnInvokeClient;	// +0xa8
-		char unk_ac[0x4];
 		rbx::remote_signal<void (int, boost::shared_ptr<const RBX::Reflection::Tuple>)> remoteOnInvokeSuccess;	// +0xb0
-		char unk_b4[0x4];
 		rbx::remote_signal<void (int, std::string)> remoteOnInvokeError;	// +0xb8
-		char unk_bc[0x2c];
+		char unk_c0[0x28];
 
 	public:
 		void invokeServer(boost::shared_ptr<const RBX::Reflection::Tuple> arg1, boost::function<void(boost::shared_ptr<const RBX::Reflection::Tuple>)> resumeFunction, boost::function<void(std::string)> errorFunction);

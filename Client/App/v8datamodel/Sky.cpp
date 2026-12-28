@@ -40,8 +40,8 @@ static Reflection::BoundProp<RBX::TextureId> prop_SkyDn("SkyboxDn", "Appearance"
 static Reflection::PropDescriptor<Sky, int> prop_StarCount("StarCount", "Appearance", &Sky::getNumStars, &Sky::setNumStars);
 static Reflection::BoundProp<bool> prop_CelestialBodiesShown("CelestialBodiesShown", "Appearance", &Sky::drawCelestialBodies);
 
-// STUB: PLAYER 0x00480660
-// STUB: STUDIO 0x00514110
+// FUNCTION: PLAYER 0x00480660
+// FUNCTION: STUDIO 0x00514110
 int Sky::getNumStars() const
 {
 	return numStars;

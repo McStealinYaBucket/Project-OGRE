@@ -31,15 +31,11 @@ namespace RBX {
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_64[0x38];
 		rbx::remote_signal<void (boost::shared_ptr<RBX::Instance>, int, bool, RBX::MarketplaceService::CurrencyType)> promptProductPurchaseRequested;	// +0x9c
-		char unk_a0[0x4];
 		rbx::remote_signal<void (int, int, bool)> promptProductPurchaseFinished;	// +0xa4
-		char unk_a8[0x4];
 		rbx::remote_signal<void (boost::shared_ptr<RBX::Instance>, int, bool)> promptPurchaseFinished;	// +0xac
-		char unk_b0[0x4];
 		rbx::remote_signal<void (boost::shared_ptr<RBX::Instance>, int, bool, RBX::MarketplaceService::CurrencyType)> promptPurchaseRequested;	// +0xb4
-		char unk_b8[0x4];
 		rbx::remote_signal<void (std::string, int, int)> clientPurchaseSuccess;	// +0xbc
-		char unk_c0[0xc];
+		char unk_c4[0x8];
 
 	public:
 		void setProductInfoUrl(std::string arg1);

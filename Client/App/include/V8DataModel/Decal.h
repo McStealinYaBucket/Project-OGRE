@@ -22,7 +22,6 @@ namespace RBX {
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_60[0x1c];
 		RBX::TextureId texture;	// +0x7c
-		char unk_98[0x4];
 		float specular;	// +0x9c
 		float shiny;	// +0xa0
 		float transparency;	// +0xa4

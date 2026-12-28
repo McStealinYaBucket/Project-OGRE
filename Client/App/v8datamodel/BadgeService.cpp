@@ -50,7 +50,7 @@ static Reflection::BoundFuncDesc<BadgeService, void(std::string)> func_SetAwardB
 static Reflection::BoundFuncDesc<BadgeService, void(std::string)> func_SetHasBadgeUrl(&BadgeService::setHasBadgeUrl, "SetHasBadgeUrl", "url", Security::LocalUser);
 static Reflection::BoundFuncDesc<BadgeService, void(std::string)> func_SetDisabledUrl(&BadgeService::setIsBadgeDisabledUrl, "SetIsBadgeDisabledUrl", "url", Security::LocalUser);
 static Reflection::BoundFuncDesc<BadgeService, void(std::string)> func_SetLegalUrl(&BadgeService::setIsBadgeLegalUrl, "SetIsBadgeLegalUrl", "url", Security::LocalUser);
-static Reflection::RemoteEventDesc<BadgeService, void (std::string)> event_BadgeAwarded(&BadgeService::badgeAwardedSignal, "BadgeAwarded", "message", Security::RobloxScript, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
+static Reflection::RemoteEventDesc<BadgeService, void (std::string)> event_BadgeAwarded(&BadgeService::badgeAwardedSignal, "BadgeAwarded", "message", Security::RobloxScript, Reflection::RemoteEventCommon::SCRIPTING, Reflection::RemoteEventCommon::BROADCAST);
 
 // STUB: PLAYER 0x007f8e90
 // STUB: STUDIO 0x00902c30

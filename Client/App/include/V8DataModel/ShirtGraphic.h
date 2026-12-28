@@ -22,7 +22,6 @@ namespace RBX {
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_60[0x4];
 		RBX::TextureId graphic;	// +0x64
-		char unk_80[0x4];
 
 	public:
 		void dataChanged(const Reflection::PropertyDescriptor&);
