@@ -14,6 +14,8 @@ Keep in mind that this code reproduces the original release as it was, bugs incl
 
 About 51% of the Player's functions (20,709 of 40,551) compile to exactly the same instructions as the original, and about 47% of Studio's (19,989 of 42,384). About a quarter of those are third-party code, which is matched in full or nearly: Lua 5.1.4 with Roblox's changes, G3D 8.00 with its zlib and libzip, boost 1.53 and RakNet 4.036. Outside the libraries, about 3,300 functions match exactly in the Player and 3,200 in Studio. The images show reccmp's own figures: "Implemented" is the share of functions it can pair with our code at any score (about 18%), and the bar is weighted by how closely each one matches.
 
+VMProtect code is not counted. The Player was shipped with VMProtect, whose two sections (`.vmp0`, `.vmp1`) hold 6,884 more fragments, mostly the protector's own junk rather than Roblox code; no compiler output can match them, so they are left out of the 40,551 and do not cap the Player's score. Eleven small fragments of ordinary code that jump into those sections are still counted. Studio has no VMProtect sections.
+
 The engine core starts from an earlier partial decompilation of the `App` library. It is being re-measured and its class layouts corrected against the 2013 binaries, beginning with `Instance`, the reflection system, `DataModel` and `ScriptContext`. Work on the engine subsystems has started with math, the core services, scripting, content loading and the GUI.
 
 ## Building
