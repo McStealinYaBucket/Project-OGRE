@@ -1018,3 +1018,8 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+// Fast variables 2013 registers from this object (initializers from PLAYER 0x00a7e110, STUDIO 0x00b2cd50).
+#include "FastLog.h"
+FASTFLAGVARIABLE(DebugDisplayFPS, false)
+FASTFLAGVARIABLE(RenderSafeChatOnlyForGuests, false)

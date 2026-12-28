@@ -697,3 +697,7 @@ template<> TypeRegistrar<GuiButton::Style> TypeRegistrar<GuiButton::Style>::regi
 // GuiButton::prop_Style
 Reflection::EnumPropDescriptor<GuiButton, GuiButton::Style> GuiButton::prop_Style("Style", category_Data, &GuiButton::getStyle, &GuiButton::setStyle);
 } // namespace RBX
+
+// Fast variables 2013 registers from this object (initializers from PLAYER 0x00a7bd40, STUDIO 0x00b2e900).
+#include "FastLog.h"
+FASTFLAGVARIABLE(SinkActiveGuiObjectMouseEvents, true)

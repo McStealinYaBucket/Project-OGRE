@@ -1042,7 +1042,7 @@ namespace RBX {
 	}
 
 	// [52] +0xD0 getRenderSize 0x280400 (31B). 2013: CameraSubject slot +0x10.
-	// STUB: PLAYER 0x00723560
+	// FUNCTION: PLAYER 0x00723560
 	// STUB: STUDIO 0x0079f410
 	G3D::Vector3 PartInstance::getRenderSize()
 	{

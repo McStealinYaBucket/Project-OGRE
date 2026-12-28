@@ -46,3 +46,13 @@ template<> TypeRegistrar<HttpService::HttpContentType> TypeRegistrar<HttpService
 
 } // namespace Reflection
 } // namespace RBX
+
+// Fast variables 2013 registers from this object (initializers from PLAYER 0x00a861a0, STUDIO 0x00b23aa0).
+#include "FastLog.h"
+DYNAMIC_FASTINTVARIABLE(UserHttpRequestsPerMinuteLimit, 500)
+DYNAMIC_FASTFLAGVARIABLE(UserHttpAPIEnabled, false)
+DYNAMIC_FASTINTVARIABLE(UserHttpAccessUserId0, -1)
+DYNAMIC_FASTINTVARIABLE(UserHttpAccessUserId1, -1)
+DYNAMIC_FASTINTVARIABLE(UserHttpAccessUserId2, -1)
+DYNAMIC_FASTINTVARIABLE(UserHttpAccessUserId3, -1)
+DYNAMIC_FASTINTVARIABLE(UserHttpAccessUserId4, -1)

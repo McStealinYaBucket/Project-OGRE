@@ -1421,3 +1421,7 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+// Fast variables 2013 registers from this object (initializers from PLAYER 0x00a84040, STUDIO 0x00b1acf0).
+#include "FastLog.h"
+LOGVARIABLE(Serializer, 0)

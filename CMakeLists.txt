@@ -439,6 +439,14 @@ add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/tbb.lib"
     COMMAND "${CMAKE_AR}" /nologo "/def:${CMAKE_BINARY_DIR}/tbb.def" /machine:x86 "/out:${CMAKE_BINARY_DIR}/tbb.lib"
     DEPENDS "${PROJECT_SOURCE_DIR}/tools/dll_implib.py" VERBATIM)
 add_custom_target(tbb_implib DEPENDS "${CMAKE_BINARY_DIR}/tbb.lib")
+# VMProtectSDK32.dll: the same way (Network/VMProtect.h names the .lib with a #pragma comment).
+add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/VMProtectSDK32.lib"
+    COMMAND python3 -P "${PROJECT_SOURCE_DIR}/tools/dll_implib.py" "${PROJECT_SOURCE_DIR}/bin/player/VMProtectSDK32.dll"
+        "${CMAKE_BINARY_DIR}/VMProtectSDK32.def"
+    COMMAND "${CMAKE_AR}" /nologo "/def:${CMAKE_BINARY_DIR}/VMProtectSDK32.def" /machine:x86
+        "/out:${CMAKE_BINARY_DIR}/VMProtectSDK32.lib"
+    DEPENDS "${PROJECT_SOURCE_DIR}/tools/dll_implib.py" VERBATIM)
+add_custom_target(vmprotect_implib DEPENDS "${CMAKE_BINARY_DIR}/VMProtectSDK32.lib")
 
 # Both originals: base 0x400000, no ASLR, no .reloc. The recompiled exes keep .reloc (/FIXED:NO):
 # reccmp uses an image's relocation table to tell addresses from constants, and only the original
@@ -460,7 +468,11 @@ function(ogre_executable NAME OUTPUT_NAME)
     target_link_libraries(${NAME} PRIVATE boost ws2_32)  # boost.dll (PLAYER imports 18 names); RakNet's winsock
     if(OGRE_PRIOR_APP)
         target_link_libraries(${NAME} PRIVATE Log "${CMAKE_BINARY_DIR}/tbb.lib")
-        add_dependencies(${NAME} tbb_implib)
+        add_dependencies(${NAME} tbb_implib vmprotect_implib)
+        # The SDK's exports are __stdcall but undecorated, so bind the decorated import names to them.
+        target_link_options(${NAME} PRIVATE "/LIBPATH:${CMAKE_BINARY_DIR}"
+            "/ALTERNATENAME:__imp__VMProtectBeginMutation@4=__imp__VMProtectBeginMutation"
+            "/ALTERNATENAME:__imp__VMProtectEnd@0=__imp__VMProtectEnd")
     endif()
     set_target_properties(${NAME} PROPERTIES OUTPUT_NAME ${OUTPUT_NAME})
     if(OGRE_KEEP_UNREFERENCED)

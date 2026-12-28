@@ -661,3 +661,9 @@ DECOMP_SIZE_ASSERT(RBX::BallBlockContact, 0x30);
 DECOMP_SIZE_ASSERT(RBX::BlockBlockContact, 0x30);
 DECOMP_SIZE_ASSERT(RBX::BallPolyContact, 0xd0);
 DECOMP_SIZE_ASSERT(RBX::PolyPolyContact, 0xd4);
+
+// Fast variables 2013 registers from this object (initializers from PLAYER 0x00a7ba70, STUDIO 0x00b2e630).
+#include "FastLog.h"
+FASTFLAGVARIABLE(PhysicsRemoveWorldAssemble_US16512, false)
+FASTFLAGVARIABLE(ChunkAndDeferVoxelUpdates, true)
+DYNAMIC_LOGVARIABLE(DeferredVoxelUpdates, 0)

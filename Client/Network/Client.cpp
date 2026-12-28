@@ -73,7 +73,6 @@ namespace Network {
 
 
 
-
 	// mac: 0x844AEC: provider lookup + assert, then find<Client> (or NULL).
 	// FUNCTION: PLAYER 0x005adbd0
 	// FUNCTION: STUDIO 0x0060c610
@@ -103,8 +102,8 @@ namespace Network {
 		return Client::findClient(context, testInDatamodel) != NULL;
 	}
 
-	// STUB: PLAYER 0x005ac7a0
-	// STUB: STUDIO 0x0060b350
+	// FUNCTION: PLAYER 0x005ac7a0
+	// FUNCTION: STUDIO 0x0060b350
 	void Client::disconnect(int blockDuration)
 	{
 		FASTLOG(FLog::Network, "Client:Disconnect");

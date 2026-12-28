@@ -14,7 +14,7 @@
 #include "V8DataModel/DataModel.h"
 #include "decomp.h"
 #include <boost/bind.hpp>
-
+#include "Network/Player.h"
 LOGGROUP(Network)
 
 namespace RBX {
@@ -278,10 +278,10 @@ bool Replicator::remoteDeleteOnDisconnect(const Instance* instance) const
 }
 
 // STUB: PLAYER 0x0059ea20
-// STUB: STUDIO 0x00642040
+// FUNCTION: STUDIO 0x00642040
 TaskScheduler::StepResult Replicator::PingJob::stepDataModelJob(const Stats& stats) // VMProtect-mutated in PLAYER
 {
-	VMProtectBeginMutation("20");
+	VMProtectBeginMutation("30");
 	if (replicator)
 	{
 		DataModel::scoped_write_request request(replicator.get());
@@ -310,8 +310,7 @@ void Replicator::addTopReplicationContainer(Instance* instance, bool replicatePr
 	STUB(0x005a2680);
 }
 
-// Not written: 3492 bytes. The one statement here keeps ProcessPacketsJob's inline ctor (0x00598e00, called
-// from 0x005a2f50) and its vftable emitted, as 2013's body does.
+// Not written: 3492 bytes. The one statement here keeps ProcessPacketsJob's ctor (0x00598e00) and vftable emitted.
 // STUB: PLAYER 0x005a2870
 void Replicator::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
 {
@@ -319,27 +318,22 @@ void Replicator::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider
 	processPacketsJob.reset(new ProcessPacketsJob(*this));
 }
 
-// STUB: PLAYER 0x005a3ae0
-// STUB: STUDIO 0x00647800
-void Replicator::serializePropertyValue(const Reflection::ConstProperty& property, RakNet::BitStream& outBitstream,
-	bool useDictionary)
-{
-	STUB(0x005a3ae0);
-}
 
-// STUB: PLAYER 0x005a4190
-// STUB: STUDIO 0x00647eb0
-void Replicator::deserializePropertyValue(RakNet::BitStream& inBitstream, Reflection::Property property,
-	bool useDictionary)
-{
-	STUB(0x005a4190);
-}
 
-// Layout note: ~Replicator's asserts must stay on lines 348/350 (STUDIO 349/351). Room above them is
-// tight, so the STUBs listed after the dtor sit there as descents; a new function above this point needs
-// the same number of lines removed (or another STUB moved below the dtor).
 
-// The STUDIO revision's ~Replicator asserts sit one line lower (349/351 against PLAYER's 348/350).
+
+
+
+
+
+
+
+
+
+
+
+
+// Layout: ~Replicator's asserts must stay on lines 348/350 (STUDIO, one lower, 349/351), so put new functions below it.
 #ifdef OGRE_TARGET_STUDIO
 #define OGRE_PLAYER_ASSERT(e)
 #define OGRE_STUDIO_ASSERT(e) RBXASSERT(e)
@@ -347,8 +341,6 @@ void Replicator::deserializePropertyValue(RakNet::BitStream& inBitstream, Reflec
 #define OGRE_PLAYER_ASSERT(e) RBXASSERT(e)
 #define OGRE_STUDIO_ASSERT(e)
 #endif
-
-
 // FUNCTION: PLAYER 0x005a55a0
 // FUNCTION: STUDIO 0x006497b0
 Replicator::~Replicator()
@@ -1171,8 +1163,139 @@ Replicator::Replicator(RakNet::SystemAddress remotePlayerId, boost::shared_ptr<C
 
 
 
+} // namespace Network
+} // namespace RBX
+#include "Util/ProtectedString.h"
+#include "V8DataModel/PartInstance.h"
+namespace RBX {
+namespace Network {
+
+SharedStringDictionary& Replicator::getSharedEventDictionary(const Reflection::EventDescriptor& descriptor)
+{
+	EventStrings::iterator iter = eventStrings.find(&descriptor);
+	if (iter == eventStrings.end())
+	{
+		shared_ptr<SharedStringDictionary> result(new SharedStringDictionary());
+		eventStrings[&descriptor] = result;
+		return *result;
+	}
+	return *iter->second;
+}
+
+// FUNCTION: PLAYER 0x005a3740
+// STUB: STUDIO 0x00647460
+SharedStringProtectedDictionary& Replicator::getSharedPropertyProtectedDictionary(const Reflection::PropertyDescriptor& descriptor)
+{
+	PropertyProtectedStrings::iterator iter = protectedStrings.find(&descriptor);
+	if (iter == protectedStrings.end())
+	{
+		shared_ptr<SharedStringProtectedDictionary> result(new SharedStringProtectedDictionary(isProtectedStringEnabled()));
+		protectedStrings[&descriptor] = result;
+		return *result;
+	}
+	return *iter->second;
+}
+
+// Folded with getSharedEventDictionary.
+// FUNCTION: PLAYER 0x005a3860
+// STUB: STUDIO 0x00647580
+SharedStringDictionary& Replicator::getSharedPropertyDictionary(const Reflection::PropertyDescriptor& descriptor)
+{
+	PropertyStrings::iterator iter = strings.find(&descriptor);
+	if (iter == strings.end())
+	{
+		shared_ptr<SharedStringDictionary> result(new SharedStringDictionary());
+		strings[&descriptor] = result;
+		return *result;
+	}
+	return *iter->second;
+}
+
+template<>
+bool SenderDictionary<RBX::SystemAddress>::isDefaultValue(const RBX::SystemAddress& value) { return value.empty(); }
+
+template<>
+void ReceiverDictionary<RBX::SystemAddress>::setDefault(RBX::SystemAddress& value) { value.clear(); }
+
+// STUB: PLAYER 0x005a3ae0
+// STUB: STUDIO 0x00647800
+void Replicator::serializePropertyValue(const Reflection::ConstProperty& property, RakNet::BitStream& outBitstream,
+	bool useDictionary)
+{
+	if (property.getDescriptor().type == Reflection::Type::singleton<RBX::ProtectedString>())
+	{
+		if (useDictionary)
+			getSharedPropertyProtectedDictionary(property.getDescriptor()).serializeString(property, outBitstream);
+		else
+			RBX::operator<<(outBitstream, property.getDescriptor().getStringValue(property.getInstance()));
+	}
+	else if (property.getDescriptor().type == Reflection::Type::singleton<std::string>())
+	{
+		if (useDictionary)
+			getSharedPropertyDictionary(property.getDescriptor()).serializeString(property, outBitstream);
+		else
+			RBX::operator<<(outBitstream, property.getDescriptor().getStringValue(property.getInstance()));
+	}
+	else if (property.getDescriptor().type == Reflection::Type::singleton<bool>())
+		serialize<bool>(property, outBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<int>())
+		serialize<int>(property, outBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<float>())
+		serialize<float>(property, outBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<double>())
+		serialize<double>(property, outBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<UDim>())
+		serialize<UDim>(property, outBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<UDim2>())
+		serialize<UDim2>(property, outBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<RBX::RbxRay>())
+		serialize<RBX::RbxRay>(property, outBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<Faces>())
+		serialize<Faces>(property, outBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<Axes>())
+		serialize<Axes>(property, outBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<BrickColor>())
+		serialize<BrickColor>(property, outBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<G3D::Color3>())
+		serialize<G3D::Color3>(property, outBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<G3D::Vector2>())
+		serialize<G3D::Vector2>(property, outBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<G3D::Vector3>())
+	{
+		if (property.getDescriptor() == PartInstance::prop_Size)
+			writeBrickVector(outBitstream, property.getValue<G3D::Vector3>());
+		else
+			serialize<G3D::Vector3>(property, outBitstream);
+	}
+	else if (property.getDescriptor().type == Reflection::Type::singleton<G3D::Vector2int16>())
+		serialize<G3D::Vector2int16>(property, outBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<G3D::CoordinateFrame>())
+		serialize<G3D::CoordinateFrame>(property, outBitstream);
+	else if (property.getDescriptor().bIsEnum)
+		serializeEnumProperty(property, outBitstream);
+	else if (Reflection::RefPropertyDescriptor::isRefPropertyDescriptor(property.getDescriptor()))
+	{
+		const Reflection::RefPropertyDescriptor* desc = static_cast<const Reflection::RefPropertyDescriptor*>(&property.getDescriptor());
+		Instance* instance = static_cast<Instance*>(desc->getRefValue(property.getInstance()));
+		if (useDictionary)
+			serializeId(outBitstream, instance);
+		else
+			serializeIdWithoutDictionary(outBitstream, instance);
+	}
+	else if (property.getDescriptor().type == Reflection::Type::singleton<RBX::ContentId>())
+		serialize<RBX::ContentId>(property, outBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<RBX::SystemAddress>())
+	{
+		if (useDictionary)
+			systemAddressDictionary.send(outBitstream, property.getValue<RBX::SystemAddress>());
+		else
+			RBX::operator<<(outBitstream, property.getValue<RBX::SystemAddress>());
+	}
+	else
+	{
 
 
+		OGRE_PLAYER_ASSERT(false);
 
 
 
@@ -1186,7 +1309,18 @@ Replicator::Replicator(RakNet::SystemAddress remotePlayerId, boost::shared_ptr<C
 
 
 
+		OGRE_STUDIO_ASSERT(false);
+	}
+}
 
+// FUNCTION: PLAYER 0x00586020
+// FUNCTION: STUDIO 0x00629260
+void Replicator::RemoteCheatHelper(weak_ptr<DataModel> weakDataModel)
+{
+	if (shared_ptr<DataModel> dataModel = weakDataModel.lock())
+		if (Player* player = Players::findLocalPlayer(dataModel.get()))
+			player->reportStat("rocky");
+}
 
 
 
@@ -1353,11 +1487,16 @@ Replicator::Replicator(RakNet::SystemAddress remotePlayerId, boost::shared_ptr<C
 
 
 
+// STUB: PLAYER 0x005a4190
+// STUB: STUDIO 0x00647eb0
+void Replicator::deserializePropertyValue(RakNet::BitStream& inBitstream, Reflection::Property property, bool useDictionary)
+{
 
 
 
 
 
+	OGRE_PLAYER_ASSERT(deserializingProperty==NULL);
 
 
 
@@ -1371,6 +1510,89 @@ Replicator::Replicator(RakNet::SystemAddress remotePlayerId, boost::shared_ptr<C
 
 
 
+	OGRE_STUDIO_ASSERT(deserializingProperty==NULL);
+	ScopedAssign<const Reflection::Property*> assign(deserializingProperty, &property);
+	if (property.getDescriptor().type == Reflection::Type::singleton<RBX::ProtectedString>())
+	{
+		if (useDictionary)
+		{
+			if (!getSharedPropertyProtectedDictionary(property.getDescriptor()).deserializeString(property, inBitstream))
+				if (shared_ptr<DataModel> dataModel = shared_from(DataModel::get(this)))
+					dataModel->submitTask(boost::bind(&Replicator::RemoteCheatHelper, weak_ptr<DataModel>(dataModel)), DataModelJob::Write);
+		}
+		else
+			deserializeStringProperty(property, inBitstream);
+	}
+	else if (property.getDescriptor().type == Reflection::Type::singleton<std::string>())
+		if (useDictionary)
+			getSharedPropertyDictionary(property.getDescriptor()).deserializeString(property, inBitstream);
+		else
+			deserializeStringProperty(property, inBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<bool>())
+		deserialize<bool>(property, inBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<int>())
+		deserialize<int>(property, inBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<float>())
+		deserialize<float>(property, inBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<double>())
+		deserialize<double>(property, inBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<UDim>())
+		deserialize<UDim>(property, inBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<UDim2>())
+		deserialize<UDim2>(property, inBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<RBX::RbxRay>())
+		deserialize<RBX::RbxRay>(property, inBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<Faces>())
+		deserialize<Faces>(property, inBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<Axes>())
+		deserialize<Axes>(property, inBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<BrickColor>())
+		deserialize<BrickColor>(property, inBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<G3D::Color3>())
+		deserialize<G3D::Color3>(property, inBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<G3D::Vector2>())
+		deserialize<G3D::Vector2>(property, inBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<G3D::Vector3>())
+	{
+		if (property.getDescriptor() == PartInstance::prop_Size)
+		{
+			G3D::Vector3 value; readBrickVector(inBitstream, value);
+			if (property.getInstance())
+				property.setValue(value);
+		}
+		else
+			deserialize<G3D::Vector3>(property, inBitstream);
+	}
+	else if (property.getDescriptor().type == Reflection::Type::singleton<G3D::Vector2int16>())
+		deserialize<G3D::Vector2int16>(property, inBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<G3D::CoordinateFrame>())
+		deserialize<G3D::CoordinateFrame>(property, inBitstream);
+	else if (property.getDescriptor().bIsEnum)
+		deserializeEnumProperty(property, inBitstream);
+	else if (Reflection::RefPropertyDescriptor::isRefPropertyDescriptor(property.getDescriptor()))
+	{
+		RBX::Guid::Data id;
+		if (useDictionary)
+			deserializeId(inBitstream, id);
+		else
+			deserializeIdWithoutDictionary(inBitstream, id);
+		assignRef(property, id);
+	}
+	else if (property.getDescriptor().type == Reflection::Type::singleton<RBX::ContentId>())
+		deserialize<RBX::ContentId>(property, inBitstream);
+	else if (property.getDescriptor().type == Reflection::Type::singleton<RBX::SystemAddress>())
+	{
+		RBX::SystemAddress value;
+		if (useDictionary)
+			systemAddressDictionary.receive(inBitstream, value);
+		else
+			RBX::operator>>(inBitstream, value);
+		if (property.getInstance())
+			property.setValue(value);
+	}
+	else
+	{
+		OGRE_PLAYER_ASSERT(false);
 
 
 
@@ -1384,239 +1606,9 @@ Replicator::Replicator(RakNet::SystemAddress remotePlayerId, boost::shared_ptr<C
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		OGRE_STUDIO_ASSERT(false);
+	}
+}
 
 
 
@@ -3442,6 +3434,69 @@ FilterResult Replicator::filterPhysics(PartInstance* instance)
 
 } // namespace Network
 } // namespace RBX
+
+// At the end of the file so no 2013 assert line above it moves.
+#include "Replicator.PingItem.h"
+#include "GetTime.h"
+
+DYNAMIC_FASTFLAG(DebugDisableTimeoutDisconnect)
+
+// FUNCTION: PLAYER 0x0059cf00
+// FUNCTION: STUDIO 0x00640250
+void RBX::Network::Replicator::sendDataPing()
+{
+	RakNet::TimeMS timeStamp = RakNet::GetTimeMS();
+	if ((timeStamp - replicatorStats.lastReceivedPingTime) > 120000 && !DFFlag::DebugDisableTimeoutDisconnect)
+	{
+		// No ping from the peer for two minutes.
+		StandardOut::singleton()->printf(MESSAGE_WARNING, "Lost connection to %s, timed out\n", RakNetAddressToString(remotePlayerId).c_str());
+		FASTLOGS(FLog::Network, "Lost connection to %s due timeout", RakNetAddressToString(remotePlayerId).c_str());
+		disconnectionSignal(RakNetAddressToString(remotePlayerId), true);
+		requestDisconnect();
+	}
+	else
+		pendingItems.push_back(new (pingPool.get()) PingItem(this, timeStamp));
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Points a reference property at the instance with this id, now or when it arrives.
+// FUNCTION: PLAYER 0x005929f0
+// FUNCTION: STUDIO 0x00638dd0
+void RBX::Network::Replicator::assignRef(Reflection::Property& property, RBX::Guid::Data id)
+{
+	shared_ptr<Instance> referencer = shared_from(static_cast<Instance*>(property.getInstance()));
+	if (!referencer.get())
+		return;
+
+	const Reflection::RefPropertyDescriptor* desc = static_cast<const Reflection::RefPropertyDescriptor*>(&property.getDescriptor());
+	RBXASSERT(*desc != Instance::propParent);
+
+	Instance* instance;
+	if (guidRegistry->lookupByGuid(id, instance))
+	{
+		shared_ptr<Instance> target = shared_from(instance);
+		desc->setRefValue(referencer.get(), target.get());
+	}
+	else
+	{
+		addPendingRef(desc, referencer, id);
+		if (m_unk0x2250) // 2016: streamingEnabled
+			desc->setRefValue(referencer.get(), NULL);
+	}
+}
 
 DECOMP_SIZE_ASSERT(RBX::Network::Replicator::ReplicationData, 0x10);
 DECOMP_SIZE_ASSERT(RBX::Network::Replicator::ClusterReplicationData, 0x34);

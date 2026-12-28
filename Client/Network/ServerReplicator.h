@@ -59,6 +59,7 @@ protected:
 	// readItem's callees (PLAYER 0x00572390 2016 name; 0x00572ed0, 0x005799f0 iOS names), not written yet.
 	void readClientQuotaUpdate(RakNet::BitStream& bitStream);
 	void readRequestCharacter(RakNet::BitStream& bitStream);
+	void processRequestCharacter(Instance* instance, RBX::Guid::Data id, unsigned int sendStats, std::string preferedSpawnName);
 	void readPropAcknowledgement(RakNet::BitStream& bitStream);
 
 public:

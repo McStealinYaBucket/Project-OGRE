@@ -495,3 +495,7 @@ template<> TypeRegistrar<Network::Players::PlayerChatType> TypeRegistrar<Network
 
 } // namespace Reflection
 } // namespace RBX
+
+// Fast variables 2013 registers from this object (initializers from PLAYER 0x00a60b20, STUDIO 0x00b0bbd0).
+#include "FastLog.h"
+DYNAMIC_FASTFLAGVARIABLE(CrispSecurityEventLogging, false)

@@ -26,3 +26,10 @@ namespace RBX {
 	DRAG::DraggerGridMode AdvArrowToolBase::advGridMode = DRAG::ONE_STUD;
 
 } // namespace RBX
+
+// Fast variables 2013 registers from this object (initializers from PLAYER 0x00a84140, STUDIO 0x00b161d0).
+#include "FastLog.h"
+FASTFLAGVARIABLE(ClickDrillDown, false)
+#ifdef OGRE_TARGET_STUDIO
+FASTFLAGVARIABLE(StudioDE6194FixEnabled, false)
+#endif

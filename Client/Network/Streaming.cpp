@@ -7,7 +7,6 @@
 // network_stream_exception), and deserializeEnum asserts the index instead of clamping it.
 
 #include "Streaming.h"
-
 #include "StringCompressor.h"
 #include "RbxFormat.h"
 #include "Util/Math.h"
@@ -16,7 +15,8 @@
 #include <stdexcept>
 #include <malloc.h>
 #include "decomp.h"
-
+#include "FastLog.h"
+SYNCHRONIZED_FASTFLAG(DisableGuidStringCompression) SYNCHRONIZED_FASTFLAG(AllowPhysicsPacketCompression)
 #define MAX_STRING_SIZE 200000
 
 namespace RBX {
@@ -114,6 +114,7 @@ RakNet::BitStream& operator>>(RakNet::BitStream& stream, BrickColor& value)
 }
 
 // FUNCTION: PLAYER 0x005a71f0
+// FUNCTION: STUDIO 0x00616f90
 RakNet::BitStream& operator<<(RakNet::BitStream& stream, long value)
 {
 	stream.Write(value);
@@ -377,12 +378,13 @@ void IdSerializer::setRefValue(WaitItem& wi, Instance* instance)
 	wi.desc->setRefValue(wi.instance.get(), instance);
 }
 
-// STUB: PLAYER 0x005a8bd0
-// STUB: STUDIO 0x00618890
-__declspec(noinline) void SharedScopeDictionary::receive(RakNet::BitStream& stream, RBX::Guid::Scope& scope)
+// FUNCTION: PLAYER 0x005a8bd0
+// FUNCTION: STUDIO 0x00618890
+void SharedScopeDictionary::receive(RakNet::BitStream& stream, RBX::Guid::Scope& scope)
 {
-	STUB(0x005a8bd0);
-	RBX::Name::getNullName(); // stand-in cross-TU call: a same-TU STUB that clobbers nothing changes the caller's registers
+	std::string name;
+	ReceiverDictionary<std::string>::receive(stream, name);
+	scope.set(name);
 }
 
 // FUNCTION: PLAYER 0x005a8ce0
@@ -400,705 +402,703 @@ void IdSerializer::deserializeId(RakNet::BitStream& stream, RBX::Guid::Data& id)
 		id.index = 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: PLAYER 0x005aaa30
-// STUB: STUDIO 0x0061aa20
+// deserializeInstanceRef's assert stays on its 2013 line (1107), so the operators below use up its padding.
+} // namespace Network
+} // namespace RBX
+#include "Util/UDim.h"
+#include "Util/Faces.h"
+#include "Util/Axes.h"
+#include "Util/BrickColor.h"
+#include "Util/ContentId.h"
+#include "RbxG3D/RbxRay.h"
+#include <algorithm>
+#include <boost/bind.hpp>
+namespace RBX {
+
+// FUNCTION: PLAYER 0x005a6b40
+// FUNCTION: STUDIO 0x006165c0
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const BrickColor& value)
+{
+	// The nearest palette entry, so an off-palette color is rounded.
+	size_t i = value.getClosestPaletteIndex();
+	stream.WriteBits((const unsigned char*)&i, 6);
+	return stream;
+}
+
+// FUNCTION: PLAYER 0x005a7890
+// FUNCTION: STUDIO 0x00617510
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const RBX::ContentId& value)
+{
+	RBX::operator<<(stream, value.toString());
+	return stream;
+}
+
+// STUB: PLAYER 0x005a78b0
+// STUB: STUDIO 0x00617530
+template<>
+RakNet::BitStream& operator>>(RakNet::BitStream& stream, RBX::ContentId& value)
+{
+	std::string text;
+	RBX::operator>>(stream, text);
+	value = ContentId(text);
+	return stream;
+}
+
+// FUNCTION: PLAYER 0x005a7950
+// FUNCTION: STUDIO 0x006175d0
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const UDim& value)
+{
+	stream.Write(value.scale);
+	stream.Write((int)value.offset);
+	return stream;
+}
+
+// FUNCTION: PLAYER 0x005a79e0
+// FUNCTION: STUDIO 0x00617660
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const UDim2& value)
+{
+	RBX::operator<<(stream, value.x);
+	RBX::operator<<(stream, value.y);
+	return stream;
+}
+
+// FUNCTION: PLAYER 0x005a7a10
+// FUNCTION: STUDIO 0x00617690
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const Faces& value)
+{
+	stream.Write(value.normalIdMask);
+	return stream;
+}
+
+// Folded with Faces's.
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const Axes& value)
+{
+	stream.Write(value.axisMask);
+	return stream;
+}
+
+// FUNCTION: PLAYER 0x005a7a70
+// FUNCTION: STUDIO 0x006176f0
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const G3D::Color3& value)
+{
+	stream.Write(value.r);
+	stream.Write(value.g);
+	stream.Write(value.b);
+	return stream;
+}
+
+namespace Network {
+
+// FUNCTION: PLAYER 0x005a6b70
+// FUNCTION: STUDIO 0x006165f0
+inline bool brickEq(float a, float b)
+{
+	return (a == b) || (fabs(a - b) <= 0.0005f);
+}
+
+// Whether v fits readBrickVector's three 11-bit integers exactly: halves in x and z, tenths in y.
+// FUNCTION: PLAYER 0x005a6ba0
+// FUNCTION: STUDIO 0x00616620
+static bool isBrickLocation(const G3D::Vector3& v, short& x, unsigned short& y, short& z)
+{
+	if (v.x >= 512.0f)
+		return false;
+	if (v.x <= -512.0f)
+		return false;
+	if (v.z >= 512.0f)
+		return false;
+	if (v.z <= -512.0f)
+		return false;
+	if (v.y >= 204.8f)
+		return false;
+	if (v.y < 0)
+		return false;
+
+	float dx(2 * v.x);
+	x = short(dx);
+	if (float(x) != dx)
+		return false;
+
+	float dz(2 * v.z);
+	z = short(dz);
+	if (float(z) != dz)
+		return false;
+
+	float dy(10 * v.y);
+	y = (unsigned short)dy;
+	if (!brickEq(y, dy))
+		return false;
+
+	return true;
+}
+
+// FUNCTION: PLAYER 0x005a7b30
+// FUNCTION: STUDIO 0x006177b0
+void writeBrickVector(RakNet::BitStream& stream, const G3D::Vector3& value)
+{
+	short x;
+	unsigned short y;
+	short z;
+	if (isBrickLocation(value, x, y, z))
+	{
+		RBX::operator<<(stream, true);
+		stream.WriteBits((const unsigned char*)&x, 11);
+		stream.WriteBits((const unsigned char*)&y, 11);
+		stream.WriteBits((const unsigned char*)&z, 11);
+	}
+	else
+	{
+		RBX::operator<<(stream, false);
+		RBX::operator<<(stream, value.x);
+		RBX::operator<<(stream, value.y);
+		RBX::operator<<(stream, value.z);
+	}
+}
+
+} // namespace Network
+
+// FUNCTION: PLAYER 0x005a7dc0
+// FUNCTION: STUDIO 0x00617a40
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const G3D::Vector2& value)
+{
+	RBX::operator<<(stream, value.x);
+	RBX::operator<<(stream, value.y);
+	return stream;
+}
+
+// FUNCTION: PLAYER 0x005a7df0
+// FUNCTION: STUDIO 0x00617a70
+template<>
+RakNet::BitStream& operator>>(RakNet::BitStream& stream, G3D::Vector2& value)
+{
+	RBX::operator>>(stream, value.x);
+	RBX::operator>>(stream, value.y);
+	return stream;
+}
+
+// FUNCTION: PLAYER 0x005a7f60
+// FUNCTION: STUDIO 0x00617be0
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const G3D::Vector3& value)
+{
+	RBX::operator<<(stream, value.x);
+	RBX::operator<<(stream, value.y);
+	RBX::operator<<(stream, value.z);
+	return stream;
+}
+
+// FUNCTION: PLAYER 0x005a7fa0
+// FUNCTION: STUDIO 0x00617c20
+template<>
+RakNet::BitStream& operator>>(RakNet::BitStream& stream, G3D::Vector3& value)
+{
+	RBX::operator>>(stream, value.x);
+	RBX::operator>>(stream, value.y);
+	RBX::operator>>(stream, value.z);
+	return stream;
+}
+
+// FUNCTION: PLAYER 0x005a7fd0
+// FUNCTION: STUDIO 0x00617c50
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, short value)
+{
+	stream.Write(value);
+	return stream;
+}
+
+// FUNCTION: PLAYER 0x005a8050
+// FUNCTION: STUDIO 0x00617cd0
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const G3D::Vector3int16& value)
+{
+	RBX::operator<<(stream, value.x);
+	RBX::operator<<(stream, value.y);
+	RBX::operator<<(stream, value.z);
+	return stream;
+}
+
+// STUB: PLAYER 0x005a8090
+// STUB: STUDIO 0x00617d10
+template<>
+RakNet::BitStream& operator>>(RakNet::BitStream& stream, G3D::Vector3int16& value)
+{
+	RBX::operator>>(stream, value.x);
+	RBX::operator>>(stream, value.y);
+	RBX::operator>>(stream, value.z);
+	return stream;
+}
+
+// FUNCTION: PLAYER 0x005a80c0
+// FUNCTION: STUDIO 0x00617d40
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const G3D::Vector2int16& value)
+{
+	RBX::operator<<(stream, value.x);
+	RBX::operator<<(stream, value.y);
+	return stream;
+}
+
+// STUB: PLAYER 0x005a80f0
+// STUB: STUDIO 0x00617d70
+template<>
+RakNet::BitStream& operator>>(RakNet::BitStream& stream, G3D::Vector2int16& value)
+{
+	RBX::operator>>(stream, value.x);
+	RBX::operator>>(stream, value.y);
+	return stream;
+}
+
+namespace Network {
+static void rationalize(G3D::CoordinateFrame& value)
+{
+	if (!value.translation.isFinite())
+		value.translation = G3D::Vector3(0, -1e6, 0);
+	else
+		value.translation = G3D::clamp(G3D::Vector3(-1e6, -1e6, -1e6), value.translation, G3D::Vector3(1e6, 1e6, 1e6));
+}
+} // namespace Network
+
+// FUNCTION: PLAYER 0x005a8120
+// FUNCTION: STUDIO 0x00617da0
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const G3D::CoordinateFrame& value)
+{
+	G3D::CoordinateFrame cf = value;
+	Network::rationalize(cf);
+	Network::writeBrickVector(stream, cf.translation);
+
+	const bool isAxisAligned = Math::isAxisAligned(cf.rotation);
+	RBX::operator<<(stream, isAxisAligned);
+	if (isAxisAligned)
+	{
+		const int orientId = Math::getOrientId(cf.rotation);
+		stream.WriteBits((const unsigned char*)&orientId, 6);
+	}
+	else
+	{
+		Quaternion q(cf.rotation);
+		stream.WriteFloat16(q.w, -1.0f, 1.0f);
+		stream.WriteFloat16(q.x, -1.0f, 1.0f);
+		stream.WriteFloat16(q.y, -1.0f, 1.0f);
+		stream.WriteFloat16(q.z, -1.0f, 1.0f);
+	}
+	return stream;
+}
+
+// FUNCTION: PLAYER 0x005a8430
+// FUNCTION: STUDIO 0x006180b0
+template<>
+RakNet::BitStream& operator>>(RakNet::BitStream& stream, UDim& value)
+{
+	RBX::operator>>(stream, value.scale);
+	int offset;
+	RBX::operator>>(stream, offset);
+	value.offset = offset;
+	return stream;
+}
+
+// FUNCTION: PLAYER 0x005a8460
+// FUNCTION: STUDIO 0x006180e0
+template<>
+RakNet::BitStream& operator>>(RakNet::BitStream& stream, UDim2& value)
+{
+	RBX::operator>>(stream, value.x);
+	RBX::operator>>(stream, value.y);
+	return stream;
+}
+
+// FUNCTION: PLAYER 0x005a84b0
+// FUNCTION: STUDIO 0x00618130
+template<>
+RakNet::BitStream& operator>>(RakNet::BitStream& stream, RbxRay& value)
+{
+	RBX::operator>>(stream, const_cast<G3D::Vector3&>(value.origin()));
+	RBX::operator>>(stream, const_cast<G3D::Vector3&>(value.direction()));
+	return stream;
+}
+
+// FUNCTION: PLAYER 0x005a8500
+// FUNCTION: STUDIO 0x00618180
+template<>
+RakNet::BitStream& operator>>(RakNet::BitStream& stream, Faces& value)
+{
+	RBX::operator>>(stream, value.normalIdMask);
+	return stream;
+}
+
+// Folded with Faces's.
+template<>
+RakNet::BitStream& operator>>(RakNet::BitStream& stream, Axes& value)
+{
+	RBX::operator>>(stream, value.axisMask);
+	return stream;
+}
+
+// Folded with Vector3's.
+template<>
+RakNet::BitStream& operator>>(RakNet::BitStream& stream, G3D::Color3& value)
+{
+	RBX::operator>>(stream, value.r);
+	RBX::operator>>(stream, value.g);
+	RBX::operator>>(stream, value.b);
+	return stream;
+}
+
+// FUNCTION: PLAYER 0x005a8520
+// FUNCTION: STUDIO 0x006181a0
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, RBX::SystemAddress value)
+{
+	RBX::operator<<(stream, value.binaryAddress);
+	stream.Write(value.port);
+	return stream;
+}
+
+// FUNCTION: PLAYER 0x005a8580
+// FUNCTION: STUDIO 0x00618200
+template<>
+RakNet::BitStream& operator>>(RakNet::BitStream& stream, RBX::SystemAddress& value)
+{
+	RBX::operator>>(stream, value.binaryAddress);
+	stream.Read(value.port);
+	return stream;
+}
+
+// FUNCTION: PLAYER 0x005a8c70
+// FUNCTION: STUDIO 0x00618930
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const RBX::RbxRay& value)
+{
+	RBX::operator<<(stream, value.origin());
+	RBX::operator<<(stream, value.direction());
+	return stream;
+}
+
+namespace Network {
+
+// FUNCTION: PLAYER 0x005a85b0
+// FUNCTION: STUDIO 0x00618230
+template<>
+void serialize<RBX::ContentId>(const ConstProperty& property, RakNet::BitStream& bitStream)
+{
+	RBX::operator<<(bitStream, property.getStringValue());
+}
+
+// STUB: PLAYER 0x005a8610
+// STUB: STUDIO 0x00618290
+template<>
+void deserialize<RBX::ContentId>(Property& property, RakNet::BitStream& bitStream)
+{
+	std::string value;
+	RBX::operator>>(bitStream, value);
+	if (property.getInstance())
+		property.setStringValue(value);
+}
+
+// Folded with deserialize<ContentId>.
+void deserializeStringProperty(Property& property, RakNet::BitStream& bitStream)
+{
+	std::string value;
+	RBX::operator>>(bitStream, value);
+	if (property.getInstance())
+		property.setStringValue(value);
+}
+
+// FUNCTION: PLAYER 0x005a9460
+// FUNCTION: STUDIO 0x00619120
+template<>
+void serialize<UDim>(const ConstProperty& property, RakNet::BitStream& bitStream)
+{
+	RBX::operator<<(bitStream, property.getValue<UDim>());
+}
+
+// FUNCTION: PLAYER 0x005a9480
+// FUNCTION: STUDIO 0x00619140
+template<>
+void deserialize<UDim>(Property& property, RakNet::BitStream& bitStream)
+{
+	UDim value;
+	RBX::operator>>(bitStream, value);
+	if (property.getInstance())
+		property.setValue(value);
+}
+
+// FUNCTION: PLAYER 0x005a94e0
+// FUNCTION: STUDIO 0x006191a0
+template<>
+void serialize<UDim2>(const ConstProperty& property, RakNet::BitStream& bitStream)
+{
+	RBX::operator<<(bitStream, property.getValue<UDim2>());
+}
+
+// FUNCTION: PLAYER 0x005a9520
+// FUNCTION: STUDIO 0x006191e0
+template<>
+void deserialize<UDim2>(Property& property, RakNet::BitStream& bitStream)
+{
+	UDim2 value;
+	RBX::operator>>(bitStream, value);
+	if (property.getInstance())
+		property.setValue(value);
+}
+
+// FUNCTION: PLAYER 0x005a95b0
+// FUNCTION: STUDIO 0x00619270
+template<>
+void serialize<RBX::RbxRay>(const ConstProperty& property, RakNet::BitStream& bitStream)
+{
+	RBX::operator<<(bitStream, property.getValue<RBX::RbxRay>());
+}
+
+// FUNCTION: PLAYER 0x005a9600
+// FUNCTION: STUDIO 0x006192c0
+template<>
+void deserialize<RBX::RbxRay>(Property& property, RakNet::BitStream& bitStream)
+{
+	RBX::RbxRay value;
+	RBX::operator>>(bitStream, value);
+	if (property.getInstance())
+		property.setValue(value);
+}
+
+// FUNCTION: PLAYER 0x005a96d0
+// FUNCTION: STUDIO 0x00619390
+template<>
+void serialize<Faces>(const ConstProperty& property, RakNet::BitStream& bitStream)
+{
+	RBX::operator<<(bitStream, property.getValue<Faces>());
+}
+
+// FUNCTION: PLAYER 0x005a96f0
+// FUNCTION: STUDIO 0x006193b0
+template<>
+void deserialize<Faces>(Property& property, RakNet::BitStream& bitStream)
+{
+	Faces value;
+	RBX::operator>>(bitStream, value);
+	if (property.getInstance())
+		property.setValue(value);
+}
+
+// FUNCTION: PLAYER 0x005a9730
+// FUNCTION: STUDIO 0x006193f0
+template<>
+void serialize<Axes>(const ConstProperty& property, RakNet::BitStream& bitStream)
+{
+	RBX::operator<<(bitStream, property.getValue<Axes>());
+}
+
+// FUNCTION: PLAYER 0x005a9750
+// FUNCTION: STUDIO 0x00619410
+template<>
+void deserialize<Axes>(Property& property, RakNet::BitStream& bitStream)
+{
+	Axes value;
+	RBX::operator>>(bitStream, value);
+	if (property.getInstance())
+		property.setValue(value);
+}
+
+// FUNCTION: PLAYER 0x005a9790
+// FUNCTION: STUDIO 0x00619450
+template<>
+void serialize<BrickColor>(const ConstProperty& property, RakNet::BitStream& bitStream)
+{
+	RBX::operator<<(bitStream, property.getValue<BrickColor>());
+}
+
+// FUNCTION: PLAYER 0x005a97d0
+// FUNCTION: STUDIO 0x00619490
+template<>
+void deserialize<BrickColor>(Property& property, RakNet::BitStream& bitStream)
+{
+	BrickColor value;
+	RBX::operator>>(bitStream, value);
+	if (property.getInstance())
+		property.setValue(value);
+}
+
+// FUNCTION: PLAYER 0x005aa430
+// FUNCTION: STUDIO 0x0061a2f0
+void IdSerializer::serializeId(RakNet::BitStream& stream, const Instance* instance)
+{
+	if (instance)
+	{
+		guidRegistry->registerGuid(instance);
+		RBX::Guid::Data id;
+		instance->getGuid().extract(id);
+		scopeNames.send(stream, id.scope);
+		stream.WriteBits((const unsigned char*)&id.index, guidIndexBits);
+	}
+	else
+	{
+		unsigned char id = 0;
+		stream.WriteBits(&id, 8);
+	}
+}
+
+// FUNCTION: PLAYER 0x005aa4b0
+// FUNCTION: STUDIO 0x0061a370
+void IdSerializer::serializeIdWithoutDictionary(RakNet::BitStream& stream, const Instance* instance)
+{
+	if (instance)
+	{
+		guidRegistry->registerGuid(instance);
+		RBX::Guid::Data id;
+		instance->getGuid().extract(id);
+		if (SFFlag::getDisableGuidStringCompression())
+		{
+			RakNet::RakString scope = id.scope.getName()->c_str();
+			stream.Write(scope);
+		}
+		else
+			RBX::operator<<(stream, id.scope.getName()->toString());
+		stream.WriteBits((const unsigned char*)&id.index, guidIndexBits);
+	}
+	else if (SFFlag::getDisableGuidStringCompression())
+		stream.Write(RakNet::RakString());
+	else
+		RBX::operator<<(stream, std::string());
+}
+
+// STUB: PLAYER 0x005a86f0
+// STUB: STUDIO 0x00618370
+void IdSerializer::deserializeIdWithoutDictionary(RakNet::BitStream& stream, RBX::Guid::Data& id)
+{
+	if (SFFlag::getDisableGuidStringCompression())
+	{
+		RakNet::RakString scope;
+		stream.Read(scope);
+		id.scope.set(scope.C_String());
+	}
+	else
+	{
+		std::string scope;
+		RBX::operator>>(stream, scope);
+		id.scope.set(scope);
+	}
+	if (!id.scope.isNull())
+	{
+		id.index = 0;
+		if (!stream.ReadBits((unsigned char*)&id.index, guidIndexBits))
+			throw std::runtime_error("BitStream >> RBX::Guid::Data failed");
+	}
+	else
+		id.index = 0;
+}
+
+// FUNCTION: PLAYER 0x005a6c90
+// FUNCTION: STUDIO 0x00616710
+void IdSerializer::serializeId(RakNet::BitStream& stream, const RBX::Guid::Data& id)
+{
+	scopeNames.send(stream, id.scope);
+	stream.WriteBits((const unsigned char*)&id.index, guidIndexBits);
+}
+
+// STUB: PLAYER 0x005aa3f0
+IdSerializer::Id IdSerializer::extractId(const Instance* instance)
+{
+	Id result;
+	if (instance)
+	{
+		guidRegistry->registerGuid(instance);
+		instance->getGuid().extract(result.id);
+		result.valid = true;
+	}
+	else
+		result.valid = false;
+	return result;
+}
+
+// FUNCTION: PLAYER 0x005a8690
+// FUNCTION: STUDIO 0x00618310
+void IdSerializer::sendId(RakNet::BitStream& stream, const Id& id)
+{
+	if (id.valid)
+		serializeId(stream, id.id);
+	else
+	{
+		unsigned char zero = 0;
+		stream.WriteBits(&zero, 8);
+	}
+}
+
+// FUNCTION: PLAYER 0x005aa380
+// FUNCTION: STUDIO 0x0061a240
+bool IdSerializer::canSerializeId(const Instance* instance)
+{
+	if (instance)
+	{
+		guidRegistry->registerGuid(instance);
+		RBX::Guid::Data id;
+		instance->getGuid().extract(id);
+		return scopeNames.canSend(id.scope);
+	}
+	return false;
+}
+
+// FUNCTION: PLAYER 0x005aa610
+// FUNCTION: STUDIO 0x0061a4d0
+void IdSerializer::serializeInstanceRef(const Instance* instance, RakNet::BitStream& bitStream)
+{
+	serializeId(bitStream, instance);
+}
+
+// FUNCTION: PLAYER 0x005aad50
+// FUNCTION: STUDIO 0x0061af80
+void IdSerializer::resolvePendingReferences(Instance* instance, RBX::Guid::Data id)
+{
+	WaitItemMap::iterator iter = waitItems.find(id);
+	if (iter != waitItems.end())
+	{
+		std::for_each(iter->second.begin(), iter->second.end(), boost::bind(&IdSerializer::setRefValue, this, _1, instance));
+		waitItems.erase(iter);
+	}
+}
+
+// FUNCTION: PLAYER 0x005aaee0
+// FUNCTION: STUDIO 0x0061b1e0
+void IdSerializer::addPendingRef(const Reflection::RefPropertyDescriptor* desc, boost::shared_ptr<Instance> instance, RBX::Guid::Data id)
+{
+	WaitItem item = { desc, instance };
+	waitItems[id].push_back(item);
+}
+
+// FUNCTION: PLAYER 0x005aa770
+// FUNCTION: STUDIO 0x0061a630
+bool IdSerializer::trySerializeId(RakNet::BitStream& stream, const Instance* instance)
+{
+	if (instance)
+	{
+		guidRegistry->registerGuid(instance);
+		RBX::Guid::Data id;
+		instance->getGuid().extract(id);
+		if (!scopeNames.trySend(stream, id.scope))
+			return false;
+		stream.WriteBits((const unsigned char*)&id.index, guidIndexBits);
+		return true;
+	}
+	else
+	{
+		unsigned char id = 0;
+		stream.WriteBits(&id, 8);
+		return true;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: PLAYER 0x005aaa30
+// FUNCTION: STUDIO 0x0061aa20
 bool IdSerializer::deserializeInstanceRef(RakNet::BitStream& stream, Instance*& instance, RBX::Guid::Data& id)
 {
 	deserializeId(stream, id);
@@ -1178,3 +1178,10 @@ IdSerializer::IdSerializer()
 
 } // namespace Network
 } // namespace RBX
+
+// Fast variables 2013 registers from this object (initializers from PLAYER 0x00a61db0, STUDIO 0x00b0f630).
+#include "FastLog.h"
+SYNCHRONIZED_FASTFLAGVARIABLE(AllowPhysicsPacketCompression, false)
+SYNCHRONIZED_FASTFLAGVARIABLE(DisableGuidStringCompression, false)
+DYNAMIC_FASTFLAGVARIABLE(AllowHeavyCompression, true)
+DYNAMIC_FASTINTVARIABLE(PhysicsCompressionSizeFilter, 50)

@@ -1,0 +1,15 @@
+diff -ru a/reccmp/compare/type_layout.py b/reccmp/compare/type_layout.py
+--- a/reccmp/compare/type_layout.py	2026-12-27 19:41:06.208674389 -0500
++++ b/reccmp/compare/type_layout.py	2026-12-27 19:41:06.226674210 -0500
+@@ -192,7 +192,10 @@
+ 
+         if t.kind == TypeKind.ARRAY:
+             element = types.get(types.element_type(t.key))
+-            assert element.size
++            if not element.size:
++                # OGRE: an array of an incomplete local struct (ATL::CRegParser::VTFromRegType's
++                # typemap) has no element size in a VC9 PDB; leave the plain offset.
++                break
+ 
+             array_idx = offset // element.size
+             type_key = element.key

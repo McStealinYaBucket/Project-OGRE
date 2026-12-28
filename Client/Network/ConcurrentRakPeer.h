@@ -148,7 +148,7 @@ namespace Network {
 		/*override*/ Error error(const Stats& stats);                                    // vtable+0x08
 		/*override*/ TaskScheduler::StepResult stepDataModelJob(const Stats& stats);     // vtable+0x18
 
-		// STUB: PLAYER 0x005c4680
+		// PLAYER 0x005c4680 (marker in the .cpp)
 		void updateStats(StatsMap::value_type& x);
 
 	private:

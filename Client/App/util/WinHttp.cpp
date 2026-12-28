@@ -3,7 +3,7 @@
 // (App/util/WinHttp.cpp). PLAYER 0x008239b0-0x00826990 holds this object's template bodies and
 // 0x00826990 the request driver. Differences from 2016 seen in the 2013 bytes: no contentType or
 // CSRF handling, no external-request timeout or transfer-encoding checks, the cookie switch is
-// behind FFlag::WinHttpDisableCookies (registered at 0x00a800f0), the body is read before the
+// behind DFFlag::WinHttpDisableCookies (registered at 0x00a800f0), the body is read before the
 // status code is queried, and any status other than 200 throws.
 
 #include "stdafx.h"
@@ -35,7 +35,7 @@ namespace io = boost::iostreams;
 #include <boost/algorithm/string.hpp>
 #include <boost/scoped_ptr.hpp>
 
-FASTFLAGVARIABLE(WinHttpDisableCookies, false)
+DYNAMIC_FASTFLAGVARIABLE(WinHttpDisableCookies, false)
 
 class WINHTTPHINTERNET : boost::noncopyable
 {
@@ -105,7 +105,7 @@ namespace RBX
 	}
 
 	// FUNCTION: PLAYER 0x00826990
-	// FUNCTION: STUDIO 0x0091cd80
+	// STUB: STUDIO 0x0091cd80
 	void Http::httpGetPostWinHttp(bool isPost, std::istream& data, bool compressData, const std::map<std::string, std::string>& additionalHeaders, bool externalRequest, std::string& response)
 	{
 		std::string theUrl = alternateUrl.empty() ? url : alternateUrl;
@@ -135,7 +135,7 @@ namespace RBX
 		WINHTTPHINTERNET hRequest = ::WinHttpOpenRequest( hConnect, isPost ? L"POST" : L"GET", CComBSTR(p.c_str()), NULL, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, isHttps ? WINHTTP_FLAG_SECURE : 0);
 		ThrowIfFailure(hRequest!=NULL, "WinHttpOpenRequest");
 
-		if (FFlag::WinHttpDisableCookies)
+		if (DFFlag::WinHttpDisableCookies)
 		{
 			DWORD optionValue = WINHTTP_DISABLE_COOKIES;
 			ThrowIfFailure(TRUE==::WinHttpSetOption(hRequest, WINHTTP_OPTION_DISABLE_FEATURE, &optionValue, sizeof(optionValue)),"WinHttpSetOption");

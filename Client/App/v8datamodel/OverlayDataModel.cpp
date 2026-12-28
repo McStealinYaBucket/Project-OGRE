@@ -56,3 +56,9 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+// Fast variables 2013 registers from this object (initializers from PLAYER 0x00a6a190, STUDIO 0x00b28e80).
+#include "FastLog.h"
+DYNAMIC_FASTINTVARIABLE(MaxNumConnectToGameRetries, 3)
+DYNAMIC_FASTINTVARIABLE(WaitTimeSecondsForGameConnect, 2)
+DYNAMIC_FASTINTVARIABLE(MaxConnectToGameWaitTimeSecs, 15)

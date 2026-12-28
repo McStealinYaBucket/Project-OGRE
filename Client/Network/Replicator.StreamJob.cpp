@@ -1,26 +1,27 @@
 // Network/Replicator.StreamJob.cpp -- October 2013, partial (see Replicator.StreamJob.h).
 
 #include "Replicator.StreamJob.h"
+#include "FastLog.h"
 #include "decomp.h"
+
+DYNAMIC_FASTINTVARIABLE(MaxStreamPacketsPerStep, 16)
+DYNAMIC_FASTINTVARIABLE(MaxServerStreamRegionRadius, 16)
 
 namespace RBX {
 namespace Network {
 
+// STUB: PLAYER 0x005d0a70
+// STUB: STUDIO 0x0066f260
 Replicator::StreamJob::StreamRegionIterator::StreamRegionIterator(Replicator& replicator)
-	: worldMinRegion(0, 0, 0)
-	, worldMaxRegion(0, 0, 0)
-	, currentRegion(0, 0, 0)
-	, centerRegion(Vector3int32::maxInt())
-	, regionRadius(0)
+	: regionRadius(0)
 	, clientMaxRegionRadius(0x7FFF)
-	, serverMaxRegionRadius(16)
-	, centerPosition(0, -10000, 0)
+	, serverMaxRegionRadius(DFInt::MaxServerStreamRegionRadius)
 	, workspace(ServiceProvider::find<Workspace>(&replicator))
 {
 }
 
-// STUB: PLAYER 0x005ceac0
-// STUB: STUDIO 0x0066d8c0
+// FUNCTION: PLAYER 0x005ceac0
+// FUNCTION: STUDIO 0x0066d8c0
 Extents Replicator::StreamJob::StreamRegionIterator::possibleExtentsStreamed() const
 {
 	Vector3int32 min = (centerRegion + Vector3int32(-regionRadius, -regionRadius, -regionRadius)).value();
@@ -50,8 +51,8 @@ __declspec(noinline) void Replicator::StreamJob::receiveInstanceGcMessage(const 
 	RBX::Name::getNullName(); // stand-in cross-TU call: a same-TU STUB that clobbers nothing changes the caller's registers
 }
 
-// STUB: PLAYER 0x005d2860
-// STUB: STUDIO 0x00671010
+// FUNCTION: PLAYER 0x005d2860
+// FUNCTION: STUDIO 0x00671010
 void Replicator::StreamJob::readRegionRemoval(RakNet::BitStream& bitStream)
 {
 	StreamRegion::Id regionId;
@@ -92,8 +93,8 @@ void Replicator::StreamJob::readRegionRemoval(RakNet::BitStream& bitStream)
 
 // 94.1%: our Guid::Data local runs Guid::Scope's default ctor (name = &Name::getNullName()); 2013's (and
 // iOS's) local is not initialized, so 2013's Scope has no initializing default ctor (App's Util/Guid.h).
-// STUB: PLAYER 0x005d29f0
-// STUB: STUDIO 0x006711a0
+// FUNCTION: PLAYER 0x005d29f0
+// FUNCTION: STUDIO 0x006711a0
 void Replicator::StreamJob::readInstanceRemoval(RakNet::BitStream& bitStream)
 {
 	Guid::Data id;
@@ -103,3 +104,7 @@ void Replicator::StreamJob::readInstanceRemoval(RakNet::BitStream& bitStream)
 
 } // namespace Network
 } // namespace RBX
+
+// Fast variables 2013 registers from this object (initializers from PLAYER 0x00a63380, STUDIO 0x00b102d0).
+#include "FastLog.h"
+LOGVARIABLE(NetworkStreaming, 0)

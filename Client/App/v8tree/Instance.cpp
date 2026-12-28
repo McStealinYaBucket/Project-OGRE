@@ -1194,3 +1194,7 @@ DECOMP_SIZE_ASSERT(RBX::Reflection::EventSource, 0x4);
 DECOMP_SIZE_ASSERT(RBX::Reflection::DescribedBase, 0x10);
 DECOMP_SIZE_ASSERT(RBX::Limits::Countable, 0x8);
 DECOMP_SIZE_ASSERT(RBX::Instance, 0x60);
+
+// Fast variables 2013 registers from this object (initializers from PLAYER 0x00a64490, STUDIO 0x00b15200).
+#include "FastLog.h"
+FASTFLAGVARIABLE(FastClone, false)

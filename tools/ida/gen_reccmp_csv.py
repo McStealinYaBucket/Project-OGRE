@@ -798,6 +798,35 @@ def true_size(im, a, size, nxt):
     return end + len(tail) - a
 
 
+# A fast variable's dynamic initializer (FastLog.h RBX_FASTVAR / RBX_FASTVAR_SYNC): push kind; push isSync (0, or
+# &var##IsSync when synchronized); push &var; push "var"; call Log.dll's Register*; add esp,10h; mov [var##Initer],eax; ret.
+FASTVAR = re.compile(rb"\x6a(.)(?:\x6a\x00|\x68.{4})\x68.{4}\x68(.{4})\xe8(.{4})\x83\xc4\x10\xa3.{4}\xc3", re.S)
+FASTVAR_NS = {"RegisterLogGroup": "FLog", "RegisterFlag": "FFlag", "RegisterInt": "FInt", "RegisterString": "FString"}
+
+
+def fastvar_initializers(im, funcs, imports):
+    """{address: decorated name} of the fast-variable initializers, read from their own call: the callee
+    is a `jmp [IAT]` thunk to the Register* export (imports: {slot: name}), which with the kind gives the
+    namespace. Our copy is a static, so it pairs by proc name (2026-12-27: 331 PLAYER, 352 STUDIO)."""
+    out = {}
+    for a in funcs:
+        m = FASTVAR.match(im.b(a, 40)) if im.in_text(a) else None
+        if not m:
+            continue
+        callee = a + m.end(3) + struct.unpack("<i", m.group(3))[0]
+        thunk = im.b(callee, 6) if im.in_text(callee) else b""
+        fn = re.search(r"\?(Register\w+)@FLog", imports.get(struct.unpack("<I", thunk[2:])[0], "")) \
+            if thunk[:2] == b"\xff\x25" else None
+        kind = m.group(1)[0]
+        if not fn or fn.group(1) not in FASTVAR_NS or kind > 2:
+            continue
+        s = struct.unpack("<I", m.group(2))[0] - im.base
+        name = bytes(im.img[s:im.img.index(b"\0", s)]).decode("latin1")
+        if re.fullmatch(r"\w+", name):
+            out[a] = f"??__E{name}Initer@{('', 'D', 'S')[kind]}{FASTVAR_NS[fn.group(1)]}@@YAXXZ"
+    return out
+
+
 def adjustor_thunk(body):
     return any(len(body) == n and rx.match(body) for rx, n in ADJUSTOR)
 
@@ -1091,6 +1120,13 @@ def gen(target, build=BUILD, json_path=None):
         have = {int(r["address"], 16) for r in rows}
         rows += [{"address": f"0x{a:08x}", "name": n, "demangled": d, "kind": "func", "size": "0", "source": "match:"}
                  for (t, a), (n, d) in sorted(MATCH_FIX.items()) if t == target and a not in have]
+        # address -> import name: PLAYER's linker IAT, else the loader's import directory
+        imports = {a: str(n) for a, n in slots.items()} or \
+            {i.address: (i.name or b"").decode() for d in getattr(im.pe, "DIRECTORY_ENTRY_IMPORT", []) for i in d.imports}
+        fastvars = fastvar_initializers(im, starts, imports)
+        rows += [{"address": f"0x{a:08x}", "name": n, "demangled": "", "kind": "func", "size": "0", "source": "str:"}
+                 for a, n in sorted(fastvars.items()) if a not in have]
+        print(f"  {target}: {len(fastvars)} fast-variable initializers named by their Register* call")
         for r in rows:
             a = int(r["address"], 16)
             if (target, a) in MATCH_FIX and r["source"] == "match:":
@@ -1273,7 +1309,8 @@ def gen(target, build=BUILD, json_path=None):
     used_name = {r[1] for r in names["symbols"]}
     for a, (nm, dem, src) in sorted(decorated.items()):
         d = dres[a]
-        c_name = not nm.startswith(("?", "_"))  # a C function or a static: pairs by our PDB proc name
+        # a C function or a static (a dynamic initializer is one): pairs by our PDB proc name
+        c_name = not nm.startswith(("?", "_")) or nm.startswith("??__E")
         why = "held by another row" if a in held else \
             ("name paired elsewhere" if nm in used_name else None) if c_name else \
             "not in our link" if not d else "symbol paired elsewhere" if d in used_sym else None
@@ -1285,7 +1322,7 @@ def gen(target, build=BUILD, json_path=None):
         else:
             used_sym.add(d)
         dstats["paired"] = dstats.get("paired", 0) + 1
-        typ = "library" if src == "lib:" or not roblox(nm) else ""
+        typ = "library" if src == "lib:" or not (roblox(nm) or a in fastvars) else ""
         names["symbols"].append((f"{a:08x}", nm if c_name else dem, "" if c_name else d, typ))
     # An oracle label (no symbol) at an address a marker owns would rename the original under the marker:
     # a SYNTHETIC/TEMPLATE nameref then looks up a name the original no longer carries and never pairs

@@ -9,7 +9,7 @@ REFLECTION_BEGIN(); REFLECTION_END();
 namespace RBX { RBX_REGISTER_CLASS(RBX::Selection); }
 namespace RBX {
 
-// STUB: PLAYER 0x0086b070
+// FUNCTION: PLAYER 0x0086b070
 // STUB: STUDIO 0x0079f000
 Selection::Selection()
 	: selection(Instances())
@@ -17,37 +17,37 @@ Selection::Selection()
 	setName("Selection");
 	selectionChanged.connect(boost::bind(&Selection::propagateChangeSignalToLua, this, _1));
 }
-// STUB: PLAYER 0x00869e20
-// STUB: STUDIO 0x0079dc50
+// FUNCTION: PLAYER 0x00869e20
+// FUNCTION: STUDIO 0x0079dc50
 Selection::~Selection()
 {
-	RBXASSERT(size() == 0);
+	RBXASSERT(size()==0);
 	RBXASSERT(connections.empty());
 }
 
-// STUB: PLAYER 0x00869b60
-// STUB: STUDIO 0x0079d990
+// FUNCTION: PLAYER 0x00869b60
+// FUNCTION: STUDIO 0x0079d990
 void Selection::connect(Instance* instance)
 {
 	RBXASSERT_SLOW(connections.find(instance) == connections.end());
 	connections[instance] = instance->ancestryChangedSignal.connect(boost::bind(&Selection::onAncestryChanged, this, instance));
 }
 
-// STUB: PLAYER 0x00868d20
+// FUNCTION: PLAYER 0x00868d20
 // STUB: STUDIO 0x0079d1b0
 void Selection::disconnect(Instance* instance) {
 	// The map owns one ancestry connection per selected instance.
 	// erase() follows disconnect(), matching the 2013 call order.
 	// Its assert belongs on Selection.cpp:42 in both targets.
-	RBXASSERT(connections.find(instance) != connections.end());
+	RBXASSERT(connections.find(instance)!=connections.end());
 	Connections::iterator iter = connections.find(instance); iter->second.disconnect(); connections.erase(iter);
 }
 
-// STUB: PLAYER 0x00869c00
-// STUB: STUDIO 0x0079da30
+// FUNCTION: PLAYER 0x00869c00
+// FUNCTION: STUDIO 0x0079da30
 void Selection::propagateChangeSignalToLua(const RBX::SelectionChanged& event) { luaSelectionChanged(); }
 
-// STUB: PLAYER 0x00869ff0
+// FUNCTION: PLAYER 0x00869ff0
 // STUB: STUDIO 0x0079de20
 void Selection::toggleSelection(Instance* instance)
 {
@@ -69,13 +69,13 @@ void Selection::toggleSelection(Instance* instance)
 		raiseRemoved(shared);
 	}
 }
-// STUB: PLAYER 0x0086a1d0
+// FUNCTION: PLAYER 0x0086a1d0
 // STUB: STUDIO 0x0079e000
 void Selection::addToSelection(Instance* instance) {
 	RBXASSERT(!DataModel::get(this) || DataModel::get(this)->write_requested);
 	shared_ptr<Instance> shared = shared_from(instance);
 
-	RBXASSERT(instance != NULL);
+	RBXASSERT(instance!=NULL);
 	shared_ptr<Instances> sel = selection.write();
 	Instances::const_iterator it = std::find(sel->begin(), sel->end(), shared);
 	if (it == sel->end())
@@ -84,8 +84,8 @@ void Selection::addToSelection(Instance* instance) {
 		connect(shared.get());
 		raiseAdded(shared);
 	} }
-// STUB: PLAYER 0x0086a3c0
-// STUB: STUDIO 0x0079e1f0
+// FUNCTION: PLAYER 0x0086a3c0
+// FUNCTION: STUDIO 0x0079e1f0
 void Selection::clearSelection() {
 	RBXASSERT(!DataModel::get(this) || DataModel::get(this)->write_requested);
 	while (selection->size() > 0)
@@ -103,7 +103,7 @@ void Selection::removeFilteredSelection(ISelectionBase* fs)
 {
 	filteredSelections.erase(std::find(filteredSelections.begin(), filteredSelections.end(), fs));
 }
-// STUB: PLAYER 0x00869c10
+// FUNCTION: PLAYER 0x00869c10
 // STUB: STUDIO 0x0079da40
 void Selection::raiseAdded(shared_ptr<Instance> instance)
 {
@@ -113,7 +113,7 @@ void Selection::raiseAdded(shared_ptr<Instance> instance)
 	selectionChanged(boost::cref(event));
 }
 
-// STUB: PLAYER 0x00869d10
+// FUNCTION: PLAYER 0x00869d10
 // STUB: STUDIO 0x0079db40
 void Selection::raiseRemoved(shared_ptr<Instance> source)
 {
@@ -123,7 +123,7 @@ void Selection::raiseRemoved(shared_ptr<Instance> source)
 	selectionChanged(boost::cref(event));
 }
 
-// STUB: PLAYER 0x0086a5c0
+// FUNCTION: PLAYER 0x0086a5c0
 // STUB: STUDIO 0x0079e3f0
 void Selection::setSelection(Instance* instance)
 {
@@ -171,12 +171,12 @@ void Selection::setSelection(Instance* instance)
 // additional root-ancestor predicate.  These thirteen comment lines
 // also preserve the original removeFromSelection assert positions
 // at lines 178 and 179 without using #line directives.
-// STUB: PLAYER 0x0086aa30
-// STUB: STUDIO 0x0079e860
+// FUNCTION: PLAYER 0x0086aa30
+// FUNCTION: STUDIO 0x0079e860
 void Selection::removeFromSelection(Instance* instance)
 {
 	RBXASSERT(!DataModel::get(this) || DataModel::get(this)->write_requested);
-	RBXASSERT(instance != NULL);
+	RBXASSERT(instance!=NULL);
 
 	shared_ptr<Instances> sel = selection.write();
 	Instances::iterator iter = std::find(sel->begin(), sel->end(), shared_from(instance));

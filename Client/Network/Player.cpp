@@ -268,8 +268,8 @@ namespace Network {
 		Instance::setName(value);
 	}
 
-	// STUB: PLAYER 0x0053ace0
-	// STUB: STUDIO 0x005e9d50
+	// FUNCTION: PLAYER 0x0053ace0
+	// FUNCTION: STUDIO 0x005e9d50
 	void Player::setUserId(int value)
 	{
 		if (value != userId)
@@ -832,13 +832,6 @@ namespace Network {
 
 
 
-
-
-
-
-
-
-
 	// FUNCTION: PLAYER 0x005276b0
 	void Player::registerLocalPlayerNotIdle()
 	{
@@ -854,5 +847,19 @@ namespace Network {
 		STUB(0x00555820);
 	}
 
+	// Not written yet: fires and replicates the stats event (descriptor 0x00dd978c).
+	// STUB: PLAYER 0x0053feb0
+	void Player::reportStat(std::string stat)
+	{
+		STUB(0x0053feb0);
+	}
+
 } // namespace Network
 } // namespace RBX
+
+// Fast variables 2013 registers from this object (initializers from PLAYER 0x00a5f2d0, STUDIO 0x00b0c790).
+#include "FastLog.h"
+DYNAMIC_LOGVARIABLE(CrispUserIdExponentialBackoffLimitMultiplier, 0)
+FASTFLAGVARIABLE(NetworkCharacterAppearanceParallelLoad, false)
+DYNAMIC_FASTFLAGVARIABLE(UseKeyframeHumanoidAnimations, false)
+DYNAMIC_FASTFLAGVARIABLE(ValidateCharacterAppearanceUrl, false)

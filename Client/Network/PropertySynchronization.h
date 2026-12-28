@@ -119,8 +119,8 @@ public:
 	void expireItems() { Super::expireItems(); }
 	size_t itemCount() const { return Super::itemCount(); }
 
-	// STUB: PLAYER 0x00578a70
-	// STUB: STUDIO 0x00657d20
+	// FUNCTION: PLAYER 0x00578a70
+	// FUNCTION: STUDIO 0x00657d20
 	void onPropertyChanged(Reflection::ConstProperty prop)
 	{
 		std::pair<Map::iterator, bool> pair = map.insert(Map::value_type(detail::PropertyKey(prop), detail::MasterItem()));
@@ -152,7 +152,7 @@ public:
 
 		if (createdItem)
 		{
-			RBXASSERT(item.version == 0);
+			RBXASSERT(item.version==0);
 			RBXASSERT(!item.isVersionSent);
 			item.expiration = RBX::Time::now<RBX::Time::Fast>() + expirationTime;
 			expirationQueue.push(detail::PropertyKey(prop));
@@ -165,8 +165,8 @@ public:
 		}
 	}
 
-	// STUB: PLAYER 0x00578e70
-	// STUB: STUDIO 0x00658120
+	// FUNCTION: PLAYER 0x00578e70
+	// FUNCTION: STUDIO 0x00658120
 	FilterResult onReceivedPropertyChanged(Reflection::ConstProperty prop)
 	{
 		Map::iterator iter = map.find(detail::PropertyKey(prop));
@@ -181,8 +181,8 @@ public:
 		return Reject;
 	}
 
-	// STUB: PLAYER 0x00578df0
-	// STUB: STUDIO 0x006580a0
+	// FUNCTION: PLAYER 0x00578df0
+	// FUNCTION: STUDIO 0x006580a0
 	void onReceivedAcknowledgement(Reflection::ConstProperty prop, int version)
 	{
 		Map::iterator iter = map.find(detail::PropertyKey(prop));

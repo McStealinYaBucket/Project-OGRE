@@ -1306,8 +1306,8 @@ namespace RBX {
 	{
 	}
 
-	// STUB: PLAYER 0x008575a0
-	// STUB: STUDIO 0x00781d00
+	// FUNCTION: PLAYER 0x008575a0
+	// FUNCTION: STUDIO 0x00781d00
 	static bool HasTrueProperty(const char* propertyName, shared_ptr<Instance> instance)
 	{
 		if (Reflection::PropertyDescriptor* desc = instance->findPropertyDescriptor(propertyName))
@@ -1532,8 +1532,8 @@ namespace RBX {
 		STUB(0x0085b9a0);
 	}
 
-	// STUB: PLAYER 0x0085bbd0
-	// STUB: STUDIO 0x007864c0
+	// FUNCTION: PLAYER 0x0085bbd0
+	// FUNCTION: STUDIO 0x007864c0
 	bool BoolPropertyVerb::isChecked() const
 	{
 		return std::find_if(selection->begin(), selection->end(),
@@ -1585,8 +1585,8 @@ namespace RBX {
 		STUB(0x0085c3f0);
 	}
 
-	// STUB: PLAYER 0x0085c480
-	// STUB: STUDIO 0x00786d70
+	// FUNCTION: PLAYER 0x0085c480
+	// FUNCTION: STUDIO 0x00786d70
 	bool EditSelectionVerb::isEnabled() const
 	{
 		return selection->size() > 0;

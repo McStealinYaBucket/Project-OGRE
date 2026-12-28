@@ -6,7 +6,10 @@
 
 namespace DFFlag {
 
-	bool PromoteAssemblyModifications = false;
-	bool GetAccurateScriptInfoResultsFromScriptContext = false;	/* 2013 default (batch770:380 reads it; no delivery system) */
-
 } // namespace DFFlag
+
+// Registered in 2013 by the files that use them (their own initializer blocks), not yet moved there.
+// Defaults are the originals' .data/.bss values.
+#include "FastLog.h"
+DYNAMIC_FASTFLAGVARIABLE(PromoteAssemblyModifications, false)
+DYNAMIC_FASTFLAGVARIABLE(GetAccurateScriptInfoResultsFromScriptContext, false)

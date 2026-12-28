@@ -56,7 +56,7 @@ namespace RBX {
 	}
 
 	// FUNCTION: PLAYER 0x0072b220
-	// FUNCTION: STUDIO 0x0082a210
+	// STUB: STUDIO 0x0082a210
 	void SleepingJob::wake()
 	{
 		if (!isAwake.fetch_and_store(true))

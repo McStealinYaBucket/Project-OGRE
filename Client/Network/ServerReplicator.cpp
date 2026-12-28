@@ -74,8 +74,8 @@ bool ServerReplicator::canReplicateProperty(const Reflection::ConstProperty& pro
 	return true;
 }
 
-// FUNCTION: PLAYER 0x005719b0
-// FUNCTION: STUDIO 0x00654140
+// STUB: PLAYER 0x005719b0
+// STUB: STUDIO 0x00654140
 RakNet::PluginReceiveResult ServerReplicator::OnReceive(RakNet::Packet* packet)
 {
 	if (packet->systemAddress != remotePlayerId)
@@ -105,8 +105,8 @@ bool ServerReplicator::sendItemsPacket()
 }
 
 // The FLog::ForEachVariable visitor serializeSFFlags passes (2016 name; a file static).
-// STUB: PLAYER 0x00571af0
-// STUB: STUDIO 0x00654280
+// FUNCTION: PLAYER 0x00571af0
+// FUNCTION: STUDIO 0x00654280
 static void serializeSFFlag(const std::string& name, const std::string& value, void* context)
 {
 	RakNet::BitStream* bitStream = reinterpret_cast<RakNet::BitStream*>(context);
@@ -145,12 +145,6 @@ bool ServerReplicator::checkDistributedReceive(PartInstance* part)
 }
 
 // Blank lines: the asserts below sit on their 2013 lines (231, 243, 244).
-
-
-
-
-
-
 
 
 
@@ -291,6 +285,31 @@ __declspec(noinline) void ServerReplicator::readClientQuotaUpdate(RakNet::BitStr
 		streamJob->updateClientQuota(diff, maxRegionRadius);
 }
 
+// FUNCTION: PLAYER 0x005723d0
+// FUNCTION: STUDIO 0x00654810
+void ServerReplicator::processRequestCharacter(Instance* instance, RBX::Guid::Data id, unsigned int sendStats, std::string preferedSpawnName)
+{
+	if (settings().printInstances)
+		StandardOut::singleton()->printf(MESSAGE_INFO, "Received remotePlayer %s from %s", id.readableString().c_str(),
+			RakNetAddressToString(remotePlayerId).c_str());
+
+	if (!remotePlayer)
+	{
+		FASTLOG(FLog::Error, "RequestCharacter - RemotePlayer is null");
+		StandardOut::singleton()->printf(MESSAGE_ERROR, "RequestCharacter - RemotePlayer is null. %s", RakNetAddressToString(remotePlayerId).c_str());
+		throw std::runtime_error("remotePlayer is NULL");
+	}
+
+	if (remotePlayer.get() != instance)
+	{
+		FASTLOG(FLog::Error, "RequestCharacter - RemotePlayer is wrong");
+		throw std::runtime_error("remotePlayer is wrong");
+	}
+
+	processSendStats(sendStats);
+	installRemotePlayer(preferedSpawnName);
+}
+
 // FUNCTION: PLAYER 0x00572ec0
 // FUNCTION: STUDIO 0x00654e50
 void ServerReplicator::rebroadcastEvent(Reflection::EventInvocation& eventInvocation)
@@ -299,9 +318,30 @@ void ServerReplicator::rebroadcastEvent(Reflection::EventInvocation& eventInvoca
 }
 
 // STUB: PLAYER 0x00572ed0
-__declspec(noinline) void ServerReplicator::readRequestCharacter(RakNet::BitStream& bitStream)
+// STUB: STUDIO 0x00654e60
+void ServerReplicator::readRequestCharacter(RakNet::BitStream& bitStream)
 {
-	STUB(0x00572ed0);
+	unsigned int sendStats;
+	RBX::operator>>(bitStream, sendStats);
+
+	std::string spawnName;
+	RBX::operator>>(bitStream, spawnName);
+
+	Instance* instance;
+	RBX::Guid::Data id;
+	if (deserializeInstanceRef(bitStream, instance, id))
+	{
+		if (settings().printInstances)
+			StandardOut::singleton()->printf(MESSAGE_INFO, "Replication: %s:%s << %s", instance->getName().c_str(),
+				id.readableString().c_str(), RakNetAddressToString(remotePlayerId).c_str());
+		processRequestCharacter(instance, id, sendStats, spawnName);
+	}
+	else
+	{
+		FASTLOG(FLog::Error, "RequestCharacter - could not resolve RemotePlayer");
+		throw std::runtime_error(RBX::format("Couldn't resolve remotePlayer %s from %s", id.readableString().c_str(),
+			RakNetAddressToString(remotePlayerId).c_str()));
+	}
 }
 
 // FUNCTION: PLAYER 0x00573160
@@ -347,7 +387,8 @@ void ServerReplicator::onPropertyChanged(Instance* instance, const Reflection::P
 	propSync.onPropertyChanged(Reflection::ConstProperty(*descriptor, instance));
 }
 
-// STUB: PLAYER 0x005799f0
+// FUNCTION: PLAYER 0x005799f0
+// FUNCTION: STUDIO 0x00658c10
 void ServerReplicator::readPropAcknowledgement(RakNet::BitStream& bitStream)
 {
 	int version;

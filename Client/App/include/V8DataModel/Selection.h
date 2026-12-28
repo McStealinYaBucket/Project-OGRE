@@ -55,16 +55,16 @@ namespace RBX {
 		Selection();
 		~Selection();
 
-		// STUB: PLAYER 0x0070eb00
-		// STUB: STUDIO 0x00433740
+		// FUNCTION: PLAYER 0x0070eb00
+		// FUNCTION: STUDIO 0x00433740
 		size_t size() const { return selection->size(); }
 
 		shared_ptr<Instance> front() const { return selection->size() > 0 ? selection->front() : shared_ptr<Instance>(); }
 		shared_ptr<Instance> back() const { return selection->size() > 0 ? selection->back() : shared_ptr<Instance>(); }
 
-		// STUB: PLAYER 0x006d7380
+		// FUNCTION: PLAYER 0x006d7380
 		Instances::const_iterator begin() const { return selection->begin(); }
-		// STUB: PLAYER 0x006d73e0
+		// FUNCTION: PLAYER 0x006d73e0
 		Instances::const_iterator end() const { return selection->end(); }
 
 		const copy_on_write_ptr<Instances>& getSelection() const { return selection; }

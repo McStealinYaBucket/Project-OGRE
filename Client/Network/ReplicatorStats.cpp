@@ -31,19 +31,11 @@ ReplicatorStats::ReplicatorStats()
 	STUB(0x005d3950);
 }
 
-// Kept out of line for PingJob while sendDataPing is reconstructed.
-// STUB: PLAYER 0x0059cf00
-// STUB: STUDIO 0x00640250
-__declspec(noinline) void Replicator::sendDataPing()
+// FUNCTION: PLAYER 0x005d33f0
+// FUNCTION: STUDIO 0x006818f0
+void ReplicatorStats::incrementPacketsSent(PacketType type)
 {
-	STUB(0x0059cf00);
-}
-
-// STUB: STUDIO 0x00681860
-__declspec(noinline) void ReplicatorStats::incrementPacketsSent(PacketType type)
-{
-	(void)type;
-	STUB(0x00681860);
+	dataPacketSentTypes[type].increment();
 }
 
 } // namespace Network

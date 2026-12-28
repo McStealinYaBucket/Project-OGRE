@@ -34,3 +34,10 @@ template<> TypeRegistrar<ChangeHistoryService::RuntimeUndoBehavior> TypeRegistra
 
 } // namespace Reflection
 } // namespace RBX
+
+// Fast variables 2013 registers from this object (initializers from PLAYER 0x00a80200, STUDIO 0x00b13d40).
+#include "FastLog.h"
+FASTFLAGVARIABLE(MegaClusterChangeHistory, true)
+FASTFLAGVARIABLE(IsChangeHistoryRunAware, false)
+FASTFLAGVARIABLE(CameraChangeHistory, false)
+LOGVARIABLE(ChangeHistoryService, 0)

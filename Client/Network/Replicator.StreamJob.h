@@ -2,12 +2,13 @@
 
 // Network/Replicator.StreamJob.h -- October 2013, partial. Replicator+0x2184 holds it.
 // Layout evidence: RegionSet at +0x224, numClientInstanceQuota at +0x244,
-// regionIterator at +0x24c, readyToWork at +0x2a5.
+// regionIterator at +0x24c, readyToWork at +0x2a5 (ctor PLAYER 0x005d2220, STUDIO 0x006709d0).
 
 #include "Replicator.h"
 #include "Util/Extents.h"
 #include "V8DataModel/Workspace.h"
 #include <boost/unordered_set.hpp>
+#include <map>
 
 namespace RBX {
 namespace StreamRegion {
@@ -48,7 +49,9 @@ private:
 		int regionRadius;                      // +0x3c
 		int clientMaxRegionRadius;             // +0x40
 		int serverMaxRegionRadius;             // +0x44
-		Workspace* workspace;                  // +0x48
+		// Nodes hold a float and an Id (isnil at +0x1d); sortNextNRegions (iOS name, 0x005d0650) fills it. Name unproven.
+		std::multimap<float, StreamRegion::Id> sortedRegions; // +0x48
+		Workspace* workspace;                  // +0x54
 
 	public:
 		StreamRegionIterator(Replicator& replicator);
@@ -64,10 +67,10 @@ private:
 	int numClientInstanceQuota;                  // +0x244
 	int numCollectedInstances;                   // +0x248
 	StreamRegionIterator regionIterator;         // +0x24c
-	int numPacketsPerStep;                       // +0x298
-	RBX::Timer<RBX::Time::Fast> networkHealthCheckTimer; // +0x29c
 	bool m_unk0x2a4;                             // +0x2a4 setStreamCenter writes 1
 	bool readyToWork;                            // +0x2a5
+	int numPacketsPerStep;                       // +0x2a8
+	RBX::Timer<RBX::Time::Fast> networkHealthCheckTimer; // +0x2b0
 
 	bool setStreamCenter(const G3D::Vector3& worldPos, bool force);
 

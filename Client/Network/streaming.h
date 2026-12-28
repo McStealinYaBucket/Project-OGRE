@@ -28,6 +28,8 @@ void serializeEnum(const Reflection::EnumDescriptor* enumDesc, const Reflection:
 void deserializeEnum(const Reflection::EnumDescriptor* enumDesc, Reflection::Variant& result, RakNet::BitStream& bitStream);
 void serializeEnumProperty(const Reflection::ConstProperty& property, RakNet::BitStream& bitStream);
 void deserializeEnumProperty(Reflection::Property& property, RakNet::BitStream& bitStream);
+void writeBrickVector(RakNet::BitStream& stream, const G3D::Vector3& value);
+void readBrickVector(RakNet::BitStream& stream, G3D::Vector3& value);
 
 } // namespace Network
 
@@ -40,10 +42,62 @@ RakNet::BitStream& operator<<(RakNet::BitStream& stream, unsigned char value);
 RakNet::BitStream& operator<<(RakNet::BitStream& stream, float value);
 RakNet::BitStream& operator<<(RakNet::BitStream& stream, double value);
 RakNet::BitStream& operator<<(RakNet::BitStream& stream, const std::string& value);
+class UDim; class UDim2; class Faces; class Axes; class BrickColor; class ContentId; class RbxRay;
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, short value);
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const RBX::ContentId& value);
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const BrickColor& value);
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const UDim& value);
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const UDim2& value);
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const RBX::RbxRay& value);
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const Faces& value);
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const Axes& value);
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const G3D::Color3& value);
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const G3D::Vector2& value);
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const G3D::Vector3& value);
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const G3D::Vector3int16& value);
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const G3D::Vector2int16& value);
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const G3D::CoordinateFrame& value);
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, RBX::SystemAddress value);
 
 // Reads one value or throws std::runtime_error; only the explicit specializations in Streaming.cpp exist.
 template<class T>
 RakNet::BitStream& operator>>(RakNet::BitStream& stream, T& value);
+
+namespace Network {
+
+// One property's value, for the types that have a stream operator (iOS names).
+template<class T>
+void serialize(const Reflection::ConstProperty& property, RakNet::BitStream& bitStream)
+{
+	RBX::operator<<(bitStream, property.getValue<T>());
+}
+
+template<class T>
+void deserialize(Reflection::Property& property, RakNet::BitStream& bitStream)
+{
+	T value;
+	RBX::operator>>(bitStream, value);
+	if (property.getInstance())
+		property.setValue(value);
+}
+
+template<> void serialize<RBX::ContentId>(const Reflection::ConstProperty& property, RakNet::BitStream& bitStream);
+template<> void deserialize<RBX::ContentId>(Reflection::Property& property, RakNet::BitStream& bitStream);
+template<> void serialize<UDim>(const Reflection::ConstProperty& property, RakNet::BitStream& bitStream);
+template<> void deserialize<UDim>(Reflection::Property& property, RakNet::BitStream& bitStream);
+template<> void serialize<UDim2>(const Reflection::ConstProperty& property, RakNet::BitStream& bitStream);
+template<> void deserialize<UDim2>(Reflection::Property& property, RakNet::BitStream& bitStream);
+template<> void serialize<RBX::RbxRay>(const Reflection::ConstProperty& property, RakNet::BitStream& bitStream);
+template<> void deserialize<RBX::RbxRay>(Reflection::Property& property, RakNet::BitStream& bitStream);
+template<> void serialize<Faces>(const Reflection::ConstProperty& property, RakNet::BitStream& bitStream);
+template<> void deserialize<Faces>(Reflection::Property& property, RakNet::BitStream& bitStream);
+template<> void serialize<Axes>(const Reflection::ConstProperty& property, RakNet::BitStream& bitStream);
+template<> void deserialize<Axes>(Reflection::Property& property, RakNet::BitStream& bitStream);
+template<> void serialize<BrickColor>(const Reflection::ConstProperty& property, RakNet::BitStream& bitStream);
+template<> void deserialize<BrickColor>(Reflection::Property& property, RakNet::BitStream& bitStream);
+void deserializeStringProperty(Reflection::Property& property, RakNet::BitStream& bitStream);
+
+} // namespace Network
 
 } // namespace RBX
 
@@ -83,6 +137,25 @@ public:
 
 	void deserializeId(RakNet::BitStream& stream, RBX::Guid::Data& id);
 	bool deserializeInstanceRef(RakNet::BitStream& stream, Instance*& instance, RBX::Guid::Data& id);
+	// iOS names; the two serializeId overloads and serializeIdWithoutDictionary are 2016's.
+	void serializeId(RakNet::BitStream& stream, const Instance* instance);
+	void serializeIdWithoutDictionary(RakNet::BitStream& stream, const Instance* instance);
+	bool trySerializeId(RakNet::BitStream& stream, const Instance* instance);
+	void deserializeIdWithoutDictionary(RakNet::BitStream& stream, RBX::Guid::Data& id);
+	void serializeId(RakNet::BitStream& stream, const RBX::Guid::Data& id);
+
+	// An instance's id taken before the write, for items that outlive it (2016 names).
+	struct Id
+	{
+		bool valid;
+		RBX::Guid::Data id;
+	};
+	Id extractId(const Instance* instance);
+	void sendId(RakNet::BitStream& stream, const Id& id);
+	bool canSerializeId(const Instance* instance);
+	void serializeInstanceRef(const Instance* instance, RakNet::BitStream& bitStream);
+	void resolvePendingReferences(Instance* instance, RBX::Guid::Data id);
+	void addPendingRef(const Reflection::RefPropertyDescriptor* desc, boost::shared_ptr<Instance> instance, RBX::Guid::Data id);
 
 	virtual void setMaxGuidIndexBit(int bits);                         // vtable+0x74
 };

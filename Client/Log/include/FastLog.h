@@ -87,10 +87,10 @@
 
 #define FASTFLAG(var) namespace FFlag { extern bool var; }
 #define FASTFLAGVARIABLE(var, defaultvalue) \
-	FASTSTRINGVARIABLE(PlaceFilter_##var, "") RBX_FASTVAR(FFlag, bool, var, defaultvalue, RegisterFlag, FASTVARTYPE_STATIC)
+	RBX_FASTVAR(FFlag, bool, var, defaultvalue, RegisterFlag, FASTVARTYPE_STATIC)
 #define DYNAMIC_FASTFLAG(var) namespace DFFlag { extern bool var; }
 #define DYNAMIC_FASTFLAGVARIABLE(var, defaultvalue) \
-	FASTSTRINGVARIABLE(PlaceFilter_##var, "") RBX_FASTVAR(DFFlag, bool, var, defaultvalue, RegisterFlag, FASTVARTYPE_DYNAMIC)
+	RBX_FASTVAR(DFFlag, bool, var, defaultvalue, RegisterFlag, FASTVARTYPE_DYNAMIC)
 
 #if defined(_WIN32)
 #define RBX_DEBUG_BREAK() { __debugbreak(); }(void)0
@@ -108,17 +108,17 @@
 
 #define SYNCHRONIZED_FASTFLAG(var) namespace SFFlag { extern bool get##var(); }
 #define SYNCHRONIZED_FASTFLAGVARIABLE(var, defaultvalue) \
-	FASTSTRINGVARIABLE(PlaceFilter_##var, "") RBX_FASTVAR_SYNC(SFFlag, bool, var, defaultvalue, RegisterFlag, VALIDATE_SYNCHRONIZED_FLAG)
+	RBX_FASTVAR_SYNC(SFFlag, bool, var, defaultvalue, RegisterFlag, VALIDATE_SYNCHRONIZED_FLAG)
 
 #define FASTINT(var) namespace FInt { extern int var; }
 #define FASTINTVARIABLE(var, defaultvalue) \
-	FASTSTRINGVARIABLE(PlaceFilter_##var, "") RBX_FASTVAR(FInt, int, var, defaultvalue, RegisterInt, FASTVARTYPE_STATIC)
+	RBX_FASTVAR(FInt, int, var, defaultvalue, RegisterInt, FASTVARTYPE_STATIC)
 #define DYNAMIC_FASTINT(var) namespace DFInt { extern int var; }
 #define DYNAMIC_FASTINTVARIABLE(var, defaultvalue) \
-	FASTSTRINGVARIABLE(PlaceFilter_##var, "") RBX_FASTVAR(DFInt, int, var, defaultvalue, RegisterInt, FASTVARTYPE_DYNAMIC)
+	RBX_FASTVAR(DFInt, int, var, defaultvalue, RegisterInt, FASTVARTYPE_DYNAMIC)
 #define SYNCHRONIZED_FASTINT(var) namespace SFInt { extern int get##var(); }
 #define SYNCHRONIZED_FASTINTVARIABLE(var, defaultvalue) \
-	FASTSTRINGVARIABLE(PlaceFilter_##var, "") RBX_FASTVAR_SYNC(SFInt, int, var, defaultvalue, RegisterInt, VALIDATE_SYNCHRONIZED_FLAG)
+	RBX_FASTVAR_SYNC(SFInt, int, var, defaultvalue, RegisterInt, VALIDATE_SYNCHRONIZED_FLAG)
 
 #define DYNAMIC_FASTSTRING(var) namespace DFString { extern std::string var; }
 #define DYNAMIC_FASTSTRINGVARIABLE(var, defaultvalue) RBX_FASTVAR(DFString, std::string, var, defaultvalue, RegisterString, FASTVARTYPE_DYNAMIC)

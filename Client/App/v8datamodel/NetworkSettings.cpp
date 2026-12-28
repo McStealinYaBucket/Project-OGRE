@@ -77,7 +77,7 @@ namespace RBX {
 NetworkSettings::NetworkSettings()
 	: printSplitMessages(false)
 	, m_unk0x65(false)
-	, m_unk0x66(false)
+	, printInstances(false)
 	, m_unk0x67(false)
 	, m_unk0x68(false)
 	, m_unk0x69(false)

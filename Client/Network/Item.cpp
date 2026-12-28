@@ -29,19 +29,8 @@ namespace Network {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-// STUB: PLAYER 0x005d3da0
-// STUB: STUDIO 0x0066d120
+// FUNCTION: PLAYER 0x005d3da0
+// FUNCTION: STUDIO 0x0066d120
 void Item::writeItemType(RakNet::BitStream& bitStream, ItemType type)
 {
 	if (type >= 1 && type <= 3)

@@ -184,7 +184,7 @@ TaskScheduler::StepResult ConcurrentRakPeer::PacketJob::stepDataModelJob(const S
 
 
 
-// STUB: PLAYER 0x005c6580
+// FUNCTION: PLAYER 0x005c6580
 // STUB: STUDIO 0x006217e0
 void ConcurrentRakPeer::addStats(RakNet::SystemAddress address, boost::function<void(const ConcurrentRakPeerStats&)> callback)
 {
@@ -195,8 +195,8 @@ void ConcurrentRakPeer::addStats(RakNet::SystemAddress address, boost::function<
 	statsUpdateJob->statsMap.insert(p);
 	statsUpdateJob->updateCallbackMap[address] = callback;
 }
-// STUB: PLAYER 0x005c5e10
-// STUB: STUDIO 0x00621070
+// FUNCTION: PLAYER 0x005c5e10
+// FUNCTION: STUDIO 0x00621070
 void ConcurrentRakPeer::removeStats(RakNet::SystemAddress address)
 {
 	RBXASSERT(dataModel->write_requested);
@@ -257,14 +257,14 @@ RakNet::RakPeerInterface* ConcurrentRakPeer::rawPeer()
 	RBXASSERT(dataModel->write_requested);
 	return peer.get();
 }
-// STUB: PLAYER 0x005c4680
+// FUNCTION: PLAYER 0x005c4680
 void ConcurrentRakPeer::StatsUpdateJob::updateStats(StatsMap::value_type& x)
 {
 	if (shared_ptr<RakNet::RakPeerInterface> safePeer = peer.lock())
 		updateStats(x, safePeer.get());
 }
-// STUB: PLAYER 0x005c4190
-// STUB: STUDIO 0x0061f050
+// FUNCTION: PLAYER 0x005c4190
+// FUNCTION: STUDIO 0x0061f050
 void ConcurrentRakPeer::StatsUpdateJob::updateStats(StatsMap::value_type& x, RakNet::RakPeerInterface* peer)
 {
 	x.second.mtuSize = peer->GetMTUSize(x.first);
@@ -345,8 +345,8 @@ TaskScheduler::Job::Error ConcurrentRakPeer::PacketJob::error(const Stats& stats
 	return result;
 }
 
-// STUB: PLAYER 0x005c5d70
-// STUB: STUDIO 0x00620fd0
+// FUNCTION: PLAYER 0x005c5d70
+// FUNCTION: STUDIO 0x00620fd0
 ConcurrentRakPeer::StatsUpdateJob::ConnectionStats::ConnectionStats()
 	: ConcurrentRakPeerStats()
 	, averageBandwidthExceeded(0.1)

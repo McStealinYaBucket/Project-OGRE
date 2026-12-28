@@ -23,8 +23,7 @@
      httpGet/httpPost/doHttpGet/doHttpPost + async (0x2CDF06/0x2CE086/0x2CE20E/0x2CE4F2),
      loadWorld 0x2CD928 / loadGame 0x2CDA8C / loadContent 0x2CDBAA / save 0x2CDDFE,
      getJobsInfo 0x2CE8BE / getJobsExtendedStats 0x2D0548 / peak fractions / stats window,
-     saveToRoblox 0x2D01BA, serverSavePlace 0x2D25EA,
-     doDataModelSetup 0x2D2EB2 (GenericJobs wiring).
+     saveToRoblox 0x2D01BA, serverSavePlace 0x2D25EA, doDataModelSetup 0x2D2EB2 (GenericJobs wiring).
    Object.h: PLAYER's DataModel.obj spells it include\util/object.h (isNullClassName<sContentFilter>
      0x00632290), STUDIO's include\Util/Object.h; the include below keeps the line count. */
 
@@ -193,17 +192,6 @@ namespace RBX {
 
 	// BSS-zero tamper bitmask (0xFA6E5C proven in the Oct 2013 binary).
 	unsigned int DataModel::sendStats = 0;
-
-	unsigned int DataModel::allHackFlagsOredTogether()
-	{
-		VMProtectBeginMutation("18");
-		boost::mutex::scoped_lock l(hackFlagSetMutex);
-		unsigned int result = 0;
-		for (boost::unordered_set<unsigned int>::iterator itr = hackFlagSet.begin(); itr != hackFlagSet.end(); ++itr)
-			result |= *itr;
-		VMProtectEnd();
-		return result;
-	}
 
 	// Class registrar (see Instance.cpp/Service.cpp note).
 	RBX_REGISTER_CLASS(DataModel);
@@ -3233,4 +3221,17 @@ void RBX::DataModel::TakeScreenshotTask(weak_ptr<DataModel> weakDataModel)
 {
 	if (shared_ptr<DataModel> dataModel = weakDataModel.lock())
 		dataModel->screenshotSignal();
+}
+
+// At the end of the file so no 2013 assert line above it moves. PLAYER's copy is not identified.
+// FUNCTION: STUDIO 0x00759480
+unsigned int RBX::DataModel::allHackFlagsOredTogether()
+{
+	VMProtectBeginMutation("");
+	boost::mutex::scoped_lock l(hackFlagSetMutex);
+	unsigned int result = 0;
+	for (boost::unordered_set<unsigned int>::iterator itr = hackFlagSet.begin(); itr != hackFlagSet.end(); ++itr)
+		result |= *itr;
+	VMProtectEnd();
+	return result;
 }

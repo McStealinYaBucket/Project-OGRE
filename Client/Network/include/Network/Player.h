@@ -174,6 +174,7 @@ namespace Network {
 
 		// iOS name; PLAYER 0x0053eab0 fires friendStatusChangedSignal. Called by Players::friendStatusChanged.
 		void onFriendStatusChanged(shared_ptr<Instance> otherPlayer, FriendService::FriendStatus status);
+		void reportStat(std::string stat);
 
 		// iOS names; Players::onChildAdded 0x0056ff40 calls both (setUserId with ecx = player, one int).
 		void setUserId(int value);   // PLAYER 0x0053ace0

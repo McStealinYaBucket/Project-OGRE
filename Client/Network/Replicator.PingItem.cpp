@@ -1,5 +1,5 @@
 // Network/Replicator.PingItem.cpp -- October 2013, partial: the ctor. write (PLAYER 0x005eca80)
-// is VMProtect-mutated in PLAYER and needs Replicator's members; not written yet. The ctor is 100% once the CSVs carry the ??_7 vftable row (private CSV run).
+// is VMProtect-mutated in PLAYER, so only STUDIO's copy can match. The ctor is 100% once the CSVs carry the ??_7 vftable row (private CSV run).
 
 #include "Replicator.PingItem.h"
 #include "ReplicatorStats.h"
@@ -13,10 +13,10 @@ namespace RBX {
 namespace Network {
 
 // STUB: PLAYER 0x005eca80
-// STUB: STUDIO 0x00684ad0
+// FUNCTION: STUDIO 0x00684ad0
 bool Replicator::PingItem::write(RakNet::BitStream& bitStream)
 {
-	VMProtectBeginMutation("32");
+	VMProtectBeginMutation("");
 	if (replicator.settings().trackDataTypes)
 		replicator.replicatorStats.incrementPacketsSent(PACKET_TYPE_Ping);
 	writeItemType(bitStream, ItemTypePing);

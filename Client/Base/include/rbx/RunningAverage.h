@@ -526,6 +526,32 @@ private:
 	WindowAverageTimeInterval<sampleMethod> interval;
 };
 
+// Counts events per interval: the count so far, and the last full interval's. 0x18 bytes.
+// increment PLAYER 0x005d3360, STUDIO 0x00681860.
+template<class ValueType = int, Time::SampleMethod sampleMethod = Time::Fast>
+class TotalCountTimeInterval
+{
+	Timer<sampleMethod> timer;
+	double interval;
+	ValueType valueLastInterval;
+	ValueType valueCurrentInterval;
+public:
+	TotalCountTimeInterval(double interval = 1.0) : interval(interval), valueLastInterval(0), valueCurrentInterval(0) {}
+
+	// STUB: PLAYER 0x005d3360
+	// STUB: STUDIO 0x00681860
+	void increment(ValueType count = 1)
+	{
+		if (timer.delta().seconds() >= interval)
+		{
+			valueLastInterval = valueCurrentInterval;
+			valueCurrentInterval = 0;
+			timer.reset();
+		}
+		valueCurrentInterval += count;
+	}
+};
+
 // Lock-free average level of a counter over the last windowSeconds seconds. Time is cut into
 // 1024 buckets per second, each remembering the counter's value when it was last passed;
 // totalValue is the running sum of all buckets, maintained one unit at a time with atomics.

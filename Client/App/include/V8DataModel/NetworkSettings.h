@@ -41,7 +41,9 @@ namespace RBX {
 		bool printSplitMessages;		// 0x64  false (one byte store each in the ctor)
 	private:
 		bool m_unk0x65;					// 0x65  false (one byte store each in the ctor)
-		bool m_unk0x66;					// 0x66  false (one byte store each in the ctor)
+	public:
+		bool printInstances;			// 0x66  false (2016 name; ServerReplicator::processRequestCharacter 0x005723d0)
+	private:
 		bool m_unk0x67;					// 0x67  false (one byte store each in the ctor)
 		bool m_unk0x68;					// 0x68  false (one byte store each in the ctor)
 		bool m_unk0x69;					// 0x69  false (one byte store each in the ctor)

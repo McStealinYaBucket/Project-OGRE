@@ -88,11 +88,11 @@ namespace RBX
 			static shared_ptr<Registry> create() { return shared_ptr<Registry>(new Registry()); }
 			~Registry() { RBXASSERT(map.size() ==0); }
 			// Raw-pointer lookup used by IdSerializer::deserializeInstanceRef.
-			// STUB: PLAYER 0x0055e030
-			// STUB: STUDIO 0x005be170
+			// FUNCTION: PLAYER 0x0055e030
+			// FUNCTION: STUDIO 0x005be170
 			bool lookupByGuid(const Guid::Data& data, T*& result)
 			{
-				RBXASSERT(data.scope != NULL);
+				RBXASSERT(data.scope!=NULL);
 				if (&RBX::Name::getNullName() == data.scope) { result = NULL; return true; }
 				tbb::queuing_rw_mutex::scoped_lock lock(mutex, /*write=*/false);
 				typename Map::const_iterator iter = map.find(data);
@@ -137,8 +137,8 @@ namespace RBX
 			// Keep unregister on the original 2013 lines after the compact inline overloads.
 			// The raw assertion itself stays on Guid.h:95 in both targets.
 			// mac: 0x5470D6 -- asserts "item->registry.get()==this" (Guid.h line 144) and "num == 1" (Guid.h line 150)
-			// STUB: PLAYER 0x0058dd90
-			// STUB: STUDIO 0x00633190
+			// FUNCTION: PLAYER 0x0058dd90
+			// FUNCTION: STUDIO 0x00633190
 			void unregister(GuidItem* item)
 			{
 				RBXASSERT(item->registry.get()==this);

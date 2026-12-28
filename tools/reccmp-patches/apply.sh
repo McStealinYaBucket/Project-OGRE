@@ -22,6 +22,11 @@
 #     boost's prime_list end PLAYER 0x00bdb080 is a garbage "string", ours an assert string.
 #     Measured on sweep14 PLAYER: +5, -0 (LegacyContentTable 0x008f08a0, ContactManager
 #     0x007b63a0, LibraryService 0x0088ec90, LRUCache 0x00663980, unordered table 0x005c4490).
+#
+# 0003-ogre-zero-size-array-element.patch
+#   - An array whose element is an incomplete local struct (ATL::CRegParser::VTFromRegType's
+#     typemap) has element size 0 in our PDB; the name keeps its plain +offset instead of the
+#     run dying on `assert element.size`.
 set -e
 cd "$(dirname "$0")/../.."
 SP=$(toolchain/venv/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')

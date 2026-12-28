@@ -232,6 +232,11 @@ protected:
 	void readDataPing(RakNet::BitStream& bitStream);
 	void readEventInvocation(RakNet::BitStream& bitStream);
 	unsigned int readJoinData(RakNet::BitStream& bitStream);
+	SharedStringDictionary& getSharedPropertyDictionary(const Reflection::PropertyDescriptor& descriptor);
+	SharedStringProtectedDictionary& getSharedPropertyProtectedDictionary(const Reflection::PropertyDescriptor& descriptor);
+	SharedStringDictionary& getSharedEventDictionary(const Reflection::EventDescriptor& descriptor);
+	void assignRef(Reflection::Property& property, RBX::Guid::Data id);     // iOS name, PLAYER 0x005929f0
+	static void RemoteCheatHelper(weak_ptr<DataModel> weakDataModel);
 	// 2013 writes the decompressed bytes into a caller-owned string.
 	static void decompressBitStream(RakNet::BitStream& inCompressedBitStream, std::string& outUncompressedData);
 public:
@@ -327,11 +332,13 @@ protected:
 	shared_ptr<void> m_unk0x225c;                          // 0x225c pointee unproven
 	shared_ptr<void> m_unk0x2264;                          // 0x2264 pointee unproven
 
-	// Three maps of descriptor -> shared_ptr (their erase folds with 0x006ef3c0); 2016 holds
-	// strings, protectedStrings and eventStrings here. Pointee types unproven.
-	std::map<const Reflection::PropertyDescriptor*, shared_ptr<void> > strings;          // 0x226c
-	std::map<const Reflection::PropertyDescriptor*, shared_ptr<void> > protectedStrings; // 0x2278
-	std::map<const Reflection::EventDescriptor*, shared_ptr<void> > eventStrings;        // 0x2284
+	// Per-descriptor string dictionaries, made on first use (2016 names; getSharedPropertyProtectedDictionary 0x005a3740).
+	typedef std::map<const Reflection::PropertyDescriptor*, shared_ptr<SharedStringDictionary> > PropertyStrings;
+	PropertyStrings strings;                                      // 0x226c
+	typedef std::map<const Reflection::PropertyDescriptor*, shared_ptr<SharedStringProtectedDictionary> > PropertyProtectedStrings;
+	PropertyProtectedStrings protectedStrings;                    // 0x2278
+	typedef std::map<const Reflection::EventDescriptor*, shared_ptr<SharedStringDictionary> > EventStrings;
+	EventStrings eventStrings;                                    // 0x2284
 
 	SharedDictionary<RBX::SystemAddress> systemAddressDictionary; // 0x2290
 
