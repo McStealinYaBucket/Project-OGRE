@@ -99,11 +99,11 @@ namespace Network {
 		rbx::remote_signal<void()> killPlayerSignal;                              // 0x168 src2016:, Players::onChildAdded 0x0056ff40 binds killPlayer
 		rbx::remote_signal<void(std::string)> statsAvailableSignal;               // 0x170
 		rbx::signals::scoped_connection m_unk0x178;                               // 0x178
-		rbx::signals::signal<void(std::string, shared_ptr<Instance>)> chattedSignal;  // 0x17c ctor 0x0052e7a0
-		rbx::signals::signal<void(shared_ptr<Instance>)> characterAddedSignal;        // 0x180 ctor 0x005257e0
-		rbx::signals::signal<void(shared_ptr<Instance>)> characterRemovingSignal;     // 0x184 ctor 0x005257e0
+		rbx::signal<void(std::string, shared_ptr<Instance>)> chattedSignal;  // 0x17c ctor 0x0052e7a0
+		rbx::signal<void(shared_ptr<Instance>)> characterAddedSignal;        // 0x180 ctor 0x005257e0
+		rbx::signal<void(shared_ptr<Instance>)> characterRemovingSignal;     // 0x184 ctor 0x005257e0
 		rbx::signals::signal<void(G3D::Vector3)> m_unk0x188;                          // 0x188 ctor 0x0052e800
-		rbx::signals::signal<void(double)> idledSignal;                               // 0x18c ctor 0x0052e6c0
+		rbx::signal<void(double)> idledSignal;                               // 0x18c ctor 0x0052e6c0
 		rbx::signal<void(shared_ptr<Instance>, FriendService::FriendStatus)> friendStatusChangedSignal; // 0x190 iOS type; operator() 0x0053b500
 		Time lastActivityTime;              // 0x198 ctor fldz/fstp qword; src2016:, registerLocalPlayerNotIdle 0x005276b0 stores Time::now<0>
 		MembershipType membershipType;      // 0x1a0 ctor 0; get 0x00527440, set 0x00527800

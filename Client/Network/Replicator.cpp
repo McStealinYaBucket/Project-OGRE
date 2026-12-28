@@ -105,8 +105,8 @@ void Replicator::receiveCluster(RakNet::BitStream& inBitstream, Instance* instan
 	STUB(0x00583ad0);
 }
 
-// FUNCTION: PLAYER 0x005861a0
-// FUNCTION: STUDIO 0x006293e0
+// STUB: PLAYER 0x005861a0
+// STUB: STUDIO 0x006293e0
 static void scheduledRemove(shared_ptr<Instance> instance)
 {
 	FASTLOG1(FLog::Network, "Removing replicator instance: %p", instance.get());

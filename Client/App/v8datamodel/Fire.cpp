@@ -103,8 +103,8 @@ float Fire::getSize_xml() const
 	return size;
 }
 
-// STUB: PLAYER 0x00794f50
-// STUB: STUDIO 0x0089e0c0
+// FUNCTION: PLAYER 0x00794f50
+// FUNCTION: STUDIO 0x0089e0c0
 void Fire::setSize(float value)
 {
 	if (size != value) {

@@ -147,12 +147,11 @@ static Reflection::PropDescriptor<NetworkSettings, float> prop_freeMemoryMBytes(
 static Reflection::PropDescriptor<NetworkSettings, float> prop_freeMemoryPoolMBytes("FreeMemoryPoolMBytes", "Data", &NetworkSettings::getFreeMemoryPoolMBytes, NULL, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING, Security::LocalUser);
 static Reflection::PropDescriptor<NetworkSettings, bool> prop_RenderRegions("RenderStreamedRegions", "Appearance", &NetworkSettings::getRenderStreamedRegions, &NetworkSettings::setRenderStreamedRegions);
 
-// STUB: PLAYER 0x00580440
-// STUB: STUDIO 0x00607c90
+// FUNCTION: PLAYER 0x00580440
+// FUNCTION: STUDIO 0x00607c90
 float NetworkSettings::getDataSendRate() const
 {
-	STUB(0x607c90);
-	return float();
+	return m_unk0x104;
 }
 
 // STUB: PLAYER 0x005b5e60
@@ -162,12 +161,11 @@ void NetworkSettings::setDataSendRate(float value)
 	STUB(0x6080e0);
 }
 
-// STUB: PLAYER 0x005b59a0
-// STUB: STUDIO 0x00607ca0
+// FUNCTION: PLAYER 0x005b59a0
+// FUNCTION: STUDIO 0x00607ca0
 float NetworkSettings::getDataGCRate() const
 {
-	STUB(0x607ca0);
-	return float();
+	return m_unk0x10c;
 }
 
 // STUB: PLAYER 0x005b5ed0
@@ -177,12 +175,11 @@ void NetworkSettings::setDataGCRate(float value)
 	STUB(0x608150);
 }
 
-// STUB: PLAYER 0x005b59b0
-// STUB: STUDIO 0x00607cb0
+// FUNCTION: PLAYER 0x005b59b0
+// FUNCTION: STUDIO 0x00607cb0
 float NetworkSettings::getPhysicsSendRate() const
 {
-	STUB(0x607cb0);
-	return float();
+	return m_unk0x108;
 }
 
 // STUB: PLAYER 0x005b5f40
@@ -229,12 +226,11 @@ void NetworkSettings::setPhysicsSendMethod(RBX::NetworkSettings::PhysicsSendMeth
 
 }
 
-// STUB: PLAYER 0x005b5960
-// STUB: STUDIO 0x00607c30
+// FUNCTION: PLAYER 0x005b5960
+// FUNCTION: STUDIO 0x00607c30
 RBX::NetworkSettings::PhysicsReceiveMethod NetworkSettings::dummyGetPhysicsReceiveMethod() const
 {
-	STUB(0x607c30);
-	return RBX::NetworkSettings::PhysicsReceiveMethod();
+	return (RBX::NetworkSettings::PhysicsReceiveMethod)m_unk0xd0;
 }
 
 // STUB: PLAYER 0x005b5a60
@@ -244,12 +240,11 @@ void NetworkSettings::dummySetPhysicsReceiveMethod(RBX::NetworkSettings::Physics
 	STUB(0x607d70);
 }
 
-// STUB: PLAYER 0x005b5950
-// STUB: STUDIO 0x00607c10
+// FUNCTION: PLAYER 0x005b5950
+// FUNCTION: STUDIO 0x00607c10
 PacketPriority NetworkSettings::getPhysicsSendPriority() const
 {
-	STUB(0x607c10);
-	return PacketPriority();
+	return (PacketPriority)m_unk0xd4;
 }
 
 // STUB: PLAYER 0x005b5a00
@@ -266,12 +261,11 @@ void NetworkSettings::setPhysicsMtuAdjust(int value)
 	STUB(0x608020);
 }
 
-// STUB: PLAYER 0x00580430
-// STUB: STUDIO 0x00607c80
+// FUNCTION: PLAYER 0x00580430
+// FUNCTION: STUDIO 0x00607c80
 int NetworkSettings::getDataMtuAdjust() const
 {
-	STUB(0x607c80);
-	return int();
+	return replicationMtuAdjust;
 }
 
 // STUB: PLAYER 0x005b5e00
@@ -288,12 +282,11 @@ void NetworkSettings::setDataSendPriority(PacketPriority value)
 	STUB(0x607d40);
 }
 
-// STUB: PLAYER 0x005b59c0
-// STUB: STUDIO 0x00607cc0
+// FUNCTION: PLAYER 0x005b59c0
+// FUNCTION: STUDIO 0x00607cc0
 int NetworkSettings::getExtraMemoryUsedInMB() const
 {
-	STUB(0x607cc0);
-	return int();
+	return m_unk0x118;
 }
 
 // STUB: PLAYER 0x005b5ab0
@@ -333,4 +326,34 @@ void NetworkSettings::setRenderStreamedRegions(bool value)
 {
 	STUB(0x607e50);
 }
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::BoundProp<int> prop_PreferredClientPort("PreferredClientPort", "Network", &NetworkSettings::m_unk0xe0);
+static Reflection::BoundProp<float> prop_NetworkOwnerRate("NetworkOwnerRate", "Network", &NetworkSettings::networkOwnerRate);
+static Reflection::BoundProp<float> prop_TouchSendRate("TouchSendRate", "Network", &NetworkSettings::m_unk0xe4);
+static Reflection::BoundProp<bool> prop_IsThrottledByOutgoingBandwidthLimit("IsThrottledByOutgoingBandwidthLimit", "Network", &NetworkSettings::m_unk0xf4);
+static Reflection::BoundProp<bool> prop_IsThrottledByCongestionControl("IsThrottledByCongestionControl", "Network", &NetworkSettings::m_unk0xf5);
+static Reflection::BoundProp<int> prop_WaitingForCharacterLogRate("WaitingForCharacterLogRate", "Network", &NetworkSettings::waitingForCharacterLogRate, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING);
+static Reflection::BoundProp<bool> prop_UsePhysicsPacketCache("UsePhysicsPacketCache", "Network", &NetworkSettings::usePhysicsPacketCache);
+static Reflection::BoundProp<bool> prop_UseInstancePacketCache("UseInstancePacketCache", "Network", &NetworkSettings::useInstancePacketCache);
+static Reflection::BoundProp<bool> prop_IsQueueErrorComputed("IsQueueErrorComputed", "Network", &NetworkSettings::isQueueErrorComputed);
+static Reflection::BoundProp<bool> prop_TrackDataTypes("TrackDataTypes", "Diagnostics", &NetworkSettings::trackDataTypes);
+static Reflection::BoundProp<bool> prop_PrintSplitMessage("PrintSplitMessage", "Diagnostics", &NetworkSettings::printSplitMessages);
+static Reflection::BoundProp<bool> prop_PrintTouches("PrintTouches", "Diagnostics", &NetworkSettings::m_unk0x68);
+static Reflection::BoundProp<bool> prop_PrintInstances("PrintInstances", "Diagnostics", &NetworkSettings::printInstances);
+static Reflection::BoundProp<bool> prop_PrintStreamInstanceQuota("PrintStreamInstanceQuota", "Diagnostics", &NetworkSettings::printStreamInstanceQuota);
+static Reflection::BoundProp<bool> prop_PrintProperties("PrintProperties", "Diagnostics", &NetworkSettings::m_unk0x69);
+static Reflection::BoundProp<bool> prop_PrintPhysicsErrors("PrintPhysicsErrors", "Diagnostics", &NetworkSettings::m_unk0x65);
+static Reflection::BoundProp<bool> prop_ArePhysicsRejectionsReported("ArePhysicsRejectionsReported", "Diagnostics", &NetworkSettings::m_unk0x6b);
+static Reflection::BoundProp<bool> prop_PrintEvents("PrintEvents", "Diagnostics", &NetworkSettings::printEvents);
+static Reflection::BoundProp<double> prop_IncommingReplicationLag("IncommingReplicationLag", "Diagnostics", &NetworkSettings::m_unk0x70);
+static Reflection::BoundProp<bool> prop_ExperimentalPhysicsEnabled("ExperimentalPhysicsEnabled", "Physics", &NetworkSettings::distributedPhysicsEnabled);
+static Reflection::BoundProp<int> prop_CanSendPacketBufferLimit("CanSendPacketBufferLimit", "Data", &NetworkSettings::m_unk0xe8);
+static Reflection::BoundProp<int> prop_SendPacketBufferLimit("SendPacketBufferLimit", "Data", &NetworkSettings::m_unk0xec);
+static Reflection::BoundProp<int> prop_MaxDataModelSendBuffer("MaxDataModelSendBuffer", "Data", &NetworkSettings::m_unk0xe8, Reflection::PropertyDescriptor::UI);
+static Reflection::BoundProp<bool> prop_EnableHeavyCompression("EnableHeavyCompression", "Optimization", &NetworkSettings::m_unk0xc8, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING);
+
 }

@@ -203,12 +203,11 @@ int Server::getClientCount()
 	return int();
 }
 
-// STUB: PLAYER 0x005b0c60
-// STUB: STUDIO 0x0060f570
+// FUNCTION: PLAYER 0x005b0c60
+// FUNCTION: STUDIO 0x0060f570
 int Server::getPort() const
 {
-	STUB(0x60f570);
-	return int();
+	return (int)m_unk0xac4;
 }
 
 // STUB: PLAYER 0x005b0c50
@@ -221,4 +220,11 @@ void Server::setIsPlayerAuthenticationRequired(bool arg1)
 
 // 2013 has these too (named by the iOS build; bodies start from the 2016 source).
 namespace RBX { namespace Network {
+}}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX { namespace Network {
+static Reflection::EventDesc<Server, void (std::string, boost::shared_ptr<RBX::Instance>)> event_IncommingConnection(&Server::incommingConnectionSignal, "IncommingConnection", "peer", "replicator", Security::RobloxScript);
+
 }}

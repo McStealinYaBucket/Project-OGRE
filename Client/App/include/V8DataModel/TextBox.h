@@ -7,6 +7,8 @@
 #pragma once
 
 #include "V8DataModel/GuiObject.h"
+#include "V8DataModel/GuiText.h"
+#include "Util/HeartbeatInstance.h"
 #include "Util/BrickColor.h"
 #include "V8DataModel/TextService.h"
 
@@ -16,9 +18,12 @@ namespace RBX {
 
 	class TextBox
 		: public DescribedCreatable<TextBox, GuiObject, sTextBox>
+		, public HeartbeatInstance	// 0x21c (2013 RTTI)
+		, public GuiTextMixin		// 0x224
 	{
 	public:
-		TextBox() {}
+		TextBox() : GuiTextMixin("TextBox", G3D::Color3::black()) {}
+		/*override*/ void onHeartbeat(const Heartbeat& event) {}
 
 	public:
 		bool getMultiLine() const;
@@ -26,6 +31,18 @@ namespace RBX {
 		bool getClearTextOnFocus() const;
 		void setClearTextOnFocus(bool value);
 		void captureFocus();
+		void setText(std::string value);
+		void setFontSize(TextService::FontSize value);
+		void setFont(TextService::Font value);
+		void setTextColor(BrickColor value);
+		void setTextColor3(G3D::Color3 value);
+		void setTextTransparency(float value);
+		void setTextWrap(bool value);
+		void setTextScale(bool value);
+		void setXAlignment(TextService::XAlignment value);
+		void setYAlignment(TextService::YAlignment value);
+		void setTextStrokeColor3(G3D::Color3 value);
+		void setTextStrokeTransparency(float value);
 		G3D::Vector2 getTextBounds() const;
 		bool getTextFits() const;
 	};

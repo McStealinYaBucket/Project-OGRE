@@ -28,7 +28,7 @@ namespace Network {
 		typedef DescribedCreatable<Client, Peer, sClient, Reflection::ClassDescriptor::INTERNAL_LOCAL> Super;
 		rbx::signals::scoped_connection closingConnection;  // 0xac4
 		RakNet::SystemAddress serverId;                     // 0xac8
-		std::string ticket;                                 // 0xadc
+		public: std::string ticket; private:                                 // 0xadc
 		int userId;                                         // 0xaf8
 		NetworkSettings* networkSettings;                   // 0xafc
 

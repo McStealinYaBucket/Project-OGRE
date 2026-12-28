@@ -291,3 +291,10 @@ bool StarterGuiService::getCoreGuiEnabled_reflected(RBX::StarterGuiService::Core
 // 2013 has these too (named by the iOS build; bodies start from the 2016 source).
 namespace RBX {
 }
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::EventDesc<StarterGuiService, void (RBX::StarterGuiService::CoreGuiType, bool)> event_CoreGuiChangedSignal(&StarterGuiService::coreGuiChangedSignal, "CoreGuiChangedSignal", "coreGuiType", "enabled", Security::RobloxScript);
+
+}

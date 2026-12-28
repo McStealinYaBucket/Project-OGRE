@@ -260,16 +260,14 @@ std::string DebugSettings::getRobloxProductName() const
 
 float DebugSettings::getVertexShaderModel() const
 {
-	STUB(0x7f00002c);
-	return float();
+	return m_unk0x6c;
 }
 
-// STUB: PLAYER 0x00658ea0
-// STUB: STUDIO 0x00773910
+// FUNCTION: PLAYER 0x00658ea0
+// FUNCTION: STUDIO 0x00773910
 float DebugSettings::getPixelShaderModel() const
 {
-	STUB(0x773910);
-	return float();
+	return m_unk0x68;
 }
 
 int DebugSettings::getVideoMemory() const
@@ -591,8 +589,7 @@ boost::shared_ptr<const RBX::Reflection::Tuple> DebugSettings::resetCdnFailureCo
 
 RBX::DebugSettings::ErrorReporting DebugSettings::getErrorReporting() const
 {
-	STUB(0x7f000031);
-	return RBX::DebugSettings::ErrorReporting();
+	return (RBX::DebugSettings::ErrorReporting)m_unk0x74;
 }
 
 // STUB: PLAYER 0x00658e80
@@ -673,4 +670,14 @@ void DebugSettings::setLuaRamLimit(int value)
 {
 	STUB(0x7736a0);
 }
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::BoundProp<bool> prop_ReportSoundWarnings("ReportSoundWarnings", "Errors", &DebugSettings::m_unk0x71);
+static Reflection::BoundProp<bool> prop_IsScriptStackTracingEnabled("IsScriptStackTracingEnabled", "Errors", &DebugSettings::stackTracingEnabled);
+static Reflection::BoundProp<bool> prop_ReportExtendedMachineConfiguration("ReportExtendedMachineConfiguration", "Errors", &DebugSettings::m_unk0x70);
+static Reflection::BoundProp<bool> prop_IsFmodProfilingEnabled("IsFmodProfilingEnabled", "Benchmarking", &DebugSettings::isFmodProfilingEnabled);
+
 }

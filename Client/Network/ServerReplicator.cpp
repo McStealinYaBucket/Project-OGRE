@@ -317,8 +317,8 @@ void ServerReplicator::rebroadcastEvent(Reflection::EventInvocation& eventInvoca
 	eventInvocation.replicateEvent();
 }
 
-// FUNCTION: PLAYER 0x00572ed0
-// FUNCTION: STUDIO 0x00654e60
+// STUB: PLAYER 0x00572ed0
+// STUB: STUDIO 0x00654e60
 void ServerReplicator::readRequestCharacter(RakNet::BitStream& bitStream)
 {
 	unsigned int sendStats;

@@ -51,15 +51,15 @@ namespace RBX {
 		// 0x60: Service::isPublic, from the base (ctor 0x0085e220 stores 1); the 2013 ctor 0x0085e360
 		// stores gcPause at +0x64, so everything below sits 4 bytes higher than in the Mach-O notes
 		// (size 0x88).
-		int gcPause;        // +0x64 (C2 200).
-		int gcStepMul;      // +0x68 (C2 200).
+		public: int gcPause; private:        // +0x64 (C2 200).
+		public: int gcStepMul; private:      // +0x68 (C2 200).
 		// +104/+108 double (C2 bytes EB851EB8/3F9EB851 = ~0.03; role TODO).
 		// Initialized bitwise-exact via the helper below.
 		double unknown104;
-		int unknown112;     // +0x78 (C2 2; the ScriptContext ctor 0x0068b0ed reads it as gcFullStepThreshold).
-		int unknown116;     // +0x7c (C2 0; read as gcFrequencyBase).
-		bool unknown120;    // +0x80 (C2 false; TODO).
-		float waitingThreadsBudget;   // +0x84 (C2 0.1f; 2016 name/role:
+		public: int unknown112; private:     // +0x78 (C2 2; the ScriptContext ctor 0x0068b0ed reads it as gcFullStepThreshold).
+		public: int unknown116; private:     // +0x7c (C2 0; read as gcFrequencyBase).
+		public: bool unknown120; private:    // +0x80 (C2 false; TODO).
+		public: float waitingThreadsBudget; private:   // +0x84 (C2 0.1f; 2016 name/role:
 		// "0..1 A percentage", "10% duty cycle" budget for
 		// WaitingScriptsJob::C2, which reads this float and divides by
 		// 60.0 (0x1A9D40).

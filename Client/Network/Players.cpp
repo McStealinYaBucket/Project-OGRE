@@ -192,8 +192,8 @@ namespace Network {
 
 	// The parent lock is FWInstance's first byte (fw+0x18) through FWValue<bool>::set 0x0052c000, as in
 	// DataModel's ctor; 2016 calls it lockParent().
-	// FUNCTION: PLAYER 0x00569260
-	// FUNCTION: STUDIO 0x005cd460
+	// STUB: PLAYER 0x00569260
+	// STUB: STUDIO 0x005cd460
 	void Players::onDescendantRemoving(const shared_ptr<Instance>& instance)
 	{
 		if (Players::backendProcessing(this, false))
@@ -539,8 +539,7 @@ static Reflection::PropDescriptor<Players, bool> propBubbleChat("BubbleChat", "D
 
 int Players::getMaxPlayers() const
 {
-	STUB(0x7f0000d8);
-	return int();
+	return (int)m_unk0x1b0;
 }
 
 // STUB: PLAYER 0x00559250
@@ -741,5 +740,17 @@ namespace RBX { namespace Network {
 
 
 
+
+}}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX { namespace Network {
+static Reflection::EventDesc<Players, void (std::string)> event_GameAnnounce(&Players::gameAnnounceSignal, "GameAnnounce", "message", Security::RobloxScript);
+static Reflection::EventDesc<Players, void (boost::shared_ptr<RBX::Instance>, boost::shared_ptr<RBX::Instance>, RBX::FriendService::FriendEventType)> event_FriendRequestEvent(&Players::friendRequestEventSignal, "FriendRequestEvent", "player", "player", "friendRequestEvent", Security::RobloxScript);
+static Reflection::EventDesc<Players, void (boost::shared_ptr<RBX::Instance>)> event_PlayerAddedEarly(&Players::playerAddedEarlySignal, "PlayerAddedEarly", "player", Security::LocalUser);
+static Reflection::EventDesc<Players, void (boost::shared_ptr<RBX::Instance>)> event_PlayerAdded(&Players::playerAddedSignal, "PlayerAdded", "player", Security::None);
+static Reflection::EventDesc<Players, void (boost::shared_ptr<RBX::Instance>)> event_PlayerRemoving(&Players::playerRemovingSignal, "PlayerRemoving", "player", Security::None);
+static Reflection::EventDesc<Players, void (boost::shared_ptr<RBX::Instance>)> event_PlayerRemovingLate(&Players::playerRemovingLateSignal, "PlayerRemovingLate", "player", Security::LocalUser);
 
 }}

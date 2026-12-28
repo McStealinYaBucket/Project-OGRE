@@ -398,8 +398,8 @@ namespace RBX {
 			RbxDbgInfo::RemovePlace(placeID);
 	}
 
-	// FUNCTION: PLAYER 0x0064ec50
-	// FUNCTION: STUDIO 0x0076b720
+	// STUB: PLAYER 0x0064ec50
+	// STUB: STUDIO 0x0076b720
 	DataModel::DataModel(Verb* lockVerb, DataModel* parentDM)
 		:DescribedNonCreatable<DataModel, ServiceProvider, sDataModel>()
 		,VerbContainer(NULL)
@@ -3370,5 +3370,13 @@ namespace RBX {
 
 
 
+
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::EventDesc<DataModel, void (boost::shared_ptr<RBX::Instance>, const RBX::Reflection::PropertyDescriptor *)> event_ItemChanged(&DataModel::itemChangedSignal, "ItemChanged", "object", "descriptor", Security::None);
+static Reflection::EventDesc<DataModel, void (bool)> event_GraphicsQualityChangeRequest(&DataModel::graphicsQualityShortcutSignal, "GraphicsQualityChangeRequest", "betterQuality", Security::None);
 
 }

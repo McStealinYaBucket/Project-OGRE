@@ -356,3 +356,14 @@ void InsertService::insert_reflected(boost::shared_ptr<RBX::Instance> arg1)
 // 2013 has these too (named by the iOS build; bodies start from the 2016 source).
 namespace RBX {
 }
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::RemoteEventDesc<InsertService, void (std::string, RBX::ContentId)> event_InsertRequest(&InsertService::insertRequestSignal, "InsertRequest", "key", "contentId", Security::None, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
+static Reflection::RemoteEventDesc<InsertService, void (std::string, int, int)> event_InsertRequestAsset(&InsertService::insertRequestAssetSignal, "InsertRequestAsset", "key", "assetId", "userId", Security::None, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
+static Reflection::RemoteEventDesc<InsertService, void (std::string, int, int)> event_InsertRequestAssetVersion(&InsertService::insertRequestAssetVersionSignal, "InsertRequestAssetVersion", "key", "assetVersionId", "userId", Security::None, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
+static Reflection::RemoteEventDesc<InsertService, void (std::string, boost::shared_ptr<RBX::Instance>)> event_InsertReady(&InsertService::insertReadySignal, "InsertReady", "key", "instance", Security::None, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
+static Reflection::RemoteEventDesc<InsertService, void (std::string, std::string)> event_InsertError(&InsertService::insertErrorSignal, "InsertError", "key", "message", Security::None, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
+
+}

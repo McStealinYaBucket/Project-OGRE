@@ -182,8 +182,8 @@ private:
 	// through the vtable (cross-object protected call, like the binary).
 	friend class GuiObject;
 public:	// 2013 has unlockParent (iOS _ZN3RBX8Instance12unlockParentEv); the lock is FW b21, no member (setAndLockParent sets it)
-	// FUNCTION: PLAYER 0x00585ac0
-	// FUNCTION: STUDIO 0x0060af20
+	// STUB: PLAYER 0x00585ac0
+	// STUB: STUDIO 0x0060af20
 	void unlockParent() { fw()->b21.set(false, fwRef()); }	// a Network COMDAT (Server::stop binds it)
 private:
 

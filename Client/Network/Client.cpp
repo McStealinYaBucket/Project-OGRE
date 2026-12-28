@@ -183,3 +183,13 @@ namespace RBX { namespace Network {
 
 
 }}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX { namespace Network {
+static Reflection::BoundProp<std::string> prop_Ticket("Ticket", "Authentication", &Client::ticket);
+static Reflection::EventDesc<Client, void (std::string, boost::shared_ptr<RBX::Instance>)> event_ConnectionAccepted(&Client::connectionAcceptedSignal, "ConnectionAccepted", "peer", "replicator", Security::None);
+static Reflection::EventDesc<Client, void (std::string)> event_ConnectionRejected(&Client::connectionRejectedSignal, "ConnectionRejected", "peer", Security::None);
+static Reflection::EventDesc<Client, void (std::string, int, std::string)> event_ConnectionFailed(&Client::connectionFailedSignal, "ConnectionFailed", "peer", "code", "reason", Security::None);
+
+}}

@@ -2296,8 +2296,8 @@ void ScriptContext::addScript(BaseScript* script, ScriptStartOptions options)
 // mac: 0x195672 (removeScript, batch753:259-301): scripts.erase + the
 // "num == 1" RBXASSERT (binary line 2304) + ScriptContextRemove log +
 // disassociateState + first-match erase from both start queues.
-// FUNCTION: PLAYER 0x00684700
-// FUNCTION: STUDIO 0x007ea160
+// STUB: PLAYER 0x00684700
+// STUB: STUDIO 0x007ea160
 void ScriptContext::removeScript(BaseScript* script)
 {
 	std::size_t num = scripts.erase(script);

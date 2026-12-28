@@ -309,3 +309,11 @@ void RunService::stop_reflected()
 	STUB(0x7f000075);
 }
 }
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::EventDesc<RunService, void (double, double)> event_Stepped(&RunService::scriptSteppedSignal, "Stepped", "time", "step", Security::None);
+static Reflection::EventDesc<RunService, void (double)> event_Heartbeat(&RunService::scriptHeartbeatSignal, "Heartbeat", "step", Security::None);
+
+}

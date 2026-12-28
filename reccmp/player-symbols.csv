@@ -1,6 +1,6 @@
 # Generated from ida/exports/PLAYER-names.csv. Do not edit.
 # symbol: our PUBLICS name for an oracle name whose signature (norm_sig) is unique on both sides; a static carries our proc name instead.
-# Signature pairing: ambiguous signature 5, ambiguous static name 1, dropped: a position pair contradicts it 18, folded name: address claimed twice 20, kept over a twin-colliding position pair 0, name present, signature differs 30, not defined in our build 2812, oracle name not a plain function 2, ours already paired by a library row 1, paired by a folded name 74, paired by signature 1615, paired by static name 1.
+# Signature pairing: ambiguous signature 5, ambiguous static name 1, dropped: a position pair contradicts it 18, folded name: address claimed twice 20, kept over a twin-colliding position pair 0, name present, signature differs 30, not defined in our build 2806, oracle name not a plain function 2, ours already paired by a library row 1, paired by a folded name 73, paired by signature 1618, paired by static name 1.
 # MSVC-named rows (match:/lib:/rtti:/str:): held by another row 6596, not in our link 4, paired 106, symbol paired elsewhere 1.
 address,name,symbol,type
 00402540,RBX::Reflection::ClassDescriptor::~ClassDescriptor(),??1ClassDescriptor@Reflection@RBX@@UAE@XZ,
@@ -800,7 +800,7 @@ address,name,symbol,type
 0053b130,"RBX::Reflection::TypedPropertyDescriptor<float>::setVariant(RBX::Reflection::DescribedBase*, RBX::Reflection::Variant const&) const",?setVariant@?$TypedPropertyDescriptor@M@Reflection@RBX@@UBEXPAVDescribedBase@23@ABVVariant@23@@Z,
 0053b3a0,"rbx::signals::signal_with_args<1, void (G3D::Vector3)>::operator()(G3D::Vector3)",??R?$signal_with_args@$00$$A6AXVVector3@G3D@@@Z@signals@rbx@@QAEXVVector3@G3D@@@Z,
 0053b6c0,"RBX::Reflection::TypedPropertyDescriptor<RBX::BrickColor>::setVariant(RBX::Reflection::DescribedBase*, RBX::Reflection::Variant const&) const",?setVariant@?$TypedPropertyDescriptor@VBrickColor@RBX@@@Reflection@RBX@@UBEXPAVDescribedBase@23@ABVVariant@23@@Z,
-0053b910,"rbx::signals::signal_with_args<2, void (bool, int)>::operator()(bool, int)",,
+0053b910,"rbx::signals::signal_with_args<2, void (bool, int)>::operator()(bool, int)",??R?$signal_with_args@$01$$A6AX_NH@Z@signals@rbx@@QAEX_NH@Z,
 0053bb30,RBX::Network::Players* RBX::ServiceProvider::find<RBX::Network::Players>() const,??$find@VPlayers@Network@RBX@@@ServiceProvider@RBX@@QBEPAVPlayers@Network@1@XZ,
 0053be80,RBX::SpawnerService* RBX::ServiceProvider::find<RBX::SpawnerService>() const,??$find@VSpawnerService@RBX@@@ServiceProvider@RBX@@QBEPAVSpawnerService@1@XZ,
 0053c460,boost::shared_ptr<RBX::GuiTextButton> RBX::Creatable<RBX::Instance>::create<RBX::GuiTextButton>(),??$create@VGuiTextButton@RBX@@@?$Creatable@VInstance@RBX@@@RBX@@SA?AV?$shared_ptr@VGuiTextButton@RBX@@@boost@@XZ,
@@ -1011,7 +1011,7 @@ address,name,symbol,type
 005ab0b0,"RBX::Network::DescriptorReceiver<RBX::Reflection::EventDescriptor>::learnName(std::string, int)",,
 005abd20,rakIdToString(int),,
 005abf30,RBX::Network::Client::sendPreferedSpawnName() const,,
-005ad270,"rbx::signals::signal_with_args<3, void (std::string, int, std::string)>::operator()(std::string, int, std::string)",,
+005ad270,"rbx::signals::signal_with_args<3, void (std::string, int, std::string)>::operator()(std::string, int, std::string)",??R?$signal_with_args@$02$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H0@Z@signals@rbx@@QAEXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H0@Z,
 005ad5f0,"RBX::Network::Client::OnFailedConnectionAttempt(RakNet::Packet*, RakNet::PI2_FailedConnectionAttemptReason)",,
 005af030,"RBX::Reflection::EventDescImpl<3, RBX::Network::Client, void (std::string, int, std::string), rbx::signal<void (std::string, int, std::string)>, rbx::signal<void (std::string, int, std::string)> RBX::Network::Client::*>::fireEvent(RBX::Reflection::EventSource*, std::vector<RBX::Reflection::Variant, std::allocator<RBX::Reflection::Variant>> const&) const",,
 005b18c0,"RBX::NonFactoryProduct<RBX::Instance, RBX::Network::sPhysicsPacketCache>::isNullClassName()",?isNullClassName@?$NonFactoryProduct@VInstance@RBX@@$E?sPhysicsPacketCache@Network@2@3QBDB@RBX@@SA_NXZ,
@@ -1567,7 +1567,7 @@ address,name,symbol,type
 00697da0,"RBX::Reflection::EnumDesc<RBX::GuiService::CenterDialogType>::convertToValue(unsigned long, RBX::Reflection::Variant&) const",?convertToValue@?$EnumDesc@W4CenterDialogType@GuiService@RBX@@@Reflection@RBX@@UBE_NIAAVVariant@23@@Z,
 00698150,"RBX::Reflection::EnumDesc<RBX::GuiService::SpecialKey>::~EnumDesc() [D0, deleting: the MSVC scalar deleting destructor]",??_E?$EnumDesc@W4SpecialKey@GuiService@RBX@@@Reflection@RBX@@EAEPAXI@Z,
 00698170,"RBX::Reflection::EnumDesc<RBX::GuiService::CenterDialogType>::~EnumDesc() [D0, deleting: the MSVC scalar deleting destructor]",??_G?$EnumDesc@W4CenterDialogType@GuiService@RBX@@@Reflection@RBX@@EAEPAXI@Z,
-00698de0,"rbx::signals::signal_with_args<2, void (std::string, std::string)>::operator()(std::string, std::string)",,
+00698de0,"rbx::signals::signal_with_args<2, void (std::string, std::string)>::operator()(std::string, std::string)",??R?$signal_with_args@$01$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z@signals@rbx@@QAEXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z,
 00699850,"RBX::FactoryProduct<RBX::ScreenGui, RBX::GuiLayerCollector, RBX::sScreenGui, RBX::Instance>::Creator::create() const",?create@Creator@?$FactoryProduct@VScreenGui@RBX@@VGuiLayerCollector@2@$E?sScreenGui@2@3QBDBVInstance@2@@RBX@@UBE?AV?$shared_ptr@VObject@RBX@@@boost@@XZ,
 00699d20,"RBX::FactoryProduct<RBX::GuiMain, RBX::ScreenGui, RBX::sGuiMain, RBX::Instance>::Creator::create() const",?create@Creator@?$FactoryProduct@VGuiMain@RBX@@VScreenGui@2@$E?sGuiMain@2@3QBDBVInstance@2@@RBX@@UBE?AV?$shared_ptr@VObject@RBX@@@boost@@XZ,
 0069a360,RBX::GuiService::processKeyDown(RBX::GuiEvent),,
@@ -1642,8 +1642,6 @@ address,name,symbol,type
 006bd370,"RBX::Reflection::TypedPropertyDescriptor<RBX::TextureId>::setVariant(RBX::Reflection::DescribedBase*, RBX::Reflection::Variant const&) const",,
 006bd990,RBX::GuiObject::canProcessMeAndDescendants() const,,
 006bdf60,"RBX::Reflection::PropDescriptor<RBX::GuiImageButton, RBX::TextureId>::GetSetImpl<RBX::TextureId (RBX::GuiImageMixin::*)() const, void (RBX::GuiImageButton::*)(RBX::TextureId)>::getValue(RBX::Reflection::DescribedBase const*) const",,
-006beaa0,RBX::Instance::fw() const,?next@?$indirect_streambuf@VWinHttpRequest_source@@U?$char_traits@D@std@@V?$allocator@D@3@Uinput@iostreams@boost@@@detail@iostreams@boost@@ABEPAV?$linked_streambuf@DU?$char_traits@D@std@@@234@XZ,
-006beab0,RBX::BuoyancyContact::numConnectors() const,,
 006beac0,RBX::GuiObject::convertFontSize(RBX::TextService::FontSize),,
 006bf040,RBX::TextLabel::getPersistentDataCost() const,,
 006bf170,"RBX::Reflection::PropDescriptor<RBX::GuiTextButton, RBX::BrickColor>::GetSetImpl<RBX::BrickColor (RBX::GuiTextMixin::*)() const, void (RBX::GuiTextButton::*)(RBX::BrickColor)>::setValue(RBX::Reflection::DescribedBase*, RBX::BrickColor const&) const",,
@@ -2373,7 +2371,6 @@ address,name,symbol,type
 00762320,"void RBX::MegaClusterInstance::encodeChunkDataIntoStream<RBX::StringWriteBuffer>(RBX::Voxel::Region<RBX::Voxel::Grid::Chunk> const&, RBX::StringWriteBuffer&) const",,
 00762680,RBX::MegaClusterInstance::encodeChunkData(RBX::Voxel::Region<RBX::Voxel::Grid::Chunk> const&) const,,
 00762710,RBX::MegaClusterInstance::encodeData() const,,
-007628c0,RBX::MegaClusterInstance::getPackagedClusteredGrid() const,,
 00762be0,"RBX::Reflection::TypedPropertyDescriptor<RBX::Region3int16>::getVariant(RBX::Reflection::DescribedBase const*, RBX::Reflection::Variant&) const",?getVariant@?$TypedPropertyDescriptor@VRegion3int16@RBX@@@Reflection@RBX@@UBEXPBVDescribedBase@23@AAVVariant@23@@Z,
 00762dd0,RBX::Reflection::EnumDesc<RBX::Voxel::CellMaterial>::~EnumDesc(),,
 00762fe0,"RBX::Reflection::EnumDesc<RBX::Voxel::CellMaterial>::convertToValue(unsigned long, RBX::Reflection::Variant&) const",,
@@ -2392,7 +2389,6 @@ address,name,symbol,type
 00763870,"RBX::Reflection::EnumDesc<RBX::Voxel::WaterCellDirection>::~EnumDesc() [D0, deleting: the MSVC scalar deleting destructor]",,
 00763980,"void RBX::MegaClusterInstance::decodeChunkDataFromStream<RBX::StringReadBuffer>(G3D::Vector3int16 const&, RBX::StringReadBuffer&)",,
 00763eb0,RBX::MegaClusterInstance::decodeData(std::string const&),,
-00764030,RBX::MegaClusterInstance::setPackagedClusterGrid(std::string const&),,
 00764070,"RBX::Reflection::TypedPropertyDescriptor<RBX::Region3int16>::setVariant(RBX::Reflection::DescribedBase*, RBX::Reflection::Variant const&) const",?setVariant@?$TypedPropertyDescriptor@VRegion3int16@RBX@@@Reflection@RBX@@UBEXPAVDescribedBase@23@ABVVariant@23@@Z,
 007640a0,RBX::Reflection::EnumDesc<RBX::Voxel::CellMaterial>::EnumDesc(),,
 00764290,RBX::Reflection::EnumDesc<RBX::Voxel::CellBlock>::EnumDesc(),,

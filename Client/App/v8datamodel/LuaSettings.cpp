@@ -41,3 +41,15 @@ LuaSettings::LuaSettings()
 } // namespace RBX
 
 DECOMP_SIZE_ASSERT(RBX::LuaSettings, 0x88);
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::BoundProp<int> prop_GcPause("GcPause", "Garbage Collection", &LuaSettings::gcPause);
+static Reflection::BoundProp<int> prop_GcStepMul("GcStepMul", "Garbage Collection", &LuaSettings::gcStepMul);
+static Reflection::BoundProp<int> prop_GcLimit("GcLimit", "Garbage Collection", &LuaSettings::unknown112);
+static Reflection::BoundProp<int> prop_GcFrequency("GcFrequency", "Garbage Collection", &LuaSettings::unknown116);
+static Reflection::BoundProp<bool> prop_AreScriptStartsReported("AreScriptStartsReported", "Diagnostics", &LuaSettings::unknown120);
+static Reflection::BoundProp<float> prop_WaitingThreadsBudget("WaitingThreadsBudget", "Settings", &LuaSettings::waitingThreadsBudget);
+
+}

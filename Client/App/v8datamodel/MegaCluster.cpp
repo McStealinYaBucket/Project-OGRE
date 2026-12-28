@@ -42,6 +42,7 @@ static Reflection::BoundFuncDesc<MegaClusterInstance, G3D::Vector3(G3D::Vector3)
 static Reflection::BoundFuncDesc<MegaClusterInstance, void()> func_Clear(&MegaClusterInstance::clear, "Clear", Security::None);
 static Reflection::BoundFuncDesc<MegaClusterInstance, int()> func_CountCells(&MegaClusterInstance::countCells, "CountCells", Security::None);
 
+// STUB: PLAYER 0x007628c0
 // STUB: STUDIO 0x008649c0
 std::string MegaClusterInstance::getClusterGridV2() const
 {
@@ -49,12 +50,14 @@ std::string MegaClusterInstance::getClusterGridV2() const
 	return std::string();
 }
 
+// STUB: PLAYER 0x00764030
 // STUB: STUDIO 0x00866a90
 void MegaClusterInstance::setClusterGridV2(std::string value)
 {
 	STUB(0x866a90);
 }
 
+// STUB: PLAYER 0x0075f8f0
 // STUB: STUDIO 0x00861e10
 RBX::Region3int16 MegaClusterInstance::getMaxExtents() const
 {
@@ -62,6 +65,7 @@ RBX::Region3int16 MegaClusterInstance::getMaxExtents() const
 	return RBX::Region3int16();
 }
 
+// STUB: PLAYER 0x007650e0
 // STUB: STUDIO 0x00867c40
 boost::shared_ptr<const RBX::Reflection::Tuple> MegaClusterInstance::getCell(int arg1, int arg2, int arg3)
 {
@@ -69,6 +73,7 @@ boost::shared_ptr<const RBX::Reflection::Tuple> MegaClusterInstance::getCell(int
 	return boost::shared_ptr<const RBX::Reflection::Tuple>();
 }
 
+// STUB: PLAYER 0x00765390
 // STUB: STUDIO 0x00867f00
 boost::shared_ptr<const RBX::Reflection::Tuple> MegaClusterInstance::getWaterCell(int arg1, int arg2, int arg3)
 {
@@ -76,6 +81,7 @@ boost::shared_ptr<const RBX::Reflection::Tuple> MegaClusterInstance::getWaterCel
 	return boost::shared_ptr<const RBX::Reflection::Tuple>();
 }
 
+// STUB: PLAYER 0x0075fe40
 // STUB: STUDIO 0x00866080
 bool MegaClusterInstance::autowedgeCell(int arg1, int arg2, int arg3)
 {
@@ -83,12 +89,14 @@ bool MegaClusterInstance::autowedgeCell(int arg1, int arg2, int arg3)
 	return bool();
 }
 
+// STUB: PLAYER 0x00760500
 // STUB: STUDIO 0x00866790
 void MegaClusterInstance::autowedgeCells(RBX::Region3int16 arg1)
 {
 	STUB(0x866790);
 }
 
+// STUB: PLAYER 0x00761630
 // STUB: STUDIO 0x00863c00
 G3D::Vector3 MegaClusterInstance::cellCornerToWorld(int arg1, int arg2, int arg3)
 {
@@ -96,6 +104,7 @@ G3D::Vector3 MegaClusterInstance::cellCornerToWorld(int arg1, int arg2, int arg3
 	return G3D::Vector3();
 }
 
+// STUB: PLAYER 0x00761b80
 // STUB: STUDIO 0x00863db0
 G3D::Vector3 MegaClusterInstance::cellCenterToWorld(int arg1, int arg2, int arg3)
 {
@@ -103,6 +112,7 @@ G3D::Vector3 MegaClusterInstance::cellCenterToWorld(int arg1, int arg2, int arg3
 	return G3D::Vector3();
 }
 
+// STUB: PLAYER 0x00762170
 // STUB: STUDIO 0x00864f40
 G3D::Vector3 MegaClusterInstance::worldToCellPreferSolid(G3D::Vector3 arg1)
 {
@@ -110,6 +120,7 @@ G3D::Vector3 MegaClusterInstance::worldToCellPreferSolid(G3D::Vector3 arg1)
 	return G3D::Vector3();
 }
 
+// STUB: PLAYER 0x007621f0
 // STUB: STUDIO 0x00864fc0
 G3D::Vector3 MegaClusterInstance::worldToCellPreferEmpty(G3D::Vector3 arg1)
 {
@@ -117,6 +128,7 @@ G3D::Vector3 MegaClusterInstance::worldToCellPreferEmpty(G3D::Vector3 arg1)
 	return G3D::Vector3();
 }
 
+// STUB: PLAYER 0x00761680
 // STUB: STUDIO 0x00863d20
 G3D::Vector3 MegaClusterInstance::worldToCell(G3D::Vector3 arg1)
 {
@@ -124,12 +136,14 @@ G3D::Vector3 MegaClusterInstance::worldToCell(G3D::Vector3 arg1)
 	return G3D::Vector3();
 }
 
+// STUB: PLAYER 0x0075f840
 // STUB: STUDIO 0x00865b30
 void MegaClusterInstance::clear()
 {
 	STUB(0x865b30);
 }
 
+// STUB: PLAYER 0x0075f8e0
 // STUB: STUDIO 0x00861e00
 int MegaClusterInstance::countCells()
 {

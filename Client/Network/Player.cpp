@@ -994,8 +994,7 @@ void Player::setDataComplexityLimit(int value)
 
 bool Player::getDataReady() const
 {
-	STUB(0x7f0000e2);
-	return bool();
+	return m_unk0x78;
 }
 
 void Player::waitForDataReady(boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
@@ -1262,12 +1261,11 @@ void Player::setDeprecatedMaxSimulationRadius(float value)
 	STUB(0x7f0000fe);
 }
 
-// STUB: PLAYER 0x00527450
-// STUB: STUDIO 0x005d7fb0
+// FUNCTION: PLAYER 0x00527450
+// FUNCTION: STUDIO 0x005d7fb0
 RBX::Camera::CameraMode Player::getCameraMode() const
 {
-	STUB(0x5d7fb0);
-	return RBX::Camera::CameraMode();
+	return (RBX::Camera::CameraMode)m_unk0x1d4;
 }
 
 // STUB: PLAYER 0x0054a810
@@ -1307,5 +1305,21 @@ void Player::checkContextReadyToSpawnCharacter()
 
 
 
+
+}}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX { namespace Network {
+static Reflection::RemoteEventDesc<Player, void (bool, int)> event_RemoteFriendServiceSignal(&Player::remoteFriendServiceSignal, "RemoteFriendServiceSignal", "makeFriends", "userId", Security::RobloxScript, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
+static Reflection::BoundProp<std::string> prop_OsPlatform("OsPlatform", "Data", &Player::osPlatform, Reflection::PropertyDescriptor::REPLICATE_ONLY, Security::RobloxScript);
+static Reflection::EventDesc<Player, void (std::string, boost::shared_ptr<RBX::Instance>)> event_Chatted(&Player::chattedSignal, "Chatted", "message", "recipient", Security::None);
+static Reflection::EventDesc<Player, void (boost::shared_ptr<RBX::Instance>)> event_CharacterAdded(&Player::characterAddedSignal, "CharacterAdded", "character", Security::None);
+static Reflection::EventDesc<Player, void (boost::shared_ptr<RBX::Instance>)> event_CharacterRemoving(&Player::characterRemovingSignal, "CharacterRemoving", "character", Security::None);
+static Reflection::EventDesc<Player, void (double)> event_Idled(&Player::idledSignal, "Idled", "time", Security::None);
+static Reflection::EventDesc<Player, void (boost::shared_ptr<RBX::Instance>, RBX::FriendService::FriendStatus)> event_FriendStatusChanged(&Player::friendStatusChangedSignal, "FriendStatusChanged", "player", "friendStatus", Security::RobloxScript);
+static Reflection::RemoteEventDesc<Player, void (std::string, std::string, std::string)> event_ScriptSecurityError(&Player::scriptSecurityErrorSignal, "ScriptSecurityError", "hash", "error", "stack", Security::LocalUser, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
+static Reflection::RemoteEventDesc<Player, void (std::string, G3D::Vector3)> event_RemoteInsert(&Player::remoteInsertSignal, "RemoteInsert", "url", "position", Security::LocalUser, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
+static Reflection::RemoteEventDesc<Player, void (std::string)> event_StatsAvailable(&Player::statsAvailableSignal, "StatsAvailable", "info", Security::LocalUser, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
 
 }}

@@ -1068,8 +1068,8 @@ std::string Instance::getFullName() const
 		return getName();
 }
 
-// FUNCTION: PLAYER 0x006be9e0
-// FUNCTION: STUDIO 0x00836ef0
+// STUB: PLAYER 0x006be9e0
+// STUB: STUDIO 0x00836ef0
 const OnDemandInstance* Instance::onDemandRead() const
 {
 	return onDemandPtr.get();

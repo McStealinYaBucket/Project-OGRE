@@ -26,3 +26,12 @@
 - 1,432 bodies were tried from the 2016 source (descriptor methods, constructors, functions named by the iOS build); about 260 compile and stay. The others use fields or helpers this tree does not have. They are `STUB` unless the linked bytes match.
 - `signal::next` tests the empty case first, as 2013 does.
 - A second name-table round after a link gained 9 to 11 functions; one round is enough.
+
+## Wave 24d: signal insert, text classes, 96 more descriptors
+
+PLAYER 20,538 and STUDIO 19,822 functions at 100% (from 20,049 and 19,348).
+
+- `signal::insert` is byte-identical: early return when the list is empty, and one empty `intrusive_ptr` whose use in 2013 is not known.
+- TextBox and GuiTextButton derive from `GuiTextMixin` (RTTI: +0x224 and +0x33c; TextButton's size 0x390 agrees), TextBox also from `HeartbeatInstance` (+0x21c). Their setters are TextLabel's.
+- 96 descriptors bind fields the headers already had by offset, or base-class getters.
+- Next: about 220 descriptors per target wait on getters 2013 merged (`return field;` in classes whose fields are not placed yet); the fields and helpers that the other 1,170 or so 2016 bodies need.

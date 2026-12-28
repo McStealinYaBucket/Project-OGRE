@@ -117,11 +117,10 @@ void TaskSchedulerSettings::addDummyJob(bool arg1, double arg2)
 	STUB(0x775350);
 }
 
-// STUB: STUDIO 0x00798e50
+// FUNCTION: STUDIO 0x00798e50
 RBX::TaskScheduler::ThreadPoolConfig TaskSchedulerSettings::getThreadPoolConfig() const
 {
-	STUB(0x798e50);
-	return RBX::TaskScheduler::ThreadPoolConfig();
+	return (RBX::TaskScheduler::ThreadPoolConfig)m_unk0x64;
 }
 
 // STUB: PLAYER 0x00658cc0

@@ -317,3 +317,11 @@ void FriendService::setFriendsOnlineUrl(std::string arg1)
 	STUB(0x7f0000ca);
 }
 }
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::RemoteEventDesc<FriendService, void (int, int, RBX::FriendService::FriendEventType)> event_RemoteFriendEventSignal(&FriendService::friendEventReplicatingSignal, "RemoteFriendEventSignal", "userId", "userId", "event", Security::Roblox, (Reflection::RemoteEventCommon::Functionality)1, (Reflection::RemoteEventCommon::Behavior)0);
+static Reflection::RemoteEventDesc<FriendService, void (int, int, RBX::FriendService::FriendStatus)> event_RemoteFriendStatusSignal(&FriendService::friendStatusReplicatingSignal, "RemoteFriendStatusSignal", "userId", "userId", "status", Security::Roblox, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
+
+}

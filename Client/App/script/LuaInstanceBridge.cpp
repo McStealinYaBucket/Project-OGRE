@@ -122,8 +122,8 @@ namespace RBX { namespace Lua {
 	}
 	// mac: 0x173774 (526B, batch516): Instance.new(className[, parent]).
 	// 100% once the getInstance wrapper (0x00877530) is its own out-of-line call.
-	// FUNCTION: PLAYER 0x0087af00
-	// FUNCTION: STUDIO 0x009df580
+	// STUB: PLAYER 0x0087af00
+	// STUB: STUDIO 0x009df580
 	int ObjectBridge::newInstance(lua_State* L)
 	{
 		const char* className = throwable_lua_tostring(L, 1);
@@ -821,8 +821,8 @@ namespace RBX { namespace Lua {
 	// binary builds the 2013 base inline: Arguments vptr, void return type,
 	// then the LuaArguments vptr + offset/L) and the return value is pushed
 	// as the call result through the static pusher (0x162624).
-	// FUNCTION: PLAYER 0x0087a5c0
-	// FUNCTION: STUDIO 0x009dec40
+	// STUB: PLAYER 0x0087a5c0
+	// STUB: STUDIO 0x009dec40
 	int ObjectBridge::callMemberFunction(lua_State* L)
 	{
 		// 2013 line 829: callMemberFunction follows on_newindex in the 2013 file
@@ -977,8 +977,8 @@ private:
 			dataModel->submitTask(boost::bind(&YieldFunctionStateObject::resumeThreadWithException, thread, message), DataModelJob::Write);
 	}
 };
-// FUNCTION: PLAYER 0x0087c710
-// FUNCTION: STUDIO 0x009e0d90
+// STUB: PLAYER 0x0087c710
+// STUB: STUDIO 0x009e0d90
 int ObjectBridge::callMemberYieldFunction(lua_State* L)
 {
 	RBXASSERT(lua_islightuserdata(L, lua_upvalueindex(1)));

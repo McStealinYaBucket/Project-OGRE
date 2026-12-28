@@ -291,25 +291,25 @@ namespace rbx
 
 				boost::mutex::scoped_lock lock(mutex());
 
+
+
+
+
+
+
 				if (!head)
 				{
 					head = item;
+					return;
 				}
 
+				// 2013 also constructs an empty pointer here (EH state 2, a dead store of NULL); its use is not known.
+				boost::intrusive_ptr<slot> next(head);
+				boost::intrusive_ptr<slot> prev;
+				item->next = next;
+				RBXASSERT(next == head);
+				head = item;
 
-
-
-
-
-
-
-				else
-				{
-					boost::intrusive_ptr<slot> next(head);
-					item->next = next;
-					RBXASSERT(next == head);
-					head = item;
-				}
 			}
 
 		public:

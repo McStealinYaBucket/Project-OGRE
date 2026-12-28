@@ -76,7 +76,7 @@ namespace Network {
 		// iOS EventDesc types; 2016 names and order.
 		rbx::signals::signal<void(shared_ptr<Instance>, FilterResult, shared_ptr<Instance>, std::string)> dataBasicFilteredSignal;  // 0xb6c dtor 0x005b27e0
 		rbx::signals::signal<void(shared_ptr<Instance>, FilterResult, shared_ptr<Instance>, std::string)> dataCustomFilteredSignal; // 0xb70
-		rbx::signals::signal<void(std::string, shared_ptr<Instance>)> incommingConnectionSignal;                                     // 0xb74 ctor 0x0052e7a0, dtor 0x0053b310
+		rbx::signal<void(std::string, shared_ptr<Instance>)> incommingConnectionSignal;                                     // 0xb74 ctor 0x0052e7a0, dtor 0x0053b310
 
 	public:
 		void start(int arg1, int arg2);

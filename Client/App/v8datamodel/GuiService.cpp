@@ -350,12 +350,11 @@ bool GuiService::getIsWindows() const
 
 }
 
-// STUB: PLAYER 0x00693d10
-// STUB: STUDIO 0x00857020
+// FUNCTION: PLAYER 0x00693d10
+// FUNCTION: STUDIO 0x00857020
 bool GuiService::getUseLuaChat() const
 {
-	STUB(0x857020);
-	return bool();
+	return useLuaChat;
 }
 
 void GuiService::addKey_reflected(std::string arg1)
@@ -406,12 +405,11 @@ void GuiService::setGlobalGuiInset(int arg1, int arg2, int arg3, int arg4)
 	STUB(0x857b60);
 }
 
-// STUB: PLAYER 0x00693d30
-// STUB: STUDIO 0x00857040
+// FUNCTION: PLAYER 0x00693d30
+// FUNCTION: STUDIO 0x00857040
 bool GuiService::getShowLegacyPlayerList() const
 {
-	STUB(0x857040);
-	return bool();
+	return showLegacyPlayerList;
 }
 
 // STUB: PLAYER 0x00693d40
@@ -429,4 +427,12 @@ void GuiService::openBrowserWindow_reflected(std::string arg1)
 
 // 2013 has these too (named by the iOS build; bodies start from the 2016 source).
 namespace RBX {
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::EventDesc<GuiService, void (std::string, std::string)> event_KeyPressed(&GuiService::keyPressed, "KeyPressed", "key", "modifiers", Security::RobloxScript);
+static Reflection::EventDesc<GuiService, void (RBX::GuiService::SpecialKey, std::string)> event_SpecialKeyPressed(&GuiService::specialKeyPressed, "SpecialKeyPressed", "key", "modifiers", Security::RobloxScript);
+
 }

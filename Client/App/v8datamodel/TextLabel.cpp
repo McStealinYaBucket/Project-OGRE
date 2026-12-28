@@ -237,8 +237,8 @@ namespace RBX {
 
 	// The 2013 body reads ContentFilter::MAX_CONTENT_FILTER_SIZE (0x400) from memory at PLAYER
 	// 0x00b77cc0, a static member ContentFilter.cpp defines.
-	// FUNCTION: PLAYER 0x006beeb0
-	// FUNCTION: STUDIO 0x00853090
+	// STUB: PLAYER 0x006beeb0
+	// STUB: STUDIO 0x00853090
 	void TextLabel::setText(std::string value)
 	{
 		if (value.size() > ContentFilter::MAX_CONTENT_FILTER_SIZE)
