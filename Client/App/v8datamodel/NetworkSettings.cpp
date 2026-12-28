@@ -125,3 +125,158 @@ NetworkSettings::NetworkSettings()
 } // namespace RBX
 
 DECOMP_SIZE_ASSERT(RBX::NetworkSettings, 0x120);
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::PropDescriptor<NetworkSettings, float> prop_DataSendRate("DataSendRate", "Network", &NetworkSettings::getDataSendRate, &NetworkSettings::setDataSendRate);
+static Reflection::PropDescriptor<NetworkSettings, float> prop_DataGCRate("DataGCRate", "Network", &NetworkSettings::getDataGCRate, &NetworkSettings::setDataGCRate);
+static Reflection::PropDescriptor<NetworkSettings, float> prop_PhysicsSendRate("PhysicsSendRate", "Network", &NetworkSettings::getPhysicsSendRate, &NetworkSettings::setPhysicsSendRate);
+static Reflection::PropDescriptor<NetworkSettings, double> prop_ReceiveRate("ReceiveRate", "Network", &NetworkSettings::getReceiveRate, &NetworkSettings::setReceiveRate);
+static Reflection::PropDescriptor<NetworkSettings, std::string> prop_ReportStatURL("ReportStatURL", "Network", &NetworkSettings::getReportStatURL, &NetworkSettings::setReportStatURL, Reflection::PropertyDescriptor::Attributes::deprecated(Reflection::PropertyDescriptor::HIDDEN_SCRIPTING));
+static Reflection::EnumPropDescriptor<NetworkSettings, RBX::NetworkSettings::PhysicsSendMethod> prop_PhysicsSend("PhysicsSend", "Physics", &NetworkSettings::getPhysicsSend, &NetworkSettings::setPhysicsSend);
+static Reflection::EnumPropDescriptor<NetworkSettings, RBX::NetworkSettings::PhysicsReceiveMethod> prop_PhysicsReceive("PhysicsReceive", "Physics", &NetworkSettings::getPhysicsReceive, &NetworkSettings::setPhysicsReceive);
+static Reflection::EnumPropDescriptor<NetworkSettings, PacketPriority> prop_PhysicsSendPriority("PhysicsSendPriority", "Physics", &NetworkSettings::getPhysicsSendPriority, &NetworkSettings::setPhysicsSendPriority, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING);
+static Reflection::PropDescriptor<NetworkSettings, int> prop_PhysicsMtuAdjust("PhysicsMtuAdjust", "Physics", &NetworkSettings::getPhysicsMtuAdjust, &NetworkSettings::setPhysicsMtuAdjust);
+static Reflection::PropDescriptor<NetworkSettings, int> prop_DataMtuAdjust("DataMtuAdjust", "Data", &NetworkSettings::getDataMtuAdjust, &NetworkSettings::setDataMtuAdjust);
+// TODO (our getter returns int): static Reflection::EnumPropDescriptor<NetworkSettings, PacketPriority> prop_DataSendPriority("DataSendPriority", "Data", &NetworkSettings::getDataSendPriority, &NetworkSettings::setDataSendPriority, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING);
+static Reflection::PropDescriptor<NetworkSettings, int> prop_ExtraMemoryUsed("ExtraMemoryUsed", "Data", &NetworkSettings::getExtraMemoryUsed, &NetworkSettings::setExtraMemoryUsed, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING, Security::LocalUser);
+static Reflection::PropDescriptor<NetworkSettings, float> prop_FreeMemoryMBytes("FreeMemoryMBytes", "Data", &NetworkSettings::getFreeMemoryMBytes, NULL, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING, Security::LocalUser);
+static Reflection::PropDescriptor<NetworkSettings, float> prop_FreeMemoryPoolMBytes("FreeMemoryPoolMBytes", "Data", &NetworkSettings::getFreeMemoryPoolMBytes, NULL, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING, Security::LocalUser);
+static Reflection::PropDescriptor<NetworkSettings, bool> prop_RenderStreamedRegions("RenderStreamedRegions", "Appearance", &NetworkSettings::getRenderStreamedRegions, &NetworkSettings::setRenderStreamedRegions);
+
+// STUB: STUDIO 0x00607c90
+float NetworkSettings::getDataSendRate() const
+{
+	return float();
+}
+
+// STUB: STUDIO 0x006080e0
+void NetworkSettings::setDataSendRate(float value)
+{
+}
+
+// STUB: STUDIO 0x00607ca0
+float NetworkSettings::getDataGCRate() const
+{
+	return float();
+}
+
+// STUB: STUDIO 0x00608150
+void NetworkSettings::setDataGCRate(float value)
+{
+}
+
+// STUB: STUDIO 0x00607cb0
+float NetworkSettings::getPhysicsSendRate() const
+{
+	return float();
+}
+
+// STUB: STUDIO 0x006081c0
+void NetworkSettings::setPhysicsSendRate(float value)
+{
+}
+
+// STUB: STUDIO 0x00608230
+void NetworkSettings::setReceiveRate(double value)
+{
+}
+
+// STUB: STUDIO 0x00607c40
+std::string NetworkSettings::getReportStatURL() const
+{
+	return std::string();
+}
+
+void NetworkSettings::setReportStatURL(std::string value)
+{
+}
+
+RBX::NetworkSettings::PhysicsSendMethod NetworkSettings::getPhysicsSend() const
+{
+	return RBX::NetworkSettings::PhysicsSendMethod();
+}
+
+// STUB: STUDIO 0x00607ce0
+void NetworkSettings::setPhysicsSend(RBX::NetworkSettings::PhysicsSendMethod value)
+{
+}
+
+// STUB: STUDIO 0x00607c30
+RBX::NetworkSettings::PhysicsReceiveMethod NetworkSettings::getPhysicsReceive() const
+{
+	return RBX::NetworkSettings::PhysicsReceiveMethod();
+}
+
+// STUB: STUDIO 0x00607d70
+void NetworkSettings::setPhysicsReceive(RBX::NetworkSettings::PhysicsReceiveMethod value)
+{
+}
+
+// STUB: STUDIO 0x00607c10
+PacketPriority NetworkSettings::getPhysicsSendPriority() const
+{
+	return PacketPriority();
+}
+
+// STUB: STUDIO 0x00607d10
+void NetworkSettings::setPhysicsSendPriority(PacketPriority value)
+{
+}
+
+// STUB: STUDIO 0x00608020
+void NetworkSettings::setPhysicsMtuAdjust(int value)
+{
+}
+
+// STUB: STUDIO 0x00607c80
+int NetworkSettings::getDataMtuAdjust() const
+{
+	return int();
+}
+
+// STUB: STUDIO 0x00608080
+void NetworkSettings::setDataMtuAdjust(int value)
+{
+}
+
+// STUB: STUDIO 0x00607d40
+void NetworkSettings::setDataSendPriority(PacketPriority value)
+{
+}
+
+// STUB: STUDIO 0x00607cc0
+int NetworkSettings::getExtraMemoryUsed() const
+{
+	return int();
+}
+
+// STUB: STUDIO 0x00607dc0
+void NetworkSettings::setExtraMemoryUsed(int value)
+{
+}
+
+// STUB: STUDIO 0x00607df0
+float NetworkSettings::getFreeMemoryMBytes() const
+{
+	return float();
+}
+
+// STUB: STUDIO 0x00607e30
+float NetworkSettings::getFreeMemoryPoolMBytes() const
+{
+	return float();
+}
+
+// STUB: STUDIO 0x00607e80
+bool NetworkSettings::getRenderStreamedRegions() const
+{
+	return bool();
+}
+
+// STUB: STUDIO 0x00607e50
+void NetworkSettings::setRenderStreamedRegions(bool value)
+{
+}
+}

@@ -23,7 +23,9 @@ namespace RBX {
 		, public Service
 	{
 	public:
-		StarterPackService() {}
+		StarterPackService();
+	private:
+		char unk_64[0x38];	// 2013 size 0x9c (create<StarterPackService>, PLAYER 0x58e980, STUDIO 0x633f90); fields not decompiled
 	};
 
 } // namespace RBX

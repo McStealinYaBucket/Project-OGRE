@@ -16,7 +16,9 @@ namespace RBX {
 		: public DescribedCreatable<Snap, JointInstance, sSnap>
 	{
 	public:
-		Snap() {}
+		Snap();
+	private:
+		char unk_88[0x4];	// 2013 size 0x8c (create<Snap>, PLAYER 0x5935d0); fields not decompiled
 	};
 
 } // namespace RBX

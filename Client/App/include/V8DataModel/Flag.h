@@ -7,6 +7,7 @@
 #pragma once
 
 #include "V8DataModel/Tool.h"
+#include "Util/BrickColor.h"
 
 namespace RBX {
 
@@ -16,7 +17,15 @@ namespace RBX {
 		: public DescribedCreatable<Flag, Tool, sFlag>
 	{
 	public:
-		Flag() {}
+		Flag();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_60[0x20c];
+		RBX::BrickColor teamColor;	// +0x26c
+
+	public:
+		RBX::BrickColor getTeamColor() const;
+		void setTeamColor(RBX::BrickColor value);
 	};
 
 } // namespace RBX

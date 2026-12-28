@@ -33,7 +33,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::Camera);
+
 }
 
 using namespace G3D;
@@ -268,3 +268,124 @@ template<> TypeRegistrar<Camera::CameraPanMode> TypeRegistrar<Camera::CameraPanM
 
 } // namespace Reflection
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "V8Tree/Instance.h"
+namespace RBX {
+static Reflection::EnumPropDescriptor<Camera, RBX::Camera::CameraType> prop_CameraType("CameraType", "Camera", &Camera::getCameraType, &Camera::setCameraType);
+static Reflection::PropDescriptor<Camera, G3D::CoordinateFrame> prop_CoordinateFrame("CoordinateFrame", "Data", &Camera::getCoordinateFrame, &Camera::setCoordinateFrame);
+static Reflection::PropDescriptor<Camera, G3D::CoordinateFrame> prop_Focus("Focus", "Data", &Camera::getFocus, &Camera::setFocus);
+static Reflection::PropDescriptor<Camera, G3D::CoordinateFrame> prop_focus("focus", "Data", &Camera::getFocus, &Camera::setFocus, Reflection::PropertyDescriptor::Attributes::deprecated(prop_Focus, Reflection::PropertyDescriptor::UI));
+static Reflection::PropDescriptor<Camera, float> prop_FieldOfView("FieldOfView", "Data", &Camera::getFieldOfView, &Camera::setFieldOfView);
+static Reflection::RefPropDescriptor<Camera, RBX::Instance> prop_CameraSubject("CameraSubject", "Camera", &Camera::getCameraSubject, &Camera::setCameraSubject);
+static Reflection::BoundFuncDesc<Camera, void(float)> func_SetRoll(&Camera::setRoll, "SetRoll", "rollAngle", Security::None);
+static Reflection::BoundFuncDesc<Camera, float()> func_GetRoll(&Camera::getRoll, "GetRoll", Security::None);
+static Reflection::BoundFuncDesc<Camera, float()> func_GetTiltSpeed(&Camera::getTiltSpeed, "GetTiltSpeed", Security::None);
+static Reflection::BoundFuncDesc<Camera, float()> func_GetPanSpeed(&Camera::getPanSpeed, "GetPanSpeed", Security::None);
+static Reflection::BoundFuncDesc<Camera, void(RBX::Camera::CameraPanMode)> func_SetCameraPanMode(&Camera::setCameraPanMode_reflected, "SetCameraPanMode", "mode", (RBX::Camera::CameraPanMode)0, Security::None);
+static Reflection::BoundFuncDesc<Camera, bool(float)> func_Zoom(&Camera::zoom_2013, "Zoom", "distance", Security::RobloxScript);
+static Reflection::BoundFuncDesc<Camera, void(int)> func_PanUnits(&Camera::panUnits, "PanUnits", "units", Security::None);
+static Reflection::BoundFuncDesc<Camera, bool(int)> func_TiltUnits(&Camera::tiltUnits, "TiltUnits", "units", Security::None);
+static Reflection::BoundFuncDesc<Camera, void(G3D::CoordinateFrame, G3D::CoordinateFrame, float)> func_Interpolate(&Camera::interpolate, "Interpolate", "endPos", "endFocus", "duration", Security::None);
+
+RBX::Camera::CameraType Camera::getCameraType() const
+{
+	return RBX::Camera::CameraType();
+}
+
+// STUB: STUDIO 0x006f8670
+void Camera::setCameraType(RBX::Camera::CameraType value)
+{
+}
+
+// STUB: STUDIO 0x004d5810
+G3D::CoordinateFrame Camera::getCoordinateFrame() const
+{
+	return G3D::CoordinateFrame();
+}
+
+// STUB: STUDIO 0x006f8810
+void Camera::setCoordinateFrame(G3D::CoordinateFrame value)
+{
+}
+
+G3D::CoordinateFrame Camera::getFocus() const
+{
+	return G3D::CoordinateFrame();
+}
+
+void Camera::setFocus(G3D::CoordinateFrame value)
+{
+}
+
+// STUB: STUDIO 0x006f7200
+float Camera::getFieldOfView() const
+{
+	return float();
+}
+
+// STUB: STUDIO 0x006f9560
+void Camera::setFieldOfView(float value)
+{
+}
+
+RBX::Instance* Camera::getCameraSubject() const
+{
+	return NULL;
+}
+
+// STUB: STUDIO 0x006fcef0
+void Camera::setCameraSubject(RBX::Instance* value)
+{
+}
+
+// STUB: STUDIO 0x006f8760
+void Camera::setRoll(float arg1)
+{
+}
+
+// STUB: STUDIO 0x006f7ab0
+float Camera::getRoll()
+{
+	return float();
+}
+
+// STUB: STUDIO 0x006f71f0
+float Camera::getTiltSpeed()
+{
+	return float();
+}
+
+// STUB: STUDIO 0x006f71e0
+float Camera::getPanSpeed()
+{
+	return float();
+}
+
+void Camera::setCameraPanMode_reflected(RBX::Camera::CameraPanMode arg1)
+{
+}
+
+// STUB: STUDIO 0x006ff580
+bool Camera::zoom_2013(float arg1)
+{
+	return bool();
+}
+
+// STUB: STUDIO 0x006f8d90
+void Camera::panUnits(int arg1)
+{
+}
+
+// STUB: STUDIO 0x006fb0c0
+bool Camera::tiltUnits(int arg1)
+{
+	return bool();
+}
+
+// STUB: STUDIO 0x006f7590
+void Camera::interpolate(G3D::CoordinateFrame arg1, G3D::CoordinateFrame arg2, float arg3)
+{
+}
+}

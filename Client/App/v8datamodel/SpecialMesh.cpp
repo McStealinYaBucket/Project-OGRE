@@ -15,5 +15,54 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::SpecialMesh);
+
+}
+
+#include "reflection/EnumConverter.h"
+
+namespace RBX {
+namespace Reflection {
+template<>
+EnumDesc<SpecialShape::MeshType>::EnumDesc()
+	: EnumDescriptor("MeshType", typeid(SpecialShape::MeshType))
+{
+	addPair(SpecialShape::HEAD_MESH_TYPE, "Head");
+	addPair(SpecialShape::TORSO_MESH_TYPE, "Torso");
+	addPair(SpecialShape::WEDGE_MESH_TYPE, "Wedge");
+	addPair(SpecialShape::PRISM_MESH_TYPE, "Prism");
+	addPair(SpecialShape::PYRAMID_MESH_TYPE, "Pyramid");
+	addPair(SpecialShape::PARALLEL_RAMP_MESH_TYPE, "ParallelRamp");
+	addPair(SpecialShape::RIGHT_ANGLE_RAMP_MESH_TYPE, "RightAngleRamp");
+	addPair(SpecialShape::CORNER_WEDGE_MESH_TYPE, "CornerWedge");
+	addPair(SpecialShape::BRICK_MESH_TYPE, "Brick");
+	addPair(SpecialShape::SPHERE_MESH_TYPE, "Sphere");
+	addPair(SpecialShape::CYLINDER_MESH_TYPE, "Cylinder");
+	addPair(SpecialShape::FILE_MESH_MESH_TYPE, "FileMesh");
+}
+
+template<>
+const Type& Type::getSingleton<SpecialShape::MeshType>()
+{
+	return EnumDesc<SpecialShape::MeshType>::singleton();
+}
+
+template<> EnumRegistrar<SpecialShape::MeshType> EnumRegistrar<SpecialShape::MeshType>::registrar(0);
+template<> TypeRegistrar<SpecialShape::MeshType> TypeRegistrar<SpecialShape::MeshType>::registrar(0);
+} // namespace Reflection
+} // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::EnumPropDescriptor<SpecialShape, RBX::SpecialShape::MeshType> prop_MeshType("MeshType", "Data", &SpecialShape::getMeshType, &SpecialShape::setMeshType);
+
+RBX::SpecialShape::MeshType SpecialShape::getMeshType() const
+{
+	return RBX::SpecialShape::MeshType();
+}
+
+// STUB: STUDIO 0x007ffda0
+void SpecialShape::setMeshType(RBX::SpecialShape::MeshType value)
+{
+}
 }

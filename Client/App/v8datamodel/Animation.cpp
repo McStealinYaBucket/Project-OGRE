@@ -15,5 +15,10 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::Animation);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x0081ef20
+Animation::Animation() {}
 }

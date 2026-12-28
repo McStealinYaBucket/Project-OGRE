@@ -16,7 +16,7 @@ namespace RBX {
 		: public DescribedCreatable<ManualWeld, ManualSurfaceJointInstance, sManualWeld>
 	{
 	public:
-		ManualWeld() {}
+		ManualWeld();
 	};
 
 } // namespace RBX

@@ -16,5 +16,11 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::PhysicsService);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x00649490
+// STUB: STUDIO 0x00766080
+PhysicsService::PhysicsService() {}
 }

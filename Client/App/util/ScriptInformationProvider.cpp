@@ -16,7 +16,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::ScriptInformationProvider);
+
 }
 
 #include "decomp.h"
@@ -32,3 +32,25 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+namespace RBX {
+// STUB: PLAYER 0x007e1c80
+// STUB: STUDIO 0x008a71b0
+ScriptInformationProvider::ScriptInformationProvider() {}
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::BoundFuncDesc<ScriptInformationProvider, void(std::string)> func_SetAssetUrl(&ScriptInformationProvider::setAssetUrl_reflected, "SetAssetUrl", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<ScriptInformationProvider, void(std::string)> func_SetAccessKey(&ScriptInformationProvider::setAccessKey, "SetAccessKey", "access", Security::Roblox);
+
+void ScriptInformationProvider::setAssetUrl_reflected(std::string arg1)
+{
+}
+
+// STUB: STUDIO 0x008a3ae0
+void ScriptInformationProvider::setAccessKey(std::string arg1)
+{
+}
+}

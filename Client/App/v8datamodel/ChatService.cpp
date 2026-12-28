@@ -98,5 +98,16 @@ REFLECTION_BEGIN();
 REFLECTION_END();
 
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::ChatService);
+
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "V8Tree/Instance.h"
+namespace RBX {
+static Reflection::BoundFuncDesc<ChatService, void(boost::shared_ptr<RBX::Instance>, std::string, RBX::ChatService::ChatColor)> func_Chat(&ChatService::chat_reflected, "Chat", "partOrCharacter", "message", "color", (RBX::ChatService::ChatColor)0, Security::None);
+
+void ChatService::chat_reflected(boost::shared_ptr<RBX::Instance> arg1, std::string arg2, RBX::ChatService::ChatColor arg3)
+{
+}
 }

@@ -15,7 +15,7 @@ namespace RBX {
 namespace RBX {
 namespace Reflection {
 // GLOBAL: PLAYER 0x00e0c968
-template<> ClassRegistrar<ControllerService> ClassRegistrar<ControllerService>::registrar(0);
+
 }
 }
 #endif

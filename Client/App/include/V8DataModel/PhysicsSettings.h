@@ -9,6 +9,7 @@
 #pragma once
 
 #include "V8DataModel/GlobalAdvancedSettings.h"
+#include "V8World/World.h"
 
 namespace RBX {
 
@@ -24,6 +25,45 @@ namespace RBX {
 		PhysicsSettings();
 
 		double getThrottleAdjustTime() const { return throttleAdjustTime; }
+
+	public:
+		bool getAreAnchorsShown() const;
+		void setAreAnchorsShown(bool value);
+		bool getArePartCoordsShown() const;
+		void setArePartCoordsShown(bool value);
+		bool getAreUnalignedPartsShown() const;
+		void setAreUnalignedPartsShown(bool value);
+		bool getAreModelCoordsShown() const;
+		void setAreModelCoordsShown(bool value);
+		bool getAreWorldCoordsShown() const;
+		void setAreWorldCoordsShown(bool value);
+		bool getAreOwnersShown() const;
+		void setAreOwnersShown(bool value);
+		bool getAreRegionsShown() const;
+		void setAreRegionsShown(bool value);
+		bool getAreAwakePartsHighlighted() const;
+		void setAreAwakePartsHighlighted(bool value);
+		bool getAreBodyTypesShown() const;
+		void setAreBodyTypesShown(bool value);
+		bool getIsReceiveAgeShown() const;
+		void setIsReceiveAgeShown(bool value);
+		bool getAreContactPointsShown() const;
+		void setAreContactPointsShown(bool value);
+		bool getAreJointCoordinatesShown() const;
+		void setAreJointCoordinatesShown(bool value);
+		bool getAreMechanismsShown() const;
+		void setAreMechanismsShown(bool value);
+		bool getAreAssembliesShown() const;
+		void setAreAssembliesShown(bool value);
+		bool getIsTreeShown() const;
+		void setIsTreeShown(bool value);
+		bool getAllowSleep() const;
+		void setAllowSleep(bool value);
+		bool getParallelPhysics() const;
+		void setParallelPhysics(bool value);
+		RBX::EThrottle::EThrottleType getPhysicsEnvironmentalThrottle() const;
+		void setPhysicsEnvironmentalThrottle(RBX::EThrottle::EThrottleType value);
+		void setThrottleAdjustTime(double value);
 	};
 
 } // namespace RBX

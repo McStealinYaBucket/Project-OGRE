@@ -16,7 +16,14 @@ namespace RBX {
 		: public DescribedCreatable<Plugin, Instance, sPlugin>
 	{
 	public:
-		Plugin() {}
+		Plugin();
+	private:
+		char unk_60[0x1c];	// 2013 size 0x7c (create<Plugin>, PLAYER 0x67de40); fields not decompiled
+
+	public:
+		boost::shared_ptr<RBX::Instance> getMouse();
+		void activate(bool arg1);
+		boost::shared_ptr<RBX::Instance> createToolbar(std::string arg1);
 	};
 
 } // namespace RBX

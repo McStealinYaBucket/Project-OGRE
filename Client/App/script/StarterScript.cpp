@@ -16,7 +16,7 @@ using namespace RBX;
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::StarterScript);
+
 }
 
 namespace RBX {

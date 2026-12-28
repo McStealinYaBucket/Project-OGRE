@@ -7,6 +7,7 @@
 #pragma once
 
 #include "V8DataModel/GuiBase3d.h"
+#include "V8DataModel/Humanoid.h"
 
 namespace RBX {
 
@@ -17,6 +18,10 @@ namespace RBX {
 	{
 	public:
 		SelectionLasso() {}
+
+	public:
+		RBX::Humanoid* getHumanoid() const;
+		void setHumanoid(RBX::Humanoid* value);
 	};
 
 } // namespace RBX

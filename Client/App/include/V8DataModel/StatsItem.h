@@ -105,6 +105,10 @@ namespace Stats {
 	private:
 		double statValue;            // 0x60 (formatValue stores; getValue reads)
 		std::string displayString;   // 0x68 (format* writes; getStringValue2 reads)
+
+	public:
+		std::string getValueString();
+		double getValue_reflected();
 	};                               // SIZE 0x88 (TypedStatsItem<int> is new 0xa8, function at 0x88)
 
 } // namespace Stats
@@ -114,3 +118,4 @@ namespace Stats {
 // class is complete -- StatsItem.h cannot include it up top without a
 // cycle, since TypedStatsItem derives from StatsItem).
 #include "V8DataModel/TypedStatsItem.h"
+#include "rbx/TaskScheduler.Job.h"

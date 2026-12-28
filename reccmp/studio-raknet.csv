@@ -37,7 +37,7 @@ address,type,size,symbol,name
 00616d00,library,72,??$Write@M@BitStream@RakNet@@QAEXABM@Z,??$Write@M@BitStream@RakNet@@QAEXABM@Z
 00616d50,library,82,??$Read@J@BitStream@RakNet@@QAE_NAAJ@Z,??$Read@J@BitStream@RakNet@@QAE_NAAJ@Z
 00616db0,library,90,??$Read@_K@BitStream@RakNet@@QAE_NAA_K@Z,public: bool __thiscall RakNet::BitStream::Read<unsigned __int64>(unsigned __int64 &)
-00616e10,library,82,??$Read@G@BitStream@RakNet@@QAE_NAAG@Z,public: bool __thiscall RakNet::BitStream::Read<unsigned short>(unsigned short &)
+00616e10,library,82,??$Read@F@BitStream@RakNet@@QAE_NAAF@Z,??$Read@F@BitStream@RakNet@@QAE_NAAF@Z
 0061d970,library,33,??0BitStream@RakNet@@QAE@XZ,public: __thiscall RakNet::BitStream::BitStream(void)
 0061d9a0,library,94,??0BitStream@RakNet@@QAE@I@Z,public: __thiscall RakNet::BitStream::BitStream(unsigned int)
 0061da00,library,128,??0BitStream@RakNet@@QAE@PAEI_N@Z,"public: __thiscall RakNet::BitStream::BitStream(unsigned char *, unsigned int, bool)"
@@ -455,7 +455,7 @@ address,type,size,symbol,name
 0069f000,library,38,?Deref@WSAStartupSingleton@@SAXXZ,public: static void __cdecl WSAStartupSingleton::Deref(void)
 0069f030,library,79,?Create@RakThread@RakNet@@SAHP6GIPAX@Z0H@Z,"public: static int __cdecl RakNet::RakThread::Create(unsigned int (__stdcall *)(void *), void *, int)"
 006a0020,library,72,?Add@CheckSum@@QAEXPAEI@Z,"public: void __thiscall CheckSum::Add(unsigned char *, unsigned int)"
-00773760,library,3,?construct@?$functions@U?$hash@PBVInstance@RBX@@@boost@@U?$equal_to@PBVInstance@RBX@@@std@@@detail@unordered@boost@@AAEX_NABU?$hash@PBVInstance@RBX@@@4@ABU?$equal_to@PBVInstance@RBX@@@std@@@Z,?construct@?$functions@U?$hash@PBVInstance@RBX@@@boost@@U?$equal_to@PBVInstance@RBX@@@std@@@detail@unordered@boost@@AAEX_NABU?$hash@PBVInstance@RBX@@@4@ABU?$equal_to@PBVInstance@RBX@@@std@@@Z
+00773760,library,3,?setVertexColor@DataModelMesh@RBX@@QAEXVVector3@G3D@@@Z,?setVertexColor@DataModelMesh@RBX@@QAEXVVector3@G3D@@@Z
 008a8950,library,9,?store_with_release@?$atomic_impl@PAVscoped_lock@queuing_rw_mutex@tbb@@H$0BA@@internal@tbb@@IAEPAVscoped_lock@queuing_rw_mutex@3@PAV453@@Z,?store_with_release@?$atomic_impl@PAVscoped_lock@queuing_rw_mutex@tbb@@H$0BA@@internal@tbb@@IAEPAVscoped_lock@queuing_rw_mutex@3@PAV453@@Z
 00917010,library,18,??0?$mf1@XVGame@RBX@@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@_mfi@boost@@QAE@P8Game@RBX@@AEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z@Z,??0?$mf1@XVGame@RBX@@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@_mfi@boost@@QAE@P8Game@RBX@@AEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z@Z
 00917030,library,19,??4MapNode@?$Map@HPAVHuffmanEncodingTree@RakNet@@$1??$defaultMapKeyComparison@H@DataStructures@@YAHABH0@Z@DataStructures@@QAEAAU012@ABU012@@Z,??4MapNode@?$Map@HPAVHuffmanEncodingTree@RakNet@@$1??$defaultMapKeyComparison@H@DataStructures@@YAHABH0@Z@DataStructures@@QAEAAU012@ABU012@@Z

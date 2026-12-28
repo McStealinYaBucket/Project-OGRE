@@ -29,6 +29,18 @@ namespace RBX {
 		};
 
 		PersonalServerService() {}
+	private:
+		char unk_64[0x70];	// 2013 size 0xd4 (create<PersonalServerService>); fields not decompiled
+
+	public:
+		std::string getRoleSetsProperty() const;
+		void setPersonalServerGetRankUrl(std::string arg1);
+		void setPersonalServerSetRankUrl(std::string arg1);
+		void setPersonalServerRoleSetsUrl(std::string arg1);
+		void promote(boost::shared_ptr<RBX::Instance> arg1);
+		void demote(boost::shared_ptr<RBX::Instance> arg1);
+		void getRoleSets(int arg1, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void setRoleSets(std::string value);
 	};
 
 } // namespace RBX

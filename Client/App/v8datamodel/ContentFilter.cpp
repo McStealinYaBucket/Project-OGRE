@@ -19,5 +19,28 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::ContentFilter);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x0083d380
+// STUB: STUDIO 0x0098f1d0
+ContentFilter::ContentFilter() {}
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::BoundFuncDesc<ContentFilter, void(std::string)> func_SetFilterUrl(&ContentFilter::setFilterUrl, "SetFilterUrl", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<ContentFilter, void(int, int)> func_SetFilterLimits(&ContentFilter::setFilterLimits, "SetFilterLimits", "outstandingRequests", "cacheSize", Security::LocalUser);
+
+// STUB: STUDIO 0x0098c760
+void ContentFilter::setFilterUrl(std::string arg1)
+{
+}
+
+// STUB: STUDIO 0x0098c7b0
+void ContentFilter::setFilterLimits(int arg1, int arg2)
+{
+}
 }

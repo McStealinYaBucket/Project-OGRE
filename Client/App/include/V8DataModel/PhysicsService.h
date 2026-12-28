@@ -19,7 +19,7 @@ namespace RBX {
 		, public Service
 	{
 	public:
-		PhysicsService() {}
+		PhysicsService();
 
 		// PeerStatsItem::update 0x005ba060 reads +0x64 inline (2016: parts.size()).
 		int numSenders() { return m_unk0x64; }
@@ -27,6 +27,8 @@ namespace RBX {
 	private:
 		// ctor 0x00649490: Service::isPublic is +0x60; +0x64..+0x6c are zeroed (2016: Intrusive::Set parts).
 		int m_unk0x64;				// 0x64
+	private:
+		char unk_68[0x38];	// 2013 size 0xa0 (create<PhysicsService>, PLAYER 0x64d750, STUDIO 0x76a240); fields not decompiled
 	};
 
 } // namespace RBX

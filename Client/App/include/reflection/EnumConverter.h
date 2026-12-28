@@ -256,7 +256,7 @@ template<typename Enum> class EnumRegistrar;
 			}
 
 			// FUNCTION: PLAYER 0x006c8c60
-			// FUNCTION: STUDIO 0x00719270
+			// STUB: STUDIO 0x00719270
 			std::string convertToString(const Enum& value) const
 			{
 				RBXASSERT(value>=0);
@@ -320,7 +320,7 @@ template<typename Enum> class EnumRegistrar;
 			}
 			/*implement*/ const Item* lookup(const Variant& value) const 
 			{
-				return convertToItem(value.cast<Enum>());
+				Enum e = value.cast<Enum>(); return convertToItem(e);
 			}
 
 			/*implement*/ bool convertToValue(size_t index, Variant& value) const
@@ -331,7 +331,7 @@ template<typename Enum> class EnumRegistrar;
 				return result;
 			}
 			// FUNCTION: PLAYER 0x00772590
-			// FUNCTION: STUDIO 0x00719380
+			// STUB: STUDIO 0x00719380
 			/*implement*/ bool convertToString(size_t index, std::string& stringValue) const
 			{
 				Enum enumValue;

@@ -22,7 +22,7 @@ namespace RBX {
 		, public Service
 	{
 	public:
-		ScriptInformationProvider() {}
+		ScriptInformationProvider();
 
 		// iOS name and type; Game::Game calls it with baseUrl + "/asset/".
 		void setAssetUrl(std::string url);
@@ -39,6 +39,12 @@ namespace RBX {
 			bool flagTwo,
 			const boost::function<void(RequestResult, const std::string&, bool, bool, bool)>& onFinish,
 			bool memberFlag) {}
+	private:
+		char unk_64[0x80];	// 2013 size 0xe4 (create<ScriptInformationProvider>, PLAYER 0x5602e0, STUDIO 0x5c0e10); fields not decompiled
+
+	public:
+		void setAssetUrl_reflected(std::string arg1);
+		void setAccessKey(std::string arg1);
 	};
 
 } // namespace RBX

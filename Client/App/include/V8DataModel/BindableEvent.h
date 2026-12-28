@@ -7,6 +7,7 @@
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "reflection/Type.h"
 
 namespace RBX {
 
@@ -16,7 +17,13 @@ namespace RBX {
 		: public DescribedCreatable<BindableEvent, Instance, sBindableEvent>
 	{
 	public:
-		BindableEvent() {}
+		BindableEvent();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		rbx::signal<void (boost::shared_ptr<const RBX::Reflection::Tuple>)> eventSignal;	// +0x60
+
+	public:
+		void fire(boost::shared_ptr<const RBX::Reflection::Tuple> arg1);
 	};
 
 } // namespace RBX

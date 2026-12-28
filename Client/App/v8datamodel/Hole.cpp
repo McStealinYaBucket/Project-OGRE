@@ -15,5 +15,11 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::Hole);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x0091edf0
+// STUB: STUDIO 0x00945500
+Hole::Hole() {}
 }

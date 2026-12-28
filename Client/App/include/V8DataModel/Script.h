@@ -143,6 +143,9 @@ namespace RBX {
 		};
 
 		EmbeddedSource embeddedSource;
+
+	public:
+		std::string getHash();
 	};
 
 } // namespace RBX

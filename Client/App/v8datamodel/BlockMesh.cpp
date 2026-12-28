@@ -15,5 +15,11 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::BlockMesh);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x004cca60
+// STUB: STUDIO 0x0056d590
+BlockMesh::BlockMesh() {}
 }

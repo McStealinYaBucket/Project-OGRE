@@ -32,7 +32,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::GuiService);
+
 }
 
 // The 2013 dialog code sits at lines 110-147 (asserts at 118, 128, 145).
@@ -304,3 +304,93 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "V8Tree/Instance.h"
+#include "script/ThreadRef.h"
+namespace RBX {
+static Reflection::PropDescriptor<GuiService, double> prop_Version("Version", "Data", &GuiService::getVersion, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::PropDescriptor<GuiService, bool> prop_IsModalDialog("IsModalDialog", "Data", &GuiService::getIsModalDialog, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::PropDescriptor<GuiService, bool> prop_IsWindows("IsWindows", "Data", &GuiService::getIsWindows, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::PropDescriptor<GuiService, bool> prop_UseLuaChat("UseLuaChat", "Data", &GuiService::getUseLuaChat, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::BoundFuncDesc<GuiService, void(std::string)> func_AddKey(&GuiService::addKey_reflected, "AddKey", "key", Security::RobloxScript);
+static Reflection::BoundFuncDesc<GuiService, void(std::string)> func_RemoveKey(&GuiService::removeKey_reflected, "RemoveKey", "key", Security::RobloxScript);
+static Reflection::BoundFuncDesc<GuiService, void(RBX::GuiService::SpecialKey)> func_AddSpecialKey(&GuiService::addSpecialKey, "AddSpecialKey", "key", Security::RobloxScript);
+static Reflection::BoundFuncDesc<GuiService, void(std::string, std::string, std::string, int, RBX::Lua::WeakFunctionRef)> func_SendNotification(&GuiService::sendNotification, "SendNotification", "title", "text", "image", "duration", "callback", Security::RobloxScript);
+static Reflection::BoundFuncDesc<GuiService, void(boost::shared_ptr<RBX::Instance>, RBX::GuiService::CenterDialogType, RBX::Lua::WeakFunctionRef, RBX::Lua::WeakFunctionRef)> func_AddCenterDialog(&GuiService::addCenterDialog, "AddCenterDialog", "dialog", "centerDialogType", "showFunction", "hideFunction", Security::RobloxScript);
+static Reflection::BoundFuncDesc<GuiService, void(boost::shared_ptr<RBX::Instance>)> func_RemoveCenterDialog(&GuiService::removeCenterDialog, "RemoveCenterDialog", "dialog", Security::RobloxScript);
+static Reflection::BoundFuncDesc<GuiService, void(int, int, int, int)> func_SetGlobalGuiInset(&GuiService::setGlobalGuiInset, "SetGlobalGuiInset", "x1", "y1", "x2", "y2", Security::RobloxScript);
+static Reflection::PropDescriptor<GuiService, bool> prop_ShowLegacyPlayerList("ShowLegacyPlayerList", "Data", &GuiService::getShowLegacyPlayerList, &GuiService::setShowLegacyPlayerList, Reflection::PropertyDescriptor::UI, Security::RobloxScript);
+static Reflection::BoundFuncDesc<GuiService, void(std::string)> func_OpenBrowserWindow(&GuiService::openBrowserWindow_reflected, "OpenBrowserWindow", "url", Security::RobloxScript);
+
+// STUB: STUDIO 0x00857030
+double GuiService::getVersion() const
+{
+	return double();
+}
+
+bool GuiService::getIsModalDialog() const
+{
+	return bool();
+}
+
+bool GuiService::getIsWindows() const
+{
+	return bool();
+}
+
+// STUB: STUDIO 0x00857020
+bool GuiService::getUseLuaChat() const
+{
+	return bool();
+}
+
+void GuiService::addKey_reflected(std::string arg1)
+{
+}
+
+void GuiService::removeKey_reflected(std::string arg1)
+{
+}
+
+// STUB: STUDIO 0x008599a0
+void GuiService::addSpecialKey(RBX::GuiService::SpecialKey arg1)
+{
+}
+
+// STUB: STUDIO 0x00861320
+void GuiService::sendNotification(std::string arg1, std::string arg2, std::string arg3, int arg4, RBX::Lua::WeakFunctionRef arg5)
+{
+}
+
+// STUB: STUDIO 0x00860e00
+void GuiService::addCenterDialog(boost::shared_ptr<RBX::Instance> arg1, RBX::GuiService::CenterDialogType arg2, RBX::Lua::WeakFunctionRef arg3, RBX::Lua::WeakFunctionRef arg4)
+{
+}
+
+// STUB: STUDIO 0x00860390
+void GuiService::removeCenterDialog(boost::shared_ptr<RBX::Instance> arg1)
+{
+}
+
+// STUB: STUDIO 0x00857b60
+void GuiService::setGlobalGuiInset(int arg1, int arg2, int arg3, int arg4)
+{
+}
+
+// STUB: STUDIO 0x00857040
+bool GuiService::getShowLegacyPlayerList() const
+{
+	return bool();
+}
+
+// STUB: STUDIO 0x00857050
+void GuiService::setShowLegacyPlayerList(bool value)
+{
+}
+
+void GuiService::openBrowserWindow_reflected(std::string arg1)
+{
+}
+}

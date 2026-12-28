@@ -16,7 +16,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::SocialService);
+
 }
 
 // EnumDesc<T> ctors, 2013 bytes (registration order, values and legacy names); they sit
@@ -59,3 +59,46 @@ template<> TypeRegistrar<SocialService::StuffType> TypeRegistrar<SocialService::
 
 } // namespace Reflection
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::BoundFuncDesc<SocialService, void(std::string)> func_SetFriendUrl(&SocialService::setFriendUrl, "SetFriendUrl", "friendUrl", Security::LocalUser);
+static Reflection::BoundFuncDesc<SocialService, void(std::string)> func_SetBestFriendUrl(&SocialService::setBestFriendUrl, "SetBestFriendUrl", "bestFriendUrl", Security::LocalUser);
+static Reflection::BoundFuncDesc<SocialService, void(std::string)> func_SetGroupUrl(&SocialService::setGroupUrl, "SetGroupUrl", "groupUrl", Security::LocalUser);
+static Reflection::BoundFuncDesc<SocialService, void(std::string)> func_SetGroupRankUrl(&SocialService::setGroupRankUrl, "SetGroupRankUrl", "groupRankUrl", Security::LocalUser);
+static Reflection::BoundFuncDesc<SocialService, void(std::string)> func_SetGroupRoleUrl(&SocialService::setGroupRoleUrl, "SetGroupRoleUrl", "groupRoleUrl", Security::LocalUser);
+static Reflection::BoundFuncDesc<SocialService, void(std::string)> func_SetStuffUrl(&SocialService::setStuffUrl, "SetStuffUrl", "stuffUrl", Security::LocalUser);
+static Reflection::BoundFuncDesc<SocialService, void(std::string)> func_SetPackageContentsUrl(&SocialService::setPackageContentsUrl, "SetPackageContentsUrl", "stuffUrl", Security::LocalUser);
+
+void SocialService::setFriendUrl(std::string arg1)
+{
+}
+
+void SocialService::setBestFriendUrl(std::string arg1)
+{
+}
+
+void SocialService::setGroupUrl(std::string arg1)
+{
+}
+
+void SocialService::setGroupRankUrl(std::string arg1)
+{
+}
+
+// STUB: STUDIO 0x008b9a60
+void SocialService::setGroupRoleUrl(std::string arg1)
+{
+}
+
+// STUB: STUDIO 0x008b9ab0
+void SocialService::setStuffUrl(std::string arg1)
+{
+}
+
+// STUB: STUDIO 0x008b9b00
+void SocialService::setPackageContentsUrl(std::string arg1)
+{
+}
+}

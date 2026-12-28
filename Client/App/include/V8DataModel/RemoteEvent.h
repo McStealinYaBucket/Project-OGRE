@@ -7,6 +7,7 @@
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "reflection/Type.h"
 
 namespace RBX {
 
@@ -16,7 +17,14 @@ namespace RBX {
 		: public DescribedCreatable<RemoteEvent, Instance, sRemoteEvent>
 	{
 	public:
-		RemoteEvent() {}
+		RemoteEvent();
+	private:
+		char unk_60[0x38];	// 2013 size 0x98 (create<RemoteEvent>, PLAYER 0x7829c0, STUDIO 0x72ef70); fields not decompiled
+
+	public:
+		void fireServer(boost::shared_ptr<const RBX::Reflection::Tuple> arg1);
+		void fireClient(boost::shared_ptr<RBX::Instance> arg1, boost::shared_ptr<const RBX::Reflection::Tuple> arg2);
+		void fireAllClients(boost::shared_ptr<const RBX::Reflection::Tuple> arg1);
 	};
 
 } // namespace RBX

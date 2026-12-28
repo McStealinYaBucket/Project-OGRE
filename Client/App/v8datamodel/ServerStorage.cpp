@@ -16,5 +16,11 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::ServerStorage);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x00707fd0
+// STUB: STUDIO 0x008171f0
+ServerStorage::ServerStorage() {}
 }

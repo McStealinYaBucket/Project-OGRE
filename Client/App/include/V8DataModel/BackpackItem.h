@@ -17,6 +17,10 @@ namespace RBX {
 	{
 	public:
 		BackpackItem() {}
+
+	public:
+		RBX::TextureId getTextureId() const;
+		void setTextureId(RBX::TextureId value);
 	};
 
 } // namespace RBX

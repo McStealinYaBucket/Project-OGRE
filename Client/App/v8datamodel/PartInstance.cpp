@@ -50,7 +50,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::PartInstance);
+
 }
 
 namespace RBX {
@@ -945,7 +945,7 @@ namespace RBX {
 	}
 	/* mac: 0x467630: always SYMETRIC (subclasses override). */
 	// STUB: PLAYER 0x0096bde0
-	FormFactor PartInstance::getFormFactor() const
+	PartInstance::FormFactor PartInstance::getFormFactor() const
 	{
 		return SYMETRIC;
 	}
@@ -1515,3 +1515,135 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "Util/BrickColor.h"
+#include "Util/Faces.h"
+#include "Util/SystemAddress.h"
+#include "V8Tree/Instance.h"
+namespace RBX {
+static Reflection::PropDescriptor<PartInstance, G3D::Vector3> prop_Velocity("Velocity", "Data", &PartInstance::getVelocity, &PartInstance::setVelocity);
+static Reflection::PropDescriptor<PartInstance, G3D::Vector3> prop_RotVelocity("RotVelocity", "Data", &PartInstance::getRotVelocity, &PartInstance::setRotVelocity);
+static Reflection::PropDescriptor<PartInstance, float> prop_SpecificGravity("SpecificGravity", "Data", &PartInstance::getSpecificGravity, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::BoundFuncDesc<PartInstance, void()> func_BreakJoints(&PartInstance::breakJoints, "BreakJoints", Security::None);
+static Reflection::BoundFuncDesc<PartInstance, void()> func_breakJoints(&PartInstance::breakJoints_2013, "breakJoints", Security::None, Reflection::Descriptor::Attributes::deprecated(func_BreakJoints));
+static Reflection::BoundFuncDesc<PartInstance, void()> func_MakeJoints(&PartInstance::makeJoints, "MakeJoints", Security::None);
+static Reflection::BoundFuncDesc<PartInstance, void()> func_makeJoints(&PartInstance::makeJoints_2013, "makeJoints", Security::None);
+static Reflection::BoundFuncDesc<PartInstance, float()> func_GetMass(&PartInstance::getMass, "GetMass", Security::None);
+static Reflection::BoundFuncDesc<PartInstance, float()> func_getMass(&PartInstance::getMass_2013, "getMass", Security::None);
+static Reflection::BoundFuncDesc<PartInstance, bool()> func_IsGrounded(&PartInstance::isGrounded, "IsGrounded", Security::None);
+static Reflection::BoundFuncDesc<PartInstance, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>(bool)> func_GetConnectedParts(&PartInstance::getConnectedParts, "GetConnectedParts", "recursive", false, Security::None);
+static Reflection::PropDescriptor<PartInstance, G3D::Vector3> prop_size("size", "Part ", &PartInstance::getSize, &PartInstance::setSize, Reflection::PropertyDescriptor::STREAMING);
+static Reflection::PropDescriptor<PartInstance, RBX::BrickColor> prop_brickColor("brickColor", "Appearance", &PartInstance::getBrickColor, &PartInstance::setBrickColor, Reflection::PropertyDescriptor::Attributes::deprecated(Reflection::PropertyDescriptor::UI));
+static Reflection::PropDescriptor<PartInstance, RBX::Faces> prop_ResizeableFaces("ResizeableFaces", "Behavior", &PartInstance::getResizeableFaces, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::PropDescriptor<PartInstance, int> prop_ResizeIncrement("ResizeIncrement", "Behavior", &PartInstance::getResizeIncrement, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::BoundFuncDesc<PartInstance, bool(RBX::NormalId, int)> func_Resize(&PartInstance::resize_reflected, "Resize", "normalId", "deltaAmount", Security::None);
+static Reflection::BoundFuncDesc<PartInstance, bool(RBX::NormalId, int)> func_resize(&PartInstance::resize_reflected_2013, "resize", "normalId", "deltaAmount", Security::None, Reflection::Descriptor::Attributes::deprecated(func_Resize));
+static Reflection::PropDescriptor<PartInstance, RBX::SystemAddress> prop_NetworkOwnerV3("NetworkOwnerV3", "Data", &PartInstance::getNetworkOwnerV3, &PartInstance::setNetworkOwnerV3, Reflection::PropertyDescriptor::REPLICATE_ONLY);
+static Reflection::PropDescriptor<PartInstance, float> prop_ReceiveAge("ReceiveAge", "Part ", &PartInstance::getReceiveAge, NULL, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING);
+
+// STUB: STUDIO 0x007b6f10
+void PartInstance::setVelocity(G3D::Vector3 value)
+{
+}
+
+// STUB: STUDIO 0x007b7780
+G3D::Vector3 PartInstance::getRotVelocity() const
+{
+	return G3D::Vector3();
+}
+
+// STUB: STUDIO 0x007bd920
+void PartInstance::setRotVelocity(G3D::Vector3 value)
+{
+}
+
+void PartInstance::breakJoints()
+{
+}
+
+void PartInstance::breakJoints_2013()
+{
+}
+
+void PartInstance::makeJoints()
+{
+}
+
+void PartInstance::makeJoints_2013()
+{
+}
+
+float PartInstance::getMass()
+{
+	return float();
+}
+
+float PartInstance::getMass_2013()
+{
+	return float();
+}
+
+// STUB: STUDIO 0x007b7b80
+bool PartInstance::isGrounded()
+{
+	return bool();
+}
+
+// STUB: STUDIO 0x007c0d10
+boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> PartInstance::getConnectedParts(bool arg1)
+{
+	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
+}
+
+// STUB: STUDIO 0x007b7790
+G3D::Vector3 PartInstance::getSize() const
+{
+	return G3D::Vector3();
+}
+
+void PartInstance::setSize(G3D::Vector3 value)
+{
+}
+
+RBX::BrickColor PartInstance::getBrickColor() const
+{
+	return RBX::BrickColor();
+}
+
+void PartInstance::setBrickColor(RBX::BrickColor value)
+{
+}
+
+RBX::Faces PartInstance::getResizeableFaces() const
+{
+	return RBX::Faces();
+}
+
+bool PartInstance::resize_reflected(RBX::NormalId arg1, int arg2)
+{
+	return bool();
+}
+
+bool PartInstance::resize_reflected_2013(RBX::NormalId arg1, int arg2)
+{
+	return bool();
+}
+
+RBX::SystemAddress PartInstance::getNetworkOwnerV3() const
+{
+	return RBX::SystemAddress();
+}
+
+// STUB: STUDIO 0x007b79e0
+void PartInstance::setNetworkOwnerV3(RBX::SystemAddress value)
+{
+}
+
+// STUB: STUDIO 0x007b65d0
+float PartInstance::getReceiveAge() const
+{
+	return float();
+}
+}

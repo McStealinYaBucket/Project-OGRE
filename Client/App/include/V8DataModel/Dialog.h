@@ -12,11 +12,28 @@ namespace RBX {
 
 	extern const char* const sDialogRoot;
 
-	class Dialog
-		: public DescribedCreatable<Dialog, Instance, sDialogRoot>
+	class DialogRoot
+		: public DescribedCreatable<DialogRoot, Instance, sDialogRoot>
 	{
 	public:
-		Dialog() {}
+		// Names and values: EnumDesc ctor STUDIO 0x0093fec0.
+		enum DialogTone { NEUTRAL_DIALOG_TONE = 0, FRIENDLY_DIALOG_TONE = 1, ENEMY_DIALOG_TONE = 2 };
+		// Names and values: EnumDesc ctor STUDIO 0x0093fda0.
+		enum DialogPurpose { QUEST_DIALOG_PURPOSE = 0, HELP_DIALOG_PURPOSE = 1, SHOP_DIALOG_PURPOSE = 2 };
+		DialogRoot() {}
+
+	public:
+		std::string getInitialPrompt() const;
+		void setInitialPrompt(std::string value);
+		RBX::DialogRoot::DialogPurpose getPurpose() const;
+		void setPurpose(RBX::DialogRoot::DialogPurpose value);
+		RBX::DialogRoot::DialogTone getTone() const;
+		void setTone(RBX::DialogRoot::DialogTone value);
+		float getConversationDistance() const;
+		void setConversationDistance(float value);
+		bool getInUse() const;
+		void setInUse(bool value);
+		void signalDialogChoiceSelected(boost::shared_ptr<RBX::Instance> arg1, boost::shared_ptr<RBX::Instance> arg2);
 	};
 
 } // namespace RBX

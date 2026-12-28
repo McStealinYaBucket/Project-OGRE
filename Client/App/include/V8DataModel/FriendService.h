@@ -99,6 +99,15 @@ namespace RBX {
 		// SYNTHETIC: PLAYER 0x006b2b30
 		// SYNTHETIC: STUDIO 0x00811830
 		// RBX::FriendService::`scalar deleting destructor'
+
+	public:
+		void setCreateFriendRequestUrl(std::string arg1);
+		void setDeleteFriendRequestUrl(std::string arg1);
+		void setMakeFriendUrl(std::string arg1);
+		void setBreakFriendUrl(std::string arg1);
+		void setGetFriendsUrl(std::string arg1);
+		void setEnabled(bool arg1);
+		void setFriendsOnlineUrl(std::string arg1);
 	};
 
 } // namespace RBX

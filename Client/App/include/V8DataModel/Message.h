@@ -16,7 +16,16 @@ namespace RBX {
 		: public DescribedCreatable<Message, Instance, sMessage>
 	{
 	public:
-		Message() {}
+		Message();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_60[0x18];
+		std::string text;	// +0x78
+		char unk_94[0x4];
+
+	public:
+		std::string getText() const;
+		void setText(std::string value);
 	};
 
 } // namespace RBX

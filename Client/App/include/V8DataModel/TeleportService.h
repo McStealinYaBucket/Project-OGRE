@@ -19,7 +19,15 @@ namespace RBX {
 		, public Service
 	{
 	public:
-		TeleportService() {}
+		TeleportService();
+	private:
+		char unk_64[0x44];	// 2013 size 0xa8 (create<TeleportService>, PLAYER 0x636370, STUDIO 0x7566e0); fields not decompiled
+
+	public:
+		void teleportToSpawnByName(int arg1, std::string arg2);
+		void teleport(int arg1);
+		void teleportImpl(int arg1, std::string arg2);
+		void teleportCancel();
 	};
 
 } // namespace RBX

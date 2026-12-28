@@ -155,7 +155,15 @@ private:
 	boost::shared_ptr<AsyncHttpCache<CachedContent> > contentCache;	// +0x78
 	bool clearFinishFlag;											// +0x80 (not written by the 2013 ctor; unused)
 	std::string baseUrl;											// +0x84
-};
+
+	public:
+		void setBaseUrl_reflected(std::string arg1);
+		void setAssetUrl(std::string arg1);
+		void setThreadPool_reflected(int arg1);
+		void setCacheSize_reflected(int arg1);
+		void preload(RBX::ContentId arg1);
+		int getRequestQueueSize() const;
+	};
 
 } // namespace RBX
 

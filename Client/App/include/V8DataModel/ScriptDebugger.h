@@ -7,8 +7,10 @@
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "V8DataModel/Script.h"
+#include "reflection/Type.h"
 
-namespace RBX {
+namespace RBX { namespace Scripting {
 
 	extern const char* const sScriptDebugger;
 
@@ -17,6 +19,27 @@ namespace RBX {
 	{
 	public:
 		ScriptDebugger() {}
+
+	public:
+		boost::shared_ptr<RBX::Instance> setBreakpoint(int arg1);
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getBreakpoints();
+		boost::shared_ptr<RBX::Instance> addWatch(std::string arg1);
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getWatches();
+		RBX::Reflection::Variant getWatchValue(boost::shared_ptr<RBX::Instance> arg1);
+		void resume();
+		void stepOver();
+		void stepIn();
+		void stepOut();
+		boost::shared_ptr<std::vector<RBX::Reflection::Variant> const> getStack();
+		void setLocal(std::string arg1, RBX::Reflection::Variant arg2, int arg3);
+		void setUpvalue(std::string arg1, RBX::Reflection::Variant arg2, int arg3);
+		void setGlobal(std::string arg1, RBX::Reflection::Variant arg2);
+		RBX::Script* getScript() const;
+		std::string getScriptPath() const;
+		void setScriptPath(std::string value);
+		bool getIsDebugging() const;
+		bool getIsPaused() const;
+		int getCurrentLine() const;
 	};
 
-} // namespace RBX
+}} // namespace RBX::Scripting

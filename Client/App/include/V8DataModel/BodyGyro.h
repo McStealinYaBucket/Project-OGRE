@@ -16,7 +16,14 @@ namespace RBX {
 		: public DescribedCreatable<BodyGyro, BodyMover, sBodyGyro>
 	{
 	public:
-		BodyGyro() {}
+		BodyGyro();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_60[0xd0];
+		float p;	// +0x130
+		float d;	// +0x134
+		G3D::Vector3 maxTorque;	// +0x138
+		G3D::CoordinateFrame cframe;	// +0x144
 	};
 
 } // namespace RBX

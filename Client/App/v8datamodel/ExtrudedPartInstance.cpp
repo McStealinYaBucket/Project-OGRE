@@ -15,5 +15,21 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::ExtrudedPartInstance);
+
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::EnumPropDescriptor<ExtrudedPartInstance, RBX::ExtrudedPartInstance::VisualTrussStyle> prop_style("style", "Part ", &ExtrudedPartInstance::getStyle, &ExtrudedPartInstance::setStyle, Reflection::PropertyDescriptor::STREAMING);
+static Reflection::EnumPropDescriptor<ExtrudedPartInstance, RBX::ExtrudedPartInstance::VisualTrussStyle> prop_Style("Style", "Part ", &ExtrudedPartInstance::getStyle, &ExtrudedPartInstance::setStyle, Reflection::PropertyDescriptor::UI);
+
+RBX::ExtrudedPartInstance::VisualTrussStyle ExtrudedPartInstance::getStyle() const
+{
+	return RBX::ExtrudedPartInstance::VisualTrussStyle();
+}
+
+void ExtrudedPartInstance::setStyle(RBX::ExtrudedPartInstance::VisualTrussStyle value)
+{
+}
 }

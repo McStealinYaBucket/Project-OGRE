@@ -27,7 +27,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::RunService);
+
 }
 
 namespace RBX {
@@ -276,3 +276,30 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::BoundFuncDesc<RunService, void()> func_Run(&RunService::run_reflected, "Run", Security::LocalUser);
+static Reflection::BoundFuncDesc<RunService, void()> func_Pause(&RunService::pause_reflected, "Pause", Security::LocalUser);
+static Reflection::BoundFuncDesc<RunService, void()> func_Reset(&RunService::reset, "Reset", Security::LocalUser, Reflection::Descriptor::Attributes::deprecated());
+static Reflection::BoundFuncDesc<RunService, void()> func_Stop(&RunService::stop_reflected, "Stop", Security::LocalUser);
+
+// STUB: STUDIO 0x004d5280
+void RunService::run_reflected()
+{
+}
+
+// STUB: STUDIO 0x004a0c30
+void RunService::pause_reflected()
+{
+}
+
+void RunService::reset()
+{
+}
+
+void RunService::stop_reflected()
+{
+}
+}

@@ -38,6 +38,17 @@ namespace RBX {
 		};
 
 		SocialService() {}
+	private:
+		char unk_64[0xc4];	// 2013 size 0x128 (create<SocialService>); fields not decompiled
+
+	public:
+		void setFriendUrl(std::string arg1);
+		void setBestFriendUrl(std::string arg1);
+		void setGroupUrl(std::string arg1);
+		void setGroupRankUrl(std::string arg1);
+		void setGroupRoleUrl(std::string arg1);
+		void setStuffUrl(std::string arg1);
+		void setPackageContentsUrl(std::string arg1);
 	};
 
 } // namespace RBX

@@ -170,3 +170,23 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "rbx/TaskScheduler.Job.h"
+namespace RBX { namespace Stats {
+static Reflection::BoundFuncDesc<Item, std::string()> func_GetValueString(&Item::getValueString, "GetValueString", Security::LocalUser);
+static Reflection::BoundFuncDesc<Item, double()> func_GetValue(&Item::getValue_reflected, "GetValue", Security::LocalUser);
+
+// STUB: STUDIO 0x007c3800
+std::string Item::getValueString()
+{
+	return std::string();
+}
+
+// STUB: STUDIO 0x0074d620
+double Item::getValue_reflected()
+{
+	return double();
+}
+}}

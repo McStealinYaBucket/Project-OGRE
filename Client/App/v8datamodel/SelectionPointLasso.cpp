@@ -15,5 +15,33 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::SelectionPointLasso);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x00939050
+// STUB: STUDIO 0x009626d0
+SelectionPointLasso::SelectionPointLasso() {}
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::PropDescriptor<SelectionPointLasso, G3D::Vector3> prop_Point("Point", "Data", &SelectionPointLasso::getPoint, &SelectionPointLasso::setPoint);
+
+// FUNCTION: STUDIO 0x009611f0
+G3D::Vector3 SelectionPointLasso::getPoint() const
+{
+	return point;
+}
+
+// FUNCTION: STUDIO 0x00961220
+void SelectionPointLasso::setPoint(G3D::Vector3 value)
+{
+	if (point != value)
+	{
+		point = value;
+		raisePropertyChanged(prop_Point);
+	}
+}
 }

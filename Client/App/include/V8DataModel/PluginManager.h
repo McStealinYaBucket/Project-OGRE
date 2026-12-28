@@ -18,6 +18,9 @@ namespace RBX {
 	public:
 		PluginManager() {}
 		static boost::shared_ptr<PluginManager> singleton();
+
+	public:
+		boost::shared_ptr<RBX::Instance> createPlugin();
 	};
 
 } // namespace RBX

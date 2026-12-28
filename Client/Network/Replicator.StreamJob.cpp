@@ -22,8 +22,8 @@ Replicator::StreamJob::StreamRegionIterator::StreamRegionIterator(Replicator& re
 {
 }
 
-// STUB: PLAYER 0x005d0b30
-// STUB: STUDIO 0x0066f320
+// FUNCTION: PLAYER 0x005d0b30
+// FUNCTION: STUDIO 0x0066f320
 bool Replicator::StreamJob::StreamRegionIterator::resetCenter(const Vector3& worldPos, bool force)
 {
 	StreamRegion::Id newCenterRegion = StreamRegion::regionContainingWorldPosition(worldPos);
@@ -100,7 +100,7 @@ void Replicator::StreamJob::StreamRegionIterator::updateWorldExtents()
 }
 
 // FUNCTION: PLAYER 0x005ceac0
-// STUB: STUDIO 0x0066d8c0
+// FUNCTION: STUDIO 0x0066d8c0
 Extents Replicator::StreamJob::StreamRegionIterator::possibleExtentsStreamed() const
 {
 	Vector3int32 min = (centerRegion + Vector3int32(-regionRadius, -regionRadius, -regionRadius)).value();
@@ -109,7 +109,7 @@ Extents Replicator::StreamJob::StreamRegionIterator::possibleExtentsStreamed() c
 }
 
 // FUNCTION: PLAYER 0x005cefc0
-// STUB: STUDIO 0x0066dd60
+// FUNCTION: STUDIO 0x0066dd60
 bool Replicator::StreamJob::StreamRegionIterator::getNextRegion(StreamRegion::Id& regionId)
 {
 
@@ -166,7 +166,7 @@ bool Replicator::StreamJob::StreamRegionIterator::getNextRegion(StreamRegion::Id
 }
 
 // FUNCTION: PLAYER 0x005d0650
-// STUB: STUDIO 0x0066eec0
+// FUNCTION: STUDIO 0x0066eec0
 void Replicator::StreamJob::StreamRegionIterator::sortNextNRegions(unsigned int numRegions)
 {
 	sortedRegions.clear();
@@ -197,7 +197,7 @@ __declspec(noinline) void Replicator::StreamJob::clearPendingItems()
 }
 
 // FUNCTION: PLAYER 0x005d1310
-// STUB: STUDIO 0x0066fb00
+// FUNCTION: STUDIO 0x0066fb00
 void Replicator::StreamJob::updateClientQuota(int diff, short maxRegionRadius)
 {
 	numClientInstanceQuota += diff;
@@ -304,7 +304,7 @@ void Replicator::StreamJob::updateClientQuota(int diff, short maxRegionRadius)
 }
 
 // FUNCTION: PLAYER 0x005d12e0
-// STUB: STUDIO 0x0066fad0
+// FUNCTION: STUDIO 0x0066fad0
 Time::Interval Replicator::StreamJob::sleepTime(const Stats& stats)
 {
 	return computeStandardSleepTime(stats, dataSendRate);
@@ -334,7 +334,7 @@ __declspec(noinline) bool Replicator::StreamJob::collectPartsFromNextRegion(bool
 }
 
 // FUNCTION: PLAYER 0x005d2760
-// STUB: STUDIO 0x00670f10
+// FUNCTION: STUDIO 0x00670f10
 void Replicator::StreamJob::sendNRegions(unsigned int numRegions)
 {
 	unsigned int collected = 0;
@@ -357,7 +357,7 @@ __declspec(noinline) void Replicator::StreamJob::receiveInstanceGcMessage(const 
 }
 
 // FUNCTION: PLAYER 0x005d2860
-// STUB: STUDIO 0x00671010
+// FUNCTION: STUDIO 0x00671010
 void Replicator::StreamJob::readRegionRemoval(RakNet::BitStream& bitStream)
 {
 	StreamRegion::Id regionId;
@@ -399,7 +399,7 @@ void Replicator::StreamJob::readRegionRemoval(RakNet::BitStream& bitStream)
 // 94.1%: our Guid::Data local runs Guid::Scope's default ctor (name = &Name::getNullName()); 2013's (and
 // iOS's) local is not initialized, so 2013's Scope has no initializing default ctor (App's Util/Guid.h).
 // FUNCTION: PLAYER 0x005d29f0
-// STUB: STUDIO 0x006711a0
+// FUNCTION: STUDIO 0x006711a0
 void Replicator::StreamJob::readInstanceRemoval(RakNet::BitStream& bitStream)
 {
 	Guid::Data id;
@@ -408,7 +408,7 @@ void Replicator::StreamJob::readInstanceRemoval(RakNet::BitStream& bitStream)
 }
 
 // FUNCTION: PLAYER 0x005d27b0
-// STUB: STUDIO 0x00670f60
+// FUNCTION: STUDIO 0x00670f60
 bool Replicator::StreamJob::setStreamCenter(const G3D::Vector3& worldPos, bool force)
 {
 	if (regionIterator.resetCenter(worldPos, force))

@@ -16,7 +16,19 @@ namespace RBX {
 		: public DescribedCreatable<CustomEvent, Instance, sCustomEvent>
 	{
 	public:
-		CustomEvent() {}
+		CustomEvent();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_60[0xc];
+		float persistedCurrentValue;	// +0x6c
+		rbx::signal<void (boost::shared_ptr<RBX::Instance>)> receiverConnectedSignal;	// +0x70
+		rbx::signal<void (boost::shared_ptr<RBX::Instance>)> receiverDisconnectedSignal;	// +0x74
+
+	public:
+		float getPersistedCurrentValue() const;
+		void setPersistedCurrentValue(float value);
+		void setValue(float arg1);
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getAttachedReceivers();
 	};
 
 } // namespace RBX

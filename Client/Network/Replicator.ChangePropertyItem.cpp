@@ -7,7 +7,7 @@ namespace RBX {
 namespace Network {
 
 // FUNCTION: PLAYER 0x005f5cf0
-// STUB: STUDIO 0x0068e260
+// FUNCTION: STUDIO 0x0068e260
 bool Replicator::ChangePropertyItem::write(RakNet::BitStream& bitStream)
 {
 	replicator.pendingChangedPropertyItems.erase(Reflection::ConstProperty(desc, instance.get()));

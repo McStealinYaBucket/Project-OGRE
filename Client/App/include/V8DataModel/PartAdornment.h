@@ -7,6 +7,7 @@
 #pragma once
 
 #include "V8DataModel/GuiBase3d.h"
+#include "V8DataModel/PartInstance.h"
 
 namespace RBX {
 
@@ -17,6 +18,10 @@ namespace RBX {
 	{
 	public:
 		PartAdornment() {}
+
+	public:
+		RBX::PartInstance* getAdornee() const;
+		void setAdornee(RBX::PartInstance* value);
 	};
 
 } // namespace RBX

@@ -20,7 +20,13 @@ namespace RBX {
 		, public Service
 	{
 	public:
-		LocalBackpack() {}
+		LocalBackpack();
+	private:
+		char unk_64[0x38];	// 2013 size 0x9c (create<LocalBackpack>, PLAYER 0x635f70, STUDIO 0x756360); fields not decompiled
+
+	public:
+		void setOldSchoolBackpack(bool arg1);
+		bool getOldSchoolBackpack();
 	};
 
 } // namespace RBX

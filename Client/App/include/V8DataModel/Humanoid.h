@@ -7,6 +7,9 @@
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "V8DataModel/PartInstance.h"
+#include "V8DataModel/Status.h"
+#include "reflection/Type.h"
 
 namespace RBX {
 
@@ -33,6 +36,28 @@ namespace RBX {
 
 		// iOS name; Players::killPlayer 0x0056efe0 calls it with 0.0f.
 		void setHealth(float value);
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_60[0x110];
+		rbx::signal<void (RBX::Humanoid::Status)> statusAddedSignal;	// +0x170
+		rbx::signal<void (RBX::Humanoid::Status)> statusRemovedSignal;	// +0x174
+		rbx::signal<void (std::string)> customStatusAddedSignal;	// +0x178
+		rbx::signal<void (std::string)> customStatusRemovedSignal;	// +0x17c
+		rbx::remote_signal<void (boost::shared_ptr<RBX::Instance>)> serverEquipToolSignal;	// +0x180
+		char unk_184[0x8];
+		rbx::signal<void (float)> swimmingSignal;	// +0x18c
+		rbx::signal<void (float)> runningSignal;	// +0x190
+		rbx::signal<void (float)> climbingSignal;	// +0x194
+		rbx::signal<void (bool)> jumpingSignal;	// +0x198
+		rbx::signal<void (bool)> freeFallingSignal;	// +0x19c
+		rbx::signal<void (bool)> strafingSignal;	// +0x1a0
+		rbx::signal<void (bool)> gettingUpSignal;	// +0x1a4
+		rbx::signal<void (bool)> fallingDownSignal;	// +0x1a8
+		rbx::signal<void (bool)> ragdollSignal;	// +0x1ac
+		rbx::signal<void (bool)> seatedSignal;	// +0x1b0
+		rbx::signal<void (bool)> platformStandingSignal;	// +0x1b4
+		rbx::signal<void (float)> healthChangedSignal;	// +0x1b8
+		char unk_1bc[0x13c];
 	};
 
 } // namespace RBX

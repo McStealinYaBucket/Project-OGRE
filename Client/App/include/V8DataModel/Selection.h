@@ -96,6 +96,10 @@ namespace RBX {
 		void connect(Instance* instance);
 		void disconnect(Instance* instance);
 		void propagateChangeSignalToLua(const RBX::SelectionChanged& event);
+
+	public:
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> get_reflected();
+		void set(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg1);
 	};
 
 } // namespace RBX

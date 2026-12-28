@@ -75,7 +75,7 @@ bool ServerReplicator::canReplicateProperty(const Reflection::ConstProperty& pro
 }
 
 // FUNCTION: PLAYER 0x005719b0
-// STUB: STUDIO 0x00654140
+// FUNCTION: STUDIO 0x00654140
 RakNet::PluginReceiveResult ServerReplicator::OnReceive(RakNet::Packet* packet)
 {
 	if (packet->systemAddress != remotePlayerId)
@@ -248,7 +248,7 @@ bool ServerReplicator::checkDistributedSendFast(const PartInstance* part)
 
 // The first marker went out: physics replication starts, and so does streaming.
 // FUNCTION: PLAYER 0x00572270
-// STUB: STUDIO 0x006546b0
+// FUNCTION: STUDIO 0x006546b0
 void ServerReplicator::onSentMarker(long id)
 {
 	createPhysicsSender(settings().getPhysicsSendMethod());
@@ -273,7 +273,7 @@ void ServerReplicator::installRemotePlayer(std::string preferedSpawnName)
 
 // noinline: 2013's readItem calls it out of line.
 // FUNCTION: PLAYER 0x00572390
-// STUB: STUDIO 0x006547d0
+// FUNCTION: STUDIO 0x006547d0
 __declspec(noinline) void ServerReplicator::readClientQuotaUpdate(RakNet::BitStream& bitStream)
 {
 	int diff;
@@ -318,7 +318,7 @@ void ServerReplicator::rebroadcastEvent(Reflection::EventInvocation& eventInvoca
 }
 
 // FUNCTION: PLAYER 0x00572ed0
-// STUB: STUDIO 0x00654e60
+// FUNCTION: STUDIO 0x00654e60
 void ServerReplicator::readRequestCharacter(RakNet::BitStream& bitStream)
 {
 	unsigned int sendStats;
@@ -404,7 +404,7 @@ void ServerReplicator::readPropAcknowledgement(RakNet::BitStream& bitStream)
 }
 
 // FUNCTION: PLAYER 0x0057b210
-// STUB: STUDIO 0x00659ce0
+// FUNCTION: STUDIO 0x00659ce0
 void ServerReplicator::readItem(RakNet::BitStream& inBitstream, Item::ItemType itemType)
 {
 	switch (itemType)
@@ -435,3 +435,19 @@ void ServerReplicator::readItem(RakNet::BitStream& inBitstream, Item::ItemType i
 
 } // namespace Network
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX { namespace Network {
+static Reflection::BoundFuncDesc<ServerReplicator, void(bool)> func_SetBasicFilteringEnabled(&ServerReplicator::setBasicFilteringEnabled_reflected, "SetBasicFilteringEnabled", "value", Security::RobloxPlace);
+static Reflection::BoundFuncDesc<ServerReplicator, void()> func_PreventTerrainChanges(&ServerReplicator::preventTerrainChanges, "PreventTerrainChanges", Security::RobloxPlace);
+
+void ServerReplicator::setBasicFilteringEnabled_reflected(bool arg1)
+{
+}
+
+// STUB: STUDIO 0x00654040
+void ServerReplicator::preventTerrainChanges()
+{
+}
+}}

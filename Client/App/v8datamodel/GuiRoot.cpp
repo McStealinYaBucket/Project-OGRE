@@ -16,5 +16,11 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::GuiRoot);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x0076a710
+// STUB: STUDIO 0x007b6140
+GuiRoot::GuiRoot() {}
 }

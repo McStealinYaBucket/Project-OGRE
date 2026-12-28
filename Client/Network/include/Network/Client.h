@@ -49,6 +49,10 @@ namespace Network {
 
 	protected:
 		/*override*/ void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider); // +0x20, PLAYER 0x005adcc0
+
+	public:
+		boost::shared_ptr<RBX::Instance> playerConnect(int arg1, std::string arg2, int arg3, int arg4, int arg5);
+		void disconnect_reflected(int arg1);
 	};
 
 } // namespace Network

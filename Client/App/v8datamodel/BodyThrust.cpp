@@ -17,3 +17,17 @@ REFLECTION_END();
 namespace RBX {
 RBX_REGISTER_CLASS(RBX::BodyThrust);
 }
+
+namespace RBX {
+// STUB: PLAYER 0x00927780
+// STUB: STUDIO 0x0094fb20
+BodyThrust::BodyThrust() {}
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::BoundProp<G3D::Vector3> prop_force("force", "Goals", &BodyThrust::force);
+static Reflection::BoundProp<G3D::Vector3> prop_location("location", "Goals", &BodyThrust::location);
+
+}

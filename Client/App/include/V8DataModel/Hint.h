@@ -16,7 +16,7 @@ namespace RBX {
 		: public DescribedCreatable<Hint, Message, sHint>
 	{
 	public:
-		Hint() {}
+		Hint();
 	};
 
 } // namespace RBX

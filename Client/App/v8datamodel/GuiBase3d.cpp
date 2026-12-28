@@ -18,7 +18,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::GuiBase3d);
+
 }
 
 DECOMP_SIZE_ASSERT(RBX::GuiBase3d, 0x88);

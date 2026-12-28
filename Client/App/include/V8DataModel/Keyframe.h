@@ -16,7 +16,17 @@ namespace RBX {
 		: public DescribedCreatable<Keyframe, Instance, sKeyframe>
 	{
 	public:
-		Keyframe() {}
+		Keyframe();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		float time;	// +0x60
+
+	public:
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getPoses();
+		void addPose(boost::shared_ptr<RBX::Instance> arg1);
+		void removePose(boost::shared_ptr<RBX::Instance> arg1);
+		float getTime() const;
+		void setTime(float value);
 	};
 
 } // namespace RBX

@@ -9,6 +9,7 @@
 
 #include "V8Tree/Instance.h"
 #include "V8Tree/Service.h"
+#include "reflection/Type.h"
 
 namespace RBX {
 
@@ -28,6 +29,16 @@ namespace RBX {
 		};
 
 		AssetService() {}
+	private:
+		char unk_64[0x54];	// 2013 size 0xb8 (create<AssetService>); fields not decompiled
+
+	public:
+		void setPlaceAccessUrl(std::string arg1);
+		void setAssetRevertUrl(std::string arg1);
+		void setAssetVersionsUrl(std::string arg1);
+		void revertAsset(int arg1, int arg2, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void setPlacePermissions(int arg1, RBX::AssetService::AccessType arg2, boost::shared_ptr<std::vector<RBX::Reflection::Variant> const> arg3, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void getCreatorAssetID(int arg1, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction);
 	};
 
 } // namespace RBX

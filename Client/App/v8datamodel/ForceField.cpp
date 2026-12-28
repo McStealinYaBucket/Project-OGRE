@@ -15,5 +15,11 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::ForceField);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x0075d910
+// STUB: STUDIO 0x0089c270
+ForceField::ForceField() {}
 }

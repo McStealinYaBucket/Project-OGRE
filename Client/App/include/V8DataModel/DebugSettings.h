@@ -8,6 +8,8 @@
 
 #include "V8DataModel/GlobalAdvancedSettings.h"
 #include "Util/Limits.h"
+#include "reflection/Type.h"
+#include "rbx/rbxtime.h"
 
 namespace RBX {
 
@@ -75,16 +77,72 @@ namespace RBX {
 
 		// Pushed by ScriptContext::version (0x18E942, section 249).
 		// 2016-carry ("?" default); the RobloxVersion property queues
-		// behind the reflection era.
 		static std::string robloxVersion;
-		// 2016-carry (binary EA 0x31BEE4 exists; body unobserved).
-		// STUB: PLAYER 0x00658b40
-		// STUB: STUDIO 0x007735a0
+		// FUNCTION: PLAYER 0x00658b40
+		// FUNCTION: STUDIO 0x007735a0
 		std::string getRobloxVersion() const
 		{
 			RBXASSERT(!robloxVersion.empty());
 			return robloxVersion;
 		}
+
+	public:
+		std::string getRobloxProductName() const;
+		float getVertexShaderModel() const;
+		float getPixelShaderModel() const;
+		int getVideoMemory() const;
+		int getCpuSpeed() const;
+		int getCpuCount() const;
+		int getOsPlatformId() const;
+		std::string getOsPlatform() const;
+		std::string getOsVer() const;
+		bool getOsIs64Bit() const;
+		std::string getSystemProductName() const;
+		std::string getGfxCard() const;
+		std::string getCPU() const;
+		std::string getSIMD() const;
+		int getRAM() const;
+		int getTotalPhysicalMemory() const;
+		std::string getResolution() const;
+		int getNameDatabaseSize() const;
+		int getNameDatabaseBytes() const;
+		int getAvailablePhysicalMemory() const;
+		double getElapsedTime() const;
+		double getProcessCores() const;
+		int getTotalProcessorTime() const;
+		int getProcessorTime() const;
+		int getPrivateBytes() const;
+		int getPrivateWorkingSetBytes() const;
+		int getVirtualBytes() const;
+		int getPageFileBytes() const;
+		int getPageFaultsPerSecond() const;
+		int getInstanceCount() const;
+		int getPlayerCount() const;
+		int getDataModel() const;
+		int getJobCount() const;
+		int getCdnSuccessCount() const;
+		int getCdnFailureCount() const;
+		int getAltCdnSuccessCount() const;
+		int getAltCdnFailureCount() const;
+		int getBlockMeshSize() const;
+		double getLastCdnFailureTimeSpan() const;
+		int getRobloxSuccessCount() const;
+		int getRobloxFailureCount() const;
+		double getRobloxRespoceTime() const;
+		double getCdnResponceTime() const;
+		boost::shared_ptr<const RBX::Reflection::Tuple> resetCdnFailureCounts();
+		RBX::DebugSettings::ErrorReporting getErrorReporting() const;
+		void setErrorReporting(RBX::DebugSettings::ErrorReporting value);
+		void legacyScriptMode();
+		void setBlockingRemove(bool arg1);
+		bool getIsProfilingEnabled() const;
+		void setIsProfilingEnabled(bool value);
+		double getProfilingWindow() const;
+		void setProfilingWindow(double value);
+		RBX::Time::SampleMethod getTickCountPreciseOverride() const;
+		void setTickCountPreciseOverride(RBX::Time::SampleMethod value);
+		int getLuaRamLimit() const;
+		void setLuaRamLimit(int value);
 	};
 
 } // namespace RBX

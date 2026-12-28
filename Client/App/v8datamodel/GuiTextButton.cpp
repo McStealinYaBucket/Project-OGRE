@@ -15,5 +15,26 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::GuiTextButton);
+
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "Util/BrickColor.h"
+#include "V8DataModel/TextService.h"
+namespace RBX {
+static Reflection::PropDescriptor<GuiTextButton, G3D::Vector2> prop_TextBounds("TextBounds", "Text", &GuiTextButton::getTextBounds, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::PropDescriptor<GuiTextButton, bool> prop_TextFits("TextFits", "Text", &GuiTextButton::getTextFits, NULL, Reflection::PropertyDescriptor::UI);
+
+// STUB: STUDIO 0x008b6790
+G3D::Vector2 GuiTextButton::getTextBounds() const
+{
+	return G3D::Vector2();
+}
+
+// STUB: STUDIO 0x008b68d0
+bool GuiTextButton::getTextFits() const
+{
+	return bool();
+}
 }

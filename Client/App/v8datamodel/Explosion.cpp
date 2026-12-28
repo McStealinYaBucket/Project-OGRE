@@ -15,7 +15,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::Explosion);
+
 }
 
 // EnumDesc<T> ctors, 2013 bytes (registration order, values and legacy names); they sit
@@ -47,3 +47,44 @@ template<> TypeRegistrar<Explosion::ExplosionType> TypeRegistrar<Explosion::Expl
 
 } // namespace Reflection
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "V8Tree/Instance.h"
+namespace RBX {
+static Reflection::PropDescriptor<Explosion, float> prop_BlastRadius("BlastRadius", "Data", &Explosion::getBlastRadius, &Explosion::setBlastRadius);
+static Reflection::BoundProp<float> prop_BlastPressure("BlastPressure", "Data", &Explosion::blastPressure);
+static Reflection::BoundProp<G3D::Vector3> prop_Position("Position", "Data", &Explosion::position);
+static Reflection::EnumPropDescriptor<Explosion, RBX::Explosion::ExplosionType> prop_ExplosionType("ExplosionType", "Data", &Explosion::getExplosionType, &Explosion::setExplosionType);
+static Reflection::EventDesc<Explosion, void (boost::shared_ptr<RBX::Instance>, float)> event_Hit(&Explosion::hitSignal, "Hit", "part", "distance", Security::None);
+
+float Explosion::getBlastRadius() const
+{
+	return blastRadius;
+}
+
+// STUB: STUDIO 0x007f2930
+void Explosion::setBlastRadius(float value)
+{
+	if (blastRadius != value)
+	{
+		blastRadius = value;
+		raisePropertyChanged(prop_BlastRadius);
+	}
+}
+
+RBX::Explosion::ExplosionType Explosion::getExplosionType() const
+{
+	return explosionType;
+}
+
+// FUNCTION: STUDIO 0x007f2900
+void Explosion::setExplosionType(RBX::Explosion::ExplosionType value)
+{
+	if (explosionType != value)
+	{
+		explosionType = value;
+		raisePropertyChanged(prop_ExplosionType);
+	}
+}
+}

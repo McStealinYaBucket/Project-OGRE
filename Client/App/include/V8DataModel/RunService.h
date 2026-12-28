@@ -103,6 +103,12 @@ namespace RBX {
 
 	protected:
 		void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider);
+
+	public:
+		void run_reflected();
+		void pause_reflected();
+		void reset();
+		void stop_reflected();
 	};
 
 } // namespace RBX

@@ -19,7 +19,9 @@ namespace RBX {
 		, public Service
 	{
 	public:
-		ServerScriptService() {}
+		ServerScriptService();
+	private:
+		char unk_64[0x4];	// 2013 size 0x68 (create<ServerScriptService>, PLAYER 0x44b330, STUDIO 0x478c70); fields not decompiled
 	};
 
 } // namespace RBX

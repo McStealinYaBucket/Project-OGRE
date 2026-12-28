@@ -16,7 +16,15 @@ namespace RBX {
 		: public DescribedCreatable<DialogChoice, Instance, sDialogChoice>
 	{
 	public:
-		DialogChoice() {}
+		DialogChoice();
+	private:
+		char unk_60[0x3c];	// 2013 size 0x9c (create<DialogChoice>, PLAYER 0x7799a0, STUDIO 0x724270); fields not decompiled
+
+	public:
+		std::string getUserDialog() const;
+		void setUserDialog(std::string value);
+		std::string getResponseDialog() const;
+		void setResponseDialog(std::string value);
 	};
 
 } // namespace RBX

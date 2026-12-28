@@ -7,6 +7,7 @@
 #pragma once
 
 #include "V8DataModel/BasicPartInstance.h"
+#include "Util/BrickColor.h"
 
 namespace RBX {
 
@@ -16,7 +17,20 @@ namespace RBX {
 		: public DescribedCreatable<SpawnLocation, BasicPartInstance, sSpawnLocation>
 	{
 	public:
-		SpawnLocation() {}
+		SpawnLocation();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_170[0x4];
+		bool neutral;	// +0x174
+		bool allowTeamChangeOnTouch;	// +0x175
+		char unk_176[0x2];
+		int duration;	// +0x178
+		char unk_17c[0xc];
+
+	public:
+		void onAllowTeamChangeOnTouchChanged(const Reflection::PropertyDescriptor&);
+		RBX::BrickColor getTeamColor() const;
+		void setTeamColor(RBX::BrickColor value);
 	};
 
 } // namespace RBX

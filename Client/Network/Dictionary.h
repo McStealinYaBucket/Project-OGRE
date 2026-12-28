@@ -150,8 +150,8 @@ namespace Network {
 	public:
 		void learn(unsigned char id, const T& value) { dictionary[id] = value; }
 		bool get(unsigned char id, T& value) { value = dictionary[id]; return true; }
-		// STUB: PLAYER 0x005a8aa0
-		// STUB: STUDIO 0x00618720
+		// FUNCTION: PLAYER 0x005a8aa0
+		// FUNCTION: STUDIO 0x00618720
 		bool receive(RakNet::BitStream& stream, T& value)
 		{
 			unsigned char id;
@@ -210,7 +210,7 @@ namespace Network {
 		bool get(unsigned char id, std::string& value);
 
 		// FUNCTION: PLAYER 0x005d8680
-		// STUB: STUDIO 0x0066c600
+		// FUNCTION: STUDIO 0x0066c600
 		template<class T>
 		bool receive(RakNet::BitStream& stream, T& value)
 		{

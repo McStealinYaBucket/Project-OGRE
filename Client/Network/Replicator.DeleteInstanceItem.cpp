@@ -10,7 +10,7 @@ namespace RBX {
 namespace Network {
 
 // FUNCTION: PLAYER 0x005e9ef0
-// STUB: STUDIO 0x006820b0
+// FUNCTION: STUDIO 0x006820b0
 bool Replicator::DeleteInstanceItem::write(RakNet::BitStream& bitStream)
 {
 	if (!id.valid)

@@ -16,7 +16,16 @@ namespace RBX {
 		: public DescribedCreatable<Seat, BasicPartInstance, sSeat>
 	{
 	public:
-		Seat() {}
+		Seat();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_170[0x8];
+		bool disabled;	// +0x178
+		char unk_179[0xf];
+
+	public:
+		bool getDisabled() const;
+		void setDisabled(bool value);
 	};
 
 } // namespace RBX

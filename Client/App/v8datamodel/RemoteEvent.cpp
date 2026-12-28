@@ -15,5 +15,35 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::RemoteEvent);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x0094c7d0
+// STUB: STUDIO 0x0097ab90
+RemoteEvent::RemoteEvent() {}
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "V8Tree/Instance.h"
+namespace RBX {
+static Reflection::BoundFuncDesc<RemoteEvent, void(boost::shared_ptr<const RBX::Reflection::Tuple>)> func_FireServer(&RemoteEvent::fireServer, "FireServer", "arguments", Security::None);
+static Reflection::BoundFuncDesc<RemoteEvent, void(boost::shared_ptr<RBX::Instance>, boost::shared_ptr<const RBX::Reflection::Tuple>)> func_FireClient(&RemoteEvent::fireClient, "FireClient", "player", "arguments", Security::None);
+static Reflection::BoundFuncDesc<RemoteEvent, void(boost::shared_ptr<const RBX::Reflection::Tuple>)> func_FireAllClients(&RemoteEvent::fireAllClients, "FireAllClients", "arguments", Security::None);
+
+// STUB: STUDIO 0x0097acd0
+void RemoteEvent::fireServer(boost::shared_ptr<const RBX::Reflection::Tuple> arg1)
+{
+}
+
+// STUB: STUDIO 0x0097aef0
+void RemoteEvent::fireClient(boost::shared_ptr<RBX::Instance> arg1, boost::shared_ptr<const RBX::Reflection::Tuple> arg2)
+{
+}
+
+// STUB: STUDIO 0x0097b100
+void RemoteEvent::fireAllClients(boost::shared_ptr<const RBX::Reflection::Tuple> arg1)
+{
+}
 }

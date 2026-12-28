@@ -443,7 +443,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::ScriptContext);
+
 }
 
 namespace RBX {
@@ -2685,7 +2685,7 @@ REFLECTION_BEGIN();
 REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
-RBX_REGISTER_CLASS(RBX::RuntimeScriptService);
+
 
 // mac: 0x1848EC (batch770:1129-1161): zeroes pendingScripts/runningScripts/ isRunning (connection/sets default-construct; the binary's GCC zeroing of the set headers matches the member default state).
 RuntimeScriptService::RuntimeScriptService()
@@ -3121,7 +3121,7 @@ int ScriptContext::loadRobloxLibrary(lua_State* L)
 int ScriptContext::debuggermanager(lua_State* L)
 {
 	Security::Context::current().requirePermission((Security::Permissions)2);
-	boost::shared_ptr<DebuggerManager> s = DebuggerManager::singleton();
+	boost::shared_ptr<Scripting::DebuggerManager> s = Scripting::DebuggerManager::singleton();
 	Lua::SharedPtrBridge<Instance>::push(L, shared_from(s.get()));
 	return 1;
 }

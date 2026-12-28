@@ -27,6 +27,17 @@ namespace RBX {
 		};
 
 		CharacterMesh() {}
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_60[0x4];
+		int baseTextureId;	// +0x64
+		int overlayTextureId;	// +0x68
+		int meshId;	// +0x6c
+		RBX::CharacterMesh::BodyPart bodyPart;	// +0x70
+
+	public:
+		RBX::CharacterMesh::BodyPart getBodyPart() const;
+		void setBodyPart(RBX::CharacterMesh::BodyPart value);
 	};
 
 } // namespace RBX

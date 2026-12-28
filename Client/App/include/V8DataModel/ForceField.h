@@ -16,7 +16,9 @@ namespace RBX {
 		: public DescribedCreatable<ForceField, Instance, sForceField>
 	{
 	public:
-		ForceField() {}
+		ForceField();
+	private:
+		char unk_60[0x38];	// 2013 size 0x98 (create<ForceField>, PLAYER 0x4b5760, STUDIO 0x544f00); fields not decompiled
 	};
 
 } // namespace RBX

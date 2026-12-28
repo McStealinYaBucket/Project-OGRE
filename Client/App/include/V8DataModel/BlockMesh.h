@@ -16,7 +16,9 @@ namespace RBX {
 		: public DescribedCreatable<BlockMesh, BevelMesh, sBlockMesh>
 	{
 	public:
-		BlockMesh() {}
+		BlockMesh();
+	private:
+		char unk_60[0x38];	// 2013 size 0x98 (create<BlockMesh>, PLAYER 0x4cd4f0, STUDIO 0x56d6d0); fields not decompiled
 	};
 
 } // namespace RBX

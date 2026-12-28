@@ -7,6 +7,8 @@
 #pragma once
 
 #include "V8DataModel/GuiButton.h"
+#include "Util/BrickColor.h"
+#include "V8DataModel/TextService.h"
 
 namespace RBX {
 
@@ -18,6 +20,10 @@ namespace RBX {
 		typedef DescribedCreatable<GuiTextButton, GuiButton, sGuiTextButton> Super;
 	public:
 		GuiTextButton() : Super("TextButton") {}
+
+	public:
+		G3D::Vector2 getTextBounds() const;
+		bool getTextFits() const;
 	};
 
 } // namespace RBX

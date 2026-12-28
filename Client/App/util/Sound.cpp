@@ -1584,3 +1584,56 @@ Soundscape::SoundId& Variant::convert<Soundscape::SoundId>()
 
 } // namespace Reflection
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX { namespace Soundscape {
+static Reflection::PropDescriptor<SoundChannel, RBX::Soundscape::SoundId> prop_SoundId("SoundId", "Data", &SoundChannel::getSoundId, &SoundChannel::setSoundId);
+static Reflection::PropDescriptor<SoundChannel, float> prop_Volume("Volume", "Data", &SoundChannel::getVolume, &SoundChannel::setVolume);
+static Reflection::PropDescriptor<SoundChannel, float> prop_Pitch("Pitch", "Data", &SoundChannel::getPitch, &SoundChannel::setPitch);
+static Reflection::PropDescriptor<SoundChannel, bool> prop_Looped("Looped", "Behavior", &SoundChannel::getLooped, &SoundChannel::setLooped);
+static Reflection::PropDescriptor<SoundChannel, bool> prop_IsPlaying("IsPlaying", "Data", &SoundChannel::getIsPlaying, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::PropDescriptor<SoundChannel, bool> prop_isPlaying("isPlaying", "Data", &SoundChannel::getIsPlaying, NULL, Reflection::PropertyDescriptor::Attributes::deprecated(prop_IsPlaying, Reflection::PropertyDescriptor::UI));
+static Reflection::PropDescriptor<SoundChannel, bool> prop_IsPaused("IsPaused", "Data", &SoundChannel::getIsPaused, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::BoundFuncDesc<SoundChannel, void()> func_Play(&SoundChannel::play_reflected, "Play", Security::None);
+static Reflection::BoundFuncDesc<SoundChannel, void()> func_play(&SoundChannel::play_reflected_2013, "play", Security::None, Reflection::Descriptor::Attributes::deprecated(func_Play));
+static Reflection::BoundFuncDesc<SoundChannel, void()> func_Pause(&SoundChannel::pause_reflected, "Pause", Security::None);
+static Reflection::BoundFuncDesc<SoundChannel, void()> func_pause(&SoundChannel::pause_reflected_2013, "pause", Security::None, Reflection::Descriptor::Attributes::deprecated(func_Pause));
+static Reflection::BoundFuncDesc<SoundChannel, void()> func_Stop(&SoundChannel::stop_reflected, "Stop", Security::None);
+static Reflection::BoundFuncDesc<SoundChannel, void()> func_stop(&SoundChannel::stop_reflected_2013, "stop", Security::None, Reflection::Descriptor::Attributes::deprecated(func_Stop));
+
+bool SoundChannel::getIsPlaying() const
+{
+	return bool();
+}
+
+// STUB: STUDIO 0x008020e0
+bool SoundChannel::getIsPaused() const
+{
+	return bool();
+}
+
+void SoundChannel::play_reflected()
+{
+}
+
+void SoundChannel::play_reflected_2013()
+{
+}
+
+void SoundChannel::pause_reflected()
+{
+}
+
+void SoundChannel::pause_reflected_2013()
+{
+}
+
+void SoundChannel::stop_reflected()
+{
+}
+
+void SoundChannel::stop_reflected_2013()
+{
+}
+}}

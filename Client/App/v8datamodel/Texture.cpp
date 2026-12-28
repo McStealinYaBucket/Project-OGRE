@@ -15,5 +15,50 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::Texture);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x007389b0
+// STUB: STUDIO 0x007fbcf0
+Texture::Texture() {}
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::PropDescriptor<Texture, float> prop_StudsPerTileU("StudsPerTileU", "Appearance", &Texture::getStudsPerTileU, &Texture::setStudsPerTileU);
+static Reflection::PropDescriptor<Texture, float> prop_StudsPerTileV("StudsPerTileV", "Appearance", &Texture::getStudsPerTileV, &Texture::setStudsPerTileV);
+
+// STUB: STUDIO 0x007fae30
+float Texture::getStudsPerTileU() const
+{
+	return studsPerTileU;
+}
+
+// STUB: STUDIO 0x007faf00
+void Texture::setStudsPerTileU(float value)
+{
+	if (studsPerTileU != value)
+	{
+		studsPerTileU = value;
+		raisePropertyChanged(prop_StudsPerTileU);
+	}
+}
+
+// STUB: STUDIO 0x007fae40
+float Texture::getStudsPerTileV() const
+{
+	return studsPerTileV;
+}
+
+// STUB: STUDIO 0x007faf40
+void Texture::setStudsPerTileV(float value)
+{
+	if (studsPerTileV != value)
+	{
+		studsPerTileV = value;
+		raisePropertyChanged(prop_StudsPerTileV);
+	}
+}
 }

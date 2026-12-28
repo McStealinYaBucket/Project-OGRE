@@ -19,7 +19,7 @@ namespace RBX {
 		, public Service
 	{
 	public:
-		ServerStorage() {}
+		ServerStorage();
 	};
 
 } // namespace RBX

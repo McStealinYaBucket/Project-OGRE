@@ -16,7 +16,9 @@ namespace RBX {
 		: public DescribedCreatable<Backpack, Hopper, sBackpack>
 	{
 	public:
-		Backpack() {}
+		Backpack();
+	private:
+		char unk_60[0x3c];	// 2013 size 0x9c (create<Backpack>, PLAYER 0x533c60, STUDIO 0x5c8cb0); fields not decompiled
 	};
 
 } // namespace RBX

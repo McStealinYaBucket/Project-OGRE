@@ -12,7 +12,7 @@ namespace RBX {
 namespace Network {
 
 // FUNCTION: PLAYER 0x005ecb50
-// STUB: STUDIO 0x00684b80
+// FUNCTION: STUDIO 0x00684b80
 bool Replicator::MarkerItem::write(RakNet::BitStream& bitStream)
 {
 	if (!replicator.isInitialDataSent())
@@ -29,7 +29,7 @@ bool Replicator::MarkerItem::write(RakNet::BitStream& bitStream)
 }
 
 // FUNCTION: PLAYER 0x005eccc0
-// STUB: STUDIO 0x00684cf0
+// FUNCTION: STUDIO 0x00684cf0
 Replicator::MarkerItem::MarkerItem(Replicator* replicator, long id)
 	: Item(*replicator), id(id)
 {

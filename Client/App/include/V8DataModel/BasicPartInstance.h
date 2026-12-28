@@ -30,6 +30,10 @@ namespace RBX {
 		};
 
 		BasicPartInstance() {}
+
+	public:
+		RBX::BasicPartInstance::LegacyPartType getShape() const;
+		void setShape(RBX::BasicPartInstance::LegacyPartType value);
 	};
 
 } // namespace RBX

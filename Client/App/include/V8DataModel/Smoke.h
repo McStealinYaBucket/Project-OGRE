@@ -16,7 +16,32 @@ namespace RBX {
 		: public DescribedCreatable<Smoke, Instance, sSmoke>
 	{
 	public:
-		Smoke() {}
+		Smoke();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_60[0x4];
+		bool enabled;	// +0x64
+		char unk_65[0x3];
+		G3D::Color3 color;	// +0x68
+		float size;	// +0x74
+		float opacity;	// +0x78
+		float riseVelocity;	// +0x7c
+
+	public:
+		G3D::Color3 getColor() const;
+		void setColor(G3D::Color3 value);
+		float getSize() const;
+		void setSize(float value);
+		float getOpacity() const;
+		void setOpacity(float value);
+		float getRiseVelocity() const;
+		void setRiseVelocity(float value);
+		float getSize_xml() const;
+		void setSize_xml(float value);
+		float getOpacity_xml() const;
+		void setOpacity_xml(float value);
+		float getRiseVelocity_xml() const;
+		void setRiseVelocity_xml(float value);
 	};
 
 } // namespace RBX

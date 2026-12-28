@@ -37,6 +37,15 @@ namespace RBX {
 	private:
 		// Binary +0x74 role (offset model-relative here).
 		IAdornableCollector* adornableCollector;
+	private:
+		char unk_68[0x88];	// 2013 size 0xf0 (create<JointsService>); fields not decompiled
+
+	public:
+		void setJoinAfterMoveInstance(boost::shared_ptr<RBX::Instance> arg1);
+		void setJoinAfterMoveTarget(boost::shared_ptr<RBX::Instance> arg1);
+		void showPermissibleJoints();
+		void createJoinAfterMoveJoints();
+		void clearJoinAfterMoveJoints();
 	};
 
 } // namespace RBX

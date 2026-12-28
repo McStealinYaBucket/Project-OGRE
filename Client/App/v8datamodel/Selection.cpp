@@ -200,3 +200,21 @@ void Selection::onAncestryChanged(Instance* instance)
 } // namespace RBX
 
 DECOMP_SIZE_ASSERT(RBX::Selection, 0x90);
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "V8Tree/Instance.h"
+namespace RBX {
+static Reflection::BoundFuncDesc<Selection, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>()> func_Get(&Selection::get_reflected, "Get", Security::LocalUser);
+static Reflection::BoundFuncDesc<Selection, void(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>)> func_Set(&Selection::set, "Set", "selection", Security::LocalUser);
+
+boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Selection::get_reflected()
+{
+	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
+}
+
+// STUB: STUDIO 0x0079ef60
+void Selection::set(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg1)
+{
+}
+}

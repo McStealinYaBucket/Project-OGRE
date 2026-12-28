@@ -17,6 +17,10 @@ namespace RBX {
 	{
 	public:
 		DynamicRotate() {}
+
+	public:
+		float getBaseAngle() const;
+		void setBaseAngle(float value);
 	};
 
 } // namespace RBX

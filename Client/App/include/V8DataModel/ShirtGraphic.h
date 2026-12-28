@@ -16,7 +16,15 @@ namespace RBX {
 		: public DescribedCreatable<ShirtGraphic, LegacyCharacterAppearance, sShirtGraphic>
 	{
 	public:
-		ShirtGraphic() {}
+		ShirtGraphic();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_60[0x4];
+		RBX::TextureId graphic;	// +0x64
+		char unk_80[0x4];
+
+	public:
+		void onGraphicChanged(const Reflection::PropertyDescriptor&);
 	};
 
 } // namespace RBX

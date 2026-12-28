@@ -20,7 +20,9 @@ namespace RBX {
 		, public Service
 	{
 	public:
-		GuiRoot() {}
+		GuiRoot();
+	private:
+		char unk_64[0x10];	// 2013 size 0x74 (create<GuiRoot>, PLAYER 0x635ab0, STUDIO 0x755e90); fields not decompiled
 	};
 
 } // namespace RBX

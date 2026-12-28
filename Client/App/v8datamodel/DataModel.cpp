@@ -194,7 +194,7 @@ namespace RBX {
 	unsigned int DataModel::sendStats = 0;
 
 	// Class registrar (see Instance.cpp/Service.cpp note).
-	RBX_REGISTER_CLASS(DataModel);
+
 
 	namespace Reflection
 	{
@@ -3234,4 +3234,110 @@ unsigned int RBX::DataModel::allHackFlagsOredTogether()
 		result |= *itr;
 	VMProtectEnd();
 	return result;
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "V8Tree/Instance.h"
+namespace RBX {
+static Reflection::BoundFuncDesc<DataModel, void()> func_LoadPlugins(&DataModel::loadPlugins_reflected, "LoadPlugins", Security::Roblox);
+static Reflection::BoundFuncDesc<DataModel, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>(RBX::ContentId)> func_get(&DataModel::get_reflected, "get", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<DataModel, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>(RBX::ContentId)> func_GetObjects(&DataModel::getObjects, "GetObjects", "url", Security::LocalUser);
+static Reflection::BoundYieldFuncDesc<DataModel, boost::shared_ptr<const RBX::Reflection::Tuple>(RBX::Instance::SaveFilter)> func_SavePlace(&DataModel::savePlace, "SavePlace", "saveFilter", (RBX::Instance::SaveFilter)2, Security::None);
+static Reflection::BoundFuncDesc<DataModel, void(int)> func_LoadWorld(&DataModel::loadWorld_reflected, "LoadWorld", "assetID", Security::LocalUser);
+static Reflection::BoundFuncDesc<DataModel, void(int)> func_LoadGame(&DataModel::loadGame_reflected, "LoadGame", "assetID", Security::LocalUser);
+static Reflection::BoundFuncDesc<DataModel, void(RBX::ContentId)> func_Load(&DataModel::load, "Load", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<DataModel, void(RBX::ContentId)> func_Save(&DataModel::save_reflected, "Save", "url", Security::Roblox);
+static Reflection::BoundFuncDesc<DataModel, void()> func_ServerSave(&DataModel::serverSave_reflected, "ServerSave", Security::LocalUser);
+static Reflection::BoundFuncDesc<DataModel, void(std::string, std::string, std::string, std::string, std::string)> func_ReportMeasurement(&DataModel::reportMeasurement_reflected, "ReportMeasurement", "id", "key1", "value1", "key2", "value2", Security::RobloxScript);
+static Reflection::BoundFuncDesc<DataModel, void(bool)> func_ClearContent(&DataModel::clearContent, "ClearContent", "resettingSimulation", Security::LocalUser);
+static Reflection::BoundYieldFuncDesc<DataModel, bool()> func_SaveToRoblox(&DataModel::saveToRoblox_reflected, "SaveToRoblox", Security::RobloxScript);
+static Reflection::BoundFuncDesc<DataModel, void(bool)> func_FinishShutdown(&DataModel::finishShutdown, "FinishShutdown", "localSave", Security::RobloxScript);
+static Reflection::BoundFuncDesc<DataModel, void()> func_ActivateExperimentalFeatures(&DataModel::activateExperimentalFeatures_reflected, "ActivateExperimentalFeatures", Security::Roblox);
+static Reflection::RefPropDescriptor<DataModel, RBX::Workspace> prop_Workspace("Workspace", "Data", &DataModel::getWorkspace, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::RefPropDescriptor<DataModel, RBX::Workspace> prop_workspace("workspace", "Data", &DataModel::getWorkspace, NULL, Reflection::PropertyDescriptor::Attributes::deprecated(prop_Workspace, Reflection::PropertyDescriptor::UI));
+static Reflection::RefPropDescriptor<DataModel, RBX::Instance> prop_lighting_("lighting", "Data", &DataModel::getLighting_, NULL, Reflection::PropertyDescriptor::Attributes::deprecated(Reflection::PropertyDescriptor::UI));
+static Reflection::PropDescriptor<DataModel, std::string> prop_JobId("JobId", "JobInfo", &DataModel::getJobId, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::BoundFuncDesc<DataModel, void(std::string, std::string)> func_AddStat(&DataModel::addStat, "AddStat", "displayName", "stat", Security::LocalUser);
+static Reflection::BoundFuncDesc<DataModel, void(std::string)> func_RemoveStat(&DataModel::removeStat, "RemoveStat", "stat", Security::LocalUser);
+static Reflection::BoundFuncDesc<DataModel, void()> func_SaveStats(&DataModel::saveStats, "SaveStats", Security::LocalUser);
+
+// STUB: STUDIO 0x004d5760
+void DataModel::loadPlugins_reflected()
+{
+}
+
+boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> DataModel::get_reflected(RBX::ContentId arg1)
+{
+	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
+}
+
+boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> DataModel::getObjects(RBX::ContentId arg1)
+{
+	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
+}
+
+void DataModel::savePlace(RBX::Instance::SaveFilter arg1, boost::function<void(boost::shared_ptr<const RBX::Reflection::Tuple>)> resumeFunction, boost::function<void(std::string)> errorFunction)
+{
+}
+
+void DataModel::loadWorld_reflected(int arg1)
+{
+}
+
+void DataModel::loadGame_reflected(int arg1)
+{
+}
+
+void DataModel::load(RBX::ContentId arg1)
+{
+}
+
+void DataModel::save_reflected(RBX::ContentId arg1)
+{
+}
+
+// STUB: STUDIO 0x004118d0
+void DataModel::serverSave_reflected()
+{
+}
+
+// STUB: STUDIO 0x0074d870
+void DataModel::reportMeasurement_reflected(std::string arg1, std::string arg2, std::string arg3, std::string arg4, std::string arg5)
+{
+}
+
+void DataModel::clearContent(bool arg1)
+{
+}
+
+// STUB: STUDIO 0x0075fc10
+void DataModel::saveToRoblox_reflected(boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
+{
+}
+
+void DataModel::finishShutdown(bool arg1)
+{
+}
+
+void DataModel::activateExperimentalFeatures_reflected()
+{
+}
+
+RBX::Instance* DataModel::getLighting_() const
+{
+	return NULL;
+}
+
+void DataModel::addStat(std::string arg1, std::string arg2)
+{
+}
+
+void DataModel::removeStat(std::string arg1)
+{
+}
+
+void DataModel::saveStats()
+{
+}
 }

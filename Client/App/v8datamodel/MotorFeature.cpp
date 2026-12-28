@@ -15,5 +15,11 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::MotorFeature);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x0091eed0
+// STUB: STUDIO 0x009455f0
+MotorFeature::MotorFeature() {}
 }

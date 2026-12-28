@@ -26,6 +26,12 @@ namespace RBX {
 		};
 
 		HopperBin() {}
+
+	public:
+		RBX::HopperBin::BinType getBinType() const;
+		void setBinType(RBX::HopperBin::BinType value);
+		void toggleSelect();
+		void disable();
 	};
 
 } // namespace RBX

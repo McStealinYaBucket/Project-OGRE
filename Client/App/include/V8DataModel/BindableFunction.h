@@ -7,6 +7,7 @@
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "reflection/Type.h"
 
 namespace RBX {
 
@@ -16,7 +17,12 @@ namespace RBX {
 		: public DescribedCreatable<BindableFunction, Instance, sBindableFunction>
 	{
 	public:
-		BindableFunction() {}
+		BindableFunction();
+	private:
+		char unk_60[0x40];	// 2013 size 0xa0 (create<BindableFunction>, PLAYER 0x78c150, STUDIO 0x73a570); fields not decompiled
+
+	public:
+		void invoke(boost::shared_ptr<const RBX::Reflection::Tuple> arg1, boost::function<void(boost::shared_ptr<const RBX::Reflection::Tuple>)> resumeFunction, boost::function<void(std::string)> errorFunction);
 	};
 
 } // namespace RBX

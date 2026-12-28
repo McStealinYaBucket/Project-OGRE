@@ -20,7 +20,9 @@ namespace RBX {
 		, public Service
 	{
 	public:
-		PlayerHUD() {}
+		PlayerHUD();
+	private:
+		char unk_64[0x34];	// 2013 size 0x98 (create<PlayerHUD>, PLAYER 0x635b30, STUDIO 0x755f10); fields not decompiled
 	};
 
 } // namespace RBX

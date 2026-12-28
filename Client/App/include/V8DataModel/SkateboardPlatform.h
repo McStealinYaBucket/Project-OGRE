@@ -7,6 +7,8 @@
 #pragma once
 
 #include "V8DataModel/BasicPartInstance.h"
+#include "V8DataModel/Humanoid.h"
+#include "V8DataModel/SkateboardController.h"
 
 namespace RBX {
 
@@ -26,6 +28,19 @@ namespace RBX {
 		};
 
 		SkateboardPlatform() {}
+
+	public:
+		int getThrottle() const;
+		void setThrottle(int value);
+		int getSteer() const;
+		void setSteer(int value);
+		bool getStickyWheels() const;
+		void setStickyWheels(bool value);
+		RBX::SkateboardPlatform::MoveState getMoveState() const;
+		void setMoveState(RBX::SkateboardPlatform::MoveState value);
+		RBX::SkateboardController* getController() const;
+		RBX::Humanoid* getControllingHumanoid() const;
+		void applySpecificImpulse(G3D::Vector3 arg1);
 	};
 
 } // namespace RBX

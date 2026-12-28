@@ -19,7 +19,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::GuiButton);
+
 }
 
 DECOMP_SIZE_ASSERT(RBX::GuiButton, 0x33c);
@@ -203,3 +203,14 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::BoundFuncDesc<GuiButton, void(std::string)> func_SetVerb(&GuiButton::setVerb, "SetVerb", "verb", Security::RobloxScript);
+
+// STUB: STUDIO 0x008e23d0
+void GuiButton::setVerb(std::string arg1)
+{
+}
+}

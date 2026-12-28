@@ -8,6 +8,7 @@
 
 #include "V8DataModel/GlobalAdvancedSettings.h"
 #include "decomp.h"
+#include "../../../Network/raknet/Source/PacketPriority.h"
 
 namespace RBX {
 
@@ -105,6 +106,33 @@ namespace RBX {
 		int getDataSendPriority() const { return dataSendPriority; }
 		// ServerReplicator::onSentMarker 0x00572270 passes it to Replicator::createPhysicsSender 0x0058b260.
 		PhysicsSendMethod getPhysicsSendMethod() const { return physicsSendMethod; }
+
+	public:
+		float getDataSendRate() const;
+		void setDataSendRate(float value);
+		float getDataGCRate() const;
+		void setDataGCRate(float value);
+		float getPhysicsSendRate() const;
+		void setPhysicsSendRate(float value);
+		void setReceiveRate(double value);
+		std::string getReportStatURL() const;
+		void setReportStatURL(std::string value);
+		RBX::NetworkSettings::PhysicsSendMethod getPhysicsSend() const;
+		void setPhysicsSend(RBX::NetworkSettings::PhysicsSendMethod value);
+		RBX::NetworkSettings::PhysicsReceiveMethod getPhysicsReceive() const;
+		void setPhysicsReceive(RBX::NetworkSettings::PhysicsReceiveMethod value);
+		PacketPriority getPhysicsSendPriority() const;
+		void setPhysicsSendPriority(PacketPriority value);
+		void setPhysicsMtuAdjust(int value);
+		int getDataMtuAdjust() const;
+		void setDataMtuAdjust(int value);
+		void setDataSendPriority(PacketPriority value);
+		int getExtraMemoryUsed() const;
+		void setExtraMemoryUsed(int value);
+		float getFreeMemoryMBytes() const;
+		float getFreeMemoryPoolMBytes() const;
+		bool getRenderStreamedRegions() const;
+		void setRenderStreamedRegions(bool value);
 	};
 
 } // namespace RBX

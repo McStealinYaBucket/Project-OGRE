@@ -59,7 +59,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::ContentProvider);
+
 }
 
 namespace RBX {
@@ -883,7 +883,7 @@ namespace RBX {
 
 // Byte-identical (probe_compare), 96.7 in reccmp: the original's push 10000000 (0x00989680) lies inside
 // its .text, so without .reloc reccmp reads it as an address.
-// STUB: PLAYER 0x0065ff50
+// FUNCTION: PLAYER 0x0065ff50
 static __int64 FUN_0065ff50(SYSTEMTIME a, SYSTEMTIME b)
 {
 	FILETIME ft;
@@ -956,3 +956,44 @@ void FUN_00664260(__int64 maxAgeSeconds, bool* stop)
 }
 
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "Util/ContentId.h"
+namespace RBX {
+static Reflection::BoundFuncDesc<ContentProvider, void(std::string)> func_SetBaseUrl(&ContentProvider::setBaseUrl_reflected, "SetBaseUrl", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<ContentProvider, void(std::string)> func_SetAssetUrl(&ContentProvider::setAssetUrl, "SetAssetUrl", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<ContentProvider, void(int)> func_SetThreadPool(&ContentProvider::setThreadPool_reflected, "SetThreadPool", "count", Security::LocalUser);
+static Reflection::BoundFuncDesc<ContentProvider, void(int)> func_SetCacheSize(&ContentProvider::setCacheSize_reflected, "SetCacheSize", "count", Security::LocalUser);
+static Reflection::BoundFuncDesc<ContentProvider, void(RBX::ContentId)> func_Preload(&ContentProvider::preload, "Preload", "contentId", Security::None);
+static Reflection::PropDescriptor<ContentProvider, int> prop_RequestQueueSize("RequestQueueSize", "Data", &ContentProvider::getRequestQueueSize, NULL);
+
+void ContentProvider::setBaseUrl_reflected(std::string arg1)
+{
+}
+
+void ContentProvider::setAssetUrl(std::string arg1)
+{
+}
+
+// STUB: STUDIO 0x0078a6b0
+void ContentProvider::setThreadPool_reflected(int arg1)
+{
+}
+
+// STUB: STUDIO 0x0078e690
+void ContentProvider::setCacheSize_reflected(int arg1)
+{
+}
+
+// STUB: STUDIO 0x00790970
+void ContentProvider::preload(RBX::ContentId arg1)
+{
+}
+
+// STUB: STUDIO 0x0078a6c0
+int ContentProvider::getRequestQueueSize() const
+{
+	return int();
+}
+}

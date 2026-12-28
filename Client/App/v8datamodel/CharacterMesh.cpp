@@ -15,7 +15,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::CharacterMesh);
+
 }
 
 // EnumDesc<T> ctors, 2013 bytes (registration order, values and legacy names); they sit
@@ -50,3 +50,27 @@ template<> TypeRegistrar<CharacterMesh::BodyPart> TypeRegistrar<CharacterMesh::B
 
 } // namespace Reflection
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::EnumPropDescriptor<CharacterMesh, RBX::CharacterMesh::BodyPart> prop_BodyPart("BodyPart", "Data", &CharacterMesh::getBodyPart, &CharacterMesh::setBodyPart);
+static Reflection::BoundProp<int> prop_BaseTextureId("BaseTextureId", "Data", &CharacterMesh::baseTextureId);
+static Reflection::BoundProp<int> prop_OverlayTextureId("OverlayTextureId", "Data", &CharacterMesh::overlayTextureId);
+static Reflection::BoundProp<int> prop_MeshId("MeshId", "Data", &CharacterMesh::meshId);
+
+RBX::CharacterMesh::BodyPart CharacterMesh::getBodyPart() const
+{
+	return bodyPart;
+}
+
+// FUNCTION: STUDIO 0x008a2000
+void CharacterMesh::setBodyPart(RBX::CharacterMesh::BodyPart value)
+{
+	if (bodyPart != value)
+	{
+		bodyPart = value;
+		raisePropertyChanged(prop_BodyPart);
+	}
+}
+}

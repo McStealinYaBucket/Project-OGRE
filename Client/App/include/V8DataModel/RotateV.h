@@ -16,7 +16,9 @@ namespace RBX {
 		: public DescribedCreatable<RotateV, DynamicRotate, sRotateV>
 	{
 	public:
-		RotateV() {}
+		RotateV();
+	private:
+		char unk_88[0x4];	// 2013 size 0x8c (create<RotateV>, PLAYER 0x595c50); fields not decompiled
 	};
 
 } // namespace RBX

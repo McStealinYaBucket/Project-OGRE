@@ -23,6 +23,15 @@ namespace RBX {
 		};
 
 		HttpService() {}
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_60[0x10];
+		bool httpEnabled;	// +0x70
+		char unk_71[0x7];
+
+	public:
+		void getAsync(std::string arg1, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void postAsync(std::string arg1, std::string arg2, RBX::HttpService::HttpContentType arg3, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction);
 	};
 
 } // namespace RBX

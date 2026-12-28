@@ -16,5 +16,10 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::GeometryService);
+
+}
+
+namespace RBX {
+// STUB: STUDIO 0x0098ffa0
+GeometryService::GeometryService() {}
 }

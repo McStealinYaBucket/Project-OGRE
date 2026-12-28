@@ -8,6 +8,8 @@
 
 #include "V8DataModel/GlobalAdvancedSettings.h"
 #include "decomp.h"
+#include "V8DataModel/DataModelJob.h"
+#include "rbx/TaskScheduler.Job.h"
 
 namespace RBX {
 
@@ -25,6 +27,29 @@ namespace RBX {
 
 	private:
 		undefined4 m_unk0x64;	// 0x64
+
+	public:
+		int getThreadPoolSize() const;
+		double getThreadAffinity() const;
+		double getNumSleepingJobs() const;
+		double getNumWaitingJobs() const;
+		double getNumRunningJobs() const;
+		double getSchedulerRate() const;
+		double getSchedulerDutyCycle() const;
+		void addDummyJob(bool arg1, double arg2);
+		RBX::TaskScheduler::ThreadPoolConfig getThreadPoolConfig() const;
+		void setThreadPoolConfig(RBX::TaskScheduler::ThreadPoolConfig value);
+		void setThreadShare(double arg1, int arg2);
+		RBX::TaskScheduler::PriorityMethod getPriorityMethod() const;
+		void setPriorityMethod(RBX::TaskScheduler::PriorityMethod value);
+		RBX::TaskScheduler::Job::SleepAdjustMethod getSleepAdjustMethod() const;
+		void setSleepAdjustMethod(RBX::TaskScheduler::Job::SleepAdjustMethod value);
+		RBX::DataModelArbiter::ConcurrencyModel getConcurrency() const;
+		void setConcurrency(RBX::DataModelArbiter::ConcurrencyModel value);
+		bool getAreArbitersThrottled() const;
+		void setAreArbitersThrottled(bool value);
+		double getThrottledJobSleepTime() const;
+		void setThrottledJobSleepTime(double value);
 	};
 
 } // namespace RBX

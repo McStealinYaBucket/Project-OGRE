@@ -19,7 +19,9 @@ namespace RBX {
 		, public Service
 	{
 	public:
-		GeometryService() {}
+		GeometryService();
+	private:
+		char unk_64[0x14];	// 2013 size 0x78 (create<GeometryService>, STUDIO 0x756460); fields not decompiled
 	};
 
 } // namespace RBX

@@ -16,7 +16,15 @@ namespace RBX {
 		: public DescribedCreatable<SelectionPointLasso, SelectionLasso, sSelectionPointLasso>
 	{
 	public:
-		SelectionPointLasso() {}
+		SelectionPointLasso();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_88[0x8];
+		G3D::Vector3 point;	// +0x90
+
+	public:
+		G3D::Vector3 getPoint() const;
+		void setPoint(G3D::Vector3 value);
 	};
 
 } // namespace RBX

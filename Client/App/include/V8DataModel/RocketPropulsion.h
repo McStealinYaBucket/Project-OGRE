@@ -7,16 +7,24 @@
 #pragma once
 
 #include "V8DataModel/BodyMover.h"
+#include "V8DataModel/PartInstance.h"
 
 namespace RBX {
 
 	extern const char* const sRocket;
 
-	class RocketPropulsion
-		: public DescribedCreatable<RocketPropulsion, BodyMover, sRocket>
+	class Rocket
+		: public DescribedCreatable<Rocket, BodyMover, sRocket>
 	{
 	public:
-		RocketPropulsion() {}
+		Rocket() {}
+
+	public:
+		RBX::PartInstance* getTarget() const;
+		void setTarget(RBX::PartInstance* value);
+		void fire();
+		void fire_2013();
+		void abort();
 	};
 
 } // namespace RBX

@@ -16,7 +16,19 @@ namespace RBX {
 		: public DescribedCreatable<Sparkles, Instance, sSparkles>
 	{
 	public:
-		Sparkles() {}
+		Sparkles();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_60[0x4];
+		bool enabled;	// +0x64
+		char unk_65[0x3];
+		G3D::Color3 sparkleColor;	// +0x68
+
+	public:
+		G3D::Color3 getSparkleColor() const;
+		void setSparkleColor(G3D::Color3 value);
+		G3D::Color3 getColor() const;
+		void setColor(G3D::Color3 value);
 	};
 
 } // namespace RBX

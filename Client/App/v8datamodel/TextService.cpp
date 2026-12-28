@@ -153,7 +153,7 @@ namespace RBX {
 
 // Class registrar (see Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::TextService);
+
 }
 
 // EnumDesc<T> ctors, 2013 bytes (registration order, values and legacy names); they sit

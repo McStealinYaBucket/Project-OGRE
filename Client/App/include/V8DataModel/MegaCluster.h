@@ -11,6 +11,8 @@
 #pragma once
 
 #include "V8DataModel/PartInstance.h"
+#include "Util/Region3int16.h"
+#include "reflection/Type.h"
 
 namespace RBX {
 
@@ -23,6 +25,22 @@ namespace RBX {
 	{
 	public:
 		MegaClusterInstance() {}
+
+	public:
+		std::string getClusterGridV2() const;
+		void setClusterGridV2(std::string value);
+		RBX::Region3int16 getMaxExtents() const;
+		boost::shared_ptr<const RBX::Reflection::Tuple> getCell(int arg1, int arg2, int arg3);
+		boost::shared_ptr<const RBX::Reflection::Tuple> getWaterCell(int arg1, int arg2, int arg3);
+		bool autowedgeCell(int arg1, int arg2, int arg3);
+		void autowedgeCells(RBX::Region3int16 arg1);
+		G3D::Vector3 cellCornerToWorld(int arg1, int arg2, int arg3);
+		G3D::Vector3 cellCenterToWorld(int arg1, int arg2, int arg3);
+		G3D::Vector3 worldToCellPreferSolid(G3D::Vector3 arg1);
+		G3D::Vector3 worldToCellPreferEmpty(G3D::Vector3 arg1);
+		G3D::Vector3 worldToCell(G3D::Vector3 arg1);
+		void clear();
+		int countCells();
 	};
 
 } // namespace RBX

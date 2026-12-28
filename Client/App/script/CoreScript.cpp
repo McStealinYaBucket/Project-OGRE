@@ -18,7 +18,7 @@ namespace RBX {
 using namespace RBX;
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::CoreScript);
+
 }
 namespace RBX {
 	// mac: 0x15FA22 (batch738:898-975): old && !workspace -> the asserts + removeScript; BaseScript::onServiceProvider runs in both arms.

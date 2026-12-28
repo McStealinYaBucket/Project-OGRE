@@ -53,6 +53,9 @@ namespace RBX {
 		// binary: non-nil, in workspace, ModelInstance-or-PartInstance, non-empty
 		// message.  Fire arm calls RemoteEventDesc::fireAndReplicateEvent.
 		void chat(const shared_ptr<Instance>& partOrCharacter, const std::string& message, ChatColor color = Blue);
+
+	public:
+		void chat_reflected(boost::shared_ptr<RBX::Instance> arg1, std::string arg2, RBX::ChatService::ChatColor arg3);
 	};
 
 } // namespace RBX

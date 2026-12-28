@@ -228,7 +228,7 @@ template<> TypeRegistrar<GameBasicSettings::RenderQualitySetting> TypeRegistrar<
 
 namespace RBX {
 
-RBX_REGISTER_CLASS(RBX::GameBasicSettings);
+
 
 // The base GlobalBasicSettingsItem ctor stays out of line (PLAYER 0x006f8550); the instance is
 // renamed "GameSettings" after the members are built.

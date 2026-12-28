@@ -7,6 +7,8 @@
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "V8DataModel/PVInstance.h"
+#include "V8DataModel/PartInstance.h"
 
 namespace RBX {
 
@@ -17,6 +19,21 @@ namespace RBX {
 	{
 	public:
 		Mouse() {}
+
+	public:
+		G3D::CoordinateFrame getHit() const;
+		G3D::CoordinateFrame getOrigin() const;
+		RBX::RbxRay getUnitRay() const;
+		RBX::PVInstance* getTargetFilter() const;
+		void setTargetFilter(RBX::PVInstance* value);
+		RBX::PartInstance* getTarget() const;
+		RBX::NormalId getTargetSurface() const;
+		int getX() const;
+		int getY() const;
+		int getViewSizeX() const;
+		int getViewSizeY() const;
+		RBX::TextureId getIcon() const;
+		void setIcon(RBX::TextureId value);
 	};
 
 } // namespace RBX

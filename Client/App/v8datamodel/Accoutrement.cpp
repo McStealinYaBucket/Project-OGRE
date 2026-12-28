@@ -15,5 +15,11 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::Accoutrement);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x00752480
+// STUB: STUDIO 0x00891860
+Accoutrement::Accoutrement() {}
 }

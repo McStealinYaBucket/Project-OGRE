@@ -15,5 +15,11 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::SelectionBox);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x009306b0
+// STUB: STUDIO 0x00958b90
+SelectionBox::SelectionBox() {}
 }

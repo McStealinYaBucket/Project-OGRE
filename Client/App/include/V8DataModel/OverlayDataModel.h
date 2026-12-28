@@ -45,6 +45,14 @@ namespace RBX {
 		public:
 			DualLegacyLock(shared_ptr<OverlayDataModel> overlay, shared_ptr<DataModel> dataModel, DataModelJob::TaskType taskType);
 		};
+
+	public:
+		int getId() const;
+		void setAppId(int arg1);
+		void connectToGame(int arg1, std::string arg2, boost::function<void()> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void followUser(int arg1, boost::function<void()> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void unloadGame(boost::function<void()> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void createPlace(std::string arg1, std::string arg2, int arg3, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction);
 	};
 
 } // namespace RBX

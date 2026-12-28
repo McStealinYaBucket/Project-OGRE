@@ -70,6 +70,8 @@ class XmlElement;
 // Adorn = RBX::Adorn (binary mangle truth: startCoreScripts
 // mac: 0x2D617A = PNS_5AdornE,batch791).
 #include "Gui/Adorn.h"
+#include "reflection/Type.h"
+#include "reflection/property.h"
 
 namespace RBX {
 
@@ -550,7 +552,27 @@ public:
 	unsigned			allowedGearTypes;						// 0xde8 (not set by the ctor)
 	GuiBuilder			guiBuilder;								// 0xdec 0x20 (STUDIO 0x1c); ctor 0x00644f30, dtor 0x0056b810
 	DataModel*			parentDataModel;						// 0xe0c second ctor argument (STUDIO 0xe08, ctor 0x0076bb1a; the class pads to 0xe10 in both)
-};
+
+	public:
+		void loadPlugins_reflected();
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> get_reflected(RBX::ContentId arg1);
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getObjects(RBX::ContentId arg1);
+		void savePlace(RBX::Instance::SaveFilter arg1, boost::function<void(boost::shared_ptr<const RBX::Reflection::Tuple>)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void loadWorld_reflected(int arg1);
+		void loadGame_reflected(int arg1);
+		void load(RBX::ContentId arg1);
+		void save_reflected(RBX::ContentId arg1);
+		void serverSave_reflected();
+		void reportMeasurement_reflected(std::string arg1, std::string arg2, std::string arg3, std::string arg4, std::string arg5);
+		void clearContent(bool arg1);
+		void saveToRoblox_reflected(boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void finishShutdown(bool arg1);
+		void activateExperimentalFeatures_reflected();
+		RBX::Instance* getLighting_() const;
+		void addStat(std::string arg1, std::string arg2);
+		void removeStat(std::string arg1);
+		void saveStats();
+	};
 
 } // namespace RBX
 

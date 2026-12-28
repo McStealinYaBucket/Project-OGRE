@@ -21,6 +21,7 @@
 #include "rbx/atomic.h"
 #include "boost/thread/recursive_mutex.hpp"
 #include <map>
+#include "reflection/Type.h"
 
 namespace RBX {
 
@@ -93,6 +94,32 @@ namespace RBX {
 		typedef std::map<std::string, Callback> CallbackLibrary;
 		CallbackLibrary callbackLibrary;	// 0x178 (node _Isnil at +0x71: Callback is 8-aligned)
 		rbx::atomic<int> loadCount;			// 0x184
+
+	public:
+		void setBaseCategoryUrl(std::string arg1);
+		void setUserCategoryUrl(std::string arg1);
+		void setTrustLevel_reflected(float arg1);
+		void setBaseSetsUrl_reflected(std::string arg1);
+		void setUserSetsUrl_reflected(std::string arg1);
+		void setFreeModelUrl_reflected(std::string arg1);
+		void setFreeDecalUrl_reflected(std::string arg1);
+		void setCollectionUrl_reflected(std::string arg1);
+		void setAssetUrl_reflected(std::string arg1);
+		void setAssetVersionUrl_reflected(std::string arg1);
+		void approveAssetId(int arg1);
+		void approveAssetVersionId(int arg1);
+		void getFreeModels(std::string arg1, int arg2, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void getFreeDecals(std::string arg1, int arg2, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void getBaseSets(boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void getUserSets(int arg1, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void getBaseCategories(boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void getUserCategories(int arg1, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void setAdvancedResults(bool arg1, bool arg2);
+		void getCollection(int arg1, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void loadAsset(int arg1, boost::function<void(boost::shared_ptr<RBX::Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void loadAsset_2013(int arg1, boost::function<void(boost::shared_ptr<RBX::Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void loadAssetVersion(int arg1, boost::function<void(boost::shared_ptr<RBX::Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void insert_reflected(boost::shared_ptr<RBX::Instance> arg1);
 	};
 
 } // namespace RBX

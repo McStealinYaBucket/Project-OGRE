@@ -23,7 +23,7 @@
 using boost::shared_ptr;
 using boost::weak_ptr;
 
-LOGGROUP(ScopedConnection);
+LOGGROUP(ScopedConnection) LOGGROUP(SignalPrints)
 
 #ifdef _DEBUG
 #define RBX_SIGNALS_DEBUGGING
@@ -253,6 +253,11 @@ namespace rbx
 			{
 				// Invariant: the value of item->next does not change
 
+
+
+
+
+
 				RBXASSERT(!boost::intrusive_ptr_expired(item));
 
 				if (item == head)
@@ -264,6 +269,8 @@ namespace rbx
 					// TODO: Can we just assert that prev!=NULL?
 					while (prev && prev->next != item)
 						prev = prev->next.get();
+
+
 
 					// In theory prev should never be NULL, because for it to be NULL
 					// the slot would be destroyed, in which case remove() can't be
@@ -288,9 +295,19 @@ namespace rbx
 				{
 					head = item;
 				}
+
+
+
+
+
+
+
+
 				else
 				{
-					item->next = head;
+					boost::intrusive_ptr<slot> next(head);
+					item->next = next;
+					RBXASSERT(next == head);
 					head = item;
 				}
 			}
@@ -406,6 +423,7 @@ namespace rbx
 				
                  typedef typename rbx::signals::signal<Signature>::slot slot;
 				boost::intrusive_ptr<slot> item;
+				FASTLOG(FLog::SignalPrints, "Signal with 0 args executed");
             begin:
 				try
 				{
@@ -438,6 +456,7 @@ namespace rbx
 				if (this->empty()) return;
 
 				boost::intrusive_ptr<typename rbx::signals::signal<Signature>::slot> item;
+				FASTLOG(FLog::SignalPrints, "Signal with 1 arg executed");
 begin:
 				try
 				{
@@ -468,6 +487,7 @@ begin:
 				if (this->empty()) return;
 
 				boost::intrusive_ptr<typename rbx::signals::signal<Signature>::slot> item;
+				FASTLOG(FLog::SignalPrints, "Signal with 2 args executed");
 begin:
 				try
 				{
@@ -499,6 +519,7 @@ begin:
 
 				boost::intrusive_ptr<typename rbx::signals::signal<Signature>::slot> item;
 
+				FASTLOG(FLog::SignalPrints, "Signal with 3 args executed");
 begin:
 				try
 				{
@@ -529,6 +550,7 @@ begin:
 				if (this->empty()) return;
 
 				boost::intrusive_ptr<typename rbx::signals::signal<Signature>::slot> item;
+				FASTLOG(FLog::SignalPrints, "Signal with 4 args executed");
 begin:
 				try
 				{

@@ -16,7 +16,9 @@ namespace RBX {
 		: public DescribedCreatable<SelectionBox, PVAdornment, sSelectionBox>
 	{
 	public:
-		SelectionBox() {}
+		SelectionBox();
+	private:
+		char unk_88[0x8];	// 2013 size 0x90 (create<SelectionBox>, PLAYER 0x77f040, STUDIO 0x729de0); fields not decompiled
 	};
 
 } // namespace RBX

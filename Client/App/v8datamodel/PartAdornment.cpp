@@ -15,5 +15,22 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::PartAdornment);
+
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "V8DataModel/PartInstance.h"
+namespace RBX {
+static Reflection::RefPropDescriptor<PartAdornment, RBX::PartInstance> prop_Adornee("Adornee", "Data", &PartAdornment::getAdornee, &PartAdornment::setAdornee);
+
+RBX::PartInstance* PartAdornment::getAdornee() const
+{
+	return NULL;
+}
+
+// STUB: STUDIO 0x00987270
+void PartAdornment::setAdornee(RBX::PartInstance* value)
+{
+}
 }

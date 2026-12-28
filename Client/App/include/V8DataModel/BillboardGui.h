@@ -10,6 +10,7 @@
 #include "V8Tree/Instance.h"
 #include <boost/weak_ptr.hpp>
 #include <boost/function.hpp>
+#include "Util/UDim.h"
 
 namespace RBX {
 
@@ -90,6 +91,24 @@ namespace RBX {
 		// mac: 0x284D16 (56B): shared(weak +240, sp_nothrow) -> return px
 		// (landed lock()); "Dangerous" = the unlocked getter.
 		Instance* getAdorneeDangerous() const { return adornee.lock().get(); }
+
+	public:
+		G3D::Vector3 getStudsOffset() const;
+		void setStudsOffset(G3D::Vector3 value);
+		G3D::Vector3 getExtentsOffset() const;
+		void setExtentsOffset(G3D::Vector3 value);
+		G3D::Vector2 getSizeOffset() const;
+		void setSizeOffset(G3D::Vector2 value);
+		RBX::UDim2 getSize() const;
+		void setSize(RBX::UDim2 value);
+		bool getEnabled() const;
+		void setEnabled(bool value);
+		bool getActive() const;
+		void setActive(bool value);
+		bool getAlwaysOnTop() const;
+		void setAlwaysOnTop(bool value);
+		RBX::Instance* getPlayerToHideFrom() const;
+		void setPlayerToHideFrom(RBX::Instance* value);
 	};
 
 } // namespace RBX

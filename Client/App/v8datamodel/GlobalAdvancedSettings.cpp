@@ -86,3 +86,22 @@ boost::shared_ptr<GlobalAdvancedSettings> GlobalAdvancedSettings::singleton()
 } // namespace RBX
 
 DECOMP_SIZE_ASSERT(RBX::GlobalAdvancedSettings, 0xb4);
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::BoundFuncDesc<GlobalAdvancedSettings, std::string(std::string)> func_GetFVariable(&GlobalAdvancedSettings::getFVariable, "GetFVariable", "name", Security::None);
+static Reflection::BoundFuncDesc<GlobalAdvancedSettings, bool(std::string)> func_GetFFlag(&GlobalAdvancedSettings::getFFlag, "GetFFlag", "name", Security::None);
+
+// STUB: STUDIO 0x0073f050
+std::string GlobalAdvancedSettings::getFVariable(std::string arg1)
+{
+	return std::string();
+}
+
+// STUB: STUDIO 0x0073ef40
+bool GlobalAdvancedSettings::getFFlag(std::string arg1)
+{
+	return bool();
+}
+}

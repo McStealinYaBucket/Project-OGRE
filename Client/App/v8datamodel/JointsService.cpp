@@ -16,7 +16,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::JointsService);
+
 }
 
 namespace RBX {
@@ -54,3 +54,39 @@ void JointsService::onDescendantAdded(Instance* descendant)
 }
 
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "V8Tree/Instance.h"
+namespace RBX {
+static Reflection::BoundFuncDesc<JointsService, void(boost::shared_ptr<RBX::Instance>)> func_SetJoinAfterMoveInstance(&JointsService::setJoinAfterMoveInstance, "SetJoinAfterMoveInstance", "joinInstance", Security::None);
+static Reflection::BoundFuncDesc<JointsService, void(boost::shared_ptr<RBX::Instance>)> func_SetJoinAfterMoveTarget(&JointsService::setJoinAfterMoveTarget, "SetJoinAfterMoveTarget", "joinTarget", Security::None);
+static Reflection::BoundFuncDesc<JointsService, void()> func_ShowPermissibleJoints(&JointsService::showPermissibleJoints, "ShowPermissibleJoints", Security::None);
+static Reflection::BoundFuncDesc<JointsService, void()> func_CreateJoinAfterMoveJoints(&JointsService::createJoinAfterMoveJoints, "CreateJoinAfterMoveJoints", Security::None);
+static Reflection::BoundFuncDesc<JointsService, void()> func_ClearJoinAfterMoveJoints(&JointsService::clearJoinAfterMoveJoints, "ClearJoinAfterMoveJoints", Security::None);
+
+// STUB: STUDIO 0x008ee710
+void JointsService::setJoinAfterMoveInstance(boost::shared_ptr<RBX::Instance> arg1)
+{
+}
+
+// STUB: STUDIO 0x008ee7e0
+void JointsService::setJoinAfterMoveTarget(boost::shared_ptr<RBX::Instance> arg1)
+{
+}
+
+// STUB: STUDIO 0x008ef480
+void JointsService::showPermissibleJoints()
+{
+}
+
+// STUB: STUDIO 0x008ef4e0
+void JointsService::createJoinAfterMoveJoints()
+{
+}
+
+// STUB: STUDIO 0x008ee8d0
+void JointsService::clearJoinAfterMoveJoints()
+{
+}
+}

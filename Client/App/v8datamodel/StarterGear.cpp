@@ -24,7 +24,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::StarterGear);
+
 }
 
 // Instance-sized: Creatable<Instance>::create<StarterGear> 0x00421ee0 allocates 0x60.

@@ -14,6 +14,7 @@
 #include <list>
 #include <map>
 #include <set>
+#include "script/ThreadRef.h"
 
 namespace RBX {
 
@@ -94,6 +95,22 @@ namespace RBX {
 		// SYNTHETIC: PLAYER 0x0069f090
 		// SYNTHETIC: STUDIO 0x00860de0
 		// RBX::GuiService::`scalar deleting destructor'
+
+	public:
+		double getVersion() const;
+		bool getIsModalDialog() const;
+		bool getIsWindows() const;
+		bool getUseLuaChat() const;
+		void addKey_reflected(std::string arg1);
+		void removeKey_reflected(std::string arg1);
+		void addSpecialKey(RBX::GuiService::SpecialKey arg1);
+		void sendNotification(std::string arg1, std::string arg2, std::string arg3, int arg4, RBX::Lua::WeakFunctionRef arg5);
+		void addCenterDialog(boost::shared_ptr<RBX::Instance> arg1, RBX::GuiService::CenterDialogType arg2, RBX::Lua::WeakFunctionRef arg3, RBX::Lua::WeakFunctionRef arg4);
+		void removeCenterDialog(boost::shared_ptr<RBX::Instance> arg1);
+		void setGlobalGuiInset(int arg1, int arg2, int arg3, int arg4);
+		bool getShowLegacyPlayerList() const;
+		void setShowLegacyPlayerList(bool value);
+		void openBrowserWindow_reflected(std::string arg1);
 	};
 
 } // namespace RBX

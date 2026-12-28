@@ -38,6 +38,16 @@ namespace RBX {
 		};
 
 		Feature() {}
+
+	public:
+		RBX::NormalId getFaceId() const;
+		void setFaceId(RBX::NormalId value);
+		RBX::Feature::TopBottom getTopBottom() const;
+		void setTopBottom(RBX::Feature::TopBottom value);
+		RBX::Feature::LeftRight getLeftRight() const;
+		void setLeftRight(RBX::Feature::LeftRight value);
+		RBX::Feature::InOut getInOut() const;
+		void setInOut(RBX::Feature::InOut value);
 	};
 
 } // namespace RBX

@@ -35,7 +35,7 @@ address,type,size,symbol,name
 005a6600,library,91,??$Write@_N@BitStream@RakNet@@QAEXAB_N@Z,public: void __thiscall RakNet::BitStream::Write<bool>(bool const &)
 005a6620,library,61,??$Read@_N@BitStream@RakNet@@QAE_NAA_N@Z,public: bool __thiscall RakNet::BitStream::Read<bool>(bool &)
 005a7020,library,81,??$Write@_K@BitStream@RakNet@@QAEXAB_K@Z,public: void __thiscall RakNet::BitStream::Write<unsigned __int64>(unsigned __int64 const &)
-005a7080,library,82,??$Read@G@BitStream@RakNet@@QAE_NAAG@Z,public: bool __thiscall RakNet::BitStream::Read<unsigned short>(unsigned short &)
+005a7080,library,82,??$Read@F@BitStream@RakNet@@QAE_NAAF@Z,??$Read@F@BitStream@RakNet@@QAE_NAAF@Z
 005a70e0,library,72,??$Write@M@BitStream@RakNet@@QAEXABM@Z,??$Write@M@BitStream@RakNet@@QAEXABM@Z
 005a7130,library,82,??$Read@J@BitStream@RakNet@@QAE_NAAJ@Z,??$Read@J@BitStream@RakNet@@QAE_NAAJ@Z
 005a7190,library,90,??$Read@_K@BitStream@RakNet@@QAE_NAA_K@Z,public: bool __thiscall RakNet::BitStream::Read<unsigned __int64>(unsigned __int64 &)
@@ -455,7 +455,7 @@ address,type,size,symbol,name
 006081c0,library,79,?Create@RakThread@RakNet@@SAHP6GIPAX@Z0H@Z,"public: static int __cdecl RakNet::RakThread::Create(unsigned int (__stdcall *)(void *), void *, int)"
 006091b0,library,72,?Add@CheckSum@@QAEXPAEI@Z,"public: void __thiscall CheckSum::Add(unsigned char *, unsigned int)"
 00668700,library,9,??0const_iterator@?$_Tree@V?$_Tmap_traits@PBVName@RBX@@W4SoundType@2@U?$less@PBVName@RBX@@@std@@V?$allocator@U?$pair@QBVName@RBX@@W4SoundType@2@@std@@@5@$0A@@std@@@std@@QAE@XZ,??0const_iterator@?$_Tree@V?$_Tmap_traits@PBVName@RBX@@W4SoundType@2@U?$less@PBVName@RBX@@@std@@V?$allocator@U?$pair@QBVName@RBX@@W4SoundType@2@@std@@@5@$0A@@std@@@std@@QAE@XZ
-0066ee10,library,3,?construct@?$functions@U?$hash@PBVInstance@RBX@@@boost@@U?$equal_to@PBVInstance@RBX@@@std@@@detail@unordered@boost@@AAEX_NABU?$hash@PBVInstance@RBX@@@4@ABU?$equal_to@PBVInstance@RBX@@@std@@@Z,?construct@?$functions@U?$hash@PBVInstance@RBX@@@boost@@U?$equal_to@PBVInstance@RBX@@@std@@@detail@unordered@boost@@AAEX_NABU?$hash@PBVInstance@RBX@@@4@ABU?$equal_to@PBVInstance@RBX@@@std@@@Z
+0066ee10,library,3,?setVertexColor@DataModelMesh@RBX@@QAEXVVector3@G3D@@@Z,?setVertexColor@DataModelMesh@RBX@@QAEXVVector3@G3D@@@Z
 00745a20,library,10,?SetPageSize@?$ThreadsafeAllocatingQueue@UBufferedCommandStruct@RakPeer@RakNet@@@DataStructures@@QAEXH@Z,?SetPageSize@?$ThreadsafeAllocatingQueue@UBufferedCommandStruct@RakPeer@RakNet@@@DataStructures@@QAEXH@Z
 008dcc30,library,19,??4MapNode@?$Map@HPAVHuffmanEncodingTree@RakNet@@$1??$defaultMapKeyComparison@H@DataStructures@@YAHABH0@Z@DataStructures@@QAEAAU012@ABU012@@Z,??4MapNode@?$Map@HPAVHuffmanEncodingTree@RakNet@@$1??$defaultMapKeyComparison@H@DataStructures@@YAHABH0@Z@DataStructures@@QAEAAU012@ABU012@@Z
 009b1a20,library,18,??0?$mf1@XVGame@RBX@@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@_mfi@boost@@QAE@P8Game@RBX@@AEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z@Z,??0?$mf1@XVGame@RBX@@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@_mfi@boost@@QAE@P8Game@RBX@@AEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z@Z

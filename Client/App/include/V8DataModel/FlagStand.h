@@ -7,6 +7,7 @@
 #pragma once
 
 #include "V8DataModel/BasicPartInstance.h"
+#include "Util/BrickColor.h"
 
 namespace RBX {
 
@@ -16,7 +17,17 @@ namespace RBX {
 		: public DescribedCreatable<FlagStand, BasicPartInstance, sFlagStand>
 	{
 	public:
-		FlagStand() {}
+		FlagStand();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_170[0x10];
+		rbx::signal<void (boost::shared_ptr<RBX::Instance>)> flagCapturedSignal;	// +0x180
+		RBX::BrickColor teamColor;	// +0x184
+		char unk_188[0x8];
+
+	public:
+		RBX::BrickColor getTeamColor() const;
+		void setTeamColor(RBX::BrickColor value);
 	};
 
 } // namespace RBX

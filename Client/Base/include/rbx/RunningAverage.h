@@ -539,7 +539,7 @@ public:
 	TotalCountTimeInterval(double interval = 1.0) : interval(interval), valueLastInterval(0), valueCurrentInterval(0) {}
 
 	// FUNCTION: PLAYER 0x005d3360
-	// STUB: STUDIO 0x00681860
+	// FUNCTION: STUDIO 0x00681860
 	void increment(ValueType count = 1)
 	{
 		if (timer.delta().seconds() >= interval)

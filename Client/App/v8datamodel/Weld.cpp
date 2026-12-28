@@ -15,5 +15,10 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::Weld);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x007fe090
+Weld::Weld() {}
 }

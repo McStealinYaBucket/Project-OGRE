@@ -454,18 +454,22 @@ namespace RBX
 					}
 				}
 			};
+
 		public:
 			template<class Class>
 			BoundProp(const char* name, const char* category, V Class::*member, void (Class::*changed)(const Reflection::PropertyDescriptor&), typename PropertyDescriptor::Attributes flags = PropertyDescriptor::STANDARD, Security::Permissions security = Security::None)
 				:Reflection::TypedPropertyDescriptor<V>(Class::classDescriptor(), name, category, std::auto_ptr<typename TypedPropertyDescriptor<V>::GetSet>(), flags, security)
 			{
+				RBXASSERT(Class::classType()==typeid(Class));
 				this->getset.reset(new BoundPropGetSet<Class>(*this, member, changed));
 				this->checkFlags();
 			}
+
 			template<class Class>
 			BoundProp(const char* name, const char* category, V Class::*member, typename PropertyDescriptor::Attributes flags = PropertyDescriptor::STANDARD, Security::Permissions security = Security::None)
 				:Reflection::TypedPropertyDescriptor<V>(Class::classDescriptor(), name, category, std::auto_ptr<typename TypedPropertyDescriptor<V>::GetSet>(), flags, security)
 			{
+				RBXASSERT(Class::classType()==typeid(Class));
 				this->getset.reset(new BoundPropGetSet<Class>(*this, member, NULL));
 				this->checkFlags();
 			}

@@ -118,7 +118,17 @@ namespace RBX
 			int reqPlayCount;								// +0x84: ctor -1
 			PartInstance* part;								// +0x88
 			rbx::signals::connection connection;			// +0x8C: heartbeat connection (weak intrusive ptr in the binary)
-		};
+
+	public:
+		bool getIsPlaying() const;
+		bool getIsPaused() const;
+		void play_reflected();
+		void play_reflected_2013();
+		void pause_reflected();
+		void pause_reflected_2013();
+		void stop_reflected();
+		void stop_reflected_2013();
+	};
 
 	} // namespace Soundscape
 } // namespace RBX

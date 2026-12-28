@@ -16,7 +16,9 @@ namespace RBX {
 		: public DescribedCreatable<Weld, JointInstance, sWeld>
 	{
 	public:
-		Weld() {}
+		Weld();
+	private:
+		char unk_88[0x4];	// 2013 size 0x8c (create<Weld>, PLAYER 0x593aa0); fields not decompiled
 	};
 
 } // namespace RBX

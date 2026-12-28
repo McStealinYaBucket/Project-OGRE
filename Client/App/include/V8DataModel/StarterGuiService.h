@@ -49,6 +49,14 @@ namespace RBX {
 	private:
 		bool showGui;			// 0x94
 		bool resetPlayerGui;	// 0x95
+
+	public:
+		bool getShowDevelopmentGui() const;
+		void setShowDevelopmentGui(bool value);
+		bool getResetPlayerGuiOnSpawn() const;
+		void setResetPlayerGuiOnSpawn(bool value);
+		void setCoreGuiEnabled_reflected(RBX::StarterGuiService::CoreGuiType arg1, bool arg2);
+		bool getCoreGuiEnabled_reflected(RBX::StarterGuiService::CoreGuiType arg1);
 	};
 
 } // namespace RBX

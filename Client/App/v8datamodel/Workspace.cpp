@@ -27,7 +27,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::Workspace);
+
 }
 
 LOGGROUP(MegaClusterInit)
@@ -312,3 +312,115 @@ void Workspace::reset()
 }
 
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "Util/ContentId.h"
+#include "Util/Region3.h"
+#include "V8Tree/Instance.h"
+namespace RBX {
+static Reflection::BoundFuncDesc<Workspace, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>(RBX::ContentId)> func_InsertContent(&Workspace::insertContent, "InsertContent", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<Workspace, void(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>)> func_MakeJoints(&Workspace::makeJoints, "MakeJoints", "objects", Security::LocalUser);
+static Reflection::BoundFuncDesc<Workspace, void(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>)> func_BreakJoints(&Workspace::breakJoints, "BreakJoints", "objects", Security::LocalUser);
+static Reflection::BoundFuncDesc<Workspace, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>(RBX::Region3, boost::shared_ptr<RBX::Instance>, int)> func_FindPartsInRegion3(&Workspace::findPartsInRegion3, "FindPartsInRegion3", "region", "ignoreDescendentsInstance", boost::shared_ptr<RBX::Instance>(), "maxParts", 20, Security::None);
+static Reflection::BoundFuncDesc<Workspace, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>(RBX::Region3, boost::shared_ptr<RBX::Instance>, int)> func_findPartsInRegion3(&Workspace::findPartsInRegion3_2013, "findPartsInRegion3", "region", "ignoreDescendentsInstance", boost::shared_ptr<RBX::Instance>(), "maxParts", 20, Security::None, Reflection::Descriptor::Attributes::deprecated(func_FindPartsInRegion3));
+static Reflection::BoundFuncDesc<Workspace, bool(RBX::Region3, boost::shared_ptr<RBX::Instance>)> func_IsRegion3Empty(&Workspace::isRegion3Empty, "IsRegion3Empty", "region", "ignoreDescendentsInstance", boost::shared_ptr<RBX::Instance>(), Security::None);
+static Reflection::BoundFuncDesc<Workspace, boost::shared_ptr<const RBX::Reflection::Tuple>(RBX::RbxRay, boost::shared_ptr<RBX::Instance>, bool)> func_FindPartOnRay(&Workspace::findPartOnRay, "FindPartOnRay", "ray", "ignoreDescendentsInstance", boost::shared_ptr<RBX::Instance>(), "terrainCellsAreCubes", false, Security::None);
+static Reflection::BoundFuncDesc<Workspace, boost::shared_ptr<const RBX::Reflection::Tuple>(RBX::RbxRay, boost::shared_ptr<RBX::Instance>, bool)> func_findPartOnRay(&Workspace::findPartOnRay_2013, "findPartOnRay", "ray", "ignoreDescendentsInstance", boost::shared_ptr<RBX::Instance>(), "terrainCellsAreCubes", false, Security::None, Reflection::Descriptor::Attributes::deprecated(func_FindPartOnRay));
+static Reflection::BoundFuncDesc<Workspace, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>(RBX::Region3, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>, int)> func_FindPartsInRegion3WithIgnoreList(&Workspace::findPartsInRegion3WithIgnoreList, "FindPartsInRegion3WithIgnoreList", "region", "ignoreDescendentsTable", "maxParts", 20, Security::None);
+static Reflection::BoundFuncDesc<Workspace, bool(RBX::Region3, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>)> func_IsRegion3EmptyWithIgnoreList(&Workspace::isRegion3EmptyWithIgnoreList, "IsRegion3EmptyWithIgnoreList", "region", "ignoreDescendentsTable", Security::None);
+static Reflection::BoundFuncDesc<Workspace, boost::shared_ptr<const RBX::Reflection::Tuple>(RBX::RbxRay, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>, bool)> func_FindPartOnRayWithIgnoreList(&Workspace::findPartOnRayWithIgnoreList, "FindPartOnRayWithIgnoreList", "ray", "ignoreDescendentsTable", "terrainCellsAreCubes", false, Security::None);
+static Reflection::RefPropDescriptor<Workspace, RBX::Instance> prop_Terrain("Terrain", "Behavior", &Workspace::getTerrain, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::BoundFuncDesc<Workspace, void(bool)> func_SetPhysicsThrottleEnabled(&Workspace::setPhysicsThrottleEnabled, "SetPhysicsThrottleEnabled", "value", Security::LocalUser);
+static Reflection::BoundFuncDesc<Workspace, void()> func_ZoomToExtents(&Workspace::zoomToExtents, "ZoomToExtents", Security::LocalUser);
+static Reflection::BoundFuncDesc<Workspace, double()> func_GetRealPhysicsFPS(&Workspace::getRealPhysicsFPS, "GetRealPhysicsFPS", Security::None);
+static Reflection::BoundFuncDesc<Workspace, int()> func_GetPhysicsThrottling(&Workspace::getPhysicsThrottling, "GetPhysicsThrottling", Security::None);
+static Reflection::BoundFuncDesc<Workspace, int()> func_GetNumAwakeParts(&Workspace::getNumAwakeParts, "GetNumAwakeParts", Security::None);
+
+// STUB: STUDIO 0x0082f880
+boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Workspace::insertContent(RBX::ContentId arg1)
+{
+	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
+}
+
+// STUB: STUDIO 0x0082fa10
+void Workspace::makeJoints(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg1)
+{
+}
+
+// STUB: STUDIO 0x0082faa0
+void Workspace::breakJoints(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg1)
+{
+}
+
+boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Workspace::findPartsInRegion3(RBX::Region3 arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3)
+{
+	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
+}
+
+boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Workspace::findPartsInRegion3_2013(RBX::Region3 arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3)
+{
+	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
+}
+
+// STUB: STUDIO 0x00833410
+bool Workspace::isRegion3Empty(RBX::Region3 arg1, boost::shared_ptr<RBX::Instance> arg2)
+{
+	return bool();
+}
+
+boost::shared_ptr<const RBX::Reflection::Tuple> Workspace::findPartOnRay(RBX::RbxRay arg1, boost::shared_ptr<RBX::Instance> arg2, bool arg3)
+{
+	return boost::shared_ptr<const RBX::Reflection::Tuple>();
+}
+
+boost::shared_ptr<const RBX::Reflection::Tuple> Workspace::findPartOnRay_2013(RBX::RbxRay arg1, boost::shared_ptr<RBX::Instance> arg2, bool arg3)
+{
+	return boost::shared_ptr<const RBX::Reflection::Tuple>();
+}
+
+// STUB: STUDIO 0x0082f260
+boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Workspace::findPartsInRegion3WithIgnoreList(RBX::Region3 arg1, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg2, int arg3)
+{
+	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
+}
+
+// STUB: STUDIO 0x008324d0
+bool Workspace::isRegion3EmptyWithIgnoreList(RBX::Region3 arg1, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg2)
+{
+	return bool();
+}
+
+// STUB: STUDIO 0x00831a30
+boost::shared_ptr<const RBX::Reflection::Tuple> Workspace::findPartOnRayWithIgnoreList(RBX::RbxRay arg1, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg2, bool arg3)
+{
+	return boost::shared_ptr<const RBX::Reflection::Tuple>();
+}
+
+void Workspace::setPhysicsThrottleEnabled(bool arg1)
+{
+}
+
+// STUB: STUDIO 0x0082ad10
+void Workspace::zoomToExtents()
+{
+}
+
+// STUB: STUDIO 0x00830930
+double Workspace::getRealPhysicsFPS()
+{
+	return double();
+}
+
+// STUB: STUDIO 0x0082b420
+int Workspace::getPhysicsThrottling()
+{
+	return int();
+}
+
+// STUB: STUDIO 0x0082b440
+int Workspace::getNumAwakeParts()
+{
+	return int();
+}
+}

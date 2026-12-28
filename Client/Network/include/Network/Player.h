@@ -23,6 +23,8 @@
 #include <boost/function.hpp>
 #include <boost/scoped_ptr.hpp>
 #include <list>
+#include "V8DataModel/Camera.h"
+#include "V8DataModel/ModelInstance.h"
 
 namespace RBX {
 	class ModelInstance;
@@ -179,6 +181,62 @@ namespace Network {
 		// iOS names; Players::onChildAdded 0x0056ff40 calls both (setUserId with ecx = player, one int).
 		void setUserId(int value);   // PLAYER 0x0053ace0
 		void rebuildGui();           // PLAYER 0x00551730
+
+	public:
+		void loadData();
+		void saveData();
+		void saveLeaderboardData();
+		void setPersonalServerRank(int value);
+		void getWebPersonalServerRank(boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void setWebPersonalServerRank(int arg1, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		int getDataComplexity() const;
+		void setDataComplexityLimit(int value);
+		bool getDataReady() const;
+		void waitForDataReady(boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void waitForDataReady_2013(boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void requestFriendship(boost::shared_ptr<RBX::Instance> arg1);
+		void revokeFriendship(boost::shared_ptr<RBX::Instance> arg1);
+		boost::shared_ptr<RBX::Instance> getMouse();
+		std::string loadString(std::string arg1);
+		void saveString(std::string arg1, std::string arg2);
+		bool loadBoolean(std::string arg1);
+		void saveBoolean(std::string arg1, bool arg2);
+		double loadNumber(std::string arg1);
+		void saveNumber(std::string arg1, double arg2);
+		boost::shared_ptr<RBX::Instance> loadInstance(std::string arg1);
+		void saveInstance(std::string arg1, boost::shared_ptr<RBX::Instance> arg2);
+		std::string loadString_2013(std::string arg1);
+		void saveString_2013(std::string arg1, std::string arg2);
+		bool loadBoolean_2013(std::string arg1);
+		void saveBoolean_2013(std::string arg1, bool arg2);
+		double loadNumber_2013(std::string arg1);
+		void saveNumber_2013(std::string arg1, double arg2);
+		boost::shared_ptr<RBX::Instance> loadInstance_2013(std::string arg1);
+		void saveInstance_2013(std::string arg1, boost::shared_ptr<RBX::Instance> arg2);
+		void loadCharacter_reflected(bool arg1);
+		void removeCharacter_reflected();
+		void setUnder13_reflected(bool arg1);
+		bool getUnder13_reflected();
+		void setSuperSafeChat_reflected(bool arg1);
+		void setMembershipType_reflected(RBX::Network::Player::MembershipType arg1);
+		void setAccountAge_reflected(int arg1);
+		void kick();
+		RBX::ModelInstance* getCharacter() const;
+		void setCharacterAppearance(std::string value);
+		void clearCharacterAppearance();
+		void loadCharacterAppearance(boost::shared_ptr<RBX::Instance> arg1);
+		float distanceFromCharacter(G3D::Vector3 arg1);
+		RBX::FriendService::FriendStatus getFriendStatus(boost::shared_ptr<RBX::Instance> arg1);
+		void isFriendsWith(int arg1, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void isFriendsWith_2013(int arg1, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void isBestFriendsWith(int arg1, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void isInGroup(int arg1, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void getRankInGroup(int arg1, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void getRoleInGroup(int arg1, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		float getMaxSimulationRadius_() const;
+		void setMaxSimulationRadius_(float value);
+		RBX::Camera::CameraMode getCameraMode() const;
+		void setCameraMode(RBX::Camera::CameraMode value);
 	};
 
 } // namespace Network

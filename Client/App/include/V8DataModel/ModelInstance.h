@@ -10,6 +10,7 @@
 #include "GfxBase/IAdornable.h"
 #include "Util/CameraSubject.h"
 #include "Util/Selectable.h"
+#include "V8DataModel/PartInstance.h"
 
 namespace RBX {
 
@@ -71,6 +72,23 @@ namespace RBX {
 	public:
 		/*override*/ virtual Extents computeExtentsWorld() const;
 		/*override*/ virtual void legacyTraverseState(const G3D::CoordinateFrame& cf);
+
+	public:
+		G3D::CoordinateFrame getModelInPrimary() const;
+		void setModelInPrimary(G3D::CoordinateFrame value);
+		void setPrimaryPart(RBX::PartInstance* value);
+		void breakJoints();
+		void breakJoints_2013();
+		void makeJoints();
+		void makeJoints_2013();
+		G3D::Vector3 getModelSize();
+		G3D::CoordinateFrame getModelCFrame();
+		void move(G3D::Vector3 arg1);
+		void moveTo(G3D::Vector3 arg1);
+		void moveTo_2013(G3D::Vector3 arg1);
+		void translateBy(G3D::Vector3 arg1);
+		void setIdentityOrientation();
+		void resetOrientationToIdentity();
 	};
 
 } // namespace RBX

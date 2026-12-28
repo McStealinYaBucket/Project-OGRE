@@ -19,7 +19,15 @@ namespace RBX {
 		, public Service
 	{
 	public:
-		CollectionService() {}
+		CollectionService();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		rbx::signal<void (boost::shared_ptr<RBX::Instance>)> itemAddedSignal;	// +0x64
+		rbx::signal<void (boost::shared_ptr<RBX::Instance>)> itemRemovedSignal;	// +0x68
+		char unk_6c[0xc];
+
+	public:
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getCollection(std::string arg1);
 	};
 
 } // namespace RBX

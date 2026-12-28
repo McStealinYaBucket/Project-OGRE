@@ -9,6 +9,7 @@
 
 #include "V8Tree/Instance.h"
 #include "V8Tree/Service.h"
+#include "reflection/Type.h"
 
 namespace RBX {
 
@@ -30,6 +31,15 @@ namespace RBX {
 
 		void clearWaypoints();  // 0x2CF1D0 calls this (waypoint list at +29/+116). TODO: body.
 		void setEnabled(bool enabled);  // 0x2D3952: doCloseDataModel setEnabled(false). TODO: body.
+
+	public:
+		void setEnabled_reflected(bool arg1);
+		void setWaypoint(std::string arg1);
+		void resetWaypoints();
+		void redo();
+		void undo();
+		boost::shared_ptr<const RBX::Reflection::Tuple> getCanUndo();
+		boost::shared_ptr<const RBX::Reflection::Tuple> getCanRedo();
 	};
 
 } // namespace RBX

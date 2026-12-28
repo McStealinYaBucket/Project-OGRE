@@ -28,6 +28,10 @@ namespace RBX {
 		};
 
 		PyramidInstance() {}
+
+	public:
+		RBX::PyramidInstance::NumSidesEnum getSides() const;
+		void setSides(RBX::PyramidInstance::NumSidesEnum value);
 	};
 
 } // namespace RBX

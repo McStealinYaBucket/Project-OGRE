@@ -19,7 +19,13 @@ namespace RBX {
 		, public Service
 	{
 	public:
-		GamePassService() {}
+		GamePassService();
+	private:
+		char unk_64[0x1c];	// 2013 size 0x80 (create<GamePassService>, PLAYER 0x6361f0, STUDIO 0x756560); fields not decompiled
+
+	public:
+		void setPlayerHasPassUrl(std::string arg1);
+		void playerHasPass(boost::shared_ptr<RBX::Instance> arg1, int arg2, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
 	};
 
 } // namespace RBX

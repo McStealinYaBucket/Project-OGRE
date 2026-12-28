@@ -16,7 +16,9 @@ namespace RBX {
 		: public DescribedCreatable<CylinderMesh, BevelMesh, sCylinderMesh>
 	{
 	public:
-		CylinderMesh() {}
+		CylinderMesh();
+	private:
+		char unk_60[0x38];	// 2013 size 0x98 (create<CylinderMesh>, PLAYER 0x4cd590, STUDIO 0x56d770); fields not decompiled
 	};
 
 } // namespace RBX

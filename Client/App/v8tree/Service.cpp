@@ -241,7 +241,7 @@ namespace RBX
 // Class registrars (2016 centralizes these in factoryregistration.cpp; defined
 // here until that module is reconstructed).
 namespace RBX {
-RBX_REGISTER_CLASS(ServiceProvider);
+
 }
 
 DECOMP_SIZE_ASSERT(RBX::ServiceProvider, 0x8c);

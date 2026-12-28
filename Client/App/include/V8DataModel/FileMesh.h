@@ -16,7 +16,16 @@ namespace RBX {
 		: public DescribedCreatable<FileMesh, DataModelMesh, sFileMesh>
 	{
 	public:
-		FileMesh() {}
+		FileMesh();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_60[0x2c];
+		RBX::TextureId textureId;	// +0x8c
+		char unk_a8[0x24];
+
+	public:
+		RBX::TextureId getTextureId() const;
+		void setTextureId(RBX::TextureId value);
 	};
 
 } // namespace RBX

@@ -16,6 +16,7 @@
 #include "V8Tree/Instance.h"
 #include "V8Tree/Service.h"
 #include "reflection/Type.h"
+#include "rbx/TaskScheduler.Job.h"
 
 namespace RBX {
 namespace Stats {
@@ -27,7 +28,7 @@ namespace Stats {
 		, public Service
 	{
 	public:
-		StatsService() {}
+		StatsService();
 
 		// ScriptContext::reportError 0x196093 calls the 3-arg overload
 		// (mangled __ZN3RBX5Stats12StatsService6reportESsN5boost10shared_ptrIKNS2_9unordered13unordered_mapISsNS_10Reflection7VariantENS2_4hashISsEESt8equal_toISsESaISt4pairIKSsS7_EEEEEEi
@@ -45,6 +46,16 @@ namespace Stats {
 		{
 			(void)name; (void)values; (void)throttlePercentage;
 		}
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_64[0x38];
+		std::string reporterType;	// +0x9c
+		double minReportInterval;	// +0xb8
+
+	public:
+		void reportTaskScheduler(bool arg1);
+		void reportJobsStepWindow();
+		void setReportUrl(std::string arg1);
 	};
 
 } // namespace Stats

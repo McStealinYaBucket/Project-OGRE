@@ -19,7 +19,14 @@ namespace RBX {
 		, public Service
 	{
 	public:
-		CookiesService() {}
+		CookiesService();
+	private:
+		char unk_64[0x1c];	// 2013 size 0x80 (create<CookiesService>, PLAYER 0x6362f0, STUDIO 0x756660); fields not decompiled
+
+	public:
+		void setCookieValue(std::string arg1, std::string arg2);
+		std::string getCookieValue(std::string arg1);
+		void deleteCookieValue(std::string arg1);
 	};
 
 } // namespace RBX

@@ -15,7 +15,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::PluginManager);
+
 }
 
 // mac: 0x69DE60/0x69E716/0x69E688 (batches 646/647): call_once singleton.
@@ -46,3 +46,15 @@ boost::shared_ptr<PluginManager> PluginManager::singleton()
 	return pluginmanagerStatic();
 }
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::BoundFuncDesc<PluginManager, boost::shared_ptr<RBX::Instance>()> func_CreatePlugin(&PluginManager::createPlugin, "CreatePlugin", Security::LocalUser);
+
+// STUB: STUDIO 0x007f8fe0
+boost::shared_ptr<RBX::Instance> PluginManager::createPlugin()
+{
+	return boost::shared_ptr<RBX::Instance>();
+}
+}

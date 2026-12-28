@@ -1169,7 +1169,7 @@ namespace RBX{ namespace Security {
 // Class registrar (2016 centralizes these in factoryregistration.cpp; defined
 // here until that module is reconstructed).
 namespace RBX {
-RBX_REGISTER_CLASS(Instance);
+
 }
 
 namespace RBX {

@@ -22,6 +22,8 @@
 #include <map>
 #include <set>
 #include <string>
+#include "V8DataModel/ChatOption.h"
+#include "V8DataModel/FriendService.h"
 
 namespace RakNet {
 	struct SystemAddress;
@@ -231,6 +233,37 @@ namespace Network {
 		// 0x1ec: ~Players' inline map dtor (erase 0x0056f800, _Erase 0x0056d7f0) destroys a std::set<std::string>
 		// at node+0x10 after a 4-byte key; key type and name from 2016.
 		std::map<int, std::set<std::string> > cheatingPlayers; // 0x1ec
+
+	public:
+		int getMaxPlayers() const;
+		void setMaxPlayers(int value);
+		RBX::Instance* getLocalPlayer() const;
+		boost::shared_ptr<RBX::Instance> getPlayerByID_reflected(int arg1);
+		bool getCharacterAutoLoads() const;
+		void setCharacterAutoLoads(bool value);
+		void chat_reflected(std::string arg1);
+		void teamChat(std::string arg1);
+		void whisperChat(std::string arg1, boost::shared_ptr<RBX::Instance> arg2);
+		void reportAbuse(boost::shared_ptr<RBX::Instance> arg1, std::string arg2, std::string arg3);
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getPlayers();
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> players_2013();
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getPlayers_2013();
+		boost::shared_ptr<RBX::Instance> createLocalPlayer(int arg1);
+		void setAbuseReportUrl(std::string arg1);
+		void setChatFilterUrl(std::string arg1);
+		void setBuildUserPermissionsUrl(std::string arg1);
+		boost::shared_ptr<RBX::Instance> getPlayerFromCharacter(boost::shared_ptr<RBX::Instance> arg1);
+		boost::shared_ptr<RBX::Instance> playerFromCharacter_reflected(boost::shared_ptr<RBX::Instance> arg1);
+		boost::shared_ptr<RBX::Instance> getPlayerFromCharacter_2013(boost::shared_ptr<RBX::Instance> arg1);
+		void setSysStatsUrl(std::string arg1);
+		void setSysStatsUrlId(std::string arg1);
+		void setLoadDataUrl(std::string arg1);
+		void setSaveDataUrl(std::string arg1);
+		void setSaveLeaderboardDataUrl(std::string arg1);
+		void addLeaderboardKey(std::string arg1);
+		void setChatStyle(RBX::Network::Players::ChatOption arg1);
+		bool getClassicChat() const;
+		bool getBubbleChat() const;
 	};
 
 } // namespace Network

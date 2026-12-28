@@ -15,5 +15,22 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::SelectionLasso);
+
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "V8DataModel/Humanoid.h"
+namespace RBX {
+static Reflection::RefPropDescriptor<SelectionLasso, RBX::Humanoid> prop_Humanoid("Humanoid", "Data", &SelectionLasso::getHumanoid, &SelectionLasso::setHumanoid);
+
+RBX::Humanoid* SelectionLasso::getHumanoid() const
+{
+	return NULL;
+}
+
+// STUB: STUDIO 0x00961a30
+void SelectionLasso::setHumanoid(RBX::Humanoid* value)
+{
+}
 }

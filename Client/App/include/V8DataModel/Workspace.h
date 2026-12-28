@@ -21,6 +21,10 @@
 #include "Network/Players.h"
 #include "V8DataModel/MouseCommand.h"
 #include "V8DataModel/RootInstance.h"
+#include "Util/ContentId.h"
+#include "Util/Region3.h"
+#include "V8DataModel/Camera.h"
+#include "reflection/Type.h"
 
 namespace RBX {
 
@@ -143,6 +147,24 @@ namespace RBX {
 		// fallbackCamera px).  Order invariant; MSVC layout DELTA.
 		shared_ptr<Camera> currentCamera;   // +0x1FC (px @+0x1FC)
 		Camera* fallbackCamera;             // +0x204
+
+	public:
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> insertContent(RBX::ContentId arg1);
+		void makeJoints(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg1);
+		void breakJoints(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg1);
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> findPartsInRegion3(RBX::Region3 arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3);
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> findPartsInRegion3_2013(RBX::Region3 arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3);
+		bool isRegion3Empty(RBX::Region3 arg1, boost::shared_ptr<RBX::Instance> arg2);
+		boost::shared_ptr<const RBX::Reflection::Tuple> findPartOnRay(RBX::RbxRay arg1, boost::shared_ptr<RBX::Instance> arg2, bool arg3);
+		boost::shared_ptr<const RBX::Reflection::Tuple> findPartOnRay_2013(RBX::RbxRay arg1, boost::shared_ptr<RBX::Instance> arg2, bool arg3);
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> findPartsInRegion3WithIgnoreList(RBX::Region3 arg1, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg2, int arg3);
+		bool isRegion3EmptyWithIgnoreList(RBX::Region3 arg1, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg2);
+		boost::shared_ptr<const RBX::Reflection::Tuple> findPartOnRayWithIgnoreList(RBX::RbxRay arg1, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg2, bool arg3);
+		void setPhysicsThrottleEnabled(bool arg1);
+		void zoomToExtents();
+		double getRealPhysicsFPS();
+		int getPhysicsThrottling();
+		int getNumAwakeParts();
 	};
 
 } // namespace RBX

@@ -29,5 +29,13 @@ namespace RBX {
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::ObjectValue);
+
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "V8Tree/Instance.h"
+namespace RBX {
+// TODO: static Reflection::RefPropDescriptor<ObjectValue, RBX::Instance> prop_Value("Value", "Data", &ObjectValue::getValue, &ObjectValue::setValue);
+
 }

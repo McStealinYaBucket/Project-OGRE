@@ -24,6 +24,20 @@ namespace RBX {
 		};
 
 		Explosion() {}
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_60[0x28];
+		G3D::Vector3 position;	// +0x88
+		float blastRadius;	// +0x94
+		float blastPressure;	// +0x98
+		RBX::Explosion::ExplosionType explosionType;	// +0x9c
+		rbx::signal<void (boost::shared_ptr<RBX::Instance>, float)> hitSignal;	// +0xa0
+
+	public:
+		float getBlastRadius() const;
+		void setBlastRadius(float value);
+		RBX::Explosion::ExplosionType getExplosionType() const;
+		void setExplosionType(RBX::Explosion::ExplosionType value);
 	};
 
 } // namespace RBX

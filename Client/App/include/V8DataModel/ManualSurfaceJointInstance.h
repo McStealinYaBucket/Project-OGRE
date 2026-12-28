@@ -16,7 +16,15 @@ namespace RBX {
 		: public DescribedCreatable<ManualSurfaceJointInstance, JointInstance, sManualSurfaceJointInstance>
 	{
 	public:
-		ManualSurfaceJointInstance() {}
+		ManualSurfaceJointInstance();
+	private:
+		char unk_88[0x4];	// 2013 size 0x8c (create<ManualSurfaceJointInstance>, PLAYER 0x593f70); fields not decompiled
+
+	public:
+		int getSurface0() const;
+		void setSurface0(int value);
+		int getSurface1() const;
+		void setSurface1(int value);
 	};
 
 } // namespace RBX

@@ -18,7 +18,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::GuiLabel);
+
 }
 
 DECOMP_SIZE_ASSERT(RBX::GuiLabel, 0x21c);

@@ -48,13 +48,8 @@ namespace RBX
 				x++;
 			}
 
-			// The instantiation of this static member must be in a unit 
-			// that is initialized in the main thread before any objects
-			// are created. Otherwise the reflection database
-			// can change at runtime, which would be a disaster
 			static ClassRegistrar registrar;	
 		};
-		// A CRTP class for implementing reflection. Must be a descendant of DescribedBase
 		template<
 			class Class, 
 				const char* const& sClassName, 
@@ -66,13 +61,10 @@ namespace RBX
 		{
 			void forceRegistration()
 			{
-				// Force linking of ClassRegistrar<Class>, which will force clients
-				// of this library to define ClassRegistrar<Class>::registrar in
-				// their startup code.
 				ClassRegistrar<Class>::registrar.dummy();
 			}
 		public:
-
+			static const std::type_info& classType() { return typeid(Class); }
 			// STUB: PLAYER 0x0067f490
 			// STUB: STUDIO 0x004842f0
 			static ClassDescriptor& classDescriptor()
@@ -105,14 +97,7 @@ namespace RBX
 				forceRegistration();
 			}
 		};
-
-
-
-		// Handy macro for registering a class
 #define RBX_REGISTER_CLASS(Class)		template<> RBX::Reflection::ClassRegistrar<Class> RBX::Reflection::ClassRegistrar<Class>::registrar(0)
-
-		// This CRTP class puts a property declaration all together. 
-		// It binds a PropertyDescriptor with getter/setter functions.
 		template<class Class, typename V>
 		class PropDescriptor : public TypedPropertyDescriptor<V>
 		{
@@ -124,7 +109,6 @@ namespace RBX
 			public:
 				GetSetImpl(Get get, Set set):get(get),set(set)
 				{}
-
 				// FUNCTION: PLAYER 0x00927cc0 FOLDED
 				// FUNCTION: STUDIO 0x008db930 FOLDED
 				/*implement*/ bool isReadOnly() const { return false; }
@@ -132,17 +116,16 @@ namespace RBX
 				/*implement*/ V getValue(const DescribedBase* object) const
 				{
 					const Class* c = boost::polymorphic_downcast<const Class*>(object);
-					return (c->*get)();
+					return (const_cast<Class*>(c)->*get)();
 				}
 				// FUNCTION: PLAYER 0x005b5d20
-				// FUNCTION: STUDIO 0x007aae20
+				// STUB: STUDIO 0x007aae20
 				/*implement*/ void setValue(DescribedBase* object, const V& value) const
 				{
 					Class* c = boost::polymorphic_downcast<Class*>(object);
 					(c->*set)(value);
 				}
 			};
-
 			template<typename Get>
 			class GetImpl : public Reflection::TypedPropertyDescriptor<V>::GetSet
 			{
@@ -150,20 +133,18 @@ namespace RBX
 			public:
 				GetImpl(Get get):get(get)
 				{}
-
 				/*implement*/ bool isReadOnly() const { return true; }
 				/*implement*/ bool isWriteOnly() const { return false; }
 				/*implement*/ V getValue(const DescribedBase* object) const
 				{
 					const Class* c = boost::polymorphic_downcast<const Class*>(object);
-					return (c->*get)();
+					return (const_cast<Class*>(c)->*get)();
 				}
 				/*implement*/ void setValue(DescribedBase* object, const V& value) const
 				{
 					throw std::runtime_error("can't set value");
 				}
 			};
-
 			template<typename Set>
 			class SetImpl : public Reflection::TypedPropertyDescriptor<V>::GetSet
 			{
@@ -171,7 +152,6 @@ namespace RBX
 			public:
 				SetImpl(Set set):set(set)
 				{}
-
 				// FUNCTION: PLAYER 0x00927cc0 FOLDED
 				// FUNCTION: STUDIO 0x008db930 FOLDED
 				/*implement*/ bool isReadOnly() const { return false; }
@@ -186,12 +166,12 @@ namespace RBX
 					(c->*set)(value);
 				}
 			};
-
 		public:
 			template<typename Get, typename Set>
 			PropDescriptor(const char* name, const char* category, Get get, Set set, PropertyDescriptor::Attributes flags = PropertyDescriptor::Attributes(), Security::Permissions security = Security::None)
 				:TypedPropertyDescriptor<V>(Class::classDescriptor(), name, category, getset<Get, Set>(get, set), flags, security)
 			{
+				RBXASSERT(Class::classType()==typeid(Class));
 			}
 
 			template<typename Get, typename Set>
@@ -229,6 +209,7 @@ namespace RBX
 				,getset(PropDescriptor<Class, V>::template getset<Get, Set>(get, set))
 				,enumDesc(EnumDesc<V>::singleton())
 			{
+				RBXASSERT(Class::classType()==typeid(Class));
 				this->checkFlags();
 			}
 
@@ -401,6 +382,7 @@ namespace RBX
 			{}
 		};
 
+
 		template<class Class, typename RefClass>
 		class RefPropDescriptor
 			: public RefPropertyDescriptor
@@ -418,6 +400,7 @@ namespace RBX
 				)
 				,getset(PropDescriptor<Class, RefClass*>::template getset<Get, Set>(get, set))
 			{
+				RBXASSERT(Class::classType()==typeid(Class));
 				this->checkFlags();
 			}
 
@@ -486,6 +469,7 @@ namespace RBX
 			}
 		};
 
+
 		template <class Class>
 		class FuncDesc : public FunctionDescriptor
 		{
@@ -493,6 +477,7 @@ namespace RBX
 			FuncDesc(const char* name, Security::Permissions security, Attributes attributes)
 				:FunctionDescriptor(Class::classDescriptor(), name, security, attributes)
 			{
+				RBXASSERT(Class::classType()==typeid(Class));
 			}
 		};
 
@@ -1599,7 +1584,6 @@ namespace RBX
 			{
 				declareSignature(arg1Name, Variant(), arg2Name, Variant(), arg3Name, Variant(), arg4Name, Variant(), arg5Name, Variant(), arg6Name, default6, arg7Name, default7);
 			}
-
 			BoundFuncDesc(FunctionPtr function, const char* name, const char* arg1Name, const char* arg2Name, const char* arg3Name, const char* arg4Name, const char* arg5Name, const char* arg6Name, const char* arg7Name, Arg7 default7, Security::Permissions security, Descriptor::Attributes attributes = Descriptor::Attributes())
 				:FuncDesc<Class>(name, security, attributes)
 				,default7(new Arg7(default7))
@@ -1613,7 +1597,6 @@ namespace RBX
 			{
 				declareSignature(arg1Name, Variant(), arg2Name, Variant(), arg3Name, Variant(), arg4Name, Variant(), arg5Name, Variant(), arg6Name, Variant(), arg7Name, default7);
 			}
-
 			BoundFuncDesc(FunctionPtr function, const char* name, const char* arg1Name, const char* arg2Name, const char* arg3Name, const char* arg4Name, const char* arg5Name, const char* arg6Name, const char* arg7Name, Security::Permissions security, Descriptor::Attributes attributes = Descriptor::Attributes())
 				:FuncDesc<Class>(name, security, attributes)
 				,function(function)
@@ -1627,7 +1610,6 @@ namespace RBX
 			{
 				declareSignature(arg1Name, Variant(), arg2Name, Variant(), arg3Name, Variant(), arg4Name, Variant(), arg5Name, Variant(), arg6Name, Variant(), arg7Name, Variant());
 			}
-
 			/*implement*/ void execute(Reflection::DescribedBase* instance, FunctionDescriptor::Arguments& arguments) const
 			{
 				Call7Helper<Class,FunctionPtr,Arg1,Arg2,Arg3,Arg4,Arg5,Arg6,Arg7,result_type>::call(boost::polymorphic_downcast<Class*>(instance), 
@@ -1640,11 +1622,8 @@ namespace RBX
 					ArgHelper::getArg<Arg5, 5>(arguments, default5), 
 					ArgHelper::getArg<Arg6, 6>(arguments, default6), 
 					ArgHelper::getArg<Arg7, 7>(arguments, default7));
-
 			}
 		};
-
-
 		template <class Class>
 		class YieldFuncDesc : public YieldFunctionDescriptor
 		{
@@ -1652,6 +1631,7 @@ namespace RBX
 			YieldFuncDesc(const char* name, Security::Permissions security, Attributes attributes)
 				:YieldFunctionDescriptor(Class::classDescriptor(), name, security, attributes)
 			{
+				RBXASSERT(Class::classType()==typeid(Class));
 			}
 		};
 

@@ -87,6 +87,7 @@
 #include "Util/InterpolatedCFrame.h"
 #include "Util/Material.h"
 #include "rbx/Intrusive/Set.h"
+#include "Util/SystemAddress.h"
 
 namespace RBX {
 
@@ -101,15 +102,14 @@ namespace RBX {
 	// custom-part UI unit). So CUSTOM==1 and BRICK==2, i.e. the 2016 order
 	// SYMETRIC, CUSTOM, BRICK, PLATE, CYLINDER, PYRAMID — NOT the
 	// SYMETRIC/BRICK/PLATE/CUSTOM order this header previously carried.
-	enum FormFactor
-	{
-		SYMETRIC = 0,
-		CUSTOM,
-		BRICK,
-		PLATE,
-		CYLINDER,
-		PYRAMID
-	};
+
+
+
+
+
+
+
+
 	enum PartType
 	{
 		BALL_PART = 0,
@@ -146,6 +146,7 @@ namespace RBX {
 		, public Intrusive::Set<PartInstance, PhysicsService>::Hook // 2013 +0xa4
 		// The virtual IHasLocation is at +0x15c (vtordisp +0x158); primitive is +0xb8 in 2013.
 	{
+	public: enum FormFactor { SYMETRIC = 0, CUSTOM, BRICK, PLATE, CYLINDER, PYRAMID }; private:	// RTTI spells it PartInstance::FormFactor
 		friend class InterpolatedCFrame;  // +73/+257 latch sync (see header note).
 public:
 		PartInstance();
@@ -532,6 +533,29 @@ public:
 		InterpolatedCFrame interpolatedCFrame;
 		// Render adornable (binary subobject +108; member until MI integration).
 		IAdornable adornable;
+
+	public:
+		void setVelocity(G3D::Vector3 value);
+		G3D::Vector3 getRotVelocity() const;
+		void setRotVelocity(G3D::Vector3 value);
+		void breakJoints();
+		void breakJoints_2013();
+		void makeJoints();
+		void makeJoints_2013();
+		float getMass();
+		float getMass_2013();
+		bool isGrounded();
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getConnectedParts(bool arg1);
+		G3D::Vector3 getSize() const;
+		void setSize(G3D::Vector3 value);
+		RBX::BrickColor getBrickColor() const;
+		void setBrickColor(RBX::BrickColor value);
+		RBX::Faces getResizeableFaces() const;
+		bool resize_reflected(RBX::NormalId arg1, int arg2);
+		bool resize_reflected_2013(RBX::NormalId arg1, int arg2);
+		RBX::SystemAddress getNetworkOwnerV3() const;
+		void setNetworkOwnerV3(RBX::SystemAddress value);
+		float getReceiveAge() const;
 	};
 
 } // namespace RBX

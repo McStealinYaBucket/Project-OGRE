@@ -47,6 +47,10 @@ class Humanoid;
 	protected:
 		// 2016 defines it in the header; 2013 PLAYER has the body at 0x007a4610.
 		/*override*/ bool askAddChild(const Instance* child) const;
+
+	public:
+		void rebalanceTeams();
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getTeams();
 	};
 
 } // namespace RBX

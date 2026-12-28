@@ -7,6 +7,7 @@
 #pragma once
 
 #include "V8DataModel/JointInstance.h"
+#include "V8DataModel/Hole.h"
 
 namespace RBX {
 
@@ -16,7 +17,21 @@ namespace RBX {
 		: public DescribedCreatable<VelocityMotor, JointInstance, sVelocityMotor>
 	{
 	public:
-		VelocityMotor() {}
+		VelocityMotor();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		float maxVelocity;	// +0x88
+		char unk_8c[0xc];
+
+	public:
+		RBX::Hole* getHole() const;
+		void setHole(RBX::Hole* value);
+		float getMaxVelocity() const;
+		void setMaxVelocity(float value);
+		float getDesiredAngle() const;
+		void setDesiredAngle(float value);
+		float getCurrentAngle() const;
+		void setCurrentAngle(float value);
 	};
 
 } // namespace RBX

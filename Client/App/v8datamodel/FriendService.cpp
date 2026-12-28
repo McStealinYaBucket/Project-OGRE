@@ -25,7 +25,7 @@ REFLECTION_END();
 namespace RBX {
 namespace Reflection {
 // GLOBAL: PLAYER 0x00e0c7ac
-template<> ClassRegistrar<FriendService> ClassRegistrar<FriendService>::registrar(0);
+
 }
 }
 #endif
@@ -258,3 +258,49 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::BoundFuncDesc<FriendService, void(std::string)> func_SetCreateFriendRequestUrl(&FriendService::setCreateFriendRequestUrl, "SetCreateFriendRequestUrl", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<FriendService, void(std::string)> func_SetDeleteFriendRequestUrl(&FriendService::setDeleteFriendRequestUrl, "SetDeleteFriendRequestUrl", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<FriendService, void(std::string)> func_SetMakeFriendUrl(&FriendService::setMakeFriendUrl, "SetMakeFriendUrl", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<FriendService, void(std::string)> func_SetBreakFriendUrl(&FriendService::setBreakFriendUrl, "SetBreakFriendUrl", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<FriendService, void(std::string)> func_SetGetFriendsUrl(&FriendService::setGetFriendsUrl, "SetGetFriendsUrl", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<FriendService, void(bool)> func_SetEnabled(&FriendService::setEnabled, "SetEnabled", "enable", Security::LocalUser);
+static Reflection::BoundFuncDesc<FriendService, void(std::string)> func_SetFriendsOnlineUrl(&FriendService::setFriendsOnlineUrl, "SetFriendsOnlineUrl", "url", Security::LocalUser);
+
+// STUB: STUDIO 0x008098c0
+void FriendService::setCreateFriendRequestUrl(std::string arg1)
+{
+}
+
+// STUB: STUDIO 0x00809960
+void FriendService::setDeleteFriendRequestUrl(std::string arg1)
+{
+}
+
+// STUB: STUDIO 0x00809a00
+void FriendService::setMakeFriendUrl(std::string arg1)
+{
+}
+
+// STUB: STUDIO 0x00809aa0
+void FriendService::setBreakFriendUrl(std::string arg1)
+{
+}
+
+// STUB: STUDIO 0x00809b40
+void FriendService::setGetFriendsUrl(std::string arg1)
+{
+}
+
+// STUB: STUDIO 0x00809860
+void FriendService::setEnabled(bool arg1)
+{
+}
+
+void FriendService::setFriendsOnlineUrl(std::string arg1)
+{
+}
+}

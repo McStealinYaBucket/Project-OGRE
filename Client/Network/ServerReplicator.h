@@ -72,7 +72,11 @@ protected:
 
 	// RakNet::PluginInterface2 (this = ServerReplicator+0x1094)
 	/*override*/ RakNet::PluginReceiveResult OnReceive(RakNet::Packet* packet);
-};
+
+	public:
+		void setBasicFilteringEnabled_reflected(bool arg1);
+		void preventTerrainChanges();
+	};
 
 } // namespace Network
 } // namespace RBX

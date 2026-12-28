@@ -66,12 +66,12 @@ namespace RBX {
 
 // Class registrars (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::BoolValue);
-RBX_REGISTER_CLASS(RBX::IntValue);
-RBX_REGISTER_CLASS(RBX::DoubleValue);
-RBX_REGISTER_CLASS(RBX::Vector3Value);
-RBX_REGISTER_CLASS(RBX::Color3Value);
-RBX_REGISTER_CLASS(RBX::BrickColorValue);
-RBX_REGISTER_CLASS(RBX::CFrameValue);
-RBX_REGISTER_CLASS(RBX::RayValue);
+
+
+
+
+
+
+
+
 }

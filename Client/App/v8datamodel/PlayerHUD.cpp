@@ -16,5 +16,11 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::PlayerHUD);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x0084caf0
+// STUB: STUDIO 0x0099cb70
+PlayerHUD::PlayerHUD() {}
 }

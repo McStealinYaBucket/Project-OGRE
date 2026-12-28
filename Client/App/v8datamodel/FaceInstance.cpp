@@ -15,5 +15,21 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::FaceInstance);
+
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::EnumPropDescriptor<FaceInstance, RBX::NormalId> prop_Face("Face", "Data", &FaceInstance::getFace, &FaceInstance::setFace);
+
+RBX::NormalId FaceInstance::getFace() const
+{
+	return RBX::NormalId();
+}
+
+// STUB: STUDIO 0x0089a540
+void FaceInstance::setFace(RBX::NormalId value)
+{
+}
 }

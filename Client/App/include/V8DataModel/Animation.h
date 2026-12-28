@@ -16,7 +16,9 @@ namespace RBX {
 		: public DescribedCreatable<Animation, Instance, sAnimation>
 	{
 	public:
-		Animation() {}
+		Animation();
+	private:
+		char unk_60[0x20];	// 2013 size 0x80 (create<Animation>, PLAYER 0x5bbd40); fields not decompiled
 	};
 
 } // namespace RBX

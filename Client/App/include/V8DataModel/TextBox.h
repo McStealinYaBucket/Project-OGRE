@@ -7,6 +7,8 @@
 #pragma once
 
 #include "V8DataModel/GuiObject.h"
+#include "Util/BrickColor.h"
+#include "V8DataModel/TextService.h"
 
 namespace RBX {
 
@@ -17,6 +19,15 @@ namespace RBX {
 	{
 	public:
 		TextBox() {}
+
+	public:
+		bool getMultiLine() const;
+		void setMultiLine(bool value);
+		bool getClearTextOnFocus() const;
+		void setClearTextOnFocus(bool value);
+		void captureFocus();
+		G3D::Vector2 getTextBounds() const;
+		bool getTextFits() const;
 	};
 
 } // namespace RBX

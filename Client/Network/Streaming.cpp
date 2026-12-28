@@ -314,8 +314,8 @@ void readBrickVector(RakNet::BitStream& stream, G3D::Vector3& value)
 
 // No throw: the result of Read is ignored. Code identical (88.9%): 2013 calls Read<unsigned short> 0x005a7080, with
 // Read<short> ICF-folded into it; our link keeps a separate Read<short>, so the call does not pair.
-// STUB: PLAYER 0x005a8030
-// STUB: STUDIO 0x00617cb0
+// FUNCTION: PLAYER 0x005a8030
+// FUNCTION: STUDIO 0x00617cb0
 template<>
 RakNet::BitStream& operator>>(RakNet::BitStream& stream, short& value)
 {
@@ -434,7 +434,7 @@ RakNet::BitStream& operator<<(RakNet::BitStream& stream, const RBX::ContentId& v
 }
 
 // FUNCTION: PLAYER 0x005a78b0
-// STUB: STUDIO 0x00617530
+// FUNCTION: STUDIO 0x00617530
 template<>
 RakNet::BitStream& operator>>(RakNet::BitStream& stream, RBX::ContentId& value)
 {
@@ -615,8 +615,8 @@ RakNet::BitStream& operator<<(RakNet::BitStream& stream, const G3D::Vector3int16
 	return stream;
 }
 
-// STUB: PLAYER 0x005a8090
-// STUB: STUDIO 0x00617d10
+// FUNCTION: PLAYER 0x005a8090
+// FUNCTION: STUDIO 0x00617d10
 template<>
 RakNet::BitStream& operator>>(RakNet::BitStream& stream, G3D::Vector3int16& value)
 {
@@ -635,8 +635,8 @@ RakNet::BitStream& operator<<(RakNet::BitStream& stream, const G3D::Vector2int16
 	return stream;
 }
 
-// STUB: PLAYER 0x005a80f0
-// STUB: STUDIO 0x00617d70
+// FUNCTION: PLAYER 0x005a80f0
+// FUNCTION: STUDIO 0x00617d70
 template<>
 RakNet::BitStream& operator>>(RakNet::BitStream& stream, G3D::Vector2int16& value)
 {
@@ -779,7 +779,7 @@ void serialize<RBX::ContentId>(const ConstProperty& property, RakNet::BitStream&
 }
 
 // FUNCTION: PLAYER 0x005a8610
-// STUB: STUDIO 0x00618290
+// FUNCTION: STUDIO 0x00618290
 template<>
 void deserialize<RBX::ContentId>(Property& property, RakNet::BitStream& bitStream)
 {
@@ -956,7 +956,7 @@ void IdSerializer::serializeIdWithoutDictionary(RakNet::BitStream& stream, const
 }
 
 // FUNCTION: PLAYER 0x005a86f0
-// STUB: STUDIO 0x00618370
+// FUNCTION: STUDIO 0x00618370
 void IdSerializer::deserializeIdWithoutDictionary(RakNet::BitStream& stream, RBX::Guid::Data& id)
 {
 	if (SFFlag::getDisableGuidStringCompression())

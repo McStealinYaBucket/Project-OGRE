@@ -49,6 +49,9 @@ namespace RBX {
 	private:
 		shared_ptr<ScreenGui> robloxGui;					// 0x78
 		std::vector<shared_ptr<Instance> > onScreenMessages;	// 0x80
+
+	public:
+		int getVersion() const;
 	};
 
 } // namespace RBX

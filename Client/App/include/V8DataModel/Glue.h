@@ -16,7 +16,19 @@ namespace RBX {
 		: public DescribedCreatable<Glue, JointInstance, sGlue>
 	{
 	public:
-		Glue() {}
+		Glue();
+	private:
+		char unk_88[0x4];	// 2013 size 0x8c (create<Glue>, PLAYER 0x594de0); fields not decompiled
+
+	public:
+		G3D::Vector3 getF0() const;
+		void setF0(G3D::Vector3 value);
+		G3D::Vector3 getF1() const;
+		void setF1(G3D::Vector3 value);
+		G3D::Vector3 getF2() const;
+		void setF2(G3D::Vector3 value);
+		G3D::Vector3 getF3() const;
+		void setF3(G3D::Vector3 value);
 	};
 
 } // namespace RBX

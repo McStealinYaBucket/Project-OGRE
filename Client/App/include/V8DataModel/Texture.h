@@ -16,7 +16,17 @@ namespace RBX {
 		: public DescribedCreatable<Texture, Decal, sTexture>
 	{
 	public:
-		Texture() {}
+		Texture();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		float studsPerTileU;	// +0xa8
+		float studsPerTileV;	// +0xac
+
+	public:
+		float getStudsPerTileU() const;
+		void setStudsPerTileU(float value);
+		float getStudsPerTileV() const;
+		void setStudsPerTileV(float value);
 	};
 
 } // namespace RBX

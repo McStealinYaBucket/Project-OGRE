@@ -62,3 +62,45 @@ namespace RBX {
 DYNAMIC_FASTINTVARIABLE(MaxNumConnectToGameRetries, 3)
 DYNAMIC_FASTINTVARIABLE(WaitTimeSecondsForGameConnect, 2)
 DYNAMIC_FASTINTVARIABLE(MaxConnectToGameWaitTimeSecs, 15)
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::PropDescriptor<OverlayDataModel, int> prop_Id("Id", "Data", &OverlayDataModel::getId, NULL);
+static Reflection::BoundFuncDesc<OverlayDataModel, void(int)> func_SetAppId(&OverlayDataModel::setAppId, "SetAppId", "newId", Security::LocalUser);
+static Reflection::BoundYieldFuncDesc<OverlayDataModel, void(int, std::string)> func_ConnectToGame(&OverlayDataModel::connectToGame, "ConnectToGame", "placeId", "actionName", std::string(""), Security::None);
+static Reflection::BoundYieldFuncDesc<OverlayDataModel, void(int)> func_FollowUser(&OverlayDataModel::followUser, "FollowUser", "userId", Security::None);
+static Reflection::BoundYieldFuncDesc<OverlayDataModel, void()> func_UnloadGame(&OverlayDataModel::unloadGame, "UnloadGame", Security::None);
+static Reflection::BoundYieldFuncDesc<OverlayDataModel, int(std::string, std::string, int)> func_CreatePlace(&OverlayDataModel::createPlace, "CreatePlace", "placeName", "actionName", "templatePlaceID", Security::None);
+
+// STUB: STUDIO 0x0084ae10
+int OverlayDataModel::getId() const
+{
+	return int();
+}
+
+// STUB: STUDIO 0x0084ae30
+void OverlayDataModel::setAppId(int arg1)
+{
+}
+
+// STUB: STUDIO 0x0084db20
+void OverlayDataModel::connectToGame(int arg1, std::string arg2, boost::function<void()> resumeFunction, boost::function<void(std::string)> errorFunction)
+{
+}
+
+// STUB: STUDIO 0x0084d8f0
+void OverlayDataModel::followUser(int arg1, boost::function<void()> resumeFunction, boost::function<void(std::string)> errorFunction)
+{
+}
+
+// STUB: STUDIO 0x0084d660
+void OverlayDataModel::unloadGame(boost::function<void()> resumeFunction, boost::function<void(std::string)> errorFunction)
+{
+}
+
+// STUB: STUDIO 0x0084e6f0
+void OverlayDataModel::createPlace(std::string arg1, std::string arg2, int arg3, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction)
+{
+}
+}

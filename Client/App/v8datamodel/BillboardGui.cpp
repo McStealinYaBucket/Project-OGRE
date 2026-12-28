@@ -110,5 +110,107 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::BillboardGui);
+
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "Util/UDim.h"
+#include "V8Tree/Instance.h"
+namespace RBX {
+static Reflection::PropDescriptor<BillboardGui, G3D::Vector3> prop_StudsOffset("StudsOffset", "Data", &BillboardGui::getStudsOffset, &BillboardGui::setStudsOffset);
+static Reflection::PropDescriptor<BillboardGui, G3D::Vector3> prop_ExtentsOffset("ExtentsOffset", "Data", &BillboardGui::getExtentsOffset, &BillboardGui::setExtentsOffset);
+static Reflection::PropDescriptor<BillboardGui, G3D::Vector2> prop_SizeOffset("SizeOffset", "Data", &BillboardGui::getSizeOffset, &BillboardGui::setSizeOffset);
+static Reflection::PropDescriptor<BillboardGui, RBX::UDim2> prop_Size("Size", "Data", &BillboardGui::getSize, &BillboardGui::setSize);
+static Reflection::PropDescriptor<BillboardGui, bool> prop_Enabled("Enabled", "Data", &BillboardGui::getEnabled, &BillboardGui::setEnabled);
+static Reflection::PropDescriptor<BillboardGui, bool> prop_Active("Active", "Data", &BillboardGui::getActive, &BillboardGui::setActive);
+static Reflection::PropDescriptor<BillboardGui, bool> prop_AlwaysOnTop("AlwaysOnTop", "Data", &BillboardGui::getAlwaysOnTop, &BillboardGui::setAlwaysOnTop);
+static Reflection::RefPropDescriptor<BillboardGui, RBX::Instance> prop_PlayerToHideFrom("PlayerToHideFrom", "Data", &BillboardGui::getPlayerToHideFrom, &BillboardGui::setPlayerToHideFrom);
+
+// STUB: STUDIO 0x00938ef0
+G3D::Vector3 BillboardGui::getStudsOffset() const
+{
+	return G3D::Vector3();
+}
+
+// STUB: STUDIO 0x00938f00
+void BillboardGui::setStudsOffset(G3D::Vector3 value)
+{
+}
+
+// STUB: STUDIO 0x00938f60
+G3D::Vector3 BillboardGui::getExtentsOffset() const
+{
+	return G3D::Vector3();
+}
+
+// STUB: STUDIO 0x00938f70
+void BillboardGui::setExtentsOffset(G3D::Vector3 value)
+{
+}
+
+// STUB: STUDIO 0x00938fd0
+G3D::Vector2 BillboardGui::getSizeOffset() const
+{
+	return G3D::Vector2();
+}
+
+// STUB: STUDIO 0x00938fe0
+void BillboardGui::setSizeOffset(G3D::Vector2 value)
+{
+}
+
+// STUB: STUDIO 0x00939030
+RBX::UDim2 BillboardGui::getSize() const
+{
+	return RBX::UDim2();
+}
+
+// STUB: STUDIO 0x00939060
+void BillboardGui::setSize(RBX::UDim2 value)
+{
+}
+
+bool BillboardGui::getEnabled() const
+{
+	return bool();
+}
+
+// STUB: STUDIO 0x00938d20
+void BillboardGui::setEnabled(bool value)
+{
+}
+
+// STUB: STUDIO 0x00938ce0
+bool BillboardGui::getActive() const
+{
+	return bool();
+}
+
+// STUB: STUDIO 0x00938d50
+void BillboardGui::setActive(bool value)
+{
+}
+
+// STUB: STUDIO 0x009390f0
+bool BillboardGui::getAlwaysOnTop() const
+{
+	return bool();
+}
+
+// STUB: STUDIO 0x00939100
+void BillboardGui::setAlwaysOnTop(bool value)
+{
+}
+
+// STUB: STUDIO 0x009393d0
+RBX::Instance* BillboardGui::getPlayerToHideFrom() const
+{
+	return NULL;
+}
+
+// STUB: STUDIO 0x009397c0
+void BillboardGui::setPlayerToHideFrom(RBX::Instance* value)
+{
+}
 }

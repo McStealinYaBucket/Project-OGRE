@@ -8,7 +8,7 @@
 
 #include "V8Tree/Instance.h"
 
-namespace RBX {
+namespace RBX { namespace Scripting {
 
 	extern const char* const sDebuggerManager;
 
@@ -18,6 +18,12 @@ namespace RBX {
 	public:
 		DebuggerManager() {}
 		static boost::shared_ptr<DebuggerManager> singleton();
+
+	public:
+		boost::shared_ptr<RBX::Instance> addDebugger(boost::shared_ptr<RBX::Instance> arg1);
+		void enableDebugging();
+		bool getDebuggingEnabled() const;
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getDebuggers();
 	};
 
-} // namespace RBX
+}} // namespace RBX::Scripting

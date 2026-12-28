@@ -16,7 +16,9 @@ namespace RBX {
 		: public DescribedCreatable<Accoutrement, Instance, sAccoutrement>
 	{
 	public:
-		Accoutrement() {}
+		Accoutrement();
+	private:
+		char unk_60[0x88];	// 2013 size 0xe8 (create<Accoutrement>, PLAYER 0x4ab140, STUDIO 0x53aac0); fields not decompiled
 	};
 
 } // namespace RBX

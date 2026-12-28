@@ -145,6 +145,27 @@ namespace RBX {
 		// +0x1AC..+0x1B4 = 3 slots unmodeled in the C2 decode (queued).
 		int cameraPanMode;                            // +0x1B8
 		float zoom;                                   // +0x1BC
+
+	public:
+		RBX::Camera::CameraType getCameraType() const;
+		void setCameraType(RBX::Camera::CameraType value);
+		G3D::CoordinateFrame getCoordinateFrame() const;
+		void setCoordinateFrame(G3D::CoordinateFrame value);
+		G3D::CoordinateFrame getFocus() const;
+		void setFocus(G3D::CoordinateFrame value);
+		float getFieldOfView() const;
+		void setFieldOfView(float value);
+		RBX::Instance* getCameraSubject() const;
+		void setCameraSubject(RBX::Instance* value);
+		void setRoll(float arg1);
+		float getRoll();
+		float getTiltSpeed();
+		float getPanSpeed();
+		void setCameraPanMode_reflected(RBX::Camera::CameraPanMode arg1);
+		bool zoom_2013(float arg1);
+		void panUnits(int arg1);
+		bool tiltUnits(int arg1);
+		void interpolate(G3D::CoordinateFrame arg1, G3D::CoordinateFrame arg2, float arg3);
 	};
 
 } // namespace RBX

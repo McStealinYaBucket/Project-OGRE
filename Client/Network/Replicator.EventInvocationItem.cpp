@@ -9,7 +9,7 @@ namespace RBX {
 namespace Network {
 
 // FUNCTION: PLAYER 0x005ea680
-// STUB: STUDIO 0x00682780
+// FUNCTION: STUDIO 0x00682780
 bool Replicator::EventInvocationItem::write(RakNet::BitStream& bitStream)
 {
 	// The object may have stopped replicating since the event fired.

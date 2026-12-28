@@ -16,7 +16,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::Humanoid);
+
 
 // Body not written yet. STUB body so Players::killPlayer pairs its call.
 // STUB: PLAYER 0x006db0e0
@@ -75,3 +75,29 @@ template<> TypeRegistrar<Humanoid::Status> TypeRegistrar<Humanoid::Status>::regi
 
 } // namespace Reflection
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "V8DataModel/PartInstance.h"
+#include "V8DataModel/Status.h"
+#include "V8Tree/Instance.h"
+namespace RBX {
+static Reflection::EventDesc<Humanoid, void (float)> event_Running(&Humanoid::runningSignal, "Running", "speed", Security::None);
+static Reflection::EventDesc<Humanoid, void (float)> event_Climbing(&Humanoid::climbingSignal, "Climbing", "speed", Security::None);
+static Reflection::EventDesc<Humanoid, void (bool)> event_Jumping(&Humanoid::jumpingSignal, "Jumping", "active", Security::None);
+static Reflection::EventDesc<Humanoid, void (bool)> event_FreeFalling(&Humanoid::freeFallingSignal, "FreeFalling", "active", Security::None);
+static Reflection::EventDesc<Humanoid, void (bool)> event_GettingUp(&Humanoid::gettingUpSignal, "GettingUp", "active", Security::None);
+static Reflection::EventDesc<Humanoid, void (bool)> event_Strafing(&Humanoid::strafingSignal, "Strafing", "active", Security::None);
+static Reflection::EventDesc<Humanoid, void (bool)> event_FallingDown(&Humanoid::fallingDownSignal, "FallingDown", "active", Security::None);
+static Reflection::EventDesc<Humanoid, void (bool)> event_Ragdoll(&Humanoid::ragdollSignal, "Ragdoll", "active", Security::None);
+static Reflection::EventDesc<Humanoid, void (bool)> event_Seated(&Humanoid::seatedSignal, "Seated", "active", Security::None);
+static Reflection::EventDesc<Humanoid, void (bool)> event_PlatformStanding(&Humanoid::platformStandingSignal, "PlatformStanding", "active", Security::None);
+static Reflection::EventDesc<Humanoid, void (float)> event_Swimming(&Humanoid::swimmingSignal, "Swimming", "speed", Security::None);
+static Reflection::EventDesc<Humanoid, void (float)> event_HealthChanged(&Humanoid::healthChangedSignal, "HealthChanged", "health", Security::None);
+static Reflection::EventDesc<Humanoid, void (RBX::Humanoid::Status)> event_StatusAdded(&Humanoid::statusAddedSignal, "StatusAdded", "status", Security::None);
+static Reflection::EventDesc<Humanoid, void (RBX::Humanoid::Status)> event_StatusRemoved(&Humanoid::statusRemovedSignal, "StatusRemoved", "status", Security::None);
+static Reflection::EventDesc<Humanoid, void (std::string)> event_CustomStatusAdded(&Humanoid::customStatusAddedSignal, "CustomStatusAdded", "status", Security::None);
+static Reflection::EventDesc<Humanoid, void (std::string)> event_CustomStatusRemoved(&Humanoid::customStatusRemovedSignal, "CustomStatusRemoved", "status", Security::None);
+static Reflection::RemoteEventDesc<Humanoid, void (boost::shared_ptr<RBX::Instance>)> event_ServerEquipTool(&Humanoid::serverEquipToolSignal, "ServerEquipTool", "tool", Security::Roblox, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
+
+}

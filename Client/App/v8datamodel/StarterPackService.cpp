@@ -15,5 +15,11 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::StarterPackService);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x006cb6c0
+// STUB: STUDIO 0x007b3700
+StarterPackService::StarterPackService() {}
 }

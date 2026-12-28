@@ -27,6 +27,10 @@ namespace RBX {
 		};
 
 		PrismInstance() {}
+
+	public:
+		RBX::PrismInstance::NumSidesEnum getSides() const;
+		void setSides(RBX::PrismInstance::NumSidesEnum value);
 	};
 
 } // namespace RBX

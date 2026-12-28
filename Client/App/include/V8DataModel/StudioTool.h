@@ -17,6 +17,10 @@ namespace RBX {
 	{
 	public:
 		StudioTool() {}
+
+	public:
+		bool getEnabled() const;
+		void setEnabled(bool value);
 	};
 
 } // namespace RBX

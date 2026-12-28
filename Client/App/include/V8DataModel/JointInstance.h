@@ -11,6 +11,7 @@
 #include "GfxBase/IAdornable.h"
 #include "Util/Object.h"
 #include "boost/weak_ptr.hpp"
+#include "V8DataModel/PartInstance.h"
 
 namespace RBX {
 
@@ -69,6 +70,12 @@ namespace RBX {
 		boost::weak_ptr<PartInstance> weakPart1;
 		// +132: the physics Joint* (NULL until the Joint* ctor runs).
 		Joint* joint;
+
+	public:
+		void setPart0(RBX::PartInstance* value);
+		void setPart1(RBX::PartInstance* value);
+		void setC0(G3D::CoordinateFrame value);
+		void setC1(G3D::CoordinateFrame value);
 	};
 
 } // namespace RBX

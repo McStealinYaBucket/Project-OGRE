@@ -17,6 +17,12 @@ namespace RBX {
 	{
 	public:
 		AnimationTrack() {}
+
+	public:
+		void play(float arg1, float arg2, float arg3);
+		void stop(float arg1);
+		void adjustWeight(float arg1, float arg2);
+		void adjustSpeed(float arg1);
 	};
 
 } // namespace RBX

@@ -17,6 +17,22 @@ namespace RBX {
 	{
 	public:
 		Tool() {}
+
+	public:
+		G3D::CoordinateFrame getGrip() const;
+		void setGrip(G3D::CoordinateFrame value);
+		G3D::Vector3 getGripPos() const;
+		void setGripPos(G3D::Vector3 value);
+		G3D::Vector3 getGripForward() const;
+		void setGripForward(G3D::Vector3 value);
+		G3D::Vector3 getGripUp() const;
+		void setGripUp(G3D::Vector3 value);
+		G3D::Vector3 getGripRight() const;
+		void setGripRight(G3D::Vector3 value);
+		std::string getToolTip() const;
+		void setToolTip(std::string value);
+		bool getCanBeDropped() const;
+		void setCanBeDropped(bool value);
 	};
 
 } // namespace RBX

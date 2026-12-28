@@ -9,6 +9,7 @@
 
 #include "V8Tree/Instance.h"
 #include "V8Tree/Service.h"
+#include "Util/ContentId.h"
 
 namespace RBX {
 
@@ -19,7 +20,14 @@ namespace RBX {
 		, public Service
 	{
 	public:
-		KeyframeSequenceProvider() {}
+		KeyframeSequenceProvider();
+	private:
+		char unk_64[0x48];	// 2013 size 0xac (create<KeyframeSequenceProvider>, PLAYER 0x635e70); fields not decompiled
+
+	public:
+		RBX::ContentId registerActiveKeyframeSequence(boost::shared_ptr<RBX::Instance> arg1);
+		RBX::ContentId registerKeyframeSequence(boost::shared_ptr<RBX::Instance> arg1);
+		boost::shared_ptr<RBX::Instance> getKeyframeSequence(RBX::ContentId arg1);
 	};
 
 } // namespace RBX

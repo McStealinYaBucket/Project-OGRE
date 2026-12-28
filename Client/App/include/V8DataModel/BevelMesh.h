@@ -17,6 +17,14 @@ namespace RBX {
 	{
 	public:
 		BevelMesh() {}
+
+	public:
+		float getBevel() const;
+		void setBevel(float value);
+		float getBevelRoundness() const;
+		void setBevelRoundness(float value);
+		float getBulge() const;
+		void setBulge(float value);
 	};
 
 } // namespace RBX

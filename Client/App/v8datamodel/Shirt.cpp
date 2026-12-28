@@ -15,5 +15,27 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::Shirt);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x0076cd10
+// STUB: STUDIO 0x008a1f20
+Shirt::Shirt() {}
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::PropDescriptor<Shirt, RBX::TextureId> prop_ShirtTemplate("ShirtTemplate", "Appearance", &Shirt::getShirtTemplate, &Shirt::setShirtTemplate);
+
+RBX::TextureId Shirt::getShirtTemplate() const
+{
+	return RBX::TextureId();
+}
+
+// STUB: STUDIO 0x008a0740
+void Shirt::setShirtTemplate(RBX::TextureId value)
+{
+}
 }

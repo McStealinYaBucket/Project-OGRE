@@ -41,6 +41,11 @@ namespace RBX {
 	private:
 		void cleanup();
 		/*override*/ void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider);
+
+	public:
+		void addItem_reflected(boost::shared_ptr<RBX::Instance> arg1, double arg2);
+		void addItem_reflected_2013(boost::shared_ptr<RBX::Instance> arg1, double arg2);
+		void setLegacyMaxItems(bool arg1);
 	};
 
 } // namespace RBX

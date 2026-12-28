@@ -15,7 +15,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::HttpService);
+
 }
 
 // EnumDesc<T> ctors, 2013 bytes (registration order, values and legacy names); they sit
@@ -56,3 +56,21 @@ DYNAMIC_FASTINTVARIABLE(UserHttpAccessUserId1, -1)
 DYNAMIC_FASTINTVARIABLE(UserHttpAccessUserId2, -1)
 DYNAMIC_FASTINTVARIABLE(UserHttpAccessUserId3, -1)
 DYNAMIC_FASTINTVARIABLE(UserHttpAccessUserId4, -1)
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::BoundYieldFuncDesc<HttpService, std::string(std::string)> func_GetAsync(&HttpService::getAsync, "GetAsync", "url", Security::None);
+static Reflection::BoundYieldFuncDesc<HttpService, std::string(std::string, std::string, RBX::HttpService::HttpContentType)> func_PostAsync(&HttpService::postAsync, "PostAsync", "url", "data", "content_type", (RBX::HttpService::HttpContentType)0, Security::None);
+static Reflection::BoundProp<bool> prop_HttpEnabled("HttpEnabled", "Data", &HttpService::httpEnabled, Reflection::PropertyDescriptor::STANDARD, Security::LocalUser);
+
+// STUB: STUDIO 0x007d59b0
+void HttpService::getAsync(std::string arg1, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
+{
+}
+
+// STUB: STUDIO 0x007d54a0
+void HttpService::postAsync(std::string arg1, std::string arg2, RBX::HttpService::HttpContentType arg3, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
+{
+}
+}

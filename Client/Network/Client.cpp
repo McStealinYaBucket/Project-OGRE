@@ -102,8 +102,8 @@ namespace Network {
 		return Client::findClient(context, testInDatamodel) != NULL;
 	}
 
-	// FUNCTION: PLAYER 0x005ac7a0
-	// FUNCTION: STUDIO 0x0060b350
+	// STUB: PLAYER 0x005ac7a0
+	// STUB: STUDIO 0x0060b350
 	void Client::disconnect(int blockDuration)
 	{
 		FASTLOG(FLog::Network, "Client:Disconnect");
@@ -153,3 +153,21 @@ namespace Network {
 
 } // namespace Network
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "V8Tree/Instance.h"
+namespace RBX { namespace Network {
+static Reflection::BoundFuncDesc<Client, boost::shared_ptr<RBX::Instance>(int, std::string, int, int, int)> func_PlayerConnect(&Client::playerConnect, "PlayerConnect", "userId", "server", "serverPort", "clientPort", 0, "threadSleepTime", 30, Security::LocalUser);
+static Reflection::BoundFuncDesc<Client, void(int)> func_Disconnect(&Client::disconnect_reflected, "Disconnect", "blockDuration", 3000, Security::LocalUser);
+
+// STUB: STUDIO 0x0060de50
+boost::shared_ptr<RBX::Instance> Client::playerConnect(int arg1, std::string arg2, int arg3, int arg4, int arg5)
+{
+	return boost::shared_ptr<RBX::Instance>();
+}
+
+void Client::disconnect_reflected(int arg1)
+{
+}
+}}

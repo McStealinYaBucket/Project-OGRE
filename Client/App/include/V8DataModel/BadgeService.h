@@ -19,7 +19,24 @@ namespace RBX {
 		, public Service
 	{
 	public:
-		BadgeService() {}
+		BadgeService();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_64[0xf4];
+		rbx::remote_signal<void (std::string)> badgeAwardedSignal;	// +0x158
+		char unk_15c[0x4];
+
+	public:
+		void userHasBadge(int arg1, int arg2, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void awardBadge(int arg1, int arg2, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void isDisabled(int arg1, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void isLegal(int arg1, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void setHasBadgeCooldown(int arg1);
+		void setPlaceId(int arg1);
+		void setAwardBadgeUrl(std::string arg1);
+		void setHasBadgeUrl(std::string arg1);
+		void setIsBadgeDisabledUrl(std::string arg1);
+		void setIsBadgeLegalUrl(std::string arg1);
 	};
 
 } // namespace RBX

@@ -16,7 +16,9 @@ namespace RBX {
 		: public DescribedCreatable<MotorFeature, Feature, sMotorFeature>
 	{
 	public:
-		MotorFeature() {}
+		MotorFeature();
+	private:
+		char unk_60[0x28];	// 2013 size 0x88 (create<MotorFeature>, PLAYER 0x77ace0, STUDIO 0x7250e0); fields not decompiled
 	};
 
 } // namespace RBX

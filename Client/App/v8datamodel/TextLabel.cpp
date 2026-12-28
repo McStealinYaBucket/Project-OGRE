@@ -20,7 +20,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::TextLabel);
+
 }
 
 DECOMP_SIZE_ASSERT(RBX::GuiTextMixin, 0x54);

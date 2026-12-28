@@ -20,6 +20,12 @@ namespace RBX {
 	{
 	public:
 		FormFactorPart() {}
+
+	public:
+		RBX::PartInstance::FormFactor getFormFactor() const;
+		void setFormFactor(RBX::PartInstance::FormFactor value);
+		RBX::PartInstance::FormFactor getFormFactorRaw() const;
+		void setFormFactorRaw(RBX::PartInstance::FormFactor value);
 	};
 
 } // namespace RBX

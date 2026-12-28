@@ -117,5 +117,27 @@ namespace RBX {
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::DebrisService);
+
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "V8Tree/Instance.h"
+namespace RBX {
+static Reflection::BoundFuncDesc<DebrisService, void(boost::shared_ptr<RBX::Instance>, double)> func_AddItem(&DebrisService::addItem_reflected, "AddItem", "item", "lifetime", 10.0, Security::None);
+static Reflection::BoundFuncDesc<DebrisService, void(boost::shared_ptr<RBX::Instance>, double)> func_addItem(&DebrisService::addItem_reflected_2013, "addItem", "item", "lifetime", 10.0, Security::None);
+static Reflection::BoundFuncDesc<DebrisService, void(bool)> func_SetLegacyMaxItems(&DebrisService::setLegacyMaxItems, "SetLegacyMaxItems", "enabled", Security::LocalUser);
+
+void DebrisService::addItem_reflected(boost::shared_ptr<RBX::Instance> arg1, double arg2)
+{
+}
+
+void DebrisService::addItem_reflected_2013(boost::shared_ptr<RBX::Instance> arg1, double arg2)
+{
+}
+
+// STUB: STUDIO 0x0098a050
+void DebrisService::setLegacyMaxItems(bool arg1)
+{
+}
 }

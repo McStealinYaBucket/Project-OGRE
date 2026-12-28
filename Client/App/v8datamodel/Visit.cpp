@@ -80,5 +80,5 @@ void Visit::setPing(std::string url, int interval)
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::Visit);
+
 }

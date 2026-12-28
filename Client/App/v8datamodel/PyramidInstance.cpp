@@ -15,5 +15,21 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::PyramidInstance);
+
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::EnumPropDescriptor<PyramidInstance, RBX::PyramidInstance::NumSidesEnum> prop_sides("sides", "Part ", &PyramidInstance::getSides, &PyramidInstance::setSides, Reflection::PropertyDescriptor::STREAMING);
+static Reflection::EnumPropDescriptor<PyramidInstance, RBX::PyramidInstance::NumSidesEnum> prop_Sides("Sides", "Part ", &PyramidInstance::getSides, &PyramidInstance::setSides, Reflection::PropertyDescriptor::UI);
+
+RBX::PyramidInstance::NumSidesEnum PyramidInstance::getSides() const
+{
+	return RBX::PyramidInstance::NumSidesEnum();
+}
+
+void PyramidInstance::setSides(RBX::PyramidInstance::NumSidesEnum value)
+{
+}
 }

@@ -15,5 +15,10 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::LocalScript);
+
+}
+
+namespace RBX {
+// STUB: STUDIO 0x0077fa50
+LocalScript::LocalScript() {}
 }

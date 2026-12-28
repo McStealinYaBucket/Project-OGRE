@@ -17,6 +17,10 @@ namespace RBX {
 	{
 	public:
 		FaceInstance() {}
+
+	public:
+		RBX::NormalId getFace() const;
+		void setFace(RBX::NormalId value);
 	};
 
 } // namespace RBX

@@ -16,7 +16,7 @@ namespace RBX {
 		: public DescribedCreatable<Hat, Accoutrement, sHat>
 	{
 	public:
-		Hat() {}
+		Hat();
 	};
 
 } // namespace RBX

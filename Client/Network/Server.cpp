@@ -170,3 +170,40 @@ namespace Network {
 
 } // namespace Network
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "V8Tree/Instance.h"
+namespace RBX { namespace Network {
+static Reflection::BoundFuncDesc<Server, void(int, int)> func_Start(&Server::start, "Start", "port", 0, "threadSleepTime", 20, Security::LocalUser);
+static Reflection::BoundFuncDesc<Server, void(int)> func_Stop(&Server::stop_reflected, "Stop", "blockDuration", 1000, Security::LocalUser);
+static Reflection::BoundFuncDesc<Server, int()> func_GetClientCount(&Server::getClientCount, "GetClientCount", Security::LocalUser);
+static Reflection::PropDescriptor<Server, int> prop_Port("Port", "Data", &Server::getPort, NULL);
+static Reflection::BoundFuncDesc<Server, void(bool)> func_SetIsPlayerAuthenticationRequired(&Server::setIsPlayerAuthenticationRequired, "SetIsPlayerAuthenticationRequired", "value", Security::Roblox);
+
+// STUB: STUDIO 0x0060fff0
+void Server::start(int arg1, int arg2)
+{
+}
+
+void Server::stop_reflected(int arg1)
+{
+}
+
+// STUB: STUDIO 0x00613650
+int Server::getClientCount()
+{
+	return int();
+}
+
+// STUB: STUDIO 0x0060f570
+int Server::getPort() const
+{
+	return int();
+}
+
+// STUB: STUDIO 0x0060f560
+void Server::setIsPlayerAuthenticationRequired(bool arg1)
+{
+}
+}}

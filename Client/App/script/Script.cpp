@@ -54,7 +54,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::Script);
+
 }
 
 namespace RBX {
@@ -382,3 +382,15 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::BoundFuncDesc<Script, std::string()> func_GetHash(&Script::getHash, "GetHash", Security::RobloxPlace);
+
+// STUB: STUDIO 0x0077a110
+std::string Script::getHash()
+{
+	return std::string();
+}
+}

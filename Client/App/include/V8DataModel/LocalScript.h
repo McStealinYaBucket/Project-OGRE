@@ -16,7 +16,7 @@ namespace RBX {
 		: public DescribedCreatable<LocalScript, Script, sLocalScript>
 	{
 	public:
-		LocalScript() {}
+		LocalScript();
 	};
 
 } // namespace RBX

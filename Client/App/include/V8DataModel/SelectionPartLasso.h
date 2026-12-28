@@ -7,6 +7,7 @@
 #pragma once
 
 #include "V8DataModel/SelectionLasso.h"
+#include "V8DataModel/PartInstance.h"
 
 namespace RBX {
 
@@ -16,7 +17,13 @@ namespace RBX {
 		: public DescribedCreatable<SelectionPartLasso, SelectionLasso, sSelectionPartLasso>
 	{
 	public:
-		SelectionPartLasso() {}
+		SelectionPartLasso();
+	private:
+		char unk_88[0x10];	// 2013 size 0x98 (create<SelectionPartLasso>, PLAYER 0x780380, STUDIO 0x72bac0); fields not decompiled
+
+	public:
+		RBX::PartInstance* getPart() const;
+		void setPart(RBX::PartInstance* value);
 	};
 
 } // namespace RBX

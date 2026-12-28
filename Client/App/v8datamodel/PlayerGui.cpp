@@ -35,10 +35,10 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::BasePlayerGui);
-RBX_REGISTER_CLASS(RBX::PlayerGui);
-RBX_REGISTER_CLASS(RBX::CoreGuiService);
-RBX_REGISTER_CLASS(RBX::StarterGuiService);
+
+
+
+
 }
 
 namespace RBX {
@@ -228,3 +228,54 @@ namespace Reflection {
 	}
 
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::PropDescriptor<CoreGuiService, int> prop_Version("Version", "Data", &CoreGuiService::getVersion, NULL);
+
+int CoreGuiService::getVersion() const
+{
+	return int();
+}
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::PropDescriptor<StarterGuiService, bool> prop_ShowDevelopmentGui("ShowDevelopmentGui", "Data", &StarterGuiService::getShowDevelopmentGui, &StarterGuiService::setShowDevelopmentGui);
+static Reflection::PropDescriptor<StarterGuiService, bool> prop_ResetPlayerGuiOnSpawn("ResetPlayerGuiOnSpawn", "Data", &StarterGuiService::getResetPlayerGuiOnSpawn, &StarterGuiService::setResetPlayerGuiOnSpawn, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING);
+static Reflection::BoundFuncDesc<StarterGuiService, void(RBX::StarterGuiService::CoreGuiType, bool)> func_SetCoreGuiEnabled(&StarterGuiService::setCoreGuiEnabled_reflected, "SetCoreGuiEnabled", "coreGuiType", "enabled", Security::None);
+static Reflection::BoundFuncDesc<StarterGuiService, bool(RBX::StarterGuiService::CoreGuiType)> func_GetCoreGuiEnabled(&StarterGuiService::getCoreGuiEnabled_reflected, "GetCoreGuiEnabled", "coreGuiType", Security::None);
+
+// STUB: STUDIO 0x00795010
+bool StarterGuiService::getShowDevelopmentGui() const
+{
+	return bool();
+}
+
+// STUB: STUDIO 0x00795040
+void StarterGuiService::setShowDevelopmentGui(bool value)
+{
+}
+
+// STUB: STUDIO 0x005d7fd0
+bool StarterGuiService::getResetPlayerGuiOnSpawn() const
+{
+	return bool();
+}
+
+// STUB: STUDIO 0x00795070
+void StarterGuiService::setResetPlayerGuiOnSpawn(bool value)
+{
+}
+
+void StarterGuiService::setCoreGuiEnabled_reflected(RBX::StarterGuiService::CoreGuiType arg1, bool arg2)
+{
+}
+
+bool StarterGuiService::getCoreGuiEnabled_reflected(RBX::StarterGuiService::CoreGuiType arg1)
+{
+	return bool();
+}
+}

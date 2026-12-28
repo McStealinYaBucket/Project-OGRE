@@ -91,6 +91,9 @@ namespace RBX {
 		Verb* verb;                               // 0x318
 		std::string verbToSet;                    // 0x31c
 		boost::scoped_array<GuiDrawImage> images; // 0x338
+
+	public:
+		void setVerb(std::string arg1);
 	};
 
 } // namespace RBX

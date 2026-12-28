@@ -16,7 +16,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::GlobalBasicSettings);
+
 }
 
 #include "Util/FileSystem.h"
@@ -83,3 +83,14 @@ boost::shared_ptr<GlobalBasicSettings> GlobalBasicSettings::singleton()
 } // namespace RBX
 
 DECOMP_SIZE_ASSERT(RBX::GlobalBasicSettings, 0xb4);
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::BoundFuncDesc<GlobalBasicSettings, void()> func_Reset(&GlobalBasicSettings::reset, "Reset", Security::None);
+
+// STUB: STUDIO 0x0073f760
+void GlobalBasicSettings::reset()
+{
+}
+}

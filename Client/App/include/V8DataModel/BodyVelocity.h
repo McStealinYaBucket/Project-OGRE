@@ -16,7 +16,18 @@ namespace RBX {
 		: public DescribedCreatable<BodyVelocity, BodyMover, sBodyVelocity>
 	{
 	public:
-		BodyVelocity() {}
+		BodyVelocity();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_60[0xd0];
+		float p;	// +0x130
+		G3D::Vector3 maxForce;	// +0x134
+		G3D::Vector3 velocity;	// +0x140
+		char unk_14c[0xc];
+
+	public:
+		G3D::Vector3 lastForce();
+		G3D::Vector3 getLastForce();
 	};
 
 } // namespace RBX

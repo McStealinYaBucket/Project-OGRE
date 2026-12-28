@@ -30,7 +30,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::GuiObject);
+
 }
 
 DECOMP_SIZE_ASSERT(RBX::GuiObject, 0x21c);

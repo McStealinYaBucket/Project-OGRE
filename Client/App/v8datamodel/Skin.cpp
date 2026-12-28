@@ -15,5 +15,22 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::Skin);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x0076ca90
+// STUB: STUDIO 0x008a1c90
+Skin::Skin() {}
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+#include "Util/BrickColor.h"
+namespace RBX {
+static Reflection::BoundProp<RBX::BrickColor> prop_SkinColor("SkinColor", "Appearance", &Skin::skinColor, &Skin::onSkinColorChanged);
+
+void Skin::onSkinColorChanged(const Reflection::PropertyDescriptor&)
+{
+}
 }

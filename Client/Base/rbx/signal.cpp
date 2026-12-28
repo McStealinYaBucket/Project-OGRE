@@ -44,3 +44,8 @@ namespace rbx { namespace signals {
 	}
 
 } }
+
+// Fast variables 2013 registers from this object (initializers PLAYER 0x00a8b7e0, STUDIO 0x00b3b380).
+#include "FastLog.h"
+LOGVARIABLE(ScopedConnection, 0)
+LOGVARIABLE(SignalPrints, 0)

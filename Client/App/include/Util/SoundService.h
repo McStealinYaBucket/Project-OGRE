@@ -165,6 +165,10 @@ namespace Soundscape
 		bool muted;							/* +0xD5 */
 
 		shared_ptr<SoundJob> soundJob;		/* +0xD8 (pn +0xDC) */
+
+	public:
+		RBX::Soundscape::ReverbType getAmbientReverb() const;
+		void playStockSound(RBX::SoundType arg1);
 	};
 
 } // namespace Soundscape

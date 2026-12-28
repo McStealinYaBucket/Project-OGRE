@@ -15,7 +15,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::Feature);
+
 }
 
 // EnumDesc<T> ctors, 2013 bytes (registration order, values and legacy names); they sit
@@ -87,3 +87,54 @@ template<> TypeRegistrar<Feature::InOut> TypeRegistrar<Feature::InOut>::registra
 
 } // namespace Reflection
 } // namespace RBX
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::EnumPropDescriptor<Feature, RBX::NormalId> prop_FaceId("FaceId", "Data", &Feature::getFaceId, &Feature::setFaceId);
+static Reflection::EnumPropDescriptor<Feature, RBX::Feature::TopBottom> prop_TopBottom("TopBottom", "Data", &Feature::getTopBottom, &Feature::setTopBottom);
+static Reflection::EnumPropDescriptor<Feature, RBX::Feature::LeftRight> prop_LeftRight("LeftRight", "Data", &Feature::getLeftRight, &Feature::setLeftRight);
+static Reflection::EnumPropDescriptor<Feature, RBX::Feature::InOut> prop_InOut("InOut", "Data", &Feature::getInOut, &Feature::setInOut);
+
+RBX::NormalId Feature::getFaceId() const
+{
+	return RBX::NormalId();
+}
+
+// STUB: STUDIO 0x00942b00
+void Feature::setFaceId(RBX::NormalId value)
+{
+}
+
+// STUB: STUDIO 0x00942ae0
+RBX::Feature::TopBottom Feature::getTopBottom() const
+{
+	return RBX::Feature::TopBottom();
+}
+
+// STUB: STUDIO 0x00942b20
+void Feature::setTopBottom(RBX::Feature::TopBottom value)
+{
+}
+
+// STUB: STUDIO 0x00942af0
+RBX::Feature::LeftRight Feature::getLeftRight() const
+{
+	return RBX::Feature::LeftRight();
+}
+
+// STUB: STUDIO 0x00942b40
+void Feature::setLeftRight(RBX::Feature::LeftRight value)
+{
+}
+
+RBX::Feature::InOut Feature::getInOut() const
+{
+	return RBX::Feature::InOut();
+}
+
+// STUB: STUDIO 0x00942b70
+void Feature::setInOut(RBX::Feature::InOut value)
+{
+}
+}

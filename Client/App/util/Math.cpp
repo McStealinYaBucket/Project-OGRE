@@ -571,8 +571,8 @@ unsigned char Math::rotationToByte(float angle)
 	unsigned char answer = rotationToByteBase(wrapped);
 	return answer;
 }
-// FUNCTION: PLAYER 0x00759a40
-// STUB: STUDIO 0x00898bc0
+// STUB: PLAYER 0x00759a40
+// FUNCTION: STUDIO 0x00898bc0
 bool Math::isDenormal(float f)
 {
 	return (boost::math::fpclassify<float>(f) == FP_SUBNORMAL);
@@ -589,8 +589,8 @@ bool Math::isNanInfVector3(const Vector3& v)
 {
 	return (isNanInf(v.x) || isNanInf(v.y) || isNanInf(v.z));
 }
-// FUNCTION: PLAYER 0x00759b40
-// STUB: STUDIO 0x00898cc0
+// STUB: PLAYER 0x00759b40
+// FUNCTION: STUDIO 0x00898cc0
 bool Math::isNanInfDenormVector3(const Vector3& v)
 {
 	return (isNanInfDenorm(v.x) || isNanInfDenorm(v.y) || isNanInfDenorm(v.z));

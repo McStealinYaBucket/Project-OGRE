@@ -17,7 +17,7 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::Frame);
+
 }
 
 DECOMP_SIZE_ASSERT(RBX::Frame, 0x2a4);

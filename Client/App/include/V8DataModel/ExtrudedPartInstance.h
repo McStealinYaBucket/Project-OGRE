@@ -24,6 +24,10 @@ namespace RBX {
 		};
 
 		ExtrudedPartInstance() {}
+
+	public:
+		RBX::ExtrudedPartInstance::VisualTrussStyle getStyle() const;
+		void setStyle(RBX::ExtrudedPartInstance::VisualTrussStyle value);
 	};
 
 } // namespace RBX

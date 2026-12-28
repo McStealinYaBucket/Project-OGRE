@@ -16,7 +16,9 @@ namespace RBX {
 		: public DescribedCreatable<NotificationBox, GuiObject, sNotificationBox>
 	{
 	public:
-		NotificationBox() {}
+		NotificationBox();
+	private:
+		char unk_21c[0x18];	// 2013 size 0x234 (create<NotificationBox>, PLAYER 0x421ca0, STUDIO 0x4d1aa0); fields not decompiled
 	};
 
 } // namespace RBX

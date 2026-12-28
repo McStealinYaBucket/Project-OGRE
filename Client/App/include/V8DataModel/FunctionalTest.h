@@ -16,7 +16,25 @@ namespace RBX {
 		: public DescribedCreatable<FunctionalTest, Instance, sFunctionalTest>
 	{
 	public:
-		FunctionalTest() {}
+		FunctionalTest();
+	public:
+		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
+		char unk_60[0x8];
+		bool hasMigratedSettingsToTestService;	// +0x68
+		char unk_69[0x3];
+		std::string description;	// +0x6c
+		double timeout;	// +0x88
+		bool physicsEnvironmentalThrottle;	// +0x90
+		bool allowSleep;	// +0x91
+		bool is30FpsThrottleEnabled;	// +0x92
+		char unk_93[0x5];
+
+	public:
+		void warn(std::string arg1);
+		void pass(std::string arg1);
+		void error(std::string arg1);
+		void passed(std::string arg1);
+		void failed(std::string arg1);
 	};
 
 } // namespace RBX

@@ -16,7 +16,9 @@ namespace RBX {
 		: public DescribedCreatable<Hole, Feature, sHole>
 	{
 	public:
-		Hole() {}
+		Hole();
+	private:
+		char unk_60[0x28];	// 2013 size 0x88 (create<Hole>, PLAYER 0x77b1b0, STUDIO 0x7255b0); fields not decompiled
 	};
 
 } // namespace RBX

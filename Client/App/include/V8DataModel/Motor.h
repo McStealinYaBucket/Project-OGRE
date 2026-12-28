@@ -16,7 +16,18 @@ namespace RBX {
 		: public DescribedCreatable<Motor, JointInstance, sMotor>
 	{
 	public:
-		Motor() {}
+		Motor();
+	private:
+		char unk_88[0x8];	// 2013 size 0x90 (create<Motor>, PLAYER 0x596120); fields not decompiled
+
+	public:
+		float getMaxVelocity() const;
+		void setMaxVelocity(float value);
+		float getDesiredAngle() const;
+		void setDesiredAngle(float value);
+		void setDesiredAngle_2013(float arg1);
+		float getCurrentAngle() const;
+		void setCurrentAngle(float value);
 	};
 
 } // namespace RBX

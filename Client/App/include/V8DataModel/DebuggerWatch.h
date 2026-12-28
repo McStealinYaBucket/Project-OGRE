@@ -8,7 +8,7 @@
 
 #include "V8Tree/Instance.h"
 
-namespace RBX {
+namespace RBX { namespace Scripting {
 
 	extern const char* const sDebuggerWatch;
 
@@ -17,6 +17,9 @@ namespace RBX {
 	{
 	public:
 		DebuggerWatch() {}
+
+	public:
+		void checkSyntax();
 	};
 
-} // namespace RBX
+}} // namespace RBX::Scripting

@@ -15,5 +15,22 @@ REFLECTION_END();
 
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
-RBX_REGISTER_CLASS(RBX::BindableFunction);
+
+}
+
+namespace RBX {
+// STUB: PLAYER 0x0078b660
+// STUB: STUDIO 0x00739d60
+BindableFunction::BindableFunction() {}
+}
+
+// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
+// the constructor arguments; signatures are the descriptors' RTTI).
+namespace RBX {
+static Reflection::BoundYieldFuncDesc<BindableFunction, boost::shared_ptr<const RBX::Reflection::Tuple>(boost::shared_ptr<const RBX::Reflection::Tuple>)> func_Invoke(&BindableFunction::invoke, "Invoke", "arguments", Security::None);
+
+// STUB: STUDIO 0x0096a4e0
+void BindableFunction::invoke(boost::shared_ptr<const RBX::Reflection::Tuple> arg1, boost::function<void(boost::shared_ptr<const RBX::Reflection::Tuple>)> resumeFunction, boost::function<void(std::string)> errorFunction)
+{
+}
 }
