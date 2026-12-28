@@ -57,20 +57,30 @@ DYNAMIC_FASTINTVARIABLE(UserHttpAccessUserId2, -1)
 DYNAMIC_FASTINTVARIABLE(UserHttpAccessUserId3, -1)
 DYNAMIC_FASTINTVARIABLE(UserHttpAccessUserId4, -1)
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::BoundYieldFuncDesc<HttpService, std::string(std::string)> func_GetAsync(&HttpService::getAsync, "GetAsync", "url", Security::None);
-static Reflection::BoundYieldFuncDesc<HttpService, std::string(std::string, std::string, RBX::HttpService::HttpContentType)> func_PostAsync(&HttpService::postAsync, "PostAsync", "url", "data", "content_type", (RBX::HttpService::HttpContentType)0, Security::None);
-static Reflection::BoundProp<bool> prop_HttpEnabled("HttpEnabled", "Data", &HttpService::httpEnabled, Reflection::PropertyDescriptor::STANDARD, Security::LocalUser);
+static Reflection::BoundYieldFuncDesc<HttpService, std::string(std::string)> userHttpGetAsyncFunction(&HttpService::userHttpGetAsync, "GetAsync", "url", Security::None);
+static Reflection::BoundYieldFuncDesc<HttpService, std::string(std::string, std::string, RBX::HttpService::HttpContentType)> userHttpPostAsyncFunction(&HttpService::userHttpPostAsync, "PostAsync", "url", "data", "content_type", (RBX::HttpService::HttpContentType)0, Security::None);
+static Reflection::BoundProp<bool> prop_httpEnabled("HttpEnabled", "Data", &HttpService::httpEnabled, Reflection::PropertyDescriptor::STANDARD, Security::LocalUser);
 
+// STUB: PLAYER 0x009181e0
 // STUB: STUDIO 0x007d59b0
-void HttpService::getAsync(std::string arg1, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
+void HttpService::userHttpGetAsync(std::string arg1, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x7d59b0);
 }
 
+// STUB: PLAYER 0x00917cd0
 // STUB: STUDIO 0x007d54a0
-void HttpService::postAsync(std::string arg1, std::string arg2, RBX::HttpService::HttpContentType arg3, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
+void HttpService::userHttpPostAsync(std::string arg1, std::string arg2, RBX::HttpService::HttpContentType arg3, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x7d54a0);
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
 }

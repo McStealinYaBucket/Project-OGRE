@@ -18,6 +18,7 @@ namespace RBX {
 	{
 	public:
 		FlagStand();
+		~FlagStand();
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_170[0x10];

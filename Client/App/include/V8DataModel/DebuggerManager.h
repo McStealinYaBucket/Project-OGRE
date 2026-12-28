@@ -20,10 +20,12 @@ namespace RBX { namespace Scripting {
 		static boost::shared_ptr<DebuggerManager> singleton();
 
 	public:
-		boost::shared_ptr<RBX::Instance> addDebugger(boost::shared_ptr<RBX::Instance> arg1);
+		boost::shared_ptr<RBX::Instance> addDebugger_Reflection(boost::shared_ptr<RBX::Instance> arg1);
 		void enableDebugging();
-		bool getDebuggingEnabled() const;
-		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getDebuggers();
+		bool getEnabled() const;
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getDebuggers_Reflection();
+	public:
+		void verifyAddChild(const Instance* newChild) const;
 	};
 
 }} // namespace RBX::Scripting

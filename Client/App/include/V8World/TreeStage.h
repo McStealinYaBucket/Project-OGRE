@@ -107,6 +107,9 @@ namespace RBX {
 		int maxTreeDepth;                            // +40 (C2 0).
 		std::set<Mechanism*> dirtyMechanisms;        // +48.
 		std::set<Mechanism*> downstreamMechanisms;   // +72.
+	public:
+		int getMetric(IWorldStage::MetricType metricType);
+		void onSpanningEdgeAdding(SpanningEdge* edge, SpanningNode* child);
 	};
 
 } // namespace RBX

@@ -98,6 +98,47 @@ static Reflection::EventDesc<Humanoid, void (RBX::Humanoid::Status)> event_Statu
 static Reflection::EventDesc<Humanoid, void (RBX::Humanoid::Status)> event_StatusRemoved(&Humanoid::statusRemovedSignal, "StatusRemoved", "status", Security::None);
 static Reflection::EventDesc<Humanoid, void (std::string)> event_CustomStatusAdded(&Humanoid::customStatusAddedSignal, "CustomStatusAdded", "status", Security::None);
 static Reflection::EventDesc<Humanoid, void (std::string)> event_CustomStatusRemoved(&Humanoid::customStatusRemovedSignal, "CustomStatusRemoved", "status", Security::None);
-static Reflection::RemoteEventDesc<Humanoid, void (boost::shared_ptr<RBX::Instance>)> event_ServerEquipTool(&Humanoid::serverEquipToolSignal, "ServerEquipTool", "tool", Security::Roblox, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
+static Reflection::RemoteEventDesc<Humanoid, void (boost::shared_ptr<RBX::Instance>)> desc_serverEquipTool(&Humanoid::serverEquipToolSignal, "ServerEquipTool", "tool", Security::Roblox, Reflection::RemoteEventCommon::SCRIPTING, (Reflection::RemoteEventCommon::Behavior)0);
+
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
+
+
+
+
+// STUB: PLAYER 0x006de2a0
+// STUB: STUDIO 0x00820aa0
+const PartInstance* Humanoid::getConstHeadFromCharacter(const ModelInstance* character)
+{
+	return (character)
+				? Instance::fastDynamicCast<PartInstance>(character->findConstFirstChildByName("Head"))
+				: NULL;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 }

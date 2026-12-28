@@ -33,6 +33,8 @@ namespace RBX {
 		void onValueChanged(const Reflection::PropertyDescriptor&) {
 			valueChangedSignal(value);
 		}
+	public:
+		int getPersistentDataCost() const;
 	};
 
 } // namespace RBX

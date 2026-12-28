@@ -22,8 +22,13 @@ namespace RBX {
 // STUB: PLAYER 0x0092f9c0
 // STUB: STUDIO 0x00957e20
 ArcHandles::ArcHandles() {}
+
+ArcHandles::~ArcHandles()
+{
+}
 }
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "Util/Axes.h"
@@ -42,11 +47,20 @@ static Reflection::BoundProp<int> prop_MouseButton1UpConnectionCount("MouseButto
 
 RBX::Axes ArcHandles::getAxes() const
 {
+	STUB(0x7f00002b);
 	return RBX::Axes();
 }
 
+// STUB: PLAYER 0x0092bd00
 // STUB: STUDIO 0x00953ed0
 void ArcHandles::setAxes(RBX::Axes value)
 {
+	STUB(0x953ed0);
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
+
 }

@@ -19,46 +19,62 @@ namespace RBX {
 }
 
 namespace RBX {
-// STUB: PLAYER 0x008bae00
-// STUB: STUDIO 0x00965a20
-Pose::Pose() {}
+// FUNCTION: PLAYER 0x008bae00
+// FUNCTION: STUDIO 0x00965a20
+Pose::Pose()
+	: weight(1.0f)
+	, maskWeight(0.0f)
+{
+	setName(sPose);
+}
 }
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8Tree/Instance.h"
 namespace RBX {
-static Reflection::BoundFuncDesc<Pose, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>()> func_GetSubPoses(&Pose::getSubPoses, "GetSubPoses", Security::None);
-static Reflection::BoundFuncDesc<Pose, void(boost::shared_ptr<RBX::Instance>)> func_AddSubPose(&Pose::addSubPose, "AddSubPose", "pose", Security::None);
-static Reflection::BoundFuncDesc<Pose, void(boost::shared_ptr<RBX::Instance>)> func_RemoveSubPose(&Pose::removeSubPose, "RemoveSubPose", "pose", Security::None);
-static Reflection::PropDescriptor<Pose, G3D::CoordinateFrame> prop_CFrame("CFrame", "Data", &Pose::getCFrame, &Pose::setCFrame);
+static Reflection::BoundFuncDesc<Pose, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>()> func_getPoses(&Pose::getSubPoses, "GetSubPoses", Security::None);
+static Reflection::BoundFuncDesc<Pose, void(boost::shared_ptr<RBX::Instance>)> func_addPose(&Pose::addSubPose, "AddSubPose", "pose", Security::None);
+static Reflection::BoundFuncDesc<Pose, void(boost::shared_ptr<RBX::Instance>)> func_removePose(&Pose::removeSubPose, "RemoveSubPose", "pose", Security::None);
+static Reflection::PropDescriptor<Pose, G3D::CoordinateFrame> prop_CFrame("CFrame", "Data", &Pose::getCoordinateFrame, &Pose::setCoordinateFrame);
 static Reflection::PropDescriptor<Pose, float> prop_Weight("Weight", "Data", &Pose::getWeight, &Pose::setWeight);
 static Reflection::PropDescriptor<Pose, float> prop_MaskWeight("MaskWeight", "Data", &Pose::getMaskWeight, &Pose::setMaskWeight);
 
 boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Pose::getSubPoses()
 {
-	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
+	STUB(0x7f000021);
+	return getChildren2();
 }
 
-void Pose::addSubPose(boost::shared_ptr<RBX::Instance> arg1)
+void Pose::addSubPose(boost::shared_ptr<RBX::Instance> pose)
 {
+	if (pose != NULL) {
+		pose->setParent(this);
+	}
 }
 
-void Pose::removeSubPose(boost::shared_ptr<RBX::Instance> arg1)
+void Pose::removeSubPose(boost::shared_ptr<RBX::Instance> pose)
 {
+	if (pose != NULL) {
+		if(pose->getParent() == this){
+			pose->setParent(NULL);
+		}
+	}
 }
 
-G3D::CoordinateFrame Pose::getCFrame() const
+G3D::CoordinateFrame Pose::getCoordinateFrame() const
 {
-	return cFrame;
+	return coordinateFrame;
 }
 
+// STUB: PLAYER 0x008ba9f0
 // STUB: STUDIO 0x00965610
-void Pose::setCFrame(G3D::CoordinateFrame value)
+void Pose::setCoordinateFrame(G3D::CoordinateFrame value)
 {
-	if (cFrame != value)
+	if (coordinateFrame != value)
 	{
-		cFrame = value;
+		coordinateFrame = value;
 		raisePropertyChanged(prop_CFrame);
 	}
 }
@@ -68,6 +84,7 @@ float Pose::getWeight() const
 	return weight;
 }
 
+// STUB: PLAYER 0x008baa90
 // STUB: STUDIO 0x009656b0
 void Pose::setWeight(float value)
 {
@@ -83,6 +100,7 @@ float Pose::getMaskWeight() const
 	return maskWeight;
 }
 
+// STUB: PLAYER 0x008baae0
 // STUB: STUDIO 0x00965700
 void Pose::setMaskWeight(float value)
 {
@@ -91,5 +109,19 @@ void Pose::setMaskWeight(float value)
 		maskWeight = value;
 		raisePropertyChanged(prop_MaskWeight);
 	}
+}
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
+
+// FUNCTION: PLAYER 0x008baf00
+// FUNCTION: STUDIO 0x009663c0
+bool Pose::askAddChild(const Instance* instance) const
+{
+
+			return Instance::fastDynamicCast<Pose>(instance) != NULL;
+
 }
 }

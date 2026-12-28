@@ -537,12 +537,12 @@ public:
 	public:
 		void setVelocity(G3D::Vector3 value);
 		G3D::Vector3 getRotVelocity() const;
-		void setRotVelocity(G3D::Vector3 value);
+		void setRotationalVelocityRoot(G3D::Vector3 value);
 		void breakJoints();
 		void breakJoints_2013();
 		void makeJoints();
 		void makeJoints_2013();
-		float getMass();
+		float getMassScript();
 		float getMass_2013();
 		bool isGrounded();
 		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getConnectedParts(bool arg1);
@@ -554,8 +554,14 @@ public:
 		bool resize_reflected(RBX::NormalId arg1, int arg2);
 		bool resize_reflected_2013(RBX::NormalId arg1, int arg2);
 		RBX::SystemAddress getNetworkOwnerV3() const;
-		void setNetworkOwnerV3(RBX::SystemAddress value);
-		float getReceiveAge() const;
+		void setNetworkOwner(RBX::SystemAddress value);
+		float getReceiveInterval() const;
+	public:
+		Clump* getClump();
+		const PartInstance* fromConstAssembly(const Assembly* a);
+		bool nonNullInWorkspace(const shared_ptr<PartInstance>& part);
+		bool getLocked(Instance* instance);
+		bool resizeFloat(NormalId localNormalId, float amount, bool checkIntersection);
 	};
 
 } // namespace RBX

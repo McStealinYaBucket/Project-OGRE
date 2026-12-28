@@ -18,13 +18,37 @@ namespace RBX {
 
 }
 
+#include "Util/ProtectedString.h"
+#include "script/LuaArguments.h"
+#include "script/LuaVM.h"
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX { namespace Scripting {
-static Reflection::BoundFuncDesc<DebuggerWatch, void()> func_CheckSyntax(&DebuggerWatch::checkSyntax, "CheckSyntax", Security::None);
+static Reflection::BoundFuncDesc<DebuggerWatch, void()> func_CheckExpressionSyntax(&DebuggerWatch::checkExpressionSyntax, "CheckSyntax", Security::None);
 
+// STUB: PLAYER 0x00892070
 // STUB: STUDIO 0x006df780
-void DebuggerWatch::checkSyntax()
+void DebuggerWatch::checkExpressionSyntax()
 {
+	STUB(0x6df780);
 }
+}}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX { namespace Scripting {
+// FUNCTION: PLAYER 0x006843a0
+// STUB: STUDIO 0x00481c50
+void DebuggerWatch::verifyAddChild(const Instance* newChild) const
+{
+				throw std::runtime_error("DebuggerWatch can have no children");
+
+}
+
+// STUB: STUDIO 0x004c3550
+bool DebuggerWatch::askForbidChild(const Instance* instance) const
+{
+ return true;
+}
+
 }}

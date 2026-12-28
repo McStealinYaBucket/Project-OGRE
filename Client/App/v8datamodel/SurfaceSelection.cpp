@@ -27,20 +27,20 @@ SurfaceSelection::SurfaceSelection() {}
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::EnumPropDescriptor<SurfaceSelection, RBX::NormalId> prop_TargetSurface("TargetSurface", "Data", &SurfaceSelection::getTargetSurface, &SurfaceSelection::setTargetSurface);
+static Reflection::EnumPropDescriptor<SurfaceSelection, RBX::NormalId> prop_Surface("TargetSurface", "Data", &SurfaceSelection::getSurface, &SurfaceSelection::setSurface);
 
-RBX::NormalId SurfaceSelection::getTargetSurface() const
+RBX::NormalId SurfaceSelection::getSurface() const
 {
-	return targetSurface;
+	return surfaceId;
 }
 
+// FUNCTION: PLAYER 0x009378b0
 // FUNCTION: STUDIO 0x0095fc40
-void SurfaceSelection::setTargetSurface(RBX::NormalId value)
+void SurfaceSelection::setSurface(RBX::NormalId value)
 {
-	if (targetSurface != value)
-	{
-		targetSurface = value;
-		raisePropertyChanged(prop_TargetSurface);
+	if(surfaceId != value){
+		surfaceId = value;
+		raisePropertyChanged(prop_Surface);
 	}
 }
 }

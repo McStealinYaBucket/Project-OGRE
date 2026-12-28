@@ -20,8 +20,8 @@ namespace RBX {
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_60[0xd0];
-		G3D::Vector3 force;	// +0x130
-		G3D::Vector3 location;	// +0x13c
+		G3D::Vector3 getForce;	// +0x130
+		G3D::Vector3 getLocation;	// +0x13c
 	};
 
 } // namespace RBX

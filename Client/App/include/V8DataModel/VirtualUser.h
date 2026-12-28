@@ -20,8 +20,8 @@ namespace RBX {
 	public:
 		void startRecording();
 		std::string stopRecording();
-		void captureController();
-		void typeKey(std::string arg1);
+		void captureInputDevice();
+		void pressKey(std::string arg1);
 		void setKeyDown(std::string arg1);
 		void setKeyUp(std::string arg1);
 	};

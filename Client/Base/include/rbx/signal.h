@@ -395,7 +395,7 @@ namespace rbx
 			{
 				boost::intrusive_ptr<slot> current(item);
 				boost::mutex::scoped_lock lock(mutex());
-				item = item ? item->next : head;
+				if (!item) item = head; else item = item->next;
 				if (!item)
 					return false;
 				else

@@ -85,6 +85,8 @@ namespace RBX {
 		G3D::Array<Region2::WeightedPoint> points;  // +40.
 		AssemblySet assemblies[4];       // +56.. (D2-erased).
 		G3D::Array<MoveInstructions> toMove;  // +152.
+	public:
+		void moveAll(Assembly::FilterPhase destination);
 	};
 
 } // namespace RBX

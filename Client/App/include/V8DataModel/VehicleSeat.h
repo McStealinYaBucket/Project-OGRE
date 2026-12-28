@@ -23,7 +23,7 @@ namespace RBX {
 		float maxSpeed;	// +0x240
 		float turnSpeed;	// +0x244
 		float torque;	// +0x248
-		bool headsUpDisplay;	// +0x24c
+		bool enableHud;	// +0x24c
 		char unk_24d[0x3];
 		int throttle;	// +0x250
 		int steer;	// +0x254
@@ -42,9 +42,9 @@ namespace RBX {
 		void setTurnSpeed(float value);
 		float getTorque() const;
 		void setTorque(float value);
-		bool getHeadsUpDisplay() const;
-		void setHeadsUpDisplay(bool value);
-		int getAreHingesDetected() const;
+		bool getEnableHud() const;
+		void setEnableHud(bool value);
+		int getNumHinges() const;
 	};
 
 } // namespace RBX

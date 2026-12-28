@@ -447,3 +447,81 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+// STUB: PLAYER 0x00920c70
+// STUB: STUDIO 0x00948f30
+const Velocity& Body::getBranchVelocity()
+{
+
+			RBXASSERT(getRoot() == this);
+			const SimBody* s = getRootSimBody();
+			return s ? s->getPV().velocity : Velocity::zero();
+
+}
+
+// STUB: PLAYER 0x008edd50
+// STUB: STUDIO 0x00a0bee0
+void Body::onParentChanging()
+{
+	RBXASSERT_VERY_FAST(!getParent() || (!(getParent()->getConstRootSimBody()->isInKernel())));
+
+	if (link) {
+		link->setBody(NULL);
+		link = NULL;
+	}
+
+	if (getParent()) {
+		RBXASSERT(root == getParent()->getRoot());
+		RBXASSERT(!simBody);
+	}
+	else {
+		RBXASSERT(root = this);
+		RBXASSERT(simBody);
+		delete simBody;
+		simBody = NULL;
+	}
+}
+
+// FUNCTION: PLAYER 0x008ede90
+// FUNCTION: STUDIO 0x00a0c020
+void Body::onParentChanged(IndexedTree* oldParent)
+{
+
+	RBXASSERT_VERY_FAST(!getParent() || (!(getParent()->getConstRootSimBody()->isInKernel())));
+
+	if (getParent()) {
+		;
+	}
+	else {
+		simBody = new SimBody(this);
+	}
+
+	Body* newRoot = calcRoot();
+	newRoot->advanceStateIndex();
+	resetRoot(newRoot);
+}
+
+// STUB: PLAYER 0x008ee0d0
+// STUB: STUDIO 0x00a0c260
+void Body::onChildAdded(IndexedTree* child)
+{
+	if (!cofm) {
+		RBXASSERT(numChildren() == 1);
+		refreshCofm();
+		RBXASSERT(cofm);
+	}
+}
+
+// STUB: PLAYER 0x008ee180
+// STUB: STUDIO 0x00a0c310
+void Body::onChildRemoved(IndexedTree* child)
+{
+	RBXASSERT(cofm);
+	if (numChildren() == 0) {
+		refreshCofm();
+	}
+	makeCofmDirty();
+}
+}

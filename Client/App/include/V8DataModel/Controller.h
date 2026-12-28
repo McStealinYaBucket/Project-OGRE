@@ -19,6 +19,7 @@ namespace RBX {
 		// Names and values: EnumDesc ctor STUDIO 0x00813ea0.
 		enum Button { JUMP_BUTTON = 32, DISMOUNT_BUTTON = 8 };
 		Controller();
+		~Controller();
 		/*override*/ void onStepped(const Stepped& event) {}
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_6c[0x1c];

@@ -66,6 +66,8 @@ namespace RBX {
 		// 2016 shape (cleanMechanism asserts the mechanism mesh is
 		// unparented).
 		IndexedMesh* getIndexedMeshParent() { return getMesh()->getIndexedMeshParent(); }
+	public:
+		bool isComplexMovingMechanism(const Assembly* a);
 	};
 
 } // namespace RBX

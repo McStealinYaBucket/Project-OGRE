@@ -267,40 +267,53 @@ static Reflection::BoundFuncDesc<FriendService, void(std::string)> func_SetDelet
 static Reflection::BoundFuncDesc<FriendService, void(std::string)> func_SetMakeFriendUrl(&FriendService::setMakeFriendUrl, "SetMakeFriendUrl", "url", Security::LocalUser);
 static Reflection::BoundFuncDesc<FriendService, void(std::string)> func_SetBreakFriendUrl(&FriendService::setBreakFriendUrl, "SetBreakFriendUrl", "url", Security::LocalUser);
 static Reflection::BoundFuncDesc<FriendService, void(std::string)> func_SetGetFriendsUrl(&FriendService::setGetFriendsUrl, "SetGetFriendsUrl", "url", Security::LocalUser);
-static Reflection::BoundFuncDesc<FriendService, void(bool)> func_SetEnabled(&FriendService::setEnabled, "SetEnabled", "enable", Security::LocalUser);
+static Reflection::BoundFuncDesc<FriendService, void(bool)> func_SetEnabled(&FriendService::setEnable, "SetEnabled", "enable", Security::LocalUser);
 static Reflection::BoundFuncDesc<FriendService, void(std::string)> func_SetFriendsOnlineUrl(&FriendService::setFriendsOnlineUrl, "SetFriendsOnlineUrl", "url", Security::LocalUser);
 
+// STUB: PLAYER 0x006aaa70
 // STUB: STUDIO 0x008098c0
 void FriendService::setCreateFriendRequestUrl(std::string arg1)
 {
+	STUB(0x8098c0);
 }
 
+// STUB: PLAYER 0x006aab10
 // STUB: STUDIO 0x00809960
 void FriendService::setDeleteFriendRequestUrl(std::string arg1)
 {
+	STUB(0x809960);
 }
 
+// STUB: PLAYER 0x006aabb0
 // STUB: STUDIO 0x00809a00
 void FriendService::setMakeFriendUrl(std::string arg1)
 {
+	STUB(0x809a00);
 }
 
+// STUB: PLAYER 0x006aac50
 // STUB: STUDIO 0x00809aa0
 void FriendService::setBreakFriendUrl(std::string arg1)
 {
+	STUB(0x809aa0);
 }
 
+// STUB: PLAYER 0x006aacf0
 // STUB: STUDIO 0x00809b40
 void FriendService::setGetFriendsUrl(std::string arg1)
 {
+	STUB(0x809b40);
 }
 
-// STUB: STUDIO 0x00809860
-void FriendService::setEnabled(bool arg1)
+// FUNCTION: PLAYER 0x006aaa10
+// FUNCTION: STUDIO 0x00809860
+void FriendService::setEnable(bool value)
 {
+	enable = value;
 }
 
 void FriendService::setFriendsOnlineUrl(std::string arg1)
 {
+	STUB(0x7f0000ca);
 }
 }

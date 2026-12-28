@@ -27,6 +27,6 @@ BodyForce::BodyForce() {}
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::BoundProp<G3D::Vector3> prop_force("force", "Goals", &BodyForce::force);
+static Reflection::BoundProp<G3D::Vector3> prop_ForceDeprecated("force", "Goals", &BodyForce::getBodyForce);
 
 }

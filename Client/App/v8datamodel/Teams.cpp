@@ -184,19 +184,47 @@ namespace RBX {
 
 }
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8Tree/Instance.h"
 namespace RBX {
-static Reflection::BoundFuncDesc<Teams, void()> func_RebalanceTeams(&Teams::rebalanceTeams, "RebalanceTeams", Security::None);
-static Reflection::BoundFuncDesc<Teams, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>()> func_GetTeams(&Teams::getTeams, "GetTeams", Security::None);
+static Reflection::BoundFuncDesc<Teams, void()> teams_rebalanceTeamsFunction(&Teams::rebalanceTeams, "RebalanceTeams", Security::None);
+static Reflection::BoundFuncDesc<Teams, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>()> func_teams(&Teams::getTeams, "GetTeams", Security::None);
 
 void Teams::rebalanceTeams()
 {
+	STUB(0x7f000089);
 }
 
 boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Teams::getTeams()
 {
-	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
+	STUB(0x7f00008a);
+	return teams.read();
+}
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+// STUB: PLAYER 0x007a4790
+// STUB: STUDIO 0x008a3080
+void Teams::onChildAdded(Instance* child)
+{
+	if (Team* t = Instance::fastDynamicCast<Team>(child))
+	{
+		boost::shared_ptr<Instances>& c = teams.write();
+		c->push_back(shared_from(t));
+	}
+}
+
+// STUB: PLAYER 0x007a48c0
+// STUB: STUDIO 0x008a31b0
+void Teams::onChildRemoving(Instance* child)
+{
+	if (Team* t = Instance::fastDynamicCast<Team>(child))
+	{
+		boost::shared_ptr<Instances>& c = teams.write();
+		c->erase(std::find(c->begin(), c->end(), shared_from(t)));
+	}
 }
 }

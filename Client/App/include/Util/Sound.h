@@ -29,6 +29,8 @@ namespace RBX
 			int useCounter;
 			SoundId soundId;
 			bool is3D;
+	public:
+		~Sound();
 		};
 
 	} // namespace Soundscape

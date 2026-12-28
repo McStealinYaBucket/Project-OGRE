@@ -149,23 +149,23 @@ namespace RBX {
 	public:
 		RBX::Camera::CameraType getCameraType() const;
 		void setCameraType(RBX::Camera::CameraType value);
-		G3D::CoordinateFrame getCoordinateFrame() const;
-		void setCoordinateFrame(G3D::CoordinateFrame value);
-		G3D::CoordinateFrame getFocus() const;
-		void setFocus(G3D::CoordinateFrame value);
-		float getFieldOfView() const;
-		void setFieldOfView(float value);
-		RBX::Instance* getCameraSubject() const;
+		G3D::CoordinateFrame getCameraCoordinateFrame() const;
+		void setCameraCoordinateFrame(G3D::CoordinateFrame value);
+		G3D::CoordinateFrame getCameraFocus() const;
+		void setCameraFocus(G3D::CoordinateFrame value);
+		float getFieldOfViewDegrees() const;
+		void setFieldOfViewDegrees(float value);
+		RBX::Instance* getCameraSubjectInstanceDangerous() const;
 		void setCameraSubject(RBX::Instance* value);
 		void setRoll(float arg1);
-		float getRoll();
+		float getRollSlow();
 		float getTiltSpeed();
 		float getPanSpeed();
 		void setCameraPanMode_reflected(RBX::Camera::CameraPanMode arg1);
 		bool zoom_2013(float arg1);
 		void panUnits(int arg1);
 		bool tiltUnits(int arg1);
-		void interpolate(G3D::CoordinateFrame arg1, G3D::CoordinateFrame arg2, float arg3);
+		void beginCameraInterpolation(G3D::CoordinateFrame arg1, G3D::CoordinateFrame arg2, float arg3);
 	};
 
 } // namespace RBX

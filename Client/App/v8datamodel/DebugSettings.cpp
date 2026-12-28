@@ -185,383 +185,492 @@ DebugSettings::DebugSettings()
 
 DECOMP_SIZE_ASSERT(RBX::DebugSettings, 0x7c);
 
+#include "Network/Player.h"
+#include "Util/Http.h"
+#include "Util/Profiling.h"
+#include "V8DataModel/DataModel.h"
+#include "rbx/ProcessPerfCounter.h"
+#include "rbx/SystemUtil.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "rbx/rbxtime.h"
 namespace RBX {
 static Reflection::PropDescriptor<DebugSettings, std::string> prop_RobloxVersion("RobloxVersion", "Profile", &DebugSettings::getRobloxVersion, NULL);
 static Reflection::PropDescriptor<DebugSettings, std::string> prop_RobloxProductName("RobloxProductName", "Profile", &DebugSettings::getRobloxProductName, NULL);
-static Reflection::PropDescriptor<DebugSettings, float> prop_VertexShaderModel("VertexShaderModel", "Profile", &DebugSettings::getVertexShaderModel, NULL);
-static Reflection::PropDescriptor<DebugSettings, float> prop_PixelShaderModel("PixelShaderModel", "Profile", &DebugSettings::getPixelShaderModel, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_VideoMemory("VideoMemory", "Profile", &DebugSettings::getVideoMemory, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_CpuSpeed("CpuSpeed", "Profile", &DebugSettings::getCpuSpeed, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_CpuCount("CpuCount", "Profile", &DebugSettings::getCpuCount, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_OsPlatformId("OsPlatformId", "Profile", &DebugSettings::getOsPlatformId, NULL);
-static Reflection::PropDescriptor<DebugSettings, std::string> prop_OsPlatform("OsPlatform", "Profile", &DebugSettings::getOsPlatform, NULL);
-static Reflection::PropDescriptor<DebugSettings, std::string> prop_OsVer("OsVer", "Profile", &DebugSettings::getOsVer, NULL);
-static Reflection::PropDescriptor<DebugSettings, bool> prop_OsIs64Bit("OsIs64Bit", "Profile", &DebugSettings::getOsIs64Bit, NULL);
-static Reflection::PropDescriptor<DebugSettings, std::string> prop_SystemProductName("SystemProductName", "Profile", &DebugSettings::getSystemProductName, NULL);
-static Reflection::PropDescriptor<DebugSettings, std::string> prop_GfxCard("GfxCard", "Profile", &DebugSettings::getGfxCard, NULL);
-static Reflection::PropDescriptor<DebugSettings, std::string> prop_CPU("CPU", "Profile", &DebugSettings::getCPU, NULL);
-static Reflection::PropDescriptor<DebugSettings, std::string> prop_SIMD("SIMD", "Profile", &DebugSettings::getSIMD, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_RAM("RAM", "Profile", &DebugSettings::getRAM, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_TotalPhysicalMemory("TotalPhysicalMemory", "Profile", &DebugSettings::getTotalPhysicalMemory, NULL);
-static Reflection::PropDescriptor<DebugSettings, std::string> prop_Resolution("Resolution", "Profile", &DebugSettings::getResolution, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_NameDatabaseSize("NameDatabaseSize", "Performance", &DebugSettings::getNameDatabaseSize, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_NameDatabaseBytes("NameDatabaseBytes", "Performance", &DebugSettings::getNameDatabaseBytes, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_AvailablePhysicalMemory("AvailablePhysicalMemory", "Performance", &DebugSettings::getAvailablePhysicalMemory, NULL);
+static Reflection::PropDescriptor<DebugSettings, float> prop_getVertexShaderModel("VertexShaderModel", "Profile", &DebugSettings::getVertexShaderModel, NULL);
+static Reflection::PropDescriptor<DebugSettings, float> prop_getPixelShaderModel("PixelShaderModel", "Profile", &DebugSettings::getPixelShaderModel, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_videoMemory("VideoMemory", "Profile", &DebugSettings::getVideoMemory, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_cpuSpeed("CpuSpeed", "Profile", &DebugSettings::cpuSpeed, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_cpuCount("CpuCount", "Profile", &DebugSettings::cpuCount, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_osPlatformId("OsPlatformId", "Profile", &DebugSettings::osPlatformId, NULL);
+static Reflection::PropDescriptor<DebugSettings, std::string> prop_osPlatform("OsPlatform", "Profile", &DebugSettings::osPlatform, NULL);
+static Reflection::PropDescriptor<DebugSettings, std::string> prop_osVer("OsVer", "Profile", &DebugSettings::osVer, NULL);
+static Reflection::PropDescriptor<DebugSettings, bool> prop_osIs64Bit("OsIs64Bit", "Profile", &DebugSettings::osIs64Bit, NULL);
+static Reflection::PropDescriptor<DebugSettings, std::string> prop_systemProductName("SystemProductName", "Profile", &DebugSettings::systemProductName, NULL);
+static Reflection::PropDescriptor<DebugSettings, std::string> prop_gfxcard("GfxCard", "Profile", &DebugSettings::getGfxCard, NULL);
+static Reflection::PropDescriptor<DebugSettings, std::string> prop_cpu("CPU", "Profile", &DebugSettings::cpu, NULL);
+static Reflection::PropDescriptor<DebugSettings, std::string> prop_simd("SIMD", "Profile", &DebugSettings::simd, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_ram("RAM", "Profile", &DebugSettings::totalPhysicalMemory, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_totalPhysicalMemory("TotalPhysicalMemory", "Profile", &DebugSettings::getTotalPhysicalMemory, NULL);
+static Reflection::PropDescriptor<DebugSettings, std::string> prop_resolution("Resolution", "Profile", &DebugSettings::resolution, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_sfjsdlkfjlk("NameDatabaseSize", "Performance", &DebugSettings::nameDatabaseSize, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_sfjsdlkgflk("NameDatabaseBytes", "Performance", &DebugSettings::nameDatabaseBytes, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_availablePhysicalMemory("AvailablePhysicalMemory", "Performance", &DebugSettings::availablePhysicalMemory, NULL);
 static Reflection::PropDescriptor<DebugSettings, double> prop_ElapsedTime("ElapsedTime", "Performance", &DebugSettings::getElapsedTime, NULL);
-static Reflection::PropDescriptor<DebugSettings, double> prop_ProcessCores("ProcessCores", "Performance", &DebugSettings::getProcessCores, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_TotalProcessorTime("TotalProcessorTime", "Performance", &DebugSettings::getTotalProcessorTime, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_ProcessorTime("ProcessorTime", "Performance", &DebugSettings::getProcessorTime, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_PrivateBytes("PrivateBytes", "Performance", &DebugSettings::getPrivateBytes, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_PrivateWorkingSetBytes("PrivateWorkingSetBytes", "Performance", &DebugSettings::getPrivateWorkingSetBytes, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_VirtualBytes("VirtualBytes", "Performance", &DebugSettings::getVirtualBytes, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_PageFileBytes("PageFileBytes", "Performance", &DebugSettings::getPageFileBytes, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_PageFaultsPerSecond("PageFaultsPerSecond", "Performance", &DebugSettings::getPageFaultsPerSecond, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_InstanceCount("InstanceCount", "Performance", &DebugSettings::getInstanceCount, NULL);
+static Reflection::PropDescriptor<DebugSettings, double> prop_ProcessCores("ProcessCores", "Performance", &DebugSettings::processCores, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_TotalProcessorTime("TotalProcessorTime", "Performance", &DebugSettings::totalProcessorTime, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_ProcessorTime("ProcessorTime", "Performance", &DebugSettings::processorTime, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_PrivateBytes("PrivateBytes", "Performance", &DebugSettings::privateBytes, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_PrivateWorkingSetBytes("PrivateWorkingSetBytes", "Performance", &DebugSettings::privateWorkingSetBytes, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_VirtualBytes("VirtualBytes", "Performance", &DebugSettings::GetVirtualBytes, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_PageFileBytes("PageFileBytes", "Performance", &DebugSettings::GetPageFileBytes, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_PageFaultsPerSecond("PageFaultsPerSecond", "Performance", &DebugSettings::GetPageFaultsPerSecond, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_InstanceCount("InstanceCount", "Performance", &DebugSettings::instanceCount, NULL);
 static Reflection::PropDescriptor<DebugSettings, int> prop_PlayerCount("PlayerCount", "Performance", &DebugSettings::getPlayerCount, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_DataModel("DataModel", "Performance", &DebugSettings::getDataModel, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_JobCount("JobCount", "Performance", &DebugSettings::getJobCount, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_CdnSuccessCount("CdnSuccessCount", "Performance", &DebugSettings::getCdnSuccessCount, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_CdnFailureCount("CdnFailureCount", "Performance", &DebugSettings::getCdnFailureCount, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_AltCdnSuccessCount("AltCdnSuccessCount", "Performance", &DebugSettings::getAltCdnSuccessCount, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_AltCdnFailureCount("AltCdnFailureCount", "Performance", &DebugSettings::getAltCdnFailureCount, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_BlockMeshSize("BlockMeshSize", "Performance", &DebugSettings::getBlockMeshSize, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_DataModelCount("DataModel", "Performance", &DebugSettings::getDataModelCount, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_JobCount("JobCount", "Performance", &DebugSettings::jobCount, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_CdnSuccesses("CdnSuccessCount", "Performance", &DebugSettings::getCdnSuccessCount, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_CdnFailures("CdnFailureCount", "Performance", &DebugSettings::getCdnFailureCount, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_AltCdnSuccesses("AltCdnSuccessCount", "Performance", &DebugSettings::getAlternateCdnSuccessCount, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_AltCdnFailures("AltCdnFailureCount", "Performance", &DebugSettings::getAlternateCdnFailureCount, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_blockMeshMapSize("BlockMeshSize", "Performance", &DebugSettings::getBlockMeshMapCount, NULL);
 static Reflection::PropDescriptor<DebugSettings, double> prop_LastCdnFailureTimeSpan("LastCdnFailureTimeSpan", "Performance", &DebugSettings::getLastCdnFailureTimeSpan, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_RobloxSuccessCount("RobloxSuccessCount", "Performance", &DebugSettings::getRobloxSuccessCount, NULL);
-static Reflection::PropDescriptor<DebugSettings, int> prop_RobloxFailureCount("RobloxFailureCount", "Performance", &DebugSettings::getRobloxFailureCount, NULL);
-static Reflection::PropDescriptor<DebugSettings, double> prop_RobloxRespoceTime("RobloxRespoceTime", "Performance", &DebugSettings::getRobloxRespoceTime, NULL);
-static Reflection::PropDescriptor<DebugSettings, double> prop_CdnResponceTime("CdnResponceTime", "Performance", &DebugSettings::getCdnResponceTime, NULL);
-static Reflection::BoundFuncDesc<DebugSettings, boost::shared_ptr<const RBX::Reflection::Tuple>()> func_ResetCdnFailureCounts(&DebugSettings::resetCdnFailureCounts, "ResetCdnFailureCounts", Security::LocalUser);
-static Reflection::EnumPropDescriptor<DebugSettings, RBX::DebugSettings::ErrorReporting> prop_ErrorReporting("ErrorReporting", "Errors", &DebugSettings::getErrorReporting, &DebugSettings::setErrorReporting);
-static Reflection::BoundFuncDesc<DebugSettings, void()> func_LegacyScriptMode(&DebugSettings::legacyScriptMode, "LegacyScriptMode", Security::LocalUser, Reflection::Descriptor::Attributes::deprecated());
-static Reflection::BoundFuncDesc<DebugSettings, void(bool)> func_SetBlockingRemove(&DebugSettings::setBlockingRemove, "SetBlockingRemove", "value", Security::LocalUser);
-static Reflection::PropDescriptor<DebugSettings, bool> prop_IsProfilingEnabled("IsProfilingEnabled", "Benchmarking", &DebugSettings::getIsProfilingEnabled, &DebugSettings::setIsProfilingEnabled);
+static Reflection::PropDescriptor<DebugSettings, int> prop_robloxSuccesses("RobloxSuccessCount", "Performance", &DebugSettings::getRobloxSuccessCount, NULL);
+static Reflection::PropDescriptor<DebugSettings, int> prop_robloxFailures("RobloxFailureCount", "Performance", &DebugSettings::getRobloxFalureCount, NULL);
+static Reflection::PropDescriptor<DebugSettings, double> prop_robloxResponce("RobloxRespoceTime", "Performance", &DebugSettings::getRobloxResponce, NULL);
+static Reflection::PropDescriptor<DebugSettings, double> prop_cdnReponce("CdnResponceTime", "Performance", &DebugSettings::getCdnRespoce, NULL);
+static Reflection::BoundFuncDesc<DebugSettings, boost::shared_ptr<const RBX::Reflection::Tuple>()> prop_ResetCdnFailures(&DebugSettings::resetCdnFailureCounts, "ResetCdnFailureCounts", Security::LocalUser);
+static Reflection::EnumPropDescriptor<DebugSettings, RBX::DebugSettings::ErrorReporting> prop_errorReporting("ErrorReporting", "Errors", &DebugSettings::getErrorReporting, &DebugSettings::setErrorReporting);
+static Reflection::BoundFuncDesc<DebugSettings, void()> func_LegacyScriptMode(&DebugSettings::noOpt, "LegacyScriptMode", Security::LocalUser, Reflection::Descriptor::Attributes::deprecated());
+static Reflection::BoundFuncDesc<DebugSettings, void(bool)> func_BlockingRemove(&DebugSettings::setBlockingRemove, "SetBlockingRemove", "value", Security::LocalUser);
+static Reflection::PropDescriptor<DebugSettings, bool> prop_Profiling("IsProfilingEnabled", "Benchmarking", &DebugSettings::getIsProfilingEnabled, &DebugSettings::setIsProfilingEnabled);
 static Reflection::PropDescriptor<DebugSettings, double> prop_ProfilingWindow("ProfilingWindow", "Benchmarking", &DebugSettings::getProfilingWindow, &DebugSettings::setProfilingWindow);
-static Reflection::EnumPropDescriptor<DebugSettings, RBX::Time::SampleMethod> prop_TickCountPreciseOverride("TickCountPreciseOverride", "Benchmarking", &DebugSettings::getTickCountPreciseOverride, &DebugSettings::setTickCountPreciseOverride);
+static Reflection::EnumPropDescriptor<DebugSettings, RBX::Time::SampleMethod> prop_PrecisionOverride("TickCountPreciseOverride", "Benchmarking", &DebugSettings::getTickCountPreciseOverride, &DebugSettings::setTickCountPreciseOverride);
 static Reflection::PropDescriptor<DebugSettings, int> prop_LuaRamLimit("LuaRamLimit", "Limits", &DebugSettings::getLuaRamLimit, &DebugSettings::setLuaRamLimit);
 static Reflection::PropDescriptor<DebugSettings, int> prop_InstanceCountLimit("InstanceCountLimit", "Limits", &DebugSettings::getInstanceCountLimit, &DebugSettings::setInstanceCountLimit);
 static Reflection::PropDescriptor<DebugSettings, bool> prop_EnforceInstanceCountLimit("EnforceInstanceCountLimit", "Limits", &DebugSettings::getEnforceInstanceCountLimit, &DebugSettings::setEnforceInstanceCountLimit);
 
+// STUB: PLAYER 0x005abcb0
 // STUB: STUDIO 0x0060a7c0
 std::string DebugSettings::getRobloxProductName() const
 {
+	STUB(0x60a7c0);
 	return std::string();
 }
 
 float DebugSettings::getVertexShaderModel() const
 {
+	STUB(0x7f00002c);
 	return float();
 }
 
+// STUB: PLAYER 0x00658ea0
 // STUB: STUDIO 0x00773910
 float DebugSettings::getPixelShaderModel() const
 {
+	STUB(0x773910);
 	return float();
 }
 
 int DebugSettings::getVideoMemory() const
 {
+	STUB(0x7f00002d);
 	return int();
 }
 
+// STUB: PLAYER 0x00658f20
 // STUB: STUDIO 0x007739a0
-int DebugSettings::getCpuSpeed() const
+int DebugSettings::cpuSpeed() const
 {
-	return int();
+	return 0;
 }
 
+// STUB: PLAYER 0x00658f80
 // STUB: STUDIO 0x00773a00
-int DebugSettings::getCpuCount() const
+int DebugSettings::cpuCount() const
 {
+	return 1;
+}
+
+int DebugSettings::osPlatformId() const
+{
+	STUB(0x7f00002e);
 	return int();
 }
 
-int DebugSettings::getOsPlatformId() const
-{
-	return int();
-}
-
+// STUB: PLAYER 0x00659050
 // STUB: STUDIO 0x00773ad0
-std::string DebugSettings::getOsPlatform() const
+std::string DebugSettings::osPlatform() const
 {
+	STUB(0x773ad0);
 	return std::string();
 }
 
+// STUB: PLAYER 0x00658fe0
 // STUB: STUDIO 0x00773a60
-std::string DebugSettings::getOsVer() const
+std::string DebugSettings::osVer() const
 {
-	return std::string();
+	STUB(0x773a60);
+	return SystemUtil::osVer();
 }
 
+// STUB: PLAYER 0x00659080
 // STUB: STUDIO 0x00773b00
-bool DebugSettings::getOsIs64Bit() const
+bool DebugSettings::osIs64Bit() const
 {
-	return bool();
+	STUB(0x773b00);
+	return SystemUtil::isCPU64Bit();
 }
 
+// STUB: PLAYER 0x006590b0
 // STUB: STUDIO 0x00773b30
-std::string DebugSettings::getSystemProductName() const
+std::string DebugSettings::systemProductName() const
 {
+	STUB(0x773b30);
 	return std::string();
 }
 
 std::string DebugSettings::getGfxCard() const
 {
+	STUB(0x7f00002f);
 	return std::string();
 }
 
+// STUB: PLAYER 0x006595b0
 // STUB: STUDIO 0x00774030
-std::string DebugSettings::getCPU() const
+std::string DebugSettings::cpu() const
 {
-	return std::string();
+	return "";
 }
 
-// STUB: STUDIO 0x007740d0
-std::string DebugSettings::getSIMD() const
+// FUNCTION: PLAYER 0x00659650
+// FUNCTION: STUDIO 0x007740d0
+std::string DebugSettings::simd() const
 {
-	return std::string();
+	if (G3D::System::hasSSE3())
+		return "SSE3";
+	if (G3D::System::hasSSE2())
+		return "SSE2";
+	if (G3D::System::hasSSE())
+		return "SSE";
+	return "None";
 }
 
-int DebugSettings::getRAM() const
+int DebugSettings::totalPhysicalMemory() const
 {
-	return int();
+	return 0;
 }
 
 int DebugSettings::getTotalPhysicalMemory() const
 {
+	STUB(0x7f000030);
 	return int();
 }
 
+// STUB: PLAYER 0x006597a0
 // STUB: STUDIO 0x00774220
-std::string DebugSettings::getResolution() const
+std::string DebugSettings::resolution() const
 {
-	return std::string();
+	return "";
 }
 
+// STUB: PLAYER 0x00658bb0
 // STUB: STUDIO 0x00773610
-int DebugSettings::getNameDatabaseSize() const
+int DebugSettings::nameDatabaseSize() const
 {
-	return int();
+	STUB(0x773610);
+	return (int) RBX::Name::size();
 }
 
+// STUB: PLAYER 0x00658bc0
 // STUB: STUDIO 0x00773620
-int DebugSettings::getNameDatabaseBytes() const
+int DebugSettings::nameDatabaseBytes() const
 {
-	return int();
+	STUB(0x773620);
+	return (int) RBX::Name::approximateMemoryUsage();
 }
 
+// STUB: PLAYER 0x00659740
 // STUB: STUDIO 0x007741c0
-int DebugSettings::getAvailablePhysicalMemory() const
+int DebugSettings::availablePhysicalMemory() const
 {
-	return int();
+	return 0;
 }
 
+// STUB: PLAYER 0x0065bcc0
 // STUB: STUDIO 0x00775580
 double DebugSettings::getElapsedTime() const
 {
+	STUB(0x775580);
 	return double();
 }
 
+// STUB: PLAYER 0x0065bc30
 // STUB: STUDIO 0x007754f0
-double DebugSettings::getProcessCores() const
+double DebugSettings::processCores() const
 {
+	STUB(0x7754f0);
 	return double();
 }
 
+// STUB: PLAYER 0x0065bd50
 // STUB: STUDIO 0x00775610
-int DebugSettings::getTotalProcessorTime() const
+int DebugSettings::totalProcessorTime() const
 {
+	STUB(0x775610);
 	return int();
 }
 
+// STUB: PLAYER 0x0065bde0
 // STUB: STUDIO 0x007756a0
-int DebugSettings::getProcessorTime() const
+int DebugSettings::processorTime() const
 {
+	STUB(0x7756a0);
 	return int();
 }
 
+// STUB: PLAYER 0x0065be70
 // STUB: STUDIO 0x00775730
-int DebugSettings::getPrivateBytes() const
+int DebugSettings::privateBytes() const
 {
+	STUB(0x775730);
 	return int();
 }
 
+// STUB: PLAYER 0x0065bf00
 // STUB: STUDIO 0x007757c0
-int DebugSettings::getPrivateWorkingSetBytes() const
+int DebugSettings::privateWorkingSetBytes() const
 {
+	STUB(0x7757c0);
 	return int();
 }
 
+// STUB: PLAYER 0x0065bf90
 // STUB: STUDIO 0x00775850
-int DebugSettings::getVirtualBytes() const
+int DebugSettings::GetVirtualBytes() const
 {
+	STUB(0x775850);
 	return int();
 }
 
+// STUB: PLAYER 0x0065c020
 // STUB: STUDIO 0x007758e0
-int DebugSettings::getPageFileBytes() const
+int DebugSettings::GetPageFileBytes() const
 {
+	STUB(0x7758e0);
 	return int();
 }
 
+// STUB: PLAYER 0x0065c0b0
 // STUB: STUDIO 0x00775970
-int DebugSettings::getPageFaultsPerSecond() const
+int DebugSettings::GetPageFaultsPerSecond() const
 {
+	STUB(0x775970);
 	return int();
 }
 
+// STUB: PLAYER 0x00659870
 // STUB: STUDIO 0x007742a0
-int DebugSettings::getInstanceCount() const
+int DebugSettings::instanceCount() const
 {
-	return int();
+	STUB(0x7742a0);
+	return Diagnostics::Countable<Instance>::getCount();
 }
 
+// STUB: PLAYER 0x00659900
 // STUB: STUDIO 0x00774330
 int DebugSettings::getPlayerCount() const
 {
-	return int();
+	STUB(0x774330);
+	return Diagnostics::Countable<Network::Player>::getCount();
 }
 
+// STUB: PLAYER 0x006598f0
 // STUB: STUDIO 0x00774320
-int DebugSettings::getDataModel() const
+int DebugSettings::getDataModelCount() const
 {
-	return int();
+	STUB(0x774320);
+	return Diagnostics::Countable<DataModel>::getCount();
 }
 
+// STUB: PLAYER 0x00659880
 // STUB: STUDIO 0x007742b0
-int DebugSettings::getJobCount() const
+int DebugSettings::jobCount() const
 {
-	return int();
+	STUB(0x7742b0);
+	return Diagnostics::Countable<TaskScheduler::Job>::getCount();
 }
 
+// STUB: PLAYER 0x00658dd0
 // STUB: STUDIO 0x00773840
 int DebugSettings::getCdnSuccessCount() const
 {
+	STUB(0x773840);
 	return int();
 }
 
+// STUB: PLAYER 0x00658de0
 // STUB: STUDIO 0x00773850
 int DebugSettings::getCdnFailureCount() const
 {
+	STUB(0x773850);
 	return int();
 }
 
+// STUB: PLAYER 0x00658df0
 // STUB: STUDIO 0x00773860
-int DebugSettings::getAltCdnSuccessCount() const
+int DebugSettings::getAlternateCdnSuccessCount() const
 {
+	STUB(0x773860);
 	return int();
 }
 
+// STUB: PLAYER 0x00658e00
 // STUB: STUDIO 0x00773870
-int DebugSettings::getAltCdnFailureCount() const
+int DebugSettings::getAlternateCdnFailureCount() const
 {
+	STUB(0x773870);
 	return int();
 }
 
+// STUB: PLAYER 0x0065fb20
 // STUB: STUDIO 0x00778aa0
-int DebugSettings::getBlockMeshSize() const
+int DebugSettings::getBlockMeshMapCount() const
 {
+	STUB(0x778aa0);
 	return int();
 }
 
+// STUB: PLAYER 0x00658e30
 // STUB: STUDIO 0x007738a0
 double DebugSettings::getLastCdnFailureTimeSpan() const
 {
+	STUB(0x7738a0);
 	return double();
 }
 
+// STUB: PLAYER 0x00658e10
 // STUB: STUDIO 0x00773880
 int DebugSettings::getRobloxSuccessCount() const
 {
+	STUB(0x773880);
 	return int();
 }
 
+// STUB: PLAYER 0x00658e20
 // STUB: STUDIO 0x00773890
-int DebugSettings::getRobloxFailureCount() const
+int DebugSettings::getRobloxFalureCount() const
 {
+	STUB(0x773890);
 	return int();
 }
 
+// STUB: PLAYER 0x0065aa60
 // STUB: STUDIO 0x00775450
-double DebugSettings::getRobloxRespoceTime() const
+double DebugSettings::getRobloxResponce() const
 {
+	STUB(0x775450);
 	return double();
 }
 
+// STUB: PLAYER 0x0065aab0
 // STUB: STUDIO 0x007754a0
-double DebugSettings::getCdnResponceTime() const
+double DebugSettings::getCdnRespoce() const
 {
+	STUB(0x7754a0);
 	return double();
 }
 
+// STUB: PLAYER 0x0065e830
 // STUB: STUDIO 0x007778d0
 boost::shared_ptr<const RBX::Reflection::Tuple> DebugSettings::resetCdnFailureCounts()
 {
+	STUB(0x7778d0);
 	return boost::shared_ptr<const RBX::Reflection::Tuple>();
 }
 
 RBX::DebugSettings::ErrorReporting DebugSettings::getErrorReporting() const
 {
+	STUB(0x7f000031);
 	return RBX::DebugSettings::ErrorReporting();
 }
 
+// STUB: PLAYER 0x00658e80
 // STUB: STUDIO 0x007738f0
 void DebugSettings::setErrorReporting(RBX::DebugSettings::ErrorReporting value)
 {
+	STUB(0x7738f0);
 }
 
-void DebugSettings::legacyScriptMode()
+void DebugSettings::noOpt()
 {
+	STUB(0x7f000032);
 }
 
+// STUB: PLAYER 0x00658b10
 // STUB: STUDIO 0x00773570
 void DebugSettings::setBlockingRemove(bool arg1)
 {
+	STUB(0x773570);
 }
 
+// STUB: PLAYER 0x00658e40
 // STUB: STUDIO 0x007738b0
 bool DebugSettings::getIsProfilingEnabled() const
 {
-	return bool();
+	STUB(0x7738b0);
+	return Profiling::isEnabled();
 }
 
-// STUB: STUDIO 0x007738c0
+// FUNCTION: PLAYER 0x00658e50
+// FUNCTION: STUDIO 0x007738c0
 void DebugSettings::setIsProfilingEnabled(bool value)
 {
+	Profiling::setEnabled(value);
 }
 
-// STUB: STUDIO 0x007738d0
+// FUNCTION: PLAYER 0x00658e60
+// FUNCTION: STUDIO 0x007738d0
 double DebugSettings::getProfilingWindow() const
 {
-	return double();
+	return Profiling::Profiler::profilingWindow;
 }
 
-// STUB: STUDIO 0x007738e0
+// FUNCTION: PLAYER 0x00658e70
+// FUNCTION: STUDIO 0x007738e0
 void DebugSettings::setProfilingWindow(double value)
 {
+	Profiling::Profiler::profilingWindow = value;
 }
 
-// STUB: STUDIO 0x00773580
+// FUNCTION: PLAYER 0x00658b20
+// FUNCTION: STUDIO 0x00773580
 RBX::Time::SampleMethod DebugSettings::getTickCountPreciseOverride() const
 {
-	return RBX::Time::SampleMethod();
+			return Time::preciseOverride;
+
 }
 
-// STUB: STUDIO 0x00773590
+// FUNCTION: PLAYER 0x00658b30
+// FUNCTION: STUDIO 0x00773590
 void DebugSettings::setTickCountPreciseOverride(RBX::Time::SampleMethod value)
 {
+			Time::preciseOverride = value;
+
 }
 
+// STUB: PLAYER 0x00658c30
 // STUB: STUDIO 0x00773690
 int DebugSettings::getLuaRamLimit() const
 {
+	STUB(0x773690);
 	return int();
 }
 
+// STUB: PLAYER 0x00658c40
 // STUB: STUDIO 0x007736a0
 void DebugSettings::setLuaRamLimit(int value)
 {
+	STUB(0x7736a0);
 }
 }

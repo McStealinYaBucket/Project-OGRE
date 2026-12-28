@@ -500,184 +500,246 @@ template<> TypeRegistrar<Network::Players::PlayerChatType> TypeRegistrar<Network
 #include "FastLog.h"
 DYNAMIC_FASTFLAGVARIABLE(CrispSecurityEventLogging, false)
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8DataModel/ChatOption.h"
 #include "V8Tree/Instance.h"
 namespace RBX { namespace Network {
-static Reflection::PropDescriptor<Players, int> prop_NumPlayers("NumPlayers", "Data", &Players::getNumPlayers, NULL, Reflection::PropertyDescriptor::UI);
-static Reflection::PropDescriptor<Players, int> prop_numPlayers("numPlayers", "Data", &Players::getNumPlayers, NULL, Reflection::PropertyDescriptor::Attributes::deprecated(prop_NumPlayers, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING));
-static Reflection::PropDescriptor<Players, int> prop_MaxPlayers("MaxPlayers", "Data", &Players::getMaxPlayers, &Players::setMaxPlayers, Reflection::PropertyDescriptor::UI, Security::Roblox);
-static Reflection::RefPropDescriptor<Players, RBX::Instance> prop_LocalPlayer("LocalPlayer", "Data", &Players::getLocalPlayer, NULL, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING);
-static Reflection::RefPropDescriptor<Players, RBX::Instance> prop_localPlayer("localPlayer", "Data", &Players::getLocalPlayer, NULL, Reflection::PropertyDescriptor::Attributes::deprecated(prop_LocalPlayer, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING));
-static Reflection::BoundFuncDesc<Players, boost::shared_ptr<RBX::Instance>(int)> func_GetPlayerByID(&Players::getPlayerByID_reflected, "GetPlayerByID", "userID", Security::LocalUser);
-static Reflection::PropDescriptor<Players, bool> prop_CharacterAutoLoads("CharacterAutoLoads", "Behavior", &Players::getCharacterAutoLoads, &Players::setCharacterAutoLoads);
-static Reflection::BoundFuncDesc<Players, void(std::string)> func_Chat(&Players::chat_reflected, "Chat", "message", Security::LocalUser);
-static Reflection::BoundFuncDesc<Players, void(std::string)> func_TeamChat(&Players::teamChat, "TeamChat", "message", Security::LocalUser);
-static Reflection::BoundFuncDesc<Players, void(std::string, boost::shared_ptr<RBX::Instance>)> func_WhisperChat(&Players::whisperChat, "WhisperChat", "message", "player", Security::LocalUser);
-static Reflection::BoundFuncDesc<Players, void(boost::shared_ptr<RBX::Instance>, std::string, std::string)> func_ReportAbuse(&Players::reportAbuse, "ReportAbuse", "player", "reason", "optionalMessage", Security::LocalUser);
+static Reflection::PropDescriptor<Players, int> propPlayerCount("NumPlayers", "Data", &Players::getNumPlayers, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::PropDescriptor<Players, int> depPlayerCount("numPlayers", "Data", &Players::getNumPlayers, NULL, Reflection::PropertyDescriptor::Attributes::deprecated(propPlayerCount, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING));
+static Reflection::PropDescriptor<Players, int> propPlayerMaxCount("MaxPlayers", "Data", &Players::getMaxPlayers, &Players::setMaxPlayers, Reflection::PropertyDescriptor::UI, Security::Roblox);
+static Reflection::RefPropDescriptor<Players, RBX::Instance> propLocalPlayer("LocalPlayer", "Data", &Players::getLocalPlayerDangerous, NULL, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING);
+static Reflection::RefPropDescriptor<Players, RBX::Instance> dep_propLocalPlayer("localPlayer", "Data", &Players::getLocalPlayerDangerous, NULL, Reflection::PropertyDescriptor::Attributes::deprecated(propLocalPlayer, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING));
+static Reflection::BoundFuncDesc<Players, boost::shared_ptr<RBX::Instance>(int)> func_GetPlayerByIdDeprecated(&Players::getPlayerInstanceByID, "GetPlayerByID", "userID", Security::LocalUser);
+static Reflection::PropDescriptor<Players, bool> propCharacterAutoSpawn("CharacterAutoLoads", "Behavior", &Players::getCharacterAutoSpawnProperty, &Players::setCharacterAutoSpawnProperty);
+static Reflection::BoundFuncDesc<Players, void(std::string)> funcChat(&Players::chat_reflected, "Chat", "message", Security::LocalUser);
+static Reflection::BoundFuncDesc<Players, void(std::string)> funcTeamChat(&Players::teamChat, "TeamChat", "message", Security::LocalUser);
+static Reflection::BoundFuncDesc<Players, void(std::string, boost::shared_ptr<RBX::Instance>)> funcPlayerChat(&Players::whisperChat, "WhisperChat", "message", "player", Security::LocalUser);
+static Reflection::BoundFuncDesc<Players, void(boost::shared_ptr<RBX::Instance>, std::string, std::string)> funcReportAbuse(&Players::reportAbuseLua, "ReportAbuse", "player", "reason", "optionalMessage", Security::LocalUser);
 static Reflection::BoundFuncDesc<Players, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>()> func_GetPlayers(&Players::getPlayers, "GetPlayers", Security::None);
-static Reflection::BoundFuncDesc<Players, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>()> func_players(&Players::players_2013, "players", Security::None, Reflection::Descriptor::Attributes::deprecated(func_GetPlayers));
-static Reflection::BoundFuncDesc<Players, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>()> func_getPlayers(&Players::getPlayers_2013, "getPlayers", Security::None, Reflection::Descriptor::Attributes::deprecated(func_GetPlayers));
-static Reflection::BoundFuncDesc<Players, boost::shared_ptr<RBX::Instance>(int)> func_CreateLocalPlayer(&Players::createLocalPlayer, "CreateLocalPlayer", "userId", Security::LocalUser);
-static Reflection::BoundFuncDesc<Players, void(std::string)> func_SetAbuseReportUrl(&Players::setAbuseReportUrl, "SetAbuseReportUrl", "url", Security::Roblox);
-static Reflection::BoundFuncDesc<Players, void(std::string)> func_SetChatFilterUrl(&Players::setChatFilterUrl, "SetChatFilterUrl", "url", Security::Roblox);
-static Reflection::BoundFuncDesc<Players, void(std::string)> func_SetBuildUserPermissionsUrl(&Players::setBuildUserPermissionsUrl, "SetBuildUserPermissionsUrl", "url", Security::Roblox);
-static Reflection::BoundFuncDesc<Players, boost::shared_ptr<RBX::Instance>(boost::shared_ptr<RBX::Instance>)> func_GetPlayerFromCharacter(&Players::getPlayerFromCharacter, "GetPlayerFromCharacter", "character", Security::None);
-static Reflection::BoundFuncDesc<Players, boost::shared_ptr<RBX::Instance>(boost::shared_ptr<RBX::Instance>)> func_playerFromCharacter(&Players::playerFromCharacter_reflected, "playerFromCharacter", "character", Security::None, Reflection::Descriptor::Attributes::deprecated(func_GetPlayerFromCharacter));
-static Reflection::BoundFuncDesc<Players, boost::shared_ptr<RBX::Instance>(boost::shared_ptr<RBX::Instance>)> func_getPlayerFromCharacter(&Players::getPlayerFromCharacter_2013, "getPlayerFromCharacter", "character", Security::None, Reflection::Descriptor::Attributes::deprecated(func_GetPlayerFromCharacter));
-static Reflection::BoundFuncDesc<Players, void(std::string)> func_SetSysStatsUrl(&Players::setSysStatsUrl, "SetSysStatsUrl", "url", Security::LocalUser);
-static Reflection::BoundFuncDesc<Players, void(std::string)> func_SetSysStatsUrlId(&Players::setSysStatsUrlId, "SetSysStatsUrlId", "urlId", Security::LocalUser);
-static Reflection::BoundFuncDesc<Players, void(std::string)> func_SetLoadDataUrl(&Players::setLoadDataUrl, "SetLoadDataUrl", "url", Security::LocalUser);
-static Reflection::BoundFuncDesc<Players, void(std::string)> func_SetSaveDataUrl(&Players::setSaveDataUrl, "SetSaveDataUrl", "url", Security::LocalUser);
-static Reflection::BoundFuncDesc<Players, void(std::string)> func_SetSaveLeaderboardDataUrl(&Players::setSaveLeaderboardDataUrl, "SetSaveLeaderboardDataUrl", "url", Security::LocalUser);
-static Reflection::BoundFuncDesc<Players, void(std::string)> func_AddLeaderboardKey(&Players::addLeaderboardKey, "AddLeaderboardKey", "key", Security::LocalUser);
-static Reflection::BoundFuncDesc<Players, void(RBX::Network::Players::ChatOption)> func_SetChatStyle(&Players::setChatStyle, "SetChatStyle", "style", (RBX::Network::Players::ChatOption)0, Security::LocalUser);
-static Reflection::PropDescriptor<Players, bool> prop_ClassicChat("ClassicChat", "Data", &Players::getClassicChat, NULL, Reflection::PropertyDescriptor::UI);
-static Reflection::PropDescriptor<Players, bool> prop_BubbleChat("BubbleChat", "Data", &Players::getBubbleChat, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::BoundFuncDesc<Players, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>()> dep_players(&Players::players_2013, "players", Security::None, Reflection::Descriptor::Attributes::deprecated(func_GetPlayers));
+static Reflection::BoundFuncDesc<Players, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>()> dep_getPlayers(&Players::getPlayers_2013, "getPlayers", Security::None, Reflection::Descriptor::Attributes::deprecated(func_GetPlayers));
+static Reflection::BoundFuncDesc<Players, boost::shared_ptr<RBX::Instance>(int)> func_createLocalPlayer(&Players::createLocalPlayer, "CreateLocalPlayer", "userId", Security::LocalUser);
+static Reflection::BoundFuncDesc<Players, void(std::string)> func_setAbuseReportUrl(&Players::setAbuseReportUrl, "SetAbuseReportUrl", "url", Security::Roblox);
+static Reflection::BoundFuncDesc<Players, void(std::string)> func_setChatFilterUrl(&Players::setChatFilterUrl, "SetChatFilterUrl", "url", Security::Roblox);
+static Reflection::BoundFuncDesc<Players, void(std::string)> func_setBuildUserPermissionsUrl(&Players::setBuildUserPermissionsUrl, "SetBuildUserPermissionsUrl", "url", Security::Roblox);
+static Reflection::BoundFuncDesc<Players, boost::shared_ptr<RBX::Instance>(boost::shared_ptr<RBX::Instance>)> func_playerFromCharacter(&Players::getPlayerFromCharacter, "GetPlayerFromCharacter", "character", Security::None);
+static Reflection::BoundFuncDesc<Players, boost::shared_ptr<RBX::Instance>(boost::shared_ptr<RBX::Instance>)> func_playerFromCharacterOld(&Players::playerFromCharacter_reflected, "playerFromCharacter", "character", Security::None, Reflection::Descriptor::Attributes::deprecated(func_playerFromCharacter));
+static Reflection::BoundFuncDesc<Players, boost::shared_ptr<RBX::Instance>(boost::shared_ptr<RBX::Instance>)> dep_playerFromCharacter(&Players::getPlayerFromCharacter_2013, "getPlayerFromCharacter", "character", Security::None, Reflection::Descriptor::Attributes::deprecated(func_playerFromCharacter));
+static Reflection::BoundFuncDesc<Players, void(std::string)> func_setSysStatsUrl(&Players::setSysStatsUrl, "SetSysStatsUrl", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<Players, void(std::string)> func_setSysHash(&Players::setSysHash, "SetSysStatsUrlId", "urlId", Security::LocalUser);
+static Reflection::BoundFuncDesc<Players, void(std::string)> func_setLoadDataUrl(&Players::setLoadDataUrl, "SetLoadDataUrl", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<Players, void(std::string)> func_setSaveDataUrl(&Players::setSaveDataUrl, "SetSaveDataUrl", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<Players, void(std::string)> func_setSaveLeaderboardDataUrl(&Players::setSaveLeaderboardDataUrl, "SetSaveLeaderboardDataUrl", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<Players, void(std::string)> func_addLeaderboardKey(&Players::addLeaderboardKey, "AddLeaderboardKey", "key", Security::LocalUser);
+static Reflection::BoundFuncDesc<Players, void(RBX::Network::Players::ChatOption)> func_setChatOption(&Players::setChatOption, "SetChatStyle", "style", (RBX::Network::Players::ChatOption)0, Security::LocalUser);
+static Reflection::PropDescriptor<Players, bool> propClassicChat("ClassicChat", "Data", &Players::getClassicChat, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::PropDescriptor<Players, bool> propBubbleChat("BubbleChat", "Data", &Players::getBubbleChat, NULL, Reflection::PropertyDescriptor::UI);
 
 int Players::getMaxPlayers() const
 {
+	STUB(0x7f0000d8);
 	return int();
 }
 
+// STUB: PLAYER 0x00559250
 // STUB: STUDIO 0x005b7d10
 void Players::setMaxPlayers(int value)
 {
+	STUB(0x5b7d10);
 }
 
-RBX::Instance* Players::getLocalPlayer() const
+RBX::Instance* Players::getLocalPlayerDangerous() const
 {
-	return NULL;
+	STUB(0x7f0000d9);
+	return localPlayer.get();
 }
 
-// STUB: STUDIO 0x005bde90
-boost::shared_ptr<RBX::Instance> Players::getPlayerByID_reflected(int arg1)
+// FUNCTION: PLAYER 0x0055de10
+// FUNCTION: STUDIO 0x005bde90
+boost::shared_ptr<RBX::Instance> Players::getPlayerInstanceByID(int userID)
 {
-	return boost::shared_ptr<RBX::Instance>();
+	return getPlayerByID(userID);
 }
 
-// STUB: STUDIO 0x005b7af0
-bool Players::getCharacterAutoLoads() const
+// FUNCTION: PLAYER 0x00527470
+// FUNCTION: STUDIO 0x005b7af0
+bool Players::getCharacterAutoSpawnProperty() const
 {
-	return bool();
+	return characterAutoSpawn;
 }
 
-// STUB: STUDIO 0x005b8220
-void Players::setCharacterAutoLoads(bool value)
+// FUNCTION: PLAYER 0x00559760
+// FUNCTION: STUDIO 0x005b8220
+void Players::setCharacterAutoSpawnProperty(bool value)
 {
+	if(value != characterAutoSpawn)
+	{
+		characterAutoSpawn = value;
+		raisePropertyChanged(propCharacterAutoSpawn);
+	}
 }
 
+// STUB: PLAYER 0x0056e4f0
 // STUB: STUDIO 0x005d45f0
 void Players::chat_reflected(std::string arg1)
 {
+	STUB(0x5d45f0);
 }
 
+// STUB: PLAYER 0x0056e2e0
 // STUB: STUDIO 0x005d43e0
 void Players::teamChat(std::string arg1)
 {
+	STUB(0x5d43e0);
 }
 
+// STUB: PLAYER 0x0056df40
 // STUB: STUDIO 0x005d4040
 void Players::whisperChat(std::string arg1, boost::shared_ptr<RBX::Instance> arg2)
 {
+	STUB(0x5d4040);
 }
 
+// STUB: PLAYER 0x00569080
 // STUB: STUDIO 0x005cd280
-void Players::reportAbuse(boost::shared_ptr<RBX::Instance> arg1, std::string arg2, std::string arg3)
+void Players::reportAbuseLua(boost::shared_ptr<RBX::Instance> instance, std::string reason, std::string comment)
 {
+	STUB(0x5cd280);
 }
 
 boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Players::getPlayers()
 {
-	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
+	STUB(0x7f0000da);
+	return players.read();
 }
 
 boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Players::players_2013()
 {
+	STUB(0x7f0000db);
 	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
 }
 
 boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Players::getPlayers_2013()
 {
+	STUB(0x7f0000dc);
 	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
 }
 
+// STUB: PLAYER 0x0056dc20
 // STUB: STUDIO 0x005d3d20
 boost::shared_ptr<RBX::Instance> Players::createLocalPlayer(int arg1)
 {
+	STUB(0x5d3d20);
 	return boost::shared_ptr<RBX::Instance>();
 }
 
+// STUB: PLAYER 0x00570e40
 // STUB: STUDIO 0x005d6f40
-void Players::setAbuseReportUrl(std::string arg1)
+void Players::setAbuseReportUrl(std::string value)
 {
+	if (value.empty())
+		abuseReporter.reset();
+	else
+		abuseReporter.reset(new AbuseReporter(value));
 }
 
+// STUB: PLAYER 0x00559360
 // STUB: STUDIO 0x005b7e20
 void Players::setChatFilterUrl(std::string arg1)
 {
+	STUB(0x5b7e20);
 }
 
+// STUB: PLAYER 0x00559710
 // STUB: STUDIO 0x005b81d0
 void Players::setBuildUserPermissionsUrl(std::string arg1)
 {
+	STUB(0x5b81d0);
 }
 
 boost::shared_ptr<RBX::Instance> Players::getPlayerFromCharacter(boost::shared_ptr<RBX::Instance> arg1)
 {
+	STUB(0x7f0000dd);
 	return boost::shared_ptr<RBX::Instance>();
 }
 
 boost::shared_ptr<RBX::Instance> Players::playerFromCharacter_reflected(boost::shared_ptr<RBX::Instance> arg1)
 {
+	STUB(0x7f0000de);
 	return boost::shared_ptr<RBX::Instance>();
 }
 
 boost::shared_ptr<RBX::Instance> Players::getPlayerFromCharacter_2013(boost::shared_ptr<RBX::Instance> arg1)
 {
+	STUB(0x7f0000df);
 	return boost::shared_ptr<RBX::Instance>();
 }
 
 void Players::setSysStatsUrl(std::string arg1)
 {
+	STUB(0x7f0000e0);
 }
 
+// STUB: PLAYER 0x00559580
 // STUB: STUDIO 0x005b8040
-void Players::setSysStatsUrlId(std::string arg1)
+void Players::setSysHash(std::string arg1)
 {
+	STUB(0x5b8040);
 }
 
-void Players::setLoadDataUrl(std::string arg1)
+void Players::setLoadDataUrl(std::string value)
 {
+	loadDataUrl = value;
 }
 
-void Players::setSaveDataUrl(std::string arg1)
+void Players::setSaveDataUrl(std::string value)
 {
+	saveDataUrl = value;
 }
 
-void Players::setSaveLeaderboardDataUrl(std::string arg1)
+void Players::setSaveLeaderboardDataUrl(std::string value)
 {
+	saveLeaderboardDataUrl = value;
 }
 
+// STUB: PLAYER 0x00567bb0
 // STUB: STUDIO 0x005cb6f0
 void Players::addLeaderboardKey(std::string arg1)
 {
+	STUB(0x5cb6f0);
 }
 
-void Players::setChatStyle(RBX::Network::Players::ChatOption arg1)
+void Players::setChatOption(RBX::Network::Players::ChatOption arg1)
 {
+	STUB(0x7f0000e1);
 }
 
+// STUB: PLAYER 0x00559030
 // STUB: STUDIO 0x005b7ab0
 bool Players::getClassicChat() const
 {
+	STUB(0x5b7ab0);
 	return bool();
 }
 
+// STUB: PLAYER 0x00559050
 // STUB: STUDIO 0x005b7ad0
 bool Players::getBubbleChat() const
 {
+	STUB(0x5b7ad0);
 	return bool();
 }
+}}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX { namespace Network {
+
+
+
+
+
+
+
 }}

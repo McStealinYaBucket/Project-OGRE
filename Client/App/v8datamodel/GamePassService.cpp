@@ -22,9 +22,15 @@ namespace RBX {
 namespace RBX {
 // STUB: PLAYER 0x00846790
 // STUB: STUDIO 0x0099cff0
-GamePassService::GamePassService() {}
+GamePassService::GamePassService()
+{
+	setName(sGamePassService);
+}
 }
 
+#include "Network/Player.h"
+#include "V8DataModel/Workspace.h"
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8Tree/Instance.h"
@@ -34,10 +40,13 @@ static Reflection::BoundYieldFuncDesc<GamePassService, bool(boost::shared_ptr<RB
 
 void GamePassService::setPlayerHasPassUrl(std::string arg1)
 {
+	STUB(0x7f00003b);
 }
 
+// STUB: PLAYER 0x008468c0
 // STUB: STUDIO 0x0099d090
 void GamePassService::playerHasPass(boost::shared_ptr<RBX::Instance> arg1, int arg2, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x99d090);
 }
 }

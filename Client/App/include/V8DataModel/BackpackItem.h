@@ -21,6 +21,8 @@ namespace RBX {
 	public:
 		RBX::TextureId getTextureId() const;
 		void setTextureId(RBX::TextureId value);
+	public:
+		int getBinId() const;
 	};
 
 } // namespace RBX

@@ -485,11 +485,15 @@ namespace RBX {
 
 	// Partial tool classes: 2013's derive Named<..., sXTool> (2016 shape); only the inline static name()
 	// is written, which every TToolVerb ctor inlines (Name::declare<sXTool>(), PLAYER 0x00861c70..).
-	class AxisRotateTool { public: static const Name& name() { return Name::declare<sAxisRotateTool>(); } };
-	class AdvMoveTool { public: static const Name& name() { return Name::declare<sAdvMoveTool>(); } };
-	class AdvRotateTool { public: static const Name& name() { return Name::declare<sAdvRotateTool>(); } };
+	class AxisRotateTool { public: static const Name& name() { return Name::declare<sAxisRotateTool>(); } 
+};
+	class AdvMoveTool { public: static const Name& name() { return Name::declare<sAdvMoveTool>(); } 
+};
+	class AdvRotateTool { public: static const Name& name() { return Name::declare<sAdvRotateTool>(); } 
+};
 	class AdvArrowTool { public: static const Name& name() { return Name::declare<sAdvArrowTool>(); } };
-	class MoveResizeJoinTool { public: static const Name& name() { return Name::declare<sMoveResizeJoinTool>(); } };
+	class MoveResizeJoinTool { public: static const Name& name() { return Name::declare<sMoveResizeJoinTool>(); } 
+};
 	class FlatTool { public: static const Name& name() { return Name::declare<sFlatTool>(); } };
 	class GlueTool { public: static const Name& name() { return Name::declare<sGlueTool>(); } };
 	class WeldTool { public: static const Name& name() { return Name::declare<sWeldTool>(); } };
@@ -507,10 +511,14 @@ namespace RBX {
 	class MaterialTool { public: static const Name& name() { return Name::declare<sMaterialTool>(); } };
 	class DropperTool { public: static const Name& name() { return Name::declare<sDropperTool>(); } };
 	class NullTool { public: static const Name& name() { return Name::declare<sNullTool>(); } };
-	class GameTool { public: static const Name& name() { return Name::declare<sGameTool>(); } };
-	class GrabTool { public: static const Name& name() { return Name::declare<sGrabTool>(); } };
-	class CloneTool { public: static const Name& name() { return Name::declare<sCloneTool>(); } };
-	class HammerTool { public: static const Name& name() { return Name::declare<sHammerTool>(); } };
+	class GameTool { public: static const Name& name() { return Name::declare<sGameTool>(); } 
+};
+	class GrabTool { public: static const Name& name() { return Name::declare<sGrabTool>(); } 
+};
+	class CloneTool { public: static const Name& name() { return Name::declare<sCloneTool>(); } 
+};
+	class HammerTool { public: static const Name& name() { return Name::declare<sHammerTool>(); } 
+};
 
 	// SIZE 0x20
 	template<class Tool, class Base = RunStateVerb>

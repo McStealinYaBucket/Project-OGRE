@@ -90,18 +90,24 @@ DECOMP_SIZE_ASSERT(RBX::GlobalAdvancedSettings, 0xb4);
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::BoundFuncDesc<GlobalAdvancedSettings, std::string(std::string)> func_GetFVariable(&GlobalAdvancedSettings::getFVariable, "GetFVariable", "name", Security::None);
-static Reflection::BoundFuncDesc<GlobalAdvancedSettings, bool(std::string)> func_GetFFlag(&GlobalAdvancedSettings::getFFlag, "GetFFlag", "name", Security::None);
+static Reflection::BoundFuncDesc<GlobalAdvancedSettings, std::string(std::string)> fun_getFastVariable(&GlobalAdvancedSettings::getFVariable, "GetFVariable", "name", Security::None);
+static Reflection::BoundFuncDesc<GlobalAdvancedSettings, bool(std::string)> func_getFFlag(&GlobalAdvancedSettings::getFFlag, "GetFFlag", "name", Security::None);
 
+// STUB: PLAYER 0x00656510
 // STUB: STUDIO 0x0073f050
-std::string GlobalAdvancedSettings::getFVariable(std::string arg1)
+std::string GlobalAdvancedSettings::getFVariable(std::string name)
 {
-	return std::string();
+	std::string result;
+	if (FLog::GetValue(name.c_str(), result))
+		return result;
+	throw std::runtime_error(RBX::format("Flag %s does not exist", name.c_str()));
 }
 
+// STUB: PLAYER 0x00656400
 // STUB: STUDIO 0x0073ef40
 bool GlobalAdvancedSettings::getFFlag(std::string arg1)
 {
+	STUB(0x73ef40);
 	return bool();
 }
 }

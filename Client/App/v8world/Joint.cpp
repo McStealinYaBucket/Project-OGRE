@@ -446,3 +446,21 @@ template<> TypeRegistrar<Joint::JointType> TypeRegistrar<Joint::JointType>::regi
 
 } // namespace Reflection
 } // namespace RBX
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+// STUB: PLAYER 0x0071aab0
+// STUB: STUDIO 0x007b6620
+NormalId Joint::getNormalId(int i) const
+{
+
+			RBXASSERT((i==0)||(i==1));
+			return (i == 0)
+				? Matrix3ToNormalId(jointCoord0.rotation)
+				: normalIdOpposite(Matrix3ToNormalId(jointCoord1.rotation));
+
+}
+
+
+
+}

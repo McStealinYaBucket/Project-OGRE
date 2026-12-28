@@ -51,6 +51,9 @@ class Humanoid;
 	public:
 		void rebalanceTeams();
 		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getTeams();
+	public:
+		void onChildAdded(Instance* child);
+		void onChildRemoving(Instance* child);
 	};
 
 } // namespace RBX

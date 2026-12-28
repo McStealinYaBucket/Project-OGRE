@@ -27,21 +27,23 @@ Seat::Seat() {}
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::PropDescriptor<Seat, bool> prop_Disabled("Disabled", "Control", &Seat::getDisabled, &Seat::setDisabled);
+static Reflection::PropDescriptor<Seat, bool> propDisabled("Disabled", "Control", &Seat::getDisabled, &Seat::setDisabled);
 
+// STUB: PLAYER 0x008c7fc0
 // STUB: STUDIO 0x007a5290
 bool Seat::getDisabled() const
 {
 	return disabled;
 }
 
+// STUB: PLAYER 0x008c9070
 // STUB: STUDIO 0x007a5df0
 void Seat::setDisabled(bool value)
 {
 	if (disabled != value)
 	{
 		disabled = value;
-		raisePropertyChanged(prop_Disabled);
+		raisePropertyChanged(propDisabled);
 	}
 }
 }

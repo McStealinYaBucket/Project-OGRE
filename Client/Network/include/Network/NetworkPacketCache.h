@@ -42,6 +42,9 @@ namespace Network {
 		PhysicsPacketCache();
 	protected:
 		/*override*/ void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider);
+	public:
+		void removeChildAssembly(const Assembly* assembly);
+		void insertChildAssembly(const Assembly* assembly);
 	};
 
 	// SIZE 0x98

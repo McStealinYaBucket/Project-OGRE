@@ -25,26 +25,33 @@ namespace RBX {
 CookiesService::CookiesService() {}
 }
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::BoundFuncDesc<CookiesService, void(std::string, std::string)> func_SetCookieValue(&CookiesService::setCookieValue, "SetCookieValue", "key", "value", Security::Roblox);
-static Reflection::BoundFuncDesc<CookiesService, std::string(std::string)> func_GetCookieValue(&CookiesService::getCookieValue, "GetCookieValue", "key", Security::Roblox);
-static Reflection::BoundFuncDesc<CookiesService, void(std::string)> func_DeleteCookieValue(&CookiesService::deleteCookieValue, "DeleteCookieValue", "key", Security::Roblox);
+static Reflection::BoundFuncDesc<CookiesService, void(std::string, std::string)> setValue(&CookiesService::SetValue, "SetCookieValue", "key", "value", Security::Roblox);
+static Reflection::BoundFuncDesc<CookiesService, std::string(std::string)> getValue(&CookiesService::GetValue, "GetCookieValue", "key", Security::Roblox);
+static Reflection::BoundFuncDesc<CookiesService, void(std::string)> deleteValue(&CookiesService::DeleteValue, "DeleteCookieValue", "key", Security::Roblox);
 
+// STUB: PLAYER 0x00843b80
 // STUB: STUDIO 0x0098bdc0
-void CookiesService::setCookieValue(std::string arg1, std::string arg2)
+void CookiesService::SetValue(std::string arg1, std::string arg2)
 {
+	STUB(0x98bdc0);
 }
 
+// STUB: PLAYER 0x00843cb0
 // STUB: STUDIO 0x0098bef0
-std::string CookiesService::getCookieValue(std::string arg1)
+std::string CookiesService::GetValue(std::string arg1)
 {
+	STUB(0x98bef0);
 	return std::string();
 }
 
+// STUB: PLAYER 0x00843e40
 // STUB: STUDIO 0x0098c080
-void CookiesService::deleteCookieValue(std::string arg1)
+void CookiesService::DeleteValue(std::string arg1)
 {
+	STUB(0x98c080);
 }
 }

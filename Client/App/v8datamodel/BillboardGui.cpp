@@ -113,104 +113,141 @@ namespace RBX {
 
 }
 
+#include "Network/Player.h"
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "Util/UDim.h"
 #include "V8Tree/Instance.h"
 namespace RBX {
-static Reflection::PropDescriptor<BillboardGui, G3D::Vector3> prop_StudsOffset("StudsOffset", "Data", &BillboardGui::getStudsOffset, &BillboardGui::setStudsOffset);
-static Reflection::PropDescriptor<BillboardGui, G3D::Vector3> prop_ExtentsOffset("ExtentsOffset", "Data", &BillboardGui::getExtentsOffset, &BillboardGui::setExtentsOffset);
-static Reflection::PropDescriptor<BillboardGui, G3D::Vector2> prop_SizeOffset("SizeOffset", "Data", &BillboardGui::getSizeOffset, &BillboardGui::setSizeOffset);
+static Reflection::PropDescriptor<BillboardGui, G3D::Vector3> prop_studsOffset("StudsOffset", "Data", &BillboardGui::getStudsOffset, &BillboardGui::setStudsOffset);
+static Reflection::PropDescriptor<BillboardGui, G3D::Vector3> prop_extentsOffset("ExtentsOffset", "Data", &BillboardGui::getExtentsOffset, &BillboardGui::setExtentsOffset);
+static Reflection::PropDescriptor<BillboardGui, G3D::Vector2> prop_sizeOffset("SizeOffset", "Data", &BillboardGui::getSizeOffset, &BillboardGui::setSizeOffset);
 static Reflection::PropDescriptor<BillboardGui, RBX::UDim2> prop_Size("Size", "Data", &BillboardGui::getSize, &BillboardGui::setSize);
 static Reflection::PropDescriptor<BillboardGui, bool> prop_Enabled("Enabled", "Data", &BillboardGui::getEnabled, &BillboardGui::setEnabled);
 static Reflection::PropDescriptor<BillboardGui, bool> prop_Active("Active", "Data", &BillboardGui::getActive, &BillboardGui::setActive);
 static Reflection::PropDescriptor<BillboardGui, bool> prop_AlwaysOnTop("AlwaysOnTop", "Data", &BillboardGui::getAlwaysOnTop, &BillboardGui::setAlwaysOnTop);
-static Reflection::RefPropDescriptor<BillboardGui, RBX::Instance> prop_PlayerToHideFrom("PlayerToHideFrom", "Data", &BillboardGui::getPlayerToHideFrom, &BillboardGui::setPlayerToHideFrom);
+static Reflection::RefPropDescriptor<BillboardGui, RBX::Instance> prop_LocalPlayerVisible("PlayerToHideFrom", "Data", &BillboardGui::getPlayerToHideFrom, &BillboardGui::setPlayerToHideFrom);
 
+// STUB: PLAYER 0x0090ea30
 // STUB: STUDIO 0x00938ef0
 G3D::Vector3 BillboardGui::getStudsOffset() const
 {
+	STUB(0x938ef0);
 	return G3D::Vector3();
 }
 
+// STUB: PLAYER 0x0090ea40
 // STUB: STUDIO 0x00938f00
 void BillboardGui::setStudsOffset(G3D::Vector3 value)
 {
+	STUB(0x938f00);
 }
 
+// STUB: PLAYER 0x0090eaa0
 // STUB: STUDIO 0x00938f60
 G3D::Vector3 BillboardGui::getExtentsOffset() const
 {
+	STUB(0x938f60);
 	return G3D::Vector3();
 }
 
+// STUB: PLAYER 0x0090eab0
 // STUB: STUDIO 0x00938f70
 void BillboardGui::setExtentsOffset(G3D::Vector3 value)
 {
+	STUB(0x938f70);
 }
 
+// STUB: PLAYER 0x0090eb10
 // STUB: STUDIO 0x00938fd0
 G3D::Vector2 BillboardGui::getSizeOffset() const
 {
+	STUB(0x938fd0);
 	return G3D::Vector2();
 }
 
+// STUB: PLAYER 0x0090eb20
 // STUB: STUDIO 0x00938fe0
 void BillboardGui::setSizeOffset(G3D::Vector2 value)
 {
+	STUB(0x938fe0);
 }
 
+// STUB: PLAYER 0x0090eb70
 // STUB: STUDIO 0x00939030
 RBX::UDim2 BillboardGui::getSize() const
 {
+	STUB(0x939030);
 	return RBX::UDim2();
 }
 
+// STUB: PLAYER 0x0090eba0
 // STUB: STUDIO 0x00939060
 void BillboardGui::setSize(RBX::UDim2 value)
 {
+	STUB(0x939060);
 }
 
 bool BillboardGui::getEnabled() const
 {
+	STUB(0x7f000020);
 	return bool();
 }
 
+// STUB: PLAYER 0x0090e8a0
 // STUB: STUDIO 0x00938d20
 void BillboardGui::setEnabled(bool value)
 {
+	STUB(0x938d20);
 }
 
+// STUB: PLAYER 0x0090e850
 // STUB: STUDIO 0x00938ce0
 bool BillboardGui::getActive() const
 {
+	STUB(0x938ce0);
 	return bool();
 }
 
+// STUB: PLAYER 0x0090e8d0
 // STUB: STUDIO 0x00938d50
 void BillboardGui::setActive(bool value)
 {
+	STUB(0x938d50);
 }
 
+// STUB: PLAYER 0x0090ec30
 // STUB: STUDIO 0x009390f0
 bool BillboardGui::getAlwaysOnTop() const
 {
+	STUB(0x9390f0);
 	return bool();
 }
 
+// STUB: PLAYER 0x0090ec40
 // STUB: STUDIO 0x00939100
 void BillboardGui::setAlwaysOnTop(bool value)
 {
+	STUB(0x939100);
 }
 
+// STUB: PLAYER 0x0090ef10
 // STUB: STUDIO 0x009393d0
 RBX::Instance* BillboardGui::getPlayerToHideFrom() const
 {
+	STUB(0x9393d0);
 	return NULL;
 }
 
+// STUB: PLAYER 0x0090f300
 // STUB: STUDIO 0x009397c0
 void BillboardGui::setPlayerToHideFrom(RBX::Instance* value)
 {
+	STUB(0x9397c0);
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
 }

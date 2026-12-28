@@ -24,7 +24,7 @@ namespace RBX {
 		RBX::BrickColor skinColor;	// +0x64
 
 	public:
-		void onSkinColorChanged(const Reflection::PropertyDescriptor&);
+		void dataChanged(const Reflection::PropertyDescriptor&);
 	};
 
 } // namespace RBX

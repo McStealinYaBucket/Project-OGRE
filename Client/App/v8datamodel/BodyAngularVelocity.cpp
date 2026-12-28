@@ -27,8 +27,12 @@ BodyAngularVelocity::BodyAngularVelocity() {}
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::BoundProp<float> prop_P("P", "Goals", &BodyAngularVelocity::p);
-static Reflection::BoundProp<G3D::Vector3> prop_maxTorque("maxTorque", "Goals", &BodyAngularVelocity::maxTorque);
-static Reflection::BoundProp<G3D::Vector3> prop_angularvelocity("angularvelocity", "Goals", &BodyAngularVelocity::angularvelocity);
+static Reflection::BoundProp<float> prop_kP("P", "Goals", &BodyAngularVelocity::kP);
+static Reflection::BoundProp<G3D::Vector3> prop_maxTorqueDeprecated("maxTorque", "Goals", &BodyAngularVelocity::getMaxTorque);
+static Reflection::BoundProp<G3D::Vector3> prop_angularvelocityDeprecated("angularvelocity", "Goals", &BodyAngularVelocity::getAngularVelocity);
 
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
 }

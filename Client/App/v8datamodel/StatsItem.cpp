@@ -171,6 +171,7 @@ namespace RBX {
 
 } // namespace RBX
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "rbx/TaskScheduler.Job.h"
@@ -178,15 +179,19 @@ namespace RBX { namespace Stats {
 static Reflection::BoundFuncDesc<Item, std::string()> func_GetValueString(&Item::getValueString, "GetValueString", Security::LocalUser);
 static Reflection::BoundFuncDesc<Item, double()> func_GetValue(&Item::getValue_reflected, "GetValue", Security::LocalUser);
 
+// STUB: PLAYER 0x0073b160
 // STUB: STUDIO 0x007c3800
 std::string Item::getValueString()
 {
+	STUB(0x7c3800);
 	return std::string();
 }
 
+// STUB: PLAYER 0x0062d3b0
 // STUB: STUDIO 0x0074d620
 double Item::getValue_reflected()
 {
+	STUB(0x74d620);
 	return double();
 }
 }}

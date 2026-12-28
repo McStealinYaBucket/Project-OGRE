@@ -106,8 +106,8 @@ namespace RBX {
 		void setCollectionUrl_reflected(std::string arg1);
 		void setAssetUrl_reflected(std::string arg1);
 		void setAssetVersionUrl_reflected(std::string arg1);
-		void approveAssetId(int arg1);
-		void approveAssetVersionId(int arg1);
+		void backendApproveAssetId(int arg1);
+		void backendApproveAssetVersionId(int arg1);
 		void getFreeModels(std::string arg1, int arg2, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction);
 		void getFreeDecals(std::string arg1, int arg2, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction);
 		void getBaseSets(boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction);

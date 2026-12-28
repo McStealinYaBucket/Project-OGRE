@@ -23,6 +23,7 @@ namespace RBX {
 FASTFLAGVARIABLE(TerrainCrashWhenCellListenerBehavesBadly, true)
 LOGVARIABLE(TerrainCellListener, 0)
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "Util/Region3int16.h"
@@ -44,81 +45,95 @@ static Reflection::BoundFuncDesc<MegaClusterInstance, int()> func_CountCells(&Me
 // STUB: STUDIO 0x008649c0
 std::string MegaClusterInstance::getClusterGridV2() const
 {
+	STUB(0x8649c0);
 	return std::string();
 }
 
 // STUB: STUDIO 0x00866a90
 void MegaClusterInstance::setClusterGridV2(std::string value)
 {
+	STUB(0x866a90);
 }
 
 // STUB: STUDIO 0x00861e10
 RBX::Region3int16 MegaClusterInstance::getMaxExtents() const
 {
+	STUB(0x861e10);
 	return RBX::Region3int16();
 }
 
 // STUB: STUDIO 0x00867c40
 boost::shared_ptr<const RBX::Reflection::Tuple> MegaClusterInstance::getCell(int arg1, int arg2, int arg3)
 {
+	STUB(0x867c40);
 	return boost::shared_ptr<const RBX::Reflection::Tuple>();
 }
 
 // STUB: STUDIO 0x00867f00
 boost::shared_ptr<const RBX::Reflection::Tuple> MegaClusterInstance::getWaterCell(int arg1, int arg2, int arg3)
 {
+	STUB(0x867f00);
 	return boost::shared_ptr<const RBX::Reflection::Tuple>();
 }
 
 // STUB: STUDIO 0x00866080
 bool MegaClusterInstance::autowedgeCell(int arg1, int arg2, int arg3)
 {
+	STUB(0x866080);
 	return bool();
 }
 
 // STUB: STUDIO 0x00866790
 void MegaClusterInstance::autowedgeCells(RBX::Region3int16 arg1)
 {
+	STUB(0x866790);
 }
 
 // STUB: STUDIO 0x00863c00
 G3D::Vector3 MegaClusterInstance::cellCornerToWorld(int arg1, int arg2, int arg3)
 {
+	STUB(0x863c00);
 	return G3D::Vector3();
 }
 
 // STUB: STUDIO 0x00863db0
 G3D::Vector3 MegaClusterInstance::cellCenterToWorld(int arg1, int arg2, int arg3)
 {
+	STUB(0x863db0);
 	return G3D::Vector3();
 }
 
 // STUB: STUDIO 0x00864f40
 G3D::Vector3 MegaClusterInstance::worldToCellPreferSolid(G3D::Vector3 arg1)
 {
+	STUB(0x864f40);
 	return G3D::Vector3();
 }
 
 // STUB: STUDIO 0x00864fc0
 G3D::Vector3 MegaClusterInstance::worldToCellPreferEmpty(G3D::Vector3 arg1)
 {
+	STUB(0x864fc0);
 	return G3D::Vector3();
 }
 
 // STUB: STUDIO 0x00863d20
 G3D::Vector3 MegaClusterInstance::worldToCell(G3D::Vector3 arg1)
 {
+	STUB(0x863d20);
 	return G3D::Vector3();
 }
 
 // STUB: STUDIO 0x00865b30
 void MegaClusterInstance::clear()
 {
+	STUB(0x865b30);
 }
 
 // STUB: STUDIO 0x00861e00
 int MegaClusterInstance::countCells()
 {
+	STUB(0x861e00);
 	return int();
 }
 }

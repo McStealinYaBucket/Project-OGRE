@@ -269,123 +269,172 @@ template<> TypeRegistrar<Camera::CameraPanMode> TypeRegistrar<Camera::CameraPanM
 } // namespace Reflection
 } // namespace RBX
 
+#include "Util/FastFlags.h"
+#include "V8DataModel/GameBasicSettings.h"
+#include "V8DataModel/Humanoid.h"
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8Tree/Instance.h"
 namespace RBX {
-static Reflection::EnumPropDescriptor<Camera, RBX::Camera::CameraType> prop_CameraType("CameraType", "Camera", &Camera::getCameraType, &Camera::setCameraType);
-static Reflection::PropDescriptor<Camera, G3D::CoordinateFrame> prop_CoordinateFrame("CoordinateFrame", "Data", &Camera::getCoordinateFrame, &Camera::setCoordinateFrame);
-static Reflection::PropDescriptor<Camera, G3D::CoordinateFrame> prop_Focus("Focus", "Data", &Camera::getFocus, &Camera::setFocus);
-static Reflection::PropDescriptor<Camera, G3D::CoordinateFrame> prop_focus("focus", "Data", &Camera::getFocus, &Camera::setFocus, Reflection::PropertyDescriptor::Attributes::deprecated(prop_Focus, Reflection::PropertyDescriptor::UI));
-static Reflection::PropDescriptor<Camera, float> prop_FieldOfView("FieldOfView", "Data", &Camera::getFieldOfView, &Camera::setFieldOfView);
-static Reflection::RefPropDescriptor<Camera, RBX::Instance> prop_CameraSubject("CameraSubject", "Camera", &Camera::getCameraSubject, &Camera::setCameraSubject);
-static Reflection::BoundFuncDesc<Camera, void(float)> func_SetRoll(&Camera::setRoll, "SetRoll", "rollAngle", Security::None);
-static Reflection::BoundFuncDesc<Camera, float()> func_GetRoll(&Camera::getRoll, "GetRoll", Security::None);
-static Reflection::BoundFuncDesc<Camera, float()> func_GetTiltSpeed(&Camera::getTiltSpeed, "GetTiltSpeed", Security::None);
-static Reflection::BoundFuncDesc<Camera, float()> func_GetPanSpeed(&Camera::getPanSpeed, "GetPanSpeed", Security::None);
-static Reflection::BoundFuncDesc<Camera, void(RBX::Camera::CameraPanMode)> func_SetCameraPanMode(&Camera::setCameraPanMode_reflected, "SetCameraPanMode", "mode", (RBX::Camera::CameraPanMode)0, Security::None);
-static Reflection::BoundFuncDesc<Camera, bool(float)> func_Zoom(&Camera::zoom_2013, "Zoom", "distance", Security::RobloxScript);
-static Reflection::BoundFuncDesc<Camera, void(int)> func_PanUnits(&Camera::panUnits, "PanUnits", "units", Security::None);
-static Reflection::BoundFuncDesc<Camera, bool(int)> func_TiltUnits(&Camera::tiltUnits, "TiltUnits", "units", Security::None);
-static Reflection::BoundFuncDesc<Camera, void(G3D::CoordinateFrame, G3D::CoordinateFrame, float)> func_Interpolate(&Camera::interpolate, "Interpolate", "endPos", "endFocus", "duration", Security::None);
+static Reflection::EnumPropDescriptor<Camera, RBX::Camera::CameraType> desc_cameraType("CameraType", "Camera", &Camera::getCameraType, &Camera::setCameraType);
+static Reflection::PropDescriptor<Camera, G3D::CoordinateFrame> desc_CoordFrame("CoordinateFrame", "Data", &Camera::getCameraCoordinateFrame, &Camera::setCameraCoordinateFrame);
+static Reflection::PropDescriptor<Camera, G3D::CoordinateFrame> desc_Focus("Focus", "Data", &Camera::getCameraFocus, &Camera::setCameraFocus);
+static Reflection::PropDescriptor<Camera, G3D::CoordinateFrame> desc_focus("focus", "Data", &Camera::getCameraFocus, &Camera::setCameraFocus, Reflection::PropertyDescriptor::Attributes::deprecated(desc_Focus, Reflection::PropertyDescriptor::UI));
+static Reflection::PropDescriptor<Camera, float> desc_FieldOfView("FieldOfView", "Data", &Camera::getFieldOfViewDegrees, &Camera::setFieldOfViewDegrees);
+static Reflection::RefPropDescriptor<Camera, RBX::Instance> cameraSubjectProp("CameraSubject", "Camera", &Camera::getCameraSubjectInstanceDangerous, &Camera::setCameraSubject);
+static Reflection::BoundFuncDesc<Camera, void(float)> func_setroll(&Camera::setRoll, "SetRoll", "rollAngle", Security::None);
+static Reflection::BoundFuncDesc<Camera, float()> func_getroll(&Camera::getRollSlow, "GetRoll", Security::None);
+static Reflection::BoundFuncDesc<Camera, float()> func_getTiltSpeed(&Camera::getTiltSpeed, "GetTiltSpeed", Security::None);
+static Reflection::BoundFuncDesc<Camera, float()> func_getPanSpeed(&Camera::getPanSpeed, "GetPanSpeed", Security::None);
+static Reflection::BoundFuncDesc<Camera, void(RBX::Camera::CameraPanMode)> func_setCameraPanMode(&Camera::setCameraPanMode_reflected, "SetCameraPanMode", "mode", (RBX::Camera::CameraPanMode)0, Security::None);
+static Reflection::BoundFuncDesc<Camera, bool(float)> func_zoom(&Camera::zoom_2013, "Zoom", "distance", Security::RobloxScript);
+static Reflection::BoundFuncDesc<Camera, void(int)> func_panUnits(&Camera::panUnits, "PanUnits", "units", Security::None);
+static Reflection::BoundFuncDesc<Camera, bool(int)> func_tiltUnits(&Camera::tiltUnits, "TiltUnits", "units", Security::None);
+static Reflection::BoundFuncDesc<Camera, void(G3D::CoordinateFrame, G3D::CoordinateFrame, float)> func_interpolateCamera(&Camera::beginCameraInterpolation, "Interpolate", "endPos", "endFocus", "duration", Security::None);
 
 RBX::Camera::CameraType Camera::getCameraType() const
 {
+	STUB(0x7f000093);
 	return RBX::Camera::CameraType();
 }
 
+// STUB: PLAYER 0x006b4f00
 // STUB: STUDIO 0x006f8670
 void Camera::setCameraType(RBX::Camera::CameraType value)
 {
+	STUB(0x6f8670);
 }
 
+// STUB: PLAYER 0x006b4820
 // STUB: STUDIO 0x004d5810
-G3D::CoordinateFrame Camera::getCoordinateFrame() const
+G3D::CoordinateFrame Camera::getCameraCoordinateFrame() const
 {
+	STUB(0x4d5810);
 	return G3D::CoordinateFrame();
 }
 
+// STUB: PLAYER 0x006b5090
 // STUB: STUDIO 0x006f8810
-void Camera::setCoordinateFrame(G3D::CoordinateFrame value)
+void Camera::setCameraCoordinateFrame(G3D::CoordinateFrame value)
 {
+	STUB(0x6f8810);
 }
 
-G3D::CoordinateFrame Camera::getFocus() const
+G3D::CoordinateFrame Camera::getCameraFocus() const
 {
+	STUB(0x7f000094);
 	return G3D::CoordinateFrame();
 }
 
-void Camera::setFocus(G3D::CoordinateFrame value)
+void Camera::setCameraFocus(G3D::CoordinateFrame value)
 {
+	STUB(0x7f000095);
 }
 
+// STUB: PLAYER 0x006b3b20
 // STUB: STUDIO 0x006f7200
-float Camera::getFieldOfView() const
+float Camera::getFieldOfViewDegrees() const
 {
+	STUB(0x6f7200);
 	return float();
 }
 
+// STUB: PLAYER 0x006b5e10
 // STUB: STUDIO 0x006f9560
-void Camera::setFieldOfView(float value)
+void Camera::setFieldOfViewDegrees(float value)
 {
+	STUB(0x6f9560);
 }
 
-RBX::Instance* Camera::getCameraSubject() const
+RBX::Instance* Camera::getCameraSubjectInstanceDangerous() const
 {
+	STUB(0x7f000096);
 	return NULL;
 }
 
+// STUB: PLAYER 0x006b9970
 // STUB: STUDIO 0x006fcef0
 void Camera::setCameraSubject(RBX::Instance* value)
 {
+	STUB(0x6fcef0);
 }
 
+// STUB: PLAYER 0x006b4fe0
 // STUB: STUDIO 0x006f8760
 void Camera::setRoll(float arg1)
 {
+	STUB(0x6f8760);
 }
 
+// STUB: PLAYER 0x006b4300
 // STUB: STUDIO 0x006f7ab0
-float Camera::getRoll()
+float Camera::getRollSlow()
 {
+	STUB(0x6f7ab0);
 	return float();
 }
 
+// STUB: PLAYER 0x006b3b10
 // STUB: STUDIO 0x006f71f0
 float Camera::getTiltSpeed()
 {
+	STUB(0x6f71f0);
 	return float();
 }
 
+// STUB: PLAYER 0x006b3b00
 // STUB: STUDIO 0x006f71e0
 float Camera::getPanSpeed()
 {
+	STUB(0x6f71e0);
 	return float();
 }
 
 void Camera::setCameraPanMode_reflected(RBX::Camera::CameraPanMode arg1)
 {
+	STUB(0x7f000097);
 }
 
+// STUB: PLAYER 0x006bbab0
 // STUB: STUDIO 0x006ff580
 bool Camera::zoom_2013(float arg1)
 {
+	STUB(0x6ff580);
 	return bool();
 }
 
+// STUB: PLAYER 0x006b5610
 // STUB: STUDIO 0x006f8d90
 void Camera::panUnits(int arg1)
 {
+	STUB(0x6f8d90);
 }
 
+// STUB: PLAYER 0x006b7a80
 // STUB: STUDIO 0x006fb0c0
 bool Camera::tiltUnits(int arg1)
 {
+	STUB(0x6fb0c0);
 	return bool();
 }
 
+// STUB: PLAYER 0x006b3de0
 // STUB: STUDIO 0x006f7590
-void Camera::interpolate(G3D::CoordinateFrame arg1, G3D::CoordinateFrame arg2, float arg3)
+void Camera::beginCameraInterpolation(G3D::CoordinateFrame arg1, G3D::CoordinateFrame arg2, float arg3)
 {
+	STUB(0x6f7590);
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
+
+
+
+
+
+
+
 }

@@ -20,14 +20,14 @@ namespace RBX {
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_60[0xdc];
-		float p;	// +0x13c
-		float d;	// +0x140
-		G3D::Vector3 maxForce;	// +0x144
-		G3D::Vector3 position;	// +0x150
+		float kP;	// +0x13c
+		float kD;	// +0x140
+		G3D::Vector3 getMaxForce;	// +0x144
+		G3D::Vector3 getPosition;	// +0x150
 		char unk_15c[0x18];
 
 	public:
-		void onpositionChanged(const Reflection::PropertyDescriptor&);
+		void setPosition(const Reflection::PropertyDescriptor&);
 		G3D::Vector3 lastForce();
 		G3D::Vector3 getLastForce();
 	};

@@ -864,6 +864,16 @@ FASTFLAGVARIABLE(NetworkCharacterAppearanceParallelLoad, false)
 DYNAMIC_FASTFLAGVARIABLE(UseKeyframeHumanoidAnimations, false)
 DYNAMIC_FASTFLAGVARIABLE(ValidateCharacterAppearanceUrl, false)
 
+#include "Util/AsyncHttpQueue.h"
+#include "Util/Http.h"
+#include "V8DataModel/DataModel.h"
+#include "V8DataModel/HttpService.h"
+#include "V8DataModel/Humanoid.h"
+#include "V8DataModel/LuaWebService.h"
+#include "V8DataModel/PlayerMouse.h"
+#include "V8DataModel/TeleportService.h"
+#include "V8DataModel/Workspace.h"
+#include <boost/lexical_cast.hpp>
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8DataModel/Camera.h"
@@ -871,315 +881,431 @@ DYNAMIC_FASTFLAGVARIABLE(ValidateCharacterAppearanceUrl, false)
 #include "V8DataModel/ModelInstance.h"
 #include "V8Tree/Instance.h"
 namespace RBX { namespace Network {
-static Reflection::BoundFuncDesc<Player, void()> func_LoadData(&Player::loadData, "LoadData", Security::LocalUser);
-static Reflection::BoundFuncDesc<Player, void()> func_SaveData(&Player::saveData, "SaveData", Security::LocalUser);
-static Reflection::BoundFuncDesc<Player, void()> func_SaveLeaderboardData(&Player::saveLeaderboardData, "SaveLeaderboardData", Security::LocalUser);
-static Reflection::PropDescriptor<Player, int> prop_PersonalServerRank("PersonalServerRank", "Data", &Player::getPersonalServerRank, &Player::setPersonalServerRank, Reflection::PropertyDescriptor::SCRIPTING, Security::RobloxScript);
-static Reflection::BoundYieldFuncDesc<Player, std::string()> func_GetWebPersonalServerRank(&Player::getWebPersonalServerRank, "GetWebPersonalServerRank", Security::LocalUser);
-static Reflection::BoundYieldFuncDesc<Player, bool(int)> func_SetWebPersonalServerRank(&Player::setWebPersonalServerRank, "SetWebPersonalServerRank", "rank", Security::WritePlayer);
-static Reflection::PropDescriptor<Player, int> prop_DataComplexity("DataComplexity", "Data", &Player::getDataComplexity, NULL, Reflection::PropertyDescriptor::UI);
-static Reflection::PropDescriptor<Player, int> prop_DataComplexityLimit("DataComplexityLimit", "Data", &Player::getDataComplexityLimit, &Player::setDataComplexityLimit, Reflection::PropertyDescriptor::UI, Security::LocalUser);
-static Reflection::PropDescriptor<Player, bool> prop_DataReady("DataReady", "Data", &Player::getDataReady, NULL, Reflection::PropertyDescriptor::UI);
-static Reflection::BoundYieldFuncDesc<Player, bool()> func_WaitForDataReady(&Player::waitForDataReady, "WaitForDataReady", Security::None);
-static Reflection::BoundYieldFuncDesc<Player, bool()> func_waitForDataReady(&Player::waitForDataReady_2013, "waitForDataReady", Security::None, Reflection::Descriptor::Attributes::deprecated(func_WaitForDataReady));
-static Reflection::BoundFuncDesc<Player, void(boost::shared_ptr<RBX::Instance>)> func_RequestFriendship(&Player::requestFriendship, "RequestFriendship", "player", Security::RobloxScript);
-static Reflection::BoundFuncDesc<Player, void(boost::shared_ptr<RBX::Instance>)> func_RevokeFriendship(&Player::revokeFriendship, "RevokeFriendship", "player", Security::RobloxScript);
-static Reflection::BoundFuncDesc<Player, boost::shared_ptr<RBX::Instance>()> func_GetMouse(&Player::getMouse, "GetMouse", Security::None);
-static Reflection::BoundFuncDesc<Player, std::string(std::string)> func_LoadString(&Player::loadString, "LoadString", "key", Security::None);
-static Reflection::BoundFuncDesc<Player, void(std::string, std::string)> func_SaveString(&Player::saveString, "SaveString", "key", "value", Security::None);
-static Reflection::BoundFuncDesc<Player, bool(std::string)> func_LoadBoolean(&Player::loadBoolean, "LoadBoolean", "key", Security::None);
-static Reflection::BoundFuncDesc<Player, void(std::string, bool)> func_SaveBoolean(&Player::saveBoolean, "SaveBoolean", "key", "value", Security::None);
-static Reflection::BoundFuncDesc<Player, double(std::string)> func_LoadNumber(&Player::loadNumber, "LoadNumber", "key", Security::None);
-static Reflection::BoundFuncDesc<Player, void(std::string, double)> func_SaveNumber(&Player::saveNumber, "SaveNumber", "key", "value", Security::None);
-static Reflection::BoundFuncDesc<Player, boost::shared_ptr<RBX::Instance>(std::string)> func_LoadInstance(&Player::loadInstance, "LoadInstance", "key", Security::None);
-static Reflection::BoundFuncDesc<Player, void(std::string, boost::shared_ptr<RBX::Instance>)> func_SaveInstance(&Player::saveInstance, "SaveInstance", "key", "value", Security::None);
-static Reflection::BoundFuncDesc<Player, std::string(std::string)> func_loadString(&Player::loadString_2013, "loadString", "key", Security::None, Reflection::Descriptor::Attributes::deprecated(func_LoadString));
-static Reflection::BoundFuncDesc<Player, void(std::string, std::string)> func_saveString(&Player::saveString_2013, "saveString", "key", "value", Security::None, Reflection::Descriptor::Attributes::deprecated(func_SaveString));
-static Reflection::BoundFuncDesc<Player, bool(std::string)> func_loadBoolean(&Player::loadBoolean_2013, "loadBoolean", "key", Security::None, Reflection::Descriptor::Attributes::deprecated(func_LoadBoolean));
-static Reflection::BoundFuncDesc<Player, void(std::string, bool)> func_saveBoolean(&Player::saveBoolean_2013, "saveBoolean", "key", "value", Security::None, Reflection::Descriptor::Attributes::deprecated(func_SaveBoolean));
-static Reflection::BoundFuncDesc<Player, double(std::string)> func_loadNumber(&Player::loadNumber_2013, "loadNumber", "key", Security::None, Reflection::Descriptor::Attributes::deprecated(func_LoadNumber));
-static Reflection::BoundFuncDesc<Player, void(std::string, double)> func_saveNumber(&Player::saveNumber_2013, "saveNumber", "key", "value", Security::None, Reflection::Descriptor::Attributes::deprecated(func_SaveNumber));
-static Reflection::BoundFuncDesc<Player, boost::shared_ptr<RBX::Instance>(std::string)> func_loadInstance(&Player::loadInstance_2013, "loadInstance", "key", Security::None, Reflection::Descriptor::Attributes::deprecated(func_LoadInstance));
-static Reflection::BoundFuncDesc<Player, void(std::string, boost::shared_ptr<RBX::Instance>)> func_saveInstance(&Player::saveInstance_2013, "saveInstance", "key", "value", Security::None, Reflection::Descriptor::Attributes::deprecated(func_SaveInstance));
-static Reflection::BoundFuncDesc<Player, void(bool)> func_LoadCharacter(&Player::loadCharacter_reflected, "LoadCharacter", "inGame", true, Security::None);
-static Reflection::BoundFuncDesc<Player, void()> func_RemoveCharacter(&Player::removeCharacter_reflected, "RemoveCharacter", Security::LocalUser);
+static Reflection::BoundFuncDesc<Player, void()> func_loadData(&Player::loadData, "LoadData", Security::LocalUser);
+static Reflection::BoundFuncDesc<Player, void()> func_saveData(&Player::saveData, "SaveData", Security::LocalUser);
+static Reflection::BoundFuncDesc<Player, void()> func_saveLeaderboardData(&Player::saveLeaderboardData, "SaveLeaderboardData", Security::LocalUser);
+static Reflection::PropDescriptor<Player, int> prop_personalServerRank("PersonalServerRank", "Data", &Player::getPersonalServerRank, &Player::setPersonalServerRank, Reflection::PropertyDescriptor::SCRIPTING, Security::RobloxScript);
+static Reflection::BoundYieldFuncDesc<Player, std::string()> func_getWebPersonalServerRank(&Player::getWebPersonalServerRank, "GetWebPersonalServerRank", Security::LocalUser);
+static Reflection::BoundYieldFuncDesc<Player, bool(int)> func_setPersonalServerRank(&Player::setWebPersonalServerRank, "SetWebPersonalServerRank", "rank", Security::WritePlayer);
+static Reflection::PropDescriptor<Player, int> prop_dataComplexity("DataComplexity", "Data", &Player::getDataComplexity, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::PropDescriptor<Player, int> prop_dataComplexityLimit("DataComplexityLimit", "Data", &Player::getDataComplexityLimit, &Player::setDataComplexityLimit, Reflection::PropertyDescriptor::UI, Security::LocalUser);
+static Reflection::PropDescriptor<Player, bool> prop_dataReady("DataReady", "Data", &Player::getDataReady, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::BoundYieldFuncDesc<Player, bool()> func_waitForDataReady(&Player::waitForDataReady, "WaitForDataReady", Security::None);
+static Reflection::BoundYieldFuncDesc<Player, bool()> func_dep_waitForDataReady(&Player::waitForDataReady_2013, "waitForDataReady", Security::None, Reflection::Descriptor::Attributes::deprecated(func_waitForDataReady));
+static Reflection::BoundFuncDesc<Player, void(boost::shared_ptr<RBX::Instance>)> func_requestFriendship(&Player::requestFriendship, "RequestFriendship", "player", Security::RobloxScript);
+static Reflection::BoundFuncDesc<Player, void(boost::shared_ptr<RBX::Instance>)> func_revokeFriendship(&Player::revokeFriendship, "RevokeFriendship", "player", Security::RobloxScript);
+static Reflection::BoundFuncDesc<Player, boost::shared_ptr<RBX::Instance>()> func_getMouse(&Player::getMouseInstance, "GetMouse", Security::None);
+static Reflection::BoundFuncDesc<Player, std::string(std::string)> func_loadString(&Player::loadString, "LoadString", "key", Security::None);
+static Reflection::BoundFuncDesc<Player, void(std::string, std::string)> func_saveString(&Player::saveString, "SaveString", "key", "value", Security::None);
+static Reflection::BoundFuncDesc<Player, bool(std::string)> func_loadBoolean(&Player::loadBoolean, "LoadBoolean", "key", Security::None);
+static Reflection::BoundFuncDesc<Player, void(std::string, bool)> func_saveBoolean(&Player::saveBoolean, "SaveBoolean", "key", "value", Security::None);
+static Reflection::BoundFuncDesc<Player, double(std::string)> func_loadNumber(&Player::loadNumber, "LoadNumber", "key", Security::None);
+static Reflection::BoundFuncDesc<Player, void(std::string, double)> func_saveNumber(&Player::saveNumber, "SaveNumber", "key", "value", Security::None);
+static Reflection::BoundFuncDesc<Player, boost::shared_ptr<RBX::Instance>(std::string)> func_loadInstance(&Player::loadInstance, "LoadInstance", "key", Security::None);
+static Reflection::BoundFuncDesc<Player, void(std::string, boost::shared_ptr<RBX::Instance>)> func_saveInstance(&Player::saveInstance, "SaveInstance", "key", "value", Security::None);
+static Reflection::BoundFuncDesc<Player, std::string(std::string)> dep_loadString(&Player::loadString_2013, "loadString", "key", Security::None, Reflection::Descriptor::Attributes::deprecated(func_loadString));
+static Reflection::BoundFuncDesc<Player, void(std::string, std::string)> dep_saveString(&Player::saveString_2013, "saveString", "key", "value", Security::None, Reflection::Descriptor::Attributes::deprecated(func_saveString));
+static Reflection::BoundFuncDesc<Player, bool(std::string)> dep_loadBoolean(&Player::loadBoolean_2013, "loadBoolean", "key", Security::None, Reflection::Descriptor::Attributes::deprecated(func_loadBoolean));
+static Reflection::BoundFuncDesc<Player, void(std::string, bool)> dep_saveBoolean(&Player::saveBoolean_2013, "saveBoolean", "key", "value", Security::None, Reflection::Descriptor::Attributes::deprecated(func_saveBoolean));
+static Reflection::BoundFuncDesc<Player, double(std::string)> dep_loadNumber(&Player::loadNumber_2013, "loadNumber", "key", Security::None, Reflection::Descriptor::Attributes::deprecated(func_loadNumber));
+static Reflection::BoundFuncDesc<Player, void(std::string, double)> dep_saveNumber(&Player::saveNumber_2013, "saveNumber", "key", "value", Security::None, Reflection::Descriptor::Attributes::deprecated(func_saveNumber));
+static Reflection::BoundFuncDesc<Player, boost::shared_ptr<RBX::Instance>(std::string)> dep_loadInstance(&Player::loadInstance_2013, "loadInstance", "key", Security::None, Reflection::Descriptor::Attributes::deprecated(func_loadInstance));
+static Reflection::BoundFuncDesc<Player, void(std::string, boost::shared_ptr<RBX::Instance>)> dep_saveInstance(&Player::saveInstance_2013, "saveInstance", "key", "value", Security::None, Reflection::Descriptor::Attributes::deprecated(func_saveInstance));
+static Reflection::BoundFuncDesc<Player, void(bool)> loadCharacterFunction(&Player::luaLoadCharacter, "LoadCharacter", "inGame", true, Security::None);
+static Reflection::BoundFuncDesc<Player, void()> removeCharacterFunction(&Player::removeCharacter_reflected, "RemoveCharacter", Security::LocalUser);
 static Reflection::BoundFuncDesc<Player, void(bool)> func_SetUnder13(&Player::setUnder13_reflected, "SetUnder13", "value", Security::Roblox);
 static Reflection::BoundFuncDesc<Player, bool()> func_GetUnder13(&Player::getUnder13_reflected, "GetUnder13", Security::RobloxScript);
 static Reflection::BoundFuncDesc<Player, void(bool)> func_SetSuperSafeChat(&Player::setSuperSafeChat_reflected, "SetSuperSafeChat", "value", Security::LocalUser);
 static Reflection::BoundFuncDesc<Player, void(RBX::Network::Player::MembershipType)> func_SetMembershipType(&Player::setMembershipType_reflected, "SetMembershipType", "membershipType", Security::RobloxScript);
 static Reflection::BoundFuncDesc<Player, void(int)> func_SetAccountAge(&Player::setAccountAge_reflected, "SetAccountAge", "accountAge", Security::LocalUser);
 static Reflection::BoundFuncDesc<Player, void()> func_Kick(&Player::kick, "Kick", Security::None);
-static Reflection::RefPropDescriptor<Player, RBX::ModelInstance> prop_Character("Character", "Data", &Player::getCharacter, &Player::setCharacter);
-static Reflection::PropDescriptor<Player, std::string> prop_CharacterAppearance("CharacterAppearance", "Data", &Player::getCharacterAppearance, &Player::setCharacterAppearance);
-static Reflection::BoundFuncDesc<Player, void()> func_ClearCharacterAppearance(&Player::clearCharacterAppearance, "ClearCharacterAppearance", Security::None);
-static Reflection::BoundFuncDesc<Player, void(boost::shared_ptr<RBX::Instance>)> func_LoadCharacterAppearance(&Player::loadCharacterAppearance, "LoadCharacterAppearance", "assetInstance", Security::None);
-static Reflection::BoundFuncDesc<Player, float(G3D::Vector3)> func_DistanceFromCharacter(&Player::distanceFromCharacter, "DistanceFromCharacter", "point", Security::None);
+static Reflection::RefPropDescriptor<Player, RBX::ModelInstance> prop_Character("Character", "Data", &Player::getDangerousCharacter, &Player::setCharacter);
+static Reflection::PropDescriptor<Player, std::string> prop_characterAppearance("CharacterAppearance", "Data", &Player::getCharacterAppearance, &Player::setCharacterAppearance);
+static Reflection::BoundFuncDesc<Player, void()> func_RemoveCharacterAppearance(&Player::removeCharacterAppearanceScript, "ClearCharacterAppearance", Security::None);
+static Reflection::BoundFuncDesc<Player, void(boost::shared_ptr<RBX::Instance>)> func_LoadCharacterAppearanceScript(&Player::loadCharacterAppearanceScript, "LoadCharacterAppearance", "assetInstance", Security::None);
+static Reflection::BoundFuncDesc<Player, float(G3D::Vector3)> func_CharacterDistance(&Player::distanceFromCharacter, "DistanceFromCharacter", "point", Security::None);
 static Reflection::BoundFuncDesc<Player, RBX::FriendService::FriendStatus(boost::shared_ptr<RBX::Instance>)> func_GetFriendStatus(&Player::getFriendStatus, "GetFriendStatus", "player", Security::RobloxScript);
 static Reflection::BoundYieldFuncDesc<Player, bool(int)> func_IsFriendsWith(&Player::isFriendsWith, "IsFriendsWith", "userId", Security::None);
-static Reflection::BoundYieldFuncDesc<Player, bool(int)> func_isFriendsWith(&Player::isFriendsWith_2013, "isFriendsWith", "userId", Security::None, Reflection::Descriptor::Attributes::deprecated(func_IsFriendsWith));
+static Reflection::BoundYieldFuncDesc<Player, bool(int)> dep_IsFriendsWith(&Player::isFriendsWith_2013, "isFriendsWith", "userId", Security::None, Reflection::Descriptor::Attributes::deprecated(func_IsFriendsWith));
 static Reflection::BoundYieldFuncDesc<Player, bool(int)> func_IsBestFriendsWith(&Player::isBestFriendsWith, "IsBestFriendsWith", "userId", Security::None);
 static Reflection::BoundYieldFuncDesc<Player, bool(int)> func_IsInGroup(&Player::isInGroup, "IsInGroup", "groupId", Security::None);
-static Reflection::BoundYieldFuncDesc<Player, int(int)> func_GetRankInGroup(&Player::getRankInGroup, "GetRankInGroup", "groupId", Security::None);
-static Reflection::BoundYieldFuncDesc<Player, std::string(int)> func_GetRoleInGroup(&Player::getRoleInGroup, "GetRoleInGroup", "groupId", Security::None);
-static Reflection::PropDescriptor<Player, float> prop_MaxSimulationRadius_("MaxSimulationRadius", "Data", &Player::getMaxSimulationRadius_, &Player::setMaxSimulationRadius_, Reflection::PropertyDescriptor::REPLICATE_ONLY, Security::LocalUser);
-static Reflection::PropDescriptor<Player, bool> prop_AppearanceDidLoad("AppearanceDidLoad", "Data", &Player::getAppearanceDidLoad, NULL, Reflection::PropertyDescriptor::UI, Security::RobloxScript);
-static Reflection::EnumPropDescriptor<Player, RBX::Camera::CameraMode> prop_CameraMode("CameraMode", "Data", &Player::getCameraMode, &Player::setCameraMode);
+static Reflection::BoundYieldFuncDesc<Player, int(int)> func_getRankInGroup(&Player::getRankInGroup, "GetRankInGroup", "groupId", Security::None);
+static Reflection::BoundYieldFuncDesc<Player, std::string(int)> func_getRoleInGroup(&Player::getRoleInGroup, "GetRoleInGroup", "groupId", Security::None);
+static Reflection::PropDescriptor<Player, float> prop_DeprecatedMaxSimulationRadius("MaxSimulationRadius", "Data", &Player::getDeprecatedMaxSimulationRadius, &Player::setDeprecatedMaxSimulationRadius, Reflection::PropertyDescriptor::REPLICATE_ONLY, Security::LocalUser);
+static Reflection::PropDescriptor<Player, bool> prop_appearanceDidLoad("AppearanceDidLoad", "Data", &Player::getAppearanceDidLoad, NULL, Reflection::PropertyDescriptor::UI, Security::RobloxScript);
+static Reflection::EnumPropDescriptor<Player, RBX::Camera::CameraMode> prop_cameraMode("CameraMode", "Data", &Player::getCameraMode, &Player::setCameraMode);
 
+// STUB: PLAYER 0x00556070
 // STUB: STUDIO 0x006022f0
 void Player::loadData()
 {
+	STUB(0x6022f0);
 }
 
+// STUB: PLAYER 0x005497e0
 // STUB: STUDIO 0x005f5ec0
 void Player::saveData()
 {
+	STUB(0x5f5ec0);
 }
 
+// STUB: PLAYER 0x00549940
 // STUB: STUDIO 0x005f6020
 void Player::saveLeaderboardData()
 {
+	STUB(0x5f6020);
 }
 
+// STUB: PLAYER 0x00549eb0
 // STUB: STUDIO 0x005f6590
 void Player::setPersonalServerRank(int value)
 {
+	STUB(0x5f6590);
 }
 
+// STUB: PLAYER 0x005493e0
 // STUB: STUDIO 0x005f5ac0
 void Player::getWebPersonalServerRank(boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x5f5ac0);
 }
 
+// STUB: PLAYER 0x005495e0
 // STUB: STUDIO 0x005f5cc0
 void Player::setWebPersonalServerRank(int arg1, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x5f5cc0);
 }
 
+// STUB: PLAYER 0x00529160
 // STUB: STUDIO 0x005d9980
 int Player::getDataComplexity() const
 {
+	STUB(0x5d9980);
 	return int();
 }
 
+// STUB: PLAYER 0x00529130
 // STUB: STUDIO 0x005d9950
 void Player::setDataComplexityLimit(int value)
 {
+	STUB(0x5d9950);
 }
 
 bool Player::getDataReady() const
 {
+	STUB(0x7f0000e2);
 	return bool();
 }
 
 void Player::waitForDataReady(boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x7f0000e3);
 }
 
 void Player::waitForDataReady_2013(boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x7f0000e4);
 }
 
+// STUB: PLAYER 0x0054a870
 // STUB: STUDIO 0x005f6f50
 void Player::requestFriendship(boost::shared_ptr<RBX::Instance> arg1)
 {
+	STUB(0x5f6f50);
 }
 
+// STUB: PLAYER 0x0054a9e0
 // STUB: STUDIO 0x005f70c0
 void Player::revokeFriendship(boost::shared_ptr<RBX::Instance> arg1)
 {
+	STUB(0x5f70c0);
 }
 
+// STUB: PLAYER 0x0054ab60
 // STUB: STUDIO 0x005f7240
-boost::shared_ptr<RBX::Instance> Player::getMouse()
+boost::shared_ptr<RBX::Instance> Player::getMouseInstance()
 {
+	STUB(0x5f7240);
 	return boost::shared_ptr<RBX::Instance>();
 }
 
 std::string Player::loadString(std::string arg1)
 {
+	STUB(0x7f0000e5);
 	return std::string();
 }
 
 void Player::saveString(std::string arg1, std::string arg2)
 {
+	STUB(0x7f0000e6);
 }
 
 bool Player::loadBoolean(std::string arg1)
 {
+	STUB(0x7f0000e7);
 	return bool();
 }
 
 void Player::saveBoolean(std::string arg1, bool arg2)
 {
+	STUB(0x7f0000e8);
 }
 
 double Player::loadNumber(std::string arg1)
 {
+	STUB(0x7f0000e9);
 	return double();
 }
 
 void Player::saveNumber(std::string arg1, double arg2)
 {
+	STUB(0x7f0000ea);
 }
 
 boost::shared_ptr<RBX::Instance> Player::loadInstance(std::string arg1)
 {
+	STUB(0x7f0000eb);
 	return boost::shared_ptr<RBX::Instance>();
 }
 
 void Player::saveInstance(std::string arg1, boost::shared_ptr<RBX::Instance> arg2)
 {
+	STUB(0x7f0000ec);
 }
 
 std::string Player::loadString_2013(std::string arg1)
 {
+	STUB(0x7f0000ed);
 	return std::string();
 }
 
 void Player::saveString_2013(std::string arg1, std::string arg2)
 {
+	STUB(0x7f0000ee);
 }
 
 bool Player::loadBoolean_2013(std::string arg1)
 {
+	STUB(0x7f0000ef);
 	return bool();
 }
 
 void Player::saveBoolean_2013(std::string arg1, bool arg2)
 {
+	STUB(0x7f0000f0);
 }
 
 double Player::loadNumber_2013(std::string arg1)
 {
+	STUB(0x7f0000f1);
 	return double();
 }
 
 void Player::saveNumber_2013(std::string arg1, double arg2)
 {
+	STUB(0x7f0000f2);
 }
 
 boost::shared_ptr<RBX::Instance> Player::loadInstance_2013(std::string arg1)
 {
+	STUB(0x7f0000f3);
 	return boost::shared_ptr<RBX::Instance>();
 }
 
 void Player::saveInstance_2013(std::string arg1, boost::shared_ptr<RBX::Instance> arg2)
 {
+	STUB(0x7f0000f4);
 }
 
+// STUB: PLAYER 0x005561e0
 // STUB: STUDIO 0x00602460
-void Player::loadCharacter_reflected(bool arg1)
+void Player::luaLoadCharacter(bool arg1)
 {
+	STUB(0x602460);
 }
 
 void Player::removeCharacter_reflected()
 {
+	STUB(0x7f0000f5);
 }
 
 void Player::setUnder13_reflected(bool arg1)
 {
+	STUB(0x7f0000f6);
 }
 
 bool Player::getUnder13_reflected()
 {
+	STUB(0x7f0000f7);
 	return bool();
 }
 
 void Player::setSuperSafeChat_reflected(bool arg1)
 {
+	STUB(0x7f0000f8);
 }
 
 void Player::setMembershipType_reflected(RBX::Network::Player::MembershipType arg1)
 {
+	STUB(0x7f0000f9);
 }
 
 void Player::setAccountAge_reflected(int arg1)
 {
+	STUB(0x7f0000fa);
 }
 
+// STUB: PLAYER 0x0054b9e0
 // STUB: STUDIO 0x005f80c0
 void Player::kick()
 {
+	STUB(0x5f80c0);
 }
 
-RBX::ModelInstance* Player::getCharacter() const
+RBX::ModelInstance* Player::getDangerousCharacter() const
 {
+	STUB(0x7f0000fb);
 	return NULL;
 }
 
+// STUB: PLAYER 0x00529ce0
 // STUB: STUDIO 0x005da500
 void Player::setCharacterAppearance(std::string value)
 {
+	STUB(0x5da500);
 }
 
+// STUB: PLAYER 0x00549e90
 // STUB: STUDIO 0x005f6570
-void Player::clearCharacterAppearance()
+void Player::removeCharacterAppearanceScript()
 {
+	STUB(0x5f6570);
 }
 
+// STUB: PLAYER 0x00551680
 // STUB: STUDIO 0x005fd600
-void Player::loadCharacterAppearance(boost::shared_ptr<RBX::Instance> arg1)
+void Player::loadCharacterAppearanceScript(boost::shared_ptr<RBX::Instance> arg1)
 {
+	STUB(0x5fd600);
 }
 
+// STUB: PLAYER 0x00549f30
 // STUB: STUDIO 0x005f6610
-float Player::distanceFromCharacter(G3D::Vector3 arg1)
+float Player::distanceFromCharacter(G3D::Vector3 point)
 {
-	return float();
+	if(character){
+		if(const Instance* head = character->findConstFirstChildByName("Head")){
+			if(const PartInstance* partHead = head->fastDynamicCast<PartInstance>()){
+				return (point - partHead->getTranslationUi()).magnitude();
+			}
+		}
+	}
+	return 0.0f;
 }
 
+// STUB: PLAYER 0x0054ac70
 // STUB: STUDIO 0x005f7350
 RBX::FriendService::FriendStatus Player::getFriendStatus(boost::shared_ptr<RBX::Instance> arg1)
 {
+	STUB(0x5f7350);
 	return RBX::FriendService::FriendStatus();
 }
 
 void Player::isFriendsWith(int arg1, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x7f0000fc);
 }
 
 void Player::isFriendsWith_2013(int arg1, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x7f0000fd);
 }
 
+// STUB: PLAYER 0x0054b0c0
 // STUB: STUDIO 0x005f77a0
-void Player::isBestFriendsWith(int arg1, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
+void Player::isBestFriendsWith(int otherUserId, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	isFriendsWith(otherUserId, resumeFunction, errorFunction);
 }
 
+// STUB: PLAYER 0x0054b270
 // STUB: STUDIO 0x005f7950
-void Player::isInGroup(int arg1, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
+void Player::isInGroup(int groupId, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x5f7950);
 }
 
+// STUB: PLAYER 0x0054b420
 // STUB: STUDIO 0x005f7b00
-void Player::getRankInGroup(int arg1, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction)
+void Player::getRankInGroup(int groupId, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x5f7b00);
 }
 
+// STUB: PLAYER 0x0054b5d0
 // STUB: STUDIO 0x005f7cb0
-void Player::getRoleInGroup(int arg1, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
+void Player::getRoleInGroup(int groupId, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x5f7cb0);
 }
 
-// STUB: STUDIO 0x007a6460
-float Player::getMaxSimulationRadius_() const
+// FUNCTION: PLAYER 0x008c0a40
+// FUNCTION: STUDIO 0x007a6460
+float Player::getDeprecatedMaxSimulationRadius() const
 {
-	return float();
+	return 0.f;
 }
 
-void Player::setMaxSimulationRadius_(float value)
+void Player::setDeprecatedMaxSimulationRadius(float value)
 {
+	STUB(0x7f0000fe);
 }
 
+// STUB: PLAYER 0x00527450
 // STUB: STUDIO 0x005d7fb0
 RBX::Camera::CameraMode Player::getCameraMode() const
 {
+	STUB(0x5d7fb0);
 	return RBX::Camera::CameraMode();
 }
 
+// STUB: PLAYER 0x0054a810
 // STUB: STUDIO 0x005f6ef0
 void Player::setCameraMode(RBX::Camera::CameraMode value)
 {
+	STUB(0x5f6ef0);
 }
+}}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX { namespace Network {
+
+
+
+
+// FUNCTION: PLAYER 0x0054a2c0
+// FUNCTION: STUDIO 0x005f69a0
+void Player::checkContextReadyToSpawnCharacter()
+{
+	Workspace* workspace = ServiceProvider::find<Workspace>(this);
+	DataModel* dataModel = DataModel::get(this);
+
+	if (!workspace || !dataModel){
+		FASTLOG(FLog::Error, "Player:LoadCharacter - Player not in the world");
+
+
+		throw std::runtime_error("LoadCharacter can only be called when Player is in the world");
+	}
+
+	if (!Players::backendProcessing(this)){
+		FASTLOG(FLog::Error, "Player:LoadCharacter - Backend server required");
+
+		throw std::runtime_error("LoadCharacter can only be called by the backend server");
+	}
+}
+
+
+
+
 }}

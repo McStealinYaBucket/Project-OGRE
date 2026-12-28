@@ -34,12 +34,12 @@ namespace RBX {
 
 	public:
 		void setEnabled_reflected(bool arg1);
-		void setWaypoint(std::string arg1);
-		void resetWaypoints();
-		void redo();
-		void undo();
-		boost::shared_ptr<const RBX::Reflection::Tuple> getCanUndo();
-		boost::shared_ptr<const RBX::Reflection::Tuple> getCanRedo();
+		void requestWaypoint2(std::string arg1);
+		void resetBaseWaypoint();
+		void playLua();
+		void unplayLua();
+		boost::shared_ptr<const RBX::Reflection::Tuple> canUnplay2();
+		boost::shared_ptr<const RBX::Reflection::Tuple> canPlay2();
 	};
 
 } // namespace RBX

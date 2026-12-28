@@ -59,3 +59,16 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+// FUNCTION: PLAYER 0x00684ff0
+// FUNCTION: STUDIO 0x007ea950
+shared_ptr<LuaStatsItem> LuaStatsItem::create(ScriptContext* context)
+{
+		shared_ptr<LuaStatsItem> result = Creatable<Instance>::create<LuaStatsItem>(context);
+		result->init();
+		return result;
+
+}
+}

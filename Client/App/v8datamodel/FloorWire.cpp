@@ -21,9 +21,18 @@ namespace RBX {
 namespace RBX {
 // STUB: PLAYER 0x0093ba20
 // STUB: STUDIO 0x00964ff0
-FloorWire::FloorWire() {}
+FloorWire::FloorWire()
+	: DescribedCreatable<FloorWire, GuiBase3d, sFloorWire>(sFloorWire)
+	, textureSize(1, 1)
+	, velocity(2.0f)
+	, studsBetweenTextures(4.0f)
+	, cycleOffset(0.0f)
+	, wireRadius(.0625)
+{
+}
 }
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8DataModel/PartInstance.h"
@@ -39,31 +48,39 @@ static Reflection::PropDescriptor<FloorWire, float> prop_WireRadius("WireRadius"
 
 RBX::PartInstance* FloorWire::getFrom() const
 {
+	STUB(0x7f00007a);
 	return NULL;
 }
 
+// STUB: PLAYER 0x0093b2e0
 // STUB: STUDIO 0x009648c0
 void FloorWire::setFrom(RBX::PartInstance* value)
 {
+	STUB(0x9648c0);
 }
 
 RBX::PartInstance* FloorWire::getTo() const
 {
+	STUB(0x7f00007b);
 	return NULL;
 }
 
+// STUB: PLAYER 0x0093b300
 // STUB: STUDIO 0x009648e0
 void FloorWire::setTo(RBX::PartInstance* value)
 {
+	STUB(0x9648e0);
 }
 
 RBX::TextureId FloorWire::getTexture() const
 {
+	STUB(0x7f00007c);
 	return RBX::TextureId();
 }
 
 void FloorWire::setTexture(RBX::TextureId value)
 {
+	STUB(0x7f00007d);
 }
 
 G3D::Vector2 FloorWire::getTextureSize() const
@@ -71,13 +88,10 @@ G3D::Vector2 FloorWire::getTextureSize() const
 	return textureSize;
 }
 
-void FloorWire::setTextureSize(G3D::Vector2 value)
+void FloorWire::setTextureSize(G3D::Vector2 textureSize)
 {
-	if (textureSize != value)
-	{
-		textureSize = value;
-		raisePropertyChanged(prop_TextureSize);
-	}
+	this->textureSize.x = textureSize.x;
+	this->textureSize.y = textureSize.y;
 }
 
 float FloorWire::getVelocity() const
@@ -85,13 +99,9 @@ float FloorWire::getVelocity() const
 	return velocity;
 }
 
-void FloorWire::setVelocity(float value)
+void FloorWire::setVelocity(float velocity)
 {
-	if (velocity != value)
-	{
-		velocity = value;
-		raisePropertyChanged(prop_Velocity);
-	}
+	this->velocity = velocity;
 }
 
 float FloorWire::getStudsBetweenTextures() const
@@ -99,13 +109,13 @@ float FloorWire::getStudsBetweenTextures() const
 	return studsBetweenTextures;
 }
 
-void FloorWire::setStudsBetweenTextures(float value)
+void FloorWire::setStudsBetweenTextures(float spacing)
 {
-	if (studsBetweenTextures != value)
+	if (spacing > 0)
 	{
-		studsBetweenTextures = value;
-		raisePropertyChanged(prop_StudsBetweenTextures);
+		this->studsBetweenTextures = spacing;
 	}
+	raisePropertyChanged(prop_StudsBetweenTextures);
 }
 
 float FloorWire::getCycleOffset() const
@@ -113,28 +123,22 @@ float FloorWire::getCycleOffset() const
 	return cycleOffset;
 }
 
-void FloorWire::setCycleOffset(float value)
+void FloorWire::setCycleOffset(float cycleOffset)
 {
-	if (cycleOffset != value)
-	{
-		cycleOffset = value;
-		raisePropertyChanged(prop_CycleOffset);
-	}
+	this->cycleOffset = cycleOffset;
 }
 
+// FUNCTION: PLAYER 0x0093a430
 // FUNCTION: STUDIO 0x009c2b00
 float FloorWire::getWireRadius() const
 {
 	return wireRadius;
 }
 
-// STUB: STUDIO 0x00963960
-void FloorWire::setWireRadius(float value)
+// FUNCTION: PLAYER 0x0093a410
+// FUNCTION: STUDIO 0x00963960
+void FloorWire::setWireRadius(float wireRadius)
 {
-	if (wireRadius != value)
-	{
-		wireRadius = value;
-		raisePropertyChanged(prop_WireRadius);
-	}
+	this->wireRadius = wireRadius;
 }
 }

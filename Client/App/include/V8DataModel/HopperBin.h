@@ -30,8 +30,10 @@ namespace RBX {
 	public:
 		RBX::HopperBin::BinType getBinType() const;
 		void setBinType(RBX::HopperBin::BinType value);
-		void toggleSelect();
+		void onLocalClicked();
 		void disable();
+	public:
+		void setLegacyTextureName(const std::string& value);
 	};
 
 } // namespace RBX

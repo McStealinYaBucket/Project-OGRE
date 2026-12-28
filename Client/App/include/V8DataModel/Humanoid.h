@@ -58,6 +58,8 @@ namespace RBX {
 		rbx::signal<void (bool)> platformStandingSignal;	// +0x1b4
 		rbx::signal<void (float)> healthChangedSignal;	// +0x1b8
 		char unk_1bc[0x13c];
+	public:
+		const PartInstance* getConstHeadFromCharacter(const ModelInstance* character);
 	};
 
 } // namespace RBX

@@ -51,9 +51,9 @@ namespace RBX {
 		bool resetPlayerGui;	// 0x95
 
 	public:
-		bool getShowDevelopmentGui() const;
+		bool getShowGui() const;
 		void setShowDevelopmentGui(bool value);
-		bool getResetPlayerGuiOnSpawn() const;
+		bool getResetPlayerGui() const;
 		void setResetPlayerGuiOnSpawn(bool value);
 		void setCoreGuiEnabled_reflected(RBX::StarterGuiService::CoreGuiType arg1, bool arg2);
 		bool getCoreGuiEnabled_reflected(RBX::StarterGuiService::CoreGuiType arg1);

@@ -337,6 +337,12 @@ namespace RBX {
 		G3D::Vector3 angVel;        // +224 (TODO role).
 		// Size 0xec: Primitive's ctor 0x00756a40 pushes 0xec to Allocator<Body>::operator new and the
 		// operator delete at 0x00756a20 returns 0xec to the pool count.
+	public:
+		const Velocity& getBranchVelocity();
+		void onParentChanging();
+		void onParentChanged(IndexedTree* oldParent);
+		void onChildAdded(IndexedTree* child);
+		void onChildRemoved(IndexedTree* child);
 	};
 
 } // namespace RBX

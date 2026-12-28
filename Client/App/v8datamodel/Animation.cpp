@@ -20,5 +20,13 @@ namespace RBX {
 
 namespace RBX {
 // STUB: PLAYER 0x0081ef20
-Animation::Animation() {}
+Animation::Animation()
+{
+	setName(sAnimation);
+}
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
 }

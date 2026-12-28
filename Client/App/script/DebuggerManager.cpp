@@ -47,34 +47,63 @@ boost::shared_ptr<DebuggerManager> DebuggerManager::singleton()
 }
 } } // namespace RBX::Scripting
 
+#include "V8DataModel/Script.h"
+#include "rbx/DenseHashSet.h"
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX { namespace Scripting {
-static Reflection::BoundFuncDesc<DebuggerManager, boost::shared_ptr<RBX::Instance>(boost::shared_ptr<RBX::Instance>)> func_AddDebugger(&DebuggerManager::addDebugger, "AddDebugger", "script", Security::None);
-static Reflection::BoundFuncDesc<DebuggerManager, void()> func_EnableDebugging(&DebuggerManager::enableDebugging, "EnableDebugging", Security::LocalUser);
-static Reflection::PropDescriptor<DebuggerManager, bool> prop_DebuggingEnabled("DebuggingEnabled", "Data", &DebuggerManager::getDebuggingEnabled, NULL);
-static Reflection::BoundFuncDesc<DebuggerManager, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>()> func_GetDebuggers(&DebuggerManager::getDebuggers, "GetDebuggers", Security::None);
+static Reflection::BoundFuncDesc<DebuggerManager, boost::shared_ptr<RBX::Instance>(boost::shared_ptr<RBX::Instance>)> func_AddDebugger(&DebuggerManager::addDebugger_Reflection, "AddDebugger", "script", Security::None);
+static Reflection::BoundFuncDesc<DebuggerManager, void()> func_Enable(&DebuggerManager::enableDebugging, "EnableDebugging", Security::LocalUser);
+static Reflection::PropDescriptor<DebuggerManager, bool> prop_Enabled("DebuggingEnabled", "Data", &DebuggerManager::getEnabled, NULL);
+static Reflection::BoundFuncDesc<DebuggerManager, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>()> func_GetDebuggers(&DebuggerManager::getDebuggers_Reflection, "GetDebuggers", Security::None);
 
+// STUB: PLAYER 0x0089f2c0
 // STUB: STUDIO 0x006ed4b0
-boost::shared_ptr<RBX::Instance> DebuggerManager::addDebugger(boost::shared_ptr<RBX::Instance> arg1)
+boost::shared_ptr<RBX::Instance> DebuggerManager::addDebugger_Reflection(boost::shared_ptr<RBX::Instance> arg1)
 {
+	STUB(0x6ed4b0);
 	return boost::shared_ptr<RBX::Instance>();
 }
 
+// STUB: PLAYER 0x0088fab0
 // STUB: STUDIO 0x006dd280
 void DebuggerManager::enableDebugging()
 {
+	STUB(0x6dd280);
 }
 
 // STUB: STUDIO 0x004964b0
-bool DebuggerManager::getDebuggingEnabled() const
+bool DebuggerManager::getEnabled() const
 {
+	STUB(0x4964b0);
 	return bool();
 }
 
+// STUB: PLAYER 0x00899340
 // STUB: STUDIO 0x006e7530
-boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> DebuggerManager::getDebuggers()
+boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> DebuggerManager::getDebuggers_Reflection()
 {
+	STUB(0x6e7530);
 	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
 }
+}}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX { namespace Scripting {
+
+// FUNCTION: PLAYER 0x0088fac0
+// FUNCTION: STUDIO 0x006dd290
+void DebuggerManager::verifyAddChild(const Instance* newChild) const
+{
+	if (!askForbidChild(newChild))
+		return;
+
+	throw std::runtime_error("Only ScriptDebuggers can be children of DebuggerManager");
+}
+
+
+
+
+
 }}

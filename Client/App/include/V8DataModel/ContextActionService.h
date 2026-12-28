@@ -20,10 +20,11 @@ namespace RBX {
 	{
 	public:
 		ContextActionService();
+		~ContextActionService();
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		rbx::signal<void (boost::shared_ptr<RBX::Instance>)> localToolEquippedSignal;	// +0x64
-		rbx::signal<void (boost::shared_ptr<RBX::Instance>)> localToolUnequippedSignal;	// +0x68
+		rbx::signal<void (boost::shared_ptr<RBX::Instance>)> equippedToolSignal;	// +0x64
+		rbx::signal<void (boost::shared_ptr<RBX::Instance>)> unequippedToolSignal;	// +0x68
 		char unk_6c[0xc];
 		bool contextButtonEnabled;	// +0x78
 		char unk_79[0x3];

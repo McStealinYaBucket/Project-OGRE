@@ -17,6 +17,8 @@ namespace RBX {
 	{
 	public:
 		Hopper() {}
+	public:
+		bool askAddChild(const Instance* instance) const;
 	};
 
 } // namespace RBX

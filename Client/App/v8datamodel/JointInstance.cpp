@@ -59,6 +59,7 @@ namespace RBX {
 
 }
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8DataModel/PartInstance.h"
@@ -69,22 +70,39 @@ namespace RBX {
 static Reflection::PropDescriptor<JointInstance, G3D::CoordinateFrame> prop_C0("C0", "Data", &JointInstance::getC0, &JointInstance::setC0);
 static Reflection::PropDescriptor<JointInstance, G3D::CoordinateFrame> prop_C1("C1", "Data", &JointInstance::getC1, &JointInstance::setC1);
 
+// STUB: PLAYER 0x007fc2c0
 // STUB: STUDIO 0x007a23b0
 void JointInstance::setPart0(RBX::PartInstance* value)
 {
+	STUB(0x7a23b0);
 }
 
 void JointInstance::setPart1(RBX::PartInstance* value)
 {
+	STUB(0x7f00004d);
 }
 
+// STUB: PLAYER 0x007faa00
 // STUB: STUDIO 0x007a0710
 void JointInstance::setC0(G3D::CoordinateFrame value)
 {
+	STUB(0x7a0710);
 }
 
+// STUB: PLAYER 0x007faa40
 // STUB: STUDIO 0x007a0750
 void JointInstance::setC1(G3D::CoordinateFrame value)
 {
+	STUB(0x7a0750);
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
+
+
+
+
+
 }

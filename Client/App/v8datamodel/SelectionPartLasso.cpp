@@ -24,19 +24,27 @@ namespace RBX {
 SelectionPartLasso::SelectionPartLasso() {}
 }
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8DataModel/PartInstance.h"
 namespace RBX {
-static Reflection::RefPropDescriptor<SelectionPartLasso, RBX::PartInstance> prop_Part("Part", "Data", &SelectionPartLasso::getPart, &SelectionPartLasso::setPart);
+static Reflection::RefPropDescriptor<SelectionPartLasso, RBX::PartInstance> prop_Part("Part", "Data", &SelectionPartLasso::getPartDangerous, &SelectionPartLasso::setPart);
 
-RBX::PartInstance* SelectionPartLasso::getPart() const
+RBX::PartInstance* SelectionPartLasso::getPartDangerous() const
 {
+	STUB(0x7f0000c0);
 	return NULL;
 }
 
+// STUB: PLAYER 0x00938600
 // STUB: STUDIO 0x00961b30
 void SelectionPartLasso::setPart(RBX::PartInstance* value)
 {
+	STUB(0x961b30);
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
 }

@@ -21,6 +21,7 @@ namespace RBX {
 	{
 	public:
 		TestService();
+		~TestService();
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_64[0x30];
@@ -33,8 +34,8 @@ namespace RBX {
 		std::string description;	// +0xb0
 		char unk_cc[0x4];
 		double timeout;	// +0xd0
-		bool isPhysicsEnvironmentalThrottled;	// +0xd8
-		bool isSleepAllowed;	// +0xd9
+		bool isPhysicsThrottled;	// +0xd8
+		bool allowSleep;	// +0xd9
 		bool is30FpsThrottleEnabled;	// +0xda
 		char unk_db[0x1];
 		int numberOfPlayers;	// +0xdc
@@ -48,7 +49,7 @@ namespace RBX {
 		void checkpoint(std::string arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3);
 		void warn(bool arg1, std::string arg2, boost::shared_ptr<RBX::Instance> arg3, int arg4);
 		void check(bool arg1, std::string arg2, boost::shared_ptr<RBX::Instance> arg3, int arg4);
-		void require(bool arg1, std::string arg2, boost::shared_ptr<RBX::Instance> arg3, int arg4);
+		void require2(bool arg1, std::string arg2, boost::shared_ptr<RBX::Instance> arg3, int arg4);
 		void error(std::string arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3);
 		void fail(std::string arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3);
 		void done();
@@ -56,6 +57,9 @@ namespace RBX {
 		void doCommand(std::string arg1);
 		bool isCommandEnabled(std::string arg1);
 		bool isCommandChecked(std::string arg1);
+	public:
+		Verb* getVerb(std::string name);
+		void output(MessageType type, shared_ptr<Instance> source, int line, const std::string& message);
 	};
 
 } // namespace RBX

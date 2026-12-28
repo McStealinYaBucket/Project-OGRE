@@ -126,6 +126,8 @@ NetworkSettings::NetworkSettings()
 
 DECOMP_SIZE_ASSERT(RBX::NetworkSettings, 0x120);
 
+#include "V8DataModel/Workspace.h"
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
@@ -133,150 +135,202 @@ static Reflection::PropDescriptor<NetworkSettings, float> prop_DataSendRate("Dat
 static Reflection::PropDescriptor<NetworkSettings, float> prop_DataGCRate("DataGCRate", "Network", &NetworkSettings::getDataGCRate, &NetworkSettings::setDataGCRate);
 static Reflection::PropDescriptor<NetworkSettings, float> prop_PhysicsSendRate("PhysicsSendRate", "Network", &NetworkSettings::getPhysicsSendRate, &NetworkSettings::setPhysicsSendRate);
 static Reflection::PropDescriptor<NetworkSettings, double> prop_ReceiveRate("ReceiveRate", "Network", &NetworkSettings::getReceiveRate, &NetworkSettings::setReceiveRate);
-static Reflection::PropDescriptor<NetworkSettings, std::string> prop_ReportStatURL("ReportStatURL", "Network", &NetworkSettings::getReportStatURL, &NetworkSettings::setReportStatURL, Reflection::PropertyDescriptor::Attributes::deprecated(Reflection::PropertyDescriptor::HIDDEN_SCRIPTING));
-static Reflection::EnumPropDescriptor<NetworkSettings, RBX::NetworkSettings::PhysicsSendMethod> prop_PhysicsSend("PhysicsSend", "Physics", &NetworkSettings::getPhysicsSend, &NetworkSettings::setPhysicsSend);
-static Reflection::EnumPropDescriptor<NetworkSettings, RBX::NetworkSettings::PhysicsReceiveMethod> prop_PhysicsReceive("PhysicsReceive", "Physics", &NetworkSettings::getPhysicsReceive, &NetworkSettings::setPhysicsReceive);
+static Reflection::PropDescriptor<NetworkSettings, std::string> prop_ReportStatUrl("ReportStatURL", "Network", &NetworkSettings::getReportStatURL, &NetworkSettings::setReportStatURL, Reflection::PropertyDescriptor::Attributes::deprecated(Reflection::PropertyDescriptor::HIDDEN_SCRIPTING));
+static Reflection::EnumPropDescriptor<NetworkSettings, RBX::NetworkSettings::PhysicsSendMethod> prop_PhysicsSend("PhysicsSend", "Physics", &NetworkSettings::getPhysicsSend, &NetworkSettings::setPhysicsSendMethod);
+static Reflection::EnumPropDescriptor<NetworkSettings, RBX::NetworkSettings::PhysicsReceiveMethod> prop_PhysicsReceive("PhysicsReceive", "Physics", &NetworkSettings::dummyGetPhysicsReceiveMethod, &NetworkSettings::dummySetPhysicsReceiveMethod);
 static Reflection::EnumPropDescriptor<NetworkSettings, PacketPriority> prop_PhysicsSendPriority("PhysicsSendPriority", "Physics", &NetworkSettings::getPhysicsSendPriority, &NetworkSettings::setPhysicsSendPriority, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING);
 static Reflection::PropDescriptor<NetworkSettings, int> prop_PhysicsMtuAdjust("PhysicsMtuAdjust", "Physics", &NetworkSettings::getPhysicsMtuAdjust, &NetworkSettings::setPhysicsMtuAdjust);
-static Reflection::PropDescriptor<NetworkSettings, int> prop_DataMtuAdjust("DataMtuAdjust", "Data", &NetworkSettings::getDataMtuAdjust, &NetworkSettings::setDataMtuAdjust);
+static Reflection::PropDescriptor<NetworkSettings, int> prop_ReplicationMtuAdjust("DataMtuAdjust", "Data", &NetworkSettings::getDataMtuAdjust, &NetworkSettings::setReplicationMtuAdjust);
 // TODO (our getter returns int): static Reflection::EnumPropDescriptor<NetworkSettings, PacketPriority> prop_DataSendPriority("DataSendPriority", "Data", &NetworkSettings::getDataSendPriority, &NetworkSettings::setDataSendPriority, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING);
-static Reflection::PropDescriptor<NetworkSettings, int> prop_ExtraMemoryUsed("ExtraMemoryUsed", "Data", &NetworkSettings::getExtraMemoryUsed, &NetworkSettings::setExtraMemoryUsed, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING, Security::LocalUser);
-static Reflection::PropDescriptor<NetworkSettings, float> prop_FreeMemoryMBytes("FreeMemoryMBytes", "Data", &NetworkSettings::getFreeMemoryMBytes, NULL, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING, Security::LocalUser);
-static Reflection::PropDescriptor<NetworkSettings, float> prop_FreeMemoryPoolMBytes("FreeMemoryPoolMBytes", "Data", &NetworkSettings::getFreeMemoryPoolMBytes, NULL, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING, Security::LocalUser);
-static Reflection::PropDescriptor<NetworkSettings, bool> prop_RenderStreamedRegions("RenderStreamedRegions", "Appearance", &NetworkSettings::getRenderStreamedRegions, &NetworkSettings::setRenderStreamedRegions);
+static Reflection::PropDescriptor<NetworkSettings, int> prop_extraMemoryUsed("ExtraMemoryUsed", "Data", &NetworkSettings::getExtraMemoryUsedInMB, &NetworkSettings::setExtraMemoryUsedInMB, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING, Security::LocalUser);
+static Reflection::PropDescriptor<NetworkSettings, float> prop_freeMemoryMBytes("FreeMemoryMBytes", "Data", &NetworkSettings::getFreeMemoryMBytes, NULL, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING, Security::LocalUser);
+static Reflection::PropDescriptor<NetworkSettings, float> prop_freeMemoryPoolMBytes("FreeMemoryPoolMBytes", "Data", &NetworkSettings::getFreeMemoryPoolMBytes, NULL, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING, Security::LocalUser);
+static Reflection::PropDescriptor<NetworkSettings, bool> prop_RenderRegions("RenderStreamedRegions", "Appearance", &NetworkSettings::getRenderStreamedRegions, &NetworkSettings::setRenderStreamedRegions);
 
+// STUB: PLAYER 0x00580440
 // STUB: STUDIO 0x00607c90
 float NetworkSettings::getDataSendRate() const
 {
+	STUB(0x607c90);
 	return float();
 }
 
+// STUB: PLAYER 0x005b5e60
 // STUB: STUDIO 0x006080e0
 void NetworkSettings::setDataSendRate(float value)
 {
+	STUB(0x6080e0);
 }
 
+// STUB: PLAYER 0x005b59a0
 // STUB: STUDIO 0x00607ca0
 float NetworkSettings::getDataGCRate() const
 {
+	STUB(0x607ca0);
 	return float();
 }
 
+// STUB: PLAYER 0x005b5ed0
 // STUB: STUDIO 0x00608150
 void NetworkSettings::setDataGCRate(float value)
 {
+	STUB(0x608150);
 }
 
+// STUB: PLAYER 0x005b59b0
 // STUB: STUDIO 0x00607cb0
 float NetworkSettings::getPhysicsSendRate() const
 {
+	STUB(0x607cb0);
 	return float();
 }
 
+// STUB: PLAYER 0x005b5f40
 // STUB: STUDIO 0x006081c0
 void NetworkSettings::setPhysicsSendRate(float value)
 {
+	STUB(0x6081c0);
 }
 
+// STUB: PLAYER 0x005b5fb0
 // STUB: STUDIO 0x00608230
 void NetworkSettings::setReceiveRate(double value)
 {
+	STUB(0x608230);
 }
 
+// STUB: PLAYER 0x005b5970
 // STUB: STUDIO 0x00607c40
 std::string NetworkSettings::getReportStatURL() const
 {
-	return std::string();
+	return "";
 }
 
 void NetworkSettings::setReportStatURL(std::string value)
 {
+	STUB(0x7f000006);
 }
 
 RBX::NetworkSettings::PhysicsSendMethod NetworkSettings::getPhysicsSend() const
 {
+	STUB(0x7f000007);
 	return RBX::NetworkSettings::PhysicsSendMethod();
 }
 
+// STUB: PLAYER 0x005b59d0
 // STUB: STUDIO 0x00607ce0
-void NetworkSettings::setPhysicsSend(RBX::NetworkSettings::PhysicsSendMethod value)
+void NetworkSettings::setPhysicsSendMethod(RBX::NetworkSettings::PhysicsSendMethod value)
 {
+		if (value != physicsSendMethod)
+		{
+			physicsSendMethod = value;
+			raiseChanged(prop_PhysicsSend);
+		}
+
 }
 
+// STUB: PLAYER 0x005b5960
 // STUB: STUDIO 0x00607c30
-RBX::NetworkSettings::PhysicsReceiveMethod NetworkSettings::getPhysicsReceive() const
+RBX::NetworkSettings::PhysicsReceiveMethod NetworkSettings::dummyGetPhysicsReceiveMethod() const
 {
+	STUB(0x607c30);
 	return RBX::NetworkSettings::PhysicsReceiveMethod();
 }
 
+// STUB: PLAYER 0x005b5a60
 // STUB: STUDIO 0x00607d70
-void NetworkSettings::setPhysicsReceive(RBX::NetworkSettings::PhysicsReceiveMethod value)
+void NetworkSettings::dummySetPhysicsReceiveMethod(RBX::NetworkSettings::PhysicsReceiveMethod value)
 {
+	STUB(0x607d70);
 }
 
+// STUB: PLAYER 0x005b5950
 // STUB: STUDIO 0x00607c10
 PacketPriority NetworkSettings::getPhysicsSendPriority() const
 {
+	STUB(0x607c10);
 	return PacketPriority();
 }
 
+// STUB: PLAYER 0x005b5a00
 // STUB: STUDIO 0x00607d10
 void NetworkSettings::setPhysicsSendPriority(PacketPriority value)
 {
+	STUB(0x607d10);
 }
 
+// STUB: PLAYER 0x005b5da0
 // STUB: STUDIO 0x00608020
 void NetworkSettings::setPhysicsMtuAdjust(int value)
 {
+	STUB(0x608020);
 }
 
+// STUB: PLAYER 0x00580430
 // STUB: STUDIO 0x00607c80
 int NetworkSettings::getDataMtuAdjust() const
 {
+	STUB(0x607c80);
 	return int();
 }
 
+// STUB: PLAYER 0x005b5e00
 // STUB: STUDIO 0x00608080
-void NetworkSettings::setDataMtuAdjust(int value)
+void NetworkSettings::setReplicationMtuAdjust(int value)
 {
+	STUB(0x608080);
 }
 
+// STUB: PLAYER 0x005b5a30
 // STUB: STUDIO 0x00607d40
 void NetworkSettings::setDataSendPriority(PacketPriority value)
 {
+	STUB(0x607d40);
 }
 
+// STUB: PLAYER 0x005b59c0
 // STUB: STUDIO 0x00607cc0
-int NetworkSettings::getExtraMemoryUsed() const
+int NetworkSettings::getExtraMemoryUsedInMB() const
 {
+	STUB(0x607cc0);
 	return int();
 }
 
+// STUB: PLAYER 0x005b5ab0
 // STUB: STUDIO 0x00607dc0
-void NetworkSettings::setExtraMemoryUsed(int value)
+void NetworkSettings::setExtraMemoryUsedInMB(int value)
 {
+	STUB(0x607dc0);
 }
 
+// STUB: PLAYER 0x005b5ae0
 // STUB: STUDIO 0x00607df0
 float NetworkSettings::getFreeMemoryMBytes() const
 {
+	STUB(0x607df0);
 	return float();
 }
 
+// STUB: PLAYER 0x005b5b20
 // STUB: STUDIO 0x00607e30
 float NetworkSettings::getFreeMemoryPoolMBytes() const
 {
+	STUB(0x607e30);
 	return float();
 }
 
+// STUB: PLAYER 0x005b5b70
 // STUB: STUDIO 0x00607e80
 bool NetworkSettings::getRenderStreamedRegions() const
 {
+	STUB(0x607e80);
 	return bool();
 }
 
+// STUB: PLAYER 0x005b5b40
 // STUB: STUDIO 0x00607e50
 void NetworkSettings::setRenderStreamedRegions(bool value)
 {
+	STUB(0x607e50);
 }
 }

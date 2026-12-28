@@ -701,3 +701,15 @@ Reflection::EnumPropDescriptor<GuiButton, GuiButton::Style> GuiButton::prop_Styl
 // Fast variables 2013 registers from this object (initializers from PLAYER 0x00a7bd40, STUDIO 0x00b2e900).
 #include "FastLog.h"
 FASTFLAGVARIABLE(SinkActiveGuiObjectMouseEvents, true)
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
+
+
+
+
+
+
+
+}

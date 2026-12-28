@@ -35,14 +35,14 @@ namespace RBX {
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_64[0x23c];
-		rbx::signal<void (G3D::Vector2)> touchTapSignal;	// +0x2a0
-		rbx::signal<void (float, float)> touchPinchSignal;	// +0x2a4
-		rbx::signal<void (RBX::UserInputService::SwipeDirection)> touchSwipeSignal;	// +0x2a8
-		rbx::signal<void (G3D::Vector2)> touchLongPressSignal;	// +0x2ac
-		rbx::signal<void (float, float)> touchRotateSignal;	// +0x2b0
-		rbx::signal<void (RBX::InputObject)> touchStartedSignal;	// +0x2b4
-		rbx::signal<void (RBX::InputObject)> touchEndedSignal;	// +0x2b8
-		rbx::signal<void (RBX::InputObject)> touchMovedSignal;	// +0x2bc
+		rbx::signal<void (G3D::Vector2)> tapGestureEvent;	// +0x2a0
+		rbx::signal<void (float, float)> pinchGestureEvent;	// +0x2a4
+		rbx::signal<void (RBX::UserInputService::SwipeDirection)> swipeGestureEvent;	// +0x2a8
+		rbx::signal<void (G3D::Vector2)> longPressGestureEvent;	// +0x2ac
+		rbx::signal<void (float, float)> rotateGestureEvent;	// +0x2b0
+		rbx::signal<void (RBX::InputObject)> getTouchBeganEvent;	// +0x2b4
+		rbx::signal<void (RBX::InputObject)> getTouchEndedEvent;	// +0x2b8
+		rbx::signal<void (RBX::InputObject)> getTouchChangedEvent;	// +0x2bc
 		char unk_2c0[0x10];
 
 	public:

@@ -18,9 +18,10 @@ namespace RBX {
 	{
 	public:
 		BindableEvent();
+		~BindableEvent();
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		rbx::signal<void (boost::shared_ptr<const RBX::Reflection::Tuple>)> eventSignal;	// +0x60
+		rbx::signal<void (boost::shared_ptr<const RBX::Reflection::Tuple>)> event;	// +0x60
 
 	public:
 		void fire(boost::shared_ptr<const RBX::Reflection::Tuple> arg1);

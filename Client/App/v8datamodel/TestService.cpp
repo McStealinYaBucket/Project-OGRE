@@ -23,102 +23,171 @@ namespace RBX {
 // STUB: PLAYER 0x00819b80
 // STUB: STUDIO 0x0090edf0
 TestService::TestService() {}
+
+TestService::~TestService()
+{
+}
 }
 
+#include "V8DataModel/DataModel.h"
+#include "V8DataModel/RunService.h"
+#include "V8DataModel/TimerService.h"
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8Tree/Instance.h"
 namespace RBX {
 static Reflection::BoundProp<std::string> prop_Description("Description", "Data", &TestService::description);
 static Reflection::BoundProp<double> prop_Timeout("Timeout", "Settings", &TestService::timeout);
-static Reflection::BoundProp<bool> prop_IsPhysicsEnvironmentalThrottled("IsPhysicsEnvironmentalThrottled", "Physics", &TestService::isPhysicsEnvironmentalThrottled);
-static Reflection::BoundProp<bool> prop_IsSleepAllowed("IsSleepAllowed", "Physics", &TestService::isSleepAllowed);
+static Reflection::BoundProp<bool> prop_IsPhysicsEnvironmentalThrottled("IsPhysicsEnvironmentalThrottled", "Physics", &TestService::isPhysicsThrottled);
+static Reflection::BoundProp<bool> prop_IsSleepAllowed("IsSleepAllowed", "Physics", &TestService::allowSleep);
 static Reflection::BoundProp<bool> prop_Is30FpsThrottleEnabled("Is30FpsThrottleEnabled", "Physics", &TestService::is30FpsThrottleEnabled);
-static Reflection::BoundProp<bool> prop_AutoRuns("AutoRuns", "Physics", &TestService::autoRuns);
+static Reflection::BoundProp<bool> prop_AutoStart("AutoRuns", "Physics", &TestService::autoRuns);
 static Reflection::BoundProp<int> prop_NumberOfPlayers("NumberOfPlayers", "Settings", &TestService::numberOfPlayers);
-static Reflection::BoundProp<int> prop_TestCount("TestCount", "Results", &TestService::testCount);
-static Reflection::BoundProp<int> prop_WarnCount("WarnCount", "Results", &TestService::warnCount);
-static Reflection::BoundProp<int> prop_ErrorCount("ErrorCount", "Results", &TestService::errorCount);
+static Reflection::BoundProp<int> TestCount("TestCount", "Results", &TestService::testCount);
+static Reflection::BoundProp<int> WarnCount("WarnCount", "Results", &TestService::warnCount);
+static Reflection::BoundProp<int> ErrorCount("ErrorCount", "Results", &TestService::errorCount);
 static Reflection::BoundYieldFuncDesc<TestService, void()> func_Run(&TestService::run, "Run", Security::LocalUser);
 static Reflection::BoundFuncDesc<TestService, void(std::string, boost::shared_ptr<RBX::Instance>, int)> func_Message(&TestService::message, "Message", "text", "source", boost::shared_ptr<RBX::Instance>(), "line", 0, Security::None);
 static Reflection::BoundFuncDesc<TestService, void(std::string, boost::shared_ptr<RBX::Instance>, int)> func_Checkpoint(&TestService::checkpoint, "Checkpoint", "text", "source", boost::shared_ptr<RBX::Instance>(), "line", 0, Security::None);
 static Reflection::BoundFuncDesc<TestService, void(bool, std::string, boost::shared_ptr<RBX::Instance>, int)> func_Warn(&TestService::warn, "Warn", "condition", "description", "source", boost::shared_ptr<RBX::Instance>(), "line", 0, Security::None);
 static Reflection::BoundFuncDesc<TestService, void(bool, std::string, boost::shared_ptr<RBX::Instance>, int)> func_Check(&TestService::check, "Check", "condition", "description", "source", boost::shared_ptr<RBX::Instance>(), "line", 0, Security::None);
-static Reflection::BoundFuncDesc<TestService, void(bool, std::string, boost::shared_ptr<RBX::Instance>, int)> func_Require(&TestService::require, "Require", "condition", "description", "source", boost::shared_ptr<RBX::Instance>(), "line", 0, Security::None);
+static Reflection::BoundFuncDesc<TestService, void(bool, std::string, boost::shared_ptr<RBX::Instance>, int)> func_Require(&TestService::require2, "Require", "condition", "description", "source", boost::shared_ptr<RBX::Instance>(), "line", 0, Security::None);
 static Reflection::BoundFuncDesc<TestService, void(std::string, boost::shared_ptr<RBX::Instance>, int)> func_Error(&TestService::error, "Error", "description", "source", boost::shared_ptr<RBX::Instance>(), "line", 0, Security::None);
-static Reflection::BoundFuncDesc<TestService, void(std::string, boost::shared_ptr<RBX::Instance>, int)> func_Fail(&TestService::fail, "Fail", "description", "source", boost::shared_ptr<RBX::Instance>(), "line", 0, Security::None);
+static Reflection::BoundFuncDesc<TestService, void(std::string, boost::shared_ptr<RBX::Instance>, int)> func_Fails(&TestService::fail, "Fail", "description", "source", boost::shared_ptr<RBX::Instance>(), "line", 0, Security::None);
 static Reflection::BoundFuncDesc<TestService, void()> func_Done(&TestService::done, "Done", Security::None);
 static Reflection::BoundFuncDesc<TestService, boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>()> func_GetCommandNames(&TestService::getCommandNames, "GetCommandNames", Security::LocalUser);
 static Reflection::BoundFuncDesc<TestService, void(std::string)> func_DoCommand(&TestService::doCommand, "DoCommand", "name", Security::LocalUser);
 static Reflection::BoundFuncDesc<TestService, bool(std::string)> func_IsCommandEnabled(&TestService::isCommandEnabled, "IsCommandEnabled", "name", Security::LocalUser);
 static Reflection::BoundFuncDesc<TestService, bool(std::string)> func_IsCommandChecked(&TestService::isCommandChecked, "IsCommandChecked", "name", Security::LocalUser);
-static Reflection::RemoteEventDesc<TestService, void (std::string, boost::shared_ptr<RBX::Instance>, int)> event_ServerCollectResult(&TestService::serverCollectResultSignal, "ServerCollectResult", "text", "script", "line", Security::None, Reflection::RemoteEventCommon::SCRIPTING, Reflection::RemoteEventCommon::CLIENT_SERVER);
+static Reflection::RemoteEventDesc<TestService, void (std::string, boost::shared_ptr<RBX::Instance>, int)> desc_serverCollectResult(&TestService::serverCollectResultSignal, "ServerCollectResult", "text", "script", "line", Security::None, Reflection::RemoteEventCommon::SCRIPTING, Reflection::RemoteEventCommon::CLIENT_SERVER);
 
+// STUB: PLAYER 0x0081b3f0
 // STUB: STUDIO 0x00910670
 void TestService::run(boost::function<void()> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x910670);
 }
 
+// STUB: PLAYER 0x00815a50
 // STUB: STUDIO 0x0090ae40
 void TestService::message(std::string arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3)
 {
+	STUB(0x90ae40);
 }
 
+// STUB: PLAYER 0x008121d0
 // STUB: STUDIO 0x00907540
 void TestService::checkpoint(std::string arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3)
 {
+	STUB(0x907540);
 }
 
+// STUB: PLAYER 0x00812320
 // STUB: STUDIO 0x00907690
 void TestService::warn(bool arg1, std::string arg2, boost::shared_ptr<RBX::Instance> arg3, int arg4)
 {
+	STUB(0x907690);
 }
 
+// STUB: PLAYER 0x00815bd0
 // STUB: STUDIO 0x0090afc0
 void TestService::check(bool arg1, std::string arg2, boost::shared_ptr<RBX::Instance> arg3, int arg4)
 {
+	STUB(0x90afc0);
 }
 
+// STUB: PLAYER 0x0081a9f0
 // STUB: STUDIO 0x0090fc70
-void TestService::require(bool arg1, std::string arg2, boost::shared_ptr<RBX::Instance> arg3, int arg4)
+void TestService::require2(bool arg1, std::string arg2, boost::shared_ptr<RBX::Instance> arg3, int arg4)
 {
+	STUB(0x90fc70);
 }
 
+// STUB: PLAYER 0x00812570
 // STUB: STUDIO 0x009078e0
 void TestService::error(std::string arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3)
 {
+	STUB(0x9078e0);
 }
 
+// STUB: PLAYER 0x0081ab80
 // STUB: STUDIO 0x0090fe00
 void TestService::fail(std::string arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3)
 {
+	STUB(0x90fe00);
 }
 
+// STUB: PLAYER 0x0081a460
 // STUB: STUDIO 0x0090f6d0
 void TestService::done()
 {
+	STUB(0x90f6d0);
 }
 
+// STUB: PLAYER 0x00819e90
 // STUB: STUDIO 0x0090f100
 boost::shared_ptr<std::vector<RBX::Reflection::Variant> const> TestService::getCommandNames()
 {
+	STUB(0x90f100);
 	return boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>();
 }
 
-// STUB: STUDIO 0x00904260
-void TestService::doCommand(std::string arg1)
+// FUNCTION: PLAYER 0x0080ee10
+// FUNCTION: STUDIO 0x00904260
+void TestService::doCommand(std::string name)
 {
+	getVerb(name)->doIt(DataModel::get(this));
 }
 
+// STUB: PLAYER 0x0080ee90
 // STUB: STUDIO 0x009042e0
-bool TestService::isCommandEnabled(std::string arg1)
+bool TestService::isCommandEnabled(std::string name)
 {
-	return bool();
+	STUB(0x9042e0);
+	return getVerb(name)->isEnabled();
 }
 
+// STUB: PLAYER 0x0080ef00
 // STUB: STUDIO 0x00904350
-bool TestService::isCommandChecked(std::string arg1)
+bool TestService::isCommandChecked(std::string name)
 {
-	return bool();
+	STUB(0x904350);
+	return getVerb(name)->isChecked();
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
+// FUNCTION: PLAYER 0x0080e880
+// FUNCTION: STUDIO 0x00903d10
+Verb* TestService::getVerb(std::string name)
+{
+	DataModel* dm = DataModel::get(this);
+	if (!dm)
+		throw std::runtime_error("Invalid operation");
+	Verb* verb = dm->getVerb(name);
+	if (!verb)
+		throw RBX::runtime_error("Verb %s does not exist", name.c_str());
+	return verb;
+}
+
+// STUB: PLAYER 0x0080ec80
+// STUB: STUDIO 0x009040d0
+void TestService::output(MessageType type, shared_ptr<Instance> source, int line, const std::string& message)
+{
+	if (source)
+		RBX::StandardOut::singleton()->printf(type, "TestService.%s(%d): %s", source->getName().c_str(), line, message.c_str());
+	else
+		RBX::StandardOut::singleton()->printf(type, "TestService: %s", message.c_str());
+}
+
+
+
+
+
+
+
+
 }

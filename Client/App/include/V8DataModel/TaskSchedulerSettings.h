@@ -29,13 +29,13 @@ namespace RBX {
 		undefined4 m_unk0x64;	// 0x64
 
 	public:
-		int getThreadPoolSize() const;
-		double getThreadAffinity() const;
-		double getNumSleepingJobs() const;
-		double getNumWaitingJobs() const;
-		double getNumRunningJobs() const;
-		double getSchedulerRate() const;
-		double getSchedulerDutyCycle() const;
+		int threadPoolSize() const;
+		double threadAffinity() const;
+		double numSleepingJobs() const;
+		double numWaitingJobs() const;
+		double numRunningJobs() const;
+		double schedulerRate() const;
+		double schedulerDutyCyclePerThread() const;
 		void addDummyJob(bool arg1, double arg2);
 		RBX::TaskScheduler::ThreadPoolConfig getThreadPoolConfig() const;
 		void setThreadPoolConfig(RBX::TaskScheduler::ThreadPoolConfig value);
@@ -44,10 +44,10 @@ namespace RBX {
 		void setPriorityMethod(RBX::TaskScheduler::PriorityMethod value);
 		RBX::TaskScheduler::Job::SleepAdjustMethod getSleepAdjustMethod() const;
 		void setSleepAdjustMethod(RBX::TaskScheduler::Job::SleepAdjustMethod value);
-		RBX::DataModelArbiter::ConcurrencyModel getConcurrency() const;
-		void setConcurrency(RBX::DataModelArbiter::ConcurrencyModel value);
-		bool getAreArbitersThrottled() const;
-		void setAreArbitersThrottled(bool value);
+		RBX::DataModelArbiter::ConcurrencyModel getConcurrencyModel() const;
+		void setConcurrencyModel(RBX::DataModelArbiter::ConcurrencyModel value);
+		bool getIsArbiterThrottled() const;
+		void setIsArbiterThrottled(bool value);
 		double getThrottledJobSleepTime() const;
 		void setThrottledJobSleepTime(double value);
 	};

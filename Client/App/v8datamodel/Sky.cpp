@@ -22,32 +22,38 @@ namespace RBX {
 // STUB: PLAYER 0x00739120
 // STUB: STUDIO 0x00883830
 Sky::Sky() {}
+
+Sky::~Sky()
+{
+}
 }
 
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::BoundProp<RBX::TextureId> prop_SkyboxUp("SkyboxUp", "Appearance", &Sky::skyboxUp);
-static Reflection::BoundProp<RBX::TextureId> prop_SkyboxLf("SkyboxLf", "Appearance", &Sky::skyboxLf);
-static Reflection::BoundProp<RBX::TextureId> prop_SkyboxRt("SkyboxRt", "Appearance", &Sky::skyboxRt);
-static Reflection::BoundProp<RBX::TextureId> prop_SkyboxBk("SkyboxBk", "Appearance", &Sky::skyboxBk);
-static Reflection::BoundProp<RBX::TextureId> prop_SkyboxFt("SkyboxFt", "Appearance", &Sky::skyboxFt);
-static Reflection::BoundProp<RBX::TextureId> prop_SkyboxDn("SkyboxDn", "Appearance", &Sky::skyboxDn);
-static Reflection::PropDescriptor<Sky, int> prop_StarCount("StarCount", "Appearance", &Sky::getStarCount, &Sky::setStarCount);
-static Reflection::BoundProp<bool> prop_CelestialBodiesShown("CelestialBodiesShown", "Appearance", &Sky::celestialBodiesShown);
+static Reflection::BoundProp<RBX::TextureId> prop_SkyUp("SkyboxUp", "Appearance", &Sky::getSkyboxUp);
+static Reflection::BoundProp<RBX::TextureId> prop_SkyLf("SkyboxLf", "Appearance", &Sky::getSkyboxLf);
+static Reflection::BoundProp<RBX::TextureId> prop_SkyRt("SkyboxRt", "Appearance", &Sky::getSkyboxRt);
+static Reflection::BoundProp<RBX::TextureId> prop_SkyBk("SkyboxBk", "Appearance", &Sky::getSkyboxBk);
+static Reflection::BoundProp<RBX::TextureId> prop_SkyFt("SkyboxFt", "Appearance", &Sky::getSkyboxFt);
+static Reflection::BoundProp<RBX::TextureId> prop_SkyDn("SkyboxDn", "Appearance", &Sky::getSkyboxDn);
+static Reflection::PropDescriptor<Sky, int> prop_StarCount("StarCount", "Appearance", &Sky::getNumStars, &Sky::setNumStars);
+static Reflection::BoundProp<bool> prop_CelestialBodiesShown("CelestialBodiesShown", "Appearance", &Sky::drawCelestialBodies);
 
+// STUB: PLAYER 0x00480660
 // STUB: STUDIO 0x00514110
-int Sky::getStarCount() const
+int Sky::getNumStars() const
 {
-	return starCount;
+	return numStars;
 }
 
+// STUB: PLAYER 0x00738ad0
 // STUB: STUDIO 0x00883290
-void Sky::setStarCount(int value)
+void Sky::setNumStars(int value)
 {
-	if (starCount != value)
+	if (value != numStars)
 	{
-		starCount = value;
+		numStars = value;
 		raisePropertyChanged(prop_StarCount);
 	}
 }

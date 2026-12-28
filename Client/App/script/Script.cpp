@@ -383,14 +383,17 @@ namespace RBX {
 
 } // namespace RBX
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
 static Reflection::BoundFuncDesc<Script, std::string()> func_GetHash(&Script::getHash, "GetHash", Security::RobloxPlace);
 
+// STUB: PLAYER 0x00669210
 // STUB: STUDIO 0x0077a110
 std::string Script::getHash()
 {
-	return std::string();
+	STUB(0x77a110);
+	return requestHash();
 }
 }

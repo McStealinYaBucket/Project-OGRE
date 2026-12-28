@@ -88,6 +88,7 @@ template<> TypeRegistrar<Feature::InOut> TypeRegistrar<Feature::InOut>::registra
 } // namespace Reflection
 } // namespace RBX
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
@@ -98,43 +99,57 @@ static Reflection::EnumPropDescriptor<Feature, RBX::Feature::InOut> prop_InOut("
 
 RBX::NormalId Feature::getFaceId() const
 {
+	STUB(0x7f00003c);
 	return RBX::NormalId();
 }
 
+// STUB: PLAYER 0x0091c6b0
 // STUB: STUDIO 0x00942b00
 void Feature::setFaceId(RBX::NormalId value)
 {
+	STUB(0x942b00);
 }
 
+// STUB: PLAYER 0x0091c6a0
 // STUB: STUDIO 0x00942ae0
 RBX::Feature::TopBottom Feature::getTopBottom() const
 {
+	STUB(0x942ae0);
 	return RBX::Feature::TopBottom();
 }
 
+// STUB: PLAYER 0x0091c6d0
 // STUB: STUDIO 0x00942b20
 void Feature::setTopBottom(RBX::Feature::TopBottom value)
 {
+	STUB(0x942b20);
 }
 
+// STUB: PLAYER 0x0051c4a0
 // STUB: STUDIO 0x00942af0
 RBX::Feature::LeftRight Feature::getLeftRight() const
 {
+	STUB(0x942af0);
 	return RBX::Feature::LeftRight();
 }
 
+// STUB: PLAYER 0x0091c6f0
 // STUB: STUDIO 0x00942b40
 void Feature::setLeftRight(RBX::Feature::LeftRight value)
 {
+	STUB(0x942b40);
 }
 
 RBX::Feature::InOut Feature::getInOut() const
 {
+	STUB(0x7f00003d);
 	return RBX::Feature::InOut();
 }
 
+// STUB: PLAYER 0x0091c720
 // STUB: STUDIO 0x00942b70
 void Feature::setInOut(RBX::Feature::InOut value)
 {
+	STUB(0x942b70);
 }
 }

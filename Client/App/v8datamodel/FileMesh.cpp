@@ -21,13 +21,18 @@ namespace RBX {
 namespace RBX {
 // STUB: PLAYER 0x00744430
 FileMesh::FileMesh() {}
+
+FileMesh::~FileMesh()
+{
+}
 }
 
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::PropDescriptor<FileMesh, RBX::TextureId> prop_TextureId("TextureId", "Data", &FileMesh::getTextureId, &FileMesh::setTextureId);
+static Reflection::PropDescriptor<FileMesh, RBX::TextureId> desc_textureId("TextureId", "Data", &FileMesh::getTextureId, &FileMesh::setTextureId);
 
+// STUB: PLAYER 0x004c47f0
 // STUB: STUDIO 0x004633a0
 RBX::TextureId FileMesh::getTextureId() const
 {
@@ -36,10 +41,14 @@ RBX::TextureId FileMesh::getTextureId() const
 
 void FileMesh::setTextureId(RBX::TextureId value)
 {
-	if (textureId != value)
+	if (textureId!=value)
 	{
 		textureId = value;
-		raisePropertyChanged(prop_TextureId);
+		raisePropertyChanged(desc_textureId);
 	}
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
 }

@@ -205,16 +205,19 @@ DECOMP_SIZE_ASSERT(RBX::Selection, 0x90);
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8Tree/Instance.h"
 namespace RBX {
-static Reflection::BoundFuncDesc<Selection, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>()> func_Get(&Selection::get_reflected, "Get", Security::LocalUser);
-static Reflection::BoundFuncDesc<Selection, void(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>)> func_Set(&Selection::set, "Set", "selection", Security::LocalUser);
+static Reflection::BoundFuncDesc<Selection, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>()> func_getSelection(&Selection::get_reflected, "Get", Security::LocalUser);
+static Reflection::BoundFuncDesc<Selection, void(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>)> func_setSelection(&Selection::set, "Set", "selection", Security::LocalUser);
 
 boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Selection::get_reflected()
 {
+	STUB(0x7f0000bf);
 	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
 }
 
+// STUB: PLAYER 0x0086afd0
 // STUB: STUDIO 0x0079ef60
 void Selection::set(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg1)
 {
+	STUB(0x79ef60);
 }
 }

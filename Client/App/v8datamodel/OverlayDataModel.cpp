@@ -73,34 +73,46 @@ static Reflection::BoundYieldFuncDesc<OverlayDataModel, void(int)> func_FollowUs
 static Reflection::BoundYieldFuncDesc<OverlayDataModel, void()> func_UnloadGame(&OverlayDataModel::unloadGame, "UnloadGame", Security::None);
 static Reflection::BoundYieldFuncDesc<OverlayDataModel, int(std::string, std::string, int)> func_CreatePlace(&OverlayDataModel::createPlace, "CreatePlace", "placeName", "actionName", "templatePlaceID", Security::None);
 
+// STUB: PLAYER 0x0068be20
 // STUB: STUDIO 0x0084ae10
 int OverlayDataModel::getId() const
 {
+	STUB(0x84ae10);
 	return int();
 }
 
+// STUB: PLAYER 0x0068be30
 // STUB: STUDIO 0x0084ae30
 void OverlayDataModel::setAppId(int arg1)
 {
+	STUB(0x84ae30);
 }
 
+// STUB: PLAYER 0x00690020
 // STUB: STUDIO 0x0084db20
 void OverlayDataModel::connectToGame(int arg1, std::string arg2, boost::function<void()> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x84db20);
 }
 
+// STUB: PLAYER 0x0068fdf0
 // STUB: STUDIO 0x0084d8f0
 void OverlayDataModel::followUser(int arg1, boost::function<void()> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x84d8f0);
 }
 
+// STUB: PLAYER 0x0068f630
 // STUB: STUDIO 0x0084d660
 void OverlayDataModel::unloadGame(boost::function<void()> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x84d660);
 }
 
+// STUB: PLAYER 0x006914d0
 // STUB: STUDIO 0x0084e6f0
 void OverlayDataModel::createPlace(std::string arg1, std::string arg2, int arg3, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x84e6f0);
 }
 }

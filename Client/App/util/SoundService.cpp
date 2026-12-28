@@ -86,15 +86,17 @@ template<> TypeRegistrar<Soundscape::ReverbType> TypeRegistrar<Soundscape::Rever
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX { namespace Soundscape {
 static Reflection::EnumPropDescriptor<SoundService, RBX::Soundscape::ReverbType> prop_AmbientReverb("AmbientReverb", "Data", &SoundService::getAmbientReverb, &SoundService::setAmbientReverb);
-static Reflection::BoundFuncDesc<SoundService, void(RBX::SoundType)> func_PlayStockSound(&SoundService::playStockSound, "PlayStockSound", "sound", Security::RobloxScript);
+static Reflection::BoundFuncDesc<SoundService, void(RBX::SoundType)> func_playSound(&SoundService::playStockSound, "PlayStockSound", "sound", Security::RobloxScript);
 
 RBX::Soundscape::ReverbType SoundService::getAmbientReverb() const
 {
-	return RBX::Soundscape::ReverbType();
+	return ambientReverb;
 }
 
+// STUB: PLAYER 0x006f41f0
 // STUB: STUDIO 0x00809240
 void SoundService::playStockSound(RBX::SoundType arg1)
 {
+	STUB(0x809240);
 }
 }}

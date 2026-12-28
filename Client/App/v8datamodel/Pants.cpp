@@ -24,18 +24,22 @@ namespace RBX {
 Pants::Pants() {}
 }
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::PropDescriptor<Pants, RBX::TextureId> prop_PantsTemplate("PantsTemplate", "Appearance", &Pants::getPantsTemplate, &Pants::setPantsTemplate);
+static Reflection::PropDescriptor<Pants, RBX::TextureId> prop_PantsTemplate("PantsTemplate", "Appearance", &Pants::getTemplate, &Pants::setTemplate);
 
-RBX::TextureId Pants::getPantsTemplate() const
+RBX::TextureId Pants::getTemplate() const
 {
+	STUB(0x7f000085);
 	return RBX::TextureId();
 }
 
+// STUB: PLAYER 0x0076b440
 // STUB: STUDIO 0x008a07a0
-void Pants::setPantsTemplate(RBX::TextureId value)
+void Pants::setTemplate(RBX::TextureId value)
 {
+	STUB(0x8a07a0);
 }
 }

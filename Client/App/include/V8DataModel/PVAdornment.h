@@ -20,7 +20,7 @@ namespace RBX {
 		PVAdornment() {}
 
 	public:
-		RBX::PVInstance* getAdornee() const;
+		RBX::PVInstance* getAdorneeDangerous() const;
 		void setAdornee(RBX::PVInstance* value);
 	};
 

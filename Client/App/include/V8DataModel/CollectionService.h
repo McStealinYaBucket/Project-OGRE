@@ -20,6 +20,7 @@ namespace RBX {
 	{
 	public:
 		CollectionService();
+		~CollectionService();
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		rbx::signal<void (boost::shared_ptr<RBX::Instance>)> itemAddedSignal;	// +0x64

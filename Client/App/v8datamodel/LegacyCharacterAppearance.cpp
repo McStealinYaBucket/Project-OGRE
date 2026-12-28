@@ -17,3 +17,7 @@ REFLECTION_END();
 namespace RBX {
 RBX_REGISTER_CLASS(RBX::LegacyCharacterAppearance);
 }
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+}

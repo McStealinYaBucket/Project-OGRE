@@ -204,13 +204,33 @@ namespace RBX {
 
 } // namespace RBX
 
+#include "V8DataModel/Workspace.h"
+#include "V8Tree/Service.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::BoundFuncDesc<GuiButton, void(std::string)> func_SetVerb(&GuiButton::setVerb, "SetVerb", "verb", Security::RobloxScript);
+static Reflection::BoundFuncDesc<GuiButton, void(std::string)> func_setVerb(&GuiButton::setVerb, "SetVerb", "verb", Security::RobloxScript);
 
+// STUB: PLAYER 0x007c5830
 // STUB: STUDIO 0x008e23d0
 void GuiButton::setVerb(std::string arg1)
 {
+	STUB(0x8e23d0);
+}
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
+
+
+// STUB: PLAYER 0x007c8b00
+// STUB: STUDIO 0x008e55e0
+void GuiButton::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
+{
+	Super::onServiceProvider(oldProvider, newProvider);
+
+	if(newProvider && verbToSet != "")
+		setVerb(verbToSet);
 }
 }

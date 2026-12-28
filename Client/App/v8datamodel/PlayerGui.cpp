@@ -232,50 +232,62 @@ namespace Reflection {
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::PropDescriptor<CoreGuiService, int> prop_Version("Version", "Data", &CoreGuiService::getVersion, NULL);
+static Reflection::PropDescriptor<CoreGuiService, int> prop_Version("Version", "Data", &CoreGuiService::getGuiVersion, NULL);
 
-int CoreGuiService::getVersion() const
+int CoreGuiService::getGuiVersion() const
 {
-	return int();
+	return 0;
 }
 }
 
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::PropDescriptor<StarterGuiService, bool> prop_ShowDevelopmentGui("ShowDevelopmentGui", "Data", &StarterGuiService::getShowDevelopmentGui, &StarterGuiService::setShowDevelopmentGui);
-static Reflection::PropDescriptor<StarterGuiService, bool> prop_ResetPlayerGuiOnSpawn("ResetPlayerGuiOnSpawn", "Data", &StarterGuiService::getResetPlayerGuiOnSpawn, &StarterGuiService::setResetPlayerGuiOnSpawn, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING);
-static Reflection::BoundFuncDesc<StarterGuiService, void(RBX::StarterGuiService::CoreGuiType, bool)> func_SetCoreGuiEnabled(&StarterGuiService::setCoreGuiEnabled_reflected, "SetCoreGuiEnabled", "coreGuiType", "enabled", Security::None);
-static Reflection::BoundFuncDesc<StarterGuiService, bool(RBX::StarterGuiService::CoreGuiType)> func_GetCoreGuiEnabled(&StarterGuiService::getCoreGuiEnabled_reflected, "GetCoreGuiEnabled", "coreGuiType", Security::None);
+static Reflection::PropDescriptor<StarterGuiService, bool> prop_showGui("ShowDevelopmentGui", "Data", &StarterGuiService::getShowGui, &StarterGuiService::setShowDevelopmentGui);
+static Reflection::PropDescriptor<StarterGuiService, bool> prop_ResetPlayerGui("ResetPlayerGuiOnSpawn", "Data", &StarterGuiService::getResetPlayerGui, &StarterGuiService::setResetPlayerGuiOnSpawn, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING);
+static Reflection::BoundFuncDesc<StarterGuiService, void(RBX::StarterGuiService::CoreGuiType, bool)> func_setCoreGuiEnabled(&StarterGuiService::setCoreGuiEnabled_reflected, "SetCoreGuiEnabled", "coreGuiType", "enabled", Security::None);
+static Reflection::BoundFuncDesc<StarterGuiService, bool(RBX::StarterGuiService::CoreGuiType)> func_getCoreGuiEnabled(&StarterGuiService::getCoreGuiEnabled_reflected, "GetCoreGuiEnabled", "coreGuiType", Security::None);
 
-// STUB: STUDIO 0x00795010
-bool StarterGuiService::getShowDevelopmentGui() const
+// FUNCTION: PLAYER 0x00708250
+// FUNCTION: STUDIO 0x00795010
+bool StarterGuiService::getShowGui() const
 {
-	return bool();
+	return showGui;
 }
 
+// STUB: PLAYER 0x00708260
 // STUB: STUDIO 0x00795040
 void StarterGuiService::setShowDevelopmentGui(bool value)
 {
+	STUB(0x795040);
 }
 
-// STUB: STUDIO 0x005d7fd0
-bool StarterGuiService::getResetPlayerGuiOnSpawn() const
+// FUNCTION: PLAYER 0x00527480
+// FUNCTION: STUDIO 0x005d7fd0
+bool StarterGuiService::getResetPlayerGui() const
 {
-	return bool();
+	return resetPlayerGui;
 }
 
+// STUB: PLAYER 0x00708290
 // STUB: STUDIO 0x00795070
 void StarterGuiService::setResetPlayerGuiOnSpawn(bool value)
 {
+	STUB(0x795070);
 }
 
 void StarterGuiService::setCoreGuiEnabled_reflected(RBX::StarterGuiService::CoreGuiType arg1, bool arg2)
 {
+	STUB(0x7f00003e);
 }
 
 bool StarterGuiService::getCoreGuiEnabled_reflected(RBX::StarterGuiService::CoreGuiType arg1)
 {
+	STUB(0x7f00003f);
 	return bool();
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
 }

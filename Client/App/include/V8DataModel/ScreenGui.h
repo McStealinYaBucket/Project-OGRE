@@ -61,6 +61,8 @@ namespace RBX {
 		bool renderable;  // 0xcd  isAncestorRenderableGui, kept by onAncestorChanged 0x008b2790
 		std::vector<GuiButton*> m_unk0xd0;  // 0xd0  2016: modalGuiObjects
 		std::map<const Name*, InputObject::UserInputState> m_unk0xe0;  // 0xe0
+	public:
+		bool askSetParent(const Instance* instance) const;
 	};
 
 	// Out-of-line copies the original emitted in this class's .obj (the Described ctor its ctors call).

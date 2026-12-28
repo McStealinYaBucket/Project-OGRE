@@ -52,9 +52,9 @@ template<> TypeRegistrar<Explosion::ExplosionType> TypeRegistrar<Explosion::Expl
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8Tree/Instance.h"
 namespace RBX {
-static Reflection::PropDescriptor<Explosion, float> prop_BlastRadius("BlastRadius", "Data", &Explosion::getBlastRadius, &Explosion::setBlastRadius);
-static Reflection::BoundProp<float> prop_BlastPressure("BlastPressure", "Data", &Explosion::blastPressure);
-static Reflection::BoundProp<G3D::Vector3> prop_Position("Position", "Data", &Explosion::position);
+static Reflection::PropDescriptor<Explosion, float> propBlastRadius("BlastRadius", "Data", &Explosion::getBlastRadius, &Explosion::setBlastRadius);
+static Reflection::BoundProp<float> propBlastPressure("BlastPressure", "Data", &Explosion::blastPressure);
+static Reflection::BoundProp<G3D::Vector3> propPosition("Position", "Data", &Explosion::position);
 static Reflection::EnumPropDescriptor<Explosion, RBX::Explosion::ExplosionType> prop_ExplosionType("ExplosionType", "Data", &Explosion::getExplosionType, &Explosion::setExplosionType);
 static Reflection::EventDesc<Explosion, void (boost::shared_ptr<RBX::Instance>, float)> event_Hit(&Explosion::hitSignal, "Hit", "part", "distance", Security::None);
 
@@ -63,13 +63,14 @@ float Explosion::getBlastRadius() const
 	return blastRadius;
 }
 
-// STUB: STUDIO 0x007f2930
-void Explosion::setBlastRadius(float value)
+// FUNCTION: PLAYER 0x00919270
+// FUNCTION: STUDIO 0x007f2930
+void Explosion::setBlastRadius(float _blastRadius)
 {
-	if (blastRadius != value)
-	{
-		blastRadius = value;
-		raisePropertyChanged(prop_BlastRadius);
+	float _set = G3D::clamp(_blastRadius, 0.0f, 100.0f);
+	if (blastRadius != _set) {
+		blastRadius = _set;
+		raisePropertyChanged(propBlastRadius);
 	}
 }
 
@@ -78,13 +79,18 @@ RBX::Explosion::ExplosionType Explosion::getExplosionType() const
 	return explosionType;
 }
 
+// FUNCTION: PLAYER 0x00919240
 // FUNCTION: STUDIO 0x007f2900
 void Explosion::setExplosionType(RBX::Explosion::ExplosionType value)
 {
-	if (explosionType != value)
+	if(explosionType != value)
 	{
 		explosionType = value;
 		raisePropertyChanged(prop_ExplosionType);
 	}
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
 }

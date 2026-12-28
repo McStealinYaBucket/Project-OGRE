@@ -171,39 +171,54 @@ namespace Network {
 } // namespace Network
 } // namespace RBX
 
+#include "V8DataModel/TimerService.h"
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8Tree/Instance.h"
 namespace RBX { namespace Network {
-static Reflection::BoundFuncDesc<Server, void(int, int)> func_Start(&Server::start, "Start", "port", 0, "threadSleepTime", 20, Security::LocalUser);
-static Reflection::BoundFuncDesc<Server, void(int)> func_Stop(&Server::stop_reflected, "Stop", "blockDuration", 1000, Security::LocalUser);
-static Reflection::BoundFuncDesc<Server, int()> func_GetClientCount(&Server::getClientCount, "GetClientCount", Security::LocalUser);
+static Reflection::BoundFuncDesc<Server, void(int, int)> server_startFunction(&Server::start, "Start", "port", 0, "threadSleepTime", 20, Security::LocalUser);
+static Reflection::BoundFuncDesc<Server, void(int)> f_disconnect(&Server::stop_reflected, "Stop", "blockDuration", 1000, Security::LocalUser);
+static Reflection::BoundFuncDesc<Server, int()> f_GetClientCount(&Server::getClientCount, "GetClientCount", Security::LocalUser);
 static Reflection::PropDescriptor<Server, int> prop_Port("Port", "Data", &Server::getPort, NULL);
 static Reflection::BoundFuncDesc<Server, void(bool)> func_SetIsPlayerAuthenticationRequired(&Server::setIsPlayerAuthenticationRequired, "SetIsPlayerAuthenticationRequired", "value", Security::Roblox);
 
+// STUB: PLAYER 0x005b1200
 // STUB: STUDIO 0x0060fff0
 void Server::start(int arg1, int arg2)
 {
+	STUB(0x60fff0);
 }
 
 void Server::stop_reflected(int arg1)
 {
+	STUB(0x7f0000d7);
 }
 
+// STUB: PLAYER 0x005b3650
 // STUB: STUDIO 0x00613650
 int Server::getClientCount()
 {
+	STUB(0x613650);
 	return int();
 }
 
+// STUB: PLAYER 0x005b0c60
 // STUB: STUDIO 0x0060f570
 int Server::getPort() const
 {
+	STUB(0x60f570);
 	return int();
 }
 
+// STUB: PLAYER 0x005b0c50
 // STUB: STUDIO 0x0060f560
 void Server::setIsPlayerAuthenticationRequired(bool arg1)
 {
+	STUB(0x60f560);
 }
+}}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX { namespace Network {
 }}

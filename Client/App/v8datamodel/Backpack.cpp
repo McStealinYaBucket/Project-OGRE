@@ -21,5 +21,12 @@ namespace RBX {
 namespace RBX {
 // STUB: PLAYER 0x007a2590
 // STUB: STUDIO 0x008a2b10
-Backpack::Backpack() {}
+Backpack::Backpack()
+{
+	setName("Backpack");
+}
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
 }

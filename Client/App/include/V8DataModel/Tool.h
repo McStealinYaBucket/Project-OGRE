@@ -31,8 +31,11 @@ namespace RBX {
 		void setGripRight(G3D::Vector3 value);
 		std::string getToolTip() const;
 		void setToolTip(std::string value);
-		bool getCanBeDropped() const;
-		void setCanBeDropped(bool value);
+		bool isDroppable() const;
+		void setDroppable(bool value);
+	public:
+		void upTo_InWorkspace();
+		void onEvent_AddedBackend(shared_ptr<Instance> child);
 	};
 
 } // namespace RBX

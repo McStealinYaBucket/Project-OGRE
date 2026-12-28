@@ -53,3 +53,13 @@ template<> TypeRegistrar<HopperBin::BinType> TypeRegistrar<HopperBin::BinType>::
 
 } // namespace Reflection
 } // namespace RBX
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+// FUNCTION: PLAYER 0x0084ca30
+// FUNCTION: STUDIO 0x0099cab0
+bool Hopper::askAddChild(const Instance* instance) const
+{
+	return (Instance::fastDynamicCast<BackpackItem>(instance)!=NULL);
+}
+}

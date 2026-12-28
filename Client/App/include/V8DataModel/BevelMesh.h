@@ -21,8 +21,8 @@ namespace RBX {
 	public:
 		float getBevel() const;
 		void setBevel(float value);
-		float getBevelRoundness() const;
-		void setBevelRoundness(float value);
+		float getRoundness() const;
+		void setRoundness(float value);
 		float getBulge() const;
 		void setBulge(float value);
 	};

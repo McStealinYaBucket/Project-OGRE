@@ -19,6 +19,8 @@ namespace RBX {
 	public:
 		CacheableContentProvider();
 		/*override*/ void onHeartbeat(const Heartbeat& event) {}
+	public:
+		void ErrorTask(const std::string& id);
 	};
 
 } // namespace RBX

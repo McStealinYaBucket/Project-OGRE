@@ -196,7 +196,7 @@ namespace Network {
 		void waitForDataReady_2013(boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
 		void requestFriendship(boost::shared_ptr<RBX::Instance> arg1);
 		void revokeFriendship(boost::shared_ptr<RBX::Instance> arg1);
-		boost::shared_ptr<RBX::Instance> getMouse();
+		boost::shared_ptr<RBX::Instance> getMouseInstance();
 		std::string loadString(std::string arg1);
 		void saveString(std::string arg1, std::string arg2);
 		bool loadBoolean(std::string arg1);
@@ -213,7 +213,7 @@ namespace Network {
 		void saveNumber_2013(std::string arg1, double arg2);
 		boost::shared_ptr<RBX::Instance> loadInstance_2013(std::string arg1);
 		void saveInstance_2013(std::string arg1, boost::shared_ptr<RBX::Instance> arg2);
-		void loadCharacter_reflected(bool arg1);
+		void luaLoadCharacter(bool arg1);
 		void removeCharacter_reflected();
 		void setUnder13_reflected(bool arg1);
 		bool getUnder13_reflected();
@@ -221,10 +221,10 @@ namespace Network {
 		void setMembershipType_reflected(RBX::Network::Player::MembershipType arg1);
 		void setAccountAge_reflected(int arg1);
 		void kick();
-		RBX::ModelInstance* getCharacter() const;
+		RBX::ModelInstance* getDangerousCharacter() const;
 		void setCharacterAppearance(std::string value);
-		void clearCharacterAppearance();
-		void loadCharacterAppearance(boost::shared_ptr<RBX::Instance> arg1);
+		void removeCharacterAppearanceScript();
+		void loadCharacterAppearanceScript(boost::shared_ptr<RBX::Instance> arg1);
 		float distanceFromCharacter(G3D::Vector3 arg1);
 		RBX::FriendService::FriendStatus getFriendStatus(boost::shared_ptr<RBX::Instance> arg1);
 		void isFriendsWith(int arg1, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
@@ -233,10 +233,12 @@ namespace Network {
 		void isInGroup(int arg1, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
 		void getRankInGroup(int arg1, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction);
 		void getRoleInGroup(int arg1, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction);
-		float getMaxSimulationRadius_() const;
-		void setMaxSimulationRadius_(float value);
+		float getDeprecatedMaxSimulationRadius() const;
+		void setDeprecatedMaxSimulationRadius(float value);
 		RBX::Camera::CameraMode getCameraMode() const;
 		void setCameraMode(RBX::Camera::CameraMode value);
+	public:
+		void checkContextReadyToSpawnCharacter();
 	};
 
 } // namespace Network

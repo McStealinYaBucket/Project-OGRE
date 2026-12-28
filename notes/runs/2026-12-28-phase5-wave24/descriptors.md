@@ -14,3 +14,15 @@
 - **Reflection headers** have 2013's `Class::classType()==typeid(Class)` asserts; `signal.h` logs each call to `SignalPrints` and asserts in `insert`.
 - **VMProtect.** 6,884 of PLAYER's 40,551 functions lie in `.vmp0`/`.vmp1`. No compiler output matches them, so PLAYER's ceiling is about 83%.
 - **After a link:** `gen_reccmp_csv.py --json` then `pair_bodies.py`, twice. Scores taken before that describe the previous link's names and look far too low.
+
+## Wave 24c: distinct placeholders and 2016 bodies
+
+| | 5411f2a | now |
+|---|---|---|
+| PLAYER progress / functions at 100% | 50.87% / 19,201 | **52.84% / 20,049** |
+| STUDIO progress / functions at 100% | 46.51% / 18,420 | **48.65% / 19,348** |
+
+- Generated placeholders had identical bodies and /OPT:ICF merged them, so their descriptors could not pair. Each now has `STUB(0xaddr)`. Exact descriptor initializers in PLAYER: 364 before, 682 after (of 1,460).
+- 1,432 bodies were tried from the 2016 source (descriptor methods, constructors, functions named by the iOS build); about 260 compile and stay. The others use fields or helpers this tree does not have. They are `STUB` unless the linked bytes match.
+- `signal::next` tests the empty case first, as 2013 does.
+- A second name-table round after a link gained 9 to 11 functions; one round is enough.

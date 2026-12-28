@@ -51,18 +51,27 @@ template<> TypeRegistrar<SpecialShape::MeshType> TypeRegistrar<SpecialShape::Mes
 } // namespace Reflection
 } // namespace RBX
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::EnumPropDescriptor<SpecialShape, RBX::SpecialShape::MeshType> prop_MeshType("MeshType", "Data", &SpecialShape::getMeshType, &SpecialShape::setMeshType);
+static Reflection::EnumPropDescriptor<SpecialShape, RBX::SpecialShape::MeshType> desc_meshType("MeshType", "Data", &SpecialShape::getMeshType, &SpecialShape::setMeshType);
 
 RBX::SpecialShape::MeshType SpecialShape::getMeshType() const
 {
+	STUB(0x7f000005);
 	return RBX::SpecialShape::MeshType();
 }
 
+// STUB: PLAYER 0x00744590
 // STUB: STUDIO 0x007ffda0
 void SpecialShape::setMeshType(RBX::SpecialShape::MeshType value)
 {
+	STUB(0x7ffda0);
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
 }

@@ -472,3 +472,15 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+// STUB: PLAYER 0x00850590
+// STUB: STUDIO 0x009a8280
+bool ContactConnector::isIntersecting()
+{
+			RBXASSERT(geoPair.geoPairType == POINT_PLANE_PAIR);
+			return (contactPoint.length < -overlapGoal());
+
+}
+}

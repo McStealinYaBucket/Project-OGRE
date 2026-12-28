@@ -17,6 +17,7 @@ namespace RBX {
 	{
 	public:
 		ShirtGraphic();
+		~ShirtGraphic();
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_60[0x4];
@@ -24,7 +25,7 @@ namespace RBX {
 		char unk_80[0x4];
 
 	public:
-		void onGraphicChanged(const Reflection::PropertyDescriptor&);
+		void dataChanged(const Reflection::PropertyDescriptor&);
 	};
 
 } // namespace RBX

@@ -34,6 +34,8 @@ namespace RBX {
 		StatsItem* childAvgMem;         // +0x74 role
 		StatsItem* childThreadsResumed; // +0x78 role
 		StatsItem* childThreadsThrottled;  // +0x7C role
+	public:
+		static shared_ptr<LuaStatsItem> create(ScriptContext* context);
 	};
 
 } // namespace RBX

@@ -73,3 +73,29 @@ ClusterPacketCache::ClusterPacketCache()
 } // namespace Network
 
 } // namespace RBX
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX { namespace Network {
+// STUB: PLAYER 0x005d5c80
+// STUB: STUDIO 0x00667150
+void PhysicsPacketCache::removeChildAssembly(const Assembly* assembly)
+{
+	RBXASSERT(assembly);
+
+	streamCache.erase(assembly);
+}
+
+// STUB: PLAYER 0x005d6aa0
+// STUB: STUDIO 0x00667f70
+void PhysicsPacketCache::insertChildAssembly(const Assembly* assembly)
+{
+	RBXASSERT(assembly);
+
+	std::pair<StreamCacheMap::iterator, bool> res = streamCache.insert(std::make_pair(assembly, InnerMap()));
+	RBXASSERT(res.second);
+}
+
+
+
+
+}}

@@ -21,5 +21,13 @@ namespace RBX {
 
 namespace RBX {
 // STUB: STUDIO 0x0098ffa0
-GeometryService::GeometryService() {}
+GeometryService::GeometryService()
+	: DescribedNonCreatable<GeometryService, Instance, sGeometryService>(sGeometryService)
+{
+}
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
 }

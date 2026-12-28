@@ -883,7 +883,7 @@ namespace RBX {
 
 // Byte-identical (probe_compare), 96.7 in reccmp: the original's push 10000000 (0x00989680) lies inside
 // its .text, so without .reloc reccmp reads it as an address.
-// FUNCTION: PLAYER 0x0065ff50
+// STUB: PLAYER 0x0065ff50
 static __int64 FUN_0065ff50(SYSTEMTIME a, SYSTEMTIME b)
 {
 	FILETIME ft;
@@ -961,39 +961,54 @@ void FUN_00664260(__int64 maxAgeSeconds, bool* stop)
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "Util/ContentId.h"
 namespace RBX {
-static Reflection::BoundFuncDesc<ContentProvider, void(std::string)> func_SetBaseUrl(&ContentProvider::setBaseUrl_reflected, "SetBaseUrl", "url", Security::LocalUser);
-static Reflection::BoundFuncDesc<ContentProvider, void(std::string)> func_SetAssetUrl(&ContentProvider::setAssetUrl, "SetAssetUrl", "url", Security::LocalUser);
-static Reflection::BoundFuncDesc<ContentProvider, void(int)> func_SetThreadPool(&ContentProvider::setThreadPool_reflected, "SetThreadPool", "count", Security::LocalUser);
-static Reflection::BoundFuncDesc<ContentProvider, void(int)> func_SetCacheSize(&ContentProvider::setCacheSize_reflected, "SetCacheSize", "count", Security::LocalUser);
-static Reflection::BoundFuncDesc<ContentProvider, void(RBX::ContentId)> func_Preload(&ContentProvider::preload, "Preload", "contentId", Security::None);
-static Reflection::PropDescriptor<ContentProvider, int> prop_RequestQueueSize("RequestQueueSize", "Data", &ContentProvider::getRequestQueueSize, NULL);
+static Reflection::BoundFuncDesc<ContentProvider, void(std::string)> func_setBaseUrl(&ContentProvider::setBaseUrl_reflected, "SetBaseUrl", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<ContentProvider, void(std::string)> func_setAssetUrl(&ContentProvider::setAssetUrl, "SetAssetUrl", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<ContentProvider, void(int)> func_setThreadPool(&ContentProvider::setThreadPool_reflected, "SetThreadPool", "count", Security::LocalUser);
+static Reflection::BoundFuncDesc<ContentProvider, void(int)> func_setCacheSize(&ContentProvider::setCacheSize_reflected, "SetCacheSize", "count", Security::LocalUser);
+static Reflection::BoundFuncDesc<ContentProvider, void(RBX::ContentId)> func_preload(&ContentProvider::preloadContent, "Preload", "contentId", Security::None);
+static Reflection::PropDescriptor<ContentProvider, int> desc_requestQueueSize("RequestQueueSize", "Data", &ContentProvider::getRequestQueueSize, NULL);
 
 void ContentProvider::setBaseUrl_reflected(std::string arg1)
 {
+	STUB(0x7f0000d3);
 }
 
 void ContentProvider::setAssetUrl(std::string arg1)
 {
+	STUB(0x7f0000d4);
 }
 
+// STUB: PLAYER 0x00660200
 // STUB: STUDIO 0x0078a6b0
 void ContentProvider::setThreadPool_reflected(int arg1)
 {
+	STUB(0x78a6b0);
 }
 
+// STUB: PLAYER 0x00664080
 // STUB: STUDIO 0x0078e690
 void ContentProvider::setCacheSize_reflected(int arg1)
 {
+	STUB(0x78e690);
 }
 
+// STUB: PLAYER 0x00666430
 // STUB: STUDIO 0x00790970
-void ContentProvider::preload(RBX::ContentId arg1)
+void ContentProvider::preloadContent(RBX::ContentId arg1)
 {
+	STUB(0x790970);
 }
 
+// STUB: PLAYER 0x00660210
 // STUB: STUDIO 0x0078a6c0
 int ContentProvider::getRequestQueueSize() const
 {
-	return int();
+	STUB(0x78a6c0);
+		return contentCache->getRequestQueueSize();
+
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
 }

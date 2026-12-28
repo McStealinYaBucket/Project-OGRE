@@ -30,8 +30,8 @@ namespace RBX {
 		PyramidInstance() {}
 
 	public:
-		RBX::PyramidInstance::NumSidesEnum getSides() const;
-		void setSides(RBX::PyramidInstance::NumSidesEnum value);
+		RBX::PyramidInstance::NumSidesEnum GetNumSides() const;
+		void SetNumSides(RBX::PyramidInstance::NumSidesEnum value);
 	};
 
 } // namespace RBX

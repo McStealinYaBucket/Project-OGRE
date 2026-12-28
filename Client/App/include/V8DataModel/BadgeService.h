@@ -20,6 +20,7 @@ namespace RBX {
 	{
 	public:
 		BadgeService();
+		~BadgeService();
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_64[0xf4];

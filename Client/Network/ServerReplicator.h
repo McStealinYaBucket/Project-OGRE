@@ -76,6 +76,8 @@ protected:
 	public:
 		void setBasicFilteringEnabled_reflected(bool arg1);
 		void preventTerrainChanges();
+	public:
+		void addTopReplicationContainer(Instance* instance, bool replicateProperties, bool replicateChildren, boost::function<void (shared_ptr<Instance>)> replicationMethodFunc);
 	};
 
 } // namespace Network

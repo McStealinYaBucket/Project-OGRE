@@ -27,7 +27,7 @@ namespace RBX {
 	public:
 		RBX::ContentId registerActiveKeyframeSequence(boost::shared_ptr<RBX::Instance> arg1);
 		RBX::ContentId registerKeyframeSequence(boost::shared_ptr<RBX::Instance> arg1);
-		boost::shared_ptr<RBX::Instance> getKeyframeSequence(RBX::ContentId arg1);
+		boost::shared_ptr<RBX::Instance> getKeyframeSequenceLua(RBX::ContentId arg1);
 	};
 
 } // namespace RBX

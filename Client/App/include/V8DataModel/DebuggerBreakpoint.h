@@ -20,6 +20,8 @@ namespace RBX { namespace Scripting {
 
 	public:
 		int getLine() const;
+	public:
+		void verifyAddChild(const Instance* newChild) const;
 	};
 
 }} // namespace RBX::Scripting

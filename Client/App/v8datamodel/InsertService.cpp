@@ -201,126 +201,158 @@ namespace RBX {
 static Reflection::BoundFuncDesc<InsertService, void(std::string)> func_SetBaseCategoryUrl(&InsertService::setBaseCategoryUrl, "SetBaseCategoryUrl", "baseSetsUrl", Security::LocalUser);
 static Reflection::BoundFuncDesc<InsertService, void(std::string)> func_SetUserCategoryUrl(&InsertService::setUserCategoryUrl, "SetUserCategoryUrl", "userSetsUrl", Security::LocalUser);
 static Reflection::BoundFuncDesc<InsertService, void(float)> func_SetTrustLevel(&InsertService::setTrustLevel_reflected, "SetTrustLevel", "trustLevel", Security::LocalUser);
-static Reflection::BoundFuncDesc<InsertService, void(std::string)> func_SetBaseSetsUrl(&InsertService::setBaseSetsUrl_reflected, "SetBaseSetsUrl", "baseSetsUrl", Security::LocalUser);
-static Reflection::BoundFuncDesc<InsertService, void(std::string)> func_SetUserSetsUrl(&InsertService::setUserSetsUrl_reflected, "SetUserSetsUrl", "userSetsUrl", Security::LocalUser);
-static Reflection::BoundFuncDesc<InsertService, void(std::string)> func_SetFreeModelUrl(&InsertService::setFreeModelUrl_reflected, "SetFreeModelUrl", "freeModelUrl", Security::LocalUser);
-static Reflection::BoundFuncDesc<InsertService, void(std::string)> func_SetFreeDecalUrl(&InsertService::setFreeDecalUrl_reflected, "SetFreeDecalUrl", "freeDecalUrl", Security::LocalUser);
+static Reflection::BoundFuncDesc<InsertService, void(std::string)> func_SetBaseSetUrl(&InsertService::setBaseSetsUrl_reflected, "SetBaseSetsUrl", "baseSetsUrl", Security::LocalUser);
+static Reflection::BoundFuncDesc<InsertService, void(std::string)> func_SetUserSetUrl(&InsertService::setUserSetsUrl_reflected, "SetUserSetsUrl", "userSetsUrl", Security::LocalUser);
+static Reflection::BoundFuncDesc<InsertService, void(std::string)> func_SetFreeModelSetUrl(&InsertService::setFreeModelUrl_reflected, "SetFreeModelUrl", "freeModelUrl", Security::LocalUser);
+static Reflection::BoundFuncDesc<InsertService, void(std::string)> func_SetFreeDecalSetUrl(&InsertService::setFreeDecalUrl_reflected, "SetFreeDecalUrl", "freeDecalUrl", Security::LocalUser);
 static Reflection::BoundFuncDesc<InsertService, void(std::string)> func_SetCollectionUrl(&InsertService::setCollectionUrl_reflected, "SetCollectionUrl", "collectionUrl", Security::LocalUser);
 static Reflection::BoundFuncDesc<InsertService, void(std::string)> func_SetAssetUrl(&InsertService::setAssetUrl_reflected, "SetAssetUrl", "assetUrl", Security::LocalUser);
 static Reflection::BoundFuncDesc<InsertService, void(std::string)> func_SetAssetVersionUrl(&InsertService::setAssetVersionUrl_reflected, "SetAssetVersionUrl", "assetVersionUrl", Security::LocalUser);
-static Reflection::BoundFuncDesc<InsertService, void(int)> func_ApproveAssetId(&InsertService::approveAssetId, "ApproveAssetId", "assetId", Security::None);
-static Reflection::BoundFuncDesc<InsertService, void(int)> func_ApproveAssetVersionId(&InsertService::approveAssetVersionId, "ApproveAssetVersionId", "assetVersionId", Security::None);
+static Reflection::BoundFuncDesc<InsertService, void(int)> func_ApproveAssetId(&InsertService::backendApproveAssetId, "ApproveAssetId", "assetId", Security::None);
+static Reflection::BoundFuncDesc<InsertService, void(int)> func_ApproveAssetVersionId(&InsertService::backendApproveAssetVersionId, "ApproveAssetVersionId", "assetVersionId", Security::None);
 static Reflection::BoundYieldFuncDesc<InsertService, boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>(std::string, int)> func_GetFreeModels(&InsertService::getFreeModels, "GetFreeModels", "searchText", "pageNum", Security::None);
 static Reflection::BoundYieldFuncDesc<InsertService, boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>(std::string, int)> func_GetFreeDecals(&InsertService::getFreeDecals, "GetFreeDecals", "searchText", "pageNum", Security::None);
-static Reflection::BoundYieldFuncDesc<InsertService, boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>()> func_GetBaseSets(&InsertService::getBaseSets, "GetBaseSets", Security::None);
+static Reflection::BoundYieldFuncDesc<InsertService, boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>()> func_GetDefaultSets(&InsertService::getBaseSets, "GetBaseSets", Security::None);
 static Reflection::BoundYieldFuncDesc<InsertService, boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>(int)> func_GetUserSets(&InsertService::getUserSets, "GetUserSets", "userId", Security::None);
-static Reflection::BoundYieldFuncDesc<InsertService, boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>()> func_GetBaseCategories(&InsertService::getBaseCategories, "GetBaseCategories", Security::None, Reflection::Descriptor::Attributes::deprecated(func_GetBaseSets));
+static Reflection::BoundYieldFuncDesc<InsertService, boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>()> func_GetDefaultCategories(&InsertService::getBaseCategories, "GetBaseCategories", Security::None, Reflection::Descriptor::Attributes::deprecated(func_GetDefaultSets));
 static Reflection::BoundYieldFuncDesc<InsertService, boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>(int)> func_GetUserCategories(&InsertService::getUserCategories, "GetUserCategories", "userId", Security::None, Reflection::Descriptor::Attributes::deprecated(func_GetUserSets));
 static Reflection::BoundFuncDesc<InsertService, void(bool, bool)> func_SetAdvancedResults(&InsertService::setAdvancedResults, "SetAdvancedResults", "enable", "user", false, Security::LocalUser);
-static Reflection::BoundYieldFuncDesc<InsertService, boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>(int)> func_GetCollection(&InsertService::getCollection, "GetCollection", "categoryId", Security::None);
+static Reflection::BoundYieldFuncDesc<InsertService, boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>(int)> func_GetCollectionObjects(&InsertService::getCollection, "GetCollection", "categoryId", Security::None);
 static Reflection::BoundYieldFuncDesc<InsertService, boost::shared_ptr<RBX::Instance>(int)> func_LoadAsset(&InsertService::loadAsset, "LoadAsset", "assetId", Security::None);
-static Reflection::BoundYieldFuncDesc<InsertService, boost::shared_ptr<RBX::Instance>(int)> func_loadAsset(&InsertService::loadAsset_2013, "loadAsset", "assetId", Security::None, Reflection::Descriptor::Attributes::deprecated(func_LoadAsset));
+static Reflection::BoundYieldFuncDesc<InsertService, boost::shared_ptr<RBX::Instance>(int)> func_LoadAssetDep(&InsertService::loadAsset_2013, "loadAsset", "assetId", Security::None, Reflection::Descriptor::Attributes::deprecated(func_LoadAsset));
 static Reflection::BoundYieldFuncDesc<InsertService, boost::shared_ptr<RBX::Instance>(int)> func_LoadAssetVersion(&InsertService::loadAssetVersion, "LoadAssetVersion", "assetVersionId", Security::None);
 static Reflection::BoundFuncDesc<InsertService, void(boost::shared_ptr<RBX::Instance>)> func_Insert(&InsertService::insert_reflected, "Insert", "instance", Security::None);
 
 void InsertService::setBaseCategoryUrl(std::string arg1)
 {
+	STUB(0x7f0000a7);
 }
 
 void InsertService::setUserCategoryUrl(std::string arg1)
 {
+	STUB(0x7f0000a8);
 }
 
 void InsertService::setTrustLevel_reflected(float arg1)
 {
+	STUB(0x7f0000a9);
 }
 
 void InsertService::setBaseSetsUrl_reflected(std::string arg1)
 {
+	STUB(0x7f0000aa);
 }
 
 void InsertService::setUserSetsUrl_reflected(std::string arg1)
 {
+	STUB(0x7f0000ab);
 }
 
 void InsertService::setFreeModelUrl_reflected(std::string arg1)
 {
+	STUB(0x7f0000ac);
 }
 
 void InsertService::setFreeDecalUrl_reflected(std::string arg1)
 {
+	STUB(0x7f0000ad);
 }
 
 void InsertService::setCollectionUrl_reflected(std::string arg1)
 {
+	STUB(0x7f0000ae);
 }
 
 void InsertService::setAssetUrl_reflected(std::string arg1)
 {
+	STUB(0x7f0000af);
 }
 
 void InsertService::setAssetVersionUrl_reflected(std::string arg1)
 {
+	STUB(0x7f0000b0);
 }
 
-void InsertService::approveAssetId(int arg1)
+void InsertService::backendApproveAssetId(int arg1)
 {
+	STUB(0x7f0000b1);
 }
 
-void InsertService::approveAssetVersionId(int arg1)
+void InsertService::backendApproveAssetVersionId(int arg1)
 {
+	STUB(0x7f0000b2);
 }
 
+// STUB: PLAYER 0x007d9a90
 // STUB: STUDIO 0x00875830
 void InsertService::getFreeModels(std::string arg1, int arg2, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x875830);
 }
 
+// STUB: PLAYER 0x007d9cd0
 // STUB: STUDIO 0x00875a70
 void InsertService::getFreeDecals(std::string arg1, int arg2, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x875a70);
 }
 
 void InsertService::getBaseSets(boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x7f0000b3);
 }
 
 void InsertService::getUserSets(int arg1, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x7f0000b4);
 }
 
 void InsertService::getBaseCategories(boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x7f0000b5);
 }
 
 void InsertService::getUserCategories(int arg1, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x7f0000b6);
 }
 
 void InsertService::setAdvancedResults(bool arg1, bool arg2)
 {
+	STUB(0x7f0000b7);
 }
 
+// STUB: PLAYER 0x007da2c0
 // STUB: STUDIO 0x00876060
 void InsertService::getCollection(int arg1, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x876060);
 }
 
-void InsertService::loadAsset(int arg1, boost::function<void(boost::shared_ptr<RBX::Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction)
+void InsertService::loadAsset(int id, boost::function<void(boost::shared_ptr<RBX::Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x7e00014c);
 }
 
 void InsertService::loadAsset_2013(int arg1, boost::function<void(boost::shared_ptr<RBX::Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x7f0000b8);
 }
 
+// STUB: PLAYER 0x007d7db0
 // STUB: STUDIO 0x00873860
-void InsertService::loadAssetVersion(int arg1, boost::function<void(boost::shared_ptr<RBX::Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction)
+void InsertService::loadAssetVersion(int id, boost::function<void(boost::shared_ptr<RBX::Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
+	STUB(0x873860);
 }
 
 // STUB: STUDIO 0x008724d0
 void InsertService::insert_reflected(boost::shared_ptr<RBX::Instance> arg1)
 {
+	STUB(0x8724d0);
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
 }

@@ -17,6 +17,7 @@ namespace RBX {
 	{
 	public:
 		FileMesh();
+		~FileMesh();
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_60[0x2c];

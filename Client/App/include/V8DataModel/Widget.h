@@ -17,6 +17,8 @@ namespace RBX {
 	{
 	public:
 		Widget() {}
+	public:
+		G3D::Color4 getFontColor();
 	};
 
 } // namespace RBX

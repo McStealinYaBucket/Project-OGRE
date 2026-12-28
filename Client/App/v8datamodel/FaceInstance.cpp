@@ -18,6 +18,7 @@ namespace RBX {
 
 }
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
@@ -25,11 +26,14 @@ static Reflection::EnumPropDescriptor<FaceInstance, RBX::NormalId> prop_Face("Fa
 
 RBX::NormalId FaceInstance::getFace() const
 {
+	STUB(0x7f000057);
 	return RBX::NormalId();
 }
 
+// STUB: PLAYER 0x0075b760
 // STUB: STUDIO 0x0089a540
 void FaceInstance::setFace(RBX::NormalId value)
 {
+	STUB(0x89a540);
 }
 }

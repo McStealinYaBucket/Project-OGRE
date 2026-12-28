@@ -555,7 +555,7 @@ public:
 
 	public:
 		void loadPlugins_reflected();
-		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> get_reflected(RBX::ContentId arg1);
+		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> fetchAsset(RBX::ContentId arg1);
 		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getObjects(RBX::ContentId arg1);
 		void savePlace(RBX::Instance::SaveFilter arg1, boost::function<void(boost::shared_ptr<const RBX::Reflection::Tuple>)> resumeFunction, boost::function<void(std::string)> errorFunction);
 		void loadWorld_reflected(int arg1);

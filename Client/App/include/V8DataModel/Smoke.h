@@ -30,18 +30,18 @@ namespace RBX {
 	public:
 		G3D::Color3 getColor() const;
 		void setColor(G3D::Color3 value);
-		float getSize() const;
-		void setSize(float value);
-		float getOpacity() const;
-		void setOpacity(float value);
-		float getRiseVelocity() const;
-		void setRiseVelocity(float value);
+		float getSizeRaw() const;
+		void setSizeUi(float value);
+		float getOpacityRaw() const;
+		void setOpacityUi(float value);
+		float getRiseVelocityRaw() const;
+		void setRiseVelocityUi(float value);
 		float getSize_xml() const;
-		void setSize_xml(float value);
+		void setSize(float value);
 		float getOpacity_xml() const;
-		void setOpacity_xml(float value);
+		void setOpacity(float value);
 		float getRiseVelocity_xml() const;
-		void setRiseVelocity_xml(float value);
+		void setRiseVelocity(float value);
 	};
 
 } // namespace RBX

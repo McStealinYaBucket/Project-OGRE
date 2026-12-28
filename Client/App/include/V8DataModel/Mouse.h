@@ -24,7 +24,7 @@ namespace RBX {
 		G3D::CoordinateFrame getHit() const;
 		G3D::CoordinateFrame getOrigin() const;
 		RBX::RbxRay getUnitRay() const;
-		RBX::PVInstance* getTargetFilter() const;
+		RBX::PVInstance* getTargetFilterUnsafe() const;
 		void setTargetFilter(RBX::PVInstance* value);
 		RBX::PartInstance* getTarget() const;
 		RBX::NormalId getTargetSurface() const;

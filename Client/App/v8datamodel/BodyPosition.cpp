@@ -24,28 +24,38 @@ namespace RBX {
 BodyPosition::BodyPosition() {}
 }
 
+#include "Util/FastFlags.h"
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::BoundProp<float> prop_P("P", "Goals", &BodyPosition::p);
-static Reflection::BoundProp<float> prop_D("D", "Goals", &BodyPosition::d);
-static Reflection::BoundProp<G3D::Vector3> prop_maxForce("maxForce", "Goals", &BodyPosition::maxForce);
-static Reflection::BoundProp<G3D::Vector3> prop_position("position", "Goals", &BodyPosition::position, &BodyPosition::onpositionChanged);
-static Reflection::BoundFuncDesc<BodyPosition, G3D::Vector3()> func_lastForce(&BodyPosition::lastForce, "lastForce", Security::None);
-static Reflection::BoundFuncDesc<BodyPosition, G3D::Vector3()> func_GetLastForce(&BodyPosition::getLastForce, "GetLastForce", Security::None);
+static Reflection::BoundProp<float> prop_kP("P", "Goals", &BodyPosition::kP);
+static Reflection::BoundProp<float> prop_kD("D", "Goals", &BodyPosition::kD);
+static Reflection::BoundProp<G3D::Vector3> prop_maxForceDeprecated("maxForce", "Goals", &BodyPosition::getMaxForce);
+static Reflection::BoundProp<G3D::Vector3> prop_positionDeprecated("position", "Goals", &BodyPosition::getPosition, &BodyPosition::setPosition);
+static Reflection::BoundFuncDesc<BodyPosition, G3D::Vector3()> func_getLastForceOld(&BodyPosition::lastForce, "lastForce", Security::None);
+static Reflection::BoundFuncDesc<BodyPosition, G3D::Vector3()> func_getLastForce(&BodyPosition::getLastForce, "GetLastForce", Security::None);
 
+// STUB: PLAYER 0x00920890
 // STUB: STUDIO 0x00948a50
-void BodyPosition::onpositionChanged(const Reflection::PropertyDescriptor&)
+void BodyPosition::setPosition(const Reflection::PropertyDescriptor&)
 {
+	STUB(0x948a50);
 }
 
 G3D::Vector3 BodyPosition::lastForce()
 {
+	STUB(0x7f000050);
 	return G3D::Vector3();
 }
 
 G3D::Vector3 BodyPosition::getLastForce()
 {
+	STUB(0x7f000051);
 	return G3D::Vector3();
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
 }

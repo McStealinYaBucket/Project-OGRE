@@ -32,14 +32,14 @@ namespace RBX {
 		void setColor(G3D::Color3 value);
 		G3D::Color3 getSecondaryColor() const;
 		void setSecondaryColor(G3D::Color3 value);
-		float getSize() const;
-		void setSize(float value);
-		float getHeat() const;
-		void setHeat(float value);
+		float getSizeRaw() const;
+		void setSizeUi(float value);
+		float getHeatRaw() const;
+		void setHeatUi(float value);
 		float getSize_xml() const;
-		void setSize_xml(float value);
+		void setSize(float value);
 		float getHeat_xml() const;
-		void setHeat_xml(float value);
+		void setHeat(float value);
 	};
 
 } // namespace RBX

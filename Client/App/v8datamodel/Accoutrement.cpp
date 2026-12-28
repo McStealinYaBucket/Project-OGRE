@@ -21,5 +21,26 @@ namespace RBX {
 namespace RBX {
 // STUB: PLAYER 0x00752480
 // STUB: STUDIO 0x00891860
-Accoutrement::Accoutrement() {}
+Accoutrement::Accoutrement()
+{
+	setName(sAccoutrement);
+}
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

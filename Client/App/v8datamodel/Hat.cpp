@@ -21,5 +21,8 @@ namespace RBX {
 namespace RBX {
 // STUB: PLAYER 0x00753520
 // STUB: STUDIO 0x008928d0
-Hat::Hat() {}
+Hat::Hat()
+{
+	setName(sHat);
+}
 }

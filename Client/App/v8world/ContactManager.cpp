@@ -667,3 +667,12 @@ DECOMP_SIZE_ASSERT(RBX::PolyPolyContact, 0xd4);
 FASTFLAGVARIABLE(PhysicsRemoveWorldAssemble_US16512, false)
 FASTFLAGVARIABLE(ChunkAndDeferVoxelUpdates, true)
 DYNAMIC_LOGVARIABLE(DeferredVoxelUpdates, 0)
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
+
+
+
+
+}

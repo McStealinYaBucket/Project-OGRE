@@ -14,6 +14,8 @@ namespace RBX {
 	{
 	public:
 		HumanoidController();
+	public:
+		void onStepped(const Stepped& event);
 	};
 
 } // namespace RBX

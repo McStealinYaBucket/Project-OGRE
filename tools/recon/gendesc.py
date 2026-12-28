@@ -92,7 +92,17 @@ for o in D:
     else: cls=re.match(r'(?:class|struct) ([\w:]+)$',inner(t)[0]); cls=cls and cls[1]
     if not cls: skip['template class']+=1; continue
     by[cls].append((k,t,o))
-NF=collections.Counter(); report=[]; tot=0; HI=collections.defaultdict(set); edits_h=collections.defaultdict(list); edits_c=collections.defaultdict(list); needenum=collections.defaultdict(set)
+NF=collections.Counter(); KM={}
+allc=''.join(t for f,t in src.items() if f.endswith('.cpp'))
+for m in re.finditer(r'\b(?:PropDescriptor|EnumPropDescriptor|RefPropDescriptor)<\s*(?:[\w:]+::)?(\w+)\s*,[^;\n]*?\(\s*"([^"]*)"\s*,\s*[^,]+,\s*&(?:[\w:]+::)?(\w+)::(\w+)\s*,\s*(?:&(?:[\w:]+::)?(\w+)::(\w+)|NULL)',allc): KM[m[1],m[2]]=(m[4],m[6])
+AN={}
+for o in D:
+    c=re.search(r'Descriptor@V(\w+?)@',o['type']); 
+    if c and o['args'] and o['strs'] and (c[1],o['strs'][0]) in KM:
+        g_,s_=KM[c[1],o['strs'][0]]; w=[a for a in o['args'][2:-4] if 0x401000<=a<0xb4e000]
+        if w: AN[w[0]]=g_
+        if len(w)>1 and s_: AN[w[1]]=s_
+print('known methods',len(AN)); report=[]; tot=0; HI=collections.defaultdict(set); edits_h=collections.defaultdict(list); edits_c=collections.defaultdict(list); needenum=collections.defaultdict(set)
 for cls,L in sorted(by.items()):
     n=cls.split('::')[-1]; ns=cls.rsplit('::',1)[0]
     if want and 'all' not in want and n not in want: continue
@@ -107,7 +117,9 @@ for cls,L in sorted(by.items()):
     pre=set(re.findall(r'\b(\w+)\s*\(',hb)); cnt=0; names|=set(re.findall(r'\w+',BL[hf][hi:hj])); hinc=set(); pub=set()
     # namespace of our declaration must be 2013's
     if ns!='RBX' and not re.search(r'namespace\s+'+ns.split('::')[-1]+r'\b',BL[hf][:h0]): skip['namespace']+=len(L); report.append((cls,'namespace')); continue
+    OF={int(b_,16):(a_,ln) for ln in hb.split('\n') for a_,b_ in re.findall(r'\b(\w+)\s*;\s*//\s*(?:2013 )?\+?(0x[0-9a-f]+)\b',ln)}; expose=set()
     def addfield(off,T,name):
+        if off in OF: expose.add(OF[off]); names.discard(name); return OF[off][0]
         if not pad: return None
         p0=int(pad[2],16); p1=p0+int(pad[3],16); s=SIZE.get(T) or (4 if T in ENUM else 8 if T.startswith('boost::shared_ptr<') else SIG.get(T.split('<')[0]) if sig4.match(T) else None)
         if s is None or not(p0<=off and off+s<=p1): return None
@@ -145,7 +157,7 @@ for cls,L in sorted(by.items()):
                 if y in defs and y not in(n,'Instance') and not defs[y][0].endswith('Reflection.h'): hinc.add(defs[y][0]); break
         nm=next((s for s in S if s),None)
         nm0=nm
-        if nm is None or re.search(r'Desc\w*<[^;\n]*\(\s*(?:&[\w:]+,\s*)?"'+re.escape(nm)+'"',ct): skip['already declared']+=1; continue
+        if nm is None or re.search(r'(?:Desc\w*|BoundProp)<[^;\n]*\(\s*(?:&[\w:]+,\s*)?"'+re.escape(nm)+'"',ct): skip['already declared']+=1; descname[o['obj']]=(re.search(r'(\w+)\(\s*(?:&[\w:]+,\s*)?"'+re.escape(nm)+'"',ct) or [0,''])[1]; continue
         nm=re.sub(r'\W','',nm); vb={'E':'event_','B':'func_'}.get(k[0],'prop_') if k!='BoundProp' else 'prop_'
         while vb+nm in names: nm+='_'
         names.add(vb+nm)
@@ -165,7 +177,13 @@ for cls,L in sorted(by.items()):
             else: g=w[:len(w)//2]; s=w[len(w)//2:]
             if not tx(g[0]): skip['write-only']+=1; continue
             if s and not tx(s[0]): s=None if s==[0]*len(s) else s
-            if any(g[1:]) or (s and any(s[1:])): skip['base adjust']+=1; continue
+            if any(g[1:]) or (s and any(s[1:])):
+                gn=AN.get(g[0]); sn=AN.get(s[0]) if s else None
+                if not gn or (s and not sn): skip['base adjust']+=1; NF['adj '+n]+=1; continue
+                fn=FL.get(fl); fn='Reflection::PropertyDescriptor::'+fn if fn else f'(Reflection::PropertyDescriptor::Functionality){fl}'
+                at=f", Reflection::PropertyDescriptor::Attributes::deprecated({descname[pref]+', ' if pref in descname else ''}{fn})" if dep else ', '+fn if fl!=31 or sec else ''
+                if sec: at+=', '+SEC[sec]
+                stat.append(f'static Reflection::{k}<{n}, {V}> prop_{nm}("{nm0}", "{S[1] or ""}", &{n}::{gn}, {"&"+n+"::"+sn if s else "NULL"}{at});'); descname[o['obj']]='prop_'+nm; cnt+=1; continue
             gs=DM.get(o['getset']); GR,SP=V2,V2; gcls=scls=cls; gconst=True
             if gs:
                 q=inner(gs); m1=re.match(r'(.*?) ?\(__thiscall ([\w:]+)::\*\)\(void\)( const)?',q[0]); 
@@ -227,7 +245,7 @@ for cls,L in sorted(by.items()):
             off=A[0]; mem=lc(nm)+'Signal'
             if any(A[1:i]): skip['sig adjust']+=1; continue
             ex=None
-            if mem in names and mem not in FN: skip['signal exists']+=1; continue
+            if mem in names and mem not in FN and off not in OF: skip['signal exists']+=1; continue
             mem=addfield(off,ST,mem)
             if not mem: skip['no field']+=1; NF[n]+=1; continue
             if o['post'] and len(o['post'])>=3 and ST.startswith('rbx::remote'):
@@ -297,6 +315,10 @@ for cls,L in sorted(by.items()):
         new=''.join(ind+x+nl for x in ['// Named from the reflection descriptors that bind them (offsets from the 2013 getters).']+out)
         hb2=hb.replace(pad[0],new).replace('\tprivate:'+nl+new,'\tpublic:'+nl+new)
     else: hb2=hb
+    for a_,ln in expose:
+        # keep the access of everything else and the line count
+        acc=re.findall(r'\b(public|private|protected)\s*:',BL[hf][hi:hi+hb.index(ln)]); acc=acc[-1] if acc else 'private'
+        if acc!='public': hb2=hb2.replace(ln,re.sub(r'^(\s*)(.*?\b'+a_+r'\s*;)',lambda m:f'{m[1]}public: {m[2]} {acc}:',ln),1)
     if decl: hb2=hb2.rstrip(' \t')+nl+'\tpublic:'+nl+''.join(ind+x+nl for x in decl)+'\t'
     edits_h[hf].append((hi,hj,hb2)); HI[hf]|=hinc
     I=''
@@ -325,5 +347,5 @@ if write:
         t=rd(f); t2=re.sub(r'^[ \t]*char unk_\w+\[0x\w+\];\t// SIZE OPEN\r?\n','',t,flags=re.M)
         if t!=t2: open(f,'w',encoding='latin1',newline='').write(t2)
 print('generated',tot,'of',sum(map(len,by.values())),'files',len(edits_c)); print(skip.most_common(40)); print([r for r in report if r[1]!='ok'])
-print(NF.most_common(40)); print('enums',dict(needenum)); json.dump(sorted(edits_c),open('/tmp/gen_files.json','w'))
+print(NF.most_common(40)); print('enums',dict(needenum)); json.dump(sorted(edits_c),open('/tmp/gen_files2.json','w'))
 if not write and want and 'all' not in want: print(''.join(''.join(E) for E in edits_c.values())[:6000]); print([x[2][-1500:] for E in edits_h.values() for x in E][0] if edits_h else '')

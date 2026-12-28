@@ -30,15 +30,15 @@ namespace RBX {
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_64[0x38];
-		rbx::remote_signal<void (boost::shared_ptr<RBX::Instance>, int, bool, RBX::MarketplaceService::CurrencyType)> promptProductPurchaseRequestedSignal;	// +0x9c
+		rbx::remote_signal<void (boost::shared_ptr<RBX::Instance>, int, bool, RBX::MarketplaceService::CurrencyType)> promptProductPurchaseRequested;	// +0x9c
 		char unk_a0[0x4];
-		rbx::remote_signal<void (int, int, bool)> promptProductPurchaseFinishedSignal;	// +0xa4
+		rbx::remote_signal<void (int, int, bool)> promptProductPurchaseFinished;	// +0xa4
 		char unk_a8[0x4];
-		rbx::remote_signal<void (boost::shared_ptr<RBX::Instance>, int, bool)> promptPurchaseFinishedSignal;	// +0xac
+		rbx::remote_signal<void (boost::shared_ptr<RBX::Instance>, int, bool)> promptPurchaseFinished;	// +0xac
 		char unk_b0[0x4];
-		rbx::remote_signal<void (boost::shared_ptr<RBX::Instance>, int, bool, RBX::MarketplaceService::CurrencyType)> promptPurchaseRequestedSignal;	// +0xb4
+		rbx::remote_signal<void (boost::shared_ptr<RBX::Instance>, int, bool, RBX::MarketplaceService::CurrencyType)> promptPurchaseRequested;	// +0xb4
 		char unk_b8[0x4];
-		rbx::remote_signal<void (std::string, int, int)> clientPurchaseSuccessSignal;	// +0xbc
+		rbx::remote_signal<void (std::string, int, int)> clientPurchaseSuccess;	// +0xbc
 		char unk_c0[0xc];
 
 	public:
@@ -50,6 +50,8 @@ namespace RBX {
 		void playerOwnsAsset(boost::shared_ptr<RBX::Instance> arg1, int arg2, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction);
 		void promptPurchase(boost::shared_ptr<RBX::Instance> arg1, int arg2, bool arg3, RBX::MarketplaceService::CurrencyType arg4);
 		void promptProductPurchase(boost::shared_ptr<RBX::Instance> arg1, int arg2, bool arg3, RBX::MarketplaceService::CurrencyType arg4);
+	public:
+		bool isValidPlayer(const shared_ptr<Instance> player, const std::string& funcName, boost::function<void(std::string)> errorFunction);
 	};
 
 } // namespace RBX

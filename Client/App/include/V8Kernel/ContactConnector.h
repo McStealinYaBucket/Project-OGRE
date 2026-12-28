@@ -118,6 +118,8 @@ namespace RBX {
 		float threshold;       // +244 (C2 0.0f).
 		float forceMagLast;    // +248 (C2 0.0f).
 		G3D::Vector3 frictionOffset;  // +252 (C2 zero).
+	public:
+		bool isIntersecting();
 	};
 
 	// 2016 shape (first-party): no new members (D1 0x562FB4 empty);

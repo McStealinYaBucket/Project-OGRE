@@ -31,226 +31,306 @@ DECOMP_SIZE_ASSERT(RBX::PhysicsSettings, 0x70);
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8World/World.h"
 namespace RBX {
-static Reflection::PropDescriptor<PhysicsSettings, bool> prop_AreAnchorsShown("AreAnchorsShown", "Display", &PhysicsSettings::getAreAnchorsShown, &PhysicsSettings::setAreAnchorsShown);
-static Reflection::PropDescriptor<PhysicsSettings, bool> prop_ArePartCoordsShown("ArePartCoordsShown", "Display", &PhysicsSettings::getArePartCoordsShown, &PhysicsSettings::setArePartCoordsShown);
-static Reflection::PropDescriptor<PhysicsSettings, bool> prop_AreUnalignedPartsShown("AreUnalignedPartsShown", "Display", &PhysicsSettings::getAreUnalignedPartsShown, &PhysicsSettings::setAreUnalignedPartsShown);
-static Reflection::PropDescriptor<PhysicsSettings, bool> prop_AreModelCoordsShown("AreModelCoordsShown", "Display", &PhysicsSettings::getAreModelCoordsShown, &PhysicsSettings::setAreModelCoordsShown);
-static Reflection::PropDescriptor<PhysicsSettings, bool> prop_AreWorldCoordsShown("AreWorldCoordsShown", "Display", &PhysicsSettings::getAreWorldCoordsShown, &PhysicsSettings::setAreWorldCoordsShown);
-static Reflection::PropDescriptor<PhysicsSettings, bool> prop_AreOwnersShown("AreOwnersShown", "Display", &PhysicsSettings::getAreOwnersShown, &PhysicsSettings::setAreOwnersShown);
-static Reflection::PropDescriptor<PhysicsSettings, bool> prop_AreRegionsShown("AreRegionsShown", "Display", &PhysicsSettings::getAreRegionsShown, &PhysicsSettings::setAreRegionsShown);
-static Reflection::PropDescriptor<PhysicsSettings, bool> prop_AreAwakePartsHighlighted("AreAwakePartsHighlighted", "Display", &PhysicsSettings::getAreAwakePartsHighlighted, &PhysicsSettings::setAreAwakePartsHighlighted);
-static Reflection::PropDescriptor<PhysicsSettings, bool> prop_AreBodyTypesShown("AreBodyTypesShown", "Display", &PhysicsSettings::getAreBodyTypesShown, &PhysicsSettings::setAreBodyTypesShown);
-static Reflection::PropDescriptor<PhysicsSettings, bool> prop_IsReceiveAgeShown("IsReceiveAgeShown", "Display", &PhysicsSettings::getIsReceiveAgeShown, &PhysicsSettings::setIsReceiveAgeShown);
-static Reflection::PropDescriptor<PhysicsSettings, bool> prop_AreContactPointsShown("AreContactPointsShown", "Display", &PhysicsSettings::getAreContactPointsShown, &PhysicsSettings::setAreContactPointsShown);
-static Reflection::PropDescriptor<PhysicsSettings, bool> prop_AreJointCoordinatesShown("AreJointCoordinatesShown", "Display", &PhysicsSettings::getAreJointCoordinatesShown, &PhysicsSettings::setAreJointCoordinatesShown);
-static Reflection::PropDescriptor<PhysicsSettings, bool> prop_AreMechanismsShown("AreMechanismsShown", "Display", &PhysicsSettings::getAreMechanismsShown, &PhysicsSettings::setAreMechanismsShown);
-static Reflection::PropDescriptor<PhysicsSettings, bool> prop_AreAssembliesShown("AreAssembliesShown", "Display", &PhysicsSettings::getAreAssembliesShown, &PhysicsSettings::setAreAssembliesShown);
-static Reflection::PropDescriptor<PhysicsSettings, bool> prop_IsTreeShown("IsTreeShown", "Display", &PhysicsSettings::getIsTreeShown, &PhysicsSettings::setIsTreeShown);
+static Reflection::PropDescriptor<PhysicsSettings, bool> prop_ShowAnchoredParts("AreAnchorsShown", "Display", &PhysicsSettings::getShowAnchoredParts, &PhysicsSettings::setShowAnchoredParts);
+static Reflection::PropDescriptor<PhysicsSettings, bool> prop_ShowPartCoordinateFrames("ArePartCoordsShown", "Display", &PhysicsSettings::getShowPartCoordinateFrames, &PhysicsSettings::setShowPartCoordinateFrames);
+static Reflection::PropDescriptor<PhysicsSettings, bool> prop_ShowUnalignedParts("AreUnalignedPartsShown", "Display", &PhysicsSettings::getShowUnalignedParts, &PhysicsSettings::setShowUnalignedParts);
+static Reflection::PropDescriptor<PhysicsSettings, bool> prop_ShowModelCoordinateFrames("AreModelCoordsShown", "Display", &PhysicsSettings::getShowModelCoordinateFrames, &PhysicsSettings::setShowModelCoordinateFrames);
+static Reflection::PropDescriptor<PhysicsSettings, bool> prop_ShowWorldCoordinateFrame("AreWorldCoordsShown", "Display", &PhysicsSettings::getShowWorldCoordinateFrame, &PhysicsSettings::setShowWorldCoordinateFrame);
+static Reflection::PropDescriptor<PhysicsSettings, bool> prop_ShowEPhysicsOwners("AreOwnersShown", "Display", &PhysicsSettings::getShowEPhysicsOwners, &PhysicsSettings::setShowEPhysicsOwners);
+static Reflection::PropDescriptor<PhysicsSettings, bool> prop_ShowEPhysicsRegions("AreRegionsShown", "Display", &PhysicsSettings::getShowEPhysicsRegions, &PhysicsSettings::setShowEPhysicsRegions);
+static Reflection::PropDescriptor<PhysicsSettings, bool> prop_HighlightAwakeParts("AreAwakePartsHighlighted", "Display", &PhysicsSettings::getHighlightAwakeParts, &PhysicsSettings::setHighlightAwakeParts);
+static Reflection::PropDescriptor<PhysicsSettings, bool> prop_ShowBodyTypes("AreBodyTypesShown", "Display", &PhysicsSettings::getShowBodyTypes, &PhysicsSettings::setShowBodyTypes);
+static Reflection::PropDescriptor<PhysicsSettings, bool> prop_ShowReceiveAge("IsReceiveAgeShown", "Display", &PhysicsSettings::getShowReceiveAge, &PhysicsSettings::setShowReceiveAge);
+static Reflection::PropDescriptor<PhysicsSettings, bool> prop_ShowContactPoints("AreContactPointsShown", "Display", &PhysicsSettings::getShowContactPoints, &PhysicsSettings::setShowContactPoints);
+static Reflection::PropDescriptor<PhysicsSettings, bool> prop_ShowJointCoordinates("AreJointCoordinatesShown", "Display", &PhysicsSettings::getShowJointCoordinates, &PhysicsSettings::setShowJointCoordinates);
+static Reflection::PropDescriptor<PhysicsSettings, bool> prop_ShowMechanisms("AreMechanismsShown", "Display", &PhysicsSettings::getShowMechanisms, &PhysicsSettings::setShowMechanisms);
+static Reflection::PropDescriptor<PhysicsSettings, bool> prop_ShowAssemblies("AreAssembliesShown", "Display", &PhysicsSettings::getShowAssemblies, &PhysicsSettings::setShowAssemblies);
+static Reflection::PropDescriptor<PhysicsSettings, bool> prop_ShowSpanningTree("IsTreeShown", "Display", &PhysicsSettings::getShowSpanningTree, &PhysicsSettings::setShowSpanningTree);
 static Reflection::PropDescriptor<PhysicsSettings, bool> prop_AllowSleep("AllowSleep", "Performance", &PhysicsSettings::getAllowSleep, &PhysicsSettings::setAllowSleep);
 static Reflection::PropDescriptor<PhysicsSettings, bool> prop_ParallelPhysics("ParallelPhysics", "Performance", &PhysicsSettings::getParallelPhysics, &PhysicsSettings::setParallelPhysics);
-static Reflection::EnumPropDescriptor<PhysicsSettings, RBX::EThrottle::EThrottleType> prop_PhysicsEnvironmentalThrottle("PhysicsEnvironmentalThrottle", "Performance", &PhysicsSettings::getPhysicsEnvironmentalThrottle, &PhysicsSettings::setPhysicsEnvironmentalThrottle);
+static Reflection::EnumPropDescriptor<PhysicsSettings, RBX::EThrottle::EThrottleType> prop_enviromentalThrottle("PhysicsEnvironmentalThrottle", "Performance", &PhysicsSettings::getEThrottle, &PhysicsSettings::setEThrottle);
 static Reflection::PropDescriptor<PhysicsSettings, double> prop_ThrottleAdjustTime("ThrottleAdjustTime", "Performance", &PhysicsSettings::getThrottleAdjustTime, &PhysicsSettings::setThrottleAdjustTime);
 
+// STUB: PLAYER 0x0085cdf0
 // STUB: STUDIO 0x009418e0
-bool PhysicsSettings::getAreAnchorsShown() const
+bool PhysicsSettings::getShowAnchoredParts() const
 {
+	STUB(0x9418e0);
 	return bool();
 }
 
+// STUB: PLAYER 0x0085cfa0
 // STUB: STUDIO 0x00941a90
-void PhysicsSettings::setAreAnchorsShown(bool value)
+void PhysicsSettings::setShowAnchoredParts(bool value)
 {
+	STUB(0x941a90);
 }
 
+// STUB: PLAYER 0x0085ce00
 // STUB: STUDIO 0x009418f0
-bool PhysicsSettings::getArePartCoordsShown() const
+bool PhysicsSettings::getShowPartCoordinateFrames() const
 {
+	STUB(0x9418f0);
 	return bool();
 }
 
+// STUB: PLAYER 0x0085cfd0
 // STUB: STUDIO 0x00941ac0
-void PhysicsSettings::setArePartCoordsShown(bool value)
+void PhysicsSettings::setShowPartCoordinateFrames(bool value)
 {
+	STUB(0x941ac0);
 }
 
+// STUB: PLAYER 0x0085ce10
 // STUB: STUDIO 0x00941900
-bool PhysicsSettings::getAreUnalignedPartsShown() const
+bool PhysicsSettings::getShowUnalignedParts() const
 {
+	STUB(0x941900);
 	return bool();
 }
 
+// STUB: PLAYER 0x0085d000
 // STUB: STUDIO 0x00941af0
-void PhysicsSettings::setAreUnalignedPartsShown(bool value)
+void PhysicsSettings::setShowUnalignedParts(bool value)
 {
+	STUB(0x941af0);
 }
 
+// STUB: PLAYER 0x0085ce20
 // STUB: STUDIO 0x00941910
-bool PhysicsSettings::getAreModelCoordsShown() const
+bool PhysicsSettings::getShowModelCoordinateFrames() const
 {
+	STUB(0x941910);
 	return bool();
 }
 
+// STUB: PLAYER 0x0085d030
 // STUB: STUDIO 0x00941b20
-void PhysicsSettings::setAreModelCoordsShown(bool value)
+void PhysicsSettings::setShowModelCoordinateFrames(bool value)
 {
+	STUB(0x941b20);
 }
 
+// STUB: PLAYER 0x0085ce30
 // STUB: STUDIO 0x00941920
-bool PhysicsSettings::getAreWorldCoordsShown() const
+bool PhysicsSettings::getShowWorldCoordinateFrame() const
 {
+	STUB(0x941920);
 	return bool();
 }
 
+// STUB: PLAYER 0x0085d060
 // STUB: STUDIO 0x00941b50
-void PhysicsSettings::setAreWorldCoordsShown(bool value)
+void PhysicsSettings::setShowWorldCoordinateFrame(bool value)
 {
+	STUB(0x941b50);
 }
 
+// STUB: PLAYER 0x0085ce40
 // STUB: STUDIO 0x00941930
-bool PhysicsSettings::getAreOwnersShown() const
+bool PhysicsSettings::getShowEPhysicsOwners() const
 {
+	STUB(0x941930);
 	return bool();
 }
 
+// STUB: PLAYER 0x0085d090
 // STUB: STUDIO 0x00941b80
-void PhysicsSettings::setAreOwnersShown(bool value)
+void PhysicsSettings::setShowEPhysicsOwners(bool value)
 {
+	STUB(0x941b80);
 }
 
+// STUB: PLAYER 0x0085ce50
 // STUB: STUDIO 0x00941940
-bool PhysicsSettings::getAreRegionsShown() const
+bool PhysicsSettings::getShowEPhysicsRegions() const
 {
+	STUB(0x941940);
 	return bool();
 }
 
+// STUB: PLAYER 0x0085d0c0
 // STUB: STUDIO 0x00941bb0
-void PhysicsSettings::setAreRegionsShown(bool value)
+void PhysicsSettings::setShowEPhysicsRegions(bool value)
 {
+	STUB(0x941bb0);
 }
 
+// STUB: PLAYER 0x0085ce60
 // STUB: STUDIO 0x00941950
-bool PhysicsSettings::getAreAwakePartsHighlighted() const
+bool PhysicsSettings::getHighlightAwakeParts() const
 {
+	STUB(0x941950);
 	return bool();
 }
 
+// STUB: PLAYER 0x0085d0f0
 // STUB: STUDIO 0x00941be0
-void PhysicsSettings::setAreAwakePartsHighlighted(bool value)
+void PhysicsSettings::setHighlightAwakeParts(bool value)
 {
+	STUB(0x941be0);
 }
 
+// STUB: PLAYER 0x0085ce70
 // STUB: STUDIO 0x00941960
-bool PhysicsSettings::getAreBodyTypesShown() const
+bool PhysicsSettings::getShowBodyTypes() const
 {
+	STUB(0x941960);
 	return bool();
 }
 
+// STUB: PLAYER 0x0085d120
 // STUB: STUDIO 0x00941c10
-void PhysicsSettings::setAreBodyTypesShown(bool value)
+void PhysicsSettings::setShowBodyTypes(bool value)
 {
+	STUB(0x941c10);
 }
 
+// STUB: PLAYER 0x0085ce80
 // STUB: STUDIO 0x00941970
-bool PhysicsSettings::getIsReceiveAgeShown() const
+bool PhysicsSettings::getShowReceiveAge() const
 {
+	STUB(0x941970);
 	return bool();
 }
 
+// STUB: PLAYER 0x0085d150
 // STUB: STUDIO 0x00941c40
-void PhysicsSettings::setIsReceiveAgeShown(bool value)
+void PhysicsSettings::setShowReceiveAge(bool value)
 {
+	STUB(0x941c40);
 }
 
+// STUB: PLAYER 0x0085ce90
 // STUB: STUDIO 0x00941980
-bool PhysicsSettings::getAreContactPointsShown() const
+bool PhysicsSettings::getShowContactPoints() const
 {
+	STUB(0x941980);
 	return bool();
 }
 
+// STUB: PLAYER 0x0085d180
 // STUB: STUDIO 0x00941c70
-void PhysicsSettings::setAreContactPointsShown(bool value)
+void PhysicsSettings::setShowContactPoints(bool value)
 {
+	STUB(0x941c70);
 }
 
+// STUB: PLAYER 0x0085cea0
 // STUB: STUDIO 0x00941990
-bool PhysicsSettings::getAreJointCoordinatesShown() const
+bool PhysicsSettings::getShowJointCoordinates() const
 {
+	STUB(0x941990);
 	return bool();
 }
 
+// STUB: PLAYER 0x0085d1b0
 // STUB: STUDIO 0x00941ca0
-void PhysicsSettings::setAreJointCoordinatesShown(bool value)
+void PhysicsSettings::setShowJointCoordinates(bool value)
 {
+	STUB(0x941ca0);
 }
 
+// STUB: PLAYER 0x0085ceb0
 // STUB: STUDIO 0x009419a0
-bool PhysicsSettings::getAreMechanismsShown() const
+bool PhysicsSettings::getShowMechanisms() const
 {
+	STUB(0x9419a0);
 	return bool();
 }
 
+// STUB: PLAYER 0x0085d1e0
 // STUB: STUDIO 0x00941cd0
-void PhysicsSettings::setAreMechanismsShown(bool value)
+void PhysicsSettings::setShowMechanisms(bool value)
 {
+	STUB(0x941cd0);
 }
 
+// STUB: PLAYER 0x0085cec0
 // STUB: STUDIO 0x009419b0
-bool PhysicsSettings::getAreAssembliesShown() const
+bool PhysicsSettings::getShowAssemblies() const
 {
+	STUB(0x9419b0);
 	return bool();
 }
 
+// STUB: PLAYER 0x0085d210
 // STUB: STUDIO 0x00941d00
-void PhysicsSettings::setAreAssembliesShown(bool value)
+void PhysicsSettings::setShowAssemblies(bool value)
 {
+	STUB(0x941d00);
 }
 
+// STUB: PLAYER 0x0085ced0
 // STUB: STUDIO 0x009419c0
-bool PhysicsSettings::getIsTreeShown() const
+bool PhysicsSettings::getShowSpanningTree() const
 {
+	STUB(0x9419c0);
 	return bool();
 }
 
+// STUB: PLAYER 0x0085d240
 // STUB: STUDIO 0x00941d30
-void PhysicsSettings::setIsTreeShown(bool value)
+void PhysicsSettings::setShowSpanningTree(bool value)
 {
+	STUB(0x941d30);
 }
 
+// STUB: PLAYER 0x0085cee0
 // STUB: STUDIO 0x009419d0
 bool PhysicsSettings::getAllowSleep() const
 {
+	STUB(0x9419d0);
 	return bool();
 }
 
+// STUB: PLAYER 0x0085d270
 // STUB: STUDIO 0x00941d60
 void PhysicsSettings::setAllowSleep(bool value)
 {
+	STUB(0x941d60);
 }
 
+// STUB: PLAYER 0x0085cef0
 // STUB: STUDIO 0x009419e0
 bool PhysicsSettings::getParallelPhysics() const
 {
+	STUB(0x9419e0);
 	return bool();
 }
 
+// STUB: PLAYER 0x0085d2a0
 // STUB: STUDIO 0x00941d90
 void PhysicsSettings::setParallelPhysics(bool value)
 {
+	STUB(0x941d90);
 }
 
-// STUB: STUDIO 0x009419f0
-RBX::EThrottle::EThrottleType PhysicsSettings::getPhysicsEnvironmentalThrottle() const
+// FUNCTION: PLAYER 0x0085cf00
+// FUNCTION: STUDIO 0x009419f0
+RBX::EThrottle::EThrottleType PhysicsSettings::getEThrottle() const
 {
-	return RBX::EThrottle::EThrottleType();
+	return EThrottle::globalDebugEThrottle;
 }
 
-// STUB: STUDIO 0x00941a00
-void PhysicsSettings::setPhysicsEnvironmentalThrottle(RBX::EThrottle::EThrottleType value)
+// FUNCTION: PLAYER 0x0085cf10
+// FUNCTION: STUDIO 0x00941a00
+void PhysicsSettings::setEThrottle(RBX::EThrottle::EThrottleType value)
 {
+	if (value != getEThrottle()) {
+		EThrottle::globalDebugEThrottle = value;
+		raiseChanged(prop_enviromentalThrottle);
+	}
 }
 
-// STUB: STUDIO 0x00941a60
+// FUNCTION: PLAYER 0x0085cf70
+// FUNCTION: STUDIO 0x00941a60
 void PhysicsSettings::setThrottleAdjustTime(double value)
 {
+	if (value != throttleAdjustTime)
+	{
+		throttleAdjustTime = value;
+		raiseChanged(prop_ThrottleAdjustTime);
+	}
 }
 }

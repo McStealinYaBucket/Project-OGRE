@@ -21,8 +21,8 @@ namespace RBX {
 		char unk_60[0x44];	// 2013 size 0xa4 (create<Pants>, PLAYER 0x4c98a0, STUDIO 0x5989e0); fields not decompiled
 
 	public:
-		RBX::TextureId getPantsTemplate() const;
-		void setPantsTemplate(RBX::TextureId value);
+		RBX::TextureId getTemplate() const;
+		void setTemplate(RBX::TextureId value);
 	};
 
 } // namespace RBX

@@ -187,93 +187,123 @@ namespace RBX {
 
 }
 
+#include "Util/FastFlags.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8DataModel/PartInstance.h"
 namespace RBX {
-static Reflection::PropDescriptor<ModelInstance, G3D::CoordinateFrame> prop_ModelInPrimary("ModelInPrimary", "Data", &ModelInstance::getModelInPrimary, &ModelInstance::setModelInPrimary, Reflection::PropertyDescriptor::STREAMING);
-static Reflection::RefPropDescriptor<ModelInstance, RBX::PartInstance> prop_PrimaryPart("PrimaryPart", "Data", &ModelInstance::getPrimaryPart, &ModelInstance::setPrimaryPart);
-static Reflection::BoundFuncDesc<ModelInstance, void()> func_BreakJoints(&ModelInstance::breakJoints, "BreakJoints", Security::None);
-static Reflection::BoundFuncDesc<ModelInstance, void()> func_breakJoints(&ModelInstance::breakJoints_2013, "breakJoints", Security::None, Reflection::Descriptor::Attributes::deprecated(func_BreakJoints));
-static Reflection::BoundFuncDesc<ModelInstance, void()> func_MakeJoints(&ModelInstance::makeJoints, "MakeJoints", Security::None);
-static Reflection::BoundFuncDesc<ModelInstance, void()> func_makeJoints(&ModelInstance::makeJoints_2013, "makeJoints", Security::None);
-static Reflection::BoundFuncDesc<ModelInstance, G3D::Vector3()> func_GetModelSize(&ModelInstance::getModelSize, "GetModelSize", Security::None);
-static Reflection::BoundFuncDesc<ModelInstance, G3D::CoordinateFrame()> func_GetModelCFrame(&ModelInstance::getModelCFrame, "GetModelCFrame", Security::None);
-static Reflection::BoundFuncDesc<ModelInstance, void(G3D::Vector3)> func_move(&ModelInstance::move, "move", "location", Security::None);
-static Reflection::BoundFuncDesc<ModelInstance, void(G3D::Vector3)> func_MoveTo(&ModelInstance::moveTo, "MoveTo", "location", Security::None);
-static Reflection::BoundFuncDesc<ModelInstance, void(G3D::Vector3)> func_moveTo(&ModelInstance::moveTo_2013, "moveTo", "location", Security::None, Reflection::Descriptor::Attributes::deprecated(func_MoveTo));
-static Reflection::BoundFuncDesc<ModelInstance, void(G3D::Vector3)> func_TranslateBy(&ModelInstance::translateBy, "TranslateBy", "offset", Security::None);
-static Reflection::BoundFuncDesc<ModelInstance, void()> func_SetIdentityOrientation(&ModelInstance::setIdentityOrientation, "SetIdentityOrientation", Security::None);
-static Reflection::BoundFuncDesc<ModelInstance, void()> func_ResetOrientationToIdentity(&ModelInstance::resetOrientationToIdentity, "ResetOrientationToIdentity", Security::None);
+static Reflection::PropDescriptor<ModelInstance, G3D::CoordinateFrame> desc_ModelInPrimary("ModelInPrimary", "Data", &ModelInstance::getModelInPrimary, &ModelInstance::setModelInPrimary, Reflection::PropertyDescriptor::STREAMING);
+static Reflection::RefPropDescriptor<ModelInstance, RBX::PartInstance> desc_primaryPartSetByUserProp("PrimaryPart", "Data", &ModelInstance::getPrimaryPart, &ModelInstance::setPrimaryPartSetByUser);
+static Reflection::BoundFuncDesc<ModelInstance, void()> desc_BreakJoints(&ModelInstance::breakJoints, "BreakJoints", Security::None);
+static Reflection::BoundFuncDesc<ModelInstance, void()> dep_breakJoints(&ModelInstance::breakJoints_2013, "breakJoints", Security::None, Reflection::Descriptor::Attributes::deprecated(desc_BreakJoints));
+static Reflection::BoundFuncDesc<ModelInstance, void()> desc_makeJoints(&ModelInstance::makeJoints, "MakeJoints", Security::None);
+static Reflection::BoundFuncDesc<ModelInstance, void()> desc_makeJointsOld(&ModelInstance::makeJoints_2013, "makeJoints", Security::None);
+static Reflection::BoundFuncDesc<ModelInstance, G3D::Vector3()> model_getModelSize(&ModelInstance::calculateModelSize, "GetModelSize", Security::None);
+static Reflection::BoundFuncDesc<ModelInstance, G3D::CoordinateFrame()> model_getModelCFrame(&ModelInstance::calculateModelCFrame, "GetModelCFrame", Security::None);
+static Reflection::BoundFuncDesc<ModelInstance, void(G3D::Vector3)> model_moveFunctionOld(&ModelInstance::moveToPointAndJoin, "move", "location", Security::None);
+static Reflection::BoundFuncDesc<ModelInstance, void(G3D::Vector3)> model_moveFunction(&ModelInstance::moveTo, "MoveTo", "location", Security::None);
+static Reflection::BoundFuncDesc<ModelInstance, void(G3D::Vector3)> dep_moveFunction(&ModelInstance::moveTo_2013, "moveTo", "location", Security::None, Reflection::Descriptor::Attributes::deprecated(model_moveFunction));
+static Reflection::BoundFuncDesc<ModelInstance, void(G3D::Vector3)> model_translateByFunc(&ModelInstance::translateBy, "TranslateBy", "offset", Security::None);
+static Reflection::BoundFuncDesc<ModelInstance, void()> model_setIdentityOrientation(&ModelInstance::setIdentityOrientation, "SetIdentityOrientation", Security::None);
+static Reflection::BoundFuncDesc<ModelInstance, void()> model_resetOrientationToIdentity(&ModelInstance::resetOrientationToIdentity, "ResetOrientationToIdentity", Security::None);
 
+// STUB: PLAYER 0x006d1ba0
 // STUB: STUDIO 0x00817350
 G3D::CoordinateFrame ModelInstance::getModelInPrimary() const
 {
+	STUB(0x817350);
 	return G3D::CoordinateFrame();
 }
 
+// STUB: PLAYER 0x006d1b70
 // STUB: STUDIO 0x00817320
 void ModelInstance::setModelInPrimary(G3D::CoordinateFrame value)
 {
+	STUB(0x817320);
 }
 
+// STUB: PLAYER 0x006d47e0
 // STUB: STUDIO 0x00819a70
-void ModelInstance::setPrimaryPart(RBX::PartInstance* value)
+void ModelInstance::setPrimaryPartSetByUser(RBX::PartInstance* value)
 {
+	STUB(0x819a70);
 }
 
 void ModelInstance::breakJoints()
 {
+	STUB(0x7f000041);
 }
 
 void ModelInstance::breakJoints_2013()
 {
+	STUB(0x7f000042);
 }
 
 void ModelInstance::makeJoints()
 {
+	STUB(0x7f000043);
 }
 
 void ModelInstance::makeJoints_2013()
 {
+	STUB(0x7f000044);
 }
 
+// STUB: PLAYER 0x006d3fd0
 // STUB: STUDIO 0x00819250
-G3D::Vector3 ModelInstance::getModelSize()
+G3D::Vector3 ModelInstance::calculateModelSize()
 {
+	STUB(0x819250);
 	return G3D::Vector3();
 }
 
+// STUB: PLAYER 0x006d3e70
 // STUB: STUDIO 0x008190f0
-G3D::CoordinateFrame ModelInstance::getModelCFrame()
+G3D::CoordinateFrame ModelInstance::calculateModelCFrame()
 {
+	STUB(0x8190f0);
 	return G3D::CoordinateFrame();
 }
 
-void ModelInstance::move(G3D::Vector3 arg1)
+void ModelInstance::moveToPointAndJoin(G3D::Vector3 arg1)
 {
+	STUB(0x7f000045);
 }
 
 void ModelInstance::moveTo(G3D::Vector3 arg1)
 {
+	STUB(0x7f000046);
 }
 
 void ModelInstance::moveTo_2013(G3D::Vector3 arg1)
 {
+	STUB(0x7f000047);
 }
 
+// STUB: PLAYER 0x006d3430
 // STUB: STUDIO 0x008186b0
 void ModelInstance::translateBy(G3D::Vector3 arg1)
 {
+	STUB(0x8186b0);
 }
 
+// STUB: PLAYER 0x006d4110
 // STUB: STUDIO 0x00819390
 void ModelInstance::setIdentityOrientation()
 {
+	STUB(0x819390);
 }
 
+// STUB: PLAYER 0x006d4070
 // STUB: STUDIO 0x008192f0
 void ModelInstance::resetOrientationToIdentity()
 {
+	STUB(0x8192f0);
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
+
 }

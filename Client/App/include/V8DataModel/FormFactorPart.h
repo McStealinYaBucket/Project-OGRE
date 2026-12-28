@@ -23,9 +23,9 @@ namespace RBX {
 
 	public:
 		RBX::PartInstance::FormFactor getFormFactor() const;
-		void setFormFactor(RBX::PartInstance::FormFactor value);
+		void setFormFactorUi(RBX::PartInstance::FormFactor value);
 		RBX::PartInstance::FormFactor getFormFactorRaw() const;
-		void setFormFactorRaw(RBX::PartInstance::FormFactor value);
+		void setFormFactorXml(RBX::PartInstance::FormFactor value);
 	};
 
 } // namespace RBX

@@ -19,30 +19,40 @@ namespace RBX {
 
 }
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8DataModel/PartInstance.h"
 namespace RBX {
-static Reflection::EnumPropDescriptor<FormFactorPart, RBX::PartInstance::FormFactor> prop_FormFactor("FormFactor", "Part ", &FormFactorPart::getFormFactor, &FormFactorPart::setFormFactor, Reflection::PropertyDescriptor::UI);
-static Reflection::EnumPropDescriptor<FormFactorPart, RBX::PartInstance::FormFactor> prop_formFactor("formFactor", "Part ", &FormFactorPart::getFormFactor, &FormFactorPart::setFormFactor, Reflection::PropertyDescriptor::LEGACY_SCRIPTING);
-static Reflection::EnumPropDescriptor<FormFactorPart, RBX::PartInstance::FormFactor> prop_formFactorRaw("formFactorRaw", "Part ", &FormFactorPart::getFormFactorRaw, &FormFactorPart::setFormFactorRaw, Reflection::PropertyDescriptor::STREAMING);
+static Reflection::EnumPropDescriptor<FormFactorPart, RBX::PartInstance::FormFactor> prop_formFactorUi("FormFactor", "Part ", &FormFactorPart::getFormFactor, &FormFactorPart::setFormFactorUi, Reflection::PropertyDescriptor::UI);
+static Reflection::EnumPropDescriptor<FormFactorPart, RBX::PartInstance::FormFactor> prop_FormFactorLegacy("formFactor", "Part ", &FormFactorPart::getFormFactor, &FormFactorPart::setFormFactorUi, Reflection::PropertyDescriptor::LEGACY_SCRIPTING);
+static Reflection::EnumPropDescriptor<FormFactorPart, RBX::PartInstance::FormFactor> prop_FormFactorData("formFactorRaw", "Part ", &FormFactorPart::getFormFactorRaw, &FormFactorPart::setFormFactorXml, Reflection::PropertyDescriptor::STREAMING);
 
 RBX::PartInstance::FormFactor FormFactorPart::getFormFactor() const
 {
+	STUB(0x7f000086);
 	return RBX::PartInstance::FormFactor();
 }
 
-void FormFactorPart::setFormFactor(RBX::PartInstance::FormFactor value)
+void FormFactorPart::setFormFactorUi(RBX::PartInstance::FormFactor value)
 {
+	STUB(0x7f000087);
 }
 
 RBX::PartInstance::FormFactor FormFactorPart::getFormFactorRaw() const
 {
+	STUB(0x7f000088);
 	return RBX::PartInstance::FormFactor();
 }
 
+// STUB: PLAYER 0x00793bf0
 // STUB: STUDIO 0x0079f160
-void FormFactorPart::setFormFactorRaw(RBX::PartInstance::FormFactor value)
+void FormFactorPart::setFormFactorXml(RBX::PartInstance::FormFactor value)
 {
+	STUB(0x79f160);
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
 }

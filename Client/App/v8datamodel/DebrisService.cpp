@@ -125,19 +125,23 @@ namespace RBX {
 #include "V8Tree/Instance.h"
 namespace RBX {
 static Reflection::BoundFuncDesc<DebrisService, void(boost::shared_ptr<RBX::Instance>, double)> func_AddItem(&DebrisService::addItem_reflected, "AddItem", "item", "lifetime", 10.0, Security::None);
-static Reflection::BoundFuncDesc<DebrisService, void(boost::shared_ptr<RBX::Instance>, double)> func_addItem(&DebrisService::addItem_reflected_2013, "addItem", "item", "lifetime", 10.0, Security::None);
-static Reflection::BoundFuncDesc<DebrisService, void(bool)> func_SetLegacyMaxItems(&DebrisService::setLegacyMaxItems, "SetLegacyMaxItems", "enabled", Security::LocalUser);
+static Reflection::BoundFuncDesc<DebrisService, void(boost::shared_ptr<RBX::Instance>, double)> func_AddItem_deprecated(&DebrisService::addItem_reflected_2013, "addItem", "item", "lifetime", 10.0, Security::None);
+static Reflection::BoundFuncDesc<DebrisService, void(bool)> func_LegacyMaxItems(&DebrisService::setLegacyMaxItems, "SetLegacyMaxItems", "enabled", Security::LocalUser);
 
 void DebrisService::addItem_reflected(boost::shared_ptr<RBX::Instance> arg1, double arg2)
 {
+	STUB(0x7f0000c8);
 }
 
 void DebrisService::addItem_reflected_2013(boost::shared_ptr<RBX::Instance> arg1, double arg2)
 {
+	STUB(0x7f0000c9);
 }
 
-// STUB: STUDIO 0x0098a050
-void DebrisService::setLegacyMaxItems(bool arg1)
+// FUNCTION: PLAYER 0x008444a0
+// FUNCTION: STUDIO 0x0098a050
+void DebrisService::setLegacyMaxItems(bool value)
 {
+	legacyMaxItems = value;
 }
 }

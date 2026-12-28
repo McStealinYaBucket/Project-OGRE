@@ -27,9 +27,13 @@ BodyGyro::BodyGyro() {}
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::BoundProp<float> prop_P("P", "Goals", &BodyGyro::p);
-static Reflection::BoundProp<float> prop_D("D", "Goals", &BodyGyro::d);
-static Reflection::BoundProp<G3D::Vector3> prop_maxTorque("maxTorque", "Goals", &BodyGyro::maxTorque);
-static Reflection::BoundProp<G3D::CoordinateFrame> prop_cframe("cframe", "Goals", &BodyGyro::cframe);
+static Reflection::BoundProp<float> prop_kP("P", "Goals", &BodyGyro::kP);
+static Reflection::BoundProp<float> prop_kD("D", "Goals", &BodyGyro::kD);
+static Reflection::BoundProp<G3D::Vector3> prop_maxTorqueDeprecated("maxTorque", "Goals", &BodyGyro::getMaxTorque);
+static Reflection::BoundProp<G3D::CoordinateFrame> prop_cframeDeprecated("cframe", "Goals", &BodyGyro::getCFrame);
 
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
 }

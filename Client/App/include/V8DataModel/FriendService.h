@@ -106,7 +106,7 @@ namespace RBX {
 		void setMakeFriendUrl(std::string arg1);
 		void setBreakFriendUrl(std::string arg1);
 		void setGetFriendsUrl(std::string arg1);
-		void setEnabled(bool arg1);
+		void setEnable(bool arg1);
 		void setFriendsOnlineUrl(std::string arg1);
 	};
 

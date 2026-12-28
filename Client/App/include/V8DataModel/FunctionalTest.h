@@ -17,6 +17,7 @@ namespace RBX {
 	{
 	public:
 		FunctionalTest();
+		~FunctionalTest();
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_60[0x8];
@@ -24,7 +25,7 @@ namespace RBX {
 		char unk_69[0x3];
 		std::string description;	// +0x6c
 		double timeout;	// +0x88
-		bool physicsEnvironmentalThrottle;	// +0x90
+		bool isPhysicsThrottled;	// +0x90
 		bool allowSleep;	// +0x91
 		bool is30FpsThrottleEnabled;	// +0x92
 		char unk_93[0x5];

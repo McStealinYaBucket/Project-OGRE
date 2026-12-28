@@ -1516,6 +1516,8 @@ namespace RBX {
 
 } // namespace RBX
 
+#include "V8World/Assembly.h"
+#include "V8World/Joint.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "Util/BrickColor.h"
@@ -1524,126 +1526,222 @@ namespace RBX {
 #include "V8Tree/Instance.h"
 namespace RBX {
 static Reflection::PropDescriptor<PartInstance, G3D::Vector3> prop_Velocity("Velocity", "Data", &PartInstance::getVelocity, &PartInstance::setVelocity);
-static Reflection::PropDescriptor<PartInstance, G3D::Vector3> prop_RotVelocity("RotVelocity", "Data", &PartInstance::getRotVelocity, &PartInstance::setRotVelocity);
-static Reflection::PropDescriptor<PartInstance, float> prop_SpecificGravity("SpecificGravity", "Data", &PartInstance::getSpecificGravity, NULL, Reflection::PropertyDescriptor::UI);
-static Reflection::BoundFuncDesc<PartInstance, void()> func_BreakJoints(&PartInstance::breakJoints, "BreakJoints", Security::None);
-static Reflection::BoundFuncDesc<PartInstance, void()> func_breakJoints(&PartInstance::breakJoints_2013, "breakJoints", Security::None, Reflection::Descriptor::Attributes::deprecated(func_BreakJoints));
-static Reflection::BoundFuncDesc<PartInstance, void()> func_MakeJoints(&PartInstance::makeJoints, "MakeJoints", Security::None);
-static Reflection::BoundFuncDesc<PartInstance, void()> func_makeJoints(&PartInstance::makeJoints_2013, "makeJoints", Security::None);
-static Reflection::BoundFuncDesc<PartInstance, float()> func_GetMass(&PartInstance::getMass, "GetMass", Security::None);
-static Reflection::BoundFuncDesc<PartInstance, float()> func_getMass(&PartInstance::getMass_2013, "getMass", Security::None);
-static Reflection::BoundFuncDesc<PartInstance, bool()> func_IsGrounded(&PartInstance::isGrounded, "IsGrounded", Security::None);
-static Reflection::BoundFuncDesc<PartInstance, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>(bool)> func_GetConnectedParts(&PartInstance::getConnectedParts, "GetConnectedParts", "recursive", false, Security::None);
+static Reflection::PropDescriptor<PartInstance, G3D::Vector3> prop_RotVelocity("RotVelocity", "Data", &PartInstance::getRotVelocity, &PartInstance::setRotationalVelocityRoot);
+static Reflection::PropDescriptor<PartInstance, float> prop_Density("SpecificGravity", "Data", &PartInstance::getSpecificGravity, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::BoundFuncDesc<PartInstance, void()> desc_unjoin(&PartInstance::breakJoints, "BreakJoints", Security::None);
+static Reflection::BoundFuncDesc<PartInstance, void()> dep_breakJoints(&PartInstance::breakJoints_2013, "breakJoints", Security::None, Reflection::Descriptor::Attributes::deprecated(desc_unjoin));
+static Reflection::BoundFuncDesc<PartInstance, void()> desc_join(&PartInstance::makeJoints, "MakeJoints", Security::None);
+static Reflection::BoundFuncDesc<PartInstance, void()> desc_joinOld(&PartInstance::makeJoints_2013, "makeJoints", Security::None);
+static Reflection::BoundFuncDesc<PartInstance, float()> desc_getMass(&PartInstance::getMassScript, "GetMass", Security::None);
+static Reflection::BoundFuncDesc<PartInstance, float()> desc_getMassOld(&PartInstance::getMass_2013, "getMass", Security::None);
+static Reflection::BoundFuncDesc<PartInstance, bool()> desc_isGrounded(&PartInstance::isGrounded, "IsGrounded", Security::None);
+static Reflection::BoundFuncDesc<PartInstance, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>(bool)> desc_getConnectedParts(&PartInstance::getConnectedParts, "GetConnectedParts", "recursive", false, Security::None);
 static Reflection::PropDescriptor<PartInstance, G3D::Vector3> prop_size("size", "Part ", &PartInstance::getSize, &PartInstance::setSize, Reflection::PropertyDescriptor::STREAMING);
-static Reflection::PropDescriptor<PartInstance, RBX::BrickColor> prop_brickColor("brickColor", "Appearance", &PartInstance::getBrickColor, &PartInstance::setBrickColor, Reflection::PropertyDescriptor::Attributes::deprecated(Reflection::PropertyDescriptor::UI));
+static Reflection::PropDescriptor<PartInstance, RBX::BrickColor> prop_BrickColorDep("brickColor", "Appearance", &PartInstance::getBrickColor, &PartInstance::setBrickColor, Reflection::PropertyDescriptor::Attributes::deprecated(Reflection::PropertyDescriptor::UI));
 static Reflection::PropDescriptor<PartInstance, RBX::Faces> prop_ResizeableFaces("ResizeableFaces", "Behavior", &PartInstance::getResizeableFaces, NULL, Reflection::PropertyDescriptor::UI);
 static Reflection::PropDescriptor<PartInstance, int> prop_ResizeIncrement("ResizeIncrement", "Behavior", &PartInstance::getResizeIncrement, NULL, Reflection::PropertyDescriptor::UI);
-static Reflection::BoundFuncDesc<PartInstance, bool(RBX::NormalId, int)> func_Resize(&PartInstance::resize_reflected, "Resize", "normalId", "deltaAmount", Security::None);
-static Reflection::BoundFuncDesc<PartInstance, bool(RBX::NormalId, int)> func_resize(&PartInstance::resize_reflected_2013, "resize", "normalId", "deltaAmount", Security::None, Reflection::Descriptor::Attributes::deprecated(func_Resize));
-static Reflection::PropDescriptor<PartInstance, RBX::SystemAddress> prop_NetworkOwnerV3("NetworkOwnerV3", "Data", &PartInstance::getNetworkOwnerV3, &PartInstance::setNetworkOwnerV3, Reflection::PropertyDescriptor::REPLICATE_ONLY);
-static Reflection::PropDescriptor<PartInstance, float> prop_ReceiveAge("ReceiveAge", "Part ", &PartInstance::getReceiveAge, NULL, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING);
+static Reflection::BoundFuncDesc<PartInstance, bool(RBX::NormalId, int)> desc_resize(&PartInstance::resize_reflected, "Resize", "normalId", "deltaAmount", Security::None);
+static Reflection::BoundFuncDesc<PartInstance, bool(RBX::NormalId, int)> desc_dep_resize(&PartInstance::resize_reflected_2013, "resize", "normalId", "deltaAmount", Security::None, Reflection::Descriptor::Attributes::deprecated(desc_resize));
+static Reflection::PropDescriptor<PartInstance, RBX::SystemAddress> prop_NetworkOwner("NetworkOwnerV3", "Data", &PartInstance::getNetworkOwnerV3, &PartInstance::setNetworkOwner, Reflection::PropertyDescriptor::REPLICATE_ONLY);
+static Reflection::PropDescriptor<PartInstance, float> prop_ReceiveAge("ReceiveAge", "Part ", &PartInstance::getReceiveInterval, NULL, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING);
 
+// STUB: PLAYER 0x0071b450
 // STUB: STUDIO 0x007b6f10
 void PartInstance::setVelocity(G3D::Vector3 value)
 {
+	STUB(0x7b6f10);
 }
 
+// STUB: PLAYER 0x0071bd20
 // STUB: STUDIO 0x007b7780
 G3D::Vector3 PartInstance::getRotVelocity() const
 {
+	STUB(0x7b7780);
 	return G3D::Vector3();
 }
 
+// STUB: PLAYER 0x00721dd0
 // STUB: STUDIO 0x007bd920
-void PartInstance::setRotVelocity(G3D::Vector3 value)
+void PartInstance::setRotationalVelocityRoot(G3D::Vector3 value)
 {
+	STUB(0x7bd920);
 }
 
 void PartInstance::breakJoints()
 {
+	STUB(0x7f000098);
 }
 
 void PartInstance::breakJoints_2013()
 {
+	STUB(0x7f000099);
 }
 
 void PartInstance::makeJoints()
 {
+	STUB(0x7f00009a);
 }
 
 void PartInstance::makeJoints_2013()
 {
+	STUB(0x7f00009b);
 }
 
-float PartInstance::getMass()
+float PartInstance::getMassScript()
 {
+	STUB(0x7f00009c);
 	return float();
 }
 
 float PartInstance::getMass_2013()
 {
+	STUB(0x7f00009d);
 	return float();
 }
 
+// STUB: PLAYER 0x0071c120
 // STUB: STUDIO 0x007b7b80
 bool PartInstance::isGrounded()
 {
-	return bool();
+	STUB(0x7b7b80);
+	return (primitive != NULL) && primitive->computeIsGrounded();
 }
 
+// STUB: PLAYER 0x00725790
 // STUB: STUDIO 0x007c0d10
 boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> PartInstance::getConnectedParts(bool arg1)
 {
+	STUB(0x7c0d10);
 	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
 }
 
+// STUB: PLAYER 0x0071bd30
 // STUB: STUDIO 0x007b7790
 G3D::Vector3 PartInstance::getSize() const
 {
+	STUB(0x7b7790);
 	return G3D::Vector3();
 }
 
 void PartInstance::setSize(G3D::Vector3 value)
 {
+	STUB(0x7f00009e);
 }
 
 RBX::BrickColor PartInstance::getBrickColor() const
 {
+	STUB(0x7f00009f);
 	return RBX::BrickColor();
 }
 
 void PartInstance::setBrickColor(RBX::BrickColor value)
 {
+	STUB(0x7f0000a0);
 }
 
 RBX::Faces PartInstance::getResizeableFaces() const
 {
+	STUB(0x7f0000a1);
 	return RBX::Faces();
 }
 
 bool PartInstance::resize_reflected(RBX::NormalId arg1, int arg2)
 {
+	STUB(0x7f0000a2);
 	return bool();
 }
 
 bool PartInstance::resize_reflected_2013(RBX::NormalId arg1, int arg2)
 {
+	STUB(0x7f0000a3);
 	return bool();
 }
 
 RBX::SystemAddress PartInstance::getNetworkOwnerV3() const
 {
+	STUB(0x7f0000a4);
 	return RBX::SystemAddress();
 }
 
+// STUB: PLAYER 0x0071bf80
 // STUB: STUDIO 0x007b79e0
-void PartInstance::setNetworkOwnerV3(RBX::SystemAddress value)
+void PartInstance::setNetworkOwner(RBX::SystemAddress value)
 {
+	STUB(0x7b79e0);
 }
 
+// STUB: PLAYER 0x0071aa60
 // STUB: STUDIO 0x007b65d0
-float PartInstance::getReceiveAge() const
+float PartInstance::getReceiveInterval() const
 {
+	STUB(0x7b65d0);
 	return float();
+}
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
+
+// STUB: PLAYER 0x0071b990
+// STUB: STUDIO 0x007b73f0
+Clump* PartInstance::getClump()
+{
+	Primitive* p = this->getPartPrimitive();
+	RBXASSERT(p);
+	return p ? p->getClump() : NULL;
+}
+
+// STUB: PLAYER 0x0071b9f0
+// STUB: STUDIO 0x007b7450
+const PartInstance* PartInstance::fromConstAssembly(const Assembly* a)
+{
+	RBXASSERT(a);
+	const Primitive* p = a->getConstAssemblyPrimitive();
+	return PartInstance::fromConstPrimitive(p);
+}
+
+
+
+
+
+
+
+// STUB: PLAYER 0x0071d200
+// STUB: STUDIO 0x007b8c50
+bool PartInstance::nonNullInWorkspace(const shared_ptr<PartInstance>& part)
+{
+	bool answer = (part.get() && part->getPartPrimitive()->getWorld());
+	RBXASSERT(!answer || part->getPartPrimitive()->inPipeline());
+	return answer;
+}
+
+
+
+
+// STUB: PLAYER 0x00725b80
+// STUB: STUDIO 0x007c1100
+bool PartInstance::getLocked(Instance* instance)
+{
+	if (PartInstance* part = Instance::fastDynamicCast<PartInstance>(instance)) {
+		return part->getPartLocked();
+	}
+	else {
+		for (size_t i = 0; i < instance->numChildren(); i++) {
+			if (getLocked(instance->getChild(i))) {
+				return true;
+			}
+		}
+		return false;
+	}
+}
+
+
+// STUB: PLAYER 0x007280b0
+// STUB: STUDIO 0x007c3570
+bool PartInstance::resizeFloat(NormalId localNormalId, float amount, bool checkIntersection)
+{
+	STUB(0x7c3570);
+	return bool();
 }
 }

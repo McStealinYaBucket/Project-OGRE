@@ -58,6 +58,8 @@ namespace RBX {
 	public:
 		virtual Extents computeExtentsWorld() const = 0;
 		virtual void legacyTraverseState(const G3D::CoordinateFrame& cf) = 0;
+	public:
+		void setPVGridOffsetLegacy(const CoordinateFrame& _offset);
 	};
 
 } // namespace RBX

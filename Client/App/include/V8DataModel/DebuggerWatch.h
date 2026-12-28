@@ -19,7 +19,10 @@ namespace RBX { namespace Scripting {
 		DebuggerWatch() {}
 
 	public:
-		void checkSyntax();
+		void checkExpressionSyntax();
+	public:
+		void verifyAddChild(const Instance* newChild) const;
+		bool askForbidChild(const Instance* instance) const;
 	};
 
 }} // namespace RBX::Scripting

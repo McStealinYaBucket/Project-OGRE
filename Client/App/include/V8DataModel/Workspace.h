@@ -160,11 +160,14 @@ namespace RBX {
 		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> findPartsInRegion3WithIgnoreList(RBX::Region3 arg1, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg2, int arg3);
 		bool isRegion3EmptyWithIgnoreList(RBX::Region3 arg1, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg2);
 		boost::shared_ptr<const RBX::Reflection::Tuple> findPartOnRayWithIgnoreList(RBX::RbxRay arg1, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg2, bool arg3);
-		void setPhysicsThrottleEnabled(bool arg1);
+		void doNothing(bool arg1);
 		void zoomToExtents();
 		double getRealPhysicsFPS();
 		int getPhysicsThrottling();
 		int getNumAwakeParts();
+	public:
+		bool askAddChild(const Instance* instance) const;
+		Instance* findTopInstance(Instance* context);
 	};
 
 } // namespace RBX

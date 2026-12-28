@@ -25,15 +25,15 @@ namespace RBX {
 	public:
 		std::string getInitialPrompt() const;
 		void setInitialPrompt(std::string value);
-		RBX::DialogRoot::DialogPurpose getPurpose() const;
-		void setPurpose(RBX::DialogRoot::DialogPurpose value);
-		RBX::DialogRoot::DialogTone getTone() const;
-		void setTone(RBX::DialogRoot::DialogTone value);
+		RBX::DialogRoot::DialogPurpose getDialogPurpose() const;
+		void setDialogPurpose(RBX::DialogRoot::DialogPurpose value);
+		RBX::DialogRoot::DialogTone getDialogTone() const;
+		void setDialogTone(RBX::DialogRoot::DialogTone value);
 		float getConversationDistance() const;
 		void setConversationDistance(float value);
 		bool getInUse() const;
 		void setInUse(bool value);
-		void signalDialogChoiceSelected(boost::shared_ptr<RBX::Instance> arg1, boost::shared_ptr<RBX::Instance> arg2);
+		void signalDialogChoice(boost::shared_ptr<RBX::Instance> arg1, boost::shared_ptr<RBX::Instance> arg2);
 	};
 
 } // namespace RBX

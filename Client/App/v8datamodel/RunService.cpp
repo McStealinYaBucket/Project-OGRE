@@ -280,26 +280,32 @@ namespace RBX {
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::BoundFuncDesc<RunService, void()> func_Run(&RunService::run_reflected, "Run", Security::LocalUser);
-static Reflection::BoundFuncDesc<RunService, void()> func_Pause(&RunService::pause_reflected, "Pause", Security::LocalUser);
-static Reflection::BoundFuncDesc<RunService, void()> func_Reset(&RunService::reset, "Reset", Security::LocalUser, Reflection::Descriptor::Attributes::deprecated());
+static Reflection::BoundFuncDesc<RunService, void()> runFunction(&RunService::run_reflected, "Run", Security::LocalUser);
+static Reflection::BoundFuncDesc<RunService, void()> pauseFunction(&RunService::pause_reflected, "Pause", Security::LocalUser);
+static Reflection::BoundFuncDesc<RunService, void()> resetFunction(&RunService::reset, "Reset", Security::LocalUser, Reflection::Descriptor::Attributes::deprecated());
 static Reflection::BoundFuncDesc<RunService, void()> func_Stop(&RunService::stop_reflected, "Stop", Security::LocalUser);
 
+// STUB: PLAYER 0x00652d50
 // STUB: STUDIO 0x004d5280
 void RunService::run_reflected()
 {
+	STUB(0x4d5280);
 }
 
+// STUB: PLAYER 0x0072dbd0
 // STUB: STUDIO 0x004a0c30
 void RunService::pause_reflected()
 {
+	STUB(0x4a0c30);
 }
 
 void RunService::reset()
 {
+	STUB(0x7f000074);
 }
 
 void RunService::stop_reflected()
 {
+	STUB(0x7f000075);
 }
 }

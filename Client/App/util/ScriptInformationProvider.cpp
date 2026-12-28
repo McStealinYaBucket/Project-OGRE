@@ -42,15 +42,18 @@ ScriptInformationProvider::ScriptInformationProvider() {}
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::BoundFuncDesc<ScriptInformationProvider, void(std::string)> func_SetAssetUrl(&ScriptInformationProvider::setAssetUrl_reflected, "SetAssetUrl", "url", Security::LocalUser);
-static Reflection::BoundFuncDesc<ScriptInformationProvider, void(std::string)> func_SetAccessKey(&ScriptInformationProvider::setAccessKey, "SetAccessKey", "access", Security::Roblox);
+static Reflection::BoundFuncDesc<ScriptInformationProvider, void(std::string)> func_setAssetUrl(&ScriptInformationProvider::setAssetUrl_reflected, "SetAssetUrl", "url", Security::LocalUser);
+static Reflection::BoundFuncDesc<ScriptInformationProvider, void(std::string)> func_setAccessKey(&ScriptInformationProvider::setAccessKey, "SetAccessKey", "access", Security::Roblox);
 
 void ScriptInformationProvider::setAssetUrl_reflected(std::string arg1)
 {
+	STUB(0x7f0000d5);
 }
 
+// STUB: PLAYER 0x007de4f0
 // STUB: STUDIO 0x008a3ae0
 void ScriptInformationProvider::setAccessKey(std::string arg1)
 {
+	STUB(0x8a3ae0);
 }
 }

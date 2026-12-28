@@ -16,7 +16,7 @@ namespace RBX {
 		LuaDragger();
 
 	public:
-		void mouseDown(boost::shared_ptr<RBX::Instance> arg1, G3D::Vector3 arg2, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg3);
+		void mouseDownPublic(boost::shared_ptr<RBX::Instance> arg1, G3D::Vector3 arg2, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg3);
 		void mouseMove(RBX::RbxRay arg1);
 		void mouseUp();
 		void axisRotate(G3D::Vector3::Axis arg1);

@@ -25,6 +25,7 @@ namespace RBX {
 LocalBackpack::LocalBackpack() {}
 }
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
@@ -33,10 +34,12 @@ static Reflection::BoundFuncDesc<LocalBackpack, bool()> func_GetOldSchoolBackpac
 
 void LocalBackpack::setOldSchoolBackpack(bool arg1)
 {
+	STUB(0x7f000009);
 }
 
 bool LocalBackpack::getOldSchoolBackpack()
 {
+	STUB(0x7f00000a);
 	return bool();
 }
 }

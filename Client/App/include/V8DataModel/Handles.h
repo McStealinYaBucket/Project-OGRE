@@ -47,12 +47,12 @@ namespace RBX {
 		char unk_12c[0x1c];
 		int mouseButton1UpConnectionCount;	// +0x148
 		char unk_14c[0x1c];
-		RBX::Handles::VisualStyle style;	// +0x168
+		RBX::Handles::VisualStyle visualStyle;	// +0x168
 		char unk_16c[0x4];
 
 	public:
-		RBX::Handles::VisualStyle getStyle() const;
-		void setStyle(RBX::Handles::VisualStyle value);
+		RBX::Handles::VisualStyle getVisualStyle() const;
+		void setVisualStyle(RBX::Handles::VisualStyle value);
 		RBX::Faces getFaces() const;
 		void setFaces(RBX::Faces value);
 	};

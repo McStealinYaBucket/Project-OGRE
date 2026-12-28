@@ -55,38 +55,56 @@ void JointsService::onDescendantAdded(Instance* descendant)
 
 } // namespace RBX
 
+#include "V8DataModel/PVInstance.h"
+#include "V8DataModel/Workspace.h"
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8Tree/Instance.h"
 namespace RBX {
-static Reflection::BoundFuncDesc<JointsService, void(boost::shared_ptr<RBX::Instance>)> func_SetJoinAfterMoveInstance(&JointsService::setJoinAfterMoveInstance, "SetJoinAfterMoveInstance", "joinInstance", Security::None);
-static Reflection::BoundFuncDesc<JointsService, void(boost::shared_ptr<RBX::Instance>)> func_SetJoinAfterMoveTarget(&JointsService::setJoinAfterMoveTarget, "SetJoinAfterMoveTarget", "joinTarget", Security::None);
-static Reflection::BoundFuncDesc<JointsService, void()> func_ShowPermissibleJoints(&JointsService::showPermissibleJoints, "ShowPermissibleJoints", Security::None);
-static Reflection::BoundFuncDesc<JointsService, void()> func_CreateJoinAfterMoveJoints(&JointsService::createJoinAfterMoveJoints, "CreateJoinAfterMoveJoints", Security::None);
-static Reflection::BoundFuncDesc<JointsService, void()> func_ClearJoinAfterMoveJoints(&JointsService::clearJoinAfterMoveJoints, "ClearJoinAfterMoveJoints", Security::None);
+static Reflection::BoundFuncDesc<JointsService, void(boost::shared_ptr<RBX::Instance>)> func_setJoinAfterMoveInstance(&JointsService::setJoinAfterMoveInstance, "SetJoinAfterMoveInstance", "joinInstance", Security::None);
+static Reflection::BoundFuncDesc<JointsService, void(boost::shared_ptr<RBX::Instance>)> func_setJoinAfterMoveTarget(&JointsService::setJoinAfterMoveTarget, "SetJoinAfterMoveTarget", "joinTarget", Security::None);
+static Reflection::BoundFuncDesc<JointsService, void()> func_showPermissibleJoints(&JointsService::showPermissibleJoints, "ShowPermissibleJoints", Security::None);
+static Reflection::BoundFuncDesc<JointsService, void()> func_createJoinAfterMoveJoints(&JointsService::createJoinAfterMoveJoints, "CreateJoinAfterMoveJoints", Security::None);
+static Reflection::BoundFuncDesc<JointsService, void()> func_clearJoinAfterMoveJoints(&JointsService::clearJoinAfterMoveJoints, "ClearJoinAfterMoveJoints", Security::None);
 
+// STUB: PLAYER 0x007ff540
 // STUB: STUDIO 0x008ee710
 void JointsService::setJoinAfterMoveInstance(boost::shared_ptr<RBX::Instance> arg1)
 {
+	STUB(0x8ee710);
 }
 
+// STUB: PLAYER 0x007ff610
 // STUB: STUDIO 0x008ee7e0
 void JointsService::setJoinAfterMoveTarget(boost::shared_ptr<RBX::Instance> arg1)
 {
+	STUB(0x8ee7e0);
 }
 
+// STUB: PLAYER 0x008002b0
 // STUB: STUDIO 0x008ef480
 void JointsService::showPermissibleJoints()
 {
+	STUB(0x8ef480);
 }
 
+// STUB: PLAYER 0x00800310
 // STUB: STUDIO 0x008ef4e0
 void JointsService::createJoinAfterMoveJoints()
 {
+	STUB(0x8ef4e0);
 }
 
+// STUB: PLAYER 0x007ff700
 // STUB: STUDIO 0x008ee8d0
 void JointsService::clearJoinAfterMoveJoints()
 {
+	STUB(0x8ee8d0);
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
 }

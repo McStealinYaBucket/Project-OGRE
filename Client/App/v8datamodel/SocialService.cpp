@@ -60,6 +60,7 @@ template<> TypeRegistrar<SocialService::StuffType> TypeRegistrar<SocialService::
 } // namespace Reflection
 } // namespace RBX
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
@@ -73,32 +74,50 @@ static Reflection::BoundFuncDesc<SocialService, void(std::string)> func_SetPacka
 
 void SocialService::setFriendUrl(std::string arg1)
 {
+	STUB(0x7f000059);
 }
 
 void SocialService::setBestFriendUrl(std::string arg1)
 {
+	STUB(0x7f00005a);
 }
 
 void SocialService::setGroupUrl(std::string arg1)
 {
+	STUB(0x7f00005b);
 }
 
 void SocialService::setGroupRankUrl(std::string arg1)
 {
+	STUB(0x7f00005c);
 }
 
+// STUB: PLAYER 0x007a5310
 // STUB: STUDIO 0x008b9a60
 void SocialService::setGroupRoleUrl(std::string arg1)
 {
+	STUB(0x8b9a60);
 }
 
+// STUB: PLAYER 0x007a5360
 // STUB: STUDIO 0x008b9ab0
 void SocialService::setStuffUrl(std::string arg1)
 {
+	STUB(0x8b9ab0);
 }
 
+// STUB: PLAYER 0x007a53b0
 // STUB: STUDIO 0x008b9b00
 void SocialService::setPackageContentsUrl(std::string arg1)
 {
+	STUB(0x8b9b00);
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
+
+
+
 }

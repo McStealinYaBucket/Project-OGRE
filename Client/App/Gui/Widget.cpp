@@ -17,3 +17,17 @@ REFLECTION_END();
 namespace RBX {
 RBX_REGISTER_CLASS(RBX::Widget);
 }
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+// FUNCTION: PLAYER 0x006c8a20
+// FUNCTION: STUDIO 0x007aa340
+G3D::Color4 Widget::getFontColor()
+{
+return G3D::Color3::white();
+}
+
+
+
+
+}

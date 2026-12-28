@@ -21,5 +21,12 @@ namespace RBX {
 namespace RBX {
 // STUB: PLAYER 0x0091eed0
 // STUB: STUDIO 0x009455f0
-MotorFeature::MotorFeature() {}
+MotorFeature::MotorFeature()
+{
+	setName("MotorFeature");
+}
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
 }

@@ -24,3 +24,10 @@ namespace RBX {
 // STUB: STUDIO 0x00766080
 PhysicsService::PhysicsService() {}
 }
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
+
+
+}

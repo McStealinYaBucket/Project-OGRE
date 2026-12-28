@@ -29,6 +29,7 @@ namespace Stats {
 	{
 	public:
 		StatsService();
+		~StatsService();
 
 		// ScriptContext::reportError 0x196093 calls the 3-arg overload
 		// (mangled __ZN3RBX5Stats12StatsService6reportESsN5boost10shared_ptrIKNS2_9unordered13unordered_mapISsNS_10Reflection7VariantENS2_4hashISsEESt8equal_toISsESaISt4pairIKSsS7_EEEEEEi
@@ -56,6 +57,8 @@ namespace Stats {
 		void reportTaskScheduler(bool arg1);
 		void reportJobsStepWindow();
 		void setReportUrl(std::string arg1);
+	public:
+		std::string getDefaultReportUrl(const std::string& baseUrlInput, const std::string& shard);
 	};
 
 } // namespace Stats

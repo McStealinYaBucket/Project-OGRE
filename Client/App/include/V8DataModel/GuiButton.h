@@ -94,6 +94,8 @@ namespace RBX {
 
 	public:
 		void setVerb(std::string arg1);
+	public:
+		void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider);
 	};
 
 } // namespace RBX

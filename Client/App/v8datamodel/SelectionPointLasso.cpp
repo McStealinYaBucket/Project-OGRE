@@ -29,19 +29,25 @@ SelectionPointLasso::SelectionPointLasso() {}
 namespace RBX {
 static Reflection::PropDescriptor<SelectionPointLasso, G3D::Vector3> prop_Point("Point", "Data", &SelectionPointLasso::getPoint, &SelectionPointLasso::setPoint);
 
+// FUNCTION: PLAYER 0x00937d80
 // FUNCTION: STUDIO 0x009611f0
 G3D::Vector3 SelectionPointLasso::getPoint() const
 {
 	return point;
 }
 
+// FUNCTION: PLAYER 0x00937db0
 // FUNCTION: STUDIO 0x00961220
 void SelectionPointLasso::setPoint(G3D::Vector3 value)
 {
-	if (point != value)
+	if(point != value)
 	{
 		point = value;
 		raisePropertyChanged(prop_Point);
 	}
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
 }

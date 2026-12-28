@@ -18,16 +18,17 @@ namespace RBX {
 	{
 	public:
 		RemoteFunction();
+		~RemoteFunction();
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_60[0x40];
-		rbx::remote_signal<void (int, boost::shared_ptr<RBX::Instance>, boost::shared_ptr<const RBX::Reflection::Tuple>)> remoteOnInvokeServerSignal;	// +0xa0
+		rbx::remote_signal<void (int, boost::shared_ptr<RBX::Instance>, boost::shared_ptr<const RBX::Reflection::Tuple>)> remoteOnInvokeServer;	// +0xa0
 		char unk_a4[0x4];
-		rbx::remote_signal<void (int, boost::shared_ptr<const RBX::Reflection::Tuple>)> remoteOnInvokeClientSignal;	// +0xa8
+		rbx::remote_signal<void (int, boost::shared_ptr<const RBX::Reflection::Tuple>)> remoteOnInvokeClient;	// +0xa8
 		char unk_ac[0x4];
-		rbx::remote_signal<void (int, boost::shared_ptr<const RBX::Reflection::Tuple>)> remoteOnInvokeSuccessSignal;	// +0xb0
+		rbx::remote_signal<void (int, boost::shared_ptr<const RBX::Reflection::Tuple>)> remoteOnInvokeSuccess;	// +0xb0
 		char unk_b4[0x4];
-		rbx::remote_signal<void (int, std::string)> remoteOnInvokeErrorSignal;	// +0xb8
+		rbx::remote_signal<void (int, std::string)> remoteOnInvokeError;	// +0xb8
 		char unk_bc[0x2c];
 
 	public:

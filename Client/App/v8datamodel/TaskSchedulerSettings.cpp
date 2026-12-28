@@ -32,142 +32,179 @@ TaskSchedulerSettings::TaskSchedulerSettings()
 
 DECOMP_SIZE_ASSERT(RBX::TaskSchedulerSettings, 0x68);
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8DataModel/DataModelJob.h"
 #include "rbx/TaskScheduler.Job.h"
 namespace RBX {
-static Reflection::PropDescriptor<TaskSchedulerSettings, int> prop_ThreadPoolSize("ThreadPoolSize", "Diagnostics", &TaskSchedulerSettings::getThreadPoolSize, NULL);
-static Reflection::PropDescriptor<TaskSchedulerSettings, double> prop_ThreadAffinity("ThreadAffinity", "Diagnostics", &TaskSchedulerSettings::getThreadAffinity, NULL);
-static Reflection::PropDescriptor<TaskSchedulerSettings, double> prop_NumSleepingJobs("NumSleepingJobs", "Diagnostics", &TaskSchedulerSettings::getNumSleepingJobs, NULL);
-static Reflection::PropDescriptor<TaskSchedulerSettings, double> prop_NumWaitingJobs("NumWaitingJobs", "Diagnostics", &TaskSchedulerSettings::getNumWaitingJobs, NULL);
-static Reflection::PropDescriptor<TaskSchedulerSettings, double> prop_NumRunningJobs("NumRunningJobs", "Diagnostics", &TaskSchedulerSettings::getNumRunningJobs, NULL);
-static Reflection::PropDescriptor<TaskSchedulerSettings, double> prop_SchedulerRate("SchedulerRate", "Diagnostics", &TaskSchedulerSettings::getSchedulerRate, NULL);
-static Reflection::PropDescriptor<TaskSchedulerSettings, double> prop_SchedulerDutyCycle("SchedulerDutyCycle", "Diagnostics", &TaskSchedulerSettings::getSchedulerDutyCycle, NULL);
+static Reflection::PropDescriptor<TaskSchedulerSettings, int> prop_ThreadPoolSize("ThreadPoolSize", "Diagnostics", &TaskSchedulerSettings::threadPoolSize, NULL);
+static Reflection::PropDescriptor<TaskSchedulerSettings, double> prop_threadAffinity("ThreadAffinity", "Diagnostics", &TaskSchedulerSettings::threadAffinity, NULL);
+static Reflection::PropDescriptor<TaskSchedulerSettings, double> prop_numSleepingJobs("NumSleepingJobs", "Diagnostics", &TaskSchedulerSettings::numSleepingJobs, NULL);
+static Reflection::PropDescriptor<TaskSchedulerSettings, double> prop_numWaitingJobs("NumWaitingJobs", "Diagnostics", &TaskSchedulerSettings::numWaitingJobs, NULL);
+static Reflection::PropDescriptor<TaskSchedulerSettings, double> prop_numRunningJobs("NumRunningJobs", "Diagnostics", &TaskSchedulerSettings::numRunningJobs, NULL);
+static Reflection::PropDescriptor<TaskSchedulerSettings, double> prop_messageRate("SchedulerRate", "Diagnostics", &TaskSchedulerSettings::schedulerRate, NULL);
+static Reflection::PropDescriptor<TaskSchedulerSettings, double> prop_messageDutyCycle("SchedulerDutyCycle", "Diagnostics", &TaskSchedulerSettings::schedulerDutyCyclePerThread, NULL);
 static Reflection::BoundFuncDesc<TaskSchedulerSettings, void(bool, double)> func_AddDummyJob(&TaskSchedulerSettings::addDummyJob, "AddDummyJob", "exclusive", true, "fps", 30.0, Security::LocalUser);
-static Reflection::EnumPropDescriptor<TaskSchedulerSettings, RBX::TaskScheduler::ThreadPoolConfig> prop_ThreadPoolConfig("ThreadPoolConfig", "Configuration", &TaskSchedulerSettings::getThreadPoolConfig, &TaskSchedulerSettings::setThreadPoolConfig);
-static Reflection::BoundFuncDesc<TaskSchedulerSettings, void(double, int)> func_SetThreadShare(&TaskSchedulerSettings::setThreadShare, "SetThreadShare", "timeSlice", "numShare", Security::LocalUser);
+static Reflection::EnumPropDescriptor<TaskSchedulerSettings, RBX::TaskScheduler::ThreadPoolConfig> prop_ThreadPool("ThreadPoolConfig", "Configuration", &TaskSchedulerSettings::getThreadPoolConfig, &TaskSchedulerSettings::setThreadPoolConfig);
+static Reflection::BoundFuncDesc<TaskSchedulerSettings, void(double, int)> func_ThreadShare(&TaskSchedulerSettings::setThreadShare, "SetThreadShare", "timeSlice", "numShare", Security::LocalUser);
 static Reflection::EnumPropDescriptor<TaskSchedulerSettings, RBX::TaskScheduler::PriorityMethod> prop_PriorityMethod("PriorityMethod", "Configuration", &TaskSchedulerSettings::getPriorityMethod, &TaskSchedulerSettings::setPriorityMethod);
 static Reflection::EnumPropDescriptor<TaskSchedulerSettings, RBX::TaskScheduler::Job::SleepAdjustMethod> prop_SleepAdjustMethod("SleepAdjustMethod", "Configuration", &TaskSchedulerSettings::getSleepAdjustMethod, &TaskSchedulerSettings::setSleepAdjustMethod);
-static Reflection::EnumPropDescriptor<TaskSchedulerSettings, RBX::DataModelArbiter::ConcurrencyModel> prop_Concurrency("Concurrency", "Configuration", &TaskSchedulerSettings::getConcurrency, &TaskSchedulerSettings::setConcurrency);
-static Reflection::PropDescriptor<TaskSchedulerSettings, bool> prop_AreArbitersThrottled("AreArbitersThrottled", "Configuration", &TaskSchedulerSettings::getAreArbitersThrottled, &TaskSchedulerSettings::setAreArbitersThrottled);
+static Reflection::EnumPropDescriptor<TaskSchedulerSettings, RBX::DataModelArbiter::ConcurrencyModel> prop_ConcurrencyModel("Concurrency", "Configuration", &TaskSchedulerSettings::getConcurrencyModel, &TaskSchedulerSettings::setConcurrencyModel);
+static Reflection::PropDescriptor<TaskSchedulerSettings, bool> prop_IsArbiterThrottled("AreArbitersThrottled", "Configuration", &TaskSchedulerSettings::getIsArbiterThrottled, &TaskSchedulerSettings::setIsArbiterThrottled);
 static Reflection::PropDescriptor<TaskSchedulerSettings, double> prop_ThrottledJobSleepTime("ThrottledJobSleepTime", "Configuration", &TaskSchedulerSettings::getThrottledJobSleepTime, &TaskSchedulerSettings::setThrottledJobSleepTime);
 
+// STUB: PLAYER 0x00659890
 // STUB: STUDIO 0x007742c0
-int TaskSchedulerSettings::getThreadPoolSize() const
+int TaskSchedulerSettings::threadPoolSize() const
 {
-	return int();
+	STUB(0x7742c0);
+	return TaskScheduler::singleton().threadPoolSize();
 }
 
+// STUB: PLAYER 0x006598b0
 // STUB: STUDIO 0x007742e0
-double TaskSchedulerSettings::getThreadAffinity() const
+double TaskSchedulerSettings::threadAffinity() const
 {
-	return double();
+	STUB(0x7742e0);
+	return TaskScheduler::singleton().threadAffinity();
 }
 
+// STUB: PLAYER 0x006598c0
 // STUB: STUDIO 0x007742f0
-double TaskSchedulerSettings::getNumSleepingJobs() const
+double TaskSchedulerSettings::numSleepingJobs() const
 {
-	return double();
+	STUB(0x7742f0);
+	return TaskScheduler::singleton().numSleepingJobs();
 }
 
+// STUB: PLAYER 0x006598d0
 // STUB: STUDIO 0x00774300
-double TaskSchedulerSettings::getNumWaitingJobs() const
+double TaskSchedulerSettings::numWaitingJobs() const
 {
-	return double();
+	STUB(0x774300);
+	return TaskScheduler::singleton().numWaitingJobs();
 }
 
+// STUB: PLAYER 0x006598e0
 // STUB: STUDIO 0x00774310
-double TaskSchedulerSettings::getNumRunningJobs() const
+double TaskSchedulerSettings::numRunningJobs() const
 {
-	return double();
+	STUB(0x774310);
+	return TaskScheduler::singleton().numRunningJobs();
 }
 
+// STUB: PLAYER 0x0065a7e0
 // STUB: STUDIO 0x00775130
-double TaskSchedulerSettings::getSchedulerRate() const
+double TaskSchedulerSettings::schedulerRate() const
 {
-	return double();
+	STUB(0x775130);
+	return TaskScheduler::singleton().schedulerRate();
 }
 
+// STUB: PLAYER 0x00658bd0
 // STUB: STUDIO 0x00773630
-double TaskSchedulerSettings::getSchedulerDutyCycle() const
+double TaskSchedulerSettings::schedulerDutyCyclePerThread() const
 {
-	return double();
+	STUB(0x773630);
+	return TaskScheduler::singleton().getSchedulerDutyCyclePerThread();
 }
 
+// STUB: PLAYER 0x0065a960
 // STUB: STUDIO 0x00775350
 void TaskSchedulerSettings::addDummyJob(bool arg1, double arg2)
 {
+	STUB(0x775350);
 }
 
 // STUB: STUDIO 0x00798e50
 RBX::TaskScheduler::ThreadPoolConfig TaskSchedulerSettings::getThreadPoolConfig() const
 {
+	STUB(0x798e50);
 	return RBX::TaskScheduler::ThreadPoolConfig();
 }
 
+// STUB: PLAYER 0x00658cc0
 // STUB: STUDIO 0x00773720
 void TaskSchedulerSettings::setThreadPoolConfig(RBX::TaskScheduler::ThreadPoolConfig value)
 {
+	STUB(0x773720);
 }
 
+// STUB: PLAYER 0x0066ee10
 // STUB: STUDIO 0x00773760
 void TaskSchedulerSettings::setThreadShare(double arg1, int arg2)
 {
+	STUB(0x773760);
 }
 
-// STUB: STUDIO 0x00773660
+// FUNCTION: PLAYER 0x00658c00
+// FUNCTION: STUDIO 0x00773660
 RBX::TaskScheduler::PriorityMethod TaskSchedulerSettings::getPriorityMethod() const
 {
-	return RBX::TaskScheduler::PriorityMethod();
+	return TaskScheduler::priorityMethod;
 }
 
+// STUB: PLAYER 0x00658d40
 // STUB: STUDIO 0x007737b0
 void TaskSchedulerSettings::setPriorityMethod(RBX::TaskScheduler::PriorityMethod value)
 {
+	STUB(0x7737b0);
 }
 
-// STUB: STUDIO 0x00773670
+// FUNCTION: PLAYER 0x00658c10
+// FUNCTION: STUDIO 0x00773670
 RBX::TaskScheduler::Job::SleepAdjustMethod TaskSchedulerSettings::getSleepAdjustMethod() const
 {
-	return RBX::TaskScheduler::Job::SleepAdjustMethod();
+	return TaskScheduler::Job::sleepAdjustMethod;
 }
 
+// STUB: PLAYER 0x00658d70
 // STUB: STUDIO 0x007737e0
 void TaskSchedulerSettings::setSleepAdjustMethod(RBX::TaskScheduler::Job::SleepAdjustMethod value)
 {
+	STUB(0x7737e0);
 }
 
-// STUB: STUDIO 0x00773680
-RBX::DataModelArbiter::ConcurrencyModel TaskSchedulerSettings::getConcurrency() const
+// FUNCTION: PLAYER 0x00658c20
+// FUNCTION: STUDIO 0x00773680
+RBX::DataModelArbiter::ConcurrencyModel TaskSchedulerSettings::getConcurrencyModel() const
 {
-	return RBX::DataModelArbiter::ConcurrencyModel();
+	return DataModelArbiter::concurrencyModel;
 }
 
+// STUB: PLAYER 0x00658da0
 // STUB: STUDIO 0x00773810
-void TaskSchedulerSettings::setConcurrency(RBX::DataModelArbiter::ConcurrencyModel value)
+void TaskSchedulerSettings::setConcurrencyModel(RBX::DataModelArbiter::ConcurrencyModel value)
 {
+	STUB(0x773810);
 }
 
-// STUB: STUDIO 0x00773640
-bool TaskSchedulerSettings::getAreArbitersThrottled() const
+// FUNCTION: PLAYER 0x00658be0
+// FUNCTION: STUDIO 0x00773640
+bool TaskSchedulerSettings::getIsArbiterThrottled() const
 {
-	return bool();
+	return SimpleThrottlingArbiter::isThrottlingEnabled;
 }
 
+// STUB: PLAYER 0x00658d00
 // STUB: STUDIO 0x00773770
-void TaskSchedulerSettings::setAreArbitersThrottled(bool value)
+void TaskSchedulerSettings::setIsArbiterThrottled(bool value)
 {
+	STUB(0x773770);
 }
 
-// STUB: STUDIO 0x00773650
+// FUNCTION: PLAYER 0x00658bf0
+// FUNCTION: STUDIO 0x00773650
 double TaskSchedulerSettings::getThrottledJobSleepTime() const
 {
-	return double();
+	return TaskScheduler::Job::throttledSleepTime;
 }
 
+// STUB: PLAYER 0x00658d20
 // STUB: STUDIO 0x00773790
 void TaskSchedulerSettings::setThrottledJobSleepTime(double value)
 {
+	STUB(0x773790);
 }
 }

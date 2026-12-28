@@ -19,6 +19,9 @@ namespace RBX {
 }
 
 namespace RBX {
-// STUB: STUDIO 0x0077fa50
-LocalScript::LocalScript() {}
+// FUNCTION: STUDIO 0x0077fa50
+LocalScript::LocalScript()
+{
+	setName(sLocalScript);
+}
 }

@@ -124,3 +124,16 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+// FUNCTION: PLAYER 0x0090f4e0
+// FUNCTION: STUDIO 0x009399a0
+bool ScreenGui::askSetParent(const Instance* instance) const
+{
+		return (Instance::fastDynamicCast<GuiBase2d>(instance) == NULL);
+
+}
+
+
+}

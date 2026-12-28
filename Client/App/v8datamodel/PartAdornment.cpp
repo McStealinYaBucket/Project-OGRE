@@ -18,19 +18,23 @@ namespace RBX {
 
 }
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8DataModel/PartInstance.h"
 namespace RBX {
-static Reflection::RefPropDescriptor<PartAdornment, RBX::PartInstance> prop_Adornee("Adornee", "Data", &PartAdornment::getAdornee, &PartAdornment::setAdornee);
+static Reflection::RefPropDescriptor<PartAdornment, RBX::PartInstance> prop_partAdornee("Adornee", "Data", &PartAdornment::getAdorneeDangerous, &PartAdornment::setAdornee);
 
-RBX::PartInstance* PartAdornment::getAdornee() const
+RBX::PartInstance* PartAdornment::getAdorneeDangerous() const
 {
+	STUB(0x7f0000cb);
 	return NULL;
 }
 
+// STUB: PLAYER 0x00953560
 // STUB: STUDIO 0x00987270
 void PartAdornment::setAdornee(RBX::PartInstance* value)
 {
+	STUB(0x987270);
 }
 }

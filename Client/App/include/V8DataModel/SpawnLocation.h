@@ -24,7 +24,7 @@ namespace RBX {
 		bool neutral;	// +0x174
 		bool allowTeamChangeOnTouch;	// +0x175
 		char unk_176[0x2];
-		int duration;	// +0x178
+		int forcefieldDuration;	// +0x178
 		char unk_17c[0xc];
 
 	public:

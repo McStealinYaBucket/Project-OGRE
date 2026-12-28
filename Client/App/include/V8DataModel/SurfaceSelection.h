@@ -20,11 +20,11 @@ namespace RBX {
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_88[0x8];
-		RBX::NormalId targetSurface;	// +0x90
+		RBX::NormalId surfaceId;	// +0x90
 
 	public:
-		RBX::NormalId getTargetSurface() const;
-		void setTargetSurface(RBX::NormalId value);
+		RBX::NormalId getSurface() const;
+		void setSurface(RBX::NormalId value);
 	};
 
 } // namespace RBX

@@ -237,14 +237,14 @@ namespace Network {
 	public:
 		int getMaxPlayers() const;
 		void setMaxPlayers(int value);
-		RBX::Instance* getLocalPlayer() const;
-		boost::shared_ptr<RBX::Instance> getPlayerByID_reflected(int arg1);
-		bool getCharacterAutoLoads() const;
-		void setCharacterAutoLoads(bool value);
+		RBX::Instance* getLocalPlayerDangerous() const;
+		boost::shared_ptr<RBX::Instance> getPlayerInstanceByID(int arg1);
+		bool getCharacterAutoSpawnProperty() const;
+		void setCharacterAutoSpawnProperty(bool value);
 		void chat_reflected(std::string arg1);
 		void teamChat(std::string arg1);
 		void whisperChat(std::string arg1, boost::shared_ptr<RBX::Instance> arg2);
-		void reportAbuse(boost::shared_ptr<RBX::Instance> arg1, std::string arg2, std::string arg3);
+		void reportAbuseLua(boost::shared_ptr<RBX::Instance> arg1, std::string arg2, std::string arg3);
 		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getPlayers();
 		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> players_2013();
 		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getPlayers_2013();
@@ -256,12 +256,12 @@ namespace Network {
 		boost::shared_ptr<RBX::Instance> playerFromCharacter_reflected(boost::shared_ptr<RBX::Instance> arg1);
 		boost::shared_ptr<RBX::Instance> getPlayerFromCharacter_2013(boost::shared_ptr<RBX::Instance> arg1);
 		void setSysStatsUrl(std::string arg1);
-		void setSysStatsUrlId(std::string arg1);
+		void setSysHash(std::string arg1);
 		void setLoadDataUrl(std::string arg1);
 		void setSaveDataUrl(std::string arg1);
 		void setSaveLeaderboardDataUrl(std::string arg1);
 		void addLeaderboardKey(std::string arg1);
-		void setChatStyle(RBX::Network::Players::ChatOption arg1);
+		void setChatOption(RBX::Network::Players::ChatOption arg1);
 		bool getClassicChat() const;
 		bool getBubbleChat() const;
 	};

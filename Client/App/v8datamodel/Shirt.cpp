@@ -24,18 +24,22 @@ namespace RBX {
 Shirt::Shirt() {}
 }
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::PropDescriptor<Shirt, RBX::TextureId> prop_ShirtTemplate("ShirtTemplate", "Appearance", &Shirt::getShirtTemplate, &Shirt::setShirtTemplate);
+static Reflection::PropDescriptor<Shirt, RBX::TextureId> prop_ShirtTemplate("ShirtTemplate", "Appearance", &Shirt::getTemplate, &Shirt::setTemplate);
 
-RBX::TextureId Shirt::getShirtTemplate() const
+RBX::TextureId Shirt::getTemplate() const
 {
+	STUB(0x7f000024);
 	return RBX::TextureId();
 }
 
+// STUB: PLAYER 0x0076b3e0
 // STUB: STUDIO 0x008a0740
-void Shirt::setShirtTemplate(RBX::TextureId value)
+void Shirt::setTemplate(RBX::TextureId value)
 {
+	STUB(0x8a0740);
 }
 }

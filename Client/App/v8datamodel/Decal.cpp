@@ -20,7 +20,17 @@ namespace RBX {
 
 namespace RBX {
 // STUB: PLAYER 0x00738820
-Decal::Decal() {}
+Decal::Decal()
+	: specular(0.0)
+	, shiny(20.0)
+	, transparency(0.0f)
+{
+	setName("Decal");
+}
+
+Decal::~Decal()
+{
+}
 }
 
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
@@ -37,61 +47,71 @@ RBX::TextureId Decal::getTexture() const
 	return texture;
 }
 
+// FUNCTION: PLAYER 0x00737e30
 // FUNCTION: STUDIO 0x007fafa0
 void Decal::setTexture(RBX::TextureId value)
 {
-	if (texture != value)
+
+	if (this->texture != value)
 	{
-		texture = value;
-		raisePropertyChanged(prop_Texture);
+		this->texture = value;
+		this->raisePropertyChanged(prop_Texture);
 	}
 }
 
+// STUB: PLAYER 0x00737c60
 // STUB: STUDIO 0x007fae10
 float Decal::getSpecular() const
 {
 	return specular;
 }
 
+// STUB: PLAYER 0x00737ca0
 // STUB: STUDIO 0x007fae50
 void Decal::setSpecular(float value)
 {
-	if (specular != value)
+
+	if (this->specular!=value && value>=0.0)
 	{
-		specular = value;
-		raisePropertyChanged(prop_Specular);
+		this->specular = value;
+		this->raisePropertyChanged(prop_Specular);
 	}
 }
 
+// STUB: PLAYER 0x00737c70
 // STUB: STUDIO 0x007fae20
 float Decal::getShiny() const
 {
 	return shiny;
 }
 
+// STUB: PLAYER 0x00737ce0
 // STUB: STUDIO 0x007fae90
 void Decal::setShiny(float value)
 {
-	if (shiny != value)
+
+	if (this->shiny!=value && value>0.0)
 	{
-		shiny = value;
-		raisePropertyChanged(prop_Shiny);
+		this->shiny = value;
+		this->raisePropertyChanged(prop_Shiny);
 	}
 }
 
+// STUB: PLAYER 0x005051c0
 // STUB: STUDIO 0x00595410
 float Decal::getTransparency() const
 {
 	return transparency;
 }
 
+// STUB: PLAYER 0x00737d20
 // STUB: STUDIO 0x007faed0
 void Decal::setTransparency(float value)
 {
-	if (transparency != value)
+	if (value != transparency)
 	{
-		transparency = value;
-		raisePropertyChanged(prop_Transparency);
+		this->transparency = value;
+		this->raisePropertyChanged(prop_Transparency);
 	}
 }
 }

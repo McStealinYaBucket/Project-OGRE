@@ -47,14 +47,23 @@ boost::shared_ptr<PluginManager> PluginManager::singleton()
 }
 } // namespace RBX
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::BoundFuncDesc<PluginManager, boost::shared_ptr<RBX::Instance>()> func_CreatePlugin(&PluginManager::createPlugin, "CreatePlugin", Security::LocalUser);
+static Reflection::BoundFuncDesc<PluginManager, boost::shared_ptr<RBX::Instance>()> func_createPlugin(&PluginManager::createPlugin, "CreatePlugin", Security::LocalUser);
 
+// STUB: PLAYER 0x008a30b0
 // STUB: STUDIO 0x007f8fe0
 boost::shared_ptr<RBX::Instance> PluginManager::createPlugin()
 {
+	STUB(0x7f8fe0);
 	return boost::shared_ptr<RBX::Instance>();
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
+
 }

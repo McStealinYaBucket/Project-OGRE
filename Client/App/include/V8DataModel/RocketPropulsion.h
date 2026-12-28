@@ -20,7 +20,7 @@ namespace RBX {
 		Rocket() {}
 
 	public:
-		RBX::PartInstance* getTarget() const;
+		RBX::PartInstance* getTargetDangerous() const;
 		void setTarget(RBX::PartInstance* value);
 		void fire();
 		void fire_2013();

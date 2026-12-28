@@ -29,7 +29,7 @@ namespace RBX {
 		RBX::BrickColor rightLegColor;	// +0x78
 
 	public:
-		void onHeadColorChanged(const Reflection::PropertyDescriptor&);
+		void dataChanged(const Reflection::PropertyDescriptor&);
 		void onLeftArmColorChanged(const Reflection::PropertyDescriptor&);
 		void onRightArmColorChanged(const Reflection::PropertyDescriptor&);
 		void onTorsoColorChanged(const Reflection::PropertyDescriptor&);

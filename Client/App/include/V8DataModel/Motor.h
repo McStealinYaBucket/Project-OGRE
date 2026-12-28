@@ -25,9 +25,9 @@ namespace RBX {
 		void setMaxVelocity(float value);
 		float getDesiredAngle() const;
 		void setDesiredAngle(float value);
-		void setDesiredAngle_2013(float arg1);
+		void setDesiredAngleUi(float arg1);
 		float getCurrentAngle() const;
-		void setCurrentAngle(float value);
+		void setCurrentAngleUi(float value);
 	};
 
 } // namespace RBX

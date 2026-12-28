@@ -20,6 +20,8 @@ namespace RBX {
 
 	public:
 		boost::shared_ptr<RBX::Instance> loadAnimation(boost::shared_ptr<RBX::Instance> arg1);
+	public:
+		bool askAddChild(const Instance* instance) const;
 	};
 
 } // namespace RBX

@@ -436,6 +436,7 @@ void ServerReplicator::readItem(RakNet::BitStream& inBitstream, Item::ItemType i
 } // namespace Network
 } // namespace RBX
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX { namespace Network {
@@ -444,10 +445,33 @@ static Reflection::BoundFuncDesc<ServerReplicator, void()> func_PreventTerrainCh
 
 void ServerReplicator::setBasicFilteringEnabled_reflected(bool arg1)
 {
+	STUB(0x7f0000d6);
 }
 
+// STUB: PLAYER 0x005718a0
 // STUB: STUDIO 0x00654040
 void ServerReplicator::preventTerrainChanges()
 {
+	STUB(0x654040);
 }
+}}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX { namespace Network {
+// STUB: PLAYER 0x00574e80
+// STUB: STUDIO 0x00655f80
+void ServerReplicator::addTopReplicationContainer(Instance* instance, bool replicateProperties, bool replicateChildren, boost::function<void (shared_ptr<Instance>)> replicationMethodFunc)
+{
+	if (replicateProperties)
+		replicationMethodFunc(shared_from(instance));
+
+	Super::addTopReplicationContainer(instance, replicateProperties, replicateChildren, replicationMethodFunc);
+}
+
+
+
+
+
+
+
 }}

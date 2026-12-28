@@ -72,3 +72,7 @@ DECOMP_STATIC_ASSERT(offsetof(RBX::Network::ReplicatorStats, numberOfUnsplitMess
 DECOMP_SIZE_ASSERT(RBX::Network::ReplicatorStats, 0xf68);
 DECOMP_STATIC_ASSERT(offsetof(RBX::Network::ReplicatorStats, numberOfUnsplitMessages) == 0x940);
 #endif
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX { namespace Network {
+}}

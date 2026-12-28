@@ -26,14 +26,14 @@ namespace RBX {
 		DataModelMesh() {}
 
 	public:
-		RBX::DataModelMesh::LODType getLODX() const;
-		void setLODX(RBX::DataModelMesh::LODType value);
-		RBX::DataModelMesh::LODType getLODY() const;
-		void setLODY(RBX::DataModelMesh::LODType value);
+		RBX::DataModelMesh::LODType getLevelOfDetailX() const;
+		void setLevelOfDetailX(RBX::DataModelMesh::LODType value);
+		RBX::DataModelMesh::LODType getLevelOfDetailY() const;
+		void setLevelOfDetailY(RBX::DataModelMesh::LODType value);
 		G3D::Vector3 getScale() const;
 		void setScale(G3D::Vector3 value);
-		G3D::Vector3 getVertexColor() const;
-		void setVertexColor(G3D::Vector3 value);
+		G3D::Vector3 getVertColor() const;
+		void setVertColor(G3D::Vector3 value);
 		G3D::Vector3 getOffset() const;
 		void setOffset(G3D::Vector3 value);
 	};

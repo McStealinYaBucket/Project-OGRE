@@ -154,20 +154,32 @@ namespace Network {
 } // namespace Network
 } // namespace RBX
 
+#include "Util/FastFlags.h"
+#include "V8DataModel/TeleportService.h"
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8Tree/Instance.h"
 namespace RBX { namespace Network {
-static Reflection::BoundFuncDesc<Client, boost::shared_ptr<RBX::Instance>(int, std::string, int, int, int)> func_PlayerConnect(&Client::playerConnect, "PlayerConnect", "userId", "server", "serverPort", "clientPort", 0, "threadSleepTime", 30, Security::LocalUser);
-static Reflection::BoundFuncDesc<Client, void(int)> func_Disconnect(&Client::disconnect_reflected, "Disconnect", "blockDuration", 3000, Security::LocalUser);
+static Reflection::BoundFuncDesc<Client, boost::shared_ptr<RBX::Instance>(int, std::string, int, int, int)> f_connect(&Client::playerConnect, "PlayerConnect", "userId", "server", "serverPort", "clientPort", 0, "threadSleepTime", 30, Security::LocalUser);
+static Reflection::BoundFuncDesc<Client, void(int)> f_disconnect(&Client::disconnect_reflected, "Disconnect", "blockDuration", 3000, Security::LocalUser);
 
+// STUB: PLAYER 0x005af540
 // STUB: STUDIO 0x0060de50
 boost::shared_ptr<RBX::Instance> Client::playerConnect(int arg1, std::string arg2, int arg3, int arg4, int arg5)
 {
+	STUB(0x60de50);
 	return boost::shared_ptr<RBX::Instance>();
 }
 
 void Client::disconnect_reflected(int arg1)
 {
+	STUB(0x7f0000ff);
 }
+}}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX { namespace Network {
+
+
 }}

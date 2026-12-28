@@ -24,22 +24,29 @@ namespace RBX {
 BodyVelocity::BodyVelocity() {}
 }
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::BoundProp<float> prop_P("P", "Goals", &BodyVelocity::p);
-static Reflection::BoundProp<G3D::Vector3> prop_maxForce("maxForce", "Goals", &BodyVelocity::maxForce);
-static Reflection::BoundProp<G3D::Vector3> prop_velocity("velocity", "Goals", &BodyVelocity::velocity);
-static Reflection::BoundFuncDesc<BodyVelocity, G3D::Vector3()> func_lastForce(&BodyVelocity::lastForce, "lastForce", Security::None);
-static Reflection::BoundFuncDesc<BodyVelocity, G3D::Vector3()> func_GetLastForce(&BodyVelocity::getLastForce, "GetLastForce", Security::None);
+static Reflection::BoundProp<float> prop_kP("P", "Goals", &BodyVelocity::kP);
+static Reflection::BoundProp<G3D::Vector3> prop_maxForceDeprecated("maxForce", "Goals", &BodyVelocity::getMaxForce);
+static Reflection::BoundProp<G3D::Vector3> prop_velocityDeprecated("velocity", "Goals", &BodyVelocity::getVelocity);
+static Reflection::BoundFuncDesc<BodyVelocity, G3D::Vector3()> func_getLastForceVOld(&BodyVelocity::lastForce, "lastForce", Security::None);
+static Reflection::BoundFuncDesc<BodyVelocity, G3D::Vector3()> func_getLastForceV(&BodyVelocity::getLastForce, "GetLastForce", Security::None);
 
 G3D::Vector3 BodyVelocity::lastForce()
 {
+	STUB(0x7f000022);
 	return G3D::Vector3();
 }
 
 G3D::Vector3 BodyVelocity::getLastForce()
 {
+	STUB(0x7f000023);
 	return G3D::Vector3();
 }
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
 }

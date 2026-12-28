@@ -161,7 +161,7 @@ private:
 		void setAssetUrl(std::string arg1);
 		void setThreadPool_reflected(int arg1);
 		void setCacheSize_reflected(int arg1);
-		void preload(RBX::ContentId arg1);
+		void preloadContent(RBX::ContentId arg1);
 		int getRequestQueueSize() const;
 	};
 

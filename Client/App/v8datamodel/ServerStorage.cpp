@@ -20,7 +20,14 @@ namespace RBX {
 }
 
 namespace RBX {
-// STUB: PLAYER 0x00707fd0
-// STUB: STUDIO 0x008171f0
-ServerStorage::ServerStorage() {}
+// FUNCTION: PLAYER 0x00707fd0
+// FUNCTION: STUDIO 0x008171f0
+ServerStorage::ServerStorage()
+{
+	setName(sServerStorage);
+}
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
 }

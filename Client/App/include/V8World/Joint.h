@@ -218,6 +218,8 @@ namespace RBX {
 		G3D::CoordinateFrame jointCoord0;      // 0x34
 		G3D::CoordinateFrame jointCoord1;      // 0x64
 
+	public:
+		NormalId getNormalId(int i) const;
 	};
 
 	// mac: 0x578875 (53B, batch228): max sort size across both prims.

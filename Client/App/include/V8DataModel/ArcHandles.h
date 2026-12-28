@@ -18,6 +18,7 @@ namespace RBX {
 	{
 	public:
 		ArcHandles();
+		~ArcHandles();
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_88[0x18];

@@ -87,10 +87,12 @@ DECOMP_SIZE_ASSERT(RBX::GlobalBasicSettings, 0xb4);
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::BoundFuncDesc<GlobalBasicSettings, void()> func_Reset(&GlobalBasicSettings::reset, "Reset", Security::None);
+static Reflection::BoundFuncDesc<GlobalBasicSettings, void()> func_reset(&GlobalBasicSettings::reset, "Reset", Security::None);
 
+// STUB: PLAYER 0x00657130
 // STUB: STUDIO 0x0073f760
 void GlobalBasicSettings::reset()
 {
+	STUB(0x73f760);
 }
 }

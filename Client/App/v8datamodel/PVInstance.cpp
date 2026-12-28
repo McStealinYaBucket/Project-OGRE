@@ -56,3 +56,13 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+// STUB: PLAYER 0x0076ac30
+// STUB: STUDIO 0x0086b0e0
+void PVInstance::setPVGridOffsetLegacy(const CoordinateFrame& _offset)
+{
+	throw RBX::runtime_error("CoordinateFrame is not a valid member of %s", getDescriptor().name.c_str());
+}
+}

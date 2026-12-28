@@ -322,3 +322,32 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
+
+
+// STUB: PLAYER 0x008e4aa0
+// STUB: STUDIO 0x009cfc50
+void SpatialFilter::moveAll(Assembly::FilterPhase destination)
+{
+	toMove.fastClear();
+
+	for (int i = 0; i < Assembly::NUM_PHASES; ++i) {
+		if (i != destination) {
+			AssemblySet& workingSet = assemblies[i];
+			for (AssemblySet::iterator it = workingSet.begin(); it != workingSet.end(); ++it)
+			{
+				Assembly* a = *it;
+				toMove.append(MoveInstructions(a, static_cast<Assembly::FilterPhase>(i), destination));
+			}
+		}
+	}
+
+	for (int i = 0; i < toMove.size(); ++i) {
+		changePhase(toMove[i]);
+	}
+}
+
+}

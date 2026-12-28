@@ -6,5 +6,8 @@
 
 namespace RBX {
 	const char* const sTweenService = "TweenService";
-	TweenService::TweenService() {}
+TweenService::TweenService()
+{
+	setName(sTweenService);
+}
 }

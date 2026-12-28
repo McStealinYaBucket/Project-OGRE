@@ -21,9 +21,17 @@ namespace RBX {
 namespace RBX {
 // STUB: PLAYER 0x0093a1e0
 // STUB: STUDIO 0x00963730
-TextureTrail::TextureTrail() {}
+TextureTrail::TextureTrail()
+	: DescribedCreatable<TextureTrail, GuiBase3d, sTextureTrail>(sTextureTrail)
+	, textureSize(1, 1)
+	, velocity(2.0f)
+	, studsBetweenTextures(4.0f)
+	, cycleOffset(0.0f)
+{
+}
 }
 
+#include "decomp.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8DataModel/PartInstance.h"
@@ -38,31 +46,39 @@ static Reflection::PropDescriptor<TextureTrail, float> prop_CycleOffset("CycleOf
 
 RBX::PartInstance* TextureTrail::getFrom() const
 {
+	STUB(0x7f00000b);
 	return NULL;
 }
 
+// STUB: PLAYER 0x00939b50
 // STUB: STUDIO 0x00963060
 void TextureTrail::setFrom(RBX::PartInstance* value)
 {
+	STUB(0x963060);
 }
 
 RBX::PartInstance* TextureTrail::getTo() const
 {
+	STUB(0x7f00000c);
 	return NULL;
 }
 
+// STUB: PLAYER 0x00939b70
 // STUB: STUDIO 0x00963080
 void TextureTrail::setTo(RBX::PartInstance* value)
 {
+	STUB(0x963080);
 }
 
 RBX::TextureId TextureTrail::getTexture() const
 {
+	STUB(0x7f00000d);
 	return RBX::TextureId();
 }
 
 void TextureTrail::setTexture(RBX::TextureId value)
 {
+	STUB(0x7f00000e);
 }
 
 G3D::Vector2 TextureTrail::getTextureSize() const
@@ -70,13 +86,10 @@ G3D::Vector2 TextureTrail::getTextureSize() const
 	return textureSize;
 }
 
-void TextureTrail::setTextureSize(G3D::Vector2 value)
+void TextureTrail::setTextureSize(G3D::Vector2 textureSize)
 {
-	if (textureSize != value)
-	{
-		textureSize = value;
-		raisePropertyChanged(prop_TextureSize);
-	}
+	this->textureSize.x = textureSize.x;
+	this->textureSize.y = textureSize.y;
 }
 
 float TextureTrail::getVelocity() const
@@ -84,13 +97,9 @@ float TextureTrail::getVelocity() const
 	return velocity;
 }
 
-void TextureTrail::setVelocity(float value)
+void TextureTrail::setVelocity(float velocity)
 {
-	if (velocity != value)
-	{
-		velocity = value;
-		raisePropertyChanged(prop_Velocity);
-	}
+	this->velocity = velocity;
 }
 
 float TextureTrail::getStudsBetweenTextures() const
@@ -98,13 +107,9 @@ float TextureTrail::getStudsBetweenTextures() const
 	return studsBetweenTextures;
 }
 
-void TextureTrail::setStudsBetweenTextures(float value)
+void TextureTrail::setStudsBetweenTextures(float spacing)
 {
-	if (studsBetweenTextures != value)
-	{
-		studsBetweenTextures = value;
-		raisePropertyChanged(prop_StudsBetweenTextures);
-	}
+	this->studsBetweenTextures = spacing;
 }
 
 float TextureTrail::getCycleOffset() const
@@ -112,12 +117,8 @@ float TextureTrail::getCycleOffset() const
 	return cycleOffset;
 }
 
-void TextureTrail::setCycleOffset(float value)
+void TextureTrail::setCycleOffset(float cycleOffset)
 {
-	if (cycleOffset != value)
-	{
-		cycleOffset = value;
-		raisePropertyChanged(prop_CycleOffset);
-	}
+	this->cycleOffset = cycleOffset;
 }
 }

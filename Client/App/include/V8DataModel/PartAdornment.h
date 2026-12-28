@@ -20,7 +20,7 @@ namespace RBX {
 		PartAdornment() {}
 
 	public:
-		RBX::PartInstance* getAdornee() const;
+		RBX::PartInstance* getAdorneeDangerous() const;
 		void setAdornee(RBX::PartInstance* value);
 	};
 

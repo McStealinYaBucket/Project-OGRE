@@ -27,6 +27,7 @@ private:
 	std::vector<Entry> m_unk0x00;               // 0x00
 	undefined4 m_unk0x10;                       // 0x10
 	undefined4 m_unk0x14;                       // 0x14
+
 };
 
 } // namespace Network

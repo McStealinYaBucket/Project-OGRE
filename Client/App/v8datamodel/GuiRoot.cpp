@@ -22,5 +22,14 @@ namespace RBX {
 namespace RBX {
 // STUB: PLAYER 0x0076a710
 // STUB: STUDIO 0x007b6140
-GuiRoot::GuiRoot() {}
+GuiRoot::GuiRoot()
+{
+	setName("GuiRoot");
+}
+}
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
+
 }

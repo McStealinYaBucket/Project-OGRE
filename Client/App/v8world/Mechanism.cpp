@@ -152,3 +152,28 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+
+// STUB: PLAYER 0x007fa150
+// STUB: STUDIO 0x009156e0
+bool Mechanism::isComplexMovingMechanism(const Assembly* a)
+{
+	RBXASSERT(isMovingAssemblyRoot(a));
+
+#ifdef _DEBUG
+
+	for (int i = 0; i < a->numChildren(); ++i)
+	{
+		const Assembly* child = a->getConstTypedChild<Assembly>(i);
+		const Primitive* p = child->getConstAssemblyPrimitive();
+		const SpanningEdge* spanningEdge = p->getConstEdgeToParent();
+		const Joint* j = rbx_static_cast<const Joint*>(spanningEdge);
+		RBXASSERT(Joint::isSpringJoint(j));
+	}
+#endif
+
+	return (a->numChildren() > 0);
+}
+}

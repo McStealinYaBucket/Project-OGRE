@@ -51,7 +51,7 @@ namespace RBX {
 		std::vector<shared_ptr<Instance> > onScreenMessages;	// 0x80
 
 	public:
-		int getVersion() const;
+		int getGuiVersion() const;
 	};
 
 } // namespace RBX

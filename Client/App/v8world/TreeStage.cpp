@@ -473,3 +473,48 @@ namespace RBX {
 	}
 
 } // namespace RBX
+
+// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+namespace RBX {
+// FUNCTION: PLAYER 0x008ebaf0
+// FUNCTION: STUDIO 0x00a09cf0
+int TreeStage::getMetric(IWorldStage::MetricType metricType)
+{
+	switch (metricType)
+	{
+	case MAX_TREE_DEPTH:
+		{
+			return maxTreeDepth;
+		}
+	default:
+		{
+			return IWorldStage::getMetric(metricType);
+		}
+	}
+}
+
+// STUB: PLAYER 0x008ec310
+// STUB: STUDIO 0x00a0a540
+void TreeStage::onSpanningEdgeAdding(SpanningEdge* edge, SpanningNode* child)
+{
+#ifdef _DEBUG
+	Primitive* childPrim = rbx_static_cast<Primitive*>(child);
+	RBXASSERT(!childPrim->getTypedUpper<Clump>());
+	RBXASSERT(!childPrim->getClump());
+	RBXASSERT(!childPrim->getAssembly());
+	RBXASSERT(!childPrim->getMechanism());
+	RBXASSERT(!chainToGround(childPrim));
+#endif
+
+	Primitive* parentPrim = rbx_static_cast<Primitive*>(edge->otherNode(child));
+	RBXASSERT(!parentPrim || parentPrim->getClump());
+	RBXASSERT(!parentPrim || parentPrim->getAssembly());
+	RBXASSERT(!parentPrim || parentPrim->getMechanism());
+	RBXASSERT(!parentPrim || chainToGround(parentPrim));
+
+	if (parentPrim)
+	{
+		dirtyMechanism(parentPrim->getMechanism());
+	}
+}
+}

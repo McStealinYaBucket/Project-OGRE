@@ -20,7 +20,7 @@ namespace RBX {
 		SelectionLasso() {}
 
 	public:
-		RBX::Humanoid* getHumanoid() const;
+		RBX::Humanoid* getHumanoidDangerous() const;
 		void setHumanoid(RBX::Humanoid* value);
 	};
 
