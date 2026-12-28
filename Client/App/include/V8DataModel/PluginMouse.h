@@ -1,22 +1,38 @@
-/* V8DataModel/PluginMouse.h -- October 2013 STUB (minimal shell).
-   Evidence: NonFactoryProduct<PluginMouse, Mouse> 0x6A75EC; abstract (no creator by design);
-     sPluginMouse = "PluginMouse".
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/PluginMouse.h */
+/* PluginMouse.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
 
 #include "V8DataModel/Mouse.h"
+#include "V8DataModel/DataModel.h"
+#include "V8Tree/Instance.h"
+#include "V8DataModel/PartInstance.h"
+#include "Util/UIEvent.h"
+#include "Util/ContentId.h"
+#include "rbx/signal.h"
+#include "V8DataModel/Filters.h"
+#include "V8DataModel/MouseCommand.h"
+
 
 namespace RBX {
 
-	extern const char* const sPluginMouse;
+class PartInstance;
+class PVInstance;
 
-	class PluginMouse
-		: public DescribedNonCreatable<PluginMouse, Mouse, sPluginMouse>
-	{
-	public:
-		PluginMouse() {}
-	};
+extern const char *const sPluginMouse;
 
-} // namespace RBX
+class PluginMouse : public DescribedNonCreatable<PluginMouse, Mouse, sPluginMouse>
+{
+private:
+
+public:
+	PluginMouse();
+	~PluginMouse();
+
+	void fireDragEnterEvent(shared_ptr<const RBX::Instances> instances, shared_ptr<InputObject> input);
+
+	rbx::signal<void(shared_ptr<const Instances>)> dragEnterEventSignal;
+};
+
+
+} // namespace

@@ -58,7 +58,7 @@ namespace RBX {
 		}
 	}
 	// FUNCTION: PLAYER 0x008227b0
-	// FUNCTION: STUDIO 0x00916780
+	// STUB: STUDIO 0x00916780
 	void SimJobTracker::setSimJob(SimJob* m)
 	{
 		stopTracking();

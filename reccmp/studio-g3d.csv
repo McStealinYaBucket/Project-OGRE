@@ -27,7 +27,7 @@ address,type,size,symbol,name
 006ab820,library,71,??0Vector2int16@G3D@@QAE@ABVVector2@1@@Z,public: __thiscall G3D::Vector2int16::Vector2int16(class G3D::Vector2 const &)
 006ab870,library,23,??0Vector2int16@G3D@@QAE@QAH@Z,public: __thiscall G3D::Vector2int16::Vector2int16(int *const)
 006ab890,library,21,?yx@Vector2int16@G3D@@QBE?AV12@XZ,public: class G3D::Vector2int16 __thiscall G3D::Vector2int16::yx(void) const
-006ab8b0,library,22,??4Matrix3@G3D@@QAEAAV01@ABV01@@Z,??4Matrix3@G3D@@QAEAAV01@ABV01@@Z
+006ab8b0,library,22,??0Matrix3@G3D@@QAE@QAY02$$CBM@Z,public: __thiscall G3D::Matrix3::Matrix3(float const (*const)[3])
 006ab8d0,library,101,?set@Matrix3@G3D@@QAEXMMMMMMMMM@Z,"public: void __thiscall G3D::Matrix3::set(float, float, float, float, float, float, float, float, float)"
 006ab940,library,30,?column@Matrix3@G3D@@QBE?AVVector3@2@H@Z,public: class G3D::Vector3 __thiscall G3D::Matrix3::column(int) const
 006ab960,library,30,?setColumn@Matrix3@G3D@@QAEXHABVVector3@2@@Z,"public: void __thiscall G3D::Matrix3::setColumn(int, class G3D::Vector3 const &)"

@@ -1,24 +1,44 @@
-/* V8DataModel/ForceField.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<ForceField, Instance>;
-     sForceField = "ForceField" (0.125 metadata class list).
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/ForceField.h */
+/* ForceField.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "V8DataModel/RunService.h"
+#include "GfxBase/IAdornable.h"
+#include "V8DataModel/Effect.h"
 
 namespace RBX {
+	
+	class PartInstance;
+
+	static const float largeSize = 1.1f;
 
 	extern const char* const sForceField;
-
-	class ForceField
-		: public DescribedCreatable<ForceField, Instance, sForceField>
+	class ForceField : public DescribedCreatable<ForceField, Instance, sForceField>
+					, public IAdornable
+					, public Effect
 	{
+	private:
+		//typedef DescribedCreatable<ForceField, Instance, sForceField> Super;
+
+		Time startTime;
+		int cycle;
+		int invertCycle;
+		shared_ptr<Instance> torso;
+
+		// Instance
+		/*override*/ bool askSetParent(const Instance* instance) const;
+
+		// IAdornable
+		/*override*/ bool shouldRender3dAdorn() const {return true;}
+		/*override*/ void render3dAdorn(Adorn* adorn);
+
 	public:
 		ForceField();
-	private:
-		char unk_60[0x38];	// 2013 size 0x98 (create<ForceField>, PLAYER 0x4b5760, STUDIO 0x544f00); fields not decompiled
-	};
+		virtual ~ForceField() {}
 
-} // namespace RBX
+		static bool partInForceField(PartInstance* part);
+		static int cycles() {return 60;}
+	};
+}	// namespace RBX

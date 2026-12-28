@@ -11,6 +11,8 @@
 #include "PluginInterface2.h"
 #include "Rand.h"
 #include "rbx/RunningAverage.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 namespace Network {
@@ -48,6 +50,11 @@ namespace Network {
 		/*override*/ void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider); // +0x20
 		/*override*/ bool askAddChild(const Instance* instance) const;                                    // +0x3c
 		virtual void onCreateRakPeer();                                                                   // +0x70
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void setOutgoingKBPSLimit(int limit);
+		void encryptDataPart(RakNet::BitStream& bitStream);
+		static void decryptDataPart(RakNet::BitStream& bitStream);
+	// --- end of 2016 members ---
 	};
 
 } }

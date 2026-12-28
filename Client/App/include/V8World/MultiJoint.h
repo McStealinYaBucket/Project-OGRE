@@ -14,6 +14,7 @@
    Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8world/MultiJoint.h (path inferred) */
 
 #pragma once
+#include "Util/Face.h"
 
 #include "V8World/Joint.h"
 #include "Util/SurfaceType.h"
@@ -74,7 +75,7 @@ namespace RBX {
 			: MultiJoint(p0, p1, c0, c1, 2)
 		{}
 
-		virtual int getJointType() const { return ROTATE_JOINT; }
+		virtual JointType getJointType() const { return ROTATE_JOINT; }
 
 		// mac: 0x59833E (542B).  STATIC factory (no `this` in the mangling):
 		// ROTATE -> RotateJoint, ROTATE_V -> RotateVJoint (+208 = the st0
@@ -132,7 +133,7 @@ namespace RBX {
 			, int216(0)
 		{}
 
-		virtual int getJointType() const { return ROTATE_P_JOINT; }
+		virtual JointType getJointType() const { return ROTATE_P_JOINT; }
 	};
 
 	class RotateVJoint : public MultiJoint
@@ -157,7 +158,7 @@ namespace RBX {
 			, int216(0)
 		{}
 
-		virtual int getJointType() const { return ROTATE_V_JOINT; }
+		virtual JointType getJointType() const { return ROTATE_V_JOINT; }
 	};
 
 	class GlueJoint : public MultiJoint
@@ -179,7 +180,17 @@ namespace RBX {
 			, f3(G3D::Vector3::zero())
 		{}
 
-		virtual int getJointType() const { return GLUE_JOINT; }
+		// 2016 also passes the glued face; 2013 keeps its four corners in f0..f3.
+		GlueJoint(Primitive* p0, Primitive* p1,
+			const G3D::CoordinateFrame& c0, const G3D::CoordinateFrame& c1, const Face& face)
+			: MultiJoint(p0, p1, c0, c1, 4)
+			, f0(face[0])
+			, f1(face[1])
+			, f2(face[2])
+			, f3(face[3])
+		{}
+
+		virtual JointType getJointType() const { return GLUE_JOINT; }
 		// FUNCTION: PLAYER 0x006be550 FOLDED
 		// FUNCTION: STUDIO 0x0078ad10 FOLDED
 		virtual bool isBreakable() const { return true; }

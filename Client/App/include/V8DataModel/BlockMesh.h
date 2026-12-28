@@ -1,24 +1,18 @@
-/* V8DataModel/BlockMesh.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<BlockMesh, BevelMesh> 0x2877A0;
-     sBlockMesh = "BlockMesh".
-   TODO: full decompile (mesh geometry surface).
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/BlockMesh.h */
+/* BlockMesh.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
-#include "V8DataModel/BevelMesh.h"
+#include "BevelMesh.h"
 
-namespace RBX {
-
+namespace RBX
+{
 	extern const char* const sBlockMesh;
-
-	class BlockMesh
+	class BlockMesh 
 		: public DescribedCreatable<BlockMesh, BevelMesh, sBlockMesh>
 	{
 	public:
-		BlockMesh();
-	private:
-		char unk_60[0x38];	// 2013 size 0x98 (create<BlockMesh>, PLAYER 0x4cd4f0, STUDIO 0x56d6d0); fields not decompiled
+		BlockMesh(){}
 	};
-
-} // namespace RBX
+}

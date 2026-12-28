@@ -12,7 +12,10 @@
 #pragma once
 
 #include "Util/IndexedMesh.h"
+#include "decomp.h"
 #include "G3D/Array.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -41,6 +44,18 @@ namespace RBX {
 		// member per the mangling).
 		static Clump* getPrimitiveClump(Primitive* prim);
 		static const Clump* getConstPrimitiveClump(const Primitive* prim);
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		Clump* getRootClump()								{return getRoot<Clump>();}
+		const Clump* getRootClump() const				{return getRoot<Clump>();}
+		Primitive* getClumpPrimitive()						{
+	STUB(0x7d000092);
+	return 0;
+}
+		const Primitive* getConstClumpPrimitive() const		{
+	STUB(0x7d000091);
+	return 0;
+}
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX

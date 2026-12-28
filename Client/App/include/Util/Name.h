@@ -32,8 +32,8 @@ namespace RBX {
 		// 2016-compat template declare: interned static Name per string literal.
 		// The 2013 binary inlines this pattern at use sites (typed_holder::construct_func
 		// and the Described classDescriptor singletons), so the semantics match.
-		// FUNCTION: PLAYER 0x00480e90
-		// FUNCTION: STUDIO 0x0043f250
+		// STUB: PLAYER 0x00480e90
+		// STUB: STUDIO 0x0043f250
 		template<const char* const& sName>
 		static const Name& doDeclare()
 		{
@@ -109,4 +109,34 @@ namespace RBX {
 	// PLAYER 0x006131f0 (tail jump to operator<<(ostream&, const string&)). Defined in Name.cpp.
 	std::ostream& operator<<(std::ostream& stream, const Name& name);
 
+
+	// An object that has a Name
+	class RBXInterface INamed {
+	public:
+		virtual const Name& getName() const = 0;
+	};
+
+	// A template implementation of INamed
+	template <class BaseClass, const char* const& sName>
+	class Named : public BaseClass {
+	public:
+
+		// Constructors with different numbers of arguments
+		Named() : BaseClass() {}
+		template<typename Arg0>
+		Named(Arg0 arg0) : BaseClass(arg0) {}
+		template<typename Arg0, typename Arg1>
+		Named(Arg0 arg0, Arg1 arg1) : BaseClass(arg0, arg1) {}
+		template<typename Arg0, typename Arg1, typename Arg2>
+		Named(Arg0 arg0, Arg1 arg1, Arg2 arg2) : BaseClass(arg0, arg1, arg2) {}
+		template<typename Arg0, typename Arg1, typename Arg2, typename Arg3>
+		Named(Arg0 arg0, Arg1 arg1, Arg2 arg2, Arg3 arg3) : BaseClass(arg0, arg1, arg2, arg3) {}
+
+		static const Name& name() {
+			return Name::declare<sName>();
+		}
+		virtual const Name& getName() const {
+			return name();
+		}
+	};
 } // namespace RBX

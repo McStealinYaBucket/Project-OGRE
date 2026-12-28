@@ -8,7 +8,10 @@
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "decomp.h"
 #include "V8Tree/Service.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -24,6 +27,17 @@ namespace RBX {
 		char unk_64[0x4];	// 2013 size 0x68 (create<ServerScriptService>, PLAYER 0x44b330, STUDIO 0x478c70); fields not decompiled
 	public:
 		bool askForbidChild(const Instance* instance) const;
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+//- bool scriptShouldRun(BaseScript* script);
+		bool getLoadStringEnabled() const {
+	STUB(0x7d000003);
+	return bool();
+}
+		void setLoadStringEnabled(bool value);
+		bool askSetParent(const Instance* instance) const { return false; }
+		bool askForbidParent(const Instance* instance) const { return !askSetParent(instance); }
+		bool askAddChild(const Instance* instance) const;
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX

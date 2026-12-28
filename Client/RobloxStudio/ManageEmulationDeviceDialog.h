@@ -1,0 +1,40 @@
+class ManageEmulationDeviceDialog;
+
+
+
+
+
+#pragma once
+
+#include <QDialog>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

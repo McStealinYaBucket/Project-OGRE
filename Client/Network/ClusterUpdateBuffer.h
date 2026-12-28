@@ -7,6 +7,8 @@
 
 #include "decomp.h"
 #include <vector>
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 namespace Network {
@@ -28,6 +30,23 @@ private:
 	undefined4 m_unk0x10;                       // 0x10
 	undefined4 m_unk0x14;                       // 0x14
 
+
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+//- typedef boost::unordered_map<SpatialRegion::Id, UintSet, SpatialRegion::Id::boost_compatible_hash_value> BitSetUpdateMap;
+		//- static void computeUintRepresentingLocationInChunk(
+//- const ClusterCellUpdate& update, unsigned int* out);
+		//- static void computeGlobalLocationFromUintRepresentation(
+//- const unsigned int& info, const Vector3int16& baseCellOffset,
+//- ClusterCellUpdate* out);
+		size_t size() const;
+		//- void push(const ClusterCellUpdate& inputData);
+		//- bool chk(const ClusterCellUpdate& test);
+		//- void pop(ClusterCellUpdate* out);
+		static inline void nextCellInIterationOrder(const Vector3int16& cellpos, Vector3int16* out)
+			{
+	STUB(0x7d000004);
+}
+	// --- end of 2016 members ---
 };
 
 } // namespace Network

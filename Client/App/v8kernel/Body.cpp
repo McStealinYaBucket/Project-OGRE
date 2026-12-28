@@ -116,8 +116,8 @@ namespace RBX {
 			}
 		}
 	}
-	// FUNCTION: PLAYER 0x008ed5c0
-	// FUNCTION: STUDIO 0x00a0b7a0
+	// STUB: PLAYER 0x008ed5c0
+	// STUB: STUDIO 0x00a0b7a0
 	void Body::resetRoot(Body* newRoot) {
 		RBXASSERT(newRoot == calcRoot());
 		root = newRoot;
@@ -390,6 +390,8 @@ namespace RBX {
 	}
 
 	// mac: 0x524E94 (batch293).
+	// FUNCTION: PLAYER 0x008ed830
+	// FUNCTION: STUDIO 0x00a0ba10
 	G3D::Matrix3 Body::getBranchIWorldAtPoint(const G3D::Vector3& point)
 	{
 		return Math::getIWorldAtPoint(getBranchCofmPos(), point,
@@ -525,3 +527,59 @@ void Body::onChildRemoved(IndexedTree* child)
 	makeCofmDirty();
 }
 }
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "V8kernel/Kernel.h"
+#include "V8Kernel/Constants.h"
+#include "Util/Units.h"
+#include "boost/utility.hpp"
+#include "rbx/boost.hpp"
+#include "rbx/atomic.h"
+
+#include "decomp.h"
+namespace RBX {
+void Body::initStaticData()
+{
+	worldBody = new Body();
+}
+
+//- void Body::updatePV()
+//- {
+//- STUB(0x7d00007a);
+//- }
+
+void Body::setCoordinateFrame(const CoordinateFrame& worldCoord, const BodyPvSetter& bpv)
+{
+	setPv( PV(worldCoord, getVelocity()), bpv );
+}
+
+void Body::setCanThrottle(bool value, const BodyPvSetter& bpv)
+{
+	canThrottle = value;
+}
+
+float Body::potentialEnergy() 
+{
+	PV tempPv = getPvUnsafe();
+
+	float rbxGravity = Units::kmsAccelerationToRbx(Constants::getKmsGravity());
+
+	return -rbxGravity * tempPv.position.translation.y * mass;
+}
+
+float Body::kineticEnergy() 
+{
+	PV tempPv = getPvUnsafe();
+
+	// E = 0.5 (Iw) dot w
+	Vector3 Iw = getIWorld() * tempPv.velocity.rotational;
+	float out = 0.5f * Iw.dot(tempPv.velocity.rotational) + 0.5f * tempPv.velocity.linear.dot(tempPv.velocity.linear) * mass;
+	return out;
+}
+
+void Body::setUID( boost::uint64_t _uid )
+{
+	STUB(0x7d000079);
+}
+}
+// --- end of 2016 members ---

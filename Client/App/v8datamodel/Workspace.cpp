@@ -1,12 +1,5 @@
-/* App/v8datamodel/Workspace.cpp — October 2013 STUB (sName + empty reflection).
-   TODO: full decompile.  Camera chain landed ARC-2026-10-20 (see the
-   camera block below): setCurrentCamera 0x512E4A (298B) / getCamera
-   0x514C68 (17B) / getConstCamera 0x514C9E (24B) + the +0x1FC/+0x204
-   member pairs. */
-
-#include "stdafx.h"
+/* Workspace.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
 #include "decomp.h"
-
 #include "V8DataModel/Workspace.h"
 #include "V8DataModel/Camera.h"
 #include "V8DataModel/MegaCluster.h"
@@ -14,315 +7,49 @@
 #include "V8DataModel/ImageLabel.h"
 #include "V8DataModel/RunService.h"
 #include "util/FeatherweightDict.h"
-
-namespace RBX {
-	const char* const sWorkspace = "Workspace";
-}
-
-using namespace RBX;
-
-REFLECTION_BEGIN();
-const Reflection::PropDescriptor<Workspace, double> Workspace::prop_DistributedGameTime("DistributedGameTime", category_Data, &Workspace::getDistributedGameTime, &Workspace::setDistributedGameTime, Reflection::PropertyDescriptor::STANDARD_NO_REPLICATE);
-REFLECTION_END();
-
-// Class registrar (see Instance.cpp/Service.cpp note).
-namespace RBX {
-
-}
-
+#include "V8DataModel/GameBasicSettings.h"
+#include "Network/NetworkOwner.h"
+#include "V8DataModel/PhysicsSettings.h"
+#include "Network/Players.h"
+#include "FastLog.h"
+LOGGROUP(MouseCommand)
+LOGGROUP(UserInputProfile)
+#include "FastLog.h"
+LOGGROUP(GuiTargetLifetime)
 LOGGROUP(MegaClusterInit)
-
-namespace RBX {
-
-// mac: 0x512536: ServiceProvider::find<Workspace> + self-or-ancestor check
-// (parent walk; NULL when no service or detached from it).
-Workspace* Workspace::getWorkspaceIfInWorkspace(Instance* inst)
-{
-	Workspace* found = ServiceProvider::find<Workspace>(inst);
-	if (found == NULL)
-		return NULL;
-	if (found == inst)
-		return found;
-	for (Instance* cur = inst->getParent(); cur != NULL; cur = cur->getParent())
-	{
-		if (cur == found)
-			return found;
-	}
-	return NULL;
-}
-
-// mac: 0x512512.
-World* Workspace::getWorldIfInWorkspace(Instance* inst)
-{
-	Workspace* ws = getWorkspaceIfInWorkspace(inst);
-	return ws != NULL ? ws->getWorld() : NULL;
-}
-
-// mac: 0x512568 (NULL also when the World slot is NULL).
-ContactManager* Workspace::getContactManagerIfInWorkspace(Instance* inst)
-{
-	Workspace* ws = getWorkspaceIfInWorkspace(inst);
-	if (ws == NULL)
-		return NULL;
-	World* world = ws->getWorld();
-	return world != NULL ? world->getContactManager() : NULL;
-}
-
-
-// mac: 0x2CF1D0 callees — TODO: bodies (v8world/terrain + camera wiring).
-Instance* Workspace::getTerrain()
-{
-	return terrain.get();
-}
-
-void Workspace::setMouseCommand(shared_ptr<MouseCommand> command)
-{
-	(void)command;
-}
-
-// "CurrentCamera" ref property: the binary's descriptor sits at
-// 0xAA49C0 (raised from setCurrentCamera 0x512EA9) but its storage
-// reads as a relocated (unset) block in dbq24.  Landed registers the
-// named pair per the landed RefPropDescriptor machinery (the
-// BillboardGui/prop_Adornee precedent).  DELTAs: the name pinned by the
-// Studio Lua reads (game.Workspace.CurrentCamera -- BuiltInPlugins/
-// terrain/*.lua); the method pair per the landed accessors; category
-// carried per the corpus convention; attribute bits unread.
-static Reflection::RefPropDescriptor<Workspace, Camera> prop_CurrentCamera(
-	"CurrentCamera", category_Data, &Workspace::getCamera, &Workspace::setCurrentCamera);
-
-// mac: 0x514C68 (17B, virtual, class vtable slot +0xC8): the binary body is
-// a tail-jump through slot +0xCC (getConstCamera) -- GCC's skip-to of
-// the const call; landed = the plain call with the const strip.
-Camera* Workspace::getCamera() const
-{
-	return const_cast<Camera*>(getConstCamera());
-}
-
-// mac: 0x514C9E (24B, virtual, slot +0xCC): the +0x1FC px when the
-// current-camera pair is live, else the +0x204 fallback pointer.
-const Camera* Workspace::getConstCamera() const
-{
-	if (currentCamera.get() != NULL)
-		return currentCamera.get();
-	return fallbackCamera;
-}
-
-// mac: 0x512E4A (298B, mangle __ZN3RBX9Workspace15setCurrentCameraEPNS_6CameraE):
-// serverIsPresent gate -> px-compare early-out -> the pair store -> the
-// raise -> the NULL clamp; then the +0x38 signal-group connect walk,
-// skipped here (DELTAs at the tail).
-void Workspace::setCurrentCamera(Camera* camera)
-{
-	// mac: 0x512E58: Network::Players::serverIsPresent(this, false) -> return.
-	if (Network::Players::serverIsPresent(this, false))
-		return;
-
-	// the px compare: currentCamera.get() == camera -> early-out.
-	if (currentCamera.get() == camera)
-		return;
-
-	// mac: 0x512E90: the pair store -- RBX::shared_from<Camera> (the px/copy
-	// idiom writes the same +0x1FC slot; null-safe via shared_from).
-	currentCamera = RBX::shared_from<Camera>(camera);
-
-	// mac: 0x512EA9 (PIC anchor 0x512E58's offset base): raisePropertyChanged.
-	// DELTA: the landed prop_CurrentCamera tripwire raise (the binary
-	// descriptor at 0xAA49C0 is unread/unset in the DB).
-	raisePropertyChanged(prop_CurrentCamera);
-
-	// mac: 0x512F10: camera == NULL early-out BEFORE the +0x38 walk.
-	if (camera == NULL)
-		return;
-
-	// DELTA (skipped): the +0x38 signal-group walk connects the new
-	// camera's listeners through the bound functor 0x514CCE -- the
-	// signal-group storage layout is unmodeled in this shell (parked
-	// DELTA inside setCurrentCamera per the arc).  The raise + the pair
-	// store above carry the observable surface.
-}
-
-// mac: 0x516402: reset the mouse-command slot, then setMouseCommand(null).
-void Workspace::setDefaultMouseCommand()
-{
-	mouseCommand.reset();
-	setMouseCommand(shared_ptr<MouseCommand>());
-}
-
-// mac: 0x514E84: create the voxel terrain when the slot is empty, parent it, and
-// assert presence. The binary sizes/positions the part (getPartSizeXml +
-// identity rotation + half-height offset) — physics-part wiring TODO.
-// STUB: PLAYER 0x0070fe90
-// STUB: STUDIO 0x0082d150
-void Workspace::createTerrain()
-{
-	if (!terrain)
-	{
-		if (FLog::MegaClusterInit)
-			FLog::FastLog(FLog::MegaClusterInit, "Terrain doesn't exist, creating new terrain", 0);
-		shared_ptr<MegaClusterInstance> fresh = Creatable<Instance>::create<MegaClusterInstance>();
-		fresh->setAndLockParent(this);
-		terrain = fresh;
-		RBXASSERT(terrain != NULL);  // "terrain" (Workspace.cpp)
-	}
-}
-
-// mac: 0x514FF2: unlock (FW b21 clear), unparent, and release the terrain slot.
-// Binary passes the LIVE terrain+68 slot to FWValue::set (the redirect
-// lands the unlock); a local FWRef leaves the live slot locked and the
-// setParent below throws (caught live as the isodm-L crash).
-// STUB: PLAYER 0x0070f090
-// STUB: STUDIO 0x0082c460
-void Workspace::clearTerrain()
-{
-	if (terrain)
-	{
-		if (FLog::MegaClusterInit)
-			FLog::FastLog(FLog::MegaClusterInit, "Clearing terrain", 0);
-		if (FWInstance* f = terrain->fw())
-		{
-			bool unlocked = false;
-			FWValue<bool>::set(*reinterpret_cast<bool*>(&f->b21), unlocked,
-				terrain->fwRef());
-		}
-		terrain->setParent(NULL);
-		terrain.reset();
-	}
-}
-
-// mac: 0x515534: delegate to the physics world. 2013 has no NULL check: a tail jmp to
-// World::joinAll 0x0074b160 through the pointer at Workspace+0x148.
-// STUB: PLAYER 0x0070ebd0
-// STUB: STUDIO 0x0082bfa0
-void Workspace::joinAllHack()
-{
-	world->joinAll();
-}
-
-// mac: 0x51580E: assemble the physics world + assert assembled (Workspace.cpp:913).
-// STUB: PLAYER 0x0070ebe0
-// STUB: STUDIO 0x0082bfb0
-void Workspace::assemble()
-{
-	if (world)
-	{
-		world->assemble();
-		RBXASSERT(world->isAssembled());
-	}
-}
-
-// mac: 0x515A7E: server ? transmit RunService game time : silent update.
-void Workspace::updateDistributedGameTime()
-{
-	RunService* runService = ServiceProvider::create<RunService>(this);
-	if (serverIsPresent(this))
-		setDistributedGameTime(runService->gameTime());
-	else
-		setDistributedGameTimeNoTransmit(runService->gameTime());
-}
-
-// 2016 shape: compare + Changed event (binary inlines this at the +69 store).
-void Workspace::setDistributedGameTime(double value)
-{
-	if (value != distributedGameTime)
-	{
-		distributedGameTime = value;
-		raiseChanged(prop_DistributedGameTime);
-	}
-}
-
-// 2016 name (DataModel::onChildAdded calls it when a network Client is added); body not
-// written yet (237 bytes).
-// STUB: PLAYER 0x00710080
-// STUB: STUDIO 0x0082d340
-void Workspace::setNullMouseCommand()
-{
-	STUB(0x00710080);
-}
-
-// iOS: RBX::registerNetworkStreamingProp(), run once by the DataModel ctor (call_once on
-// PLAYER 0x00de4778). Body not written yet.
-// STUB: PLAYER 0x007154c0
-// STUB: STUDIO 0x008321d0
-void registerNetworkStreamingProp()
-{
-	STUB(0x007154c0);
-}
-
-// The 2013 class has virtual bases (the ctor tests the most-derived flag first) and keeps
-// dataState; this stand-in only gives the DataModel ctor its call.
-// STUB: PLAYER 0x00718e10
-// STUB: STUDIO 0x008357b0
-Workspace::Workspace(IDataState* dataState)
-	: VerbContainer(NULL)
-	, distributedGameTime(0.0)
-	, world(new World())
-	, fallbackCamera(NULL)
-{
-}
-
-// mac: 0x515636: assemble, assert the mouse command is free, raise the CoreGui
-// "Frame" ImageLabel to ZIndex 1.
-// STUB: PLAYER 0x00719210
-// STUB: STUDIO 0x00835bb0
-void Workspace::start()
-{
-	assemble();
-	// Binary asserts unconditionally (Workspace.cpp:792); the command slot is
-	// empty until the tool pipeline sets one (TODO: restore bare assert).
-	if (MouseCommand* command = getCurrentMouseCommand())
-		RBXASSERT(!command->captured());  // "!getCurrentMouseCommand()->captured()"
-	if (CoreGuiService* coreGui = ServiceProvider::find<CoreGuiService>(this))
-	{
-		if (Instance* frame = coreGui->findFirstChildByNameRecursive("Frame"))
-		{
-			if (ImageLabel* label = Instance::fastDynamicCast<ImageLabel>(frame))
-				label->setZIndex(1);
-		}
-	}
-}
-
-// mac: 0x515896: lower the CoreGui "Frame" ImageLabel to ZIndex 10, assert the
-// mouse command is free, stamp game time.
-// STUB: PLAYER 0x00719390
-// STUB: STUDIO 0x00835d30
-void Workspace::stop()
-{
-	if (CoreGuiService* coreGui = ServiceProvider::find<CoreGuiService>(this))
-	{
-		if (Instance* frame = coreGui->findFirstChildByNameRecursive("Frame"))
-		{
-			if (ImageLabel* label = Instance::fastDynamicCast<ImageLabel>(frame))
-				label->setZIndex(10);
-		}
-	}
-	if (MouseCommand* command = getCurrentMouseCommand())
-		RBXASSERT(!command->captured());  // (Workspace.cpp:810)
-	updateDistributedGameTime();
-}
-
-// mac: 0x515AF0: stop the run, reset the physics world.
-// STUB: PLAYER 0x00719510
-// STUB: STUDIO 0x00835eb0
-void Workspace::reset()
-{
-	stop();
-	if (world)
-		world->reset();
-}
-
-} // namespace RBX
-
+#include "V8DataModel/BaseScript.h"
+#include "V8DataModel/LocalScript.h"
+#include "V8DataModel/StatsService.h"
+#include "rbx/TaskScheduler.Job.h"
+#include "V8DataModel/PlayerGui.h"
+#include "V8DataModel/UserInputService.h"
+#include "Tool/NullTool.h"
+#include "V8DataModel/Accoutrement.h"
+#include "V8DataModel/ToolsSurface.h"
+#include "GfxBase/IAdornableCollector.h"
+#include "Util/UserInputBase.h"
+#include "V8DataModel/UserController.h"
+#include "V8DataModel/GeometryService.h"
+#include "V8DataModel/Mouse.h"
+#include "Network/Player.h"
+#include "V8DataModel/PluginManager.h"
+#include "V8DataModel/PluginMouse.h"
+#include "V8World/World.h"
 #include "Util/FastFlags.h"
 #include "V8DataModel/DataModel.h"
 #include "V8Kernel/Kernel.h"
 #include <boost/lexical_cast.hpp>
-// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
-// the constructor arguments; signatures are the descriptors' RTTI).
 #include "Util/ContentId.h"
 #include "Util/Region3.h"
 #include "V8Tree/Instance.h"
+#include "decomp.h"
+
+
+// Reflection descriptors, from the 2013 initializers
 namespace RBX {
+static const Reflection::PropDescriptor<Workspace, double> prop_DistributedGameTime("DistributedGameTime", category_Data, &Workspace::getDistributedGameTime, &Workspace::setDistributedGameTime, Reflection::PropertyDescriptor::STANDARD_NO_REPLICATE);
+static Reflection::RefPropDescriptor<Workspace, Camera> prop_CurrentCamera(
+	"CurrentCamera", category_Data, &Workspace::getCamera, &Workspace::setCurrentCamera);
 static Reflection::BoundFuncDesc<Workspace, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>(RBX::ContentId)> func_InsertContent(&Workspace::insertContent, "InsertContent", "url", Security::LocalUser);
 static Reflection::BoundFuncDesc<Workspace, void(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>)> workspace_makeJoints(&Workspace::makeJoints, "MakeJoints", "objects", Security::LocalUser);
 static Reflection::BoundFuncDesc<Workspace, void(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>)> workspace_breakJoints(&Workspace::breakJoints, "BreakJoints", "objects", Security::LocalUser);
@@ -340,7 +67,1370 @@ static Reflection::BoundFuncDesc<Workspace, void()> workspace_zoomToExtents(&Wor
 static Reflection::BoundFuncDesc<Workspace, double()> func_GetRealPhysicsFPS(&Workspace::getRealPhysicsFPS, "GetRealPhysicsFPS", Security::None);
 static Reflection::BoundFuncDesc<Workspace, int()> func_GetPhysicsThrottling(&Workspace::getPhysicsThrottling, "GetPhysicsThrottling", Security::None);
 static Reflection::BoundFuncDesc<Workspace, int()> func_GetNumAwakeParts(&Workspace::getNumAwakeParts, "GetNumAwakeParts", Security::None);
+}
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+namespace RBX {
+namespace Reflection {
+}
+//- #endif
+//- bool Workspace::showWorldCoordinateFrame = false;
+bool Workspace::showHashGrid = false;
+bool Workspace::showEPhysicsOwners = false;
+bool Workspace::showEPhysicsRegions = false;
+bool Workspace::showStreamedRegions = false;
+bool Workspace::showPartMovementPath = false;
+bool Workspace::showActiveAnimationAsset = false;
+float Workspace::gridSizeModifier = 4.0f;
+const char* const sWorkspace = "Workspace";
+// static			
+bool Workspace::serverIsPresent(const Instance* context)				// shortcut for RBX::Network::Players::serverIsPresent
+{
+	STUB(0x7d000187);
+	return bool();
+}
+// static
+bool Workspace::clientIsPresent(const Instance* context)				// shortcut for RBX::Network::Players::clientIsPresent
+{
+	STUB(0x7d000186);
+	return bool();
+}
+const Workspace* Workspace::findConstWorkspace(const Instance* context)
+{
+	return ServiceProvider::find<Workspace>(context);
+}
+Workspace* Workspace::findWorkspace(Instance* context)
+{
+	return ServiceProvider::find<Workspace>(context);
+}
+// STUB: PLAYER 0x00715680
+// STUB: STUDIO 0x00832390
+Instance* Workspace::findTopInstance(Instance* context)		// finds the top level Instance in the workspace (right below the workspace)
+{
+	RBXASSERT(getWorldIfInWorkspace(context));
+	Workspace* workspace = Workspace::getWorkspaceIfInWorkspace(context);
+	RBXASSERT(workspace);
+	RBXASSERT(workspace != context);
+
+	while (context->getParent() != workspace)
+	{
+		context = context->getParent();
+	}
+
+	return context;
+}
+
+Workspace* Workspace::getWorkspaceIfInWorkspace(Instance* context)
+{
+	if (Workspace* workspace = findWorkspace(context)) {
+		if ((context == workspace) || context->isDescendantOf(workspace))
+		{
+			return workspace;
+		}
+	}
+	return NULL;
+}
+
+// returns getWorld if context is within the RootInstance
+World* Workspace::getWorldIfInWorkspace(Instance* context)
+{
+	if (Workspace* workspace = getWorkspaceIfInWorkspace(context))
+	{
+		return workspace->getWorld();
+	}
+	else
+	{
+		return NULL;
+	}
+}
+ContactManager* Workspace::getContactManagerIfInWorkspace(Instance* context)
+{
+	if (World* world = getWorldIfInWorkspace(context)) {
+		return world->getContactManager();
+	}
+	return NULL;
+}
+// STUB: PLAYER 0x00712390
+// STUB: STUDIO 0x0082f1e0
+bool Workspace::contextInWorkspace(const Instance* context)
+{
+	const Workspace* workspace = findConstWorkspace(context);
+	RBXASSERT(!workspace || (workspace != context));
+	return (workspace && context->isDescendantOf(workspace));
+}
+
+
+// STUB: PLAYER 0x00718e10
+// STUB: STUDIO 0x008357b0
+// single ignore instance overloads for region/ray queries
+
+// table of ignore instances overloads for region/ray queries
+
+
+// Removed - set through debugSettings
+	
+// Repressed zoomToExtents to see if anyone is calling it...
+
+//static Reflection::BoundFuncDesc<Workspace, void()> workspace_setNullMouseCommand(&Workspace::setNullMouseCommand, "SetNullMouseCommand", Security::LocalUser);
+
+// Metrics
+
+
+
+Workspace::Workspace(IDataState* dataState)	 : VerbContainer(NULL)
+{
+	STUB(0x7d000088);
+}
+
+// STUB: PLAYER 0x00711860
+// STUB: STUDIO 0x0082e710
+Workspace::~Workspace()
+{
+	FASTLOG1(FLog::GuiTargetLifetime, "Workspace destroyed: %p", this);
+}
+
+// we template this to avoid heavy code duplication, but still keep the functions fast (IgnoreType is currently either Instance or Instances)
+template<class IgnoreType>
+shared_ptr<const Reflection::Tuple> Workspace::getRayHit(RbxRay ray, shared_ptr<IgnoreType> ignoreInstance, bool terrainCellsAreCubes, bool ignoreWaterCells)
+{
+	shared_ptr<Reflection::Tuple> result(new Reflection::Tuple());
+	if (GeometryService* geometryService = ServiceProvider::create<GeometryService>(this))
+	{
+		shared_ptr<PartInstance> found;
+        Vector3 surfaceNormal;
+        PartMaterial surfaceMaterial = AIR_MATERIAL;
+		Vector3 point = geometryService->getHitLocationPartFilterDescendents(ignoreInstance.get(), ray, found, surfaceNormal, surfaceMaterial, terrainCellsAreCubes, ignoreWaterCells);
+		result->values.push_back(shared_static_cast<Instance>(found));
+		result->values.push_back(point);
+        result->values.push_back(surfaceNormal);
+		result->values.push_back(surfaceMaterial);
+	}
+	return result;
+}
+
+bool Workspace::isRegion3Empty(Region3 region, shared_ptr<Instance> ignoreDescendent)
+{
+	shared_ptr<Instances> newInstances(new Instances());
+	if (ignoreDescendent) newInstances->push_back(ignoreDescendent);
+	return isRegion3Empty(region, newInstances);
+}
+bool Workspace::isRegion3Empty(Region3 region, shared_ptr<const Instances> ignoreDescendents)
+{
+	// check to see if we're blocked by a part
+	shared_ptr<const Instances> blockingParts = findPartsInRegion3(region, ignoreDescendents, 1);
+	if (!blockingParts.get()->empty()) return false;
+
+	// check to see if we're blocked by terrain
+	return (!getWorld()->getContactManager()->terrainCellsInRegion3(region));
+}
+
+void Workspace::joinToOutsiders(shared_ptr<const Instances> items, AdvArrowToolBase::JointCreationMode joinType)
+{
+	if (joinType == AdvArrowToolBase::NO_JOIN)
+		return;
+
+	PartArray partArray;
+	DragUtilities::instancesToParts(*items, partArray);
+	DragUtilities::joinToOutsiders(partArray);
+
+	if (joinType == AdvArrowToolBase::WELD_ALL)
+	{
+		ManualJointHelper jointHelper;
+
+		jointHelper.setSelectedPrimitives(*items);
+		jointHelper.setWorkspace(this);
+		jointHelper.findPermissibleJointSurfacePairs();
+		jointHelper.createJoints();
+	}
+}
+
+void Workspace::unjoinFromOutsiders(shared_ptr<const Instances> items)
+{
+	PartArray partArray;
+	DragUtilities::instancesToParts(*items, partArray);
+	DragUtilities::unJoinFromOutsiders(partArray);
+}
+
+shared_ptr<const Instances> Workspace::findPartsInRegion3(Region3 region, shared_ptr<Instance> ignoreDescendent, int maxCount)
+{
+	shared_ptr<Instances> newInstances(new Instances());
+	if (ignoreDescendent) newInstances->push_back(ignoreDescendent);
+	return findPartsInRegion3(region, newInstances, maxCount);
+}
+
+shared_ptr<const Instances> Workspace::findPartsInRegion3(Region3 region, shared_ptr<const Instances> ignoreDescendents, int maxCount)
+{
+	static const float volumeLimit = 100000.0f;
+	Extents extents(region.minPos(),region.maxPos());
+	if(extents.volume() > volumeLimit){
+		StandardOut::singleton()->printf(MESSAGE_WARNING, "Volume between min and max exceeds limit of %f", volumeLimit);
+	}
+
+	maxCount = std::min(maxCount, 100);
+
+	if(GeometryService* geometryService = ServiceProvider::create<GeometryService>(this)){
+		G3D::Array<PartInstance*> found;
+		geometryService->getPartsTouchingExtentsWithIgnore(extents, ignoreDescendents.get(), maxCount, found);
+
+		shared_ptr<Instances> result(new Instances());
+		for (int i = 0; i < found.size(); ++i) {
+			result->push_back(shared_from(found[i]));
+		}
+		return result;
+	}
+	return shared_ptr<const Instances>();
+}
+
+// STUB: PLAYER 0x0070d610
+// STUB: STUDIO 0x0082abc0
+Extents Workspace::computeExtentsWorldFast()
+{
+	// recompute extents if last computed is over 2 seconds old, otherwise just return last computed value
+	if (lastComputedWorldExtentsTime == 0 ||
+		distributedGameTime - lastComputedWorldExtentsTime > 2.0f)
+	{
+		lastComputedWorldExtents = RootInstance::computeExtentsWorld();
+		lastComputedWorldExtentsTime = distributedGameTime;
+	}
+
+	return lastComputedWorldExtents;
+}
+
+void Workspace::setDistributedGameTime(double value)
+{
+	STUB(0x7d000184);
+}
+
+void Workspace::setDistributedGameTimeNoTransmit(double value)
+{
+	distributedGameTime = value;
+}
+
+bool Workspace::forceDrawConnectors() const
+{
+	RBXASSERT(currentCommand.get() != NULL);
+	if (currentCommand.get()) {
+		return currentCommand->drawConnectors();
+	}
+	else {
+		return false;
+	}
+}
+
+namespace {
+	void sendNetworkFilteringStats()
+	{
+	STUB(0x7d000183);
+}
+} // namespace
+
+void Workspace::setNetworkFilteringEnabled(bool value)
+{
+	if (value && Workspace::serverIsPresent(this))
+	{
+		static boost::once_flag flag = BOOST_ONCE_INIT;
+		boost::call_once(&sendNetworkFilteringStats, flag);
+	}
+	bool changed = networkFilteringEnabled != value;
+	networkFilteringEnabled = value;
+
+	
+	
+}
+
+void Workspace::setAllowThirdPartySales(bool value)
+{
+	bool changed = allowThirdPartySales != value;
+	allowThirdPartySales = value;
+
+	
+}
+
+// Slop - create camera here if we don't have one already
+//
+// STUB: PLAYER 0x00715bb0
+// STUB: STUDIO 0x008328c0
+void Workspace::onHeartbeat(const Heartbeat& heartbeat)
+{
+	STUB(0x7d000067);
+}
+
+// FUNCTION: PLAYER 0x0070d700
+// FUNCTION: STUDIO 0x0082acb0
+bool Workspace::askAddChild(const Instance* instance) const
+{
+	return dynamic_cast<const IAdornable*>(instance)!=NULL;
+}
+
+// STUB: PLAYER 0x0070dd70
+// STUB: STUDIO 0x0082b240
+void Workspace::onDescendantRemoving(const shared_ptr<Instance>& instance)
+{
+	if (IAdornable* iR = dynamic_cast<IAdornable*>(instance.get())) {
+		adornableCollector->onRenderableDescendantRemoving(iR);
+	}
+
+	Super::onDescendantRemoving(instance);
+}
+
+// Note on legacyOffset
+//
+//	Workspace
+//		TopPVInstance
+//			Child
+//				Child
+//  
+// If a child is added to TopPVInstance after the TopPVInstance is added to workspace,
+// an assertion will trigger.  
+// Current code always attaches to topPVInstance last for old files
+//
+
+// STUB: PLAYER 0x00711c50
+// STUB: STUDIO 0x0082eb00
+void Workspace::onDescendantAdded(Instance* instance)
+{
+	Super::onDescendantAdded(instance);
+
+	if (IAdornable* iR = dynamic_cast<IAdornable*>(instance)) {
+		adornableCollector->onRenderableDescendantAdded(iR);
+	}
+}
+
+bool Workspace::startDecalDrag(Decal *decal, RBX::InsertMode insertMode)
+{
+	ServiceClient< Selection > sel(this);
+	if (decal) {
+		sel->setSelection(decal);
+	}
+	shared_ptr<MouseCommand> result = Creatable<MouseCommand>::create<DecalTool>(this, decal, insertMode);
+	this->setMouseCommand(result);
+	return result != NULL;
+}
+
+bool Workspace::startPartDropDrag(const Instances& instances, bool suppressPartsAlign)
+{
+	STUB(0x7d000181);
+	return bool();
+}
+
+////////////////////////////////////////////////////////////////////////////////////
+//
+// Camera
+
+Camera* Workspace::getCamera() 
+{
+	return const_cast<Camera*>(getConstCamera());
+}
+
+const Camera* Workspace::getConstCamera() const
+{
+	return (currentCamera) 
+				? currentCamera.get()
+				: utilityCamera.get();
+}
+
+// ToDo: Hack - using render3dAdorn as a delayed trigger here
+// do this on render3dAdorn - if no camera as a descendant, then create one
+void Workspace::replenishCamera()
+{
+	if (currentCamera && this->isAncestorOf(currentCamera.get()))
+	{
+		return;	// ok - no replenishment necessary
+	}
+	else
+	{
+		shared_ptr<Camera> childCamera = shared_from<Camera>(findFirstChildOfType<Camera>());
+		if (!childCamera)
+		{
+			childCamera = shared_polymorphic_downcast<Camera>(utilityCamera->clone(EngineCreator));
+			childCamera->setParent(this);
+		}
+
+		setCurrentCamera(childCamera.get());
+	}
+}
+
+//reflection only - breaks the const barrier
+Camera* Workspace::getCurrentCameraDangerous() const
+{
+	return currentCamera.get();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void destroyIfNotCurrent(shared_ptr<Instance> destroy, const Camera* current)
+{
+	RBXASSERT(current);
+	if (Instance::fastDynamicCast<Camera>(destroy.get())) {
+		if (destroy.get() != current) {
+			destroy->setParent(NULL);
+		}
+	}
+}
+
+// Note - for now only doing children - 
+// TODO:  go through everything?
+void Workspace::setCurrentCamera(Camera *value) 
+{
+	STUB(0x7d000180);
+}
+
+// STUB: PLAYER 0x00710cc0
+// STUB: STUDIO 0x0082df90
+void Workspace::setTerrain(Instance* terrain)
+{
+	FASTLOG1(FLog::MegaClusterInit, "Setting terrain on workspace, %p", terrain);
+	this->terrain = shared_from(terrain);
+	this->raisePropertyChanged(workspace_Terrain);
+	if( terrain )
+	{
+		this->terrain->lockParent();
+		this->terrain->setLockedParent(this);
+	}
+}
+
+// FUNCTION: STUDIO 0x0082b2b0
+Instance* Workspace::getTerrain() const
+{
+	return terrain.get();
+}
+
+// STUB: PLAYER 0x0070fe90
+// STUB: STUDIO 0x0082d150
+void Workspace::createTerrain()
+{
+	if(!terrain)
+	{
+		FASTLOG(FLog::MegaClusterInit, "Terrain doesn't exist - creating terrain instance explicitly");
+		shared_ptr<Instance> t = Creatable<Instance>::create<MegaClusterInstance>();
+		PartInstance* part = static_cast<PartInstance*>(t.get());
+
+		Vector3 rbxSize = part->getPartSizeXml();
+		CoordinateFrame clusterFrame(Vector3(-2,rbxSize.y/2, -2));
+		part->setCoordinateFrame(clusterFrame);
+
+
+
+
+
+
+
+		t->setAndLockParent(this);
+		RBXASSERT(terrain);
+	}
+}
+
+// STUB: PLAYER 0x0070f090
+// STUB: STUDIO 0x0082c460
+void Workspace::clearTerrain()
+{
+	if(terrain)
+	{
+		FASTLOG(FLog::MegaClusterInit, "Clearing terrain (from client replicator?)");
+
+		terrain->unlockParent();
+		terrain->setParent(NULL);
+		terrain.reset();
+	}
+}
+
+void Workspace::onWrapMouse(const Vector2& wrapMouseDelta)
+{
+	getCamera()->onMousePan(wrapMouseDelta);
+}
+
+// STUB: PLAYER 0x0070d760
+// STUB: STUDIO 0x0082ad10
+// This is a scripting call - tries to make things pretty as well
+void Workspace::zoomToExtents()
+{
+	getCamera()->zoomExtents();
+}
+
+bool Workspace::setImageServerView(bool bIsPlace)
+{
+	if(bIsPlace)
+		return false; // place rendering. don't fiddle with the camera.
+
+	// use the ThumnailCamera if it is the child of the first child of the workspace.
+	Instance *model = NULL;
+	
+	if(numChildren() > 0)
+	{
+		model = getChild(0);
+	}
+
+	if(model)
+	{
+		Camera *camera = Instance::fastDynamicCast<Camera>(model->findFirstChildByName("ThumbnailCamera"));
+
+		if(camera)
+		{
+			setCurrentCamera(camera);
+			return false; // found camera. done.
+		}
+	}
+
+	// default behavior:
+
+	replenishCamera();
+
+	HopperBin* superHack = NULL;
+
+	for (size_t i = 0; i < this->numChildren(); ++i) 
+	{
+		HopperBin* hopperBin = this->queryTypedChild<HopperBin>(i);
+		IHasLocation* iLocation = this->queryTypedChild<IHasLocation>(i);
+		IAdornable* iRenderable = this->queryTypedChild<IAdornable>(i);
+		if (iLocation && iRenderable)
+		{
+			CoordinateFrame modelCoord = iLocation->getLocation();
+
+			getCamera()->setImageServerViewNoLerp(modelCoord);
+		}
+
+		// The hack part #1 - find a hopperBin in the workspace
+		if (hopperBin)
+		{
+			superHack = hopperBin;
+		}
+	}
+	
+	// The hack part #2 - if hopperBin found - put it in the StarterPackService so it will be drawn
+	if (superHack)
+	{
+		StarterPackService* starterPackService = ServiceProvider::create<StarterPackService>(this);
+	
+		superHack->setParent(starterPackService);
+	}
+
+	// The hack part #3 - toggle this bit - when drawing, hopperBins will draw full screen in this situation
+	imageServerViewHack = (imageServerViewHack > 0) ? 0 : 1;			// super hack - for now, on setting image server view, renders all hopper bins full screen
+	return true;
+}
+
+
+/////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////
+
+void Workspace::selectAllTopLevelRenderable()
+{
+	ServiceClient< Selection > sel(this);
+
+	sel->clearSelection();
+
+	for (size_t i = 0; i < numChildren(); i++) {			// 1. Top Level Only
+		Instance* child = this->getChild(i);			
+		if (dynamic_cast<IAdornable*>(child)) {			// 2. Only IAdornable
+			if (!PartInstance::getLocked(child))			// 3. Not Locked
+			{
+				sel->addToSelection(child);
+			}
+		}
+	}
+}
+
+// FUNCTION: PLAYER 0x0070ebd0
+// FUNCTION: STUDIO 0x0082bfa0
+void Workspace::joinAllHack()			// Joins all primitives - called after a file read
+{
+	world->joinAll();
+}
+
+
+template<bool make>
+static void wrapper(shared_ptr<Instance> instance)
+{
+	if (PartInstance* p = Instance::fastDynamicCast<PartInstance>(instance.get()))
+		if (make)
+			p->join();
+		else
+			p->destroyJoints();
+	else
+		instance->visitChildren(&wrapper<make>);
+}
+
+
+// FUNCTION: PLAYER 0x00712bc0
+// FUNCTION: STUDIO 0x0082fa10
+void Workspace::makeJoints(shared_ptr<const Instances> instances)
+{
+	std::for_each(instances->begin(), instances->end(), &wrapper<true>);
+}
+
+// FUNCTION: PLAYER 0x00712c50
+// FUNCTION: STUDIO 0x0082faa0
+void Workspace::breakJoints(shared_ptr<const Instances> instances)
+{
+	std::for_each(instances->begin(), instances->end(), &wrapper<false>);
+}
+
+
+// STUB: PLAYER 0x00719210
+// STUB: STUDIO 0x00835bb0
+/////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////
+
+
+void Workspace::start()
+{
+	assemble();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	RBXASSERT(!getCurrentMouseCommand()->captured());
+
+	// makes sure building tools are not greyed out
+	shared_ptr<RBX::CoreGuiService> coreGuiService = shared_from(ServiceProvider::find<RBX::CoreGuiService>(this));
+	if(coreGuiService)
+		if(RBX::ImageLabel* frame = Instance::fastDynamicCast<RBX::ImageLabel>(coreGuiService->findFirstChildByName2("Frame",true).get()))
+			frame->setZIndex(1);
+}
+
+// STUB: PLAYER 0x00719390
+// STUB: STUDIO 0x00835d30
+void Workspace::stop()
+{
+	// makes sure building tools are grayed out (not simulating, therefore building tools don't work currently)
+	shared_ptr<RBX::CoreGuiService> coreGuiService = shared_from(ServiceProvider::find<RBX::CoreGuiService>(this));
+	if(coreGuiService)
+		if(RBX::ImageLabel* frame = Instance::fastDynamicCast<RBX::ImageLabel>(coreGuiService->findFirstChildByName2("Frame",true).get()))
+			frame->setZIndex(10);
+	RBXASSERT(!getCurrentMouseCommand()->captured());
+
+	updateDistributedGameTime();
+}
+
+
+// FUNCTION: PLAYER 0x00719510
+// FUNCTION: STUDIO 0x00835eb0
+void Workspace::reset() 
+{
+	stop();
+	world->reset();
+}
+
+void Workspace::detachParent(Instance* test)
+{
+	shared_ptr<Instance> oldParent = shared_from<Instance>(test->getParent());
+
+	#ifdef _DEBUG
+		std::vector<weak_ptr<PartInstance> > parts;
+		PartInstance::findParts(test, parts);
+		RBXASSERT(parts.empty());
+	#endif
+
+	test->setParent(NULL);
+	clearEmptiedModels(oldParent);
+}
+
+// Will delete test if:
+// 1.  It is not the workspace
+// 2.  It's a model
+// 3.  It's not a character (contains no humanoid)
+// 4.  Contains no parts directly as children
+// 5.  Contains no models directly as children
+
+void Workspace::clearEmptiedModels(shared_ptr<Instance>& test)
+{
+	if (test.get() == this)	// 1.
+		return;
+
+	if (ModelInstance* model = Instance::fastDynamicCast<ModelInstance>(test.get())) // 2.
+	{
+		if (!Humanoid::modelIsCharacter(model)) // 3.
+		{
+			if (	!model->findFirstChildOfType<PartInstance>()		// 4., 5.
+				&&	!model->findFirstChildOfType<ModelInstance>()	)
+			{
+				
+
+				detachParent(model);
+			}
+		}
+	}
+	if (Accoutrement* accoutrement = Instance::fastDynamicCast<Accoutrement>(test.get()))
+	{
+		if (!accoutrement->findFirstChildOfType<PartInstance>())		// 4.
+		{
+			detachParent(accoutrement);
+		}
+	}
+	if (BackpackItem* backpackItem = Instance::fastDynamicCast<BackpackItem>(test.get()))
+	{
+		if (!backpackItem->findFirstChildOfType<PartInstance>())		// 4.
+		{
+			detachParent(backpackItem);
+		}
+	}
+}
+
+// STUB: PLAYER 0x00712dc0
+// STUB: STUDIO 0x0082fc10
+void Workspace::handleFallenParts()
+{
+	STUB(0x7d000066);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// STUB: PLAYER 0x0070ebe0
+// STUB: STUDIO 0x0082bfb0
+void Workspace::assemble()
+{
+	world->assemble();
+	RBXASSERT(world->isAssembled());
+}
+
+
+void Workspace::updateDistributedGameTime()
+{
+	RunService* runService = ServiceProvider::create<RunService>(this);
+	if (serverIsPresent(this)) {
+		setDistributedGameTime(runService->gameTime());
+	}
+	else {
+		setDistributedGameTimeNoTransmit(runService->gameTime());	// update but don't send
+	}
+}
+
+int Workspace::updatePhysicsStepsRequiredForCyclicExecutive(float timeInterval)
+{
+	return world->updateStepsRequiredForCyclicExecutive( timeInterval );
+}
+
+// STUB: PLAYER 0x00713150
+// STUB: STUDIO 0x0082ffa0
+float Workspace::physicsStep(bool longStep, float timeInterval, int numThreads)
+{
+	STUB(0x7d000065);
+	return float();
+}
+
+// Undo any stickiness here
+void Workspace::setDefaultMouseCommand()
+{
+	stickyCommand.reset();
+	setMouseCommand(shared_ptr<MouseCommand>());
+}
+
+shared_ptr<NewNullTool> newNullTool(Workspace* workspace)
+{
+	return Creatable<MouseCommand>::create<NewNullTool>(workspace);
+}
+
+// STUB: PLAYER 0x00710080
+// STUB: STUDIO 0x0082d340
+// Undo any stickiness here
+void Workspace::setNullMouseCommand()
+{
+	stickyCommand.reset();
+	currentCommand = shared_ptr<MouseCommand>(newNullTool(this));
+    updatePlayerMouseCommand();
+}
+
+void Workspace::setMouseCommand(shared_ptr<MouseCommand> newMouseCommand, bool allowPluginOverride)
+{
+	FASTLOG2(FLog::MouseCommand, "Set mouse command: %p, old command: %p", newMouseCommand.get(), currentCommand.get());
+
+	RBX::DataModel *dataModel = (DataModel*)ServiceProvider::findServiceProvider(this);
+	RBX::Plugin *activePlugin = PluginManager::singleton()->getActivePlugin(dataModel);
+
+	if ((!newMouseCommand || allowPluginOverride) && activePlugin && activePlugin->isTool())
+	{
+		FASTLOG1(FLog::MouseCommand, "Rejecting because of plugin override, plugin: %p", activePlugin);
+		return;
+	}
+	if (newMouseCommand.get() == NULL)								// The MouseCommand has been used. Get a new Tool
+	{
+		if (stickyCommand.get()) {
+			newMouseCommand = stickyCommand.get()->isSticky();	// pull a copy of the stickyCommand - returns a copy if isSticky
+			FASTLOG2(FLog::MouseCommand, "Have sticky command %p, generating new mouse command: %p", stickyCommand.get(), newMouseCommand.get() );
+		}
+	}
+	if (newMouseCommand.get()  == NULL) 
+	{
+		if (Network::Players::findLocalPlayer(this) == NULL)
+		{
+			newMouseCommand = Creatable<MouseCommand>::create<AdvArrowTool>(this);
+			FASTLOG1(FLog::MouseCommand, "Generating new arrow tool: %p", newMouseCommand.get() );
+		}
+		else
+		{
+			newMouseCommand = newNullTool(this);
+			FASTLOG1(FLog::MouseCommand, "Setting as null tool: %p", newMouseCommand.get() );
+		}
+	}
+	RBXASSERT(newMouseCommand.get());
+
+	if (newMouseCommand != currentCommand) 
+	{
+		RBXASSERT((currentCommand.get() == NULL) || !currentCommand.get()->captured());
+		FASTLOG2(FLog::MouseCommand, "Current command update, new: %p, old: %p", newMouseCommand.get(), currentCommand.get());
+		currentCommand = newMouseCommand;
+		shared_ptr<MouseCommand> sticky = newMouseCommand->isSticky();
+		if (sticky.get() != NULL)
+		{
+			FASTLOG2(FLog::MouseCommand, "Sticky command replaced too: %p, old: %p", sticky.get(), stickyCommand.get());
+			stickyCommand = sticky;
+		}
+
+		if (activePlugin && activePlugin->isTool())
+		{
+			PluginManager::singleton()->activate(NULL, dataModel);
+		}
+
+		updatePlayerMouseCommand();
+	}
+
+	FASTLOG(FLog::MouseCommand, "Set mouse command: Done");
+}
+
+void Workspace::updatePlayerMouseCommand()
+{
+	STUB(0x7d00017b);
+}
+
+void Workspace::render2d(Adorn* adorn)
+{
+	STUB(0x7d00017a);
+}
+
+ContentId Workspace::getCursor()
+{
+	if (UserInputService* userInputService = ServiceProvider::find<UserInputService>(this))
+	{
+		ContentId gameCursor = userInputService->getCurrentMouseIcon();
+		if( gameCursor.isNull() )
+		{
+			return getCurrentMouseCommand()->getCursorId();
+		}
+		return gameCursor;
+	}
+	else
+	{
+		return getCurrentMouseCommand()->getCursorId();
+	}
+}
+
+// STUB: PLAYER 0x00713ae0
+// STUB: STUDIO 0x00830930
+double Workspace::getRealPhysicsFPS(void)
+{
+	STUB(0x7d000064);
+	return double();
+}
+
+// FUNCTION: PLAYER 0x0070df50
+// FUNCTION: STUDIO 0x0082b420
+int Workspace::getPhysicsThrottling(void)
+{
+	return (int)(100 * getWorld()->getEnvironmentSpeed());
+}
+
+// STUB: PLAYER 0x0070df70
+// STUB: STUDIO 0x0082b440
+int Workspace::getNumAwakeParts(void)
+{
+    Kernel* kernel = getWorld()->getKernel();
+	int awakePartCount = 
+          kernel->numFreeFallBodies()
+		+ kernel->numContactBodies()
+		+ kernel->numJointBodies()
+		+ kernel->numRealTimeConnectors()
+		+ kernel->numLeafBodies();
+
+	return awakePartCount;
+}
+
+
+// STUB: PLAYER 0x00713b20
+// STUB: STUDIO 0x00830970
+void Workspace::render3dAdorn(Adorn* adorn)
+	{
+	STUB(0x7d000063);
+}
+
+bool Workspace::hasModalGuiObjects()
+{
+	STUB(0x7d000177);
+	return bool();
+}
+
+// STUB: PLAYER 0x00715f10
+// STUB: STUDIO 0x00832dc0
+void Workspace::requestFirstPersonCamera(bool firstPersonOn, bool cameraTransitioning, int controlMode)	
+{
+	ControllerService* service = ServiceProvider::find<ControllerService>(this);
+	if (!service) 
+		return;
+
+	UserInputBase* userInput = service->getHardwareDevice();
+	if (!userInput) 
+		return;
+
+	UserInputService* userInputService = ServiceProvider::find<UserInputService>(this);
+	if (!userInputService)
+		return;
+
+	if (getConstCamera()->getCameraType() == Camera::LOCKED_CAMERA)  // let go of mouse pan if we're in LOCKED_CAMERA mode
+	{
+		inRightMousePan = false;
+		userInputService->setMouseWrapMode(UserInputService::WRAP_AUTO);
+	}
+	else if( ( (firstPersonOn && !cameraTransitioning) || RBX::GameBasicSettings::singleton().mouseLockedInMouseLockMode() ) && !hasModalGuiObjects() )
+	{
+		userInput->centerCursor();
+		userInputService->setMouseWrapMode(UserInputService::WRAP_CENTER);
+	}
+	else if(RBX::GameBasicSettings::singleton().inHybridMode() && !inRightMousePan && !inMiddleMouseTrack)
+		userInputService->setMouseWrapMode(UserInputService::WRAP_HYBRID);
+	else 
+	{
+		if (!RBX::GameBasicSettings::singleton().inMousepanMode() && !inRightMousePan && !inMiddleMouseTrack)
+			userInputService->setMouseWrapMode(UserInputService::WRAP_AUTO);
+	}
+}
+
+void Workspace::setMiddleMouseTrack()
+{	
+	if (this->getConstCamera()->getCameraType() != Camera::LOCKED_CAMERA)
+	{
+		inMiddleMouseTrack = true;
+
+		if(UserInputService* userInputService = ServiceProvider::find<UserInputService>(this))
+			userInputService->setMouseWrapMode(UserInputService::WRAP_CENTER);
+	}
+}
+
+void Workspace::cancelMiddleMouseTrack()
+{
+	inMiddleMouseTrack = false;
+	if(!firstPersonCam) // don't change this if we are current in first person (Still need to wrap the same)
+		if(UserInputService* userInputService = ServiceProvider::find<UserInputService>(this))
+			userInputService->setMouseWrapMode(UserInputService::WRAP_AUTO);
+}
+
+void Workspace::setRightMousePan()
+{	
+	if (this->getConstCamera()->getCameraType() != Camera::LOCKED_CAMERA)
+	{
+		inRightMousePan = true;
+
+		if(UserInputService* userInputService = ServiceProvider::find<UserInputService>(this)) 
+		{
+			userInputService->setMouseWrapMode(UserInputService::WRAP_CENTER);
+		}
+	}
+}
+
+void Workspace::cancelRightMousePan()
+{
+	inRightMousePan = false;
+	if(UserInputService* userInputService = ServiceProvider::find<UserInputService>(this))
+	{
+		if(!firstPersonCam) // don't change this if we are current in first person (Still need to wrap the same)
+				userInputService->setMouseWrapMode(UserInputService::WRAP_AUTO);
+	}
+}
+
+GuiResponse Workspace::handleSurfaceGui(const UIEvent& uiEvent)
+{
+	STUB(0x7d000175);
+	return GuiResponse();
+}
+
+// STUB: PLAYER 0x00713f10
+// STUB: STUDIO 0x00830d60
+GuiResponse Workspace::process(const UIEvent& uiEvent)
+{
+	STUB(0x7d000062);
+	return GuiResponse();
+}
+
+void Workspace::setNetworkStreamingEnabled(bool value)
+{
+	bool changed = value != networkStreamingEnabled;
+	networkStreamingEnabled = value;
+	
+}
+
+void Workspace::setExperimentalSolverEnabled(bool value) 
+{ 
+	if (experimentalSolverEnabled != value)
+	{
+		experimentalSolverEnabled = value; 
+	}
+
+	if (expSolverEnabled_Replicate != experimentalSolverEnabled)
+	{
+		expSolverEnabled_Replicate = experimentalSolverEnabled;
+	}
+}
+
+void Workspace::setExpSolverEnabled_Replicate(bool value) 
+{ 
+	if (expSolverEnabled_Replicate != value)
+	{
+		expSolverEnabled_Replicate = value; 
+	}
+	if (experimentalSolverEnabled != expSolverEnabled_Replicate)
+	{
+		experimentalSolverEnabled = expSolverEnabled_Replicate; 
+	}
+
+	getWorld()->setUsingPGSSolver(expSolverEnabled_Replicate && false);
+	// Master switch used for turning on the PGS solver regardless of the Workspace toggle or code FFlag - for testing purposes
+	getWorld()->setUsingPGSSolver(getWorld()->getUsingPGSSolver() || false);
+
+	
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// A bit dangerous, but we know the runService is here during the onServiceProvider call
+
+class WorkspaceStatsItem /*- : public Stats::Item */
+{
+public:
+	WorkspaceStatsItem()
+{
+	STUB(0x7d000223);
+}
+	static shared_ptr<WorkspaceStatsItem> create(const Workspace* workspace, const World* world, const RunService* runService)
+	{
+	STUB(0x7d000222);
+	return shared_ptr<WorkspaceStatsItem>();
+}
+};
+
+
+// STUB: PLAYER 0x0071a3c0
+// STUB: STUDIO 0x00836bb0
+void Workspace::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
+{
+	STUB(0x7d00008b);
+}
+
+
+
+/*	When scripts run in the workspace
+
+	BaseScript:		Backend Processing		(runs backend)
+	LocalScript:	In local character		(runs local)
+*/
+
+// STUB: PLAYER 0x007160a0
+// STUB: STUDIO 0x00832f50
+bool Workspace::scriptShouldRun(BaseScript* script)
+{
+	STUB(0x7d000061);
+	return bool();
+}
+
+std::size_t hash_value(const TouchPair& p)
+{
+	std::size_t result = boost::hash<const RBX::PartInstance*>()(p.p1.get());
+	boost::hash_combine(result, p.p2.get());
+	boost::hash_combine(result, p.type);
+	return result;
+}	
+
+bool Workspace::experimentalSolverIsEnabled()
+{ 
+	return getWorld()->getKernel()->getUsingPGSSolver(); 
+}
+
+float Workspace::getFallenPartDestroyHeight() const
+{
+	return getWorld()->getFallenPartDestroyHeight();
+}
+
+void Workspace::setFallenPartDestroyHeight(float value)
+{
+	STUB(0x7d000263);
+}
+
+//////////////////////
+//
+// Physics analyzer
+//
+shared_ptr<const Instances> Workspace::getPhysicsAnalyzerIssue( int group )
+{
+	STUB(0x7d000262);
+	return shared_ptr<const Instances>();
+}
+
+void Workspace::setPhysicsAnalyzerBreakOnIssue( bool enable )
+{
+	STUB(0x7d000261);
+}
+
+bool Workspace::getPhysicsAnalyzerBreakOnIssue( )
+{
+	STUB(0x7d000260);
+	return bool();
+}
+
+} // namespace
+
+// Ours only (not in the 2016 file)
+namespace RBX {
 // STUB: PLAYER 0x00712a30
 // STUB: STUDIO 0x0082f880
 boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Workspace::insertContent(RBX::ContentId arg1)
@@ -349,25 +1439,11 @@ boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<b
 	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
 }
 
-// STUB: PLAYER 0x00712bc0
-// STUB: STUDIO 0x0082fa10
-void Workspace::makeJoints(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg1)
-{
-	STUB(0x82fa10);
-}
-
-// STUB: PLAYER 0x00712c50
-// STUB: STUDIO 0x0082faa0
-void Workspace::breakJoints(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg1)
-{
-	STUB(0x82faa0);
-}
-
-boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Workspace::findPartsInRegion3(RBX::Region3 arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3)
-{
-	STUB(0x7f00006d);
-	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
-}
+//- boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Workspace::findPartsInRegion3(RBX::Region3 arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3)
+//- {
+//- STUB(0x7f00006d);
+//- return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
+//- }
 
 boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Workspace::findPartsInRegion3_2013(RBX::Region3 arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3)
 {
@@ -377,11 +1453,11 @@ boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<b
 
 // STUB: PLAYER 0x00716660
 // STUB: STUDIO 0x00833410
-bool Workspace::isRegion3Empty(RBX::Region3 arg1, boost::shared_ptr<RBX::Instance> arg2)
-{
-	STUB(0x833410);
-	return bool();
-}
+//- bool Workspace::isRegion3Empty(RBX::Region3 arg1, boost::shared_ptr<RBX::Instance> arg2)
+//- {
+//- STUB(0x833410);
+//- return bool();
+//- }
 
 boost::shared_ptr<const RBX::Reflection::Tuple> Workspace::findPartOnRay(RBX::RbxRay arg1, boost::shared_ptr<RBX::Instance> arg2, bool arg3)
 {
@@ -419,79 +1495,8 @@ boost::shared_ptr<const RBX::Reflection::Tuple> Workspace::findPartOnRayWithIgno
 	return boost::shared_ptr<const RBX::Reflection::Tuple>();
 }
 
-void Workspace::doNothing(bool arg1)
-{
-	STUB(0x7f000071);
-}
-
-// STUB: PLAYER 0x0070d760
-// STUB: STUDIO 0x0082ad10
-void Workspace::zoomToExtents()
-{
-	STUB(0x82ad10);
-}
-
-// STUB: PLAYER 0x00713ae0
-// STUB: STUDIO 0x00830930
-double Workspace::getRealPhysicsFPS()
-{
-	STUB(0x830930);
-	return double();
-}
-
-// STUB: PLAYER 0x0070df50
-// STUB: STUDIO 0x0082b420
-int Workspace::getPhysicsThrottling()
-{
-	STUB(0x82b420);
-	return int();
-}
-
-// STUB: PLAYER 0x0070df70
-// STUB: STUDIO 0x0082b440
-int Workspace::getNumAwakeParts()
-{
-	STUB(0x82b440);
-	return int();
-}
-}
-
-// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
-namespace RBX {
-
-// FUNCTION: PLAYER 0x0070d700
-// FUNCTION: STUDIO 0x0082acb0
-bool Workspace::askAddChild(const Instance* instance) const
-{
-	return dynamic_cast<const IAdornable*>(instance)!=NULL;
-}
-
-
-
-
-
-
-
-
-
-// STUB: PLAYER 0x00715680
-// STUB: STUDIO 0x00832390
-Instance* Workspace::findTopInstance(Instance* context)
-{
-	RBXASSERT(getWorldIfInWorkspace(context));
-	Workspace* workspace = Workspace::getWorkspaceIfInWorkspace(context);
-	RBXASSERT(workspace);
-	RBXASSERT(workspace != context);
-
-	while (context->getParent() != workspace)
-	{
-		context = context->getParent();
-	}
-
-	return context;
-}
-
-
-
-
+//- void Workspace::doNothing(bool arg1)
+//- {
+//- STUB(0x7f000071);
+//- }
 }

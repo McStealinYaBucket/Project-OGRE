@@ -4,6 +4,7 @@
 
 #include "ReplicatorStats.h"
 #include "Replicator.h"
+#include "rbx/TaskScheduler.Job.h"
 
 namespace RBX {
 namespace Network {
@@ -76,3 +77,43 @@ DECOMP_STATIC_ASSERT(offsetof(RBX::Network::ReplicatorStats, numberOfUnsplitMess
 // 2013 has these too (named by the iOS build; bodies start from the 2016 source).
 namespace RBX { namespace Network {
 }}
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "V8Tree/Property.h"
+#include "GetTime.h"
+#include "decomp.h"
+namespace RBX { namespace Network {
+//- ReplicatorStats::PhysicsSenderStats::PhysicsSenderStats()
+//- {
+//- STUB(0x7d000129);
+//- }
+
+//- ReplicatorStats::PhysicsReceiverStats::PhysicsReceiverStats()
+//- {
+//- STUB(0x7d0000e2);
+//- }
+
+//- ReplicatorStats::PhysicsPacketDetailedStats::PhysicsPacketDetailedStats()
+//- {
+//- STUB(0x7d000128);
+//- }
+
+//- void ReplicatorStats::PhysicsPacketDetailedStats::CreateStatsItems(Stats::Item* parent) const
+//- {
+//- STUB(0x7d00007f);
+//- }
+
+void ReplicatorStats::incrementPacketsReceived(PacketType type) {
+	dataPacketReceiveTypes[type].increment();
+}
+
+void ReplicatorStats::samplePacketsReceived(PacketType type, int size) {
+	STUB(0x7d00007e);
+}
+
+void ReplicatorStats::resetSecurityTimes()
+    {
+	STUB(0x7d00007d);
+}
+}}
+// --- end of 2016 members ---

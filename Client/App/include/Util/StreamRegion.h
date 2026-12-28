@@ -230,40 +230,6 @@ namespace RBX {
 			return 1 << (3 * _PrivateConstants::kRegionSizeInVoxelsAsBitShift);
 		}
 
-		inline IdExtents regionExtentsFromContactManagerLevelAndExtents(
-				int level, ExtentsInt32 contactManagerExtents) {
-			static const int kSpatialHashMaxLevel = CONTACTMANAGER_MAXLEVELS - 1;
-
-			// Stream region extents coincide with max spatial hash buckets
-			ExtentsInt32 scaledExtents = SpatialHashStatic::scaleExtents(
-					level, kSpatialHashMaxLevel, contactManagerExtents);
-			IdExtents result;
-			result.low = Id(scaledExtents.min());
-			result.high = Id(scaledExtents.max());
-			return result;
-		}
-
-		inline bool coarseMovementCausesStreamRegionChange(
-				const ContactManagerSpatialHash::CoarseMovementCallback::UpdateInfo& info,
-				IdExtents* oldExtents, IdExtents* newExtents) {
-
-			typedef ContactManagerSpatialHash::CoarseMovementCallback::UpdateInfo UpdateInfo;
-
-			RBXASSERT_SLOW(info.updateType == UpdateInfo::UPDATE_TYPE_Change ||
-				info.updateType == UpdateInfo::UPDATE_TYPE_Insert);
-
-			(*newExtents) = regionExtentsFromContactManagerLevelAndExtents(
-					info.newLevel, info.newSpatialExtents);
-
-			if (info.updateType == UpdateInfo::UPDATE_TYPE_Change) {
-				(*oldExtents) = regionExtentsFromContactManagerLevelAndExtents(
-						info.oldLevel, info.oldSpatialExtents);
-				if ((*newExtents) == (*oldExtents)) {
-					return false;
-				}
-			}
-			return true;
-		}
 	} // StreamRegion
 
 } // RBX

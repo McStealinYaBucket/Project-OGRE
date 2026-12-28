@@ -321,7 +321,7 @@ void TaskScheduler::Thread::loop()
 
 
 // STUB: PLAYER 0x009b75f0
-// STUB: STUDIO 0x00a6fda0
+// FUNCTION: STUDIO 0x00a6fda0
 void TaskScheduler::getJobsInfo(std::vector<shared_ptr<const Job> >& result)
 {
 	RBX::mutex::scoped_lock lock(mutex);
@@ -341,7 +341,7 @@ static void setJobExtendedStatsWindow(shared_ptr<TaskScheduler::Job> job, double
 RBX::Time::Interval maxDutyCycleWindow(0.0);
 
 // STUB: PLAYER 0x009b7760
-// STUB: STUDIO 0x00a6ff10
+// FUNCTION: STUDIO 0x00a6ff10
 void TaskScheduler::setJobsExtendedStatsWindow(double seconds)
 {
 	maxDutyCycleWindow = Time::Interval(seconds);
@@ -358,7 +358,7 @@ void TaskScheduler::setJobsExtendedStatsWindow(double seconds)
 // NOTE (2013): cancelCyclicExecutive / releaseCyclicExecutive (2016) absent.
 
 // STUB: PLAYER 0x009b78f0
-// STUB: STUDIO 0x00a700a0
+// FUNCTION: STUDIO 0x00a700a0
 void TaskScheduler::getJobsByName(const std::string& name, std::vector<boost::shared_ptr<const Job> >& result)
 {
 	RBX::mutex::scoped_lock lock(mutex);

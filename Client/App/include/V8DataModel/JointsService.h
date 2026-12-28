@@ -1,51 +1,62 @@
-/* V8DataModel/JointsService.h -- October 2013 (adornable pair 0x418EA6/0x418EFE, s521+).
-   Evidence: Added 0x418EFE = Instance::onDescendantAdded first (DIRECT,
-     skips the ServiceProvider service wiring by binary design), then
-     dynamic_cast<IAdornable> the child and forward hits to the +0x74
-     collector's onRenderableDescendantAdded 0x8294AE; Removing 0x418EA6
-     = forward onRenderableDescendantRemoving 0x829624 on hits, then
-     TAIL-JUMP Instance::onDescendantRemoving (batch625).
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/JointsService.h */
+/* JointsService.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
 
 #include "V8Tree/Instance.h"
 #include "V8Tree/Service.h"
+#include "V8World/World.h"
+#include "V8DataModel/JointInstance.h"
+#include "V8DataModel/PVInstance.h"
 #include "GfxBase/IAdornable.h"
-#include "GfxBase/IAdornableCollector.h"
+#include "Util/ConcurrencyValidator.h"
+#include <boost/shared_ptr.hpp>
+#include "V8DataModel/ManualJointHelper.h"
 
 namespace RBX {
+	class IAdornableCollector;
 
-	extern const char* const sJointsService;
-
-	class JointsService
+	extern const char *const sJointsService;
+	class JointsService 
 		: public DescribedNonCreatable<JointsService, Instance, sJointsService, Reflection::ClassDescriptor::INTERNAL>
 		, public Service
 	{
-	public:
-		JointsService() : adornableCollector(NULL) {}
-
-		// Render-side collector for adornable descendants. Set by the
-		// render engine (writer unmapped -- TODO); NULL until set. The
-		// binary never null-checks the slot, neither do the overrides
-		// (a hit with no collector AVs binary-identically).
-		void setAdornableCollector(IAdornableCollector* collector) { adornableCollector = collector; }
-
-		/*override*/ void onDescendantAdded(Instance* descendant);
-		/*override*/ void onDescendantRemoving(const shared_ptr<Instance>& descendant);
-
 	private:
-		// Binary +0x74 role (offset model-relative here).
-		IAdornableCollector* adornableCollector;
-	private:
-		char unk_68[0x88];	// 2013 size 0xf0 (create<JointsService>); fields not decompiled
+		typedef DescribedNonCreatable<JointsService, Instance, sJointsService, Reflection::ClassDescriptor::INTERNAL> Super;
+		ConcurrencyValidator concurrencyValidator;
+		rbx::signals::scoped_connection postInertJointConnection;
+		rbx::signals::scoped_connection postDestroyJointConnection;
+		rbx::signals::scoped_connection autoJoinConnection;
+		rbx::signals::scoped_connection autoDestroyConnection;
 
+		//////////////////////////////////////
+		// Instance
+		//
+		/*override*/ void onDescendantAdded(Instance* instance);
+		/*override*/ void onDescendantRemoving(const shared_ptr<Instance>& instance);
+		/*override*/ bool askAddChild(const Instance* instance) const {
+			return Instance::fastDynamicCast<JointInstance>(instance)!=NULL;
+		}
+		/*override*/ void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider);
+
+		void onPostInsertJoint(Joint* joint, Primitive* unGroundedPrim, std::vector<Primitive*>& combiRoots);
+		void onPostRemoveJoint(Joint* joint, std::vector<Primitive*>& prim0Roots, std::vector<Primitive*>& prim1Roots);
+		void onAutoJoin(Joint* joint);
+		void onAutoDestroy(Joint* joint);
+
+		boost::shared_ptr<IAdornableCollector> adornableCollector;
+        ManualJointHelper manualJointHelper;
+        boost::shared_ptr<PVInstance> joinAfterMoveInstance;
+        boost::shared_ptr<PVInstance> joinAfterMoveTarget;
 	public:
-		void setJoinAfterMoveInstance(boost::shared_ptr<RBX::Instance> arg1);
-		void setJoinAfterMoveTarget(boost::shared_ptr<RBX::Instance> arg1);
-		void showPermissibleJoints();
-		void createJoinAfterMoveJoints();
-		void clearJoinAfterMoveJoints();
+		World* world;
+		JointsService();
+
+        void setJoinAfterMoveInstance(shared_ptr<Instance> value);
+        void setJoinAfterMoveTarget(shared_ptr<Instance> value);
+        void showPermissibleJoints(void);
+        void createJoinAfterMoveJoints(void);
+        void clearJoinAfterMoveJoints(void);
 	};
 
-} // namespace RBX
+} // namespace

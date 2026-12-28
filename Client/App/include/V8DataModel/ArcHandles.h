@@ -1,46 +1,75 @@
-/* V8DataModel/ArcHandles.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<ArcHandles, HandlesBase> 0x273DBC;
-     sArcHandles = "ArcHandles".
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/ArcHandles.h */
+/* ArcHandles.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2009 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
+#include "Util/G3DCore.h"
+#include "V8Tree/Instance.h"
 
 #include "V8DataModel/HandlesBase.h"
+#include "V8DataModel/EventReplicator.h"
+#include "GfxBase/IAdornable.h"
 #include "Util/Axes.h"
 
-namespace RBX {
+#include "AppDraw/HandleType.h"
 
+namespace RBX
+{
 	extern const char* const sArcHandles;
 
 	class ArcHandles
 		: public DescribedCreatable<ArcHandles, HandlesBase, sArcHandles>
 	{
+	private:
+		typedef DescribedCreatable<ArcHandles, HandlesBase, sArcHandles> Super;
 	public:
 		ArcHandles();
-		~ArcHandles();
-	public:
-		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		char unk_88[0x18];
-		rbx::remote_signal<void (G3D::Vector3::Axis)> mouseEnterSignal;	// +0xa0
-		rbx::remote_signal<void (G3D::Vector3::Axis)> mouseLeaveSignal;	// +0xa8
-		rbx::remote_signal<void (G3D::Vector3::Axis, float, float)> mouseDragSignal;	// +0xb0
-		rbx::remote_signal<void (G3D::Vector3::Axis)> mouseButton1DownSignal;	// +0xb8
-		rbx::remote_signal<void (G3D::Vector3::Axis)> mouseButton1UpSignal;	// +0xc0
-		int mouseEnterConnectionCount;	// +0xc8
-		char unk_cc[0x1c];
-		int mouseLeaveConnectionCount;	// +0xe8
-		char unk_ec[0x1c];
-		int mouseDragConnectionCount;	// +0x108
-		char unk_10c[0x1c];
-		int mouseButton1DownConnectionCount;	// +0x128
-		char unk_12c[0x1c];
-		int mouseButton1UpConnectionCount;	// +0x148
-		char unk_14c[0x20];
 
-	public:
-		RBX::Axes getAxes() const;
-		void setAxes(RBX::Axes value);
+		rbx::remote_signal<void(RBX::Vector3::Axis)>				mouseEnterSignal;
+		rbx::remote_signal<void(RBX::Vector3::Axis)>				mouseLeaveSignal;	
+		rbx::remote_signal<void(RBX::Vector3::Axis,float,float)>	mouseDragSignal;
+		rbx::remote_signal<void(RBX::Vector3::Axis)>				mouseButton1DownSignal;
+		rbx::remote_signal<void(RBX::Vector3::Axis)>				mouseButton1UpSignal;	
+
+		DECLARE_EVENT_REPLICATOR_SIG(ArcHandles,MouseEnter,		void(RBX::Vector3::Axis));
+		DECLARE_EVENT_REPLICATOR_SIG(ArcHandles,MouseLeave,		void(RBX::Vector3::Axis));
+		//- DECLARE_EVENT_REPLICATOR_SIG(ArcHandles,MouseDrag,		void(RBX::Vector3::Axis,float,float));
+		DECLARE_EVENT_REPLICATOR_SIG(ArcHandles,MouseButton1Down,	void(RBX::Vector3::Axis));
+		DECLARE_EVENT_REPLICATOR_SIG(ArcHandles,MouseButton1Up,	void(RBX::Vector3::Axis));
+		
+		void	setAxes(Axes value);
+		Axes	getAxes() const { return axes; }
+
+		////////////////////////////////////////////////////////////////////////////////////
+		// 
+		// Instance
+		/*override*/ void onPropertyChanged(const Reflection::PropertyDescriptor& descriptor);
+		
+
+		////////////////////////////////////////////////////////////////////////////////////
+		// 
+		// GuiBase
+//- /*override*/ GuiResponse process(const UIEvent& uiEvent);
+
+		////////////////////////////////////////////////////////////////////////////////////
+		// 
+		// HandlesBase
+		/*override*/ RBX::HandleType getHandleType() const;
+
+	protected:
+		////////////////////////////////////////////////////////////////////////////////////
+		// 
+		// HandlesBase
+		/*override*/ int getHandlesNormalIdMask() const;
+		/*override*/ void setServerGuiObject();
+
+	private:
+		Axes axes;
+
+
+	private:
+		char m_unplaced[32];		// 2013 size (operator new); fields not placed
 	};
 
-} // namespace RBX
+}
+
+

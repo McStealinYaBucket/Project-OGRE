@@ -29,6 +29,7 @@
 
 #include "G3D/CoordinateFrame.h"
 #include "rbx/rbxtime.h"
+#include <boost/circular_buffer.hpp>
 
 namespace RBX {
 
@@ -79,21 +80,20 @@ namespace RBX {
 		float getSampleInterval() const;
 
 	private:
-		const FrameInfo& frameAt(int logical) const;
-		FrameInfo& frameAt(int logical);
-
-		G3D::CoordinateFrame renderedFrame;
-		Time prevLocal;
-		Time prevRemote;
-		double sampleAccum;
-		unsigned char flagA;
-		bool needsCompute;
-		Time::Interval lastDelta;
-		double rateAdjust;
-		// Fixed ring (see header note); logical 0..size-1 oldest->newest.
-		FrameInfo history[NUM_HISTORY];
-		int historySize;
-		int historyBack;
+		G3D::CoordinateFrame renderedFrame;		// 0x00
+		Time prevLocal;							// 0x30
+		Time prevRemote;						// 0x38
+		double sampleAccum;						// 0x40
+		unsigned char flagA;					// 0x48
+		bool needsCompute;						// 0x49
+		int uiStepId;							// 0x4c
+		Time::Interval lastDelta;				// 0x50
+		double rateAdjust;						// 0x58
+		boost::circular_buffer_space_optimized<FrameInfo> frameInfos;	// 0x60 (capacity 5 at 0x78)
+	public:
+		int getUiStepId() const { return uiStepId; }
+		void setUiStepId(int id) { uiStepId = id; }
+		G3D::CoordinateFrame getLastComputedValue() const { return renderedFrame; }
 	};
 
 } // namespace RBX

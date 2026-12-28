@@ -14,13 +14,13 @@
 #include "Util/FastFlags.h"
 #include "rbx/Debug.h"
 #include "FastLog.h"
+#include "FastLog.h"
+DYNAMIC_FASTFLAG(OrthonormalizeJointCoords)
+FASTFLAG(PhysicsAllowAutoJointsWithSmallParts_DE6056)
 
 LOGGROUP(JointLifetime)
 using G3D::CoordinateFrame;	// "jointCoord0 == CoordinateFrame()" (:77/:78)
 namespace RBX {
-
-
-
 
 
 
@@ -256,11 +256,15 @@ namespace RBX {
 	}
 
 	// mac: 0x575CA0 / 0x575B7C (112B each, batch218).
+	// FUNCTION: PLAYER 0x008ea6a0
+	// FUNCTION: STUDIO 0x00a088b0
 	AnchorJoint::AnchorJoint(Primitive* prim)
 		: Joint(prim, NULL, G3D::CoordinateFrame(), G3D::CoordinateFrame())
 	{
 	}
 
+	// FUNCTION: PLAYER 0x008ea6e0
+	// FUNCTION: STUDIO 0x00a088f0
 	FreeJoint::FreeJoint(Primitive* prim)
 		: Joint(prim, NULL, G3D::CoordinateFrame(), G3D::CoordinateFrame())
 	{
@@ -286,7 +290,6 @@ namespace RBX {
 		}
 		return answer;
 	}
-
 	// FUNCTION: PLAYER 0x00820e70
 	// FUNCTION: STUDIO 0x00914520
 	static int biggerJointSize2(const Joint* j0, const Joint* j1)
@@ -303,17 +306,14 @@ namespace RBX {
 			return 0;
 		}
 	}
-
 	// FUNCTION: PLAYER 0x0081fb50
 	// FUNCTION: STUDIO 0x00913200
 	static int biggerJointGuid2(const Joint* j0, const Joint* j1)
 	{
 		const Guid* j00 = &j0->getPrim0()->getGuid();
 		const Guid* j10 = &j1->getPrim0()->getGuid();
-
 		const Guid* j01 = j0->getPrim1() ? &j0->getPrim1()->getGuid() : NULL;
 		const Guid* j11 = j1->getPrim1() ? &j1->getPrim1()->getGuid() : NULL;
-
 		int answer = Guid::compare(j00, j01, j10, j11);
 		RBXASSERT(answer == Guid::compare(j01, j00, j10, j11));
 		RBXASSERT(answer == Guid::compare(j00, j01, j11, j10));
@@ -420,8 +420,8 @@ namespace RBX {
 namespace RBX {
 namespace Reflection {
 
-// FUNCTION: PLAYER 0x00821b30
-// FUNCTION: STUDIO 0x00915200
+// STUB: PLAYER 0x00821b30
+// STUB: STUDIO 0x00915200
 template<>
 EnumDesc<Joint::JointType>::EnumDesc()
 	: EnumDescriptor("JointType", typeid(Joint::JointType))
@@ -464,3 +464,276 @@ NormalId Joint::getNormalId(int i) const
 
 
 }
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "V8World/Tolerance.h"
+#include "V8World/PrismPoly.h"
+#include "V8World/PyramidPoly.h"
+#include "V8World/ParallelRampPoly.h"
+#include "V8World/RightAngleRampPoly.h"
+#include "V8World/CornerWedgePoly.h"
+#include "V8World/WedgePoly.h"
+#include "decomp.h"
+namespace RBX {
+// STUB: PLAYER 0x0081f9e0
+// STUB: STUDIO 0x00913080
+CoordinateFrame Joint::getJointWorldCoord(int i) 
+{
+	RBXASSERT(getPrimitive(i));
+	Primitive* p = getPrimitive(i);
+	return p ? getPrimitive(i)->getCoordinateFrame() * getJointCoord(i) : CoordinateFrame();
+}
+
+void Joint::setJointCoord(int i, const CoordinateFrame& c)
+{
+	if (c != getJointCoord(i)) {
+		if (i == 0) {
+			jointCoord0 = c;
+			if (DFFlag::OrthonormalizeJointCoords)
+				Math::orthonormalizeIfNecessary(jointCoord0.rotation);
+			
+		}
+		else {
+			jointCoord1 = c;
+			if (DFFlag::OrthonormalizeJointCoords)
+				Math::orthonormalizeIfNecessary(jointCoord1.rotation);
+		}
+		
+		if (World* world = findWorld())	{
+			world->jointCoordsChanged(this);
+		}
+	}
+}
+
+//- bool Joint::canBuildJointTight(
+//- Primitive* p0,
+//- Primitive* p1,
+//- NormalId nId0,
+//- NormalId nId1)
+//- {
+//- STUB(0x7d000010);
+//- }
+
+// FUNCTION: PLAYER 0x0081fd30
+// FUNCTION: STUDIO 0x009133e0
+bool Joint::FaceVerticesOverlapped( const Primitive* p0, size_t face0Id, const Primitive* p1, size_t face1Id, float adjustPartTolerance )
+{
+	// The input "adjustPartTolerance" is used to more liberally or conservatively detect overlap.
+	// It has the effect of slightly shrinking or expanding a part to more/less readily get overlap.
+	int numVertsInface0 = p0->getConstGeometry()->getNumVertsInSurface(face0Id);
+	for( int i = 0; i < numVertsInface0; ++i )
+	{
+		Vector3 p0VertInp0 = p0->getConstGeometry()->getSurfaceVertInBody(face0Id, i) * adjustPartTolerance;
+		Vector3 p0VertInWorld = p0->getCoordinateFrame().pointToWorldSpace(p0VertInp0);
+		Vector3 p0VertInp1 = p1->getCoordinateFrame().pointToObjectSpace(p0VertInWorld);
+
+		if( p1->getConstGeometry()->vertOverlapsFace(p0VertInp1, face1Id) )
+			return true;
+	}
+
+	// Now test snap verts in drag face
+	int numVertsInface1 = p1->getConstGeometry()->getNumVertsInSurface(face1Id);
+	for( int i = 0; i < numVertsInface1; ++i )
+	{
+		Vector3 p1VertInp1 = p1->getConstGeometry()->getSurfaceVertInBody(face1Id, i) * adjustPartTolerance;
+		Vector3 p1VertInWorld = p1->getCoordinateFrame().pointToWorldSpace(p1VertInp1);
+		Vector3 p1VertInp0 = p0->getCoordinateFrame().pointToObjectSpace(p1VertInWorld);
+
+		if( p0->getConstGeometry()->vertOverlapsFace(p1VertInp0, face0Id) )
+			return true;
+	}
+
+	return false;
+
+}
+
+// FUNCTION: PLAYER 0x00820110
+// FUNCTION: STUDIO 0x009137c0
+bool Joint::FaceEdgesOverlapped( const Primitive* p0, size_t face0Id, const Primitive* p1, size_t face1Id, float adjustPartTolerance )
+{
+	// The input "adjustPartTolerance" is used to more liberally or conservatively detect overlap.
+	// It has the effect of slightly shrinking or expanding a part to more/less readily get overlap.
+	const float distanceTolerance = 1e-5;
+	const float largeDistance = 1e6;
+	int numVertsInface0 = p0->getConstGeometry()->getNumVertsInSurface(face0Id);
+	int numVertsInface1 = p1->getConstGeometry()->getNumVertsInSurface(face1Id);
+
+	for( int i = 0; i < numVertsInface0-1; ++i )
+	{	
+		// line segment from A to B
+		Vector3 face0VertInp0_A = p0->getConstGeometry()->getSurfaceVertInBody(face0Id, i);
+		Vector3 face0VertInWorld_A = p0->getCoordinateFrame().pointToWorldSpace(face0VertInp0_A);
+		Vector3 face0VertInp1_A = p1->getCoordinateFrame().pointToObjectSpace(face0VertInWorld_A);
+		Vector3 face0VertInp0_B = p0->getConstGeometry()->getSurfaceVertInBody(face0Id, i+1);
+		Vector3 face0VertInWorld_B = p0->getCoordinateFrame().pointToWorldSpace(face0VertInp0_B);
+		Vector3 face0VertInp1_B = p1->getCoordinateFrame().pointToObjectSpace(face0VertInWorld_B);
+
+		for( int j = 0; j < numVertsInface1-1; ++j )
+		{	
+			Vector3 face1VertInp1_A = p1->getConstGeometry()->getSurfaceVertInBody(face1Id, j);
+			Vector3 face1VertInp1_B = p1->getConstGeometry()->getSurfaceVertInBody(face1Id, j+1);
+			
+			float distance = largeDistance;
+			bool crossing = Math::lineSegmentDistanceIfCrossing(face0VertInp1_A, face0VertInp1_B, face1VertInp1_A, face1VertInp1_B, distance, adjustPartTolerance);
+
+			if( crossing && distance < distanceTolerance )
+				return true;
+		}
+
+		// Check last pair of p1-face1 verts
+		Vector3 face1VertInp1_A = p1->getConstGeometry()->getSurfaceVertInBody(face1Id, numVertsInface1-1);
+		Vector3 face1VertInp1_B = p1->getConstGeometry()->getSurfaceVertInBody(face1Id, 0);
+
+		float distance = largeDistance;
+		bool crossing = Math::lineSegmentDistanceIfCrossing(face0VertInp1_A, face0VertInp1_B, face1VertInp1_A, face1VertInp1_B, distance, adjustPartTolerance);
+
+		if( crossing && distance < distanceTolerance )
+			return true;
+	}
+
+	// Now check last pair of p0-face0 verts with all pairs of p1-face1 verts.
+	Vector3 face0VertInp0_A = p0->getConstGeometry()->getSurfaceVertInBody(face0Id, numVertsInface0-1);
+	Vector3 face0VertInWorld_A = p0->getCoordinateFrame().pointToWorldSpace(face0VertInp0_A);
+	Vector3 face0VertInp1_A = p1->getCoordinateFrame().pointToObjectSpace(face0VertInWorld_A);
+	Vector3 face0VertInp0_B = p0->getConstGeometry()->getSurfaceVertInBody(face0Id, 0);
+	Vector3 face0VertInWorld_B = p0->getCoordinateFrame().pointToWorldSpace(face0VertInp0_B);
+	Vector3 face0VertInp1_B = p1->getCoordinateFrame().pointToObjectSpace(face0VertInWorld_B);
+
+	for( int j = 0; j < numVertsInface1-1; ++j )
+	{	
+		Vector3 face1VertInp1_A = p1->getConstGeometry()->getSurfaceVertInBody(face1Id, j);
+		Vector3 face1VertInp1_B = p1->getConstGeometry()->getSurfaceVertInBody(face1Id, j+1);
+		
+		float distance = largeDistance;
+		bool crossing = Math::lineSegmentDistanceIfCrossing(face0VertInp1_A, face0VertInp1_B, face1VertInp1_A, face1VertInp1_B, distance, adjustPartTolerance);
+
+		if( crossing && distance < distanceTolerance )
+			return true;
+	}
+
+	// Check last pair of p1-face1 verts
+	Vector3 face1VertInp1_A = p1->getConstGeometry()->getSurfaceVertInBody(face1Id, numVertsInface1-1);
+	Vector3 face1VertInp1_B = p1->getConstGeometry()->getSurfaceVertInBody(face1Id, 0);
+
+	float distance = largeDistance;
+	bool crossing = Math::lineSegmentDistanceIfCrossing(face0VertInp1_A, face0VertInp1_B, face1VertInp1_A, face1VertInp1_B, distance, adjustPartTolerance);
+
+	if( crossing && distance < distanceTolerance )
+		return true;
+
+	// no overlap found.
+	return false;
+}
+
+bool Joint::findTouchingSurfacesConvex( const Primitive& p0, size_t& face0Id, const Primitive& p1, size_t& face1Id )
+{
+	// find the touching surfaces
+	// for each pair of surfaces, check passing of these required conditions
+	// 1. parallel
+	// 2. overlapping
+	// 3. within distance tolerance
+	
+	for( face0Id = 0; face0Id < (size_t)p0.getConstGeometry()->getNumSurfaces(); face0Id++ )
+	{
+		for( face1Id = 0; face1Id < (size_t)p1.getConstGeometry()->getNumSurfaces(); face1Id++ )
+		{
+			CoordinateFrame face0Coord = p0.getCoordinateFrame() * p0.getConstGeometry()->getSurfaceCoordInBody(face0Id);
+			CoordinateFrame face1Coord = p1.getCoordinateFrame() * p1.getConstGeometry()->getSurfaceCoordInBody(face1Id);
+
+			Vector3 p0ZInWorld = face0Coord.vectorToWorldSpace(Vector3::unitZ());
+			Vector3 p0ZInP1 = face1Coord.vectorToObjectSpace(p0ZInWorld);
+			if( fabs(1.0f + p0ZInP1.dot(Vector3::unitZ())) > Tolerance::jointAngleMax() )
+				continue;
+
+			if( !Joint::FacesOverlapped(&p0, face0Id, &p1, face1Id, 0.99f) )
+				continue;
+
+			//if distance b/t faces is outside tolerance
+			//Vector3 face0OriginWorld = face0Coord.translation;
+			Vector3 face1OriginWorld = face1Coord.translation;
+			Vector3 face1OriginInface0Coord = face0Coord.pointToObjectSpace(face1OriginWorld);
+
+			// if the z distance (in face0 coord system) of the face1 origin is more than the distance tolerance, return false.
+			// Scale tolerance up by factor of two for special shapes due to less precise face alignment.
+			if( fabs(face1OriginInface0Coord.z) > 2.0 * Tolerance::jointPlanarMax() )
+				continue;
+			
+			// found a contacting pair	
+			return true;
+		}
+	}
+
+	// Nothing found
+	return false;
+}
+
+RBX::SurfaceType Joint::getSurfaceTypeFromNormal( const Primitive& primitive, const NormalId& normalId )
+{
+	size_t convertedFaceId = primitive.getConstGeometry()->getFaceFromLegacyNormalId( normalId );
+	return ( primitive.getSurfaceType( (NormalId)convertedFaceId ) );
+}
+
+bool Joint::compatibleForHingeAutoJoint( const Primitive& p0, size_t& face0Id, const Primitive& p1, size_t& face1Id )
+{
+	// To Do ************** Upgrade this so we are not using NormalId for determining surface type
+	SurfaceType t0 = getSurfaceTypeFromNormal(p0, (NormalId)face0Id);
+	SurfaceType t1 = getSurfaceTypeFromNormal(p1, (NormalId)face1Id);
+	return ((t0 == ROTATE) || (t1 == ROTATE) || (t0 == ROTATE_P) || (t1 == ROTATE_P) || (t0 == ROTATE_V) || (t1 == ROTATE_V));
+}
+
+bool Joint::compatibleForGlueAutoJoint( const Primitive& p0, size_t& face0Id, const Primitive& p1, size_t& face1Id )
+{
+	// To Do ************** Upgrade this so we are not using NormalId for determining surface type
+	SurfaceType t0 = getSurfaceTypeFromNormal(p0, (NormalId)face0Id);
+	SurfaceType t1 = getSurfaceTypeFromNormal(p1, (NormalId)face1Id);
+	return ((t0 == GLUE) || (t1 == GLUE));
+}
+
+bool Joint::compatibleForWeldAutoJoint( const Primitive& p0, size_t& face0Id, const Primitive& p1, size_t& face1Id )
+{
+	// To Do ************** Upgrade this so we are not using NormalId for determining surface type
+	SurfaceType t0 = getSurfaceTypeFromNormal(p0, (NormalId)face0Id);
+	SurfaceType t1 = getSurfaceTypeFromNormal(p1, (NormalId)face1Id);
+	return ((t0 == WELD) || (t1 == WELD));
+}
+
+bool Joint::compatibleForStudAutoJoint( const Primitive& p0, size_t& face0Id, const Primitive& p1, size_t& face1Id )
+{
+	// To Do ************** Upgrade this so we are not using NormalId for determining surface type
+	SurfaceType t0 = getSurfaceTypeFromNormal(p0, (NormalId)face0Id);
+	SurfaceType t1 = getSurfaceTypeFromNormal(p1, (NormalId)face1Id);
+	bool compatibleForSnap =  (	((t0 == STUDS) && (t1 == INLET))
+		||	((t0 == INLET) && (t1 == STUDS))	
+		||  ((t0 == UNIVERSAL) && (t1 == UNIVERSAL))
+		||  ((t0 == UNIVERSAL) && (t1 == INLET || t1 == STUDS))
+		||  ((t0 == INLET || t0 == STUDS) && (t1 == UNIVERSAL)));
+
+
+	return compatibleForSnap;
+}
+
+bool Joint::inCompatibleForAnyJoint( const Primitive& p0, size_t& face0Id, const Primitive& p1, size_t& face1Id )
+{
+	// To Do ************** Upgrade this so we are not using NormalId for determining surface type
+	SurfaceType t0 = getSurfaceTypeFromNormal(p0, (NormalId)face0Id);
+	SurfaceType t1 = getSurfaceTypeFromNormal(p1, (NormalId)face1Id);
+	bool inCompatible =	(	((t0 == STUDS) && (t1 != INLET)) 
+		||	((t1 == STUDS) && (t0 != INLET))
+		||	((t0 == UNIVERSAL) && ((t1 != STUDS) && (t1 != INLET)))
+		||	((t1 == UNIVERSAL) && ((t0 != STUDS) && (t0 != INLET))));
+
+	return inCompatible;
+}
+
+bool Joint::positionedForStudAutoJoint( const Primitive& p0, size_t& face0Id, const Primitive& p1, size_t& face1Id )
+{
+	// To Do  ************** For now this only checks for parallel stud/inlet/universal, but does not check on versus off grid
+	CoordinateFrame p0SurfaceCoords = p0.getCoordinateFrame() * p0.getConstGeometry()->getSurfaceCoordInBody(face0Id);
+	CoordinateFrame p1SurfaceCoords = p1.getCoordinateFrame() * p1.getConstGeometry()->getSurfaceCoordInBody(face1Id);
+
+	bool aligned = Math::fuzzyAxisAligned(p0SurfaceCoords.rotation, p1SurfaceCoords.rotation, Tolerance::jointAngleMax());
+
+	return aligned;
+}
+}
+// --- end of 2016 members ---

@@ -139,3 +139,44 @@ void ItemQueue::push_front(Item* item)
 }
 
 }}	// namespace
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "streaming.h"
+#include "decomp.h"
+namespace RBX { namespace Network {
+void Item::readItemType(RakNet::BitStream& stream, Item::ItemType& value)
+{
+	STUB(0x7d000024);
+}
+
+bool ItemQueue::validate() const 
+{
+	return true;
+}
+
+//- size_t ItemQueue::size() const
+//- {
+//- STUB(0x7d000023);
+//- }
+
+RBX::Time ItemQueue::head_time() const
+{
+	if (itemList.empty())
+		return RBX::Time();
+
+	return itemList.front().timestamp;
+}
+
+//- void ItemQueue::clear()
+//- {
+//- STUB(0x7d000022);
+//- }
+
+void ItemQueue::push_front_preserve_timestamp(Item* item)
+{
+	RBXASSERT(preValidate(5));
+	itemList.push_front(*item);
+	RBXASSERT(postValidate(5));
+}
+}}
+// --- end of 2016 members ---

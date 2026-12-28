@@ -8,14 +8,19 @@
    2016 renderable flag and the connections map are not 2013's +0xcc and +0xe0. */
 
 #pragma once
+#include "V8Tree/Instance.h"
+#include "V8Tree/Service.h"
 
 #include "V8DataModel/GuiLayerCollector.h"
+#include "decomp.h"
 #include "V8DataModel/InputObject.h"
 #include "Util/HeartbeatInstance.h"
 #include "G3D/Vector2int16.h"
 
 #include <map>
 #include <vector>
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -63,6 +68,26 @@ namespace RBX {
 		std::map<const Name*, InputObject::UserInputState> m_unk0xe0;  // 0xe0
 	public:
 		bool askSetParent(const Instance* instance) const;
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void onDescendantAdded(Instance* instance);
+		void onDescendantRemoving(const shared_ptr<Instance>& instance);
+		bool shouldRender2d() const { return renderable; }
+		void render2d(Adorn* adorn);
+		void render2dContext(Adorn* adorn, const Instance* context);
+		//- GuiResponse process(const UIEvent& uiEvent);
+		//- GuiResponse processGesture(const UserInputService::Gesture gesture, shared_ptr<const RBX::Reflection::ValueArray> touchPositions, shared_ptr<const Reflection::Tuple> args);
+		Vector2 getAbsolutePosition() const;
+		const Rect2D& getViewport() const {
+	STUB(0x7d00005e);
+	static Rect2D value; return value;
+}
+		bool hasModalDialog();
+		bool canProcessMeAndDescendants() const;
+		void setBufferedViewport(Rect2D newViewport);
+		bool removeModalButton(RBX::GuiButton* guiButton);
+		bool insertModalButton(RBX::GuiButton* guiButton);
+		void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider);
+	// --- end of 2016 members ---
 	};
 
 	// Out-of-line copies the original emitted in this class's .obj (the Described ctor its ctors call).

@@ -1,40 +1,84 @@
-/* V8DataModel/Pose.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<Pose, Instance> 0x421694;
-     sPose = "Pose".
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/Pose.h */
-
+/* Pose.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 #pragma once
+#include "Util/G3DCore.h"
 
 #include "V8Tree/Instance.h"
+#include "decomp.h"
+#include "V8DataModel/Pose.h"
 
 namespace RBX {
 
-	extern const char* const sPose;
+	class Keyframe;
+	extern const char *const sPose;
 
 	class Pose
 		: public DescribedCreatable<Pose, Instance, sPose>
 	{
 	public:
+		enum PoseEasingStyle
+		{
+			POSE_EASING_STYLE_LINEAR = 0,
+			POSE_EASING_STYLE_CONSTANT,
+			POSE_EASING_STYLE_ELASTIC,
+			POSE_EASING_STYLE_CUBIC,
+			POSE_EASING_STYLE_BOUNCE
+		};
+		enum PoseEasingDirection
+		{
+			POSE_EASING_DIRECTION_IN,
+			POSE_EASING_DIRECTION_OUT,
+			POSE_EASING_DIRECTION_IN_OUT
+		};
+	private:
+		typedef DescribedCreatable<Pose, Instance, sPose> Super;
+	protected:
+		CoordinateFrame coordinateFrame;
+		float weight;
+		float maskWeight;
+		Keyframe* findKeyframeParent();
+		void invalidate();
+	public:
 		Pose();
-	public:
-		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		G3D::CoordinateFrame coordinateFrame;	// +0x60
-		float weight;	// +0x90
-		float maskWeight;	// +0x94
+		const CoordinateFrame& getCoordinateFrame() const { return coordinateFrame; }
+		void setCoordinateFrame(const CoordinateFrame& value);
 
-	public:
-		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getSubPoses();
-		void addSubPose(boost::shared_ptr<RBX::Instance> arg1);
-		void removeSubPose(boost::shared_ptr<RBX::Instance> arg1);
-		G3D::CoordinateFrame getCoordinateFrame() const;
-		void setCoordinateFrame(G3D::CoordinateFrame value);
-		float getWeight() const;
+		shared_ptr<const Instances> getSubPoses();
+		void addSubPose(shared_ptr<Instance>);
+		void removeSubPose(shared_ptr<Instance>);
+
+		float getWeight() const { return weight; }
 		void setWeight(float value);
-		float getMaskWeight() const;
+
+		float getMaskWeight() const { return maskWeight; }
 		void setMaskWeight(float value);
-	public:
-		bool askAddChild(const Instance* instance) const;
+
+		PoseEasingStyle getEasingStyle() const {
+	STUB(0x7d000002);
+	return PoseEasingStyle();
+}
+		void setEasingStyle(PoseEasingStyle value);
+
+		PoseEasingDirection getEasingDirection() const {
+	STUB(0x7d000001);
+	return PoseEasingDirection();
+}
+		void setEasingDirection(PoseEasingDirection value);
+
+		/*override*/ bool askAddChild(const Instance* instance) const 
+		{ 
+			return Instance::fastDynamicCast<Pose>(instance) != NULL; 
+		}
+
+		/*override*/ void onChildAdded(Instance* child)
+		{
+			invalidate();
+		}
+		/*override*/ void onChildRemoved(Instance* child)
+		{
+			invalidate();
+		}
+		/*override*/ void verifySetAncestor(const Instance* const newParent, const Instance* const instanceGettingNewParent) const;
 	};
 
-} // namespace RBX
+} // namespace

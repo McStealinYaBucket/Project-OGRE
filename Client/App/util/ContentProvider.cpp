@@ -649,7 +649,7 @@ namespace RBX {
 
 	// mac: 0x60CF86: id -> a local file path (hash-file registration on demand).
 	// FUNCTION: PLAYER 0x00666e10
-	// FUNCTION: STUDIO 0x00791350
+	// STUB: STUDIO 0x00791350
 	std::string ContentProvider::getFile(ContentId id)
 	{
 		CachedContent item;

@@ -37,3 +37,18 @@ Replicator::MarkerItem::MarkerItem(Replicator* replicator, long id)
 
 } // namespace Network
 } // namespace RBX
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "Item.h"
+#include "Replicator.h"
+#include "Replicator.StreamJob.h"
+#include "BitStream.h"
+#include <string>
+#include "decomp.h"
+namespace RBX { namespace Network {
+//- shared_ptr<DeserializedItem> Replicator::MarkerItem::read(Replicator& replicator, RakNet::BitStream& bitStream)
+//- {
+//- STUB(0x7d000033);
+//- }
+}}
+// --- end of 2016 members ---

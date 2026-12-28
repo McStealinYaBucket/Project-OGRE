@@ -32,6 +32,7 @@
    assert strings: Body.cpp:35-38) */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
 #include "decomp.h"
 #include "Util/IndexedTree.h"
@@ -45,6 +46,8 @@
 #include "G3D/CoordinateFrame.h"
 #include "G3D/Matrix3.h"
 #include "G3D/Vector3.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -343,6 +346,71 @@ namespace RBX {
 		void onParentChanged(IndexedTree* oldParent);
 		void onChildAdded(IndexedTree* child);
 		void onChildRemoved(IndexedTree* child);
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		static void initStaticData();
+		const CoordinateFrame& getConstMeInParent() const {
+			RBXASSERT(getConstParent());
+			RBXASSERT(!getConstLink());				// fails if linked (i.e. only works in same clump);
+			return meInParent;
+			}
+		bool pvIsUpToDate() const {
+	STUB(0x7d00008d);
+	return bool();
+}
+		const Body* calcRootConst() const	{return getConstParent() ? getConstParent()->calcRootConst() : this;}
+		void setUID( boost::uint64_t _uid );
+		boost::uint64_t getUID() const {
+	STUB(0x7d00008c);
+	return boost::uint64_t();
+}
+		void setGuidIndex( int _guidIndex ) {
+	STUB(0x7d00008b);
+}
+		int getGuidIndex() const {
+	STUB(0x7d00008a);
+	return int();
+}
+		bool cofmIsClean() {return getCofm() ? !getCofm()->getIsDirty() : true;}
+		unsigned int getStateIndexNoUpdate() const {
+			return stateIndex;
+			}
+		const Body* getConstChild(int i) const		{return getConstTypedChild<Body>(i);}
+		const Body* getConstParent() const			{return getConstTypedParent<Body>();}
+		const Link*	getConstLink() const			{return link;}
+		CoordinateFrame getMeInAncestor(const Body* ancestor) const {
+			if (ancestor == this) {
+			return CoordinateFrame();
+			}
+			else if (ancestor == getConstParent()) {
+			return getConstMeInParent();
+			}
+			else {
+			return getConstParent()->getMeInAncestor(ancestor) * getConstMeInParent();
+			}
+			}
+		inline Vector3 getIBodyV3() const					{return Math::toDiagonal(getIBody());}
+		inline Vector3 getPrincipalMoment() const   {return getIBodyV3();}
+		const PV& getPvFast() const {
+	STUB(0x7d000089);
+	static PV value; return value;
+}
+		const PV& getPvUnsafe() {
+	STUB(0x7d000088);
+	static PV value; return value;
+}
+		const PV& getPvSafe() const {
+	STUB(0x7d000087);
+	static PV value; return value;
+}
+		const Vector3& getPosFast() const {
+	STUB(0x7d000086);
+	static Vector3 value; return value;
+}
+		void setCoordinateFrame(const CoordinateFrame& worldCoord, const BodyPvSetter& bpv);
+		void setCanThrottle(bool value, const BodyPvSetter& bpv);
+		float kineticEnergy();
+		float potentialEnergy();
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX

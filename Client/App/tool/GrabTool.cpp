@@ -1,23 +1,92 @@
-/* App/tool/GrabTool.cpp -- October 2013, partial (no 2013 __FILE__; 2016 path). Only the tool name global(s) so far:
-   TToolVerb<T>'s ctor (CommonVerbs.obj) reads each one through Name::declare<sT>(). */
-
+/* GrabTool.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 
+#include "Tool/GrabTool.h"
+
+#include "V8DataModel/PartInstance.h"
+#include "V8DataModel/Workspace.h"
+#include "V8DataModel/UserInputService.h"
+#include "Tool/DragTool.h"
+#include "FastLog.h"
+LOGGROUP(MouseCommandLifetime)
 
 namespace RBX {
 
-	extern const char* const sGrabTool;	// also in V8DataModel/Commands.h, which this TU leaves out (its templates add COMDATs)
+const char* const sGrabTool = "Grab";
 
-	// GLOBAL: PLAYER 0x00baff74
-	// GLOBAL: STUDIO 0x00c721b4
-	const char* const sGrabTool = "Grab";
-
-} // namespace RBX
-
-// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
-namespace RBX {
-
-
-
-
+// STUB: PLAYER 0x00980f60
+// STUB: STUDIO 0x00a4b100
+GrabTool::GrabTool(Workspace* workspace) 
+	: Named<MouseCommand, sGrabTool>(workspace)
+	, cursor("ArrowCursor")
+{
+	FASTLOG1(FLog::MouseCommandLifetime, "GrabTool created: %p", this);
 }
+
+void GrabTool::onMouseIdle(const UIEvent& uiEvent)
+{
+	onMouseHover(uiEvent);
+}
+
+// STUB: PLAYER 0x00981010
+// STUB: STUDIO 0x00a4b1b0
+void GrabTool::onMouseHover(const UIEvent& uiEvent)
+{
+	PartInstance* foundPart = getUnlockedPartByLocalCharacter(uiEvent);
+
+	UserInputService* userInputService = RBX::ServiceProvider::find<UserInputService>(workspace);
+
+	if (!foundPart)
+	{
+		if (userInputService)
+		{
+			cursor = userInputService->getDefaultMouseCursor(false).toString();
+		}
+	}
+	else if (foundPart->getPartLocked()) 
+	{
+		if (userInputService)
+		{
+			cursor = userInputService->getDefaultMouseCursor(true).toString();
+		}
+	}
+	else 
+	{
+		cursor = "DragCursor";
+	}
+}
+
+// STUB: PLAYER 0x00981140
+// STUB: STUDIO 0x00a4b2e0
+shared_ptr<MouseCommand> GrabTool::onMouseDown(const UIEvent& uiEvent)
+{
+	Vector3 hitPointWorld;
+	if (PartInstance* dragPart = getUnlockedPartByLocalCharacter(uiEvent, hitPointWorld)) 
+	{
+		std::vector<Instance*> dragInstances;
+
+		Instance* topSelectable = getTopSelectable3d(dragPart);
+		if( !topSelectable ) return shared_ptr<MouseCommand>();
+
+		dragInstances.push_back(topSelectable);
+
+		return DragTool::onMouseDown(	dragPart, 
+										hitPointWorld,
+										dragInstances,				// will either be the part, or the model the part is in
+										uiEvent,
+										workspace,
+										shared_ptr<Instance>());
+	}
+
+	return shared_ptr<MouseCommand>();
+}
+
+// STUB: PLAYER 0x00980e90
+// STUB: STUDIO 0x00a4b030
+GrabTool::~GrabTool()
+{
+	FASTLOG1(FLog::MouseCommandLifetime, "GrabTool destroyed: %p", this);
+}
+
+} // namespace

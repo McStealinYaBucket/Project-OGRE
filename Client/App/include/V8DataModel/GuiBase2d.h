@@ -62,7 +62,7 @@ namespace RBX {
 		// The shared `xor al,al; ret` (PLAYER 0x00927cc0), marked at isGuiLeaf above.
 		/*override*/ bool shouldRender2d() const { return false; }
 		// FUNCTION: PLAYER 0x006bd940
-		// FUNCTION: STUDIO 0x0083aa90
+		// STUB: STUDIO 0x0083aa90
 		/*override*/ bool isVisible(const G3D::Rect2D& rect) const { return rect.intersects(getRect2D()); }
 
 		static Reflection::PropDescriptor<GuiBase2d, G3D::Vector2> prop_AbsoluteSize;

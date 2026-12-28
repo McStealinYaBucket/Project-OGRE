@@ -1,49 +1,80 @@
-/* V8DataModel/FloorWire.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<FloorWire, GuiBase3d> 0x366C1E;
-     sFloorWire = "FloorWire".
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/FloorWire.h */
+/* FloorWire.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
 
 #pragma once
+#include "Util/G3DCore.h"
+#include "V8Tree/Instance.h"
 
+#include "reflection/reflection.h"
+#include "Util/ContentId.h"
 #include "V8DataModel/GuiBase3d.h"
-#include "V8DataModel/PartInstance.h"
 
 namespace RBX {
 
-	extern const char* const sFloorWire;
+	class ContactManager;
+	class PartInstance;
+	class Workspace;
 
-	class FloorWire
-		: public DescribedCreatable<FloorWire, GuiBase3d, sFloorWire>
-	{
+	extern const char* const sFloorWire;
+	class FloorWire 
+		: public DescribedCreatable<FloorWire, GuiBase3d, sFloorWire> {
+	private:
+		typedef Reflection::RefPropDescriptor<FloorWire, PartInstance> PartProp;
+		static const float kMinDistanceFromBlocks;
+		static const int kMaxSegments;
+
+		//- static PartProp prop_From;
+//- static PartProp prop_To;
+		static Reflection::PropDescriptor<FloorWire, TextureId> prop_Texture;
+		static Reflection::PropDescriptor<FloorWire, Vector2> prop_TextureSize;
+		static Reflection::PropDescriptor<FloorWire, float> prop_Velocity;
+		static Reflection::PropDescriptor<FloorWire, float> prop_StudsBetweenTextures;
+		static Reflection::PropDescriptor<FloorWire, float> prop_CycleOffset;
+		static Reflection::PropDescriptor<FloorWire, float> prop_WireRadius;
+
 	public:
 		FloorWire();
-	public:
-		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		char unk_88[0x30];
-		G3D::Vector2 textureSize;	// +0xb8
-		float velocity;	// +0xc0
-		float studsBetweenTextures;	// +0xc4
-		float cycleOffset;	// +0xc8
-		float wireRadius;	// +0xcc
 
-	public:
-		RBX::PartInstance* getFrom() const;
-		void setFrom(RBX::PartInstance* value);
-		RBX::PartInstance* getTo() const;
-		void setTo(RBX::PartInstance* value);
-		RBX::TextureId getTexture() const;
-		void setTexture(RBX::TextureId value);
-		G3D::Vector2 getTextureSize() const;
-		void setTextureSize(G3D::Vector2 value);
+		void setFrom(PartInstance* value);
+		PartInstance* getFrom() const;
+		void setTo(PartInstance* value);
+		PartInstance* getTo() const;
+		void setTexture(TextureId value);
+		TextureId getTexture() const;
+		void setTextureSize(Vector2 value);
+		Vector2 getTextureSize() const;
+		void setVelocity(float velocity);
 		float getVelocity() const;
-		void setVelocity(float value);
+		void setStudsBetweenTextures(float spacing);
 		float getStudsBetweenTextures() const;
-		void setStudsBetweenTextures(float value);
+		void setCycleOffset(float cycleOffset);
 		float getCycleOffset() const;
-		void setCycleOffset(float value);
+		void setWireRadius(float wireRadius);
 		float getWireRadius() const;
-		void setWireRadius(float value);
-	};
+		
+		// IAdornable
+		/*override*/ void render3dAdorn(Adorn* adorn);
+	protected:
+		void setPartInstance(weak_ptr<PartInstance>& data,
+				PartInstance* newValue, const PartProp& prop);
+		static void computeSurfacePosition(const shared_ptr<PartInstance>& part,
+				const RbxRay& ray, Vector3* out);
+		bool incrementalBuildSegments(const Workspace* workspace,
+				const ContactManager* contactManager, const Vector3& dest,
+				bool moveInX, std::vector<Vector3>* out);
+		void buildTrailSegments(const Workspace* workspace,
+				const shared_ptr<PartInstance>& from,
+				const shared_ptr<PartInstance>& to,
+				std::vector<Vector3>* out);
+		void drawSegments(const Workspace* workspace, const Camera* camera,
+				const std::vector<Vector3>& segments, Adorn* adorn);
 
-} // namespace RBX
+		weak_ptr<PartInstance> from;
+		weak_ptr<PartInstance> to;
+		TextureId texture;
+		Vector2 textureSize;
+		float velocity;
+		float studsBetweenTextures;
+		float cycleOffset;
+		float wireRadius;
+	};
+}

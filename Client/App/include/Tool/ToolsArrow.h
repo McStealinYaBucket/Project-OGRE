@@ -1,24 +1,164 @@
-/* Tool/ToolsArrow.h -- October 2013, partial. Only AdvArrowToolBase's three statics so far, which the Commands.cpp
-   grid and manual-joint verbs read and write (SetGridToOne::doIt PLAYER 0x008569e0, SetManualJointToWeak::doIt
-   0x00856bb0, TurnOnManualJointCreation::doIt 0x00856900). Names: iOS 10-29 (RBX::AdvArrowToolBase::advGridMode,
-   advManualJointMode, advManualJointType); enum names: 2016 tool/DragTypes.h, the values match the 2013 stores.
-   No 2013 __FILE__ names this header; the path follows 2016. */
+/* ToolsArrow.h -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
+#include "Util/G3DCore.h"
+#include "V8Tree/Instance.h"
+
+#include "V8DataModel/MouseCommand.h"
+#include "V8DataModel/ManualJointHelper.h"
 
 namespace RBX {
 
-	namespace DRAG {
-		typedef enum { WEAK_MANUAL_JOINT, STRONG_MANUAL_JOINT, INFINITE_MANUAL_JOINT } ManualJointType;
-		typedef enum { ONE_STUD, QUARTER_STUD, OFF } DraggerGridMode;
-	}
+class PartInstance;
+class Decal;
 
-	class AdvArrowToolBase
+/////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////
+//
+//		ARROW
+
+#define STUDIO_CAMERA_CONTROL_SHORTCUTS 1
+
+	class ArrowToolBase : public MouseCommand
+	{
+	private:
+
+		typedef MouseCommand Super;
+
+        bool altKeyDown;
+
+	protected:
+
+		Decal* findDecal(PartInstance* p, const UIEvent& uiEvent);
+
+		virtual void onMouseIdle(const UIEvent& uiEvent);
+		virtual void onMouseHover(const UIEvent& uiEvent);
+		virtual shared_ptr<MouseCommand> onMouseDown(const UIEvent& uiEvent);
+		virtual const std::string getCursorName() const;
+		virtual shared_ptr<MouseCommand> onPeekKeyDown(const UIEvent& uiEvent);
+        virtual void render3dAdorn(Adorn* adorn);
+
+        void renderHoverOver(Adorn* adorn,bool drillDownOnly = true);
+
+        PartInstance* overInstance;
+        
+	public:
+
+		ArrowToolBase(Workspace* workspace) 
+            : MouseCommand(workspace), 
+              overInstance(NULL), 
+              altKeyDown(false)
+		{
+			FASTLOG1(FLog::MouseCommandLifetime, "ArrowTool created: %p", this);
+		}
+
+		virtual ~ArrowToolBase() 
+        {
+			FASTLOG1(FLog::MouseCommandLifetime, "ArrowTool destroyed: %p", this);
+		}
+
+		static bool  showDraggerGrid;
+	};
+
+/////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////
+//
+//		ADVANCED ARROW (parent class for all advanced mouse manipulation
+
+	class AdvArrowToolBase : public ArrowToolBase
+	{
+	private:
+		ManualJointHelper manualJointHelper;
+		typedef ArrowToolBase Super;
+	protected:
+		typedef std::map<boost::weak_ptr<RBX::PartInstance>, float> PartsTransparencyCollection;
+		static PartsTransparencyCollection originalPartsTransparency;
+	public:
+		AdvArrowToolBase(Workspace* workspace) : ArrowToolBase(workspace), manualJointHelper(workspace)
+		{}
+		virtual ~AdvArrowToolBase() {}
+
+		enum JointCreationMode
+		{
+			WELD_ALL = 0,
+			SURFACE_JOIN_ONLY = 1,
+			NO_JOIN = 2
+		};
+
+		virtual shared_ptr<MouseCommand> onMouseDown(const UIEvent& uiEvent);
+		virtual void onMouseMove(const UIEvent& uiEvent);
+		virtual shared_ptr<MouseCommand> onMouseUp(const UIEvent& uiEvent);
+		virtual const std::string getCursorName() const;
+		shared_ptr<MouseCommand> onKeyDown(const UIEvent& uiEvent);
+		
+		void determineManualJointConditions(void);
+
+		static DRAG::DraggerGridMode advGridMode;
+		static bool advManualJointMode;
+		static DRAG::ManualJointType advManualJointType;
+		static bool advManipInProgress;
+
+		static bool advCollisionCheckMode;
+        static bool advLocalTranslationMode;
+        static bool advLocalRotationMode;
+		static bool advCreateJointsMode;
+
+		static void restoreSavedPartsTransparency();
+		static void savePartTransparency(shared_ptr<PartInstance> part);
+
+		static AdvArrowToolBase::JointCreationMode getJointCreationMode();
+
+		virtual void getSelectedTargetPrimitives(std::vector<Primitive*>& targetPrims) {}
+		virtual void setCursor(std::string cursor) {}
+	};
+	
+	extern const char* const sAdvArrowTool;
+	class AdvArrowTool : public Named<AdvArrowToolBase, sAdvArrowTool>
 	{
 	public:
-		static bool advManualJointMode;					// PLAYER 0x00d98b40 (.data, true)
-		static DRAG::ManualJointType advManualJointType;	// PLAYER 0x00d98b44 (.data, STRONG_MANUAL_JOINT)
-		static DRAG::DraggerGridMode advGridMode;			// PLAYER 0x00e14628 (.bss, ONE_STUD)
+		AdvArrowTool(Workspace* workspace) : Named<AdvArrowToolBase, sAdvArrowTool>(workspace)
+		{
+		}
+		
+		/*override*/ shared_ptr<MouseCommand> isSticky() const {return Creatable<MouseCommand>::create<AdvArrowTool>(workspace);}
+
+		virtual void setCursor(std::string cursor) {}
+
+	};
+
+/////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////
+//
+//		BOX SELECT
+
+	extern const char* const sBoxSelectCommand;
+	class BoxSelectCommand : public Named<MouseCommand, sBoxSelectCommand>
+	{
+	private:
+		typedef Named<MouseCommand, sBoxSelectCommand> Super;
+		ServiceClient<Selection>	selection;
+		bool						reverseSelecting;
+		Vector2int16				mouseDownView;
+		Vector2int16				mouseCurrentView;
+		std::set< shared_ptr<Instance> >			previousItemsInBox;
+
+		void getMouseInstances(std::set< shared_ptr<Instance> >& instances, 
+									const UIEvent& uiEvent,
+									const Rect2D& selectBox, const Camera* camera,
+									Instance* currentInstance);
+
+		void selectAnd(const std::set< shared_ptr<Instance> >& newItemsInBox);
+
+		void selectReverse(const std::set< shared_ptr<Instance> >& newItemsInBox);
+
+	public:
+		/*override*/ shared_ptr<MouseCommand> onMouseDown(const UIEvent& uiEvent);
+		/*override*/ void onMouseMove(const UIEvent& uiEvent);
+		/*override*/ void render2d(Adorn* adorn);
+
+		BoxSelectCommand(Workspace* workspace);
+		~BoxSelectCommand();
 	};
 
 } // namespace RBX

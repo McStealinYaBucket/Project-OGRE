@@ -1,22 +1,28 @@
-/* V8DataModel/Configuration.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<Configuration, Instance>;
-     sConfiguration = "Configuration" (0.125 metadata class list).
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/Configuration.h */
+/* Configuration.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
+#include "V8Tree/Service.h"
 
 #include "V8Tree/Instance.h"
 
 namespace RBX {
 
 	extern const char* const sConfiguration;
-
 	class Configuration
 		: public DescribedCreatable<Configuration, Instance, sConfiguration>
 	{
+	private:
+		typedef DescribedCreatable<Configuration, Instance, sConfiguration> Super;
 	public:
-		Configuration() {}
-	};
+		Configuration();
 
-} // namespace RBX
+		////////////////////////////////////////////////////////////////////////////////////
+		// 
+		// Instance
+		/*override*/ bool askForbidChild(const Instance* instance) const;
+		/*override*/ bool askSetParent(const Instance* instance) const;
+		/*override*/ void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider);
+
+	};
+}

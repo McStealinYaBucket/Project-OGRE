@@ -7,10 +7,16 @@
 #include "decomp.h"
 
 #include "V8World/ContactManager.h"
+#include "FastLog.h"
+DYNAMIC_FASTFLAG(ContactManagerOptimizedQueryExtents)
+FASTFLAG(DeferredContacts)
+FASTINT(IntersectingOthersCallsAllowedOnSpawn)
 #include "V8World/ContactManagerSpatialHash.h"
 #include "V8World/Primitive.h"
 #include "V8World/Geometry.h"
 #include "V8World/Contact.h"
+#include "V8World/BallPolyContact.h"
+#include "V8World/PolyPolyContact.h"
 #include "V8World/World.h"
 #include "Util/Extents.h"
 #include "Util/FastFlags.h"
@@ -527,7 +533,7 @@ namespace RBX {
 
 
 
-	// FUNCTION: PLAYER 0x007b9120
+	// STUB: PLAYER 0x007b9120
 	// STUB: STUDIO 0x008d5ac0
 	Contact* ContactManager::createContact(Primitive* p0, Primitive* p1)
 	{
@@ -614,7 +620,7 @@ namespace RBX {
 
 
 	// mac: 0x565454 (226B).
-	// FUNCTION: PLAYER 0x007b35f0
+	// STUB: PLAYER 0x007b35f0
 	// STUB: STUDIO 0x008cf670
 	void ContactManager::releasePair(Primitive* p0, Primitive* p1)
 	{
@@ -676,3 +682,248 @@ namespace RBX {
 
 
 }
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "V8World/PolyCellContact.h"
+#include "V8World/BallCellContact.h"
+
+
+
+
+#include "V8World/Assembly.h"
+#include "V8World/Joint.h"
+#include "V8world/Mechanism.h"
+#include "V8World/SpatialFilter.h"
+#include "Util/Profiling.h"
+#include "V8DataModel/MegaCluster.h"
+#include "V8World/MegaClusterPoly.h"
+
+#include "v8world/Buoyancy.h"
+#include "Voxel/Grid.h"
+#include "rbx/DenseHash.h"
+#include "v8world/Tolerance.h"
+
+
+#include <boost/math/special_functions/fpclassify.hpp>
+
+#include "rbx/Profiler.h"
+#include "decomp.h"
+namespace RBX {
+void ContactManager::fastClear()
+{
+	STUB(0x7d0001fc);
+}
+
+void ContactManager::doStats()			// spit out hash stats
+{
+	STUB(0x7d0001fb);
+}
+
+bool ContactManager::intersectingMySimulation(Primitive* check, RBX::SystemAddress myLocalAddress, float overlapIgnored)
+{
+	RBXASSERT_FISHING(check->getNetworkOwner() != myLocalAddress);
+
+	if (Assembly* assembly = check->getAssembly()) {
+		Contact* c = check->getFirstContact();
+		while (c) {
+			Primitive* other = c->otherPrimitive(check);
+			
+			if (Assembly* otherAssembly = other->getAssembly()) {
+				if (	(otherAssembly != assembly)
+					&&	(otherAssembly->getAssemblyPrimitive()->getNetworkOwner() == myLocalAddress)
+					&&	(c->computeIsCollidingUi(overlapIgnored))	)
+				{
+					return true;
+				}
+			}
+			c = check->getNextContact(c);
+		}
+	}
+	return false;
+}
+
+bool ContactManager::intersectingOthers(Primitive* check, const std::set<Primitive*>& checkSet, float overlapIgnored)
+{
+	STUB(0x7d0001fa);
+	return bool();
+}
+
+shared_ptr<const Instances> ContactManager::getPartCollisions(Primitive* check)
+{
+	STUB(0x7d0001f9);
+	return shared_ptr<const Instances>();
+}
+
+//- void ContactManager::getPrimitivesOverlapping(const Extents& extents, DenseHashSet<Primitive*>& result)
+//- {
+//- STUB(0x7d0001f8);
+//- }
+
+//- Primitive* ContactManager::getSlowHit(	const G3D::Array<Primitive*>& primitives,
+//- const RbxRay& unitRay,
+//- const G3D::Array<const Primitive*>& ignorePrim,
+//- const HitTestFilter* filter,
+//- Vector3& hitPoint,
+//- Vector3& surfaceNormal,
+//- PartMaterial& surfaceMaterial,
+//- float maxDistance,
+//- bool& stopped) const
+//- {
+//- STUB(0x7d0001f7);
+//- return 0;
+//- }
+
+// STUB: PLAYER 0x007b59d0
+// STUB: STUDIO 0x008d1c70
+Primitive* ContactManager::getHit(	const RbxRay& worldRay, 
+									const std::vector<const Primitive*>* ignorePrim,
+									const HitTestFilter* filter,
+                                    Vector3& hitPoint,
+									bool terrainCellsAreCubes,
+                                    bool ignoreWater,
+                                    Vector3& surfaceNormal,
+                                    PartMaterial& surfaceMaterial) const
+{
+	STUB(0x7d0001f6);
+	return 0;
+}
+
+// TODO: Refactor to user std::vector, begin/end iterators
+//- Primitive* ContactManager::getFastHit(	const RbxRay& worldRay,
+//- const G3D::Array<const Primitive*>& ignorePrim,
+//- const HitTestFilter* filter,
+//- Vector3& hitPointWorld,
+//- bool& stopped,
+//- bool terrainCellsAreCubes,
+//- bool ignoreWater,
+//- Vector3& surfaceNormal,
+//- PartMaterial& surfaceMaterial) const
+//- {
+//- STUB(0x7d0001f5);
+//- return 0;
+//- }
+
+bool ContactManager::terrainCellsInRegion3(Region3 region) const
+{
+	STUB(0x7d0001f4);
+	return bool();
+}
+
+// Perform a linear scan up to find a place large enough in searchExtents to fit spaceNeeded.
+Vector3 ContactManager::findUpNearestLocationWithSpaceNeeded(const float maxSearchDepth, const Vector3 &startCenter,
+															 const Vector3 &spaceNeededToCorner)
+{
+	STUB(0x7d0001f3);
+	return Vector3();
+}
+
+void ContactManager::onPrimitiveAssembled(Primitive* p)
+{
+	STUB(0x7d000216);
+}
+
+void ContactManager::onAssemblyMovedFromStep(Assembly& a)
+{
+	STUB(0x7d000215);
+}
+
+// STUB: PLAYER 0x007b5aa0
+// STUB: STUDIO 0x008d1d40
+Primitive* ContactManager::getHitLegacy(const RbxRay& originDirection, 
+										const Primitive* ignorePrim,		// set to NULL to not use	
+										const HitTestFilter* filter,				// set to NULL to not use
+										Vector3& hitPointWorld,
+										float& distanceToHit,
+										const float& maxSearchDepth,
+										bool ignoreWater) const
+{
+	RBXASSERT(originDirection.direction().isUnit());
+	RbxRay worldRay = RbxRay::fromOriginAndDirection(originDirection.origin(), originDirection.direction());
+	worldRay.direction() *= maxSearchDepth;
+
+	std::vector<const Primitive*> ignorePrims;
+	if (ignorePrim) {
+		ignorePrims.push_back(ignorePrim);
+	}
+
+	Primitive* answer = getHit(worldRay,
+							&ignorePrims,
+							filter,
+							hitPointWorld,
+							false,
+							ignoreWater);
+
+	distanceToHit = answer ? (hitPointWorld - worldRay.origin()).magnitude() : 0.0f;
+	return answer;
+}
+
+bool ContactManager::primitiveIsExcludedFromSpatialHash(Primitive* p)
+{
+    return p->getGeometry()->isTerrain();
+}
+
+// STUB: PLAYER 0x007b46f0
+bool ContactManager::checkMegaClusterWaterContact(Primitive* otherPrim, const Vector3int16& extentStart,
+												  const Vector3int16& extentEnd, const Vector3int16& extentSize)
+{
+	STUB(0x7d000214);
+	return bool();
+}
+
+// TBD: Optimize this later
+// STUB: PLAYER 0x007b7790
+// STUB: STUDIO 0x008d4790
+bool ContactManager::checkMegaClusterBigTerrainContact(Primitive* otherPrim)
+{
+	STUB(0x7d000213);
+	return bool();
+}
+
+bool ContactManager::checkMegaClusterSmallTerrainContact(Primitive* otherPrim, const Vector3int16& extentStart, const Vector3int16& extentEnd,
+														 const Vector3int16& extentSize, bool cellChanged)
+{
+	STUB(0x7d000212);
+	return bool();
+}
+
+// STUB: PLAYER 0x007b8370
+// STUB: STUDIO 0x008d4cc0
+void ContactManager::checkMegaClusterContact(Primitive* otherPrim, bool checkTerrain, bool checkWater, bool cellChangd)
+{
+	STUB(0x7d000211);
+}
+
+void ContactManager::checkTerrainContact(Primitive* otherPrim)
+{
+	STUB(0x7d000210);
+}
+
+//- void ContactManager::onTerrainRegionChanged(const Voxel2::Region& region)
+//- {
+//- STUB(0x7d00020f);
+//- }
+
+Voxel::Grid* ContactManager::getVoxelGrid()
+{
+	return boost::polymorphic_downcast<MegaClusterInstance*>(myMegaClusterPrim->getOwner())->getVoxelGrid();
+}
+
+//- Voxel2::Grid* ContactManager::getSmoothGrid()
+//- {
+//- STUB(0x7d00020e);
+//- return 0;
+//- }
+
+void ContactManager::applyDeferredMegaClusterChanges()
+{
+	STUB(0x7d00020d);
+}
+
+// STUB: PLAYER 0x007b8740
+// STUB: STUDIO 0x008d50f0
+void ContactManager::applyDeferredTerrainChanges()
+{
+	STUB(0x7d00020c);
+}
+}
+// --- end of 2016 members ---

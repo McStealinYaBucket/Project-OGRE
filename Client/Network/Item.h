@@ -17,6 +17,8 @@
 #include "rbx/rbxtime.h"
 #include "rbx/memory.h"
 #include "boost/intrusive/list.hpp"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RakNet {
 	class BitStream;
@@ -66,6 +68,10 @@ public:
 
 	virtual ~Item() {}                                      // vtable+0x00
 	virtual bool write(RakNet::BitStream& bitStream) = 0;   // vtable+0x04
+
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		static void readItemType(RakNet::BitStream& stream, Item::ItemType& value);
+	// --- end of 2016 members ---
 };
 
 // Memory pool enabled Item. The deleting destructor stores this vftable and frees through the
@@ -122,6 +128,12 @@ public:
 
 	ItemList::iterator begin() { return itemList.begin(); }
 	ItemList::iterator end() { return itemList.end(); }
+
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool validate() const;
+		RBX::Time head_time() const;
+		void push_front_preserve_timestamp(Item* item);
+	// --- end of 2016 members ---
 };
 
 } // namespace Network

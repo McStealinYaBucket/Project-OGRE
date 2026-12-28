@@ -1,31 +1,36 @@
-/* App/v8datamodel/PersonalServerService.cpp -- October 2013 STUB (sName + empty reflection).
-   TODO: full decompile. */
-
+/* PersonalServerService.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
 #include "stdafx.h"
 
 #include "V8DataModel/PersonalServerService.h"
-
-namespace RBX {
-	const char* const sPersonalServerService = "PersonalServerService";
-}
-
-using namespace RBX;
-
-REFLECTION_BEGIN();
-REFLECTION_END();
-
-// Class registrar (see Instance.cpp/Service.cpp note).
-namespace RBX {
-
-}
-
-// EnumDesc<T> ctors, 2013 bytes (registration order, values and legacy names); they sit
-// at the end of the file so no 2013 assert line above them moves.
+#include "Util/LuaWebService.h"
+#include "Network/Players.h"
 #include "reflection/enumconverter.h"
+#include "Network/Player.h"
+#include "decomp.h"
+#include "V8Tree/Instance.h"
+#include "decomp.h"
 
+
+// Reflection descriptors, from the 2013 initializers
 namespace RBX {
-namespace Reflection {
+static Reflection::BoundFuncDesc<PersonalServerService, void(std::string)> func_SetPersonalServerGetRankUrl(&PersonalServerService::setPersonalServerGetRankUrl, "SetPersonalServerGetRankUrl", "personalServerGetRankUrl", Security::LocalUser);
+static Reflection::BoundFuncDesc<PersonalServerService, void(std::string)> func_SetPersonalServerSetRankUrl(&PersonalServerService::setPersonalServerSetRankUrl, "SetPersonalServerSetRankUrl", "personalServerSetRankUrl", Security::LocalUser);
+static Reflection::BoundFuncDesc<PersonalServerService, void(std::string)> func_SetPersonalServerBuildToolsUrl(&PersonalServerService::setPersonalServerRoleSetsUrl, "SetPersonalServerRoleSetsUrl", "personalServerRoleSetsUrl", Security::LocalUser);
+static Reflection::BoundFuncDesc<PersonalServerService, void(boost::shared_ptr<RBX::Instance>)> func_Promote(&PersonalServerService::promote, "Promote", "player", Security::RobloxScript);
+static Reflection::BoundFuncDesc<PersonalServerService, void(boost::shared_ptr<RBX::Instance>)> func_Demote(&PersonalServerService::demote, "Demote", "player", Security::RobloxScript);
+static Reflection::BoundYieldFuncDesc<PersonalServerService, std::string(int)> func_GetRoleSets(&PersonalServerService::getWebRoleSets, "GetRoleSets", "placeId", Security::RobloxScript);
+static Reflection::PropDescriptor<PersonalServerService, std::string> prop_roleSets("RoleSets", "Behavior", &PersonalServerService::getRoleSets, &PersonalServerService::setRoleSets, Reflection::PropertyDescriptor::SCRIPTING, Security::RobloxScript);
+}
 
+namespace RBX
+{
+const char* const sPersonalServerService = "PersonalServerService";
+
+
+
+
+
+namespace Reflection {
 // FUNCTION: PLAYER 0x007a71d0
 // FUNCTION: STUDIO 0x008c3790
 template<>
@@ -40,80 +45,187 @@ EnumDesc<PersonalServerService::PrivilegeType>::EnumDesc()
 }
 
 template<>
-const Type& Type::getSingleton<PersonalServerService::PrivilegeType>()
+PersonalServerService::PrivilegeType& Variant::convert<PersonalServerService::PrivilegeType>(void)
 {
-	return EnumDesc<PersonalServerService::PrivilegeType>::singleton();
+	return genericConvert<PersonalServerService::PrivilegeType>();
+}
+}//namespace Reflection
+
+template<>
+bool StringConverter<PersonalServerService::PrivilegeType>::convertToValue(const std::string& text, PersonalServerService::PrivilegeType& value)
+{
+	return Reflection::EnumDesc<PersonalServerService::PrivilegeType>::singleton().convertToValue(text.c_str(),value);
 }
 
-template<> EnumRegistrar<PersonalServerService::PrivilegeType> EnumRegistrar<PersonalServerService::PrivilegeType>::registrar(0);
-template<> TypeRegistrar<PersonalServerService::PrivilegeType> TypeRegistrar<PersonalServerService::PrivilegeType>::registrar(0);
-
-} // namespace Reflection
-} // namespace RBX
-
-#include "Network/Player.h"
-#include "decomp.h"
-// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
-// the constructor arguments; signatures are the descriptors' RTTI).
-#include "V8Tree/Instance.h"
-namespace RBX {
-static Reflection::BoundFuncDesc<PersonalServerService, void(std::string)> func_SetPersonalServerGetRankUrl(&PersonalServerService::setPersonalServerGetRankUrl, "SetPersonalServerGetRankUrl", "personalServerGetRankUrl", Security::LocalUser);
-static Reflection::BoundFuncDesc<PersonalServerService, void(std::string)> func_SetPersonalServerSetRankUrl(&PersonalServerService::setPersonalServerSetRankUrl, "SetPersonalServerSetRankUrl", "personalServerSetRankUrl", Security::LocalUser);
-static Reflection::BoundFuncDesc<PersonalServerService, void(std::string)> func_SetPersonalServerBuildToolsUrl(&PersonalServerService::setPersonalServerRoleSetsUrl, "SetPersonalServerRoleSetsUrl", "personalServerRoleSetsUrl", Security::LocalUser);
-static Reflection::BoundFuncDesc<PersonalServerService, void(boost::shared_ptr<RBX::Instance>)> func_Promote(&PersonalServerService::promote, "Promote", "player", Security::RobloxScript);
-static Reflection::BoundFuncDesc<PersonalServerService, void(boost::shared_ptr<RBX::Instance>)> func_Demote(&PersonalServerService::demote, "Demote", "player", Security::RobloxScript);
-static Reflection::BoundYieldFuncDesc<PersonalServerService, std::string(int)> func_GetRoleSets(&PersonalServerService::getWebRoleSets, "GetRoleSets", "placeId", Security::RobloxScript);
-static Reflection::PropDescriptor<PersonalServerService, std::string> prop_roleSets("RoleSets", "Behavior", &PersonalServerService::getRoleSets, &PersonalServerService::setRoleSets, Reflection::PropertyDescriptor::SCRIPTING, Security::RobloxScript);
-
-void PersonalServerService::setPersonalServerGetRankUrl(std::string arg1)
+PersonalServerService::PersonalServerService(void)
+	: personalServerGetRankUrl("")
+	, personalServerSetRankUrl("")
+	, personalServerRoleSetsUrl("")
+	, roleSets("")
 {
-	STUB(0x7f000035);
+	Instance::propArchivable.setValue(this, false);
 }
 
-void PersonalServerService::setPersonalServerSetRankUrl(std::string arg1)
+void PersonalServerService::setPersonalServerGetRankUrl(std::string url)
 {
-	STUB(0x7f000036);
+	personalServerGetRankUrl = url;
+}
+void PersonalServerService::setPersonalServerSetRankUrl(std::string url)
+{
+	personalServerSetRankUrl = url;
+}
+void PersonalServerService::setPersonalServerRoleSetsUrl(std::string url)
+{
+	personalServerRoleSetsUrl = url;
+}
+template<typename ResultType>
+void PersonalServerService::dispatchRequest(const std::string& url, boost::function<void(ResultType)> resumeFunction, boost::function<void(std::string)> errorFunction)
+{
+	STUB(0x7d000118);
 }
 
-void PersonalServerService::setPersonalServerRoleSetsUrl(std::string arg1)
+// FUNCTION: PLAYER 0x007a7c30
+// FUNCTION: STUDIO 0x008c4120
+void PersonalServerService::getWebRoleSets(int placeId, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
-	STUB(0x7f000037);
+	if(personalServerRoleSetsUrl.empty())
+		errorFunction("No personalServerRoleSetsUrl set");
+	else if(!Network::Players::backendProcessing(this))
+		errorFunction("getWebRoleSets should only be called from gameserver");
+	else
+	{
+		std::string url(RBX::format(personalServerRoleSetsUrl.c_str(), placeId));
+		dispatchRequest(url, resumeFunction, errorFunction);
+	}
+}
+
+void PersonalServerService::moveToRank(Network::Player* player, int rank)
+{
+	player->setPersonalServerRank(rank);
+}
+
+// FUNCTION: PLAYER 0x007a7e60
+// FUNCTION: STUDIO 0x008c4350
+void PersonalServerService::getRank(Network::Player* player, int placeId, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
+{
+	if(personalServerGetRankUrl.empty())
+		errorFunction("No personalServerGetRankUrl set");
+	else
+	{
+		std::string url(RBX::format(personalServerGetRankUrl.c_str(), placeId, player->getUserID()));
+	    dispatchRequest(url, resumeFunction, errorFunction);
+	}
+}
+
+// STUB: PLAYER 0x007a8060
+// STUB: STUDIO 0x008c4550
+void PersonalServerService::setRank(Network::Player* player, int placeId, int newRank, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
+{
+	if(personalServerSetRankUrl.empty())
+		errorFunction("No personalServerSetRankUrl set");
+	else
+	{
+		std::string url(RBX::format(personalServerSetRankUrl.c_str(), placeId, player->getUserID(), newRank));
+	    dispatchRequest(url, resumeFunction, errorFunction);
+	}
+}
+
+void PersonalServerService::setPrivilege(Network::Player* player, PrivilegeType privilegeType)
+{
+	moveToRank(player,(int) privilegeType);
+}
+
+int PersonalServerService::getCurrentPrivilege(int rank)
+{
+	if(rank < PRIVILEGE_VISITOR)
+		return PRIVILEGE_BANNED;
+	else if( (rank >= PRIVILEGE_VISITOR) && (rank < PRIVILEGE_MEMBER) )
+		return PRIVILEGE_VISITOR;
+	else if( (rank >= PRIVILEGE_MEMBER) && (rank < PRIVILEGE_ADMIN) )
+		return PRIVILEGE_MEMBER;
+	else if( (rank >= PRIVILEGE_ADMIN) && (rank < PRIVILEGE_OWNER) )
+		return PRIVILEGE_ADMIN;
+	else if(rank >= PRIVILEGE_OWNER)
+		return PRIVILEGE_OWNER;
+
+	return rank;
+}
+
+int PersonalServerService::nextRankUp(int currentRank)
+{
+	switch(currentRank)
+	{
+	case PRIVILEGE_OWNER:
+		return currentRank;
+	case PRIVILEGE_ADMIN:
+		return PRIVILEGE_OWNER;
+	case PRIVILEGE_MEMBER:
+		return PRIVILEGE_ADMIN;
+	case PRIVILEGE_VISITOR:
+		return PRIVILEGE_MEMBER;
+	case PRIVILEGE_BANNED:
+		return PRIVILEGE_VISITOR;
+	default:
+		return currentRank;
+	}
+}
+
+int PersonalServerService::nextRankDown(int currentRank)
+{
+	switch(currentRank)
+	{
+	case PRIVILEGE_OWNER:
+		return PRIVILEGE_ADMIN;
+	case PRIVILEGE_ADMIN:
+		return PRIVILEGE_MEMBER;
+	case PRIVILEGE_MEMBER:
+		return PRIVILEGE_VISITOR;
+	case PRIVILEGE_VISITOR:
+		return PRIVILEGE_BANNED;
+	case PRIVILEGE_BANNED:
+		return currentRank;
+	default:
+		return currentRank;
+	}
 }
 
 // STUB: PLAYER 0x007a6f80
 // STUB: STUDIO 0x008c3530
-void PersonalServerService::promote(boost::shared_ptr<RBX::Instance> arg1)
+void PersonalServerService::promote(shared_ptr<Instance> instance)
 {
-	STUB(0x8c3530);
+	if(instance.get())
+		if(Network::Player* player = dynamic_cast<Network::Player*>(instance.get()))
+			moveToRank(player, nextRankUp(player->getPersonalServerRank()));
 }
-
+		
 // STUB: PLAYER 0x007a7030
 // STUB: STUDIO 0x008c35e0
-void PersonalServerService::demote(boost::shared_ptr<RBX::Instance> arg1)
+void PersonalServerService::demote(shared_ptr<Instance> instance)
 {
-	STUB(0x8c35e0);
+	if(instance.get())
+		if(Network::Player* player = dynamic_cast<Network::Player*>(instance.get()))
+			moveToRank(player, nextRankDown(player->getPersonalServerRank()));
 }
 
-// STUB: PLAYER 0x007a7c30
-// STUB: STUDIO 0x008c4120
-void PersonalServerService::getWebRoleSets(int arg1, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
-{
-	STUB(0x8c4120);
 }
 
-void PersonalServerService::setRoleSets(std::string value)
-{
-	STUB(0x7f000038);
-}
-
-std::string PersonalServerService::getRoleSets() const
-{
-	STUB(0x7f000039);
-	return std::string();
-}
-}
-
-// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+// Ours only (not in the 2016 file)
 namespace RBX {
+//- void PersonalServerService::setRoleSets(std::string value)
+//- {
+//- STUB(0x7f000038);
+//- }
 
+//- std::string PersonalServerService::getRoleSets() const
+//- {
+//- STUB(0x7f000039);
+//- return std::string();
+//- }
 }
+
+#include "reflection/EnumConverter.h"
+namespace RBX { namespace Reflection {
+
+template<> EnumRegistrar<PersonalServerService::PrivilegeType> EnumRegistrar<PersonalServerService::PrivilegeType>::registrar(0);
+template<> TypeRegistrar<PersonalServerService::PrivilegeType> TypeRegistrar<PersonalServerService::PrivilegeType>::registrar(0);
+} }

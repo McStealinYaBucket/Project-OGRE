@@ -1,22 +1,3 @@
-/* V8DataModel/BodyMover.h -- October 2013 STUB (minimal shell).
-   Evidence: NonFactoryProduct<BodyMover, Instance> 0x3DD2B8; abstract mover root;
-     sBodyMover = "BodyMover".
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/BodyMover.h */
-
+// V8DataModel/BodyMover.h: this class is in V8DataModel/Gyro.h, as in 2016 (wave 25).
 #pragma once
-
-#include "V8Tree/Instance.h"
-
-namespace RBX {
-
-	extern const char* const sBodyMover;
-
-	class BodyMover
-		: public DescribedNonCreatable<BodyMover, Instance, sBodyMover>
-	{
-	public:
-		BodyMover() {}
-	};
-
-} // namespace RBX
+#include "V8DataModel/Gyro.h"

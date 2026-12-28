@@ -1,26 +1,34 @@
-/* V8DataModel/FaceInstance.h -- October 2013 STUB (minimal shell).
-   Evidence: Decal parent (FactoryProduct<Decal, FaceInstance> 0x32DA38); C++-only (no metadata);
-     sFaceInstance = "FaceInstance" (0.125 metadata class list).
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/FaceInstance.h */
-
+/* FaceInstance.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
 #pragma once
 
 #include "V8Tree/Instance.h"
 
+#include "Util/NormalId.h"
+#include "GfxBase/IAdornable.h"
+
 namespace RBX {
 
+	// An instance that is designed to "attach" itself to a face of its parent PartInstance
 	extern const char* const sFaceInstance;
+	class FaceInstance 
+		: public Reflection::Described<FaceInstance, sFaceInstance, Instance>
+		, public IAdornable
+	{	
+	private:
+		typedef Reflection::Described<FaceInstance, sFaceInstance, Instance> Super;
+		NormalId face;
+		
+		//Instance
+		/*override*/ bool askSetParent(const Instance* instance) const;
 
-	class FaceInstance
-		: public DescribedNonCreatable<FaceInstance, Instance, sFaceInstance>
-	{
+		//IAdornable
+		/*override*/ void render3dSelect(Adorn* adorn, SelectState selectState);
 	public:
-		FaceInstance() {}
+		FaceInstance(void);
 
-	public:
-		RBX::NormalId getFace() const;
+		static const Reflection::EnumPropDescriptor<FaceInstance, NormalId > prop_Face;
+		NormalId getFace() const { return face; }
 		void setFace(RBX::NormalId value);
 	};
 
-} // namespace RBX
+}

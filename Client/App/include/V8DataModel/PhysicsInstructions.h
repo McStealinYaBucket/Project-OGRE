@@ -10,6 +10,8 @@
 #pragma once
 
 #include "Util/Average.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 	namespace Network { class Player; }
@@ -33,6 +35,17 @@ namespace RBX {
 
 		void changeSimulationRadius(Network::Player* dPhysPlayer, float change);
 		void changeMaxSimulationRadius(Network::Player* dPhysPlayer, float change);
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+//- void setThrottles(RBX::Network::Player* dPhysPlayer, Workspace* workspace, double dt, double dutyDt);
+		//- void setCyclicThrottles(RBX::Network::Player* dPhysPlayer, Workspace* workspace, double cyclicDt, double dt, double dutyDt);
+		//- void setThrottlesBase( RBX::Network::Player* dPhysPlayer, Workspace* workspace, bool realTimePerfOK, bool dutyPerfOK, double avgDutyPercent, double dt);
+		static double visitSoloDutyPercent()			{return 0.50;}
+		static double regularServerDutyPercent()		{return 0.25;}
+		static double zeroDutyPercent()				{return 0.0;}
+		static double dPhysicsServerDutyPercent();
+		static double dPhysicsClientDutyPercent();
+		static double dPhysicsClientEThrottleDutyPercent();
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX

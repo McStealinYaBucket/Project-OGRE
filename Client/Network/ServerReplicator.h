@@ -8,9 +8,12 @@
 // 0x0065ad00); names are 2016's where a written function proves the use.
 
 #include "Replicator.h"
+#include "decomp.h"
 #include "PropertySynchronization.h"
 #include "NetworkFilter.h"
 #include <boost/scoped_ptr.hpp>
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 namespace Network {
@@ -78,6 +81,70 @@ protected:
 		void preventTerrainChanges();
 	public:
 		void addTopReplicationContainer(Instance* instance, bool replicateProperties, bool replicateChildren, boost::function<void (shared_ptr<Instance>)> replicationMethodFunc);
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		typedef std::vector<unsigned int> HashVector;
+		void sendJoinStatsToInflux();
+		void PlaceAuthenticationThread(int previousPlaceId, int requestedPlaceId);
+		void PlaceAuthenticationThreadImpl(int previousPlaceId, int requestedPlaceId);
+		void setAuthenticated(bool authenticated) {}
+		//- void decodeHashItem(PmcHashContainer& netHashes, unsigned long long* securityTokens) {
+//- STUB(0x7d000018);
+//- }
+		//- void processHashValue(const PmcHashContainer& netHashes) {
+//- STUB(0x7d000017);
+//- }
+		void processHashValuePost(const unsigned long long* const tokens, unsigned int nonce) {}
+		//- void updateHashState(PmcHashContainer& netHashes, unsigned long long* securityTokens) {
+//- STUB(0x7d000016);
+//- }
+		//- void processRockyMccReport(const MccReport& report) {
+//- STUB(0x7d000015);
+//- }
+		void processNetPmcResponseItem(RakNet::BitStream& inBitstream) {}
+		void processRockyCallInfoItem(RakNet::BitStream& inBitstream) {}
+		bool isProtectedStringEnabled();
+		bool isLegalReceiveInstance(Instance* instance, Instance* parent);
+		bool isLegalDeleteInstance(Instance* instance);
+		bool prepareRemotePlayer(shared_ptr<Instance> instance);
+		void onSentTag(int id);
+		bool canSendItems()  { return true; }
+		void addTopReplicationContainers(ServiceProvider* newProvider);
+		FilterResult filterReceivedParent(Instance* instance, Instance* parent);
+		void setPropSyncExpiration(double value)
+			{
+			propSync.setExpiration(RBX::Time::Interval(value));
+			}
+		shared_ptr<Stats> createStatsItem();
+		void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider);
+		bool isCloudEdit() const;
+		void sendReplicatedFirstDescendants(shared_ptr<Instance> descendant);
+		void readRegionRemoval(RakNet::BitStream& bitStream);
+		static void installRemotePlayerSafe(weak_ptr<ServerReplicator> weakThis, const std::string preferedSpawnName);
+		void sendDictionaryFormat();
+		void readHashItem(RakNet::BitStream& inBitstream);
+		void readRockyItem(RakNet::BitStream& inBitstream);
+		static void toggleSendStatsJob(weak_ptr<ServerReplicator> weakServerReplicator, bool required, int version);
+		Player* findTargetPlayer() const 
+			{
+			return remotePlayer.get();
+			}
+		Player* getRemotePlayer() const 
+			{
+			return remotePlayer.get();
+			}
+		bool isProtocolCompatible() const;
+		void sendDictionaries();
+		void sendTop(RakNet::RakPeerInterface *peer);
+		//- const PartInstance* readPlayerSimulationRegion(Region2::WeightedPoint& weightedPoint);
+		//- void readPlayerSimulationRegion(const PartInstance* playerHead, Region2::WeightedPoint& weightedPoint);
+		void teachSchema();
+		const RakNet::BitStream& getSchemaBitStream() const;
+		const RakNet::BitStream& getApiDictionaryBitStream() const;
+		static void generateSchema(const ServerReplicator* serverRep, bool force);
+		static void generateApiDictionary(const ServerReplicator* serverRep, bool force);
+		bool isServerReplicator() {return true;}
+		//- void onPlaceAuthenticationComplete(PlaceAuthenticationState placeAuthenticationResult);
+	// --- end of 2016 members ---
 	};
 
 } // namespace Network

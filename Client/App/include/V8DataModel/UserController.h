@@ -1,32 +1,161 @@
-/* V8DataModel/UserController.h -- October 2013, ControllerService only so far.
-   The 2013 asserts at v8datamodel/UserController.cpp:73 name ServiceProvider::find<ControllerService>;
-   RTTI DescribedNonCreatable<ControllerService, Instance, sControllerService, 1, 0> gives the base
-   (functionality INTERNAL_LOCAL). Size 0x68 (Creatable::create PLAYER 0x00469490: new(0x68)). */
+/* UserController.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
-
 #include "V8Tree/Instance.h"
 #include "V8Tree/Service.h"
-#include "decomp.h"
+
+#include "Humanoid/Humanoid.h"
+#include "Util/SteppedInstance.h"
+#include "Util/KeyCode.h"
+#include "V8DataModel/Camera.h"
+#include <boost/unordered_map.hpp>
 
 namespace RBX {
 
-	extern const char* const sControllerService;
 	class UserInputBase;
+	class VehicleSeat;
+	class SkateboardPlatform;
+	class ButtonBindingWidget;
+	class DataModel;
 
+	extern const char* const sControllerService;
 	// SIZE 0x68
-	class ControllerService
+	class ControllerService 
 		: public DescribedNonCreatable<ControllerService, Instance, sControllerService, Reflection::ClassDescriptor::INTERNAL_LOCAL>
 		, public Service
 	{
+		UserInputBase* hardwareDevice;
+
 	public:
 		ControllerService();
 
-		// 2016 names; View::initializeInput (shell 0x00466840) stores the shell's UserInput here.
-		void setHardwareDevice(UserInputBase* value) { hardwareDevice = value; }
+		UserInputBase* getHardwareDevice() {return hardwareDevice; }
+		const UserInputBase* getHardwareDevice() const {return hardwareDevice; }
 
-	private:
-		UserInputBase* hardwareDevice;	// 0x64 zeroed by the ctor
+		void setHardwareDevice(UserInputBase* value) {hardwareDevice = value;}
 	};
 
-} // namespace RBX
+
+	extern const char* const sController;
+	class Controller : public Reflection::Described<Controller, sController, Instance>
+					 , public IStepped
+	{
+	private:
+		typedef Reflection::Described<Controller, sController, Instance> Super;
+	protected:
+		const UserInputBase* getHardwareDevice() const;
+
+		// Instance
+		/*override*/ void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider) {
+			Super::onServiceProvider(oldProvider, newProvider);
+			onServiceProviderIStepped(oldProvider, newProvider);
+		}
+
+		//////////////////////////////////////////////////////////////////////////
+		// Instance
+		DataModel* dataModel;
+		/*override*/ void onAncestorChanged(const AncestorChanged& event);
+
+		friend class ButtonBindingWidget;
+	public:
+		Controller();
+		virtual ~Controller();
+
+
+		// mapped enum to SDLK enums. This is purely by convenience.
+		// please don't serialize this enum without considering wether or not this is desirable.
+		// Right now enum names are based on "intent", that is preferable to users directly referencing keys.
+		// this would allow a user mapping layer to get in here later.
+		// nothing prevents us from adding direct references to key names here as well. But if 
+		// the actual values of these enums are exposed somehow (eg: through serialization),
+		// then we lose the ability to decouple them.
+		enum Button
+		{
+			JUMP = SDLK_SPACE,
+			DISMOUNT = SDLK_BACKSPACE// SDLK_ESCAPE
+		};
+
+	protected:
+		struct BoundButton
+		{
+			BoundButton(Button button, bool pressed, const std::string& caption)
+				: button(button)
+				, pressed(pressed)
+				, caption(caption)
+			{}
+			Button button;
+			bool pressed;
+			std::string caption;
+			shared_ptr<ButtonBindingWidget> guiWidget;
+		};
+
+		typedef boost::unordered_map<Button, BoundButton> BoundButtonSet;
+		BoundButtonSet boundButtons;
+
+		void setButton(Button button, bool value);
+	public:
+
+		bool isButtonBound(Button button) const;
+		std::string getButtonCaption(Button button) const;
+
+		void bindButton(Button button, std::string caption);
+		void unbindButton(Button button);
+
+		bool getButton(Button button) const;
+		bool getButton(Button button);
+
+		// shortcut for common actions.
+		bool getJump() const { return getButton(JUMP); }
+		bool getDismount() const { return getButton(DISMOUNT); } // do we need this on the controller? probably shoudn't be here.
+
+
+		rbx::signal<void(Button)> buttonChangedSignal;
+
+	public:	// 2013 has these too
+		void bindButton_2013(RBX::Controller::Button arg1, std::string arg2);
+		bool getButton_2013(RBX::Controller::Button arg1);
+	};
+
+
+	extern const char* const sHumanoidController;
+	class HumanoidController : public DescribedCreatable<HumanoidController, Controller, sHumanoidController>
+	{
+	private:
+		int stepsRotating;
+		float panSensitivity;
+
+		void rotateCam(int leftRight, Camera* camera, float gameStep);
+
+		bool preventMovement(Humanoid*);
+		void updateCamera(const Stepped&, const NavKeys&);
+
+		// IStepped
+		/*override*/ void onStepped(const Stepped& event) {}
+	public:
+		HumanoidController();
+
+		float getPanSensitivity() const { return panSensitivity; }
+		void setPanSensitivity(float newPan) { panSensitivity = newPan; }
+	};
+
+
+	extern const char* const sVehicleController;
+	class VehicleController : public DescribedCreatable<VehicleController, Controller, sVehicleController>
+	{
+	private:
+		// IStepped
+		/*override*/ void onStepped(const Stepped& event);
+        
+        void onSteppedKeyboardInput(shared_ptr<VehicleSeat> seat);
+        void onSteppedTouchInput(shared_ptr<VehicleSeat> seat);
+
+		weak_ptr<VehicleSeat> vehicleSeat;
+
+	public:
+		VehicleController();
+
+		void setVehicleSeat(VehicleSeat* value);
+	};
+
+} // namepsace

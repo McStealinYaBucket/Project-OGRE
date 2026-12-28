@@ -1,0 +1,29 @@
+/* HammerTool.h -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
+
+#pragma once
+#include "V8Tree/Instance.h"
+
+#include "V8DataModel/MouseCommand.h"
+
+namespace RBX {
+
+	extern const char* const sHammerTool;
+	class HammerTool : public Named<MouseCommand, sHammerTool>
+	{
+	private:
+		typedef Named<MouseCommand, sHammerTool> Super;
+		shared_ptr<PartInstance> hammerPart;
+
+		/*ovverrid*/ void onMouseIdle(const UIEvent& uiEvent);
+		/*override*/ shared_ptr<MouseCommand> onMouseDown(const UIEvent& uiEvent);
+		/*override*/ void render3dAdorn(Adorn* adorn);
+		/*override*/ const std::string getCursorName() const;
+
+	public:
+		HammerTool(Workspace* workspace);
+		~HammerTool();
+		/*override*/ shared_ptr<MouseCommand> isSticky() const {return Creatable<MouseCommand>::create<HammerTool>(workspace);}
+	};
+
+} // namespace RBX

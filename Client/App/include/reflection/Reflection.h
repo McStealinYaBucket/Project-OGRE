@@ -118,7 +118,7 @@ namespace RBX
 					const Class* c = boost::polymorphic_downcast<const Class*>(object);
 					return (const_cast<Class*>(c)->*get)();
 				}
-				// FUNCTION: PLAYER 0x005b5d20
+				// STUB: PLAYER 0x005b5d20
 				// STUB: STUDIO 0x007aae20
 				/*implement*/ void setValue(DescribedBase* object, const V& value) const
 				{

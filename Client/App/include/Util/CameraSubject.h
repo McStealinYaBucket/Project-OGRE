@@ -41,8 +41,8 @@ namespace RBX {
 		{
 			return false;
 		}
-		// FUNCTION: PLAYER 0x006d2920
-		// FUNCTION: STUDIO 0x00787c10
+		// STUB: PLAYER 0x006d2920
+		// STUB: STUDIO 0x00787c10
 		virtual void stepLocationAndFocus(G3D::Vector3& location, G3D::CoordinateFrame& focus, double elapsed)  // vtable+0x24
 		{
 			focus = getRenderLocation();

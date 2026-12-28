@@ -18,6 +18,8 @@
 #include <boost/unordered_map.hpp>
 #include "rbx/RunningAverage.h"
 #include <string>
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 // boost::hash<RakNet::SystemAddress> for StatsUpdateJob's callback map (2016 puts it in RakNetTypes.h as a
 // Roblox edit, a friend of SystemAddress). Inlined into the map's find (PLAYER 0x005c61d0): the dotted
@@ -81,6 +83,12 @@ namespace Network {
 		void removeStats(RakNet::SystemAddress address);
 		// Inline: 0x005b95f6 calls the raw peer's DeallocatePacket (slot +0x60) without rawPeer().
 		void DeallocatePacket(RakNet::Packet* packet) { peer->DeallocatePacket(packet); }
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool equals(RakNet::RakPeerInterface* peer) const { return this->peer.get() == peer; }
+		double GetBandwidthExceeded( const RakNet::SystemAddress systemAddress );
+		double GetCongestionControlExceeded( const RakNet::SystemAddress systemAddress );
+		const RakNet::RakNetStatistics* GetStatistics( const RakNet::SystemAddress systemAddress ) const;
+	// --- end of 2016 members ---
 	};
 
 	// RTTI ConcurrentRakPeer::PacketJob : DataModelJob, vftable PLAYER 0x00b207b8 (operator new(0x248) in the
@@ -134,6 +142,12 @@ namespace Network {
 			RunningAverage<> averageBandwidthExceeded;          // 0xf0
 			RunningAverage<> averageCongestionControlExceeded;  // 0x120
 			ConnectionStats();
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void updateBufferHealth(int bufferSize)
+			{
+	STUB(0x7d000003);
+}
+	// --- end of 2016 members ---
 		};
 		typedef boost::unordered_map<RakNet::SystemAddress, ConnectionStats, SystemAddressHasher> StatsMap;
 		StatsMap statsMap;                                  // 0x220

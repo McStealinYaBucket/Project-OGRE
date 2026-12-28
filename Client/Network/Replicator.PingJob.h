@@ -6,6 +6,9 @@
 // in Replicator.cpp until the job's ctor (0x00598c90) is written and emits them.
 
 #include "Replicator.h"
+#include "decomp.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 namespace Network {
@@ -16,6 +19,14 @@ private:
 	virtual Time::Interval sleepTime(const Stats& stats);
 	virtual Error error(const Stats& stats);
 	virtual TaskScheduler::StepResult stepDataModelJob(const Stats& stats);
+
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		PingJob(Replicator& replicator)
+			:ReplicatorJob("Replicator DataPing", replicator, DataModelJob::DataIn) 
+			{
+	STUB(0x7d00000d);
+}
+	// --- end of 2016 members ---
 };
 
 } // namespace Network

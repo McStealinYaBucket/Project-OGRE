@@ -72,6 +72,7 @@ namespace RBX {
 		int& indexFunc3dSorted() {return index3dSorted;}
 
 		IAdornableCollector* bucket;
+		float unk14;	// +0x14: 2013 zeroes it with movss (Model ctor PLAYER 0x006d46c8); makes the base 0x18 bytes. Name unknown.
 
 	protected:
 		// FUNCTION: PLAYER 0x00927cc0 FOLDED
@@ -85,7 +86,7 @@ namespace RBX {
 		virtual bool shouldRender3dSortedAdorn() const {return false;}
 
 	public:
-		IAdornable() : bucket(NULL), index2d(-1), index3d(-1), index3dSorted(-1)
+		IAdornable() : index2d(-1), index3d(-1), index3dSorted(-1), bucket(NULL), unk14(0.0f)
 		{}
 
 		// mac: 0x828E16: NULL-guarded (see header note).
@@ -133,8 +134,8 @@ namespace RBX {
 		// STUB: STUDIO 0x006125f0
 		virtual void render3dSelect(RBX::Adorn* adorn, SelectState selectState) { (void)adorn; (void)selectState; }
 
-		// FUNCTION: PLAYER 0x00575d30
-		// FUNCTION: STUDIO 0x00612600
+		// STUB: PLAYER 0x00575d30
+		// STUB: STUDIO 0x00612600
 		virtual G3D::Vector3 render3dSortedPosition() const { return G3D::Vector3(0,0,0); }
 	};
 

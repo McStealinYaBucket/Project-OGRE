@@ -1,3 +1,5 @@
+#include "FastLog.h"
+FASTFLAG(PGSGlueJoint)
 /* App/v8world/GlueJoint.cpp -- October 2013 RBX::GlueJoint::canBuildJoint.
  *
  * 0x57382E, 1775 bytes, verbatim (variable names follow the disasm's stack
@@ -56,16 +58,12 @@
  * 0x573E86-0x573EE2, not setFacePoint calls.
  *
  * Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8world/GlueJoint.cpp */
-
 #include "stdafx.h"
-
 #include "V8World/MultiJoint.h"
 #include "V8World/Primitive.h"
 #include "Util/Math.h"
 #include "Util/Face.h"
-
 namespace RBX {
-
 	// STUB: PLAYER 0x00975e10
 	// STUB: STUDIO 0x009c1750
 	Joint* GlueJoint::canBuildJoint(
@@ -83,14 +81,12 @@ namespace RBX {
 			Face proj1 = f1.projectOverlapOnMe(f0);
 			Face fObj0 = proj0.toObjectSpace(p0->getCoordinateFrame());
 			Face fObj1 = proj1.toObjectSpace(p1->getCoordinateFrame());
-
 			Face fSnap0 = fObj0;
 			fSnap0.snapToGrid(0.1f);
 			Face fSnap1 = fObj1;
 			fSnap1.snapToGrid(0.1f);
 			Face wSnap0 = fSnap0.toWorldSpace(p0->getCoordinateFrame());
 			Face wSnap1 = fSnap1.toWorldSpace(p1->getCoordinateFrame());
-
 			bool aligned;
 			if (Face::cornersAligned(wSnap0, wSnap1, 0.05f))
 			{
@@ -104,13 +100,11 @@ namespace RBX {
 			}
 			if (!aligned)
 				return NULL;
-
 			G3D::CoordinateFrame c0 = p0->getFaceCoordInObject(n0);
 			G3D::CoordinateFrame c1 = Math::snapToGrid(
 				p1->getCoordinateFrame().inverse()
 					* (p0->getCoordinateFrame() * c0),
 				0.1f);
-
 			GlueJoint* joint = new GlueJoint(p0, p1, c0, c1);
 			Face fp = fObj0.toObjectSpace(c0);
 			joint->f0 = fp[0];
@@ -121,11 +115,69 @@ namespace RBX {
 		}
 		return NULL;
 	}
-
 } // namespace RBX
-
 // 2013 has these too (named by the iOS build; bodies start from the 2016 source).
 namespace RBX {
-
-
 }
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "V8World/GlueJoint.h"
+#include "V8World/Tolerance.h"
+#include "V8Kernel/Kernel.h"
+#include "V8Kernel/Constants.h"
+#include "V8Kernel/Connector.h"
+#include "V8Kernel/Body.h"
+#include "v8kernel/Point.h"
+#include "decomp.h"
+namespace RBX {
+//- GlueJoint::GlueJoint() - { - STUB(0x7d0001fd); - } - bool GlueJoint::compatibleSurfaces( - Primitive* p0, - Primitive* p1, - NormalId nId0, - NormalId nId1) - { - STUB(0x7d0000a2); - } - float GlueJoint::getMaxForce() - { - STUB(0x7d0000a1); - } - void GlueJoint::putInKernel(Kernel* _kernel) - { - STUB(0x7d0000a0); - } - void GlueJoint::removeFromKernel() - { - STUB(0x7d00009f); - } - bool GlueJoint::isBroken() const - { - STUB(0x7d00009e); - }
+// STUB: PLAYER 0x009769e0
+// STUB: STUDIO 0x009c2320
+void ManualGlueJoint::putInKernel(Kernel* kernel)
+{
+	computeIntersectingSurfacePoints();
+	Super::putInKernel(kernel);
+}
+// STUB: PLAYER 0x009761a0
+// STUB: STUDIO 0x009c1ae0
+void ManualGlueJoint::computeIntersectingSurfacePoints(void)
+{
+	const Primitive* p0 = getPrimitive(0);
+	const Primitive* p1 = getPrimitive(1);
+	int s0 = getSurface0();
+	int s1 = getSurface1();
+	RBXASSERT(s0 != -1 && s1 != -1);
+
+	// Must have valid parts and surfaces
+	if(p0 && p1 && (s0 != -1) && (s1 != -1))
+	{
+		// Reset the joint coords
+		CoordinateFrame c0 = p0->getConstGeometry()->getSurfaceCoordInBody(s0);
+		CoordinateFrame worldC = p0->getCoordinateFrame() * c0;
+		CoordinateFrame c1 = p1->getCoordinateFrame().toObjectSpace(worldC);
+		setJointCoord(0, c0);
+		setJointCoord(1, c1);
+
+		// set the first 4 face points
+		// TO DO: this must be generalized to handle n-polygon faces
+		// currently the joint class that are inherited are limited to 4
+		std::vector<Vector3> polygon1;
+		for( int i = 0; i < p1->getConstGeometry()->getNumVertsInSurface(s1); i++ )
+		{
+			Vector3 p1VertInWorld = p1->getCoordinateFrame().pointToWorldSpace(p1->getConstGeometry()->getSurfaceVertInBody(s1, i));
+			polygon1.push_back(p0->getCoordinateFrame().pointToObjectSpace(p1VertInWorld));
+		}
+		
+		std::vector<Vector3> intersectPolyInP0 = p0->getConstGeometry()->polygonIntersectionWithFace(polygon1, s0);
+
+		int intersections = intersectPolyInP0.size();
+		int numFacePoints = std::min(intersections, 4);
+		const CoordinateFrame jCoord0 = getJointCoord(0);
+		for( int i = 0; i < numFacePoints; i++ )
+		{
+			Vector3 facePointInC0 = jCoord0.pointToObjectSpace(intersectPolyInP0[i]);
+			setFacePoint(i, facePointInC0);
+		}
+	}
+}
+}
+// --- end of 2016 members ---

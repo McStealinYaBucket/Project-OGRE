@@ -42,6 +42,7 @@
 #include "V8DataModel/BaseScript.h"
 #include "V8DataModel/ScriptInformationProvider.h"
 #include "Util/ProtectedString.h"
+#include <boost/flyweight.hpp>
 
 #include <string>
 
@@ -134,7 +135,7 @@ namespace RBX {
 			void saveResult(ScriptInformationProvider::RequestResult requestResult, const std::string& resultHash, bool flagOne, bool flagTwo, bool flagThree);
 
 			// Instance offset @Script+128 (batch768 ctor disasm):
-			ProtectedString source;	// @+0 -- 2013 flyweight; DELTA: plain value side
+			boost::flyweight<ProtectedString> source;	// @+0 -- one handle, so the 2013 size (4) holds
 			bool ready;				// @+4
 			bool requested;			// @+5 -- GCC ctor does NOT zero; port inits false (LOUD DELTA)
 			bool fresh;				// @+6
@@ -146,6 +147,8 @@ namespace RBX {
 
 	public:
 		std::string getHash();
+	private:
+		int unkc0;		// 0xc0
 	};
 
 } // namespace RBX

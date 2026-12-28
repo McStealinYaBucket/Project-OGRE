@@ -8,6 +8,7 @@
 #include "V8World/Primitive.h"
 #include "V8World/Joint.h"
 #include "V8World/Contact.h"
+#include "Network/CompactCFrame.h"
 #include "V8World/IMoving.h"
 #include "V8Kernel/Body.h"
 #include <boost/bind.hpp>
@@ -22,7 +23,6 @@ namespace RBX {
 		, unknown132(0)
 	{
 	}
-
 
 
 
@@ -148,6 +148,8 @@ namespace RBX {
 	}
 
 	// Batch260 (0x554A04).
+	// FUNCTION: PLAYER 0x007b1e70
+	// FUNCTION: STUDIO 0x008cdf00
 	void Assembly::wakeUp()
 	{
 		getAssemblyPrimitive()->setNetworkIsSleeping(false);
@@ -156,12 +158,16 @@ namespace RBX {
 	}
 
 	// Batch257.
+	// FUNCTION: PLAYER 0x007b1a40
+	// FUNCTION: STUDIO 0x008cdad0
 	bool Assembly::getCanThrottle() const
 	{
 		return getConstAssemblyPrimitive()->getCanThrottle();
 	}
 
 	// Batch257 (member per the mangling; no this-use).
+	// STUB: PLAYER 0x007b1a50
+	// STUB: STUDIO 0x008cdae0
 	bool Assembly::computeCanThrottle(Edge* edge)
 	{
 		const Primitive* p0 = getConstPrimitiveAssembly(edge->getPrim0())->getConstAssemblyPrimitive();
@@ -172,11 +178,6 @@ namespace RBX {
 		}
 		return false;
 	}
-
-
-
-
-
 
 
 
@@ -250,7 +251,6 @@ namespace RBX {
 			if (clump != NULL && clump->getConstTypedUpper<Assembly>() != NULL)
 				answer = true;
 		}
-
 		RBXASSERT(!answer || (getConstPrimitiveAssembly(p)->getConstTypedLower<Clump>()->getConstTypedLower<Primitive>() == p));
 		return answer;
 	}
@@ -265,6 +265,8 @@ namespace RBX {
 
 	// mac: 0x554CB4 (12B, batch273: flag120 = 1, invalidating the maxRadius
 	// cache highVelocityNewTouch recomputes through +128).
+	// FUNCTION: PLAYER 0x007b1700
+	// FUNCTION: STUDIO 0x008cd790
 	void Assembly::onLowersChanged()
 	{
 		flag120 = true;
@@ -322,3 +324,113 @@ namespace RBX {
 
 
 }
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "V8World/MotorJoint.h"
+#include "V8World/Motor6DJoint.h"
+#include "V8World/RigidJoint.h"
+#include "V8Kernel/Kernel.h"
+#include "util/standardout.h"
+#include "V8DataModel/JointInstance.h"
+#include "decomp.h"
+namespace RBX {
+bool Assembly::sampleAndNotMoving()
+{
+	STUB(0x7d000088);
+	return bool();
+}
+
+// STUB: STUDIO 0x008cd410
+bool Assembly::preventNeighborSleep()
+{
+	STUB(0x7d000087);
+	return bool();
+}
+
+// STUB: PLAYER 0x007b13f0
+// STUB: STUDIO 0x008cd480
+Assembly* Assembly::getPrimitiveAssemblyFast(Primitive* p)
+{
+	IndexedMesh* clump = p->getComputedUpper();
+	RBXASSERT(clump);
+	Assembly* answer = static_cast<Assembly*>(clump->getComputedUpper());
+	RBXASSERT_IF_VALIDATING(!answer || dynamic_cast<Assembly*>(answer));
+	return answer;
+}
+
+//- Clump* Assembly::getAssemblyClump()
+//- {
+//- STUB(0x7d000086);
+//- return 0;
+//- }
+
+//- const Clump* Assembly::getConstAssemblyClump() const
+//- {
+//- STUB(0x7d000085);
+//- return 0;
+//- }
+
+//- void Assembly::getPhysics(G3D::Array<CompactCFrame>& motorAngles) const
+//- {
+//- STUB(0x7d000084);
+//- }
+
+//- void Assembly::setPhysics(const G3D::Array<CompactCFrame>& motorAngles, const PV& pv)
+//- {
+//- STUB(0x7d000083);
+//- }
+
+const Assembly* Assembly::otherConstAssembly(const Edge* edge) const
+{
+	const Assembly* a0 = edge->getConstPrimitive(0)->getConstAssembly();
+	const Assembly* a1 = edge->getConstPrimitive(1)->getConstAssembly();
+	RBXASSERT(a0 != a1);
+	return (a0 == this) ? a1 : a0;
+}
+
+Vector2 Assembly::get2dPosition() const
+{
+	return getConstAssemblyPrimitive()->getCoordinateFrame().translation.xz();
+}
+
+void Assembly::getAssemblyMotors(G3D::Array<Joint*>& motors, bool nonAnimatedOnly)
+{
+	STUB(0x7d000082);
+}
+
+void Assembly::getConstAssemblyMotors(G3D::Array<const Joint*>& motors, bool nonAnimatedOnly) const
+{
+	STUB(0x7d000081);
+}
+
+// STUB: PLAYER 0x007b2180
+// STUB: STUDIO 0x008ce210
+void Assembly::gatherPrimitiveExternalEdges(Primitive* p)
+{
+	STUB(0x7d000080);
+}
+
+// STUB: PLAYER 0x007b2500
+// STUB: STUDIO 0x008ce590
+const G3D::Array<Edge*>& Assembly::getAssemblyEdges()
+{
+	STUB(0x7d00007f);
+	static G3D::Array<Edge*> value; return value;
+}
+
+bool Assembly::computeIsGroundingPrimitive(const Primitive* p)
+{
+	if (Joint::findConstJoint(p, Joint::ANCHOR_JOINT) != NULL) {
+		return true;
+	}
+	else {
+		return false;
+	}
+}
+
+void Assembly::notifyMovedFromInternalPhysics()
+{
+	this->visitPrimitives(boost::bind(&notifyAssemblyPrimitiveMoved, _1, false));
+}
+}
+// --- end of 2016 members ---

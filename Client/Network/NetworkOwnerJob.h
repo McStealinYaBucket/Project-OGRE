@@ -9,6 +9,8 @@
 #include "Util/SystemAddress.h"
 #include "decomp.h"
 #include <map>
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 	class DataModel;
@@ -34,6 +36,20 @@ namespace Network {
 		/*override*/ Time::Interval sleepTime(const Stats& stats);                       // vtable+0x04
 		/*override*/ Job::Error error(const Stats& stats);                               // vtable+0x08
 		/*override*/ TaskScheduler::StepResult stepDataModelJob(const Stats& stats);     // vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		typedef std::pair<RBX::SystemAddress, ClientLocation> ClientMapPair;
+		typedef ClientMap::const_iterator ClientMapConstIt;
+		typedef ClientMap::iterator ClientMapIt;
+		//- void updatePlayerLocations(Server* server);
+		//- void updateNetworkOwner(PartInstance* part);
+		//- ClientMapConstIt findClosestClientToPart(PartInstance* part);
+		ClientMapConstIt findClosestClient(const Vector2& testLocation);
+		//- bool clientCanSimulate(PartInstance* part, ClientMapConstIt testLocation);
+		//- bool isClientCharacterMechanism(PartInstance* part, ClientMapConstIt testLocation);
+		//- bool switchOwners(PartInstance* part, ClientMapConstIt currentOwner, ClientMapConstIt possibleNewOwner);
+		//- static void resetNetworkOwner(PartInstance* part, const RBX::SystemAddress value);
+		void invalidateProjectileOwnership(RBX::SystemAddress addr);
+	// --- end of 2016 members ---
 	};
 
 } // namespace Network

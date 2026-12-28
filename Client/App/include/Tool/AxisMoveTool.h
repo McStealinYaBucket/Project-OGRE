@@ -1,0 +1,58 @@
+/* AxisMoveTool.h -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
+
+#pragma once
+#include "Util/G3DCore.h"
+#include "V8Tree/Instance.h"
+
+#include "Tool/ToolsArrow.h"
+#include "Tool/MegaDragger.h"
+#include "AppDraw/HandleType.h"
+#include "Util/NormalId.h"
+
+namespace RBX {
+
+	class MegaDragger;
+	class Extents;
+
+	class AxisToolBase	: public ArrowToolBase
+	{
+	private:
+		typedef ArrowToolBase Super;
+		std::auto_ptr<MegaDragger> megaDragger;
+		std::string		cursor;
+		bool			dragging;
+		Vector2int16	downPoint2d;
+		RbxRay			dragRay;
+		int				dragAxis;
+
+		// dynamic - last point on the Ray we dragged to
+		Vector3			lastPoint3d;
+
+		bool getExtents(Extents& extents) const;
+		bool getOverHandle(const UIEvent& uiEvent) const;
+		bool getOverHandle(const UIEvent& uiEvent, Vector3& hitPointWorld, NormalId& normalId) const;
+
+		/*override*/ bool drawConnectors() const {return true;}			// default mouse command no draw connectors
+
+	protected:
+		/*override*/ void onMouseIdle(const UIEvent& uiEvent);
+		/*override*/ void onMouseHover(const UIEvent& uiEvent);
+		/*override*/ shared_ptr<MouseCommand> onMouseDown(const UIEvent& uiEvent);
+		/*override*/ void onMouseMove(const UIEvent& uiEvent);
+		/*override*/ shared_ptr<MouseCommand> onMouseUp(const UIEvent& uiEvent);
+
+		/*override*/ void render2d(Adorn* adorn);
+		/*override*/ void render3dAdorn(Adorn* adorn);
+		/*override*/ const std::string getCursorName() const {return cursor;}
+
+		/*implement*/ virtual Color3 getHandleColor() const = 0;
+		/*implement*/ virtual HandleType getDragType() const = 0;
+
+	public:
+		AxisToolBase(Workspace* workspace);
+	};
+
+
+
+} // namespace RBX

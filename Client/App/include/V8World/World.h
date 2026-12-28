@@ -12,8 +12,10 @@
    Original file: Client/App/include/V8World/World.h (2013 assert path "include\V8World/World.h"). */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
 #include "rbx/boost.hpp"
+#include "decomp.h"
 #include "rbx/signal.h"
 #include "G3D/Array.h"
 #include "Util/IndexArray.h"
@@ -24,6 +26,8 @@
 #include <set>
 #include <utility>
 #include <boost/scoped_ptr.hpp>
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -61,6 +65,10 @@ namespace RBX {
 		bool computeThrottle(int step);
 		bool increaseLoad(bool increase);
 		float getEnvironmentSpeed() const;
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		int getThrottleIndex() const { return throttleIndex; }
+		void setThrottleIndex(int index) { throttleIndex = index; }
+	// --- end of 2016 members ---
 	};
 
 	// SIZE 0xb8
@@ -82,6 +90,9 @@ namespace RBX {
 			TouchInfo() : reportingPrim(NULL), otherPrim(NULL), flag(0) {}
 			TouchInfo(Primitive* r, Primitive* o, int f)
 				: reportingPrim(r), otherPrim(o), flag(f) {}
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		typedef enum { Touch, Untouch } Type;
+	// --- end of 2016 members ---
 		};
 
 	private:
@@ -161,8 +172,8 @@ namespace RBX {
 		void createAutoJointsToWorld(const G3D::Array<Primitive*>& primitives);
 		void createAutoJointsToPrimitives(const G3D::Array<Primitive*>& primitives);
 		void destroyAutoJoints(Primitive* prim, std::set<Primitive*>* ignorePrims, bool manualJoints, bool autoJoints);
-		// FUNCTION: PLAYER 0x0070d390
-		// FUNCTION: STUDIO 0x0082a960
+		// STUB: PLAYER 0x0070d390
+		// STUB: STUDIO 0x0082a960
 		void reset() { RBXASSERT(!inStepCode); worldStepId = 0; }
 		void insertPrimitive(Primitive* prim);
 		void removePrimitive(Primitive* prim, bool manualJoints);
@@ -176,6 +187,78 @@ namespace RBX {
 		void notifyMoved(Primitive* p);
 		void jointCoordsChanged(Joint* j);
 		void computeFallen(G3D::Array<Primitive*>& fallen) const;
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		float getUpdateExpectedStepDelta();
+		void uiStep(bool longStep, double distributedGameTime);
+		void doWorldStep(bool throttling, int uiStepId, int numThreads, boost::uint64_t debugTime);
+		void notifyMovingAssemblies();
+		const class SpatialFilter*		getSpatialFilter() const;
+		//- const AssemblyStage*			getAssemblyStage() const;
+		void assertInStep() { RBXASSERT(inStepCode); }
+		SpatialFilter*					getSpatialFilter();
+		const G3D::Array<TouchInfo>&	getTouchInfoFromLastStep()			{return touchReporting;}
+		void							clearTouchInfoFromLastStep()		{touchReporting.fastClear();}
+		const G3D::Array<Primitive*>&	getPrimitives() const	{return primitives.underlyingArray();}
+		int updateStepsRequiredForCyclicExecutive(float desiredInterval);
+		float step(bool longStep, double distributedGameTime, float desiredInterval, int numThreads);
+		int getWorldStepId()						{return worldStepId;}
+		float getWorldStepsAccumulated() {
+	STUB(0x7d000059);
+	return float();
+}
+		int getLongUiStepId();
+		EThrottle& getEThrottle()					{return eThrottle;}
+		int getFRMThrottle() { return frmThrottle;}
+		void setFRMThrottle(int value);
+		Primitive* getGroundPrimitive()	{return groundPrimitive;}
+		Primitive* getPrimitiveFromBodyUID( boost::uint64_t uid ) const;
+		void destroyTerrainWeldJointsWithEmptyCells(Primitive* megaClusterPrim, const SpatialRegion::Id& region, Primitive* touchingPrim);
+		void destroyTerrainWeldJointsNoTouch(Primitive* megaClusterPrim, Primitive* touchingPrim);
+		void gatherMechDataPreJoin(Joint *j, Primitive*& unGroundedPrim, std::vector<Primitive*>& combiningRoots);
+		void gatherMechDataPreSplit(Joint* j, std::vector<Primitive*>& prim0ChildRoots, std::vector<Primitive*>& prim1Roots);
+		int getMetric(IWorldStage::MetricType metricType) const;
+		int getNumBodies() const;
+		int getNumPoints() const;
+		int getNumConstraints() const;
+		int getNumHashNodes() const;
+		int getMaxBucketSize() const;
+		int getNumLinkCalls() const					{return numLinkCalls;}
+		int	getNumContacts() const					{return numContacts;}
+		int	getNumJoints() const					{return numJoints;}
+		int	getNumPrimitives() const				{return getPrimitives().size();}
+		float getEnvironmentSpeed() const			{return eThrottle.getEnvironmentSpeed();}
+		float getEnvironmentSpeedPercent() const	{return getEnvironmentSpeed() * 100.0f;}
+		void setFallenPartDestroyHeight(float value) 		{
+	STUB(0x7d000058);
+}
+		float getFallenPartDestroyHeight() const			{
+	STUB(0x7d000057);
+	return float();
+}
+		RBX::Profiling::CodeProfiler& getProfileWorldStep() { return *profilingWorldStep; }
+		const RBX::Profiling::CodeProfiler& getProfileWorldStep() const { return *profilingWorldStep; }
+		void onAssemblyPhysicsChanged(Assembly* a, bool physics) const;
+		void addAnimatedJointToMovingAssemblyStage(Joint* j);
+		void removeAnimatedJointFromMovingAssemblyStage(Joint* j);
+		bool getUsingPGSSolver();
+		void setUsingPGSSolver(bool usePGS);
+		void setUserId( int id );
+		void setPhysicsAnalyzerEnabled(bool value) {
+	STUB(0x7d000056);
+}
+		void plusErrorCount(double ec) {
+	STUB(0x7d000055);
+}
+		void plusPassCount(double pc) {
+	STUB(0x7d000054);
+}
+		double getPassCount() {
+	STUB(0x7d000053);
+	return double();
+}
+		void sendAnalytics(void);
+		void addFrameinfosStat(double fis, double fit, double tdt, double ist, double md, double fic);
+	// --- end of 2016 members ---
 	};
 
 	// The member templates World.obj carries out of line (PLAYER order):

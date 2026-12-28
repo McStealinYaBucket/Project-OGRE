@@ -47,8 +47,8 @@ namespace RBX {
 			RBXASSERT(jointConnectors.size() == 0);
 			RBXASSERT(contactConnectors.size() == 0);
 		}
-		// FUNCTION: PLAYER 0x00831180
-		// FUNCTION: STUDIO 0x009a37e0
+		// STUB: PLAYER 0x00831180
+		// STUB: STUDIO 0x009a37e0
 		void addLeafBodies(Body* b)
 		{
 			for (int i = 0; i < b->numChildren(); ++i) {
@@ -229,8 +229,8 @@ namespace RBX {
 			leafBodies.fastRemove(b);
 			RBXASSERT(!b->isLeafBody());
 		}
-		// FUNCTION: PLAYER 0x00830870
-		// FUNCTION: STUDIO 0x009a2ed0
+		// STUB: PLAYER 0x00830870
+		// STUB: STUDIO 0x009a2ed0
 		void removeLeafBodies(Body* b)
 		{
 			for (int i = 0; i < b->numChildren(); ++i) {

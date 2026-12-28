@@ -1,0 +1,63 @@
+# Wave 25: the 2016 source as a starting point, adapted to 2013
+
+The aim was code the tree did not have at all: the Qt shell (RobloxStudio), most of tool, humanoid, v8world and about a
+hundred v8datamodel classes that were one-line shells. The March 2016 source is the starting text. The 2013 bytes decide
+what stays, and everything that has not been compared at 100% carries `// STUB:`.
+
+## How a file gets in (tools/recon/import2016)
+
+1. `import16.py`, `adopt.py`, `fill16.py` copy a 2016 file (or only the functions we lack). Functions of ours already at
+   100%, their markers, the descriptors read from the exe and the fast variables are kept.
+2. `to2013.py` rewrites the idiom: `InputObject` becomes `UIEvent` (Util/UIEvent.h, recovered from the exe), no Bullet,
+   no CSG, no smooth terrain, no exploit flags.
+3. `deflag.py`: a 2016 fast flag whose name is in neither 2013 exe came later, so 2013 has the branch it leaves off. 272 of
+   the 403 flags used are absent; their conditions are folded away.
+4. `rmcls.py`: a shell class with neither RTTI nor a QMetaObject in the exe is later than 2013 and is removed (116).
+5. `repair.py` compiles with a precompiled header (3 to 5 s a file instead of 15) and turns what 2013's headers cannot
+   support into `STUB()`. It never edits a function at 100%.
+6. `mocfix.py` makes the shell declare exactly the signals and slots of the exe's 67 QMetaObjects.
+
+## Class layouts
+
+`sz.py` compares sizeof with the exe's `operator new` for 142 creatable classes: 40 were wrong before, 1 now
+(TimerService). Read from constructors (`ctor.py`): PartInstance (0x160, colour and transparency in the shared
+FWPartInstance), Humanoid (0x2f8), Camera, ChangeHistoryService, InterpolatedCFrame, the seats, every body mover, the
+connector base of KernelJoint, and Adorn's 34-slot vtable. Where a size is known and a field is not, the class ends in
+`m_unplaced[]`: the size is proven, the contents are not.
+
+## The Studio's resources
+
+`qrc_exe.py` reads the 88 Qt resources out of the original exe into a git-ignored source file, so a local build has its
+icons and style sheet. Without the original exe the build still links, without them.
+
+## How much of it is 2016 text
+
+Measured before the push: of about 75,000 added lines in `Client/`, about 65,000 appear word for word (ignoring
+whitespace) in the 2016 file of the same name. No whole file is a plain copy.
+The repository owner approved committing adapted 2016 code on 2026-12-28; CLAUDE.md now says so.
+
+## The rebuilt Studio, launched under Wine
+
+- First link: crashed before `main`, calling symbols that `/FORCE:UNRESOLVED` had left invalid. `unres2.py` lists
+  symbols that no object defines. Most were enum descriptors, registrars and static data; they are now defined in
+  `v8tree/EnumDescs.cpp`, `v8tree/Unwritten.cpp` and `AuthoringSettings.cpp`.
+- Third link (17:26): no crash. It exits with code 1 while running static initializers, before `main`, with Qt's message
+  "QWidget: Must construct a QApplication before a QPaintDevice". It does not show a window yet.
+- Cause: `RobloxStudio/FindDialog.cpp` line 760, `QFrame* bottomFrame = new QFrame();` at namespace scope. The importer
+  dropped a function's header and `//-` commented out most of its body, so its remaining locals became globals. Restore the
+  function from its start, then look for the same damage in the files with the most `//-` lines: PropertyItems (214),
+  FindDialog (106), DebuggerWidgets (90), ScriptTextEditor (47), RobloxView (45), RobloxStudioVerbs (40).
+- About 1,700 `STUB()` bodies remain in the .cpp files, 290 of them in the shell, so expect more stops after this one.
+
+## Final scores of the wave (third link, two scoring rounds)
+
+| | Before | After |
+|---|---|---|
+| PLAYER progress / accuracy | 54.40% / 98.1% | 56.56% / 94.20% |
+| STUDIO progress / accuracy | 50.16% / 97.7% | 58.26% / 94.96% |
+| PLAYER functions at 100% | 20,709 | 21,074 |
+| STUDIO functions at 100% | 19,989 | 22,587 |
+
+Accuracy fell because the import adds many partly matching functions. PLAYER lost 2,746 entries that matched before and
+gained 3,506; STUDIO lost 2,897 and gained 5,383. PLAYER's first link of the day scored 57.45% in its second round,
+against 55.90% for this one at the same point; the difference has not been explained.

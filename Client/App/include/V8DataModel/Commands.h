@@ -12,6 +12,7 @@
    The verb classes CommonVerbs holds follow at the end (RunStateVerb, EditSelectionVerb and their subclasses). */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
 #include "V8Tree/Verb.h"
 #include "V8Tree/Service.h"
@@ -19,6 +20,18 @@
 #include "decomp.h"
 
 #include <string>
+#include "Tool/ToolsArrow.h"
+#include "Tool/AdvMoveTool.h"
+#include "Tool/AdvRotateTool.h"
+#include "Tool/AxisRotateTool.h"
+#include "Tool/CloneTool.h"
+#include "Tool/GameTool.h"
+#include "Tool/GrabTool.h"
+#include "Tool/HammerTool.h"
+#include "Tool/MoveResizeJoinTool.h"
+#include "V8DataModel/ToolsSurface.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -39,6 +52,10 @@ namespace RBX {
 		CameraVerb(std::string name, Workspace* workspace);
 		/*override*/ virtual bool isEnabled() const { return true; }	// vtable+0x08
 		/*override*/ virtual void doIt(IDataState* dataState);			// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		Camera* getCamera();
+		const Camera* getCamera() const;
+	// --- end of 2016 members ---
 	};
 
 	// VTABLE: PLAYER 0x00b30f84
@@ -48,6 +65,9 @@ namespace RBX {
 	public:
 		CameraPanLeftCommand(Workspace* workspace) : CameraVerb("CameraPanLeft", workspace) {}
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const;
+	// --- end of 2016 members ---
 	};
 
 	// VTABLE: PLAYER 0x00b30fa4
@@ -57,6 +77,9 @@ namespace RBX {
 	public:
 		CameraPanRightCommand(Workspace* workspace) : CameraVerb("CameraPanRight", workspace) {}
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const;
+	// --- end of 2016 members ---
 	};
 
 	// VTABLE: PLAYER 0x00b31004
@@ -156,6 +179,9 @@ namespace RBX {
 		RunStateVerb(std::string name, DataModel* dataModel);
 	public:
 		virtual ~RunStateVerb();	// vtable+0x04
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void playActionSound();
+	// --- end of 2016 members ---
 	};
 
 	// ~EditSelectionVerb: PLAYER 0x008574b0, STUDIO 0x00781af0 (releases +0x18, then +0x0c).
@@ -219,6 +245,9 @@ namespace RBX {
 		virtual G3D::Matrix3 getRotationAxis() = 0;	// vtable+0x1c
 	public:
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void rotateAboutAxis(const G3D::Matrix3& rotMatrix, const std::vector<PVInstance*>& selectedInstances);
+	// --- end of 2016 members ---
 	};
 	class PlayDeleteSelectionVerb : public DeleteBase
 	{
@@ -253,12 +282,18 @@ namespace RBX {
 	public:
 		SelectChildrenVerb(DataModel* dataModel);
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const;
+	// --- end of 2016 members ---
 	};
 	class SnapSelectionVerb : public EditSelectionVerb
 	{
 	public:
 		SnapSelectionVerb(DataModel* dataModel);
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const;
+	// --- end of 2016 members ---
 	};
 	class UnlockAllVerb : public RunStateVerb
 	{
@@ -270,6 +305,10 @@ namespace RBX {
 	{
 	public:
 		AnchorVerb(DataModel* dataModel);
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void doIt(IDataState* dataState);
+		bool isChecked() const;
+	// --- end of 2016 members ---
 	};
 	class TranslucentVerb : public BoolPropertyVerb
 	{
@@ -326,18 +365,27 @@ namespace RBX {
 	public:
 		RunCommand(DataModel* dataModel) : RunStateVerb("Run", dataModel) {}
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const;
+	// --- end of 2016 members ---
 	};
 	class StopCommand : public RunStateVerb
 	{
 	public:
 		StopCommand(DataModel* dataModel) : RunStateVerb("Stop", dataModel) {}
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const;
+	// --- end of 2016 members ---
 	};
 	class ResetCommand : public RunStateVerb
 	{
 	public:
 		ResetCommand(DataModel* dataModel) : RunStateVerb("Reset", dataModel) {}
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const;
+	// --- end of 2016 members ---
 	};
 	class FirstPersonCommand : public Verb
 	{
@@ -345,6 +393,9 @@ namespace RBX {
 	public:
 		FirstPersonCommand(DataModel* dataModel);
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const;
+	// --- end of 2016 members ---
 	};
 	class StatsCommand : public Verb
 	{
@@ -352,6 +403,10 @@ namespace RBX {
 	public:
 		StatsCommand(DataModel* dataModel);
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const;
+		bool isChecked() const;
+	// --- end of 2016 members ---
 	};
 	class RenderStatsCommand : public Verb
 	{
@@ -359,6 +414,10 @@ namespace RBX {
 	public:
 		RenderStatsCommand(DataModel* dataModel);
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const;
+		bool isChecked() const;
+	// --- end of 2016 members ---
 	};
 	class EngineStatsCommand : public Verb
 	{
@@ -366,6 +425,9 @@ namespace RBX {
 	public:
 		EngineStatsCommand(DataModel* dataModel);
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const {return true;}
+	// --- end of 2016 members ---
 	};
 	class NetworkStatsCommand : public Verb
 	{
@@ -375,6 +437,10 @@ namespace RBX {
 	public:
 		NetworkStatsCommand(DataModel* dataModel);
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const;
+		bool isChecked() const;
+	// --- end of 2016 members ---
 	};
 	class PhysicsStatsCommand : public Verb
 	{
@@ -382,6 +448,10 @@ namespace RBX {
 	public:
 		PhysicsStatsCommand(DataModel* dataModel);
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const;
+		bool isChecked() const;
+	// --- end of 2016 members ---
 	};
 	class SummaryStatsCommand : public Verb
 	{
@@ -389,6 +459,10 @@ namespace RBX {
 	public:
 		SummaryStatsCommand(DataModel* dataModel);
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const;
+		bool isChecked() const;
+	// --- end of 2016 members ---
 	};
 	class CustomStatsCommand : public Verb
 	{
@@ -396,6 +470,10 @@ namespace RBX {
 	public:
 		CustomStatsCommand(DataModel* dataModel);
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const;
+		bool isChecked() const;
+	// --- end of 2016 members ---
 	};
 	class JoinCommand : public Verb
 	{
@@ -403,6 +481,9 @@ namespace RBX {
 	public:
 		JoinCommand(DataModel* dataModel);
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const;
+	// --- end of 2016 members ---
 	};
 	class TurnOnManualJointCreation : public Verb
 	{
@@ -410,6 +491,10 @@ namespace RBX {
 	public:
 		TurnOnManualJointCreation(DataModel* dataModel);
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const {return true;}
+		bool isChecked() const {return (AdvArrowTool::advCreateJointsMode && AdvArrowTool::advManualJointMode);}
+	// --- end of 2016 members ---
 	};
 	class SetGridToOne : public Verb
 	{
@@ -438,6 +523,10 @@ namespace RBX {
 	public:
 		SetManualJointToWeak(DataModel* dataModel);
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const {return false;}
+		bool isChecked() const {return false;}
+	// --- end of 2016 members ---
 	};
 	class SetManualJointToStrong : public Verb
 	{
@@ -445,6 +534,10 @@ namespace RBX {
 	public:
 		SetManualJointToStrong(DataModel* dataModel);
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const {return AdvArrowTool::advManualJointMode;}
+		bool isChecked() const {return AdvArrowTool::advManualJointType == DRAG::STRONG_MANUAL_JOINT;}
+	// --- end of 2016 members ---
 	};
 	class SetManualJointToInfinite : public Verb
 	{
@@ -452,6 +545,10 @@ namespace RBX {
 	public:
 		SetManualJointToInfinite(DataModel* dataModel);
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isEnabled() const {return false;}
+		bool isChecked() const {return false;}
+	// --- end of 2016 members ---
 	};
 	// The CommonVerbs tool verbs: RTTI TToolVerb<Tool, RunStateVerb>. 2013 ctors are out-of-line COMDATs in
 	// CommonVerbs.obj (PLAYER 0x00861c70..0x00864320).
@@ -483,42 +580,42 @@ namespace RBX {
 	extern const char* const sCloneTool;
 	extern const char* const sHammerTool;
 
-	// Partial tool classes: 2013's derive Named<..., sXTool> (2016 shape); only the inline static name()
-	// is written, which every TToolVerb ctor inlines (Name::declare<sXTool>(), PLAYER 0x00861c70..).
-	class AxisRotateTool { public: static const Name& name() { return Name::declare<sAxisRotateTool>(); } 
-};
-	class AdvMoveTool { public: static const Name& name() { return Name::declare<sAdvMoveTool>(); } 
-};
-	class AdvRotateTool { public: static const Name& name() { return Name::declare<sAdvRotateTool>(); } 
-};
-	class AdvArrowTool { public: static const Name& name() { return Name::declare<sAdvArrowTool>(); } };
-	class MoveResizeJoinTool { public: static const Name& name() { return Name::declare<sMoveResizeJoinTool>(); } 
-};
-	class FlatTool { public: static const Name& name() { return Name::declare<sFlatTool>(); } };
-	class GlueTool { public: static const Name& name() { return Name::declare<sGlueTool>(); } };
-	class WeldTool { public: static const Name& name() { return Name::declare<sWeldTool>(); } };
-	class StudsTool { public: static const Name& name() { return Name::declare<sStudsTool>(); } };
-	class InletTool { public: static const Name& name() { return Name::declare<sInletTool>(); } };
-	class UniversalTool { public: static const Name& name() { return Name::declare<sUniversalTool>(); } };
-	class HingeTool { public: static const Name& name() { return Name::declare<sHingeTool>(); } };
-	class RightMotorTool { public: static const Name& name() { return Name::declare<sRightMotorTool>(); } };
-	class LeftMotorTool { public: static const Name& name() { return Name::declare<sLeftMotorTool>(); } };
-	class OscillateMotorTool { public: static const Name& name() { return Name::declare<sOscillateMotorTool>(); } };
-	class SmoothNoOutlinesTool { public: static const Name& name() { return Name::declare<sSmoothNoOutlinesTool>(); } };
+	
+
+
+
+	
+
+	
+
+	
+	
+
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
 	class AnchorTool { public: static const Name& name() { return Name::declare<sAnchorTool>(); } };
 	class LockTool { public: static const Name& name() { return Name::declare<sLockTool>(); } };
 	class FillTool { public: static const Name& name() { return Name::declare<sFillTool>(); } };
 	class MaterialTool { public: static const Name& name() { return Name::declare<sMaterialTool>(); } };
 	class DropperTool { public: static const Name& name() { return Name::declare<sDropperTool>(); } };
 	class NullTool { public: static const Name& name() { return Name::declare<sNullTool>(); } };
-	class GameTool { public: static const Name& name() { return Name::declare<sGameTool>(); } 
-};
-	class GrabTool { public: static const Name& name() { return Name::declare<sGrabTool>(); } 
-};
-	class CloneTool { public: static const Name& name() { return Name::declare<sCloneTool>(); } 
-};
-	class HammerTool { public: static const Name& name() { return Name::declare<sHammerTool>(); } 
-};
+	
+
+	
+
+	
+
+	
+
 
 	// SIZE 0x20
 	template<class Tool, class Base = RunStateVerb>

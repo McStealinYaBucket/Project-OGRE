@@ -1,32 +1,58 @@
-/* V8DataModel/Message.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<Message, Instance> 0x4335B8;
-     sMessage = "Message" (0.125 metadata class list).
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/Message.h */
+/* Message.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "GfxBase/IAdornable.h"
+#include "Util/ContentFilter.h"
+#include <string>
 
 namespace RBX {
 
 	extern const char* const sMessage;
-
-	class Message
-		: public DescribedCreatable<Message, Instance, sMessage>
+	class Message :	public DescribedCreatable<Message, Instance, sMessage>,
+					public IAdornable
 	{
+	private:
+		typedef DescribedCreatable<Message, Instance, sMessage> Super;
+	protected:
+		std::string text;
+		void renderFullScreen(Adorn* adorn);
+		
+		//- ContentFilter::FilterResult filterState;
 	public:
 		Message();
 		~Message();
-	public:
-		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		char unk_60[0x18];
-		std::string text;	// +0x78
-		char unk_94[0x4];
 
-	public:
-		std::string getText() const;
-		void setText(std::string value);
+		/*override*/ bool shouldRender2d() const {return true;}
+		/*override*/ void render2d(Adorn* adorn);
+
+		/*override*/ bool askSetParent(const Instance* instance) const {return true;}
+
+		const std::string& getText() const;
+		void setText(const std::string& value);
+
+		
+		/*override*/ int getPersistentDataCost() const 
+		{
+			return Super::getPersistentDataCost() + Instance::computeStringCost(getText());
+		}
+
+	private:
+		char m_unplaced[4];		// 2013 size (operator new); fields not placed
 	};
 
-} // namespace RBX
+
+	extern const char* const sHint;
+	class Hint :	
+		public DescribedCreatable<Hint, Message, sHint>
+	{
+		/*override*/ virtual void render2d(Adorn* adorn);
+		/*override*/ bool canClientCreate() { return true; }
+
+	};
+
+
+
+}	// namespace RBX

@@ -37,7 +37,7 @@ address,type,size,symbol,name
 009d7e50,library,8,?finf@G3D@@YAMXZ,float __cdecl G3D::finf(void)
 009d7e60,library,75,?iRandom@G3D@@YAHHH@Z,"int __cdecl G3D::iRandom(int, int)"
 009d7eb0,library,125,?isNaN@G3D@@YA_NM@Z,bool __cdecl G3D::isNaN(float)
-009d7f30,library,22,??4Matrix3@G3D@@QAEAAV01@ABV01@@Z,??4Matrix3@G3D@@QAEAAV01@ABV01@@Z
+009d7f30,library,22,??0Matrix3@G3D@@QAE@QAY02$$CBM@Z,public: __thiscall G3D::Matrix3::Matrix3(float const (*const)[3])
 009d7f50,library,101,?set@Matrix3@G3D@@QAEXMMMMMMMMM@Z,"public: void __thiscall G3D::Matrix3::set(float, float, float, float, float, float, float, float, float)"
 009d7fc0,library,30,?column@Matrix3@G3D@@QBE?AVVector3@2@H@Z,public: class G3D::Vector3 __thiscall G3D::Matrix3::column(int) const
 009d7fe0,library,30,?setColumn@Matrix3@G3D@@QAEXHABVVector3@2@@Z,"public: void __thiscall G3D::Matrix3::setColumn(int, class G3D::Vector3 const &)"

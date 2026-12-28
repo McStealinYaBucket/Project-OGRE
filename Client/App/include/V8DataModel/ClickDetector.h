@@ -1,31 +1,61 @@
-/* V8DataModel/ClickDetector.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<ClickDetector, Instance>;
-     sClickDetector = "ClickDetector" (0.125 metadata class list).
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/ClickDetector.h */
+/* ClickDetector.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "GfxBase/IAdornable.h"
+#include "V8DataModel/PartInstance.h"
+#include "V8DataModel/ModelInstance.h"
 
 namespace RBX {
+	namespace Network {
+		class Players;
+		class Player;
+	}
+
+	class PartInstance;
+	class ModelInstance;
 
 	extern const char* const sClickDetector;
-
-	class ClickDetector
-		: public DescribedCreatable<ClickDetector, Instance, sClickDetector>
+	class ClickDetector : public DescribedCreatable<ClickDetector, Instance, sClickDetector>
+					, public IAdornable
 	{
+	public:	// bound by reflection (2016: private)
+		int cycle;
+	    float maxActivationDistance; // max distance a character can be from the button and still raise events
+		shared_ptr<Instance> lastHoverPart;
+
+		// IAdornable
+		/*override*/ bool shouldRender3dAdorn() const {return true;}
+		/*override*/ void render3dAdorn(Adorn* adorn);
+
 	public:
 		ClickDetector();
-		~ClickDetector();
-	public:
-		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		char unk_60[0x1c];
-		float maxActivationDistance;	// +0x7c
-		char unk_80[0x8];
-		rbx::remote_signal<void (boost::shared_ptr<RBX::Instance>)> mouseClickSignal;	// +0x88
-		rbx::remote_signal<void (boost::shared_ptr<RBX::Instance>)> mouseHoverSignal;	// +0x90
-		rbx::remote_signal<void (boost::shared_ptr<RBX::Instance>)> mouseHoverLeaveSignal;	// +0x98
-	};
+		virtual ~ClickDetector() {}
 
-} // namespace RBX
+		void fireMouseClick(float distance, RBX::Network::Player* player);
+		void fireMouseHover(RBX::Network::Player* player);
+		void fireMouseHoverLeave(RBX::Network::Player* player);
+		static Reflection::BoundProp<float> propMaxActivationDistance;
+
+		shared_ptr<Instance> getLastHoverPart() { return lastHoverPart; }
+		bool updateLastHoverPart(shared_ptr<Instance> newHover, RBX::Network::Player* player);
+
+		rbx::remote_signal<void(shared_ptr<Instance>)> mouseClickSignal;
+		rbx::remote_signal<void(shared_ptr<Instance>)> mouseHoverSignal;
+		rbx::remote_signal<void(shared_ptr<Instance>)> mouseHoverLeaveSignal;
+
+		static int cycles() {return 30;}
+
+		float getMaxActivationDistance() {return maxActivationDistance;}
+
+		static bool isClickable(shared_ptr<PartInstance> part, float distanceToCharacter, bool raiseClickedEvent, RBX::Network::Player* player);
+		static bool isHovered(PartInstance *part, float distanceToCharacter, bool raiseHoveredEvent, RBX::Network::Player* player);
+		static void stopHover(shared_ptr<PartInstance> part, RBX::Network::Player* player);
+		/* override */ bool askSetParent(const Instance* parent) const {return (Instance::fastDynamicCast<PartInstance>(parent) != NULL) || (Instance::fastDynamicCast<ModelInstance>(parent) != NULL);}
+		/* override */ bool askAddChild(const Instance* instance) const {return true;}
+
+		
+	};
+}	// namespace RBX

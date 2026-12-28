@@ -4,6 +4,8 @@
 #include "FastLog.h"
 #include "Util/standardout.h"
 #include "decomp.h"
+#include "V8World/World.h"
+#include "Util/Region2.h"
 
 DYNAMIC_LOGGROUP(PartStreamingRequests)
 DYNAMIC_FASTINTVARIABLE(MaxStreamPacketsPerStep, 16)
@@ -108,8 +110,8 @@ Extents Replicator::StreamJob::StreamRegionIterator::possibleExtentsStreamed() c
 	return Extents(Vector3(min.x, min.y, min.z), Vector3(max.x, max.y, max.z));
 }
 
-// FUNCTION: PLAYER 0x005cefc0
-// FUNCTION: STUDIO 0x0066dd60
+// STUB: PLAYER 0x005cefc0
+// STUB: STUDIO 0x0066dd60
 bool Replicator::StreamJob::StreamRegionIterator::getNextRegion(StreamRegion::Id& regionId)
 {
 
@@ -196,8 +198,8 @@ __declspec(noinline) void Replicator::StreamJob::clearPendingItems()
 	RBX::Name::getNullName(); // stand-in cross-TU call (see receiveInstanceGcMessage)
 }
 
-// FUNCTION: PLAYER 0x005d1310
-// FUNCTION: STUDIO 0x0066fb00
+// STUB: PLAYER 0x005d1310
+// STUB: STUDIO 0x0066fb00
 void Replicator::StreamJob::updateClientQuota(int diff, short maxRegionRadius)
 {
 	numClientInstanceQuota += diff;
@@ -407,8 +409,8 @@ void Replicator::StreamJob::readInstanceRemoval(RakNet::BitStream& bitStream)
 	receiveInstanceGcMessage(id);
 }
 
-// FUNCTION: PLAYER 0x005d27b0
-// FUNCTION: STUDIO 0x00670f60
+// STUB: PLAYER 0x005d27b0
+// STUB: STUDIO 0x00670f60
 bool Replicator::StreamJob::setStreamCenter(const G3D::Vector3& worldPos, bool force)
 {
 	if (regionIterator.resetCenter(worldPos, force))
@@ -862,3 +864,182 @@ bool Replicator::StreamJob::setStreamCenter(const G3D::Vector3& worldPos, bool f
 #include "FastLog.h"
 #include "Util/standardout.h"
 LOGVARIABLE(NetworkStreaming, 0)
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "Replicator.JoinDataItem.h"
+#include "Replicator.ItemSender.h"
+#include "ClientReplicator.h"
+#include "rbx/DenseHash.h"
+#include "V8DataModel/ModelInstance.h"
+#include "v8world/ContactManager.h"
+#include "v8world/ContactManagerSpatialHash.h"
+#include "util/StreamRegion.h"
+#include "Network/Players.h"
+#include "Humanoid/Humanoid.h"
+#include "decomp.h"
+namespace RBX { namespace Network {
+//- void DeserializedStreamDataItem::process(Replicator& replicator)
+//- {
+//- STUB(0x7d00007c);
+//- }
+
+//- bool Replicator::StreamJob::StreamDataItem::write(RakNet::BitStream& bitStream)
+//- {
+//- STUB(0x7d00007b);
+//- }
+
+//- Replicator::StreamJob::StreamJob(Replicator& replicator)
+//- {
+//- STUB(0x7d000180);
+//- }
+
+//- Replicator::StreamJob::~StreamJob()
+//- {
+//- STUB(0x7d0000fe);
+//- }
+
+void Replicator::StreamJob::unregisterCoarsePrimitiveCallback()
+{
+	STUB(0x7d000078);
+}
+
+bool Replicator::StreamJob::isRegionCollected(const StreamRegion::Id& regionId) const
+{
+    return collectedRegions.end() != collectedRegions.find(regionId);
+}
+
+bool Replicator::StreamJob::isRegionInPendingStreamItemQueue(const StreamRegion::Id& regionId) const
+{
+	STUB(0x7d000077);
+	return bool();
+}
+
+bool Replicator::StreamJob::isInStreamedRegions(const Extents& ext) const
+{
+	STUB(0x7d000076);
+	return bool();
+}
+
+bool Replicator::StreamJob::isAreaInStreamedRadius(const Vector3& center, float radius) const
+{
+	STUB(0x7d000075);
+	return bool();
+}
+
+void Replicator::StreamJob::setupListeners(Player* player)
+{
+	STUB(0x7d0000de);
+}
+
+//- void Replicator::StreamJob::adjustSimulationOwnershipRange(Region2::WeightedPoint* updatee) {
+//- STUB(0x7d0000dd);
+//- }
+
+float Replicator::StreamJob::getPriorityAmplifier()
+{
+	STUB(0x7d0000dc);
+	return float();
+}
+
+//- bool Replicator::StreamJob::streamTerrain(StreamDataItem &item) {
+//- STUB(0x7d0000db);
+//- }
+
+TaskScheduler::StepResult Replicator::StreamJob::stepDataModelJob(const Stats& stats) 
+{
+	STUB(0x7d0000da);
+	return TaskScheduler::StepResult();
+}
+
+//- template<>
+//- Replicator::StreamJob::StreamDataItem* Replicator::StreamJob::iteratorToItem(SortedPendingItemsList::iterator& iter)
+//- {
+//- STUB(0x7d0000d9);
+//- return 0;
+//- }
+
+// namespace RBX
+
+
+//- template <class Container>
+//- int Replicator::StreamJob::sendItems(Container& itemList, int maxInstances, Time syncTime)
+//- {
+//- STUB(0x7d000126);
+//- }
+
+//- void Replicator::StreamJob::addInstanceToStreamQueue(shared_ptr<Instance> instance, StreamDataItem *item)
+//- {
+//- STUB(0x7d000125);
+//- }
+
+//- size_t Replicator::StreamJob::addInstanceAndDescendantsToStreamQueue(shared_ptr<Instance> instance, StreamDataItem* item) {
+//- STUB(0x7d000124);
+//- }
+
+bool Replicator::StreamJob::getNextUncollectedRegion(StreamRegion::Id &regionId)
+{
+	bool foundRegion = false;
+	while (!foundRegion && regionIterator.getNextRegion(regionId))
+	{
+		foundRegion = collectedRegions.end() == collectedRegions.find(regionId);
+	}
+	return foundRegion;
+}
+
+bool Replicator::StreamJob::collectPartsForMinPlayerArea()
+{
+	STUB(0x7d000123);
+	return bool();
+}
+
+void Replicator::StreamJob::onPlayerCharacterAdd(boost::shared_ptr<Instance> character)
+{
+	STUB(0x7d000122);
+}
+
+//- void Replicator::StreamJob::onPlayerTorsoChanged(const Reflection::PropertyDescriptor* desc)
+//- {
+//- STUB(0x7d000121);
+//- }
+
+bool Replicator::StreamJob::setStreamCenterAndSentMinRegions(const Vector3& worldPos, const bool forceSet)
+{
+	if (!readyToWork)
+		return false;
+
+	if (regionIterator.resetCenter(worldPos, forceSet))
+	{
+		RBXASSERT (numClientInstanceQuota >= 0);
+		
+		clearPendingItems();
+
+		// parts collected here should be marked as high priority and will be sent right away
+		if (collectPartsForMinPlayerArea())
+		{
+			if (readyToWork)
+				sendPackets(1);
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+void Replicator::StreamJob::addInstanceToRegularQueue(shared_ptr<Instance> instance)
+{
+	replicator->addReplicationData(instance, true, true);
+	replicator->addToPendingItemsList(instance);
+}
+
+void Replicator::StreamJob::addInstanceAndDescendantsToRegularQueue(shared_ptr<Instance> instance) {
+	addInstanceToRegularQueue(instance);
+	instance->visitDescendants(boost::bind(&Replicator::StreamJob::addInstanceToRegularQueue, this, _1));
+}
+
+//- void Replicator::StreamJob::coarsePrimitiveMovement(Primitive* p, const UpdateInfo& info)
+//- {
+//- STUB(0x7d000120);
+//- }
+}}
+// --- end of 2016 members ---

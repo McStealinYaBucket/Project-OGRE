@@ -1,62 +1,192 @@
-/* Tool/Dragger.h -- October 2013 (drag-safe placement helpers).
-   Evidence: the whole class is a set of STATIC members (no vtable, no ctor).
-   Confirmed bodies/EAs in the symbolled binary (all take
-   G3D::Array<RBX::Primitive*,10,32> or std::vector<RBX::Primitive*>):
-     0x1C150A computeExtents(std::vector<Primitive*> const&)
-     0x1C1670 computeExtents(G3D::Array<Primitive*,10,32> const&)
-     0x1C17CE intersectingWorldOrOthers(PartInstance&, ContactManager&, float, float)
-     0x1C1852 intersectingWorldOrOthers(Array const&, ContactManager&, float, float)
-     0x1C18FA intersectingGroundPlane(Array const&, float)
-     0x1C196E movePrimitivesGoal(Array const&, Vector3 const&, Vector3&)
-     0x1C1A24 movePrimitives(Array const&, Vector3 const&)
-     0x1C1AE8 movePrimitivesDelta(Array const&, Vector3 const&, Vector3&)
-     0x1C1BF2 searchUpFine(Array const&, Vector3&, ContactManager&, float)
-     0x1C1D3C searchDownFine(Array const&, Vector3&, ContactManager&, float)
-     0x1C1E9C searchUpGross(Array const&, Vector3&, ContactManager&, float)
-     0x1C2016 searchDownGross(Array const&, Vector3&, ContactManager&, float)
-     0x1C21E6 safePlaceAlongLine(Array const&, Vector3 const&, Vector3 const&, Vector3&,
-                                  ContactManager&)
-     0x1C2622 safeMoveAlongLine(Array const&, Vector3 const&, ContactManager&, float)
-     0x1C28F6 safeMoveYDrop(Array const&, Vector3 const&, ContactManager&, float)
-     0x1C2A62 safeMoveYDrop_EXT(Array const&, Vector3 const&, ContactManager&, float)
-     0x1C300A safeMoveNoDrop(Array const&, Vector3 const&, ContactManager&)
-     0x1C3162 safeRotate(Array const&, Matrix3 const&, ContactManager&)
-     0x1C348C safeRotate2(Array const&, Matrix3 const&, ContactManager&)
-     0x1C3552 intersectingWorldOrOthers_EXT(vector<Extents>&, Array const&,
-                  unordered_set<Primitive const*>&, ContactManager&, float, Vector3 const&)
-     0x1C39B0 searchUpGross_EXT / 0x1C3B26 searchDownGross_EXT /
-     0x1C3C9C searchDownFine_EXT / 0x1C3E22 searchUpFine_EXT (same shape)
-     0x1C3F66 intersectingGroundPlane_EXT(vector<Extents> const&, Array const&, float,
-                  Vector3 const&)
-     0x1C407E isIntersecting(Primitive const*, CoordinateFrame const&,
-                  Primitive const*, CoordinateFrame const&)
-     0x1C4122 checkBallBallIntersection / 0x1C427A checkBallPolyIntersection /
-     0x1C491E checkPolyPolyIntersection (same 4-arg shape)
-     0x1C57AC moveExtents(vector<Extents>&, Vector3 const&)
-   Only safeMoveNoDrop is modelled (PartInstance::safeMove 0x44787C calls it);
-   every other body is TODO.  The body here is a BRING-UP NO-OP -- the real one
-   scans upward/downward for a free spot and needs the ContactManager
-   broadphase, which is not ported.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/tool/Dragger.h (path inferred) */
+/* Dragger.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
-
-#include "G3D/Array.h"
-#include "G3D/CoordinateFrame.h"
-#include "G3D/Matrix3.h"
-#include "G3D/Vector3.h"
+#include "V8Tree/Instance.h"
+#include "Util/G3DCore.h"
+#include "Util/Extents.h"
+#include <vector>
+#include <boost/unordered_set.hpp>
 
 namespace RBX {
 
-	class ContactManager;
+	class PVInstance;
 	class Primitive;
+	class ContactManager;
+	class PartInstance;
 
-	class Dragger
-	{
+	class Dragger {
+	private:
+		static void primitivesFromInstances(const std::vector<PVInstance*>& pvInstances,
+											G3D::Array<Primitive*>& primitives);
+
+		// Intersection tests
+		static bool intersectingWorldOrOthers(	const G3D::Array<Primitive*>& primitives, 
+												ContactManager& contactManager,
+												const float bottomPlaneHeight);
+		
+		static void movePrimitives(	const G3D::Array<Primitive*>& primitives, 
+									const Vector3& delta,
+                                    bool snapToWorld = true);
+
+		static void movePrimitivesDelta(const G3D::Array<Primitive*>& primitives, 
+										const Vector3& delta, 
+										Vector3& movedSoFar);
+
+		static bool movePrimitivesGoal( const G3D::Array<Primitive*>& primitives,
+										const Vector3& goal, 
+										Vector3& movedSoFar,
+                                        bool snapToWorld = true);
+
+		static void safePlaceAlongLine(	const G3D::Array<Primitive*>& primitives, 
+										const Vector3& startMove, 
+										const Vector3& endMove,
+										Vector3& movedSoFar,
+										ContactManager& contactManager,
+                                        bool snapToWorld = true);
+
+		static void searchFine(			const G3D::Array<Primitive*> primitives,
+										Vector3& movedSoFar,
+										ContactManager& contactManager,
+										const float bottomPlaneHeight,
+										Vector3 insidePosition,
+										Vector3 outsidePosition);
+				
+		static void searchUpGross(		const G3D::Array<Primitive*>& primitives, 
+										Vector3& movedSoFar,
+										ContactManager& contactManager,
+										const float bottomPlaneHeight);
+
+		static void searchDownGross(	const G3D::Array<Primitive*>& primitives, 
+										Vector3& movedSoFar,
+										ContactManager& contactManager,
+										const float bottomPlaneHeight);
+
+		static bool intersectingGroundPlane(const G3D::Array<Primitive*>& primitives,  float yHeight);
+
+		static Vector3 safeMoveYDrop_EXT(	const G3D::Array<Primitive*>& primitives,
+											const Vector3& tryMove,
+											ContactManager& contactManager,
+											const float customPlaneHeight = groundPlaneDepth());
+
+		static void searchUpGross_EXT(	std::vector<RBX::Extents> &primExtents,
+										const G3D::Array<Primitive*>& primitives, 
+										const boost::unordered_set<const Primitive*> &ignorePrimitives,
+										ContactManager& contactManager,
+										const float bottomPlaneHeight,
+										Vector3& movedSoFar);
+
+		static void searchDownGross_EXT(	std::vector<RBX::Extents> &primExtents,
+											const G3D::Array<Primitive*>& primitives, 
+											const boost::unordered_set<const Primitive*> &ignorePrimitives,
+											ContactManager& contactManager,
+											const float bottomPlaneHeight,
+											Vector3& movedSoFar);
+
+		static void searchUpFine_EXT(	std::vector<RBX::Extents> &primExtents,
+										const G3D::Array<Primitive*>& primitives, 
+										const boost::unordered_set<const Primitive*> &ignorePrimitives,
+										ContactManager& contactManager,
+										const float bottomPlaneHeight,
+										Vector3& movedSoFar);
+
+		static void searchDownFine_EXT(	std::vector<RBX::Extents> &primExtents,
+										const G3D::Array<Primitive*>& primitives, 
+										const boost::unordered_set<const Primitive*> &ignorePrimitives,
+										ContactManager& contactManager,
+										const float bottomPlaneHeight,
+										Vector3& movedSoFar);
+
+		static bool intersectingWorldOrOthers_EXT(	std::vector<RBX::Extents> &primExtents,
+													const G3D::Array<Primitive*>& primitives, 
+													const boost::unordered_set<const Primitive*> &ignorePrimitives,
+													ContactManager& contactManager,
+													const float bottomPlaneHeight,  
+													const Vector3& movedSoFar);
+
+		static bool intersectingGroundPlane_EXT(	const std::vector<RBX::Extents>& primExtents, 
+													const G3D::Array<Primitive*>& primitives, 
+													const float yHeight, 
+													const Vector3& movedSoFar);
+
+		static bool isIntersecting(const Primitive* prim1, const CoordinateFrame &cFrame1, const Primitive* prim2, const CoordinateFrame &cFrame2);
+
+		static bool checkBallPolyIntersection(const Primitive* ballPrim, const CoordinateFrame &ballCFrame, const Primitive* polyPrim, const CoordinateFrame &polyCFrame);
+		static bool checkBallBallIntersection(const Primitive* ballPrim1, const CoordinateFrame &ballCFrame1, const Primitive* ballPrim2, const CoordinateFrame &ballCFrame2);
+		static bool checkPolyPolyIntersection(const Primitive* polyPrim1, const CoordinateFrame &polyCFrame1, const Primitive* polyPrim2, const CoordinateFrame &polyCFrame2);
+
+		static void moveExtents(std::vector<RBX::Extents> &primExtents, const Vector3& delta);
+		static void moveExtentsDelta(std::vector<RBX::Extents> &primExtents, const Vector3& delta, Vector3& movedSoFar);
+
 	public:
-		// mac: 0x1C300A.
-		static void safeMoveNoDrop(const G3D::Array<Primitive*, 10, 32>& prims,
-			const G3D::Vector3& delta, ContactManager& contactManager);
+		static const Vector3& dragSnap() {
+			static Vector3 v(1.0f, 0.1f, 1.0f);
+			return v;
+		}
+		// Physics automatically removes parts that fall lower than -500.
+		// We'll allow dragging, moving, resizing down to -400.
+		static float maxDragDepth() { return -400.0f; }
+		static float groundPlaneDepth() { return 0.0f; }
+
+		// Moves up as necessary for no overlap
+		static Vector3 safeMoveNoDrop(		const G3D::Array<Primitive*>& primitives,
+											const Vector3& tryMove,
+											ContactManager& contactManager);
+
+		// Floating - move down;  Intersecting - move up
+		static Vector3 safeMoveYDrop(		const G3D::Array<Primitive*>& primitives,
+											const Vector3& tryMove,
+											ContactManager& contactManager,
+											const float customPlaneHeight = groundPlaneDepth() );
+
+		// Move along line - quickly find farthest safe move
+		static Vector3 safeMoveAlongLine(	const G3D::Array<Primitive*>& primitives,
+											const Vector3& tryMove,
+											ContactManager& contactManager,
+											const float customPlaneHeight = groundPlaneDepth(),
+                                            bool snapToWorld = true );
+
+		static Vector3 safeRotateAlongLine(	const G3D::Array<Primitive*>& primitives,
+											const Vector3& tryMove,
+											ContactManager& contactManager);
+
+		// Rotate around a grid point, then find a safe place
+		static void safeRotate(				const G3D::Array<Primitive*>& primitives,
+											const Matrix3& rotate,
+											ContactManager& contactManager);
+
+		static void safeRotate2(			const G3D::Array<Primitive*>& primitives,
+											const Matrix3& rotate,
+											ContactManager& contactManager);
+
+		static Extents computeExtents(const std::vector<Primitive*>& primitives);
+
+		static Extents computeExtentsRelative(const std::vector<Primitive*>& primitives, CoordinateFrame& relativeFrame);
+
+		static Extents computeExtentsRelative(const G3D::Array<Primitive*>& primitives, CoordinateFrame& relativeFrame);
+
+		static PartInstance* computePrimaryPart(const std::vector<Primitive*>& primitives);
+
+		static PartInstance* computePrimaryPart(const G3D::Array<Primitive*>& primitives);
+
+		// Intersection tests
+		static bool intersectingWorldOrOthers(	PartInstance& partInstance,
+												ContactManager& contactManager,
+												const float tolerance,
+												const float bottomPlaneHeight);
+
+		static bool intersectingWorldOrOthers(	const G3D::Array<Primitive*>& primitives, 
+												ContactManager& contactManager,
+												const float tolerance,
+												const float bottomPlaneHeight);
+
+		// ToDo::Deprecate Array Version
+		static Extents computeExtents(const G3D::Array<Primitive*>& primitives);
+
+		static Extents computeExtents(const std::vector<PVInstance*>& instances);
+
+
+										
 	};
 
-} // namespace RBX
+} // namespace

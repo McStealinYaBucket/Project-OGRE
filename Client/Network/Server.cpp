@@ -58,8 +58,8 @@ namespace Network {
 		rakPeer->rawPeer()->SetIncomingPassword(versionB.c_str(), versionB.size());
 	}
 
-	// FUNCTION: PLAYER 0x005b1dd0
-	// FUNCTION: STUDIO 0x00610f70
+	// STUB: PLAYER 0x005b1dd0
+	// STUB: STUDIO 0x00610f70
 	void Server::stop(int blockDuration)
 	{
 		FASTLOG1(FLog::Network, "NetworkServer:Stop blockDuration(%d)", blockDuration);
@@ -228,3 +228,124 @@ namespace RBX { namespace Network {
 static Reflection::EventDesc<Server, void (std::string, boost::shared_ptr<RBX::Instance>)> event_IncommingConnection(&Server::incommingConnectionSignal, "IncommingConnection", "peer", "replicator", Security::RobloxScript);
 
 }}
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "Server.h"
+#include "Network/API.h"
+#include "NetworkSettings.h"
+#include "Util.h"
+#include "Script/ModuleScript.h"
+#include "V8DataModel/Script.h"
+#include "Util/http.h"
+#include "Util/RobloxGoogleAnalytics.h"
+#include "Util/Statistics.h"
+#include "Util/SoundService.h"
+#include "V8DataModel/partinstance.h"
+#include "V8DataModel/Workspace.h"			// TODO - move distributed physics switch somewhere else
+#include "V8DataModel/message.h"
+#include "V8DataModel/MegaCluster.h"
+#include "V8World/Assembly.h"
+#include "V8World/Mechanism.h"
+#include "V8World/Primitive.h"
+#include "RakPeer.h"
+#include "GetTime.h"
+#include <boost/thread/xtime.hpp>
+#include <sstream>
+
+
+
+#include "script/LuaVM.h"
+#include "decomp.h"
+namespace RBX { namespace Network {
+//- std::vector<std::string> Server::getAllIPv4Addresses()
+//- {
+//- STUB(0x7d0000e6);
+//- }
+
+//- void Server::configureAsCloudEditServer()
+//- {
+//- STUB(0x7d0000e5);
+//- }
+
+//- void Server::onWorkspaceLoaded()
+//- {
+//- STUB(0x7d0000e4);
+//- }
+
+//- boost::optional<std::string> Server::getScriptSourceFromInstance(Instance* instance) const
+//- {
+//- STUB(0x7d000107);
+//- }
+
+//- RakNet::PluginReceiveResult Server::OnReceive(RakNet::Packet *packet)
+//- {
+//- STUB(0x7d000106);
+//- }
+
+//- void Server::setAllowedSecurityVersions(const std::vector<std::string>& versions)
+//- {
+//- STUB(0x7d000105);
+//- }
+
+//- bool Server::isLegalReceiveInstance(Instance* instance) const
+//- {
+//- STUB(0x7d000104);
+//- }
+
+//- bool Server::isScriptLegal(Instance* instance) const
+//- {
+//- STUB(0x7d000103);
+//- }
+
+//- boost::optional<long> Server::getScriptIndexForSource(const std::string& source) const
+//- {
+//- STUB(0x7d000102);
+//- }
+
+//- boost::optional<long> Server::getScriptIndexForBytecode(const std::string& bytecode, bool isCurrentFormat) const
+//- {
+//- STUB(0x7d000132);
+//- }
+
+//- boost::optional<ProtectedString> Server::getScriptSourceForIndex(long index) const
+//- {
+//- STUB(0x7d000131);
+//- }
+
+//- boost::optional<std::string> Server::getScriptBytecodeForIndex(long index, bool isCurrentFormat) const
+//- {
+//- STUB(0x7d000130);
+//- }
+
+//- void Server::registerLegalScript(const std::string& source)
+//- {
+//- STUB(0x7d00012f);
+//- }
+
+//- boost::optional<int> Server::getPlaceAuthenticationResultForOrigin(int originPlaceId)
+//- {
+//- STUB(0x7d00012e);
+//- }
+
+//- void Server::registerPlaceAuthenticationResult(int originPlaceId, int result)
+//- {
+//- STUB(0x7d00012d);
+//- }
+
+//- bool Server::securityKeyMatches(const std::string& key)
+//- {
+//- STUB(0x7d00012c);
+//- }
+
+//- bool Server::protocolVersionMatches(int protocolVer)
+//- {
+//- STUB(0x7d00012b);
+//- }
+
+//- NetworkOwnerJob* Server::getNetworkOwnerJob()
+//- {
+//- STUB(0x7d00012a);
+//- return 0;
+//- }
+}}
+// --- end of 2016 members ---

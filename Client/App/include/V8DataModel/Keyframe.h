@@ -1,32 +1,48 @@
-/* V8DataModel/Keyframe.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<Keyframe, Instance> 0x41C58C;
-     sKeyframe = "Keyframe".
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/Keyframe.h */
-
+/* Keyframe.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "V8DataModel/Pose.h"
 
 namespace RBX {
 
-	extern const char* const sKeyframe;
+	extern const char *const sKeyframe;
 
 	class Keyframe
 		: public DescribedCreatable<Keyframe, Instance, sKeyframe>
 	{
+	private:
+		typedef DescribedCreatable<Keyframe, Instance, sKeyframe> Super;
+
+	protected:
+		float time;
 	public:
 		Keyframe();
-	public:
-		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		float time;	// +0x60
-
-	public:
-		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getPoses();
-		void addPose(boost::shared_ptr<RBX::Instance> arg1);
-		void removePose(boost::shared_ptr<RBX::Instance> arg1);
-		float getTime() const;
+		
+		float getTime() const { return time; }
 		void setTime(float value);
+
+		shared_ptr<const Instances> getPoses();
+		void addPose(shared_ptr<Instance>);
+		void removePose(shared_ptr<Instance>);
+
+		void invalidate();
+	protected:
+
+		/*override*/ bool askAddChild(const Instance* instance) const 
+		{ 
+			return Instance::fastDynamicCast<Pose>(instance) != NULL; 
+		}
+		/*override*/ void onChildAdded(Instance* child)
+		{
+			invalidate();
+		}
+		/*override*/ void onChildRemoved(Instance* child)
+		{
+			invalidate();
+		}
+		/*override*/ void verifySetAncestor(const Instance* const newParent, const Instance* const instanceGettingNewParent) const;
 	};
 
-} // namespace RBX
+} // namespace

@@ -4,6 +4,8 @@
 
 #include "V8DataModel/DebugSettings.h"
 #include "decomp.h"
+#include "V8DataModel/Humanoid.h"
+#include "V8DataModel/TeleportService.h"
 
 namespace RBX {
 	const char* const sDebugSettings = "DebugSettings";
@@ -681,3 +683,39 @@ static Reflection::BoundProp<bool> prop_ReportExtendedMachineConfiguration("Repo
 static Reflection::BoundProp<bool> prop_IsFmodProfilingEnabled("IsFmodProfilingEnabled", "Benchmarking", &DebugSettings::isFmodProfilingEnabled);
 
 }
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "Script/LuaMemory.h"
+#include "v8world/Block.h"
+#include "v8datamodel/BlockMesh.h"
+#include "rbx/RbxDbgInfo.h"
+#include "util/RegistryUtil.h"
+
+
+
+
+
+#include "decomp.h"
+namespace RBX {
+//- bool DummyArbiter::areExclusive(TaskScheduler::Job* job1, TaskScheduler::Job* job2)
+//- {
+//- STUB(0x7d0000f1);
+//- }
+
+void DebugSettings::setPixelShaderModel(float v) 
+{
+	STUB(0x7d0000f0);
+}
+
+void DebugSettings::setVertexShaderModel(float v)
+{
+	STUB(0x7d0000ef);
+}
+
+std::string DebugSettings::deviceName() const
+{
+	STUB(0x7d0000ee);
+	return std::string();
+}
+}
+// --- end of 2016 members ---

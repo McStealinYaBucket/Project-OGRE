@@ -10,6 +10,7 @@
    Client\App\util\Profiling.cpp). */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
 #include "rbx/rbxtime.h"
 #include "boost/array.hpp"
@@ -47,6 +48,11 @@ namespace RBX {
 			double getActualFPS() const;
 			double getNominalFPS() const;
 			double getNominalFramePeriod() const;
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		double getSampleTime() const { return sampleTimeElapsed; }
+		double getWallTime() const { return wallTimeSpan; }
+		int    getFrames() const { return frames; }
+	// --- end of 2016 members ---
 		};
 
 		// VTABLE: PLAYER 0x00b526d4
@@ -90,6 +96,9 @@ namespace RBX {
 			// SYNTHETIC: STUDIO 0x007d7ab0
 			// RBX::Profiling::CodeProfiler::`scalar deleting destructor'
 
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void unlog(double wallTimeElapsed);
+	// --- end of 2016 members ---
 		};
 
 		// SIZE 0x30

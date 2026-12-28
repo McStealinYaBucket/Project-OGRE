@@ -180,7 +180,7 @@ namespace RBX {
 	}
 
 	// FUNCTION: PLAYER 0x00749ae0
-	// FUNCTION: STUDIO 0x0088a430
+	// STUB: STUDIO 0x0088a430
 	World::~World()
 	{
 		cleanStage->onPrimitiveRemoving(groundPrimitive);
@@ -239,7 +239,7 @@ namespace RBX {
 	// 2013 order (0x00747f20): World's four, the ContactManager's, the SleepStage's four, the
 	// StepJointsStage's and the Kernel's two; each stage lookup walks the chain again.
 	// FUNCTION: PLAYER 0x00747f20
-	// FUNCTION: STUDIO 0x00888870
+	// STUB: STUDIO 0x00888870
 	void World::loadProfilers(std::vector<Profiling::CodeProfiler*>& worldProfilers) const
 	{
 		worldProfilers.push_back(profilingBreak.get());
@@ -674,8 +674,8 @@ namespace RBX {
 	// FUNCTION: STUDIO 0x00887ca0
 	void AppendFallen(Primitive* p, G3D::Array<Primitive*>* fallen) { fallen->append(p); }
 
-	// FUNCTION: PLAYER 0x00747ca0
-	// FUNCTION: STUDIO 0x008885f0
+	// STUB: PLAYER 0x00747ca0
+	// STUB: STUDIO 0x008885f0
 	void World::computeFallen(G3D::Array<Primitive*>& fallen) const
 	{
 
@@ -697,8 +697,8 @@ namespace RBX {
 
 
 	// mac: 0x5AACA8.
-	// FUNCTION: PLAYER 0x0074a5d0
-	// FUNCTION: STUDIO 0x0088af20
+	// STUB: PLAYER 0x0074a5d0
+	// STUB: STUDIO 0x0088af20
 	void World::insertJoint(Joint* joint)
 	{
 		assertNotInStep();
@@ -748,8 +748,8 @@ namespace RBX {
 	}
 
 	// mac: 0x5AAFD2.
-	// FUNCTION: PLAYER 0x00747eb0
-	// FUNCTION: STUDIO 0x00888800
+	// STUB: PLAYER 0x00747eb0
+	// STUB: STUDIO 0x00888800
 	void World::removeJoint(Joint* joint)
 	{
 		assertNotInStep();
@@ -764,8 +764,8 @@ namespace RBX {
 			Joint* joint = *it++; if (joint->inStage(IStage::KERNEL_STAGE) && joint->isBroken()) destroyJoint(joint);
 		}
 	}
-	// FUNCTION: PLAYER 0x00746b40
-	// FUNCTION: STUDIO 0x00887600
+	// STUB: PLAYER 0x00746b40
+	// STUB: STUDIO 0x00887600
 	void World::notifyMoved(Primitive* p)
 	{
 		if (p == NULL) return;
@@ -903,8 +903,8 @@ namespace RBX {
 	// 2013 shape (PLAYER 0x00749340). Deltas that keep it a STUB: the 2013 owner is an IJointOwner*
 	// (Joint::getJointOwner is out of line, folded at 0x00501530, and the owner is adjusted by -0x78 to
 	// its JointInstance), and the far primitive is skipped when the set holds it.
-	// STUB: PLAYER 0x00749340
-	// STUB: STUDIO 0x00889c90
+	// FUNCTION: PLAYER 0x00749340
+	// FUNCTION: STUDIO 0x00889c90
 	void World::destroyAutoJoints(Primitive* p, std::set<Primitive*>* ignorePrims, bool manualJoints, bool autoJoints)
 	{
 		RBXASSERT(!inStepCode);

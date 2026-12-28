@@ -5,6 +5,8 @@
 // regionIterator at +0x24c, readyToWork at +0x2a5 (ctor PLAYER 0x005d2220, STUDIO 0x006709d0).
 
 #include "Replicator.h"
+#include "decomp.h"
+#include "Util/StreamRegion.h"
 #include "Util/Extents.h"
 #include "Util/Vector3int32.h"
 #include "V8World/ContactManagerSpatialHash.h"
@@ -12,71 +14,13 @@
 #include "V8DataModel/Workspace.h"
 #include <boost/unordered_set.hpp>
 #include <map>
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 // 2013's Util/StreamRegion.h, the parts StreamJob needs: App's copy of that header also wants the voxel headers,
 // which are not written yet.
-namespace StreamRegion {
-	namespace Constants {
-		const int kMinNumPlayableRegion = 3 * 3 * 3;
-	}
-	namespace _PrivateConstants {
-		const Vector3int32 kRegionDimensionInStudsAsBitShifts(6, 6, 6);     // PLAYER 0x00d26918
-	}
 
-	class Id
-	{
-		Vector3int32 internalValue;
-	public:
-		Id() : internalValue(Vector3int32(0, 0, 0)) {}
-		explicit Id(const Vector3int32& internalValue) : internalValue(internalValue) {}
-		Id(int x, int y, int z) : internalValue(Vector3int32(x, y, z)) {}
-
-		const Vector3int32& value() const { return internalValue; }
-		Id operator+(const Vector3int32& other) const { return Id(internalValue + other); }
-		Id operator+(const Id& other) const { return Id(internalValue + other.internalValue); }
-		bool operator==(const Id& other) const { return internalValue == other.internalValue; }
-		bool operator!=(const Id& other) const { return internalValue != other.internalValue; }
-
-		static int streamGridCellSizeInStuds()
-		{
-			return static_cast<int>(SpatialHashStatic::hashGridSize(CONTACTMANAGER_MAXLEVELS - 1));
-		}
-
-		static int getRegionLongestAxisDistance(Id r1, Id r2)
-		{
-			int xDistance = abs(r1.value().x - r2.value().x);
-			int yDistance = abs(r1.value().y - r2.value().y);
-			int zDistance = abs(r1.value().z - r2.value().z);
-			int result = xDistance;
-			if (yDistance > result)
-				result = yDistance;
-			if (zDistance > result)
-				result = zDistance;
-			return result;
-		}
-	};
-
-	std::size_t hash_value(const Id& key);
-
-	inline const Vector3int32& gridCellDimension()
-	{
-		static Vector3int32 v = Vector3int32(Id::streamGridCellSizeInStuds(), Id::streamGridCellSizeInStuds(), Id::streamGridCellSizeInStuds());
-		return v;
-	}
-
-	inline const Vector3int32& gridCellHalfDimension()
-	{
-		static Vector3int32 v = Vector3int32(Id::streamGridCellSizeInStuds() / 2, Id::streamGridCellSizeInStuds() / 2, Id::streamGridCellSizeInStuds() / 2);
-		return v;
-	}
-
-	inline Id regionContainingWorldPosition(const Vector3& worldPos)
-	{
-		Vector3int32 floorPos = Vector3int32::floor(worldPos);
-		return Id(floorPos >> _PrivateConstants::kRegionDimensionInStudsAsBitShifts);
-	}
-}
 
 RakNet::BitStream& operator<<(RakNet::BitStream& stream, const StreamRegion::Id& id);
 RakNet::BitStream& operator>>(RakNet::BitStream& stream, StreamRegion::Id& id);
@@ -115,6 +59,12 @@ private:
 
 		Extents possibleExtentsStreamed() const;
 		const Vector3& getCenterPosition() const { return centerPosition; }
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		const StreamRegion::Id& getCenterRegion() const { return centerRegion; }
+		const StreamRegion::Id& getCurrentRegion() const { return currentRegion; }
+		int getRadius() const { return regionRadius; }
+		bool isRegionInTerrainBoundaries(const StreamRegion::Id &regionId) const;
+	// --- end of 2016 members ---
 	};
 
 	typedef boost::unordered_set<StreamRegion::Id> RegionSet;
@@ -145,6 +95,71 @@ public:
 	void receiveInstanceGcMessage(const Guid::Data& id);      // PLAYER 0x005d25f0
 	void readRegionRemoval(RakNet::BitStream& bitStream);     // PLAYER 0x005d2860
 	void readInstanceRemoval(RakNet::BitStream& bitStream);   // PLAYER 0x005d29f0
+
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+//- StreamDataItem(Replicator* replicator, const StreamRegion::Id &id, StreamRegion::Id &lastId) : JoinDataItem(replicator),
+//- regionId(id), lastSentRegionId(lastId), instancesSentLastWrite(0), streamedTerrain(false)
+//- {
+//- STUB(0x7d000010);
+//- }
+		bool write(RakNet::BitStream& bitStream);
+		int getInstancesSentLastWrite() const {
+	STUB(0x7d000014);
+	return int();
+}
+		const StreamRegion::Id getRegionId() const {
+	STUB(0x7d000013);
+	return StreamRegion::Id();
+}
+		bool didStreamTerrain() const {
+	STUB(0x7d000012);
+	return bool();
+}
+		void setStreamedTerrain() {
+	STUB(0x7d000011);
+}
+		//- static shared_ptr<DeserializedStreamDataItem> read(Replicator& replicator, RakNet::BitStream& inBitstream);
+	// --- end of 2016 members ---
+
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		enum RegionIteratorSuccessor
+			{
+			ITER_NONE = 0, //00
+			ITER_INCY = 1, //01
+			ITER_INCZ = 2, //10
+			ITER_INCX = 3, //11
+			};
+		//- typedef std::deque<StreamDataItem*> PendingItemsList;
+		//- typedef std::multimap<float, StreamDataItem*> SortedPendingItemsList;
+		StreamJob(Replicator& replicator);
+		int getClientInstanceQuota() {
+	STUB(0x7d00000f);
+	return int();
+}
+		bool isRegionCollected(const StreamRegion::Id& regionId) const;
+		bool isRegionInPendingStreamItemQueue(const StreamRegion::Id& regionId) const;
+		bool isInStreamedRegions(const Extents& ext) const;
+		bool isAreaInStreamedRadius(const Vector3& center, float radius) const;
+		void setupListeners(Player* player);
+		//- void adjustSimulationOwnershipRange(Region2::WeightedPoint* updatee);
+		bool getReady() {
+	STUB(0x7d00000e);
+	return bool();
+}
+		void addInstanceToRegularQueue(shared_ptr<Instance> instance);
+		void addInstanceAndDescendantsToRegularQueue(shared_ptr<Instance> instance);
+		void unregisterCoarsePrimitiveCallback();
+		//- void coarsePrimitiveMovement(Primitive* p, const UpdateInfo& info);
+		float getPriorityAmplifier();
+		TaskScheduler::StepResult stepDataModelJob(const Stats& stats);
+		//- bool streamTerrain(StreamDataItem &item);
+		//- void addInstanceToStreamQueue(shared_ptr<Instance> instance, StreamDataItem *item);
+		//- size_t addInstanceAndDescendantsToStreamQueue(shared_ptr<Instance> instance, StreamDataItem* item);
+		bool getNextUncollectedRegion(StreamRegion::Id &regionId);
+		bool collectPartsForMinPlayerArea();
+		void onPlayerCharacterAdd(shared_ptr<Instance> character);
+		bool setStreamCenterAndSentMinRegions(const Vector3& worldPos, const bool forceSet);
+	// --- end of 2016 members ---
 };
 
 } // namespace Network

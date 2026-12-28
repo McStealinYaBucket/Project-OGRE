@@ -1,7 +1,16 @@
 /* App/v8world/Primitive.cpp -- October 2013.  Asserts at the 2013 lines; size 0x170 (World ctor). */
-
 #include "stdafx.h"
-
+#include "V8World/Ball.h"
+#include "V8World/Block.h"
+#include "V8World/WedgePoly.h"
+#include "V8World/PrismPoly.h"
+#include "V8World/PyramidPoly.h"
+#include "V8World/ParallelRampPoly.h"
+#include "V8World/RightAngleRampPoly.h"
+#include "V8World/CornerWedgePoly.h"
+#include "FastLog.h"
+LOGGROUP(PrimitiveLifetime)
+#include "V8World/MegaClusterPoly.h"
 #include "V8World/Primitive.h"
 #include "V8World/World.h"
 #include "V8World/Assembly.h"
@@ -21,23 +30,20 @@
 #include <cmath>
 #include <limits>
 #include "FastLog.h"
-
 namespace FLog {
 	// GLOBAL: PLAYER 0x00de3f55
 	// GLOBAL: STUDIO 0x00f84e2d
 	Channel PrimitiveLifetime = 0;
 	int PrimitiveLifetimeIniter = RegisterLogGroup("PrimitiveLifetime", &PrimitiveLifetime, NULL, FASTVARTYPE_STATIC);
 }
-
 namespace RBX {
-
-	// FUNCTION: PLAYER 0x00756a40
-	// FUNCTION: STUDIO 0x00895d10
+	// STUB: PLAYER 0x00756a40
+	// STUB: STUDIO 0x00895d10
 	Primitive::Primitive(int geometryType)
 		: networkOwner(Network::NetworkOwner::Unassigned())
 		, networkIsSleeping(false)
 		, guidSetExternally(false)
-		, sizeMultiplier(SIZE_MULTIPLIER_0)
+		, sizeMultiplier(DEFAULT_SIZE)
 		, sortSize(0)
 		, collideCount(0)
 		, contacts(this)
@@ -62,15 +68,9 @@ namespace RBX {
 			surfaceData[i] = NULL;
 		}
 	}
-
-
-
-
-
-	// The 2013 dtor asserts the primitive left its world and still owns its geometry and body,
-	// then releases them and the six surface records (PLAYER 0x00755540).
-	// FUNCTION: PLAYER 0x00755540
-	// FUNCTION: STUDIO 0x00894860
+	// The 2013 dtor asserts the primitive left its world and still owns its geometry and body, then releases them and the six surface records (PLAYER 0x00755540).
+	// STUB: PLAYER 0x00755540
+	// STUB: STUDIO 0x00894860
 	Primitive::~Primitive()
 	{
 		RBXASSERT(!world);
@@ -111,10 +111,10 @@ namespace RBX {
 	{
 		switch (sizeMultiplier)
 		{
-		case SIZE_MULTIPLIER_0: return 1;
-		case SIZE_MULTIPLIER_1: return 5;
-		case SIZE_MULTIPLIER_2: return 10;
-		case SIZE_MULTIPLIER_3: return 20;
+		case DEFAULT_SIZE: return 1;
+		case TORSO_SIZE: return 5;
+		case ROOT_SIZE: return 10;
+		case SEAT_SIZE: return 20;
 		default: break;
 		}
 		RBXASSERT(0);
@@ -131,14 +131,14 @@ namespace RBX {
 		return Clump::getPrimitiveClump(this);
 	}
 
+	// FUNCTION: PLAYER 0x00753c80
+	// FUNCTION: STUDIO 0x00893030
 	const Clump* Primitive::getConstClump() const
 	{
 		return Clump::getConstPrimitiveClump(this);
 	}
-
-
-
 	// FUNCTION: PLAYER 0x00753bb0
+	// FUNCTION: STUDIO 0x00892f60
 	const Guid& Primitive::getGuid() const
 	{
 		RBXASSERT(guidSetExternally);
@@ -153,7 +153,6 @@ namespace RBX {
 		guid.copyDataFrom(value);	// Guid::assign
 		guidSetExternally = true;
 	}
-
 	int Primitive::countNumAutoJoints() const
 	{
 		int total = 0;
@@ -184,6 +183,7 @@ namespace RBX {
 		return joints.getEdge(i);
 	}
 	// FUNCTION: PLAYER 0x007548b0
+	// FUNCTION: STUDIO 0x00893be0
 	Edge* Primitive::getFirstRigidAt(Joint* start)
 	{
 		for (Edge* e = start; e != NULL; e = joints.getNext(this, e)) {
@@ -199,28 +199,29 @@ namespace RBX {
 		return static_cast<RigidJoint*>(getFirstRigidAt(getFirstJoint()));
 	}
 	// FUNCTION: PLAYER 0x00754940
+	// FUNCTION: STUDIO 0x00893c70
 	RigidJoint* Primitive::getNextRigid(RigidJoint* prev)
 	{
 		return static_cast<RigidJoint*>(getFirstRigidAt(getNextJoint(prev)));
 	}
+	// FUNCTION: PLAYER 0x00754780
+	// FUNCTION: STUDIO 0x00893ab0
 	const Joint* Primitive::getConstJoint(int i) const
 	{
 		return static_cast<const Joint*>(joints.getEdge(i));
 	}
-
 	Joint* Primitive::getFirstJoint()
 	{
 		if (joints.size() <= 0)
 			return NULL;
 		return static_cast<Joint*>(joints.getEdge(0));
 	}
-
 	Joint* Primitive::getNextJoint(Joint* prev)
 	{
 		return static_cast<Joint*>(joints.getNext(this, prev));
 	}
-	// FUNCTION: PLAYER 0x007546b0
-	// FUNCTION: STUDIO 0x008939e0
+	// STUB: PLAYER 0x007546b0
+	// STUB: STUDIO 0x008939e0
 	Edge* EdgeList::getNext(const Primitive* p, Edge* e) const
 	{
 		RBXASSERT(e);
@@ -229,8 +230,8 @@ namespace RBX {
 		return idx < edges.size() ? edges[idx] : NULL;
 	}
 	// mac: 0x59027E.
-	// FUNCTION: PLAYER 0x007563f0
-	// FUNCTION: STUDIO 0x00895710
+	// STUB: PLAYER 0x007563f0
+	// STUB: STUDIO 0x00895710
 	void EdgeList::insertEdge(Edge* e)
 	{
 		RBXASSERT(e->getIndex(owner) == -1);
@@ -285,8 +286,8 @@ namespace RBX {
 	// inlines); getEdgeType (vtbl+20) routes foreign edges to both prims'
 	// contacts lists (+128) and real joints to the joints lists (+164).
 	// Single-prim joints (p1 NULL) take the :301 Anchor/Free assert arm.
-	// FUNCTION: PLAYER 0x007564b0
-	// FUNCTION: STUDIO 0x008957d0
+	// STUB: PLAYER 0x007564b0
+	// STUB: STUDIO 0x008957d0
 	void Primitive::insertEdge(Edge* e)
 	{
 		Primitive* p0 = e->getPrim0();
@@ -310,8 +311,8 @@ namespace RBX {
 
 
 	// mac: 0x59061A (259B). Mirror of insertEdge (:326 assert arm).
-	// FUNCTION: PLAYER 0x00756160
-	// FUNCTION: STUDIO 0x00895480
+	// STUB: PLAYER 0x00756160
+	// STUB: STUDIO 0x00895480
 	void Primitive::removeEdge(Edge* e)
 	{
 		Primitive* p0 = e->getPrim0();
@@ -365,6 +366,8 @@ namespace RBX {
 
 
 
+	// FUNCTION: PLAYER 0x00753a90
+	// FUNCTION: STUDIO 0x00892e40
 	void Primitive::setNetworkIsSleeping(bool value)
 	{
 		if (value != networkIsSleeping)
@@ -383,6 +386,7 @@ namespace RBX {
 			getBody()->setVelocity(Velocity::zero());
 	}
 	// FUNCTION: PLAYER 0x007542a0
+	// FUNCTION: STUDIO 0x00893650
 	void Primitive::setSurfaceType(NormalId normalId, SurfaceType surfaceType)
 	{
 		if (surfaces[normalId] != surfaceType) {
@@ -413,7 +417,7 @@ namespace RBX {
 		G3D::Vector3 clipped = clipToSafeSize(value);
 		if (clipped != getSize())
 		{
-			geometry->setSizeNonVirtual(clipped);
+			geometry->setSize(clipped);
 
 			sortSize = 0;
 		}
@@ -422,6 +426,8 @@ namespace RBX {
 
 	// getMechanism 0x590F4A / getConstMechanism 0x590F54: forward to the
 	// Mechanism statics (real walks; NULL for unlinked prims).
+	// FUNCTION: PLAYER 0x00753ca0
+	// FUNCTION: STUDIO 0x00893050
 	Mechanism* Primitive::getMechanism()
 	{
 		return Mechanism::getPrimitiveMechanism(this);
@@ -472,6 +478,8 @@ namespace RBX {
 
 	// Pair search over the contacts list (see header note for the static
 	// signature evidence).  All entries are Contacts by construction.
+	// STUB: PLAYER 0x00754ab0
+	// STUB: STUDIO 0x00893de0
 	Contact* Primitive::getContact(Primitive* p0, Primitive* p1)
 	{
 		for (int i = 0; i < p0->contacts.size(); ++i)
@@ -502,15 +510,15 @@ namespace RBX {
 	{
 		switch (type)
 		{
-		case 1: return new BallGeometry();
-		case 4: return new WedgePolyGeometry();
-		case 5: return new PrismPolyGeometry();
-		case 6: return new PyramidPolyGeometry();
-		case 7: return new ParallelRampPolyGeometry();
-		case 8: return new RightAngleRampPolyGeometry();
-		case 9: return new CornerWedgePolyGeometry();
-		case 10: return new MegaClusterPolyGeometry();
-		default: return new BlockGeometry();
+		case 1: return new Ball();
+		case 4: return new WedgePoly();
+		case 5: return new PrismPoly();
+		case 6: return new PyramidPoly();
+		case 7: return new ParallelRampPoly();
+		case 8: return new RightAngleRampPoly();
+		case 9: return new CornerWedgePoly();
+		case 10: return new MegaClusterPoly(this);
+		default: return new Block();
 		}
 	}
 	void Primitive::deleteGeometry(Geometry* g)
@@ -547,6 +555,8 @@ namespace RBX {
 		return getFaceInObject(normalId).toWorldSpace(body->getCoordinateFrame());
 	}
 
+	// FUNCTION: PLAYER 0x00754790
+	// FUNCTION: STUDIO 0x00893ac0
 	Edge* Primitive::getContact(int i)
 	{
 		return contacts.getEdge(i);
@@ -581,16 +591,16 @@ namespace RBX {
 
 
 
-	// FUNCTION: PLAYER 0x00753cb0
-	// FUNCTION: STUDIO 0x00893060
+	// STUB: PLAYER 0x00753cb0
+	// STUB: STUDIO 0x00893060
 	int Primitive::getGeometryType() const
 	{
 		RBXASSERT(geometry);
 		return geometry ? geometry->getGeometryType() : GEOMETRY_UNDEFINED;
 	}
 
-	// FUNCTION: PLAYER 0x00753d20
-	// FUNCTION: STUDIO 0x008930d0
+	// STUB: PLAYER 0x00753d20
+	// STUB: STUDIO 0x008930d0
 	int Primitive::getCollideType() const
 	{
 		RBXASSERT(geometry);
@@ -655,6 +665,8 @@ namespace RBX {
 	}
 
 	// mac: 0x5920FE (47B, batch238): head joint (or NULL) through the filter.
+	// STUB: PLAYER 0x00754de0
+	// STUB: STUDIO 0x00894110
 	SpanningEdge* Primitive::getFirstSpanningEdge()
 	{
 		Joint* first = joints.size() > 0
@@ -666,6 +678,8 @@ namespace RBX {
 	// mac: 0x592160 (batch238): joints-list successor through the filter
 	// (binary back-adjusts edge-32 to the sibling joint -- our MI
 	// downcast spells the same object).
+	// STUB: PLAYER 0x00754e10
+	// STUB: STUDIO 0x00894140
 	SpanningEdge* Primitive::getNextSpanningEdge(SpanningEdge* edge)
 	{
 		Joint* joint = (edge == NULL) ? NULL : static_cast<Joint*>(edge);
@@ -829,3 +843,256 @@ namespace RBX {
 
 
 }
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+
+#include "V8Kernel/Kernel.h"
+
+
+#include "V8World/Tolerance.h"
+
+#include "Util/Units.h"
+
+
+#include "decomp.h"
+namespace RBX {
+void Primitive::onBuoyancyChanged(bool value)
+{
+	myOwner->onBuoyancyChanged( value );
+}
+
+bool Primitive::hasAutoJoints() const
+{
+	const Joint* j = this->getConstFirstJoint();
+	while (j)
+    {
+		if (Joint::isAutoJoint(j))
+        {
+            return true;
+		}
+		j = this->getConstNextJoint(j);
+	}
+	return false;
+}
+
+Primitive* Primitive::downstreamPrimitive(Joint* j)
+{
+	Primitive* p0 = j->getPrimitive(0);
+	Primitive* p1 = j->getPrimitive(1);
+	if (!p1) {
+		return p0;
+	}
+	else {
+		Body* b0 = p0->getBody();
+		Body* b1 = p1->getBody();
+		RBXASSERT((b0->getParent() == b1) || (b1->getParent() == b0));
+		return (b0->getParent() == b1) ? p0 : p1;
+	}
+}
+
+//- Edge* Primitive::getFirstEdge() const
+//- {
+//- STUB(0x7d00019f);
+//- return 0;
+//- }
+
+Edge* Primitive::getNextEdge(Edge* e) const 
+{
+	RBXASSERT_VERY_FAST(e);
+	
+	if (e->getEdgeType() == Edge::JOINT) {
+		if (Edge* answer = joints.getNext(this, e)) {
+			return answer;
+		}
+		else {
+			return contacts.getFirst();
+		}
+	}
+	else {
+		return contacts.getNext(this, e);
+	}
+}
+
+// Joint
+const Joint* Primitive::getConstFirstJoint() const 
+{
+	return rbx_static_cast<Joint*>(joints.getFirst());
+}
+
+const Joint* Primitive::getConstNextJoint(const Joint* prev) const 
+{
+	RBXASSERT_VERY_FAST(prev);
+
+	Edge* e = joints.getNext(this, const_cast<Joint*>(prev));
+
+	return rbx_static_cast<const Joint*>(e);
+}
+
+void Primitive::onNewOverlap(Primitive* p0, Primitive* p1)
+{
+	STUB(0x7d00019e);
+}
+
+void Primitive::onStopOverlap(Primitive* p0, Primitive* p1)
+{
+	STUB(0x7d00019d);
+}
+
+Primitive* Primitive::getMechRoot()
+{
+	STUB(0x7d00019c);
+	return 0;
+}
+
+Primitive* Primitive::getRootMovingPrimitive()
+{
+	// This if statement is because we have RBX Assert that we don't want to trigger
+	// inside of the getRootMovingPrimitive call.
+	if (this->getConstAssembly())
+	{
+		return Mechanism::getRootMovingPrimitive(this);
+	}
+	return NULL;
+}
+
+bool Primitive::isAncestorOf(Primitive* prim)
+{
+	if (Primitive* parentPrim = prim->getTypedParent<Primitive>())
+	{
+		if (parentPrim == this)
+		{
+			return true;
+		}
+		return isAncestorOf(parentPrim);
+	}
+	return false;
+}
+
+int Primitive::getGeometryParameter(const std::string& parameter) const
+{
+	return geometry->getGeometryParameter(parameter);
+}
+
+void Primitive::resetGeometryType(Geometry::GeometryType geometryType)
+{
+	STUB(0x7d00019b);
+}
+
+void Primitive::setGeometryType(Geometry::GeometryType geometryType)
+{
+	RBXASSERT_VERY_FAST(!hasAutoJoints());
+
+	if (geometry->getGeometryType() != geometryType) 
+	{
+		resetGeometryType(geometryType);
+	}
+}
+
+void Primitive::setGeometryParameter(const std::string& parameter, int value)
+{
+	STUB(0x7d00019a);
+}
+
+float Primitive::getJointK()
+{
+	STUB(0x7d000199);
+	return float();
+}
+
+bool Primitive::hitTest(const RbxRay& worldRay, Vector3& worldHitPoint, Vector3& surfaceNormal)
+{
+    const CoordinateFrame& cframe = getBody()->getCoordinateFrame();
+
+	RbxRay localRay = cframe.toObjectSpace(worldRay);
+	Vector3 localHitPoint;
+    Vector3 localSurfaceNormal;
+
+	bool hit = geometry->hitTest(localRay, localHitPoint, localSurfaceNormal);
+    
+	if (hit) {
+		worldHitPoint = cframe.pointToWorldSpace(localHitPoint);
+        surfaceNormal = cframe.vectorToWorldSpace(localSurfaceNormal);
+		return true;
+	}
+	else {
+		return false;
+	}
+}
+
+// STUB: PLAYER 0x00754c30
+// STUB: STUDIO 0x00893f60
+void Primitive::setMassInertia(float mass) 
+{
+	STUB(0x7d000198);
+}
+
+// STUB: PLAYER 0x00753e20
+// STUB: STUDIO 0x008931d0
+void Primitive::setCanThrottle(bool value)
+{
+	if (body->getCanThrottle() != value)
+	{
+		Assembly* changing = NULL;
+		if (world) {
+			changing = world->onPrimitiveEngineChanging(this);
+		}
+
+		body->setCanThrottle(value, *this);
+		RBXASSERT(!inPipeline() || !inKernel());
+		if (changing) {
+			world->onPrimitiveEngineChanged(changing);
+		}
+	}
+}
+
+//- void Primitive::setOwner(IMoving* set)
+//- {
+//- STUB(0x7d000197);
+//- }
+
+void Primitive::setPartMaterial(PartMaterial _material)
+{
+	STUB(0x7d000196);
+}
+
+// STUB: PLAYER 0x00755d90
+// STUB: STUDIO 0x008950b0
+void Primitive::setPV(const PV& newPv)
+{
+	STUB(0x7d000195);
+}
+
+void Primitive::setVelocity(const Velocity& vel)
+{
+	setPV(	PV(getCoordinateFrame(), vel)	);
+}
+
+const CoordinateFrame& Primitive::getCoordinateFrameUnsafe() 
+{
+	return getBody()->getPvUnsafe().position;
+}
+
+// STUB: PLAYER 0x00754170
+// STUB: STUDIO 0x00893520
+void Primitive::setSurfaceData(NormalId id, const SurfaceData& newSurfaceData)
+{
+	STUB(0x7d000194);
+}
+
+//- void Primitive::setSpecificGravity( float value )
+//- {
+//- STUB(0x7d000193);
+//- }
+
+void Primitive::updateMassValues(bool physicalPropertiesEnabled)
+{
+	setMassInertia(getCalculateMass(physicalPropertiesEnabled));
+}
+
+float Primitive::getCalculateMass(bool physicalPropertiesEnabled)
+{
+	STUB(0x7d000192);
+	return float();
+}
+}
+// --- end of 2016 members ---

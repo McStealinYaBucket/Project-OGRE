@@ -18,6 +18,8 @@
 #include "G3D/Vector3.h"
 #include "G3D/LightingParameters.h"
 #include "boost/date_time/posix_time/posix_time_types.hpp"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -156,6 +158,30 @@ namespace RBX {
 		// FUNCTION: PLAYER 0x00706a10
 		// FUNCTION: STUDIO 0x007d27c0
 		void onPropChanged(const Reflection::PropertyDescriptor&) { fireLightingChanged(false); }
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void suppressSky(const bool value) { hasSky = !value; }
+		const G3D::Color3& getClearColor() const {
+	STUB(0x7d00005d);
+	static G3D::Color3 value; return value;
+}
+		float getClearAlpha() const {
+	STUB(0x7d00005c);
+	return float();
+}
+		void setClearAlpha(float value);
+		const G3D::Color3& getShadowColor() const {
+	STUB(0x7d00005b);
+	static G3D::Color3 value; return value;
+}
+		const G3D::Color3& getFogColor() const {
+	STUB(0x7d00005a);
+	static G3D::Color3 value; return value;
+}
+		float getTimeFloat() const;
+		void setTimeFloat(const float value);
+		G3D::Color3 getSkyAmbient() const { return (globalOutdoorAmbient - globalAmbient).max(Color3::zero()); }
+		void setGlobalAmbient(const G3D::Color3& value);
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX

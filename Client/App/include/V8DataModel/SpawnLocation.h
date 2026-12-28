@@ -1,36 +1,93 @@
-/* V8DataModel/SpawnLocation.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<SpawnLocation, BasicPartInstance> 0x366E72;
-     sSpawnLocation = "SpawnLocation" (0.125 metadata class list).
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/SpawnLocation.h */
+/* SpawnLocation.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
+#include "Util/G3DCore.h"
+#include "Util/BrickColor.h"
 
 #include "V8DataModel/BasicPartInstance.h"
-#include "Util/BrickColor.h"
+#include "G3D/Vector3.h"
+#include "v8tree/instance.h"
+#include "v8tree/service.h"
+
+
+#include <vector>
 
 namespace RBX {
 
-	extern const char* const sSpawnLocation;
+	namespace Network {
+		class Player;
+	}
 
-	class SpawnLocation
-		: public DescribedCreatable<SpawnLocation, BasicPartInstance, sSpawnLocation>
+	class ModelInstance;
+	class Workspace;
+
+extern const char* const sSpawnLocation;
+class SpawnLocation 
+	: public DescribedCreatable<SpawnLocation, BasicPartInstance, sSpawnLocation>
+{
+private:
+	friend class SpawnerService;
+	typedef DescribedCreatable<SpawnLocation, BasicPartInstance, sSpawnLocation> Super;
+	
+	BrickColor teamColor;
+	bool enabled;
+
+	rbx::signals::scoped_connection_logged spawnerTouched;
+	void onEvent_spawnerTouched(shared_ptr<Instance> other);
+	void updateSpawnerTouched();
+
+public:
+	
+	SpawnLocation();								
+	~SpawnLocation();								
+	
+	void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider);
+	void onAncestorChanged(const AncestorChanged& event);
+
+	void onAllowTeamChangeOnTouchChanged(const Reflection::PropertyDescriptor&)
 	{
-	public:
-		SpawnLocation();
-	public:
-		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		char unk_170[0x4];
-		bool neutral;	// +0x174
-		bool allowTeamChangeOnTouch;	// +0x175
-		char unk_176[0x2];
-		int forcefieldDuration;	// +0x178
-		char unk_17c[0xc];
+		updateSpawnerTouched();
+	}
 
-	public:
-		void onAllowTeamChangeOnTouchChanged(const Reflection::PropertyDescriptor&);
-		RBX::BrickColor getTeamColor() const;
-		void setTeamColor(RBX::BrickColor value);
-	};
+	bool neutral;
+	bool allowTeamChangeOnTouch;
+	int forcefieldDuration;
 
-} // namespace RBX
+	static Reflection::BoundProp<bool> prop_Neutral;
+	static Reflection::BoundProp<bool> prop_AllowTeamChangeOnTouch;
+	static Reflection::BoundProp<int>  prop_SpawnForcefieldDuration;
+
+
+	BrickColor getTeamColor() const;
+	void setTeamColor(BrickColor color);
+
+	bool getEnabled() const			{return enabled; }
+	void setEnabled(bool value);
+
+};
+
+
+extern const char *const sSpawnerService;
+
+class SpawnerService
+	: public DescribedNonCreatable<SpawnerService, Instance, sSpawnerService>
+	, public Service
+{
+
+public:
+	SpawnerService();
+	~SpawnerService();
+	void RegisterSpawner(SpawnLocation *s);
+	void UnregisterSpawner(SpawnLocation *s);
+	SpawnLocation* GetSpawnLocation(Network::Player *player, std::string preferedSpawnName);
+	bool SpawnPlayer(shared_ptr<ModelInstance> model, Network::Player *player, std::string preferedSpawnName);
+	static void SpawnPlayer(Workspace* workspace, shared_ptr<ModelInstance> model, CoordinateFrame location, int forceFieldDuration);
+	void ClearContents();
+private:
+	std::list<SpawnLocation *> spawners;
+};
+
+
+
+} // namespace

@@ -10,6 +10,8 @@
 #include "decomp.h"
 #include <map>
 #include <vector>
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -76,6 +78,13 @@ namespace RBX {
 		void addToSelection(const shared_ptr<Instance>& instance) { addToSelection(instance.get()); }
 		void clearSelection();
 		void setSelection(Instance* instance);
+		void setSelection(shared_ptr<const Instances> instances)
+		{
+			clearSelection();
+			if (instances)
+				for (Instances::const_iterator it = instances->begin(); it != instances->end(); ++it)
+					addToSelection(it->get());
+		}
 		void removeFromSelection(Instance* instance);
 		void removeFromSelection(const shared_ptr<Instance>& instance) { removeFromSelection(instance.get()); }
 
@@ -100,6 +109,121 @@ namespace RBX {
 	public:
 		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> get_reflected();
 		void set(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg1);
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool instanceCanLiveInSelection(Instance* instance);
+	// --- end of 2016 members ---
+	};
+
+
+	// 2016 text (wave 25)
+	extern const char* const sFilteredSelection;
+	template<class C>
+	class FilteredSelection
+		: public NonFactoryProduct<Instance,sFilteredSelection>
+		// TODO: Add a notifier?
+		, public Service
+		, public ISelectionBase
+	{
+	private:
+		typedef NonFactoryProduct<Instance,sFilteredSelection> Super;
+
+	public:
+		typedef std::vector<C*> CollectionType;
+	private:
+		shared_ptr<Selection> rootSelection;
+		CollectionType filteredSelection;
+	public:
+		FilteredSelection() {
+			setName("FilteredSelection");
+		}
+		~FilteredSelection() {
+			if (rootSelection!=NULL)
+				rootSelection->removeFilteredSelection(this);
+		}
+
+		// Returns the generic Selection service
+		Selection* getSelection() {
+			RBXASSERT(rootSelection!=NULL);
+			return rootSelection.get();
+		}
+
+		const CollectionType& items() const { return filteredSelection; }
+		inline size_t size() const { return filteredSelection.size(); }
+		inline C* front() { return size()>0 ? filteredSelection.front() : NULL; }
+		inline const C* front() const { return size()>0 ? filteredSelection.front() : NULL; }
+		inline C* back() { return size()>0 ? filteredSelection.back() : NULL; }
+		inline const C* back() const { return size()>0 ? filteredSelection.back() : NULL; }
+
+		typename CollectionType::const_iterator begin() const { return filteredSelection.begin(); }
+		typename CollectionType::const_iterator end() const { return filteredSelection.end(); }
+
+		template<class _Fn1>
+		inline void for_each(_Fn1 _Func) {
+			std::for_each(filteredSelection.begin(), filteredSelection.end(), _Func);
+		}
+
+		template<class _Pr> 
+		inline C* find_if(_Pr _Pred) {
+			typename CollectionType::iterator iter = std::find_if(filteredSelection.begin(), filteredSelection.end(), _Pred);
+			if (iter!=end())
+				return *iter;
+			else
+				return NULL;
+		}
+
+		
+		// These convenience functions pass through to the generic Selection. This means
+		// that functions like "clearSelection" clears EVERYTHING, even selected
+		// items that are not of type C
+		void clearSelection()
+		{
+			getSelection()->clearSelection();
+		}
+		template<class _InIt>
+		void addToSelection(_InIt _First, _InIt _Last)
+		{
+			getSelection()->addToSelection(_First, _Last);
+		}
+		template<class _InIt>
+		void removeFromSelection(_InIt _First, _InIt _Last)
+		{
+			getSelection()->removeFromSelection(_First, _Last);
+		}
+		void addToSelection(C* c)
+		{
+			getSelection()->addToSelection(c);
+		}
+		void setSelection(C* c)
+		{
+			getSelection()->setSelection(c);
+		}
+
+		template<class _InIt>
+		void setSelection(_InIt _First, _InIt _Last)
+		{
+			getSelection()->setSelection(_First, _Last);
+		}
+
+		
+	protected:
+		/*override*/ virtual void onAncestorChanged(const AncestorChanged& event);
+		/*implement*/ virtual void onSelectionChanged(const SelectionChanged& event)
+		{
+			// If an item was added to the selection, add it to ours if it is of the right type
+			C* c = dynamic_cast<C*>(event.addedItem.get());
+			if (c!=NULL)
+				filteredSelection.push_back(c);
+
+			// If an item was removed from the selection, remove it from ours
+			if (event.removedItem!=NULL)
+			{
+				typename CollectionType::iterator it = std::find( filteredSelection.begin(), filteredSelection.end(), event.removedItem.get() );
+				if (it != filteredSelection.end())
+					filteredSelection.erase(it);
+			}
+
+		}
+
 	};
 
 } // namespace RBX

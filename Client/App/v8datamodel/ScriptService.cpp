@@ -1,20 +1,16 @@
-/* App/v8datamodel/ScriptService.cpp -- October 2013 STUB (sName + empty reflection).
-   TODO: full decompile. */
-
+/* ScriptService.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
 #include "stdafx.h"
 
-#include "V8DataModel/ScriptService.h"
+#include "v8datamodel/ScriptService.h"
 
+#include "decomp.h"
+
+
+// Reflection descriptors, from the 2013 initializers
 namespace RBX {
-	const char* const sScriptService = "ScriptService";
 }
 
-using namespace RBX;
-
-REFLECTION_BEGIN();
-REFLECTION_END();
-
-// Class registrar (see Instance.cpp/Service.cpp note).
-namespace RBX {
-
+namespace RBX
+{
+	const char* const sScriptService = "ScriptService";
 }

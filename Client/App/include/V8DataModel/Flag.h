@@ -1,31 +1,47 @@
-/* V8DataModel/Flag.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<Flag, Tool> 0x37BACC;
-     sFlag = "Flag".
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/Flag.h */
-
+/* Flag.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 #pragma once
+#include "V8Tree/Service.h"
 
+#include "V8Tree/Instance.h"
 #include "V8DataModel/Tool.h"
 #include "Util/BrickColor.h"
+#include "V8DataModel/PartInstance.h"
 
 namespace RBX {
 
-	extern const char* const sFlag;
 
-	class Flag
+	extern const char *const sFlag;
+
+	class FlagStand;
+	class TimerService;
+	namespace Network { class Player; }
+
+	class Flag 
 		: public DescribedCreatable<Flag, Tool, sFlag>
 	{
-	public:
-		Flag();
-	public:
-		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		char unk_60[0x20c];
-		RBX::BrickColor teamColor;	// +0x26c
+	private:
+		typedef DescribedCreatable<Flag, Tool, sFlag> Super;
+		rbx::signals::scoped_connection_logged flagTouched;
+		void onEvent_flagTouched(shared_ptr<Instance> other);
+
+	protected:
+		/*override*/
+		virtual bool canUnequip() {return false;} // The flag cannot be unequipped
+		virtual bool canBePickedUpByPlayer(Network::Player *p); // The flag cannot be picked up by a member of the same team as the flag.
 
 	public:
-		RBX::BrickColor getTeamColor() const;
-		void setTeamColor(RBX::BrickColor value);
+		BrickColor teamColor;
+
+		BrickColor getTeamColor() const;
+		void setTeamColor(BrickColor color);
+
+		void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider);
+		
+		FlagStand* getJoinedStand();
+
+		Flag();
+		~Flag();
 	};
 
-} // namespace RBX
+} // namespace

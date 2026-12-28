@@ -48,3 +48,37 @@ bool Replicator::DeleteInstanceItem::write(RakNet::BitStream& bitStream)
 
 } // namespace Network
 } // namespace RBX
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "Item.h"
+#include "Network/NetworkPacketCache.h"
+#include "Replicator.h"
+#include "ReplicatorStats.h"
+#include "Streaming.h"
+#include "V8Tree/Instance.h"
+#include "BitStream.h"
+#include <string>
+#include "decomp.h"
+namespace RBX { namespace Network {
+//- DeserializedDeleteInstanceItem::DeserializedDeleteInstanceItem()
+//- {
+//- STUB(0x7d0000bf);
+//- }
+
+//- void DeserializedDeleteInstanceItem::process(Replicator& replicator)
+//- {
+//- STUB(0x7d00002e);
+//- }
+
+Replicator::DeleteInstanceItem::DeleteInstanceItem(Replicator* replicator, const shared_ptr<const Instance>& instance)
+		:PooledItem(*replicator)
+		,id(replicator->extractId(instance.get())) {
+	STUB(0x7d00002d);
+}
+
+//- shared_ptr<DeserializedItem> Replicator::DeleteInstanceItem::read(Replicator& replicator, RakNet::BitStream& inBitstream)
+//- {
+//- STUB(0x7d00002c);
+//- }
+}}
+// --- end of 2016 members ---

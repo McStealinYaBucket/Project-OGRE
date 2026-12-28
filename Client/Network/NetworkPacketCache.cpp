@@ -38,7 +38,7 @@ PhysicsPacketCache::PhysicsPacketCache()
 
 // The list ctor calls _Buynode (PLAYER 0x005e7920, STUDIO the shell's /GL copy 0x0049de90).
 // FUNCTION: PLAYER 0x005d7cb0
-// STUB: STUDIO 0x00669180
+// FUNCTION: STUDIO 0x00669180
 InstancePacketCache::InstancePacketCache()
 {
 	setName(sInstancePacketCache);
@@ -99,3 +99,85 @@ void PhysicsPacketCache::insertChildAssembly(const Assembly* assembly)
 
 
 }}
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "Network/NetworkPacketCache.h"
+#include "v8datamodel/PhysicsService.h"
+#include "v8world/World.h"
+#include "v8world/Assembly.h"
+#include "util/RobloxGoogleAnalytics.h"
+#include "BitStream.h"
+#include "Network/NetworkOwner.h"
+#include "decomp.h"
+namespace RBX { namespace Network {
+//- PhysicsPacketCache::~PhysicsPacketCache()
+//- {
+//- STUB(0x7d0000bc);
+//- }
+
+//- void PhysicsPacketCache::insert(const Assembly* key)
+//- {
+//- STUB(0x7d000027);
+//- }
+
+//- void PhysicsPacketCache::remove(const Assembly* key)
+//- {
+//- STUB(0x7d000026);
+//- }
+
+//- bool PhysicsPacketCache::fetchIfUpToDate(const Assembly* key, unsigned char index, RakNet::BitStream& outBitStream)
+//- {
+//- STUB(0x7d000025);
+//- }
+
+//- bool PhysicsPacketCache::update(const Assembly* key, unsigned char index, RakNet::BitStream& bitStream, unsigned int startReadBitPos, unsigned int numBits)
+//- {
+//- STUB(0x7d00006a);
+//- }
+
+//- void PhysicsPacketCache::onAddingAssembly(shared_ptr<Instance> assembly)
+//- {
+//- STUB(0x7d0000bb);
+//- }
+
+//- void PhysicsPacketCache::onRemovedAssembly(shared_ptr<Instance> assembly)
+//- {
+//- STUB(0x7d0000ba);
+//- }
+
+//- void PhysicsPacketCache::addPart(PartInstance& part)
+//- {
+//- STUB(0x7d0000b9);
+//- }
+
+//- InstancePacketCache::~InstancePacketCache()
+//- {
+//- STUB(0x7d0000f8);
+//- }
+
+//- void InstancePacketCache::onAncestorChanged(shared_ptr<Instance> instance, shared_ptr<Instance> newParent)
+//- {
+//- STUB(0x7d0000b7);
+//- }
+
+//- void InstancePacketCache::insert(const Instance* key)
+//- {
+//- STUB(0x7d0000b6);
+//- }
+
+//- void InstancePacketCache::remove(const Instance* key)
+//- {
+//- STUB(0x7d0000d6);
+//- }
+
+//- bool InstancePacketCache::fetchIfUpToDate(const Instance* key, RakNet::BitStream& outBitStream, bool isJoinData)
+//- {
+//- STUB(0x7d0000d5);
+//- }
+
+//- bool InstancePacketCache::update(const Instance* key, RakNet::BitStream& bitStream, unsigned int numBits, bool isJoinData)
+//- {
+//- STUB(0x7d0000d4);
+//- }
+}}
+// --- end of 2016 members ---

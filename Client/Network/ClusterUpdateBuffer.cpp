@@ -18,3 +18,46 @@ ClusterUpdateBuffer::ClusterUpdateBuffer()
 namespace RBX { namespace Network {
 
 }}
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include <vector>
+#include "rbx/Debug.h"
+#include "util/G3DCore.h"
+#include "V8DataModel/MegaCluster.h"
+#include "boost/cstdint.hpp"
+#include "decomp.h"
+namespace RBX { namespace Network {
+//- void ClusterUpdateBuffer::computeUintRepresentingLocationInChunk(
+//- const ClusterCellUpdate& update,
+//- unsigned int* out) {
+//- STUB(0x7d000021);
+//- }
+
+//- void ClusterUpdateBuffer::computeGlobalLocationFromUintRepresentation(
+//- const unsigned int& index,
+//- const Vector3int16& baseCellOffset,
+//- ClusterCellUpdate* out) {
+//- STUB(0x7d000020);
+//- }
+
+size_t ClusterUpdateBuffer::size() const
+{
+	STUB(0x7d00001f);
+	return size_t();
+}
+
+//- void ClusterUpdateBuffer::push(const ClusterCellUpdate& inputData)
+//- {
+//- STUB(0x7d00001e);
+//- }
+
+//- bool ClusterUpdateBuffer::chk(const ClusterCellUpdate& test) {
+//- STUB(0x7d00001d);
+//- }
+
+//- void ClusterUpdateBuffer::pop(ClusterCellUpdate* out)
+//- {
+//- STUB(0x7d00001c);
+//- }
+}}
+// --- end of 2016 members ---

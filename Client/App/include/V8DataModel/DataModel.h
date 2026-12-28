@@ -46,6 +46,7 @@
 #pragma once
 
 #include "V8DataModel/DataModelJob.h"
+#include "decomp.h"
 #include "V8Tree/Instance.h"
 #include "V8Tree/Verb.h"
 #include "V8Tree/Service.h"
@@ -72,6 +73,8 @@ class XmlElement;
 #include "Gui/Adorn.h"
 #include "reflection/Type.h"
 #include "reflection/property.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -214,6 +217,9 @@ public:
 		LegacyLock(shared_ptr<DataModel> dataModel, DataModelJob::TaskType taskType);
 		LegacyLock(DataModel* dataModel, DataModelJob::TaskType taskType);
 		~LegacyLock();
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		static bool hasLegacyLock(DataModel* dataModel);
+	// --- end of 2016 members ---
 	};
 
 	// Core lifecycle
@@ -572,6 +578,135 @@ public:
 		void addStat(std::string arg1, std::string arg2);
 		void removeStat(std::string arg1);
 		void saveStats();
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		enum RequestShutdownResult
+			{
+			CLOSE_NOT_HANDLED		= 0,
+			CLOSE_REQUEST_HANDLED	= 1,
+			CLOSE_LOCAL_SAVE		= 2,
+			CLOSE_NO_SAVE_NEEDED	= 3,
+			};
+		void postCreate();
+		void setVIPServerId(std::string value);
+		std::string getVIPServerId() const;
+		void setVIPServerOwnerId(int value);
+		int getVIPServerOwnerId() const;
+		void setRenderGuisActive(bool value) {
+	STUB(0x7d00002d);
+}
+		static void setLoaderFunction(boost::function<void(RBX::DataModel*)> loader) { loaderFunc = loader; }
+		bool getSharedSuppressNavKeys() const {
+	STUB(0x7d00002c);
+	return bool();
+}
+		void setGame(RBX::Game* newGame) { game = newGame; }
+		bool getIsShuttingDown() {
+	STUB(0x7d00002b);
+	return bool();
+}
+		void setIsShuttingDown(bool value) {
+	STUB(0x7d00002a);
+}
+		void								requestGameStartInfo();
+		void doDataModelStep(float timeInterval);
+		Time getDataModelInitTime() const {
+	STUB(0x7d000029);
+	return Time();
+}
+		void setNetworkStatsWindowsOn(bool val) {
+	STUB(0x7d000028);
+}
+			__forceinline
+			inline
+			void removeHackFlag(unsigned int flag) {
+			boost::mutex::scoped_lock l(hackFlagSetMutex);
+			hackFlagSet.erase(flag);
+			sendStats &= ~flag;
+			}
+			__forceinline
+			inline
+			bool isHackFlagSet(unsigned int flag) {
+			boost::mutex::scoped_lock l(hackFlagSetMutex);
+			return hackFlagSet.find(flag) != hackFlagSet.end() || (sendStats & flag);
+			}
+		weak_ptr<GuiObject> getMouseOverInteractable() const {
+	STUB(0x7d000027);
+	return weak_ptr<GuiObject>();
+}
+		bool getMouseOverGui() const { return mouseOverGui; }
+		bool isClosed() const { return !isInitialized; }
+		void setSuppressNavKeys(bool value) { suppressNavKeys = value; }
+		void setInitialScreenSize(RBX::Vector2 newScreenSize);
+		int getPlaceIDOrZeroInStudio();
+		void setGameInstanceID(std::string gameInstanceID) {
+	STUB(0x7d000026);
+}
+		std::string getGameInstanceID() {
+	STUB(0x7d000025);
+	return std::string();
+}
+		int getUniverseId() {
+	STUB(0x7d000024);
+	return int();
+}
+		void setUniverseId(int uId);
+		bool isStudio() const {
+	STUB(0x7d000023);
+	return bool();
+}
+		void setIsStudio(bool runningInStudio);
+		bool isRunMode() const {
+	STUB(0x7d000022);
+	return bool();
+}
+		void setIsRunMode(bool value);
+		bool getForceR15() const {
+	STUB(0x7d000021);
+	return bool();
+}
+		void setForceR15(bool v);
+		bool getUniverseDataRequested() const {
+	STUB(0x7d000020);
+	return bool();
+}
+		void clearUniverseDataRequested() {
+	STUB(0x7d00001f);
+}
+		void setCanRequestUniverseInfo(bool value);
+		int getNumPartInstances() const { return numPartInstances; }
+		int getNumInstance() const { return numInstances; }
+		void checkFetchExperimentalFeatures();
+		typedef boost::function<void(Reflection::AsyncCallbackDescriptor::ResumeFunction, Reflection::AsyncCallbackDescriptor::ErrorFunction)> CloseCallback;
+		void onCloseCallbackChanged(const CloseCallback&);
+		void processAfterLoad();
+		void luaReportGoogleAnalytics(std::string category, std::string action, std::string label, int value);
+		
+			void raiseClose();
+		static void ScreenshotReadyTask(weak_ptr<RBX::DataModel> weakDataModel, const std::string &filename);
+		static void ShowMessage(weak_ptr<RBX::DataModel> weakDataModel, int slot, const std::string &message, double duration);
+		bool isScreenshotSEOInfoSet() { return screenshotSEOInfo != ""; }
+		bool isVideoSEOInfoSet() { return videoSEOInfo != ""; }
+		int numChatOptions() {return 4;}
+		void setGuiTargetInstance(shared_ptr<Instance> newTargetInstance) {guiTargetInstance = newTargetInstance;}
+		bool processInputObject(shared_ptr<InputObject> uiEvent);
+		void setForceArrowCursor(bool value) { forceArrowCursor = value;}
+		double getSmoothFps() const;
+		void setNetworkMetric(IMetric* metric);
+		void renderPass3dAdorn(Adorn* adorn);
+		GuiBuilder getGuiBuilder() { return guiBuilder; }
+		bool uploadPlace(const std::string& uploadUrl, const SaveFilter saveFilter, boost::function<void()> resumeFunction, boost::function<void(std::string)> errorFunction);
+		static void processHttpRequestResponseOnLock(DataModel *dataModel, std::string* response, std::exception* exception, boost::function<void(shared_ptr<std::string>,shared_ptr<std::exception> exception)> onLockAcquired);
+		bool askAddChild(const Instance* instance) const;
+		GuiResponse processProfilerEvent(const UIEvent& uiEvent);
+		bool getSuppressNavKeys() const { return suppressNavKeys; }
+		void onUnbindResourceSignal();
+		void AsyncUploadPlaceResponseHandler(std::string* response, std::exception* exception, boost::function<void()> resumeFunction, boost::function<void(std::string)> errorFunction);
+		bool uploadPlaceReturn(const bool succeeded, const std::string error, boost::function<void()> resumeFunction, boost::function<void(std::string)> errorFunction);
+		bool canRenderMouse();
+		GuiResponse processDevGamepadEvent(const UIEvent& uiEvent);
+		GuiResponse processCoreGamepadEvent(const UIEvent& uiEvent);
+		GuiResponse processGuiTarget(const UIEvent& uiEvent);
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX

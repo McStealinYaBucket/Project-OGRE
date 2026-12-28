@@ -38,7 +38,7 @@ namespace RBX {
 	{
 	public:
 		// FUNCTION: PLAYER 0x006bc570
-		// FUNCTION: STUDIO 0x007ab370
+		// STUB: STUDIO 0x007ab370
 		GuiDrawImage()
 			: size(0.0f, 0.0f)
 		{}

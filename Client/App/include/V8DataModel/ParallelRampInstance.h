@@ -1,22 +1,32 @@
-/* V8DataModel/ParallelRampInstance.h -- October 2013 STUB (minimal shell).
-   Evidence: NonFactoryProduct<ParallelRampInstance, PartInstance> 0x36643E; s-var @0xEDF950 -> "ParallelRampPart";
-     sParallelRampInstance = "ParallelRampPart" (s-var VALUE is the Lua name; C++ name stays short).
-   TODO: full decompile (geometry/param surface).
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/ParallelRampInstance.h */
+/* ParallelRampInstance.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2009 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
 #include "V8DataModel/PartInstance.h"
+#include "V8DataModel/BasicPartInstance.h"
+#include "reflection/reflection.h"
+
+#ifdef _PRISM_PYRAMID_
 
 namespace RBX {
 
-	extern const char* const sParallelRamp;
+extern const char* const sParallelRamp;
 
-	class ParallelRampInstance
-		: public DescribedNonCreatable<ParallelRampInstance, PartInstance, sParallelRamp>
-	{
+class ParallelRampInstance
+	: public DescribedNonCreatable<ParallelRampInstance, PartInstance, sParallelRamp>
+{
 	public:
-		ParallelRampInstance() {}
-	};
 
-} // namespace RBX
+		ParallelRampInstance();
+		~ParallelRampInstance();
+	 
+		/*override*/ virtual PartType getPartType() const { return PARALLELRAMP_PART; }
+
+
+};
+
+} // namespace
+
+#endif // _PRISM_PYRAMID_

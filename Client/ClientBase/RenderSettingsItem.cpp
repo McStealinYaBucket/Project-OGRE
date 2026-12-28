@@ -52,7 +52,7 @@ namespace RBX
 {
 	namespace Reflection
 	{
-		// FUNCTION: PLAYER 0x00455950
+		// STUB: PLAYER 0x00455950
 		// FUNCTION: STUDIO 0x00436840
 		template<> EnumDesc<CRenderSettings::AASamples>::EnumDesc()
 			: EnumDescriptor("AASamples", typeid(CRenderSettings::AASamples))
@@ -74,7 +74,7 @@ namespace RBX
 			addLegacy(2, "OpenGL legacy", CRenderSettings::AutoGraphicsMode);
 		}
 
-		// FUNCTION: PLAYER 0x00455c20
+		// STUB: PLAYER 0x00455c20
 		// FUNCTION: STUDIO 0x00436b10
 		template<> EnumDesc<CRenderSettings::FrameRateManagerMode>::EnumDesc()
 			: EnumDescriptor("FramerateManagerMode", typeid(CRenderSettings::FrameRateManagerMode))
@@ -84,7 +84,7 @@ namespace RBX
 			addPair(CRenderSettings::FrameRateManagerOff, "Off");
 		}
 
-		// FUNCTION: PLAYER 0x00455d80
+		// STUB: PLAYER 0x00455d80
 		// FUNCTION: STUDIO 0x00436c70
 		template<> EnumDesc<CRenderSettings::AntialiasingMode>::EnumDesc()
 			: EnumDescriptor("Antialiasing", typeid(CRenderSettings::AntialiasingMode))
@@ -94,7 +94,7 @@ namespace RBX
 			addPair(CRenderSettings::AntialiasingOn, "On");
 		}
 
-		// FUNCTION: PLAYER 0x00455ee0
+		// STUB: PLAYER 0x00455ee0
 		// FUNCTION: STUDIO 0x00436dd0
 		template<> EnumDesc<CRenderSettings::ShadowMode>::EnumDesc()
 			: EnumDescriptor("Shadow", typeid(CRenderSettings::ShadowMode))
@@ -190,7 +190,7 @@ static Reflection::PropDescriptor<CRenderSettingsItem, int> prop_meshCacheSize("
 static Reflection::PropDescriptor<CRenderSettingsItem, bool> prop_eagerBulkExecution("EagerBulkExecution", "Performance", &CRenderSettingsItem::getEagerBulkExecution, &CRenderSettingsItem::setEagerBulkExecution);
 REFLECTION_END();
 
-// FUNCTION: PLAYER 0x004567d0
+// STUB: PLAYER 0x004567d0
 // STUB: STUDIO 0x004376e0
 CRenderSettingsItem::CRenderSettingsItem()
 	: currentDisplaySize(800, 600)

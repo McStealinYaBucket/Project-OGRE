@@ -1,4 +1,4 @@
-/* App/v8datamodel/Game.cpp -- October 2013, partial (globalInit not written; CommonVerbs is opaque).
+/* App/v8datamodel/Game.cpp -- October 2013, partial (CommonVerbs is opaque).
    The 2013 ctor (PLAYER 0x00655e70, iOS callees) differs from 2016's: when the loading screen is
    asked for and FFlag::OverlayDataModelEnabled is set, it builds an OverlayDataModel first, hands it
    the game DataModel, and sets up the overlay's services under a write LegacyLock. */
@@ -24,6 +24,15 @@ FASTFLAG(OverlayDataModelEnabled)
 #include "Network/API.h"
 
 #include "decomp.h"
+#include "Util/Http.h"
+#include "Util/Profiling.h"
+#include "V8DataModel/GameSettings.h"
+#include "V8DataModel/LuaSettings.h"
+#include "V8DataModel/DebugSettings.h"
+#include "V8DataModel/PhysicsSettings.h"
+#include "V8World/Block.h"
+#include "Gui/ProfanityFilter.h"
+#include "util/ScopedSingleton.h"
 
 #ifndef OGRE_TARGET_STUDIO
 // iOS keeps it in __MergedGlobals (a file static).
@@ -65,6 +74,28 @@ namespace RBX {
 	// GLOBAL: PLAYER 0x00de68d0
 	// GLOBAL: STUDIO 0x00f8935c
 	static boost::shared_ptr<ProfanityFilter> s_profanityFilter;
+
+	// The call order is PLAYER 0x00654ca0's. The class registrations are FactoryRegistration.cpp's own initialisers.
+	// STUB: PLAYER 0x00654ca0
+	void Game::globalInit()
+	{
+		Http::init(Http::WinInet);
+
+		Profiling::init(false);
+
+		s_profanityFilter = ScopedSingleton<ProfanityFilter>::getInstance();
+
+		GlobalAdvancedSettings::singleton();
+		GameSettings::singleton();
+		LuaSettings::singleton();
+		DebugSettings::singleton();
+		PhysicsSettings::singleton();
+
+		// Initialize Block's static data as soon as possible
+		// to make sure it doesn't get destroyed before other static
+		// objects try to use it.
+		Block::init();
+	}
 
 	// FUNCTION: PLAYER 0x00653780
 	// FUNCTION: STUDIO 0x007cc240
@@ -164,14 +195,14 @@ namespace RBX {
 	}
 
 	// FUNCTION: PLAYER 0x00655d30
-	// STUB: STUDIO 0x007cdc90
+	// FUNCTION: STUDIO 0x007cdc90
 	Game::~Game()
 	{
 		shutdown();
 	}
 
 	// FUNCTION: PLAYER 0x00655e70
-	// STUB: STUDIO 0x007cddd0
+	// FUNCTION: STUDIO 0x007cddd0
 	Game::Game(Verb* lockVerb, const char* baseUrl, bool shouldShowLoadingScreen)
 		: hasShutdown(false)
 	{

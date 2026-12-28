@@ -1,44 +1,35 @@
-/* App/v8datamodel/Sparkles.cpp -- October 2013 STUB. TODO: full decompile. */
-
+/* Sparkles.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 
 #include "V8DataModel/Sparkles.h"
+#include "V8DataModel/Workspace.h"
+#include "V8DataModel/PartInstance.h"
+#include "Gui/Adorn.h"
 
-namespace RBX {
-	const char* const sSparkles = "Sparkles";
-}
+#include "decomp.h"
 
-using namespace RBX;
 
-REFLECTION_BEGIN();
-REFLECTION_END();
-
-// Class registrar (see Instance.cpp/Service.cpp note).
-namespace RBX {
-
-}
-
-namespace RBX {
-// STUB: PLAYER 0x00795e10
-// STUB: STUDIO 0x0089efd0
-Sparkles::Sparkles()
-	: DescribedCreatable<Sparkles, Instance, sSparkles>("Sparkles")
-	, enabled(true)
-	, color(Color3(144, 25, 255)/255.0f)
-{
-}
-}
-
-// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
-// the constructor arguments; signatures are the descriptors' RTTI).
+// Reflection descriptors, from the 2013 initializers
 namespace RBX {
 static Reflection::BoundProp<bool> prop_Enabled("Enabled", "Data", &Sparkles::enabled);
 static Reflection::PropDescriptor<Sparkles, G3D::Color3> prop_Color("SparkleColor", "Data", &Sparkles::getColor, &Sparkles::setColor);
 static Reflection::PropDescriptor<Sparkles, G3D::Color3> prop_LegacyColor("Color", "Data", &Sparkles::getLegacyColor, &Sparkles::setLegacyColor, Reflection::PropertyDescriptor::LEGACY_SCRIPTING);
+}
 
-G3D::Color3 Sparkles::getColor() const
+namespace RBX {
+
+const char* const sSparkles = "Sparkles";
+
+
+// STUB: PLAYER 0x00795e10
+// STUB: STUDIO 0x0089efd0
+Sparkles::Sparkles() 
+	: DescribedCreatable<Sparkles, Instance, sSparkles>("Sparkles")
+	,enabled(true)
+	,color(Color3(144, 25, 255)/255.0f)
 {
-	return color;
+
 }
 
 // FUNCTION: PLAYER 0x00795890
@@ -47,8 +38,15 @@ void Sparkles::setColor(G3D::Color3 value)
 {
 	if (color != value) {
 		color = value;
-		raisePropertyChanged(prop_Color);
+		raisePropertyChanged(RBX::prop_Color);
 	}
+}
+
+// FUNCTION: PLAYER 0x007958f0
+// FUNCTION: STUDIO 0x0089ea60
+void Sparkles::setLegacyColor(G3D::Color3 color)
+{
+	setColor(Color3(color.r * 144 / 255, color.g * 25 / 255, color.b));
 }
 
 // FUNCTION: PLAYER 0x00795960
@@ -58,10 +56,12 @@ G3D::Color3 Sparkles::getLegacyColor() const
 	return Color3(color.r *255 / 144, color.g * 255 / 25, color.b);
 }
 
-// FUNCTION: PLAYER 0x007958f0
-// FUNCTION: STUDIO 0x0089ea60
-void Sparkles::setLegacyColor(G3D::Color3 color)
-{
-	setColor(Color3(color.r * 144 / 255, color.g * 25 / 255, color.b));
-}
+} // namespace
+
+// Ours only (not in the 2016 file)
+namespace RBX {
+//- G3D::Color3 Sparkles::getColor() const
+//- {
+//- STUB(0x7d000120);
+//- }
 }

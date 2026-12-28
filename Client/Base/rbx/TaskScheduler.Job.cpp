@@ -124,7 +124,7 @@ TaskScheduler::Job::Error TaskScheduler::Job::computeStandardError(const Stats& 
 	return stats.timespanSinceLastStep.seconds() * desiredHz;
 }
 // FUNCTION: PLAYER 0x009b9a90
-// STUB: STUDIO 0x00a70ab0
+// FUNCTION: STUDIO 0x00a70ab0
 Time::Interval TaskScheduler::Job::computeStandardSleepTime(const Stats& stats, double desiredHz)
 {
 	shared_ptr<Arbiter> ar(getArbiter());

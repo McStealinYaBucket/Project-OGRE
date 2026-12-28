@@ -378,8 +378,8 @@ void IdSerializer::setRefValue(WaitItem& wi, Instance* instance)
 	wi.desc->setRefValue(wi.instance.get(), instance);
 }
 
-// FUNCTION: PLAYER 0x005a8bd0
-// FUNCTION: STUDIO 0x00618890
+// STUB: PLAYER 0x005a8bd0
+// STUB: STUDIO 0x00618890
 void SharedScopeDictionary::receive(RakNet::BitStream& stream, RBX::Guid::Scope& scope)
 {
 	std::string name;
@@ -1185,3 +1185,43 @@ SYNCHRONIZED_FASTFLAGVARIABLE(AllowPhysicsPacketCompression, false)
 SYNCHRONIZED_FASTFLAGVARIABLE(DisableGuidStringCompression, false)
 DYNAMIC_FASTFLAGVARIABLE(AllowHeavyCompression, true)
 DYNAMIC_FASTINTVARIABLE(PhysicsCompressionSizeFilter, 50)
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "Util/BinaryString.h"
+#include "Util/SystemAddress.h"
+#include "Util/NormalId.h"
+#include "Reflection/EnumConverter.h"
+#include "util/StreamRegion.h"
+#include <boost/algorithm/string.hpp>
+#include "Replicator.h"
+#include "util/VarInt.h"
+#include "v8datamodel/NumberSequence.h"
+
+
+#include "decomp.h"
+namespace RBX { namespace Network {
+//- template<class T>
+//- void DescriptorSender<T>::visit(const T* desc)
+//- {
+//- STUB(0x7d0000c8);
+//- }
+
+//- template<>
+//- std::string DescriptorSender<ClassDescriptor>::teachName(const ClassDescriptor* t) const
+//- {
+//- STUB(0x7d0000c7);
+//- }
+
+//- template<>
+//- void DescriptorReceiver<ClassDescriptor>::learnName(std::string s, int i, uint32_t checksum)
+//- {
+//- STUB(0x7d000108);
+//- }
+
+//- template<>
+//- DescriptorSender<ClassDescriptor>::DescriptorSender()
+//- {
+//- STUB(0x7d000148);
+//- }
+}}
+// --- end of 2016 members ---

@@ -1,30 +1,40 @@
-/* V8DataModel/DialogChoice.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<DialogChoice, Instance> 0x32F778 (Dialog itself has no symbols — deferred);
-     sDialogChoice = "DialogChoice".
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/DialogChoice.h */
+/* DialogChoice.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2010 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "decomp.h"
 
-namespace RBX {
-
+namespace RBX { 
 	extern const char* const sDialogChoice;
 
 	class DialogChoice
 		: public DescribedCreatable<DialogChoice, Instance, sDialogChoice>
 	{
+	private:
+		std::string userDialog;
+		std::string responseDialog;
+
+		rbx::signal<void(shared_ptr<Instance>)> selected;
 	public:
 		DialogChoice();
-	private:
-		char unk_60[0x3c];	// 2013 size 0x9c (create<DialogChoice>, PLAYER 0x7799a0, STUDIO 0x724270); fields not decompiled
 
-	public:
-		std::string getUserDialog() const;
+		std::string getUserDialog() const { return userDialog; }
 		void setUserDialog(std::string value);
-		std::string getResponseDialog() const;
-		void setResponseDialog(std::string value);
-	};
 
-} // namespace RBX
+		std::string getResponseDialog() const { return responseDialog; }
+		void setResponseDialog(std::string value);
+
+		std::string getGoodbyeDialog() const {
+	STUB(0x7d000005);
+	return std::string();
+}
+		void setGoodbyeDialog(std::string value);
+
+		///////////////////////////////////////////////////////////////////////////
+		// Instance
+		/*override*/ bool askSetParent(const Instance* instance) const;
+
+	};
+}

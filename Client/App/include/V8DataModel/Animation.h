@@ -1,24 +1,38 @@
-/* V8DataModel/Animation.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<Animation, Instance> 0x262F3E;
-     sAnimation = "Animation".
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/Animation.h */
-
+/* Animation.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "decomp.h"
+#include "Util/ContentId.h"
 
 namespace RBX {
+	extern const char *const sAnimation;
 
-	extern const char* const sAnimation;
-
+	class KeyframeSequence;
 	class Animation
 		: public DescribedCreatable<Animation, Instance, sAnimation>
 	{
+	private:
+		typedef DescribedCreatable<Animation, Instance, sAnimation> Super;
+		ContentId assetId;
 	public:
 		Animation();
-	private:
-		char unk_60[0x20];	// 2013 size 0x80 (create<Animation>, PLAYER 0x5bbd40); fields not decompiled
+
+		shared_ptr<const KeyframeSequence> getKeyframeSequence() const;
+
+		shared_ptr<const KeyframeSequence> getKeyframeSequence(const Instance* context) const;
+
+		ContentId getAssetId() const { return assetId; }
+
+		bool isEmbeddedAsset() const;
+
+		/*override*/ bool askSetParent(const Instance* instance) const { return true; }
+		/*override*/ int getPersistentDataCost() const 
+		{
+	STUB(0x7d000096);
+	return int();
+}
 	};
 
-} // namespace RBX
+} // namespace

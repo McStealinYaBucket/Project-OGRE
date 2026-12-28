@@ -23,7 +23,7 @@ namespace RBX {
 	// out of line (0x004022d0): that needs OGRE_ATOMIC_CTOR_NOINLINE defined for every shell TU (one
 	// TU alone does not do it, LTCG keeps the other TUs' inline definition); then this scores 96.7%,
 	// the rest being three callees that pair once the CSVs are regenerated (100% in sweep26).
-	// FUNCTION: PLAYER 0x00403000
+	// STUB: PLAYER 0x00403000
 	Application::Application()
 		: processLocal_stopPreventMultipleJobsThread(NULL)
 		, processLocal_stopWaitForVideoPrerollThread(NULL)

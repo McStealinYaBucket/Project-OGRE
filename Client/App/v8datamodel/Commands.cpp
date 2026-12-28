@@ -1349,7 +1349,7 @@ namespace RBX {
 	}
 
 	// FUNCTION: PLAYER 0x00858c10
-	// STUB: STUDIO 0x007834c0
+	// FUNCTION: STUDIO 0x007834c0
 	EditSelectionVerb::EditSelectionVerb(std::string name, DataModel* dataModel)
 		: Verb(dataModel, name)
 		, workspace(shared_from(dataModel->getWorkspace()))

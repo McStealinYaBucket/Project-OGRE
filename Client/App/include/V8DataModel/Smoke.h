@@ -1,47 +1,68 @@
-/* V8DataModel/Smoke.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<Smoke, Instance>;
-     sSmoke = "Smoke" (0.125 metadata class list).
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/Smoke.h */
+/* Smoke.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
+#include "Util/G3DCore.h"
 
 #include "V8Tree/Instance.h"
+#include "GfxBase/IAdornable.h"
+#include "V8DataModel/Effect.h"
+#include "V8DataModel/PartInstance.h"
 
 namespace RBX {
-
 	extern const char* const sSmoke;
+	class Smoke : public DescribedCreatable<Smoke, Instance, sSmoke>
+					, public Effect
 
-	class Smoke
-		: public DescribedCreatable<Smoke, Instance, sSmoke>
 	{
+	public:	// bound by reflection (2016: private)
+		bool enabled;
+
+		Color3 color;
+		float  size;
+		float  opacity;
+		float  riseVelocity;
+
+		static const float MaxRiseVelocity;
+		static const float MaxSize;
+
 	public:
 		Smoke();
-	public:
-		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		char unk_60[0x4];
-		bool enabled;	// +0x64
-		char unk_65[0x3];
-		G3D::Color3 color;	// +0x68
-		float size;	// +0x74
-		float opacity;	// +0x78
-		float riseVelocity;	// +0x7c
+		virtual ~Smoke();
 
-	public:
-		G3D::Color3 getColor() const;
-		void setColor(G3D::Color3 value);
-		float getSizeRaw() const;
-		void setSizeUi(float value);
-		float getOpacityRaw() const;
-		void setOpacityUi(float value);
-		float getRiseVelocityRaw() const;
-		void setRiseVelocityUi(float value);
+		static Reflection::BoundProp<bool> prop_Enabled;
+		bool getEnabled() const { return enabled; }
+
+		void onChangedEnabled(const Reflection::PropertyDescriptor&);
+
+		void setColor(Color3 color);
+		Color3 getColor() const		{return color;}
+
+		void setSizeUi(float);
+		void setSize(float);
+		float getSizeRaw() const		{return size;}
+		float getClampedSize() const;
+
+		void setOpacityUi(float);
+		void setOpacity(float);
+		float getOpacityRaw() const		{return opacity;}
+		float getClampedOpacity() const;
+
+		void setRiseVelocityUi(float);
+		void setRiseVelocity(float);
+		float getRiseVelocityRaw() const		{return riseVelocity;}
+		float getClampedRiseVelocity() const;
+
+		static float getMaxRiseVelocity()	{return MaxRiseVelocity;}
+		static float getMaxSize()			{return MaxSize;}
+
+	protected:
+		bool askSetParent(const Instance* parent) const {return Instance::fastDynamicCast<PartInstance>(parent) != NULL;}
+		bool askAddChild(const Instance* instance) const {return true;}
+
+	public:	// 2013 has these too
 		float getSize_xml() const;
-		void setSize(float value);
 		float getOpacity_xml() const;
-		void setOpacity(float value);
 		float getRiseVelocity_xml() const;
-		void setRiseVelocity(float value);
 	};
-
-} // namespace RBX
+}	// namespace RBX

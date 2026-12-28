@@ -10,6 +10,7 @@
    Data layout: Windows 2013 (see the data block); EdgeList asserts sit on Primitive.h:53-54. */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
 #include "G3D/Vector3.h"
 #include "G3D/CoordinateFrame.h"
@@ -31,6 +32,10 @@
 #include "Util/ComputeProp.h"
 #include "V8Kernel/BodyPvSetter.h"
 #include "decomp.h"
+#include "Util/G3DCore.h"
+#include "V8World/Geometry.h"
+#include "V8World/SurfaceData.h"
+#include "Util/PartMaterial.h"
 namespace RBX {
 	class Primitive;	// EdgeList, October 2013: parallel G3D::Array<T,10,32> edges +4 / others +20 (36 B); out-of-line members in v8world/Primitive.cpp.
 	class EdgeList
@@ -39,22 +44,22 @@ namespace RBX {
 		// FUNCTION: PLAYER 0x007563a0
 		// FUNCTION: STUDIO 0x008956c0
 		explicit EdgeList(Primitive* owner) : owner(owner) {}
-		// FUNCTION: PLAYER 0x00755400
-		// FUNCTION: STUDIO 0x00894720
+		// STUB: PLAYER 0x00755400
+		// STUB: STUDIO 0x00894720
 		~EdgeList()
 		{
 			RBXASSERT(edges.size() == 0);
 			RBXASSERT(others.size() == 0);
 		}
-		// FUNCTION: PLAYER 0x00754560
-		// FUNCTION: STUDIO 0x00893910
+		// STUB: PLAYER 0x00754560
+		// STUB: STUDIO 0x00893910
 		Edge* getEdge(int i) const
 		{
 			RBXASSERT(i < size());
 			RBXASSERT(edges[i]->otherPrimitive(owner) == others[i]);
 			return edges[i]; }
-		// FUNCTION: PLAYER 0x0071b6f0
-		// FUNCTION: STUDIO 0x007b7170
+		// STUB: PLAYER 0x0071b6f0
+		// STUB: STUDIO 0x007b7170
 		Primitive* getOther(int i) const {
 			RBXASSERT(i < size());
 			RBXASSERT(edges[i]->otherPrimitive(owner) == others[i]);
@@ -70,6 +75,12 @@ namespace RBX {
 		Primitive* owner;                     // +0
 		G3D::Array<Edge*,10,32> edges;        // +4
 		G3D::Array<Primitive*,10,32> others;  // +20
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		Edge* getFirst() const		{
+	STUB(0x7d000008);
+	return 0;
+}
+	// --- end of 2016 members ---
 	};
 
 	class Joint;
@@ -115,10 +126,10 @@ namespace RBX {
 		// anything else->0; a 4th value 3 exists per the getter switch).
 		// Enumerator NAMES unrecovered -- mechanical placeholders.
 		typedef enum {
-			SIZE_MULTIPLIER_0 = 0,
-			SIZE_MULTIPLIER_1 = 1,
-			SIZE_MULTIPLIER_2 = 2,
-			SIZE_MULTIPLIER_3 = 3
+			DEFAULT_SIZE = 0,
+			TORSO_SIZE = 1,
+			ROOT_SIZE = 2,
+			SEAT_SIZE = 3
 		} SizeMultiplier;
 
 		Primitive(int geometryType = GEOMETRY_BLOCK);
@@ -285,7 +296,7 @@ namespace RBX {
 	public:
 
 		// mac: 0x58F616 factory (flat switch; 3->Block; no Cylinder class).
-		static Geometry* newGeometry(int type);
+		Geometry* newGeometry(int type);
 		// Lib-side destroyer (CRT rule session 72: newGeometry allocates in lib TU).
 		static void deleteGeometry(Geometry* g);
 		// mac: 0x59181A: CF{normalIdToMatrix3, 0.5*axis*size} (size=partSize
@@ -533,6 +544,73 @@ namespace RBX {
 		// &computeJointK first because the ctor takes it as an argument (0x00756bf0).
 		ComputeProp<float, Primitive> jointK;	// 0x158
 
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void onChangedInKernel();
+		static int fuzzyExtentsReset() {return -2;}
+		Geometry* getGeometry()						{return geometry;}
+		const Geometry* getConstGeometry() const	{return geometry;}
+		void resetGeometryType(Geometry::GeometryType geometryType);
+		void setGeometryType(Geometry::GeometryType geometryType);
+		Primitive* getMechRoot();
+		Primitive* getRootMovingPrimitive();
+		bool isAncestorOf(Primitive* prim);
+		void setNetworkOwner(const RBX::SystemAddress value) {networkOwner = value;}
+		static void onNewOverlap(Primitive* p0, Primitive* p1);
+		static void onStopOverlap(Primitive* p0, Primitive* p1);
+		const CoordinateFrame& getCoordinateFrameUnsafe();
+		void setPV(const PV& newPv);
+		void setMassInertia(float mass);
+		void updateMassValues(bool physicalPropertiesEnabled);
+		float getCalculateMass(bool physicalPropertiesEnabled);
+		bool getCanCollide() const						{return !dragging && !preventCollide;}
+		void setCanThrottle(bool value);
+		void setPartMaterial(PartMaterial _material);
+		PartMaterial getPartMaterial() const			{
+	STUB(0x7d000007);
+	return PartMaterial();
+}
+		void onBuoyancyChanged( bool value );
+		void setGeometryParameter(const std::string& parameter, int value);
+		int getGeometryParameter(const std::string& parameter) const;
+		float getRadius() const			{return geometry->getRadius();}
+		float getPlanarSize() const				{return Math::planarSize(getSize());}
+		Extents getExtentsLocal() const {
+			Vector3 halfSize = geometry->getSize() * 0.5;
+			return Extents(-halfSize, halfSize);
+			}
+		const Extents& getFastFuzzyExtentsNoCompute()  {
+			RBXASSERT_VERY_FAST(computeFuzzyExtents() == fuzzyExtents);
+			return fuzzyExtents;
+			}
+		static float squaredDistance(const Primitive& p0, const Primitive& p1)
+			{
+			return (p0.getCoordinateFrame().translation - p1.getCoordinateFrame().translation).squaredMagnitude();
+			}
+		static bool aaBoxCollide(Primitive& p0, Primitive& p1)
+			{
+			return (	Extents::overlapsOrTouches(	p0.getFastFuzzyExtents(), 
+			p1.getFastFuzzyExtents())	);
+			}
+		bool hitTest(const RbxRay& worldRay, Vector3& worldHitPoint, Vector3& surfaceNormal);
+		void setSurfaceData(NormalId id, const SurfaceData& newSurfaceData);
+		SurfaceData getSurfaceData(NormalId id) {
+	STUB(0x7d000006);
+	return SurfaceData();
+}
+		const SurfaceData& getConstSurfaceData(NormalId id) const {
+	STUB(0x7d000005);
+	static SurfaceData value; return value;
+}
+		float getJointK();
+		bool hasAutoJoints() const;
+		bool hasEdge()						{return ((joints.size() >0) || (contacts.size() > 0));}
+		Edge* getNextEdge(Edge* e) const;
+		const Joint* getConstFirstJoint() const;
+		const Joint* getConstNextJoint(const Joint* prev) const;
+		Primitive* getJointOther(int id)	{return joints.getOther(id);}
+		Primitive* getContactOther(int id)	{return contacts.getOther(id);}
+		static Primitive* downstreamPrimitive(Joint* j);
+	// --- end of 2016 members ---
 	};
 
 	// Out-of-line template copies Primitive.obj carries (the pool allocator Body derives from):

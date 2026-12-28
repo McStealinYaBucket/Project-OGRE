@@ -1,19 +1,47 @@
-/* App/v8datamodel/ParallelRampInstance.cpp -- October 2013 STUB. TODO: full decompile. */
-
+/* ParallelRampInstance.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2009 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 
 #include "V8DataModel/ParallelRampInstance.h"
+#include "V8World/ParallelRampPoly.h"
+#include "V8World/Primitive.h"
 
+#include "decomp.h"
+
+
+// Reflection descriptors, from the 2013 initializers
 namespace RBX {
-	const char* const sParallelRamp = "ParallelRampPart";
 }
 
-using namespace RBX;
+#ifdef _PRISM_PYRAMID_
 
-REFLECTION_BEGIN();
-REFLECTION_END();
+namespace RBX
+{
+const char* const sParallelRamp = "ParallelRampPart";
 
-// Class registrar (see Instance.cpp/Service.cpp note).
-namespace RBX {
+using namespace Reflection;
 
+const char* category_ParallelRamp = "Part ";
+static const Vector3 InitialParallelRampPartSize = Vector3(4.0, 4.0, 2.0);
+
+ParallelRampInstance::ParallelRampInstance() : DescribedNonCreatable<ParallelRampInstance, PartInstance, sParallelRamp>(InitialParallelRampPartSize)
+{
+	setName("ParallelRamp");
+	Primitive* myPrim = this->getPartPrimitive();
+	myPrim->setGeometryType(Geometry::GEOMETRY_PARALLELRAMP);
+	myPrim->setSurfaceType(NORM_X, UNIVERSAL);
+	myPrim->setSurfaceType(NORM_X_NEG, UNIVERSAL);
+	myPrim->setSurfaceType(NORM_Y, NO_SURFACE);
+	myPrim->setSurfaceType(NORM_Y_NEG, NO_SURFACE);
+
+	shouldRenderSetDirty();
 }
+
+ParallelRampInstance::~ParallelRampInstance()
+{
+}
+
+
+}//namespace
+
+#endif // _PRISM_PYRAMID_

@@ -48,7 +48,6 @@ namespace RBX {
 		virtual GuiQueue getGuiQueue() const = 0;             // vtable+0x78
 
 	private:
-		float m_unk0x78;  // 0x78  ctor stores 0.0f
 	};
 
 	// Out-of-line copies the original emitted in this class's .obj (the Described ctor its ctor calls).

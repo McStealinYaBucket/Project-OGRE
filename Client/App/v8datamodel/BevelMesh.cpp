@@ -1,67 +1,64 @@
-/* App/v8datamodel/BevelMesh.cpp -- October 2013 STUB. TODO: full decompile. */
-
+/* BevelMesh.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 
 #include "V8DataModel/BevelMesh.h"
-
-namespace RBX {
-	const char* const sBevelMesh = "BevelMesh";
-}
-
-using namespace RBX;
-
-REFLECTION_BEGIN();
-REFLECTION_END();
-
-// Class registrar (see Instance.cpp/Service.cpp note).
-namespace RBX {
-
-}
-
 #include "decomp.h"
-// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
-// the constructor arguments; signatures are the descriptors' RTTI).
+#include "decomp.h"
+
+
+// Reflection descriptors, from the 2013 initializers
 namespace RBX {
 static Reflection::PropDescriptor<BevelMesh, float> desc_bevel("Bevel", "Data", &BevelMesh::getBevel, &BevelMesh::setBevel, Reflection::PropertyDescriptor::STREAMING);
 static Reflection::PropDescriptor<BevelMesh, float> desc_roundness("Bevel Roundness", "Data", &BevelMesh::getRoundness, &BevelMesh::setRoundness, Reflection::PropertyDescriptor::STREAMING);
 static Reflection::PropDescriptor<BevelMesh, float> desc_bulge("Bulge", "Data", &BevelMesh::getBulge, &BevelMesh::setBulge, Reflection::PropertyDescriptor::STREAMING);
-
-float BevelMesh::getBevel() const
-{
-	STUB(0x7f00005d);
-	return float();
 }
 
-// STUB: PLAYER 0x0078eb50
-// STUB: STUDIO 0x0089dba0
-void BevelMesh::setBevel(float value)
+using namespace RBX;
+
+const char* const RBX::sBevelMesh = "BevelMesh";
+
+
+BevelMesh::BevelMesh()
+	: bevel(0.0)
+	, roundness(0.0)
+	, bulge(0.0)
+{}
+
+const float BevelMesh::getBevel() const
 {
-	STUB(0x89dba0);
+	return bevel;
 }
 
-float BevelMesh::getRoundness() const
-{
-	STUB(0x7f00005e);
-	return float();
+// FUNCTION: PLAYER 0x0078eb50
+// FUNCTION: STUDIO 0x0089dba0
+void BevelMesh::setBevel(const float bev)
+{ 
+	bevel = bev; 
+	raisePropertyChanged(desc_bevel);
 }
 
-// STUB: PLAYER 0x0078eb80
-// STUB: STUDIO 0x0089dbd0
-void BevelMesh::setRoundness(float value)
+const float BevelMesh::getRoundness() const
 {
-	STUB(0x89dbd0);
+	return roundness;
+}
+// FUNCTION: PLAYER 0x0078eb80
+// FUNCTION: STUDIO 0x0089dbd0
+void BevelMesh::setRoundness(const float rnd)
+{
+	roundness = rnd;
+	raisePropertyChanged(desc_roundness);
 }
 
-float BevelMesh::getBulge() const
+const float BevelMesh::getBulge() const
 {
-	STUB(0x7f00005f);
-	return float();
+	return bulge;
 }
 
-// STUB: PLAYER 0x0078ebb0
-// STUB: STUDIO 0x0089dbf0
-void BevelMesh::setBulge(float value)
+// FUNCTION: PLAYER 0x0078ebb0
+// FUNCTION: STUDIO 0x0089dbf0
+void BevelMesh::setBulge(const float blg)
 {
-	STUB(0x89dbf0);
-}
+	bulge = blg;
+	raisePropertyChanged(desc_bulge);
 }

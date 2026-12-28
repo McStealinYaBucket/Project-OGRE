@@ -1,37 +1,68 @@
-/* V8DataModel/PyramidInstance.h -- October 2013 STUB (minimal shell).
-   Evidence: NonFactoryProduct<PyramidInstance, PartInstance> 0x469BFC; display literal "PyramidPart";
-     sPyramidInstance = "PyramidPart" (s-var VALUE is the Lua name; C++ name stays short).
-   TODO: full decompile (geometry/param surface).
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/PyramidInstance.h */
+/* PyramidInstance.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2009 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
+#include "Util/G3DCore.h"
+#include "V8Tree/Instance.h"
 
 #include "V8DataModel/PartInstance.h"
+#include "V8DataModel/BasicPartInstance.h"
+#include "reflection/reflection.h"
+
+#ifdef _PRISM_PYRAMID_
 
 namespace RBX {
 
-	extern const char* const sPyramid;
+extern const char* const sPyramid;
 
-	class PyramidInstance
-		: public DescribedNonCreatable<PyramidInstance, PartInstance, sPyramid>
-	{
+class PyramidInstance
+	: public DescribedNonCreatable<PyramidInstance, PartInstance, sPyramid>
+{
+	private:
+		typedef DescribedNonCreatable<PyramidInstance, PartInstance, sPyramid> Super;
+
 	public:
+		PyramidInstance();
+		~PyramidInstance();
+		
 		enum NumSidesEnum
 		{
-			sides3 = 3,
-			sides4 = 4,
-			sides5 = 5,
-			sides6 = 6,
-			sides8 = 8,
-			sides10 = 10,
-			sides20 = 20,
+			sides3 = 3, 
+			sides4	 ,
+			sides5	 ,
+			sides6	 ,
+			sides7	 ,
+			sides8	 ,
+			sides9	 ,
+			sides10 ,
+			sides11 ,
+			sides12 ,
+			sides13 ,
+			sides14 ,
+			sides15 ,
+			sides16 ,
+			sides17 ,
+			sides18 ,
+			sides19 ,
+			sides20 ,
 		};
 
-		PyramidInstance() {}
+		static const Reflection::EnumPropDescriptor<PyramidInstance, NumSidesEnum> prop_sidesXML;
 
-	public:
-		RBX::PyramidInstance::NumSidesEnum GetNumSides() const;
-		void SetNumSides(RBX::PyramidInstance::NumSidesEnum value);
-	};
+		void SetNumSides(const PyramidInstance::NumSidesEnum num);
+		NumSidesEnum GetNumSides(void) const;
 
-} // namespace RBX
+		void SetNumSlices(const int num);
+		int GetNumSlices(void) const;
+	 
+		/*override*/ virtual PartType getPartType() const { return PYRAMID_PART; }
+		/*override*/ virtual void setPartSizeXml(const Vector3& rbxSize);
+
+private:
+	// Note - num sides, num slices - no redundant data - stored in the Poly just like size and other stuff
+
+};
+
+} // namespace
+
+#endif //_PRISM_PYRAMID_

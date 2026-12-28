@@ -526,8 +526,8 @@ namespace RBX {
 	// 2013 (0x00645d50): RBXASSERT(write_requested==1) first, like onDescendantRemoving.
 	//   The three bodies are at the end of the file (2013 lines 3145-3162).
 	//////////////////////////////////////////////////////////////////////////////////
-	// FUNCTION: PLAYER 0x0062ee00
-	// FUNCTION: STUDIO 0x0074eb20
+	// STUB: PLAYER 0x0062ee00
+	// STUB: STUDIO 0x0074eb20
 	void DataModel::onChildAdded(Instance* child)
 	{
 		ServiceProvider::onChildAdded(child);
@@ -678,7 +678,7 @@ namespace RBX {
 
 	/* mac: 0x2D0548 — TODO(decompile): verify body */
 	// FUNCTION: PLAYER 0x0064c180
-	// STUB: STUDIO 0x00768d70
+	// FUNCTION: STUDIO 0x00768d70
 	shared_ptr<const Reflection::ValueArray> DataModel::getJobsExtendedStats()
 	{
 		// Returns some nice diagnostic information
@@ -1923,7 +1923,7 @@ RBXASSERT(dataModel->onlyJobsLeftForThisArbiterAreGenericJobs());
 
 	/* onRunTransition handler (bound in initializeContents 0x2D3336). 2013 body 0x0062ef20:
 	   no RunService mirror store and no workspace NULL checks. */
-	// FUNCTION: PLAYER 0x0062ef20
+	// STUB: PLAYER 0x0062ef20
 	// STUB: STUDIO 0x0074ecb0
 	void DataModel::onRunTransition(RunTransition event)
 	{

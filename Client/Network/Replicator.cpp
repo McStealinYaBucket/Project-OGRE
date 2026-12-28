@@ -1183,7 +1183,7 @@ SharedStringDictionary& Replicator::getSharedEventDictionary(const Reflection::E
 }
 
 // FUNCTION: PLAYER 0x005a3740
-// STUB: STUDIO 0x00647460
+// FUNCTION: STUDIO 0x00647460
 SharedStringProtectedDictionary& Replicator::getSharedPropertyProtectedDictionary(const Reflection::PropertyDescriptor& descriptor)
 {
 	PropertyProtectedStrings::iterator iter = protectedStrings.find(&descriptor);
@@ -1198,7 +1198,7 @@ SharedStringProtectedDictionary& Replicator::getSharedPropertyProtectedDictionar
 
 // Folded with getSharedEventDictionary.
 // FUNCTION: PLAYER 0x005a3860
-// STUB: STUDIO 0x00647580
+// FUNCTION: STUDIO 0x00647580
 SharedStringDictionary& Replicator::getSharedPropertyDictionary(const Reflection::PropertyDescriptor& descriptor)
 {
 	PropertyStrings::iterator iter = strings.find(&descriptor);

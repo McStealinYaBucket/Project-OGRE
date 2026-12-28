@@ -452,7 +452,7 @@ namespace Lua {
 	// the caller (mangled (std::string const&, shared_ptr<Script>) -- batch706
 	// xref 0x189CD1 from ScriptContext::registerDevelopmentLibrary).
 	// FUNCTION: PLAYER 0x0088cce0
-	// STUB: STUDIO 0x009e9800
+	// FUNCTION: STUDIO 0x009e9800
 	void LibraryService::registerDevelopmentLibrary(const std::string& name, boost::shared_ptr<Script> script)
 	{
 		if (definitions.find(name) != definitions.end())

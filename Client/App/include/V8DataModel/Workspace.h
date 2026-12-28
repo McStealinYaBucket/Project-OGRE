@@ -1,226 +1,390 @@
-/* V8DataModel/Workspace.h — October 2013 STUB (minimal, unblocks DataModel).
-   Evidence: Creatable<Instance>::create<Workspace> at +2936 in the DataModel ctor;
-     getWorkspace() + "Workspace" string in both 2013 PEs.
-   DIVERGENCE from March 2016 (DescribedNonCreatable<Workspace, RootInstance> +
-     Service + VerbContainer + IMovingManager + IScriptFilter): the Oct 2013 DataModel
-     ctor CREATES the Workspace via Creatable, so the 2013 class MUST be Creatable.
-     Stubbed as DescribedCreatable<Workspace, Instance> + Service + VerbContainer
-     (VerbContainer is real: initializeContents calls setVerbParent on the workspace
-     container, and getWhitelistVerb-style calls need it) pending the real decompile
-     (which will restore the true bases).
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/Workspace.h */
-
+/* Workspace.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
 #pragma once
-
+#include "Util/G3DCore.h"
 #include "V8Tree/Instance.h"
-#include "V8Tree/Service.h"
-#include "V8Tree/Verb.h"
-#include "rbx/boost.hpp"
-#include "V8World/World.h"
-#include "Network/Players.h"
-#include "V8DataModel/MouseCommand.h"
-#include "V8DataModel/RootInstance.h"
 #include "Util/ContentId.h"
-#include "Util/Region3.h"
-#include "V8DataModel/Camera.h"
-#include "reflection/Type.h"
+
+#include "gui/GuiEvent.h"
+#include "V8World/IMoving.h"
+#include "V8DataModel/RootInstance.h"
+#include "V8DataModel/Selection.h"
+#include "Script/IScriptFilter.h"
+#include "V8Tree/Service.h"
+#include "Util/UIEvent.h"	
+#include <vector>
+#include "V8DataModel/RunService.h"
+#include "util/Region3.h"
+#include "util/SystemAddress.h"
+//- #include "util/PhysicalProperties.h"
+#include <boost/shared_ptr.hpp>
+#include "Tool/ToolsArrow.h"
 
 namespace RBX {
 
-	extern const char* const sWorkspace;
-
-	class Camera;
-
-	class Workspace
-		: public DescribedNonCreatable<Workspace, RootInstance, sWorkspace>
-		// Restored TRUE chain (was Instance standing in; binary:
-		// NonFactoryProduct<Workspace, RootInstance, sWorkspace> 0x519ADE).
-		// NonFactory = no createByName("Workspace") (root-only, created
-		// directly by DataModel); Creatable<Instance>::create<Workspace>()
-		// still works (direct new, no map).
-		, public Service
-		, public VerbContainer
+	namespace Profiling
 	{
-	public:
-		// 2013: Workspace(IDataState*) PLAYER 0x00718e10 / STUDIO 0x008357b0 (iOS
-		// _ZN3RBX9WorkspaceC1EPNS_10IDataStateE), created by the DataModel ctor through
-		// Creatable<Instance>::create<Workspace>(this).
-		Workspace(IDataState* dataState);
+		class CodeProfiler;
+	}
 
-		// Binary World slot: Workspace+312 (0x138), read by
-		// getWorldIfInWorkspace 0x512512 (creation site TODO-verify).
-		World* getWorld() { return world.get(); }
-		Extents computeExtentsWorldFast();	// iOS name, PLAYER 0x0070d610; not written yet
+	class BaseScript;
+	class Camera;
+	class Decal;
+	class Region2;
+	class IAdornableCollector;
+	class MouseCommand;
+	class PartInstance;
+	class SurfaceGui;
 
-		// mac: 0x512536: nearest enclosing Workspace (self counts), else NULL.
-		static Workspace* getWorkspaceIfInWorkspace(Instance* inst);
-		// mac: 0x512512: World of the enclosing Workspace, else NULL.
-		static World* getWorldIfInWorkspace(Instance* inst);
-		// mac: 0x512568: ContactManager of that World, else NULL (also NULL
-		// when the World slot itself is NULL).
-		static ContactManager* getContactManagerIfInWorkspace(Instance* inst);
 
-		// mac: 0x516402 (member, no args — was misdeclared static taking self).
-		void setDefaultMouseCommand();
+extern const char* const sWorkspace;
 
-		// mac: 0x2CF1D0 (clearContents) callees — signatures TODO-verify (not yet decompiled):
-		// real getTerrain returns Terrain* (v8world; Terrain : Instance, FW at +68).
-		Instance* getTerrain();
-		void setMouseCommand(shared_ptr<MouseCommand> command);
-		void setNullMouseCommand();	// PLAYER 0x00710080
-		void setCurrentCamera(Camera* camera);
-		Workspace* getCameraOwnerModel() { return this; }
 
-		// mac: 0x514C68 (17B, virtual, slot +0xC8): the binary body jumps
-		// through vtable slot +0xCC (getConstCamera) -- GCC tail-jump;
-		// landed = the plain call + const_cast.
-		// DELTA: const-qualified in the landed build (binary mangle
-		// __ZN3RBX9Workspace9getCameraEv is non-const) -- the Reflection
-		// RefPropDescriptor plumbing (Reflection.h:128-131) calls getters
-		// through `const Workspace*`, so the descriptor's getter must be
-		// const-callable.  Pure read; observable behavior unchanged.
-		virtual Camera* getCamera() const;
-		// mac: 0x514C9E (24B, virtual, slot +0xCC): the +0x1FC current-camera
-		// px, else the +0x204 fallback.
-		virtual const Camera* getConstCamera() const;
+struct TouchPair
+{
+	typedef enum { Touch, Untouch } Type;
+	TouchPair() {}
+	TouchPair(const shared_ptr<PartInstance>& p1, const shared_ptr<PartInstance>& p2, Type type, SystemAddress originator = SystemAddress())
+		:p1(p1)
+		,p2(p2)
+		,type(type)
+		,originator(originator)
+	{
+	}
+	shared_ptr<PartInstance> p1;
+	shared_ptr<PartInstance> p2;
+	Type type;
+	SystemAddress originator;
 
-		// Terrain trio (0x514E84/0x514FF2/0x515534). The terrain slot is
-		// Workspace+110/111 (shared_ptr<MegaClusterInstance>); the world for
-		// joinAllHack lives at World offset +78 (member TODO-verify).
-		void createTerrain();
-		void clearTerrain();
-		void joinAllHack();
+	bool operator==(const TouchPair& other) const {
+		return this->p1 == other.p1 && this->p2 == other.p2 && this->type == other.type;
+	}
+};
+std::size_t hash_value(const TouchPair& prop);
 
-		// mac: 0x51239E: presence delegate (binary: Players::clientIsPresent(this, 0)).
-		static bool clientIsPresent(const Instance* context)
-		{
-			return Network::Players::clientIsPresent(context, false);
-		}
+class Workspace :  
+	public DescribedNonCreatable<Workspace, RootInstance, sWorkspace>,
+	public Service,
+	public VerbContainer,
+	public IMovingManager,
+	public IScriptFilter
+{
+private:
+	friend class MouseCommand;
+	typedef DescribedNonCreatable<Workspace, RootInstance, sWorkspace> Super;
+public:
+	static bool showWorldCoordinateFrame;
+	static bool showHashGrid;
+	static bool showEPhysicsOwners;		// default is false
+	static bool showEPhysicsRegions;	// default is false
+	static bool showStreamedRegions;	// default is false
+    static bool showPartMovementPath;   // default to false
+    static bool showActiveAnimationAsset;     // default to false
 
-		// mac: 0x51237C: presence delegate (binary: Players::serverIsPresent(this, 0)).
-		static bool serverIsPresent(const Instance* context)
-		{
-			return Network::Players::serverIsPresent(context, false);
-		}
+	static Reflection::PropDescriptor<Workspace, bool> prop_StreamingEnabled;
+	bool getNetworkStreamingEnabled() const { return networkStreamingEnabled; }
+	void setNetworkStreamingEnabled(bool value);
 
-		// Run-state machine (0x515636/0x515896/0x515AF0; driven by
-		// DataModel::onRunTransition, bound in initializeContents 0x2D3336).
-		void start();
-		void stop();
-		void reset();
-		// Physics assembly (0x515636 callee; TODO: body — World wiring).
-		void assemble();
+	static Reflection::PropDescriptor<Workspace, bool> prop_ExperimentalSolverEnabled;
+	static Reflection::PropDescriptor<Workspace, bool> prop_ExpSolverEnabled_Replicate;
+	static Reflection::PropDescriptor<Workspace, bool> prop_FilteringEnabled;
+	static Reflection::PropDescriptor<Workspace, bool> prop_allowThirdPartySales;
+	
+	bool getExperimentalSolverEnabled() const { return experimentalSolverEnabled; }
+	void setExperimentalSolverEnabled(bool value);
+	bool experimentalSolverIsEnabled();  // getter for script accessibility
+	bool getExpSolverEnabled_Replicate() const { return expSolverEnabled_Replicate; }
+	void setExpSolverEnabled_Replicate(bool value);
 
-		// Mouse command (2016 shape: non-null in-engine; NULL-tolerant here
-		// until the tool pipeline sets commands — TODO: restore assert).
-		MouseCommand* getCurrentMouseCommand() { return mouseCommand.get(); }
+	
+	
+	
+	
+	static float gridSizeModifier;
+	float getFallenPartDestroyHeight() const;
+	void setFallenPartDestroyHeight(float value);
+	bool getNetworkFilteringEnabled() const { return networkFilteringEnabled; }
+	void setNetworkFilteringEnabled(bool value);
+	bool getAllowThirdPartySales() const { return allowThirdPartySales; }
+	void setAllowThirdPartySales(bool value);
+	// finds the top level Instance in the workspace (right below the workspace)
+	static Instance* findTopInstance(Instance* context);		
+	static Workspace* findWorkspace(Instance* context);
+	static const Workspace* findConstWorkspace(const Instance* context);
+	// returns getWorld if context is within the RootInstance
+	static World* getWorldIfInWorkspace(Instance* context);
+	static ContactManager* getContactManagerIfInWorkspace(Instance* context);
+	// returns getWorld if context is within the RootInstance
+	static Workspace* getWorkspaceIfInWorkspace(Instance* context);
+	void joinToOutsiders(shared_ptr<const Instances> items, AdvArrowToolBase::JointCreationMode joinType);
+	void unjoinFromOutsiders(shared_ptr<const Instances> items);
+	// returns true if the context lies within the workspace
+	static bool contextInWorkspace(const Instance* context);
+	bool startDecalDrag(Decal *decal, RBX::InsertMode insertMode);
+	bool startPartDropDrag(const Instances& instances, bool suppressPartsAlign = false);
+	void createTerrain();
+	void clearTerrain();
+	bool getShow3DGrid() { return show3DGrid; }
+	bool getShowAxisWidget() { return showAxisWidget; }
+	void setShow3DGrid(bool value) { show3DGrid = value; }
+	void setShowAxisWidget(bool value) { showAxisWidget = value; }
+private:
+	boost::shared_ptr<IAdornableCollector> adornableCollector;
+	// cached world extents
+	Extents									lastComputedWorldExtents;
+	double									lastComputedWorldExtentsTime;
+	shared_ptr<Instance>					statsItem;
+	shared_ptr<Instance>					terrain;
+	IDataState*								dataState;
+	bool									arrowCameraControls;
+	shared_ptr<MouseCommand>				currentCommand;		// current MouseCommand being used;
+	shared_ptr<MouseCommand>				stickyCommand;		// last sticky command - if setting to NULL, this will be used
+//- shared_ptr<RBX::InputObject>			idleMouseEvent;		// copy this for the idle uiEvent
+	int										flySteps;			// used to accelerated cameraFly
+	bool									firstPersonCam;		// if true, local player is in first person, false otherwise
+	// UGLY place to put this, only here because other mouse code is here. Put in UserController?
+	bool									inRightMousePan;
+    bool                                    inMiddleMouseTrack;
+	bool									leftMouseDown;
+	// 3d adorns in studio
+	bool show3DGrid;
+	bool showAxisWidget;
+	shared_ptr<Camera>						currentCamera;		// points to either a camera descedent of me or utility camera
+	shared_ptr<Camera>						utilityCamera;		// used if no cameras in me - not shown in tree
+	// Utility arrays to reduce resizes/ memory allocation
+	std::vector<shared_ptr<PartInstance> >	fallenParts;
+	G3D::Array<Primitive*>					fallenPrimitives;
+	// Hack - replace with some Rackspace concept.  Should only be broadcast from server to clients
+	double distributedGameTime;	
+	// stats the datamodel fills on on file load.
+	double	statsSyncHttpGetTime;
+	double	statsXMLLoadTime;
+	double	statsJoinAllTime;
+	// used only on server, enables data to be gradually streamed to the client
+	bool networkStreamingEnabled;
+	bool experimentalSolverEnabled;
+	bool expSolverEnabled_Replicate;
+	bool networkFilteringEnabled; 
+    // disable 3rd party sales for this place
+	bool allowThirdPartySales; 
+	weak_ptr<SurfaceGui> lastSurfaceGUI; // used by SG to track certain cases of mouse uiEvent processing
+	void setRightMousePan();
+	void setMiddleMouseTrack();
+    // Updates the player mouse (if one exists) with the current command.
+    void updatePlayerMouseCommand();
+	void clearEmptiedModels(shared_ptr<Instance>& test);
+	void detachParent(Instance* instance);
+public:
+	// Do this on any mouse up for now - not related to "command" structure;
+	void cancelRightMousePan();
+	bool getRightMousePan() const { return inRightMousePan; }
+	void cancelMiddleMouseTrack();
+	bool getMiddleMouseTrack() const { return inMiddleMouseTrack; }
+	rbx::signal<void(const TouchPair&)> stepTouch;	// called for each touch on a step
+	rbx::signal<void(shared_ptr<Camera>)> currentCameraChangedSignal;
+    float renderingDistance;
+	void replenishCamera();
+private:
+	////////////////////////////////////////////////////////////////////////////////////
+	// INSTANCE
+	/*override*/ bool askAddChild(const Instance* instance) const;
+	/*override*/ void onDescendantAdded(Instance* instance);
+	/*override*/ void onDescendantRemoving(const shared_ptr<Instance>& instance);
+	/*override*/ void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider);
+public:
+	ContentId getCursor(); // based on current mouse command
+	bool hasModalGuiObjects();
+	void setTerrain(Instance* terrain);
+	Instance* getTerrain() const;
+	bool forceDrawConnectors() const;	// should the rendering engine show connectors?
+//- void append3dSortedAdorn(std::vector<AdornableDepth>& sortedAdorn);
+	////////////////////////////////////////////////////////////////////////////////////
+	// 
+	// IAdornable
+	/*override*/ void render2d(Adorn* adorn);
+	/*override*/ void render3dAdorn(Adorn* adorn);
+	/*override*/ void render3dSelect(Adorn* adorn, SelectState selectState) {}	// override ModelInstance and do nothing
+	// single ignore instance
+	shared_ptr<const Instances> findPartsInRegion3(Region3 region, shared_ptr<Instance> ignoreDescendent, int maxCount);
+	bool isRegion3Empty(Region3 region, shared_ptr<Instance> ignoreDescendent);
+	// table of ignore instances
+	shared_ptr<const Instances> findPartsInRegion3(Region3 region, shared_ptr<const Instances> ignoreDescendents, int maxCount);
+	bool isRegion3Empty(Region3 region, shared_ptr<const Instances> ignoreDescendents);
+	// result->at(0) is the part found ( shared_ptr<PartInstance> )
+	// result->at(1) is the point of intersection (Vector3)
+	template<class IgnoreType>
+	shared_ptr<const Reflection::Tuple> getRayHit(RbxRay ray, shared_ptr<IgnoreType> ignore, bool terrainCellsAreCubes = false, bool ignoreWaterCells = false);
+	boost::shared_ptr<IAdornableCollector>& getAdornableCollector() { return adornableCollector; }
+	// IScriptFilter
+	/*override*/ bool scriptShouldRun(BaseScript* script);
+	/*override*/ Extents computeExtentsWorldSlow() const {return RootInstance::computeExtentsWorld();}
+	Extents computeExtentsWorldFast();
+private:
+	/*override*/ Extents computeExtentsWorld() {RBXASSERT(this->computeNumParts() < 25);	return RootInstance::computeExtentsWorld();}		// make sure nobody is calling this directly on the workspace?
+	/*override*/ const ModelInstance* getCameraOwnerModel() const {return this;}
+	rbx::signals::scoped_connection heartbeatConnection;
+	void onHeartbeat(const Heartbeat& heartbeat);
+	rbx::signals::scoped_connection setDefaultMouseCommandConnection;
+public:
+	boost::scoped_ptr<Profiling::CodeProfiler> profileDataModelStep;
+	boost::scoped_ptr<Profiling::CodeProfiler> profileWorkspaceStep;
+	boost::scoped_ptr<Profiling::CodeProfiler> profileWorkspaceAssemble;
+	Workspace(IDataState* dataState);
+	virtual ~Workspace();
+	World* getWorld() {return world.get();}
+	const World* getWorld() const {return world.get();}
+	IDataState& getDataState() const { return *dataState; }
+	double getStatsSyncHttpGetTime() const {return statsSyncHttpGetTime;}
+	double getStatsXMLLoadTime() const {return statsXMLLoadTime;}
+	double getStatsJoinAllTime() const {return statsJoinAllTime;}
+	double getStatsFileTimeTotal() const { return statsSyncHttpGetTime + statsXMLLoadTime + statsJoinAllTime; }
+	void setStatsSyncHttpGetTime(double value) {statsSyncHttpGetTime = value;}
+	void setStatsXMLLoadTime(double value) {statsXMLLoadTime = value;}
+	void setStatsJoinAllTime(double value) {statsJoinAllTime = value;}
+	double getDistributedGameTime() const {return distributedGameTime;}
+	void setDistributedGameTime(double value);
+	void setDistributedGameTimeNoTransmit(double value);
+	double getRealPhysicsFPS(void);
+	int getPhysicsThrottling(void);
+	int getNumAwakeParts(void);
+	/////////////////////////////////////////////////////////////////
+	// Mouse Commands
+	//
+	// TODO: refactor: Move into ToolManager Service
+	MouseCommand* getCurrentMouseCommand() {
+		RBXASSERT(currentCommand.get()!=NULL);
+		return currentCommand.get();
+	}
 
-		double getDistributedGameTime() const { return distributedGameTime; }
-		void setDistributedGameTime(double value);
-		void setDistributedGameTimeNoTransmit(double value) { distributedGameTime = value; }
+	void cancelMouseCommand();
 
-		static const Reflection::PropDescriptor<Workspace, double> prop_DistributedGameTime;
+	void setMouseCommand(shared_ptr<MouseCommand> newMouseCommand, bool allowPluginOverride = false);
+	void setDefaultMouseCommand();
+	void setNullMouseCommand();
 
-		// Load-stats (loadContent 0x2CDBAA zeroes three doubles on the
-		// workspace; 2016 names them syncHttpGet/XMLLoad/joinAll times).
-		void setStatsSyncHttpGetTime(double value) { statsSyncHttpGetTime = value; }
-		void setStatsXMLLoadTime(double value) { statsXMLLoadTime = value; }
-		void setStatsJoinAllTime(double value) { statsJoinAllTime = value; }
+	void requestFirstPersonCamera(bool firstPersonOn, bool cameraTransitioning, int controlMode);	
 
-	private:
-		// Engine-management state (2016 shape).
-		void updateDistributedGameTime();  // 0x515896 callee (ported; private -- reached via stop())
-		double distributedGameTime;
+	////////////////////////////////////////////////////////////////////////////////////
+	//
+	// Camera
+	//
+	// CAMERA OWNER
+	/*override*/ Camera* getCamera();	
+	/*override*/ const Camera* getConstCamera() const;	
+	
+	// Don't use these - internal pointer to the current active camera, could be NULL
+	Camera* getCurrentCameraDangerous() const;
+	void setCurrentCamera(Camera *value); 
 
-		// +464 (116*4, shared_ptr slot reset by setDefaultMouseCommand; TODO verify).
-		shared_ptr<MouseCommand> mouseCommand;
-		// Terrain (see above) + physics World (binary slot +312; now constructed; see getWorld).
-		shared_ptr<Instance> terrain;
-		shared_ptr<World> world;
-		double statsSyncHttpGetTime;
-		double statsXMLLoadTime;
-		double statsJoinAllTime;
+	///////////////////////////////////////////////////////////////////////////////
+	//
+	// Video Control
+	//
 
-		// Camera slots (setCurrentCamera 0x512E4A / accessors 0x514C68:
-		// +0x1FC = the current-camera shared px pair, +0x204 = the raw
-		// fallbackCamera px).  Order invariant; MSVC layout DELTA.
-		shared_ptr<Camera> currentCamera;   // +0x1FC (px @+0x1FC)
-		Camera* fallbackCamera;             // +0x204
+	// Used by image server - standard ~45 degree view looking down -z, centered
+	// Returns true if it creates a new ThumbnailCamera
+	bool setImageServerView(bool bIsPlace);
+	int imageServerViewHack;			// super hack - for now, on setting image server view, renders all hopper bins full screen
+	void zoomToExtents();
 
-	public:
+	void onWrapMouse(const Vector2& wrapMouseDelta);
+
+	//////////////////////////////////////////////////////////////
+	//
+	// Processing of mouse and commands
+	//
+	/*override*/ virtual GuiResponse process(const UIEvent& uiEvent);	
+
+	//////////////////////////////////////////////////////////////
+	//
+	// Selection
+	//
+	void selectAllTopLevelRenderable();
+
+	//////////////////////////////////////////////////////////////
+	//
+	// Engine management
+private:
+	void handleFallenParts();
+	void updateDistributedGameTime();
+
+public:
+	static bool serverIsPresent(const Instance* context);		// shortcut for RBX::Network::Players::serverIsPresent
+	static bool clientIsPresent(const Instance* context);		// shortcut for RBX::Network::Players::clientIsPresent
+
+	void start();
+	void stop();
+	void reset();		
+	int updatePhysicsStepsRequiredForCyclicExecutive(float timeInterval);
+	float physicsStep(bool longStep, float timeInterval, int numThreads);
+	void assemble();
+
+	void doNothing(bool value) {}
+
+	void joinAllHack();			// Joins all primitives - called after a file read
+
+	void makeJoints(shared_ptr<const Instances> instances);
+	void breakJoints(shared_ptr<const Instances> instances);
+
+    GuiResponse handleSurfaceGui(const UIEvent& uiEvent);
+
+    //////////////////////
+    //
+    // Physics analyzer
+    //
+public:
+    void setPhysicsAnalyzerBreakOnIssue( bool enable );
+    bool getPhysicsAnalyzerBreakOnIssue( );
+    rbx::signal<void(int)> luaPhysicsAnalyzerIssuesFound;
+    shared_ptr<const Instances> getPhysicsAnalyzerIssue( int group );
+
+	public:	// 2013 has these too
 		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> insertContent(RBX::ContentId arg1);
-		void makeJoints(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg1);
-		void breakJoints(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg1);
-		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> findPartsInRegion3(RBX::Region3 arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3);
 		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> findPartsInRegion3_2013(RBX::Region3 arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3);
-		bool isRegion3Empty(RBX::Region3 arg1, boost::shared_ptr<RBX::Instance> arg2);
 		boost::shared_ptr<const RBX::Reflection::Tuple> findPartOnRay(RBX::RbxRay arg1, boost::shared_ptr<RBX::Instance> arg2, bool arg3);
 		boost::shared_ptr<const RBX::Reflection::Tuple> findPartOnRay_2013(RBX::RbxRay arg1, boost::shared_ptr<RBX::Instance> arg2, bool arg3);
 		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> findPartsInRegion3WithIgnoreList(RBX::Region3 arg1, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg2, int arg3);
 		bool isRegion3EmptyWithIgnoreList(RBX::Region3 arg1, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg2);
 		boost::shared_ptr<const RBX::Reflection::Tuple> findPartOnRayWithIgnoreList(RBX::RbxRay arg1, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg2, bool arg3);
-		void doNothing(bool arg1);
-		void zoomToExtents();
-		double getRealPhysicsFPS();
-		int getPhysicsThrottling();
-		int getNumAwakeParts();
-	public:
-		bool askAddChild(const Instance* instance) const;
-		Instance* findTopInstance(Instance* context);
 	};
 
-} // namespace RBX
+} // namespace
 
-// Template, inline and implicit bodies this .obj emits whose 2013 copy has no oracle name: paired
-// by identical masked bytes plus string/RTTI/callee operands (tools/unpaired_twins.py).
-
+// Template copies 2013 emitted for this class (kept from the earlier waves).
+// clang-format off
 // TEMPLATE: PLAYER 0x0070ed20
 // TEMPLATE: STUDIO 0x0082c0f0
 // ??$getset@P8Workspace@RBX@@BENXZP812@AEXN@Z@?$PropDescriptor@VWorkspace@RBX@@N@Reflection@RBX@@SA?AV?$auto_ptr@VGetSet@?$TypedPropertyDescriptor@N@Reflection@RBX@@@std@@P8Workspace@2@BENXZP852@AEXN@Z@Z
-
 // TEMPLATE: PLAYER 0x0070ee50
 // TEMPLATE: STUDIO 0x0082c220
 // ??$getset@P8Workspace@RBX@@BEPAVCamera@2@XZP812@AEXPAV32@@Z@?$PropDescriptor@VWorkspace@RBX@@PAVCamera@2@@Reflection@RBX@@SA?AV?$auto_ptr@VGetSet@?$TypedPropertyDescriptor@PAVCamera@RBX@@@Reflection@RBX@@@std@@P8Workspace@2@BEPAVCamera@2@XZP852@AEXPAV62@@Z@Z
-
 // TEMPLATE: PLAYER 0x0070f220
 // TEMPLATE: STUDIO 0x0082c580
 // ?singleton@?$RefType@PAVCamera@RBX@@@Reflection@RBX@@SAABVType@23@XZ
-
 // TEMPLATE: PLAYER 0x0070fba0
 // TEMPLATE: STUDIO 0x0082ce60
 // ?invoke@?$function_obj_invoker0@V?$bind_t@HV?$cmf0@HVScriptContext@RBX@@@_mfi@boost@@V?$list1@V?$value@PAVScriptContext@RBX@@@_bi@boost@@@_bi@3@@_bi@boost@@H@function@detail@boost@@SAHAATfunction_buffer@234@@Z
-
 // TEMPLATE: PLAYER 0x0070fbb0
 // TEMPLATE: STUDIO 0x0082ce70
 // ?invoke@?$void_function_obj_invoker0@V?$bind_t@XV?$mf0@XVThread@TaskScheduler@RBX@@@_mfi@boost@@V?$list1@V?$value@V?$shared_ptr@VThread@TaskScheduler@RBX@@@boost@@@_bi@boost@@@_bi@3@@_bi@boost@@X@function@detail@boost@@SAXAATfunction_buffer@234@@Z
-
 // TEMPLATE: PLAYER 0x0070fc20
 // TEMPLATE: STUDIO 0x0082cee0
 // ?_Ufill@?$vector@UItem@TouchDebouncer@RBX@@V?$allocator@UItem@TouchDebouncer@RBX@@@std@@@std@@IAEPAUItem@TouchDebouncer@RBX@@PAU345@IABU345@@Z
-
 // TEMPLATE: PLAYER 0x00711340
 // TEMPLATE: STUDIO 0x00725e50
 // ??$?0PAVFlag@RBX@@VDeleter@?$Creatable@VInstance@RBX@@@1@@shared_count@detail@boost@@QAE@PAVFlag@RBX@@VDeleter@?$Creatable@VInstance@RBX@@@4@@Z
-
 // TEMPLATE: PLAYER 0x007115c0
 // TEMPLATE: STUDIO 0x007260d0
 // ??1Creator@?$FactoryProduct@VFlag@RBX@@VTool@2@$E?sFlag@2@3QBDBVInstance@2@@RBX@@QAE@XZ
-
 // TEMPLATE: PLAYER 0x00711e40
 // ??_GWorkspace@RBX@@UAEPAXI@Z
-
 // TEMPLATE: PLAYER 0x007162e0
 // ??$create@VRunService@RBX@@@?$Creatable@VInstance@RBX@@@RBX@@SA?AV?$shared_ptr@VRunService@RBX@@@boost@@XZ
-
-
 // TEMPLATE: PLAYER 0x007113d0
 // ??$?0VFlag@RBX@@VDeleter@?$Creatable@VInstance@RBX@@@1@@?$shared_ptr@VFlag@RBX@@@boost@@QAE@PAVFlag@RBX@@VDeleter@?$Creatable@VInstance@RBX@@@3@@Z
-
 // TEMPLATE: PLAYER 0x00711c10
 // TEMPLATE: STUDIO 0x0082eac0
 // ??_EWorkspace@RBX@@WBI@AEPAXI@Z
-
 // TEMPLATE: PLAYER 0x00711c30
 // TEMPLATE: STUDIO 0x0082eae0
 // ??_EWorkspace@RBX@@WBM@AEPAXI@Z
+// clang-format on

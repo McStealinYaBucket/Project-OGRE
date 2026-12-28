@@ -64,3 +64,57 @@ DECOMP_SIZE_ASSERT(RBX::MultiJoint, 0xcc);
 // 2013 has these too (named by the iOS build; bodies start from the 2016 source).
 namespace RBX {
 }
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "V8World/Primitive.h"
+#include "V8World/Tolerance.h"
+#include "V8Kernel/Kernel.h"
+#include "V8Kernel/Connector.h"
+#include "V8Kernel/Point.h"
+#include "decomp.h"
+namespace RBX {
+//- void MultiJoint::init(int numBreaking)
+//- {
+//- STUB(0x7d000018);
+//- }
+
+//- MultiJoint::MultiJoint(int numBreaking)
+//- {
+//- STUB(0x7d000116);
+//- }
+
+//- float MultiJoint::getJointK()
+//- {
+//- STUB(0x7d000016);
+//- }
+
+//- void MultiJoint::addToMultiJoint(Point* point0, Point* point1, Connector* _connector)
+//- {
+//- STUB(0x7d000015);
+//- }
+
+//- Point* MultiJoint::getPoint(int id)
+//- {
+//- STUB(0x7d000014);
+//- return 0;
+//- }
+
+//- Connector* MultiJoint::getConnector(int id)
+//- {
+//- STUB(0x7d000013);
+//- return 0;
+//- }
+
+//- bool MultiJoint::pointsAligned() const
+//- {
+//- STUB(0x7d000012);
+//- }
+
+
+
+//- bool MultiJoint::validateMultiJoint()
+//- {
+//- STUB(0x7d000011);
+//- }
+}
+// --- end of 2016 members ---

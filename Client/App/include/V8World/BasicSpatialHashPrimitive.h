@@ -9,7 +9,10 @@
 #pragma once
 
 #include "Util/ExtentsInt32.h"
+#include "decomp.h"
 #include "rbx/Debug.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -55,6 +58,25 @@ namespace RBX {
 			RBXASSERT(spatialNodeLevel >= -1);
 			return spatialNodeLevel;
 		}
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool IsInSpatialHash() { return spatialNodeLevel > -1;}
+		void setSpatialNodeLevel(int value)						{spatialNodeLevel = value;}
+		const ExtentsInt32&	getOldSpatialExtents() const			{
+	STUB(0x7d000004);
+	static ExtentsInt32 value; return value;
+}
+		void setOldSpatialExtents(const ExtentsInt32& value)		{
+	STUB(0x7d000003);
+}
+		const Vector3int32& getOldSpatialMin()	{
+	STUB(0x7d000002);
+	static Vector3int32 value; return value;
+}
+		const Vector3int32& getOldSpatialMax()	{
+	STUB(0x7d000001);
+	static Vector3int32 value; return value;
+}
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX

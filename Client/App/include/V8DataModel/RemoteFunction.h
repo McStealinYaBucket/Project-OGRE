@@ -1,36 +1,3 @@
-/* V8DataModel/RemoteFunction.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<RemoteFunction, Instance> 0x748C88;
-     sRemoteFunction = "RemoteFunction".
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/RemoteFunction.h */
-
+// V8DataModel/RemoteFunction.h: this class is in V8DataModel/Remote.h, as in 2016 (wave 25).
 #pragma once
-
-#include "V8Tree/Instance.h"
-#include "reflection/Type.h"
-
-namespace RBX {
-
-	extern const char* const sRemoteFunction;
-
-	class RemoteFunction
-		: public DescribedCreatable<RemoteFunction, Instance, sRemoteFunction>
-	{
-	public:
-		RemoteFunction();
-		~RemoteFunction();
-	public:
-		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		char unk_60[0x40];
-		rbx::remote_signal<void (int, boost::shared_ptr<RBX::Instance>, boost::shared_ptr<const RBX::Reflection::Tuple>)> remoteOnInvokeServer;	// +0xa0
-		rbx::remote_signal<void (int, boost::shared_ptr<const RBX::Reflection::Tuple>)> remoteOnInvokeClient;	// +0xa8
-		rbx::remote_signal<void (int, boost::shared_ptr<const RBX::Reflection::Tuple>)> remoteOnInvokeSuccess;	// +0xb0
-		rbx::remote_signal<void (int, std::string)> remoteOnInvokeError;	// +0xb8
-		char unk_c0[0x28];
-
-	public:
-		void invokeServer(boost::shared_ptr<const RBX::Reflection::Tuple> arg1, boost::function<void(boost::shared_ptr<const RBX::Reflection::Tuple>)> resumeFunction, boost::function<void(std::string)> errorFunction);
-		void invokeClient(boost::shared_ptr<RBX::Instance> arg1, boost::shared_ptr<const RBX::Reflection::Tuple> arg2, boost::function<void(boost::shared_ptr<const RBX::Reflection::Tuple>)> resumeFunction, boost::function<void(std::string)> errorFunction);
-	};
-
-} // namespace RBX
+#include "V8DataModel/Remote.h"

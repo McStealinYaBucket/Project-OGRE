@@ -1,49 +1,74 @@
-/* App/v8datamodel/Seat.cpp -- October 2013 STUB. TODO: full decompile. */
-
+/* Seat.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 
 #include "V8DataModel/Seat.h"
 
-namespace RBX {
-	const char* const sSeat = "Seat";
-}
+#include "decomp.h"
+#include "Util/GameMode.h"
 
-using namespace RBX;
 
-REFLECTION_BEGIN();
-REFLECTION_END();
-
-// Class registrar (see Instance.cpp/Service.cpp note).
-namespace RBX {
-
-}
-
-namespace RBX {
-// STUB: PLAYER 0x008c95e0
-// STUB: STUDIO 0x007a6350
-Seat::Seat() {}
-}
-
-// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
-// the constructor arguments; signatures are the descriptors' RTTI).
+// Reflection descriptors, from the 2013 initializers
 namespace RBX {
 static Reflection::PropDescriptor<Seat, bool> propDisabled("Disabled", "Control", &Seat::getDisabled, &Seat::setDisabled);
+}
 
+
+namespace RBX {
+
+
+const char* const sSeat = "Seat";
+
+// STUB: PLAYER 0x008c95e0
+// STUB: STUDIO 0x007a6350
+Seat::Seat()
+{
+	setName(sSeat);
+	setDisabled(false);
+
+}
+
+Seat::~Seat(){
+}
+
+void Seat::createSeatWeld(Humanoid *h)
+{
+	STUB(0x7d00012e);
+}
+
+void Seat::findAndDestroySeatWeld()
+{
+	STUB(0x7d00012d);
+}
+
+void Seat::onSeatedChanged(bool seated, Humanoid* humanoid)
+{
+	if (!seated && humanoid && (humanoid == Humanoid::getLocalHumanoidFromContext(this)))
+	{
+		humanoid->setSit(false);
+	}
+}
+
+void Seat::setOccupant(Humanoid* value)
+{
+	STUB(0x7d00012c);
+}
+
+} // namespace
+
+// Ours only (not in the 2016 file)
+namespace RBX {
 // STUB: PLAYER 0x008c7fc0
 // STUB: STUDIO 0x007a5290
-bool Seat::getDisabled() const
-{
-	return disabled;
-}
+//- bool Seat::getDisabled() const
+//- {
+//- STUB(0x7d000112);
+//- }
 
 // STUB: PLAYER 0x008c9070
 // STUB: STUDIO 0x007a5df0
-void Seat::setDisabled(bool value)
-{
-	if (disabled != value)
-	{
-		disabled = value;
-		raisePropertyChanged(propDisabled);
-	}
-}
+//- void Seat::setDisabled(bool value)
+//- {
+//- STUB(0x7d000111);
+//- }
 }

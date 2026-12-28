@@ -1,22 +1,32 @@
-/* V8DataModel/CornerWedgeInstance.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<CornerWedgeInstance, PartInstance> 0x3662B6; value by s-var pattern (sParallelRamp/sRightAngleRamp proven *Part) + metadata + PE table;
-     sCornerWedgeInstance = "CornerWedgePart" (s-var VALUE is the Lua name; C++ name stays short).
-   TODO: full decompile (geometry/param surface).
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/CornerWedgeInstance.h */
+/* CornerWedgeInstance.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2009 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
 #include "V8DataModel/PartInstance.h"
+#include "V8DataModel/BasicPartInstance.h"
+#include "reflection/reflection.h"
+
+#ifdef _PRISM_PYRAMID_
 
 namespace RBX {
 
-	extern const char* const sCornerWedge;
+extern const char* const sCornerWedge;
 
-	class CornerWedgeInstance
-		: public DescribedCreatable<CornerWedgeInstance, PartInstance, sCornerWedge>
-	{
+class CornerWedgeInstance
+	: public DescribedCreatable<CornerWedgeInstance, PartInstance, sCornerWedge>
+{
 	public:
-		CornerWedgeInstance() {}
-	};
 
-} // namespace RBX
+		CornerWedgeInstance();
+		~CornerWedgeInstance();
+	 
+		/*override*/ virtual PartType getPartType() const { return CORNERWEDGE_PART; }
+
+
+};
+
+} // namespace
+
+#endif // _PRISM_PYRAMID_

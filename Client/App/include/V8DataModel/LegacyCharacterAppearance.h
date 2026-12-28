@@ -1,22 +1,3 @@
-/* V8DataModel/LegacyCharacterAppearance.h -- October 2013 STUB (minimal shell).
-   Evidence: INFERRED parent (no own descriptor; parent of BodyColors); C++-only TODO-verify;
-     sLegacyCharacterAppearance = "LegacyCharacterAppearance".
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/LegacyCharacterAppearance.h */
-
+// V8DataModel/LegacyCharacterAppearance.h: this class is in V8DataModel/CharacterAppearance.h, as in 2016 (wave 25).
 #pragma once
-
-#include "V8Tree/Instance.h"
-
-namespace RBX {
-
-	extern const char* const sLegacyCharacterAppearance;
-
-	class LegacyCharacterAppearance
-		: public DescribedNonCreatable<LegacyCharacterAppearance, Instance, sLegacyCharacterAppearance>
-	{
-	public:
-		LegacyCharacterAppearance() {}
-	};
-
-} // namespace RBX
+#include "V8DataModel/CharacterAppearance.h"

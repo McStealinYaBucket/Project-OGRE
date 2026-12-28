@@ -1,46 +1,73 @@
-/* V8DataModel/TextureTrail.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<TextureTrail, GuiBase3d> 0x676CAC;
-     sTextureTrail = "TextureTrail".
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/TextureTrail.h */
+/* TextureTrail.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
 
 #pragma once
+#include "Util/G3DCore.h"
+#include "V8Tree/Instance.h"
 
+#include "reflection/reflection.h"
+#include "Util/ContentId.h"
 #include "V8DataModel/GuiBase3d.h"
-#include "V8DataModel/PartInstance.h"
 
 namespace RBX {
 
-	extern const char* const sTextureTrail;
+	class Camera;
+	class PartInstance;
+	class Workspace;
 
-	class TextureTrail
-		: public DescribedCreatable<TextureTrail, GuiBase3d, sTextureTrail>
-	{
+	extern const char* const sTextureTrail;
+	class TextureTrail 
+		: public DescribedCreatable<TextureTrail, GuiBase3d, sTextureTrail> {
+	private:
+		typedef Reflection::RefPropDescriptor<TextureTrail, PartInstance> PartProp;
+
+		//- static PartProp prop_From;
+//- static PartProp prop_To;
+		static Reflection::PropDescriptor<TextureTrail, TextureId> prop_Texture;
+		static Reflection::PropDescriptor<TextureTrail, Vector2> prop_TextureSize;
+		static Reflection::PropDescriptor<TextureTrail, float> prop_Velocity;
+		static Reflection::PropDescriptor<TextureTrail, float> prop_StudsBetweenTextures;
+		static Reflection::PropDescriptor<TextureTrail, float> prop_CycleOffset;
+
 	public:
 		TextureTrail();
-	public:
-		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		char unk_88[0x30];
-		G3D::Vector2 textureSize;	// +0xb8
-		float velocity;	// +0xc0
-		float studsBetweenTextures;	// +0xc4
-		float cycleOffset;	// +0xc8
 
-	public:
-		RBX::PartInstance* getFrom() const;
-		void setFrom(RBX::PartInstance* value);
-		RBX::PartInstance* getTo() const;
-		void setTo(RBX::PartInstance* value);
-		RBX::TextureId getTexture() const;
-		void setTexture(RBX::TextureId value);
-		G3D::Vector2 getTextureSize() const;
-		void setTextureSize(G3D::Vector2 value);
+		void setFrom(PartInstance* value);
+		PartInstance* getFrom() const;
+		void setTo(PartInstance* value);
+		PartInstance* getTo() const;
+		void setTexture(TextureId value);
+		TextureId getTexture() const;
+		void setTextureSize(Vector2 value);
+		Vector2 getTextureSize() const;
+		void setVelocity(float velocity);
 		float getVelocity() const;
-		void setVelocity(float value);
+		void setStudsBetweenTextures(float spacing);
 		float getStudsBetweenTextures() const;
-		void setStudsBetweenTextures(float value);
+		void setCycleOffset(float cycleOffset);
 		float getCycleOffset() const;
-		void setCycleOffset(float value);
-	};
 
-} // namespace RBX
+		// IAdornable
+		/*override*/ void render3dAdorn(Adorn* adorn);
+
+		// For floor wire
+		static void renderInternal(
+				const Workspace* workspace, const Camera* camera,
+				const Vector3& fromPosition, const Vector3& toPosition,
+				const TextureId& texture, std::string context, const Vector2& textureSize,
+				float velocity, float studsBetweenTextures, float cycleOffset,
+				const Color4& color, Adorn* adorn);
+	protected:
+		void setPartInstance(weak_ptr<PartInstance>& data,
+				PartInstance* newValue, const PartProp& prop);
+		static bool getPosition(const weak_ptr<PartInstance>& dataSource,
+				Vector3* out);
+
+		weak_ptr<PartInstance> from;
+		weak_ptr<PartInstance> to;
+		TextureId texture;
+		Vector2 textureSize;
+		float velocity;
+		float studsBetweenTextures;
+		float cycleOffset;
+	};
+}

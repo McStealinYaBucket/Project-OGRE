@@ -1,34 +1,89 @@
-/* V8DataModel/FlagStand.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<FlagStand, BasicPartInstance> 0x3697DE;
-     sFlagStand = "FlagStand" (0.125 metadata class list).
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/FlagStand.h */
+/* FlagStand.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
+#include "Util/G3DCore.h"
+#include "V8Tree/Instance.h"
 
 #include "V8DataModel/BasicPartInstance.h"
+#include "G3D/Vector3.h"
+#include "v8tree/service.h"
+#include "V8DataModel/JointInstance.h"
+#include "Util/SteppedInstance.h"
 #include "Util/BrickColor.h"
+
+#include <vector>
 
 namespace RBX {
 
-	extern const char* const sFlagStand;
+extern const char* const sFlagStand;
 
-	class FlagStand
-		: public DescribedCreatable<FlagStand, BasicPartInstance, sFlagStand>
-	{
-	public:
-		FlagStand();
-		~FlagStand();
-	public:
-		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		char unk_170[0x10];
-		rbx::signal<void (boost::shared_ptr<RBX::Instance>)> flagCapturedSignal;	// +0x180
-		RBX::BrickColor teamColor;	// +0x184
-		char unk_188[0x8];
+class Flag;
+class Stepped;
 
-	public:
-		RBX::BrickColor getTeamColor() const;
-		void setTeamColor(RBX::BrickColor value);
-	};
+class FlagStand 
+	: public DescribedCreatable<FlagStand, BasicPartInstance, sFlagStand>
+{
+private:
+	typedef DescribedCreatable<FlagStand, BasicPartInstance, sFlagStand> Super;
+	rbx::signals::scoped_connection_logged standTouched;
+	void onEvent_standTouched(shared_ptr<Instance> other);
 
-} // namespace RBX
+	shared_ptr<Flag> watchingFlag;
+	shared_ptr<Flag> clonedReplacementFlag;
+
+	void affixFlagToRandomEmptyStand(Flag* flag);
+
+public:
+	FlagStand();								
+	rbx::signal<void(shared_ptr<Instance>)> flagCapturedSignal;
+	void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider);
+
+	void onStepped();
+
+	void affixFlag(Flag *flag);
+	Flag *getJoinedFlag();
+
+	BrickColor teamColor;
+	BrickColor getTeamColor() const;
+	void setTeamColor(BrickColor color);
+};
+
+
+extern const char *const sFlagStandService;
+
+class FlagStandService
+	: public DescribedNonCreatable<FlagStandService, Instance, sFlagStandService>
+	, public IStepped
+	, public Service
+{
+private:
+	typedef DescribedNonCreatable<FlagStandService, Instance, sFlagStandService> Super;
+	std::list<FlagStand *> flagStands;
+
+	///////////////////////////////////////////////////////////////////////////
+	// Instance
+	/*override*/ void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider) {
+		Super::onServiceProvider(oldProvider, newProvider);
+		onServiceProviderIStepped(oldProvider, newProvider);
+	}
+
+	// Istepped
+	/*override*/ void onStepped(const Stepped& event);
+
+	FlagStand *findRandomEmptyStandForFlag(Flag *f);
+
+public:
+	FlagStandService();
+	~FlagStandService();
+
+	void affixFlagToRandomEmptyStand(Flag* flag);
+
+	FlagStand *FindStandWithFlag(Flag *f);
+
+	void RegisterFlagStand(FlagStand *fs);
+	void UnregisterFlagStand(FlagStand *fs);
+};
+
+
+} // namespace

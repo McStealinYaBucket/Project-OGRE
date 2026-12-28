@@ -1,33 +1,40 @@
-/* V8DataModel/KeyframeSequenceProvider.h — October 2013 STUB (minimal, unblocks DataModel).
-   Evidence: ServiceProvider::create<KeyframeSequenceProvider> from DataModel::
-     initializeContents 0x2D3336; "KeyframeSequenceProvider" string in both 2013 PEs.
-   Bases (DescribedNonCreatable + Service) carried from March 2016 header.
-   TODO: full decompile (keyframe cache machinery).
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/KeyframeSequenceProvider.h */
-
+/* KeyframeSequenceProvider.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
 #pragma once
-
 #include "V8Tree/Instance.h"
 #include "V8Tree/Service.h"
+#include "Util/LRUCache.h"
 #include "Util/ContentId.h"
 
 namespace RBX {
 
+	class KeyframeSequence;
 	extern const char* const sKeyframeSequenceProvider;
 
 	class KeyframeSequenceProvider
 		: public DescribedNonCreatable<KeyframeSequenceProvider, Instance, sKeyframeSequenceProvider, Reflection::ClassDescriptor::RUNTIME_LOCAL>
 		, public Service
 	{
+	private:
+		int activeKeyframeId;
+		std::map<std::string, shared_ptr<KeyframeSequence> > activeKeyframeTable;
+
+		typedef SizeEnforcedLRUCache<std::string, shared_ptr<KeyframeSequence> > KeyframeSequenceCache;
+
+		boost::mutex keyframeSequenceCacheMutex;			//synchronizes the keyframeSequenceCache
+		KeyframeSequenceCache keyframeSequenceCache;
+
+		shared_ptr<KeyframeSequence> privateGetKeyframeSequence(ContentId assetId, bool blocking, bool useCache, const std::string& contextString = "", const Instance* contextInstance = NULL);
+        
+        void JSONHttpHelper(const std::string* response, const std::exception* exception, boost::function<void(shared_ptr<const Reflection::ValueTable>)> resumeFunction, boost::function<void(std::string)> errorFunction);
 	public:
 		KeyframeSequenceProvider();
-	private:
-		char unk_64[0x48];	// 2013 size 0xac (create<KeyframeSequenceProvider>, PLAYER 0x635e70); fields not decompiled
 
-	public:
-		RBX::ContentId registerActiveKeyframeSequence(boost::shared_ptr<RBX::Instance> arg1);
-		RBX::ContentId registerKeyframeSequence(boost::shared_ptr<RBX::Instance> arg1);
-		boost::shared_ptr<RBX::Instance> getKeyframeSequenceLua(RBX::ContentId arg1);
+		ContentId registerKeyframeSequence(shared_ptr<Instance> keyframeSequence);
+		ContentId registerActiveKeyframeSequence(shared_ptr<Instance> keyframeSequence);
+
+		shared_ptr<Instance> getKeyframeSequenceLua(ContentId assetId);
+		shared_ptr<Instance> getKeyframeSequenceByIdLua(int assetId, bool useCache);
+		shared_ptr<const KeyframeSequence> getKeyframeSequence(ContentId assetId, const Instance* context);
+		void getAnimations(int userId, int page, boost::function<void(shared_ptr<const Reflection::ValueTable>)> resumeFunction, boost::function<void(std::string)> errorFunction);
 	};
-
-} // namespace RBX
+}

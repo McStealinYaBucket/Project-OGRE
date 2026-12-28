@@ -11,6 +11,22 @@
 #include "Network/Players.h"
 #include <boost/bind.hpp>
 #include "decomp.h"
+#include "Util/AsyncHttpQueue.h"
+
+#include "V8DataModel/TeleportService.h"
+#include "FastLog.h"
+#include "V8DataModel/ContentProvider.h"
+#include "script/LuaSourceContainer.h"
+#include "V8Kernel/Point.h"
+#include "V8DataModel/value.h"
+DYNAMIC_FASTFLAG(GASendInsertRequestFail)
+DYNAMIC_FASTFLAG(GetLastestAssetVersionEnabled)
+DYNAMIC_FASTFLAG(InfluxSendInsertRequestFail)
+DYNAMIC_FASTFLAG(InsertServiceLoadModelErrorDoNotCreateEmpty)
+DYNAMIC_FASTFLAG(InsertServiceLoadModelErrorNoLuaExceptionReturnNull)
+DYNAMIC_FASTSTRING(AssetVersionsUrl)
+FASTFLAG(AllowInsertFreeModels)
+FASTFLAG(InsertUnderFolder)
 
 DECOMP_SIZE_ASSERT(RBX::InsertService, 0x188);
 
@@ -140,22 +156,6 @@ namespace RBX {
 	{
 		STUB(0x007de1c0);
 	}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -297,11 +297,15 @@ void InsertService::getFreeDecals(std::string arg1, int arg2, boost::function<vo
 	STUB(0x875a70);
 }
 
+// STUB: PLAYER 0x007d9f10
+// STUB: STUDIO 0x00875cb0
 void InsertService::getBaseSets(boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
 	STUB(0x7f0000b3);
 }
 
+// STUB: PLAYER 0x007da0b0
+// STUB: STUDIO 0x00875e50
 void InsertService::getUserSets(int arg1, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
 	STUB(0x7f0000b4);
@@ -367,3 +371,162 @@ static Reflection::RemoteEventDesc<InsertService, void (std::string, boost::shar
 static Reflection::RemoteEventDesc<InsertService, void (std::string, std::string)> event_InsertError(&InsertService::insertErrorSignal, "InsertError", "key", "message", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
 
 }
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "V8DataModel/PartInstance.h"
+#include "V8DataModel/ModelInstance.h"
+
+#include "V8DataModel/RootInstance.h"
+#include "Util/LuaWebService.h"
+#include "V8Xml/WebParser.h"
+#include "V8DataModel/Script.h"
+#include "Tool/DragUtilities.h"
+
+
+
+#include "Util/RobloxGoogleAnalytics.h"
+#include <sstream>
+#include "decomp.h"
+namespace RBX {
+// STUB: PLAYER 0x007d98d0
+// STUB: STUDIO 0x00875670
+void InsertService::dispatchRequest(const std::string& url, boost::function<void(shared_ptr<const Reflection::ValueArray>)> resumeFunction, boost::function<void(std::string)> errorFunction)
+{
+	STUB(0x7d0001d3);
+}
+
+void InsertService::insertResultsReady(std::string key, shared_ptr<Instance> container)
+{
+	boost::function<void(shared_ptr<Instance>)> resumeFunction = NULL;
+
+
+	{
+		boost::recursive_mutex::scoped_lock lock(callbackSync);
+		CallbackLibrary::iterator iter = callbackLibrary.find(key);
+		if(iter != callbackLibrary.end()){
+			resumeFunction = iter->second.resumeFunction;
+			callbackLibrary.erase(iter);
+		}
+	}
+	if(resumeFunction){
+		resumeFunction(container);
+	}
+}
+
+void InsertService::insertResultsError(std::string key, std::string message)
+{
+	boost::function<void(std::string)> errorFunction = NULL;
+	{
+		boost::recursive_mutex::scoped_lock lock(callbackSync);
+		CallbackLibrary::iterator iter = callbackLibrary.find(key);
+		if(iter != callbackLibrary.end()){
+			errorFunction = iter->second.errorFunction;
+			callbackLibrary.erase(iter);
+		}
+	}
+	if(errorFunction){
+		errorFunction(message);
+	}
+}
+
+void InsertService::getLatestAssetVersionSuccess(std::string result, boost::function<void(int)> resumeFunction,			
+									  boost::function<void(std::string)> errorFunction)
+{
+	STUB(0x7d0001d2);
+}
+
+void InsertService::getLatestAssetVersionError(std::string error, boost::function<void(std::string)> errorFunction)
+{
+	errorFunction( RBX::format("InsertService getLatestAssetVersion : Request Failed because %s", error.c_str()) );
+}
+
+void InsertService::getLatestAssetVersion(int id, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction)
+{
+	STUB(0x7d0001d1);
+}
+
+// STUB: PLAYER 0x007d7220
+// STUB: STUDIO 0x00872cd0
+void InsertService::privateLoadAsset(int id, bool isAssetVersion, boost::function<void(shared_ptr<Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction)
+{
+	STUB(0x7d0001d0);
+}
+
+void InsertService::internalDelete(shared_ptr<Instance> instance)
+{
+	STUB(0x7d0001cf);
+}
+
+//Runs in a write task
+//- void InsertService::backendInsertReady(std::string key, shared_ptr<Instance> pseudoRoot, AsyncHttpQueue::RequestResult requestResult, shared_ptr<std::exception> requestError)
+//- {
+//- STUB(0x7d0001ce);
+//- }
+
+//- void InsertService::BackendInsertReadyHelper(weak_ptr<InsertService> insertService, std::string key, shared_ptr<Instance> pseudoRoot, AsyncHttpQueue::RequestResult requestResult, shared_ptr<std::exception> requestError)
+//- {
+//- STUB(0x7d0001cd);
+//- }
+
+//- void InsertService::RemoteInsertItemsLoadedHelper(
+//- weak_ptr<InsertService> insertService,
+//- weak_ptr<ContentProvider> cp,
+//- AsyncHttpQueue::RequestResult requestResult,
+//- shared_ptr<Instances> instances,
+//- shared_ptr<std::exception> requestError,
+//- boost::function<void(shared_ptr<Instance>, AsyncHttpQueue::RequestResult, shared_ptr<std::exception>)> resultFunction)
+//- {
+//- STUB(0x7d0001cc);
+//- }
+
+//- void InsertService::remoteInsertItemsLoaded(
+//- weak_ptr<ContentProvider> weakCp,
+//- AsyncHttpQueue::RequestResult requestResult,
+//- shared_ptr<Instances> instances,
+//- shared_ptr<std::exception> requestError,
+//- boost::function<void(shared_ptr<Instance>, AsyncHttpQueue::RequestResult requestResult, shared_ptr<std::exception>)> resultFunction)
+//- {
+//- STUB(0x7d0001cb);
+//- }
+
+// add URL parameters that help govern security around inserts
+void InsertService::populateExtraInsertUrlParams(std::stringstream& url, bool clientInsert)
+{
+	STUB(0x7d0001ca);
+}
+
+//- void InsertService::safeInsert(
+//- ContentId asset,
+//- bool clientInsert,
+//- boost::function<void(shared_ptr<Instance>, AsyncHttpQueue::RequestResult, shared_ptr<std::exception>)> callback)
+//- {
+//- STUB(0x7d0001c9);
+//- }
+
+std::string InsertService::addBaseUrl(const std::string& urlPiece)
+{
+	{
+		return ::trim_trailing_slashes(ServiceProvider::find<ContentProvider>(this)->getBaseUrl()) + urlPiece;
+	}
+}
+
+std::string InsertService::addBaseUrlAndId(const std::string& urlPiece, int id)
+{
+	std::ostringstream s;
+	s << addBaseUrl(urlPiece) << id;
+	return s.str();
+}
+
+std::string InsertService::addBaseUrlAndQuery(const std::string& urlPiece, const std::string& query, int page)
+{
+	std::ostringstream s;
+	s << addBaseUrl(urlPiece) << query << "&pg=" << page;
+	return s.str();
+}
+
+void InsertService::setAllowInsertFreeModels(bool value)
+{
+	STUB(0x7d0001f0);
+}
+}
+// --- end of 2016 members ---

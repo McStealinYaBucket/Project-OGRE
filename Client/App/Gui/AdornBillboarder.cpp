@@ -36,6 +36,7 @@
 #include "stdafx.h"
 
 #include "Gui/AdornBillboarder.h"
+#include "decomp.h"
 #include "Gui/ViewportBillboarder.h"
 #include "V8DataModel/Camera.h"
 
@@ -53,9 +54,7 @@ AdornBillboarder::AdornBillboarder(Adorn* adornArg, const Camera& camera,
 	// The tail: vp.update(rect, camera, size, frameCopy) --
 	// mac: 0x81FFCE update(this = the arg's vp reference, &var_20, arg_8,
 	// the ebp-0x30 size byval, &the ebp-0x60 CF copy).
-	RBX::Rect ext = adorn->get2DExtents();
-	G3D::Rect2D rectTemp;
-	memcpy(&rectTemp, &ext, sizeof(G3D::Rect2D));
+	G3D::Rect2D rectTemp = adorn->getViewport();
 
 	G3D::CoordinateFrame frameCopy = frame;
 
@@ -72,19 +71,12 @@ G3D::Vector2 AdornBillboarder::drawFont2D(const std::string& text,
 {
 	// mac: 0x822044 (145B): vp->isValid gates the delegate.
 	if (vp->isValid) {
-		return drawFont2DImpl(adorn, text, position, fontSize,
+		return adorn->drawFont2DImpl(this, text, position, fontSize,
 			color, outlineColor, font, xAlign, yAlign, scale, clipRect);
 	}
 	return G3D::Vector2(0.0f, 0.0f);
 }
 
-Rect AdornBillboarder::get2DExtents()
-{
-	// The slot-8 twin (the binary's own-named getViewport 0x820874;
-	// const there, our Adorn decl is non-const): the memberwise
-	// vp->rect copy riding our Rect container.
-	return Rect(vp->rect);
-}
 
 // STUB: PLAYER 0x009d3450
 // STUB: STUDIO 0x00a9fd20
@@ -112,13 +104,12 @@ boost::shared_ptr<TextureProxyBase> AdornBillboarder::createTextureProxy(
 {
 	// mac: 0x821F54 (56B): delegates the adorn member's vtable+0x0C; our
 	// Adorn declares no such slot -- sig-correct stub (DELTAs (2)/(5)).
-	(void)contentId; (void)flag; (void)b;
-	return boost::shared_ptr<TextureProxyBase>();
+	return adorn->createTextureProxy(contentId, flag, b);
 }
 
 // STUB: PLAYER 0x009d5650
 // STUB: STUDIO 0x00aa1f20
-Camera* AdornBillboarder::getCamera() const
+const Camera* AdornBillboarder::getCamera() const
 {
 	// mac: 0x821F12 (7B): xor eax, eax -- the head-slot override is always
 	// null; the camera flows through the VP's update instead.
@@ -132,7 +123,7 @@ void AdornBillboarder::setTexture(int index,
 {
 	// mac: 0x821FA4 (39B): delegates the adorn member's vtable+0x24; our
 	// Adorn declares no such slot -- sig-correct stub (DELTAs (2)).
-	(void)index; (void)textures;
+	adorn->setTexture(index, textures);
 }
 
 // STUB: PLAYER 0x009d5690
@@ -142,8 +133,39 @@ G3D::Vector2 AdornBillboarder::getTextureSize(
 {
 	// mac: 0x821FCC (41B): delegates the adorn member's vtable+0x28; our
 	// Adorn declares no such slot -- sig-correct stub (DELTAs (2)/(5)).
-	(void)textures;
-	return G3D::Vector2(0.0f, 0.0f);
+	return adorn->getTextureSize(textures);
+}
+
+void AdornBillboarder::outlineRect2d(const G3D::Rect2D& rect, float lineWidth, const G3D::Color4& color)
+{
+	STUB(0x00aa0510);
+}
+
+void AdornBillboarder::rect2d(const G3D::Rect2D& rect, const G3D::Rect2D& clipRect, const G3D::Color4& color)
+{
+	rect2d(rect, clipRect, G3D::Vector2(0, 0), G3D::Vector2(1, 1), color);
+}
+
+void AdornBillboarder::rect2d(const G3D::Rect2D& rect, const G3D::Rect2D& clipRect, const G3D::Vector2& texul,
+	const G3D::Vector2& texbr, const G3D::Color4& color)
+{
+	STUB(0x00a9fe10);
+}
+
+void AdornBillboarder::rect2d(const G3D::Rect2D& rect, const G3D::Color4& color)
+{
+	rect2d(rect, rect, G3D::Vector2(0, 0), G3D::Vector2(1, 1), color);
+}
+
+void AdornBillboarder::rect2d(const G3D::Rect2D& rect, const G3D::Vector2& texul, const G3D::Vector2& texbr,
+	const G3D::Color4& color)
+{
+	rect2d(rect, rect, texul, texbr, color);
+}
+
+void AdornBillboarder::convexPolygon2d(const G3D::Vector2* points, int count, const G3D::Color4& color, int b)
+{
+	STUB(0x00aa03f0);
 }
 
 } // namespace RBX

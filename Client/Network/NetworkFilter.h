@@ -18,6 +18,12 @@ class NetworkFilter
 public:
 	NetworkFilter(Replicator* replicator);
 	~NetworkFilter();
+
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+//- bool filterParent(Instance* instance, Instance* parent, FilterResult& result);
+		//- bool filterNew(Instance* instance, Instance* parent, FilterResult& result);
+		//- bool filterDelete(Instance* instance, FilterResult& result);
+	// --- end of 2016 members ---
 };
 
 } // namespace Network

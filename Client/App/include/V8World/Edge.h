@@ -7,6 +7,8 @@
 #include "rbx/Debug.h"
 #include "V8World/IPipelined.h"
 #include "V8World/Enum.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -31,8 +33,8 @@ namespace RBX {
 
 		Edge(Primitive* p0, Primitive* p1);
 
-		// FUNCTION: PLAYER 0x0081f840
-		// FUNCTION: STUDIO 0x00912ee0
+		// STUB: PLAYER 0x0081f840
+		// STUB: STUDIO 0x00912ee0
 		virtual ~Edge() {
 			RBXASSERT(index0 == -1);
 			RBXASSERT(index1 == -1);
@@ -66,6 +68,21 @@ namespace RBX {
 		void setThrottleType(Sim::ThrottleType value) { throttleType = value; }
 		// 2016 shape (binary Joint::setPrimitive indexes (&prim0)[i]).
 		Primitive* getPrimitive(int i) { return (&prim0)[i]; }
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		const Primitive* getConstPrimitive(int i) const {
+			RBXASSERT_VERY_FAST((i == 0) || (i == 1));
+			return (&prim0)[i];
+			}
+		const Primitive* otherConstPrimitive(const Primitive* p) const {return (p == prim0) ? prim1 : prim0;}
+		const Primitive* otherConstPrimitive(int i) const {
+			RBXASSERT_VERY_FAST((i == 0) || (i == 1));
+			return (&prim0)[(i + 1) % 2];
+			}
+		int getPrimitiveId(const Primitive* p) const {
+			RBXASSERT_VERY_FAST(links(p));
+			return (p == prim0) ? 0 : 1;
+			}
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX

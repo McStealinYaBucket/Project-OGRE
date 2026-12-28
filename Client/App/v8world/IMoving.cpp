@@ -4,6 +4,8 @@
 #include "V8World/IMoving.h"
 #include "rbx/Debug.h"
 #include "FastLog.h"
+#include "FastLog.h"
+LOGGROUP(GfxClusters)
 LOGGROUP(GfxClustersFull)
 namespace RBX {
 	IMoving::IMoving()
@@ -11,8 +13,8 @@ namespace RBX {
 		, stepsToSleep(0)
 	{
 	}
-	// FUNCTION: PLAYER 0x00822e00
-	// FUNCTION: STUDIO 0x00916d20
+	// STUB: PLAYER 0x00822e00
+	// STUB: STUDIO 0x00916d20
 	void IMoving::makeMoving()
 	{
 		RBXASSERT(stepsToSleep > 0);  // IMoving.cpp:18
@@ -33,8 +35,8 @@ namespace RBX {
 	}
 
 
-	// FUNCTION: PLAYER 0x00822bc0
-	// FUNCTION: STUDIO 0x00916960
+	// STUB: PLAYER 0x00822bc0
+	// STUB: STUDIO 0x00916960
 	bool IMoving::checkSleep()
 	{
 		RBXASSERT(stepsToSleep > 0);  // IMoving.cpp:40
@@ -82,6 +84,8 @@ namespace RBX {
 	{
 	}
 
+	// STUB: PLAYER 0x00822f80
+	// STUB: STUDIO 0x00916ed0
 	IMovingManager::~IMovingManager()
 	{
 	}
@@ -103,3 +107,85 @@ namespace RBX {
 // 2013 has these too (named by the iOS build; bodies start from the 2016 source).
 namespace RBX {
 }
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "v8datamodel/PartInstance.h"
+
+#include "v8world/Assembly.h"
+#include "network/NetworkOwner.h"
+#include "decomp.h"
+namespace RBX {
+//- IMoving::~IMoving()
+//- {
+//- STUB(0x7d000155);
+//- }
+
+/////////////////////////////////////////////////////////
+//- const MovementHistory& IMoving::getMovementHistory() const
+//- {
+//- STUB(0x7d0000ab);
+//- static MovementHistory value; return value;
+//- }
+
+void IMoving::clearMovementHistory()
+{
+	STUB(0x7d0000aa);
+}
+
+void IMoving::addMovementNode(const CoordinateFrame& cFrame, const Velocity& velocity, const Time& timeStamp)
+{
+	STUB(0x7d0000a9);
+}
+
+void IMoving::setLastCFrame(const CoordinateFrame& cFrame)
+{
+	STUB(0x7d0000a8);
+}
+
+const CoordinateFrame& IMoving::getLastCFrame(const CoordinateFrame& defaultCFrame) const
+{
+	STUB(0x7d0000a7);
+	static CoordinateFrame value; return value;
+}
+
+void IMoving::setLastUpdateTime(const Time& time)
+{
+	STUB(0x7d0000a6);
+}
+
+const Time& IMoving::getLastUpdateTime() const
+{
+	STUB(0x7d0000a5);
+	static Time value; return value;
+}
+
+void IMovingManager::moved(IMoving* iMoving)
+{
+	moving.insert(iMoving);
+}
+
+// STUB: PLAYER 0x00822cc0
+// STUB: STUDIO 0x00916be0
+void IMovingManager::onMovingHeartbeat()		// put parts to sleep here if not moving for a long time, notify
+{
+    if(moving.size() > 0)
+        FASTLOG(FLog::GfxClusters, "Moving heartbeat!");
+    
+	RBXASSERT(current == moving.end());
+	current = moving.begin();
+	while (current != moving.end()) 
+	{
+		IMoving* iMoving = *current;
+		if (iMoving->checkSleep())
+			remove(iMoving);
+		else
+			++current;
+	}
+}
+
+void IMovingManager::updateHistory()
+{
+	STUB(0x7d0000a4);
+}
+}
+// --- end of 2016 members ---

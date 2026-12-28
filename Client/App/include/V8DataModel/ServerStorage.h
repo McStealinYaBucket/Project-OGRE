@@ -9,6 +9,8 @@
 
 #include "V8Tree/Instance.h"
 #include "V8Tree/Service.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -20,6 +22,9 @@ namespace RBX {
 	{
 	public:
 		ServerStorage();
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool askAddChild(const Instance* instance) const;
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX

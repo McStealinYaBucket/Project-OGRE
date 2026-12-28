@@ -7,6 +7,8 @@
 #include "Replicator.h"
 
 #include "RakNetTime.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 namespace Network {
@@ -21,6 +23,10 @@ public:
 	PingItem(Replicator* replicator, RakNet::Time time);
 
 	/*implement*/ virtual bool write(RakNet::BitStream& bitStream);   // vtable+0x04
+
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+//- static shared_ptr<DeserializedItem> read(Replicator& replicator, RakNet::BitStream& bitStream);
+	// --- end of 2016 members ---
 };
 
 } // namespace Network

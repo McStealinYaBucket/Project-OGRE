@@ -7,6 +7,7 @@
 #include "Network/Client.h"
 #include "ConcurrentRakPeer.h"
 #include "Network/Players.h"
+#include "Util/Http.h"
 #include "V8DataModel/DataModel.h"
 #include <boost/bind.hpp>
 #include "V8DataModel/NetworkSettings.h"
@@ -74,8 +75,8 @@ namespace Network {
 
 
 	// mac: 0x844AEC: provider lookup + assert, then find<Client> (or NULL).
-	// FUNCTION: PLAYER 0x005adbd0
-	// FUNCTION: STUDIO 0x0060c610
+	// STUB: PLAYER 0x005adbd0
+	// STUB: STUDIO 0x0060c610
 	Client* Client::findClient(const Instance* context, bool testInDatamodel)
 	{
 		const ServiceProvider* serviceProvider = ServiceProvider::findServiceProvider(context);
@@ -193,3 +194,85 @@ static Reflection::EventDesc<Client, void (std::string)> event_ConnectionRejecte
 static Reflection::EventDesc<Client, void (std::string, int, std::string)> event_ConnectionFailed(&Client::connectionFailedSignal, "ConnectionFailed", "peer", "code", "reason", Security::None);
 
 }}
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "Client.h"
+#include "ClientReplicator.h"
+#include "PacketLogger.h"
+#include "Util.h"
+#include "Network/NetworkOwner.h"
+#include "Util/ProgramMemoryChecker.h"
+#include "util/standardout.h"
+#include "util/ProtectedString.h"
+#include "Util/RbxStringTable.h"
+#include "CPUCount.h"
+#include "rbx/RbxDbgInfo.h"
+#include "v8datamodel/HackDefines.h"
+#include "v8datamodel/Workspace.h"
+#include "V8DataModel/DebugSettings.h"
+#include "V8DataModel/ScriptContext.h"
+#include "RakNetStatistics.h"
+
+#include "decomp.h"
+namespace RBX { namespace Network {
+//- bool Client::physicsOutBandwidthExceeded(const RBX::Instance* context)
+//- {
+//- STUB(0x7d0000a4);
+//- }
+
+//- double Client::getNetworkBufferHealth(const RBX::Instance* context)
+//- {
+//- STUB(0x7d0000a3);
+//- }
+
+//- const RBX::SystemAddress Client::findLocalSimulatorAddress(const RBX::Instance* context)
+//- {
+//- STUB(0x7d0000a2);
+//- }
+
+//- void Client::setGameSessionID(std::string value)
+//- {
+//- STUB(0x7d0000a1);
+//- }
+
+//- void Client::configureAsCloudEditClient()
+//- {
+//- STUB(0x7d0000a0);
+//- }
+
+//- bool Client::isCloudEdit() const
+//- {
+//- STUB(0x7d00009f);
+//- }
+
+//- void Client::sendVersionInfo()
+//- {
+//- STUB(0x7d00009e);
+//- }
+
+//- void Client::sendTicket()
+//- {
+//- STUB(0x7d00009d);
+//- }
+
+//- void Client::OnFailedConnectionAttempt(RakNet::Packet *packet, RakNet::PI2_FailedConnectionAttemptReason failedConnectionAttemptReason)
+//- {
+//- STUB(0x7d00009c);
+//- }
+
+
+//- void Client::sendPreferedSpawnName() const {
+//- STUB(0x7d00009b);
+//- }
+
+//- void Client::HandleConnection(RakNet::Packet *packet)
+//- {
+//- STUB(0x7d00009a);
+//- }
+
+//- RakNet::PluginReceiveResult Client::OnReceive(RakNet::Packet *packet)
+//- {
+//- STUB(0x7d000099);
+//- }
+}}
+// --- end of 2016 members ---

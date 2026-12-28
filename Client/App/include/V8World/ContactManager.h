@@ -22,8 +22,12 @@
    Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8world/ContactManager.h */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
 #include <boost/unordered_set.hpp>
+#include "Util/HitTestFilter.h"
+#include "Util/PartMaterial.h"
+#include "RbxG3D/RbxRay.h"
 
 #include "Util/Extents.h"
 #include "Util/SpatialRegion.h"
@@ -33,8 +37,12 @@
 #include "Voxel/CellChangeListener.h"
 #include "decomp.h"
 #include <boost/scoped_ptr.hpp>
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
+	class Assembly;
+	namespace Voxel { class Grid; }
 
 	class World;
 	class Primitive;
@@ -133,6 +141,78 @@ namespace RBX {
 		boost::scoped_ptr<Profiling::CodeProfiler> profiler;	// 0x68
 	public:
 		/*override*/ void terrainCellChanged(const Voxel::CellChangeInfo& info);
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		typedef boost::unordered_set<SpatialRegion::Id, SpatialRegion::Id::boost_compatible_hash_value> UpdatedTerrainRegionsSet;
+		typedef boost::unordered_set<Vector3int32> UpdatedTerrainChunksSet;
+		//- Primitive* getSlowHit(	const G3D::Array<Primitive*>& primitives,
+//- const RbxRay& unitRay,
+//- const G3D::Array<const Primitive*>& ignorePrim,
+//- const HitTestFilter* filter,
+//- Vector3& hitPointWorld,
+//- Vector3& surfaceNormal,
+//- PartMaterial& surfaceMaterial,
+//- float maxDistance,
+//- bool& stopped) const;
+		//- Primitive* getFastHit(	const RbxRay& worldRay,						// implies distance as well
+//- const G3D::Array<const Primitive*>& ignorePrim,	// set to NULL to not use
+//- const HitTestFilter* filter,				// set to NULL to not use
+//- Vector3& hitPointWorld,
+//- bool& stopped,
+//- bool terrainCellsAreCubes,
+//- bool ignoreWater,
+//- Vector3& surfaceNormal,
+//- PartMaterial& surfaceMaterial) const;
+		//- void onTerrainRegionChanged(const Voxel2::Region& region);
+		bool checkMegaClusterWaterContact(Primitive* p, const Vector3int16& extentStart,
+			const Vector3int16& extentEnd, const Vector3int16& extentSize);
+		bool checkMegaClusterSmallTerrainContact(Primitive* otherPrim, const Vector3int16& extentStart,
+			const Vector3int16& extentEnd, const Vector3int16& extentSize,
+			bool cellChanged);
+		bool checkMegaClusterBigTerrainContact(Primitive* p);
+		void checkMegaClusterContact(Primitive* p, bool checkTerrain, bool checkWater, bool cellChanged);
+		void applyDeferredMegaClusterChanges();
+		Voxel::Grid* getVoxelGrid();
+		//- Voxel2::Grid* getSmoothGrid();
+		ContactManagerSpatialHash* getSpatialHash() {return spatialHash;}
+		static Vector3 dummySurfaceNormal;
+		static PartMaterial dummySurfaceMaterial;
+		Primitive* getHit(	const RbxRay& worldRay,
+const std::vector<const Primitive*>* ignorePrim,		// set to NULL to not use
+const HitTestFilter* filter,							// set to NULL to not use
+Vector3& hitPointWorld,
+bool terrainCellsAreCubes = false,
+bool ignoreWater = false,
+Vector3& surfaceNormal = dummySurfaceNormal,
+PartMaterial& surfaceMaterial = dummySurfaceMaterial) const;
+		//- void getPrimitivesOverlapping(const Extents& extents, DenseHashSet<Primitive*>& result);
+		bool intersectingGroundPlane(const G3D::Array<Primitive*>& check, float yHeight);
+		bool intersectingOthers(Primitive* check, float overlapIgnored);
+		bool intersectingOthers(const G3D::Array<Primitive*>& check, float overlapIgnored);
+		bool intersectingOthers(Primitive* check, const std::set<Primitive*>& checkSet, float overlapIgnored);
+		bool intersectingMySimulation(Primitive* check, RBX::SystemAddress myLocalAddress, float overlapIgnored);
+		shared_ptr<const Instances> getPartCollisions(Primitive* check);
+		void checkTerrainContact(Primitive* p);
+		bool primitiveIsExcludedFromSpatialHash(Primitive* p);
+		//- bool primitiveIsExcludedFromSpatialHash(RBX::Graphics::CullableSceneNode* p0) {
+//- STUB(0x7d000051);
+//- return bool();
+//- }
+		void onPrimitiveAssembled(Primitive* p);
+		void onAssemblyMovedFromStep(Assembly& a);
+		void applyDeferredTerrainChanges();
+		void fastClear();
+		void doStats();
+		Primitive* getHitLegacy(	const RbxRay& originDirection,
+const Primitive* ignorePrim,			// set to NULL to not use
+const HitTestFilter* filter,	// set to NULL to not use
+Vector3& hitPointWorld,
+float& distanceToHit,
+const float& maxSearchDepth,
+bool ignoreWater) const;
+		Primitive* getMegaClusterPrimitive( void ) const { return myMegaClusterPrim; }
+		bool terrainCellsInRegion3(Region3 region) const;
+		Vector3 findUpNearestLocationWithSpaceNeeded(const float maxSearchDepth, const Vector3 &startCenter, const Vector3 &spaceNeededToCorner);
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX

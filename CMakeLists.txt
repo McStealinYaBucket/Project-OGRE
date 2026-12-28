@@ -427,6 +427,23 @@ if(OGRE_PRIOR_APP)
         target_compile_definitions(${lib} PRIVATE BOOST_ALL_NO_LIB _CRT_SECURE_NO_WARNINGS
             _SCL_SECURE_NO_WARNINGS ROBLOX_BOOST_CONFIGS BOOST_THREAD_DYN_LINK BOOST_SYSTEM_DYN_LINK)
     endforeach()
+    # RobloxStudio, the Qt shell (wave 25): Qt 4.8.5 for VS2008, the 2013 build's own version, from
+    # download.qt.io (3rdparty/_downloads/qt-4.8.5, never committed). moc_*.cpp are moc 4.8.5's output for the
+    # signals and slots the exe's QMetaObjects list (tools/recon/shell16.py), so they are committed.
+    set(OGRE_QT "${OGRE_DL}/qt-4.8.5")
+    if(OGRE_TARGET STREQUAL "STUDIO" AND EXISTS "${OGRE_QT}/include")
+        ogre_prior_sources(studio_client GLOBS RobloxStudio/*.cpp)
+        # The images and the style sheet, read out of the original exe (tools/recon/qrc_exe.py; git-ignored).
+        if(EXISTS "${OGRE_DL}/studio_qrc/qrc_RobloxStudio.cpp")
+            target_sources(studio_client PRIVATE "${OGRE_DL}/studio_qrc/qrc_RobloxStudio.cpp")
+        endif()
+        target_include_directories(studio_client PRIVATE "${PROJECT_SOURCE_DIR}/Client/RobloxStudio"
+            "${PROJECT_SOURCE_DIR}/Client/ClientBase" "${PROJECT_SOURCE_DIR}/Client/Win"
+            "${PROJECT_SOURCE_DIR}/Client/Network"
+            "${PROJECT_SOURCE_DIR}/Client/Network/raknet/Source"
+            "${OGRE_QT}/include/QtCore" "${OGRE_QT}/include/QtGui" "${OGRE_QT}/include" "${OGRE_QT}/include/QtWebKit"
+            "${OGRE_QT}/include/QtNetwork" "${OGRE_QT}/include/QtXml")
+    endif()
 endif()
 
 # --- Executables ------------------------------------------------------------------------------------
@@ -501,6 +518,12 @@ function(ogre_executable NAME OUTPUT_NAME)
     if(OGRE_PRIOR_APP)
         target_link_libraries(${NAME} PRIVATE Log "${CMAKE_BINARY_DIR}/tbb.lib")
         add_dependencies(${NAME} tbb_implib vmprotect_implib)
+        if(NAME STREQUAL "studio" AND EXISTS "${OGRE_QT}/lib/QtCore4.lib")
+            foreach(q QtCore4 QtGui4 QtNetwork4 QtXml4 QtWebKit4)
+                target_link_libraries(${NAME} PRIVATE ${q}.lib)
+            endforeach()
+            target_link_options(${NAME} PRIVATE "/LIBPATH:${OGRE_QT}/lib")
+        endif()
         # The SDK's exports are __stdcall but undecorated, so bind the decorated import names to them.
         target_link_options(${NAME} PRIVATE "/LIBPATH:${CMAKE_BINARY_DIR}"
             "/ALTERNATENAME:__imp__VMProtectBeginMutation@4=__imp__VMProtectBeginMutation"

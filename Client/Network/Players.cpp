@@ -524,7 +524,7 @@ static Reflection::BoundFuncDesc<Players, boost::shared_ptr<RBX::Instance>(int)>
 static Reflection::BoundFuncDesc<Players, void(std::string)> func_setAbuseReportUrl(&Players::setAbuseReportUrl, "SetAbuseReportUrl", "url", Security::Roblox);
 static Reflection::BoundFuncDesc<Players, void(std::string)> func_setChatFilterUrl(&Players::setChatFilterUrl, "SetChatFilterUrl", "url", Security::Roblox);
 static Reflection::BoundFuncDesc<Players, void(std::string)> func_setBuildUserPermissionsUrl(&Players::setBuildUserPermissionsUrl, "SetBuildUserPermissionsUrl", "url", Security::Roblox);
-static Reflection::BoundFuncDesc<Players, boost::shared_ptr<RBX::Instance>(boost::shared_ptr<RBX::Instance>)> func_playerFromCharacter(&Players::getPlayerFromCharacter, "GetPlayerFromCharacter", "character", Security::None);
+static Reflection::BoundFuncDesc<Players, boost::shared_ptr<RBX::Instance>(boost::shared_ptr<RBX::Instance>)> func_playerFromCharacter(&Players::getPlayerFromCharacterLua, "GetPlayerFromCharacter", "character", Security::None);
 static Reflection::BoundFuncDesc<Players, boost::shared_ptr<RBX::Instance>(boost::shared_ptr<RBX::Instance>)> func_playerFromCharacterOld(&Players::playerFromCharacter_reflected, "playerFromCharacter", "character", Security::None, Reflection::Descriptor::Attributes::deprecated(func_playerFromCharacter));
 static Reflection::BoundFuncDesc<Players, boost::shared_ptr<RBX::Instance>(boost::shared_ptr<RBX::Instance>)> dep_playerFromCharacter(&Players::getPlayerFromCharacter_2013, "getPlayerFromCharacter", "character", Security::None, Reflection::Descriptor::Attributes::deprecated(func_playerFromCharacter));
 static Reflection::BoundFuncDesc<Players, void(std::string)> func_setSysStatsUrl(&Players::setSysStatsUrl, "SetSysStatsUrl", "url", Security::LocalUser);
@@ -634,8 +634,8 @@ boost::shared_ptr<RBX::Instance> Players::createLocalPlayer(int arg1)
 	return boost::shared_ptr<RBX::Instance>();
 }
 
-// STUB: PLAYER 0x00570e40
-// STUB: STUDIO 0x005d6f40
+// FUNCTION: PLAYER 0x00570e40
+// FUNCTION: STUDIO 0x005d6f40
 void Players::setAbuseReportUrl(std::string value)
 {
 	if (value.empty())
@@ -658,7 +658,7 @@ void Players::setBuildUserPermissionsUrl(std::string arg1)
 	STUB(0x5b81d0);
 }
 
-boost::shared_ptr<RBX::Instance> Players::getPlayerFromCharacter(boost::shared_ptr<RBX::Instance> arg1)
+boost::shared_ptr<RBX::Instance> Players::getPlayerFromCharacterLua(boost::shared_ptr<RBX::Instance> arg1)
 {
 	STUB(0x7f0000dd);
 	return boost::shared_ptr<RBX::Instance>();

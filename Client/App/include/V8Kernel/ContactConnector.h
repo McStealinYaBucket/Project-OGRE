@@ -34,6 +34,8 @@
 #include "V8Kernel/Pair.h"
 #include "V8Kernel/ContactParams.h"
 #include "G3D/Matrix3.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -44,6 +46,7 @@ namespace RBX {
 	class ContactConnector : public Connector
 	{
 		friend class GeoPairConnector;
+		friend class PolyConnector; friend class FaceVertexConnector; friend class FaceEdgeConnector; friend class EdgeEdgeConnector; friend class BallBallConnector; friend class BallBlockConnector; friend class BallVertexConnector; friend class BallEdgeConnector; friend class BallPlaneConnector;
 	public:
 		// C2 takes the contact params (12B copy at +172); defaulted so
 		// tests construct without material data (binary callers always
@@ -120,6 +123,27 @@ namespace RBX {
 		G3D::Vector3 frictionOffset;  // +252 (C2 zero).
 	public:
 		bool isIntersecting();
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void setBody(int id, Body* b) {
+			if (id == 0) {
+			geoPair.body0 = b;
+			}
+			else {
+			geoPair.body1 = b;
+			}
+			}
+		const ContactParams& getContactParams() const { return contactParams; }
+		void setContactParams(const ContactParams& params) { contactParams = params; }
+		float computeOverlap() {			// positive == bigger overlap
+			updateContactPoint();
+			return -contactPoint.length;
+			}
+		void getLengthNormalPosition(Vector3& position, Vector3& normal, float& length) {
+			position = contactPoint.position;
+			normal = contactPoint.normal;
+			length = contactPoint.length;
+			}
+	// --- end of 2016 members ---
 	};
 
 	// 2016 shape (first-party): no new members (D1 0x562FB4 empty);
@@ -167,3 +191,57 @@ namespace RBX {
 	};
 
 } // namespace RBX
+
+// 2016 text of classes the 2013 RTTI also has (wave 25)
+namespace RBX {
+////////////////////////////////////////////////////////////////////////////////
+
+	class BallBallConnector : public ContactConnector
+							, public Allocator<BallBallConnector>
+	{
+	private:
+		float radius0;
+		float radiusSum;
+
+	public:
+		BallBallConnector(Body* b0, Body* b1, const ContactParams& contactParams) 
+			: ContactConnector(b0, b1, contactParams)
+		{}
+
+		/*override*/ void updateContactPoint();
+		void setRadius(float r0, float r1) {
+			radius0 = r0;
+			radiusSum = r0 + r1;
+		}
+	};
+}
+namespace RBX {
+////////////////////////////////////////////////////////////////////////////////
+
+	class BallBlockConnector :	public ContactConnector, 
+								public Allocator<BallBlockConnector>
+	{
+	private:
+		float radius0;		// ball
+		Vector3 offset1;
+		NormalId normalId1;
+		GeoPairType geoPairType;
+
+		void computeBallPoint(PairParams& params);	
+		void computeBallEdge(PairParams& params);	
+		void computeBallPlane(PairParams& params);	
+
+	public:
+		BallBlockConnector(Body* b0, Body* b1, const ContactParams& contactParams) 
+			: ContactConnector(b0, b1, contactParams)
+		{}
+
+		/*override*/ void updateContactPoint();
+		void setBallBlock(float _radius0, const Vector3* _offset1, RBX::NormalId _normalID, GeoPairType _geoPairType) {
+			offset1 = *_offset1;
+			radius0 = _radius0;
+			normalId1 = _normalID;
+			geoPairType = _geoPairType;
+		}
+	};
+}

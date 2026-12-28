@@ -1,6 +1,6 @@
 """List files git would commit that are byte-identical to a file in the 2016 source (ref/src2016).
 
-CLAUDE.md: no part of the 2016 source may be committed. Run before every commit; it must print nothing.
+CLAUDE.md: adapted 2016 code may be committed, unmodified 2016 files may not. Run before every commit; it must print nothing.
     python3 -I tools/check_2016_copies.py            # checks `git ls-files --cached --others --exclude-standard`
 Exit status 1 when any copy is found. Only exact copies are caught; edited 2016 text is not.
 """

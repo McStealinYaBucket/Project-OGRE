@@ -1,3 +1,7 @@
+#include "Util/AsyncHttpQueue.h"
+#include "Network/ChatFilter.h"
+#include "V8DataModel/Humanoid.h"
+#include "V8DataModel/TeleportService.h"
 /* App/v8datamodel/Script.cpp -- October 2013 (full C1 port).
    Recon evidence: see V8DataModel/Script.h header comment (batches 730-771, MAC dbq24).
    Verbatim sources: Script ctor 0x1812DC (batch768 disasm), requestCode 0x182D00
@@ -91,8 +95,8 @@ namespace RBX {
 	}
 
 	// mac: 0x182DE2 (batch768:170-179): reference return.
-	// STUB: PLAYER 0x00669300
-	// STUB: STUDIO 0x0077a1f0
+	// FUNCTION: PLAYER 0x00669300
+	// FUNCTION: STUDIO 0x0077a1f0
 	const std::string& Script::requestHash()
 	{
 		if (scriptId.isNull())
@@ -113,7 +117,7 @@ namespace RBX {
 		int cost = Instance::getPersistentDataCost();
 		if (scriptId.isNull())
 		{
-			const ProtectedString* ps = &embeddedSource.source;
+			const ProtectedString* ps = &embeddedSource.source.get();
 			if (embeddedSource.ready && !embeddedSource.fresh)
 				ps = &ProtectedString::emptyString;
 			cost += computeStringCost(ps->getStringForImmediateUse());
@@ -260,7 +264,7 @@ namespace RBX {
 	std::string Script::EmbeddedSource::CalculateHash() const
 	{
 		MD5Hasher* hasher = MD5Hasher::create();
-		hasher->addData(source.getStringForImmediateUse());
+		hasher->addData(source.get().getStringForImmediateUse());
 		std::string result = hasher->toString();
 		delete hasher;
 		return result;
@@ -275,7 +279,7 @@ namespace RBX {
 	// discards the callback slot.
 	bool Script::EmbeddedSource::embeddedCodeIsReady(ScriptInformationProvider* sip)
 	{
-		if (source == Script::emptyScriptCode() || source == Script::getDefaultScriptCode())
+		if (source.get() == Script::emptyScriptCode() || source.get() == Script::getDefaultScriptCode())
 			return true;
 
 		if (!ready)
@@ -313,7 +317,7 @@ namespace RBX {
 	// mac: 0x182446 (batch770:426-499)
 	const ProtectedString& Script::EmbeddedSource::requestEmbeddedCode(ScriptInformationProvider* sip, Script* script)
 	{
-		if (source != Script::emptyScriptCode() && source != Script::getDefaultScriptCode())
+		if (source.get() != Script::emptyScriptCode() && source.get() != Script::getDefaultScriptCode())
 		{
 			if (embeddedCodeIsReady(sip) && fresh)
 			{

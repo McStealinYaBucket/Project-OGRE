@@ -58,7 +58,7 @@ namespace RBX {
 			: RigidJoint(p0, p1, c0, c1)
 		{}
 
-		virtual int getJointType() const { return WELD_JOINT; }
+		virtual JointType getJointType() const { return WELD_JOINT; }
 
 		// mac: 0x5A7E64 (247 bytes) -- NOT a predicate: this is the auto-joint
 		// FACTORY for the weld family and it returns a heap WeldJoint
@@ -90,7 +90,7 @@ namespace RBX {
 			: RigidJoint(p0, p1, c0, c1)
 		{}
 
-		virtual int getJointType() const { return SNAP_JOINT; }
+		virtual JointType getJointType() const { return SNAP_JOINT; }
 
 		// mac: 0x5A1C68.
 		static bool compatibleSurfaces(Primitive* p0, Primitive* p1, NormalId n0, NormalId n1);

@@ -11,6 +11,10 @@
 #include "Network/Players.h"
 #include "V8DataModel/ChatService.h"
 #include "V8DataModel/GameSettings.h"
+#include "Util/AsyncHttpQueue.h"
+#include "Network/ChatFilter.h"
+#include "V8DataModel/Humanoid.h"
+#include "V8DataModel/TeleportService.h"
 #include "V8DataModel/ModelInstance.h"
 #include "V8DataModel/PartInstance.h"
 #include "V8DataModel/CoreGuiService.h"
@@ -618,9 +622,9 @@ namespace RBX {
 		GameChatLine::BubbleColor mapped = ChatLine::BUBBLECOLOR_0;
 		switch (color)
 		{
-			case ChatService::Blue: mapped = ChatLine::BUBBLECOLOR_1; break;
-			case ChatService::Green: mapped = ChatLine::BUBBLECOLOR_2; break;
-			case ChatService::Red: mapped = ChatLine::BUBBLECOLOR_3; break;
+			case ChatService::CHAT_BLUE: mapped = ChatLine::BUBBLECOLOR_1; break;
+			case ChatService::CHAT_GREEN: mapped = ChatLine::BUBBLECOLOR_2; break;
+			case ChatService::CHAT_RED: mapped = ChatLine::BUBBLECOLOR_3; break;
 			default: break;
 		}
 
@@ -1223,12 +1227,11 @@ namespace RBX {
 					// build (the rect pin {0,0,1216,612}) + the render-CF
 					// containment + the velocity max-speed gate, then the
 					// mf6 bind install (0x5C3EAB).
-					RBX::Frustum frus = camera->frustum(G3D::Rect2D::xyxy(
-						0.0f, 0.0f, 1216.0f, 612.0f));
-					const G3D::CoordinateFrame renderCF = part->getRenderingCoordinateFrame();
+					RBX::Frustum frus = camera->frustum();
+					const G3D::CoordinateFrame renderCF = part->calcRenderingCoordinateFrame();
 					cc.flagDecay = frus.containsPoint(renderCF.translation);
 
-					const G3D::Vector3& velocity = part->getVelocity();
+					const G3D::Vector3& velocity = part->getVelocity().linear;
 					// the raw multiply/add order (0x5C3CD4-0x5C3CEE):
 					// xmm1 = y*y; xmm0 = x*x; xmm0 += xmm1; xmm1 = z*z;
 					// xmm1 += xmm0 -- z*z + (x*x + y*y).

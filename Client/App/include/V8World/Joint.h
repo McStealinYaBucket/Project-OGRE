@@ -12,13 +12,17 @@
    Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8world/Joint.h (path inferred) */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
 #include "G3D/CoordinateFrame.h"
+#include "decomp.h"
 #include "Util/NormalId.h"
 #include "Util/SpanningEdge.h"
 #include "V8World/Edge.h"
 
 #include <boost/intrusive/list.hpp>
+#include "Util/G3DCore.h"
+#include "Util/SurfaceType.h"
 
 namespace RBX {
 
@@ -30,7 +34,14 @@ namespace RBX {
 	typedef boost::intrusive::list_base_hook< boost::intrusive::tag<StepJointsStage> > StepJointsStageHook;
 	typedef boost::intrusive::list_base_hook< boost::intrusive::tag<MovingAssemblyStage> > MovingAssemblyStageHook;
 	class IMoving;
-	class IJointOwner {};	// 2013: empty, no vftable; JointInstance derives it at +0x78 (ctor 0x007fccd0)
+	class IJointOwner {
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+//- Joint* getJoint(void) {
+//- STUB(0x7d000010);
+//- return 0;
+//- }
+	// --- end of 2016 members ---
+};	// 2013: empty, no vftable; JointInstance derives it at +0x78 (ctor 0x007fccd0)
 	class Link;
 
 	class Joint : public Edge, public SpanningEdge, public StepJointsStageHook, public MovingAssemblyStageHook
@@ -77,19 +88,19 @@ namespace RBX {
 		// Predicate family (2016 header-inline shapes; binary names confirmed
 		// via EdgeBuffer assert strings :149/:150/:81. DELTA: type ranges from
 		// 2016 (order verified) -- Asserts-gated uses only in Release builds.
-		static int getJointType(const Edge* e) {
-			return isJoint(e) ? rbx_static_cast<const Joint*>(e)->getJointType() : (int)NO_JOINT;
+		static JointType getJointType(const Edge* e) {
+			return isJoint(e) ? rbx_static_cast<const Joint*>(e)->getJointType() : NO_JOINT;
 		}
 		static bool isGroundJoint(const Edge* e) {
-			int jt = getJointType(e);
+			JointType jt = getJointType(e);
 			return jt == FREE_JOINT || jt == ANCHOR_JOINT;
 		}
 		// FUNCTION: PLAYER 0x0071b640
 		// FUNCTION: STUDIO 0x007b7100
 		static bool isRigidJoint(const Edge* e) {
-			int jt = getJointType(e); return jt == WELD_JOINT || jt == SNAP_JOINT || jt == MANUAL_WELD_JOINT; }
+			JointType jt = getJointType(e); return jt == WELD_JOINT || jt == SNAP_JOINT || jt == MANUAL_WELD_JOINT; }
 		static bool isKinematicJoint(const Edge* e) {
-			int jt = getJointType(e);
+			JointType jt = getJointType(e);
 			return jt >= WELD_JOINT && jt <= MOTOR_6D_JOINT;
 		}
 		// ---- Joint's own virtuals, in 2013 vftable order (PLAYER 0x00b7252c,
@@ -101,13 +112,13 @@ namespace RBX {
 		// +0x2c align: asserts "0" at Joint.h:111 and returns an identity frame (ret 0xc).
 		// The 2013 assert strings (both targets) pin getJointType to line 106 and align to
 		// line 111, so these six are packed onto lines 106-111.
-		// FUNCTION: PLAYER 0x008210d0
-		// FUNCTION: STUDIO 0x009147a0
-		virtual int getJointType() const { RBXASSERT(0); return NO_JOINT; }
+		// STUB: PLAYER 0x008210d0
+		// STUB: STUDIO 0x009147a0
+		virtual JointType getJointType() const { RBXASSERT(0); return NO_JOINT; }
 		virtual bool isBreakable() const { return false; }  virtual bool isBroken() const { return false; }
 		virtual bool joinsFace(Primitive* p, NormalId faceId) const { return false; }  virtual bool isAligned() { return true; }
-		// FUNCTION: PLAYER 0x006d5230
-		// FUNCTION: STUDIO 0x007a0650
+		// STUB: PLAYER 0x006d5230
+		// STUB: STUDIO 0x007a0650
 		virtual G3D::CoordinateFrame align(Primitive* pMove, Primitive* pStay) { RBXASSERT(0); return G3D::CoordinateFrame(); }
 		// clang-format on
 		virtual void setPhysics() {}	// vtable+0x30, PLAYER 0x00528720 (empty, folded)
@@ -123,20 +134,20 @@ namespace RBX {
 		// FUNCTION: PLAYER 0x0071b680
 		// FUNCTION: STUDIO 0x007a0a50
 		static bool isSpringJoint(const Edge* e) {
-			int jt = getJointType(e);
+			JointType jt = getJointType(e);
 			return (jt >= ROTATE_JOINT && jt <= GLUE_JOINT) || jt == MANUAL_GLUE_JOINT;
 		}
 		// FUNCTION: PLAYER 0x0071b6c0
 		// FUNCTION: STUDIO 0x007b7140
 		static bool isMotorJoint(const Edge* e) {
-			int jt = getJointType(e); return jt >= MOTOR_1D_JOINT && jt <= MOTOR_6D_JOINT; }
+			JointType jt = getJointType(e); return jt >= MOTOR_1D_JOINT && jt <= MOTOR_6D_JOINT; }
 		// FUNCTION: PLAYER 0x00745c70
 		// FUNCTION: STUDIO 0x00886a90
 		static bool isKernelJoint(const Edge* e) {
 			return getJointType(e) == KERNEL_JOINT;
 		}
 		static bool isManualJoint(const Edge* e) {
-			int jt = getJointType(e);
+			JointType jt = getJointType(e);
 			return jt == MANUAL_WELD_JOINT || jt == MANUAL_GLUE_JOINT;
 		}
 		// mac: 0x5780CE (70B, batch218): first joint of type on prim (NULL if none).
@@ -178,8 +189,8 @@ namespace RBX {
 		const G3D::CoordinateFrame& getJointCoord1() const { return jointCoord1; }
 		// vtable+0x44. mac: 0x3D73A8 (batch271: base asserts !"Not Implemented"
 		// (Joint.h:183) and returns NULL; motor joints override).
-		// FUNCTION: PLAYER 0x006d5280
-		// FUNCTION: STUDIO 0x007a0570
+		// STUB: PLAYER 0x006d5280
+		// STUB: STUDIO 0x007a0570
 		virtual Link* resetLink() { RBXASSERT(!"Not Implemented"); return NULL; }
 
 
@@ -220,26 +231,30 @@ namespace RBX {
 
 	public:
 		NormalId getNormalId(int i) const;
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void setJointCoord(int i, const CoordinateFrame& c);
+		const CoordinateFrame& getJointCoord(int i) const {
+			return (i == 0) ? jointCoord0 : jointCoord1;
+			}
+		CoordinateFrame getJointWorldCoord(int i);
+		static bool FaceVerticesOverlapped( const Primitive* p0, size_t face0Id, const Primitive* p1, size_t face1Id, float adjustPartTolerance );
+		static bool FaceEdgesOverlapped( const Primitive* p0, size_t face0Id, const Primitive* p1, size_t face1Id, float adjustPartTolerance );
+		static bool findTouchingSurfacesConvex( const Primitive& p0, size_t& face0Id, const Primitive& p1, size_t& face1Id );
+		static bool compatibleForGlueAutoJoint( const Primitive& p0, size_t& face0Id, const Primitive& p1, size_t& face1Id );
+		static bool compatibleForWeldAutoJoint( const Primitive& p0, size_t& face0Id, const Primitive& p1, size_t& face1Id );
+		static bool compatibleForHingeAutoJoint( const Primitive& p0, size_t& face0Id, const Primitive& p1, size_t& face1Id );
+		static bool compatibleForStudAutoJoint( const Primitive& p0, size_t& face0Id, const Primitive& p1, size_t& face1Id );
+		static bool inCompatibleForAnyJoint( const Primitive& p0, size_t& face0Id, const Primitive& p1, size_t& face1Id );
+		static bool positionedForStudAutoJoint( const Primitive& p0, size_t& face0Id, const Primitive& p1, size_t& face1Id );
+		static SurfaceType getSurfaceTypeFromNormal( const Primitive& primitive, const NormalId& normalId );
+	// --- end of 2016 members ---
 	};
 
 	// mac: 0x578875 (53B, batch228): max sort size across both prims.
 	// Free function per the mangling (not a member).
 	unsigned int getJointSize2(const Joint* joint);
 
-	class ManualWeldJoint : public Joint
-	{
-	public:
-		ManualWeldJoint()
-			: Joint()
-		{}
-		ManualWeldJoint(Primitive* p0, Primitive* p1,
-			const G3D::CoordinateFrame& c0, const G3D::CoordinateFrame& c1)
-			: Joint(p0, p1, c0, c1)
-		{}
-
-		virtual int getJointType() const { return MANUAL_WELD_JOINT; }
-	};
-
+	// ManualWeldJoint: V8World/WeldJoint.h (it derives from WeldJoint)
 	// mac: 0x575CA0 / 0x575B7C (112B each, batch218): single-prim joints,
 	// Joint(prim, NULL, identity, identity). DELTA: binary C2s also set the
 	// +32 secondary (SpanningEdge) vptr -- MI secondary unmapped in-tree
@@ -249,7 +264,7 @@ namespace RBX {
 	public:
 		explicit AnchorJoint(Primitive* prim);
 
-		virtual int getJointType() const { return ANCHOR_JOINT; }
+		virtual JointType getJointType() const { return ANCHOR_JOINT; }
 		static bool isAnchorJoint(const Joint* j) {
 			return j->getJointType() == ANCHOR_JOINT;
 		}
@@ -260,7 +275,7 @@ namespace RBX {
 	public:
 		explicit FreeJoint(Primitive* prim);
 
-		virtual int getJointType() const { return FREE_JOINT; }
+		virtual JointType getJointType() const { return FREE_JOINT; }
 		static bool isFreeJoint(const Joint* j) {
 			return j->getJointType() == FREE_JOINT;
 		}

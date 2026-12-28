@@ -8,6 +8,10 @@
 #include "Util/Http.h"
 #include "Util/standardout.h"
 #include "Network/Players.h"
+#include "Util/AsyncHttpQueue.h"
+#include "Network/ChatFilter.h"
+#include "V8DataModel/Humanoid.h"
+#include "V8DataModel/TeleportService.h"
 
 DECOMP_SIZE_ASSERT(RBX::GuiService, 0xc0);
 
@@ -105,8 +109,8 @@ namespace RBX {
 
 namespace RBX {
 
-	// FUNCTION: PLAYER 0x00693d60
-	// FUNCTION: STUDIO 0x00857070
+	// STUB: PLAYER 0x00693d60
+	// STUB: STUDIO 0x00857070
 	bool GuiService::shouldPreemptCurrentDialog(DialogWrapper* newDialog) const
 	{
 		if (currentDialog == NULL)
@@ -129,8 +133,8 @@ namespace RBX {
 			return false;
 		}
 	}
-	// FUNCTION: PLAYER 0x00693e20
-	// FUNCTION: STUDIO 0x00857130
+	// STUB: PLAYER 0x00693e20
+	// STUB: STUDIO 0x00857130
 	bool GuiService::getModalDialogStatus() const
 	{
 		if (currentDialog == NULL)
@@ -273,8 +277,8 @@ namespace RBX {
 		openUrlWindow(url);
 	}
 
-	// FUNCTION: PLAYER 0x0069b310
-	// FUNCTION: STUDIO 0x0085cfb0
+	// STUB: PLAYER 0x0069b310
+	// STUB: STUDIO 0x0085cfb0
 	bool GuiService::showWaitingDialog(CenterDialogType type)
 	{
 		RBXASSERT(currentDialog == NULL);

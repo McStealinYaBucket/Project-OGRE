@@ -1,57 +1,118 @@
-/* App/v8datamodel/TouchTransmitter.cpp -- October 2013 RBX::TouchTransmitter.
-   See include/V8DataModel/TouchTransmitter.h for the disassembly evidence
-   (ctor 0x4E2FAA, checkTouch 0x4E3296, checkUntouch 0x4E32C2).
-
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/TouchTransmitter.cpp */
-
+/* TouchTransmitter.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 
 #include "V8DataModel/TouchTransmitter.h"
+#include "V8DataModel/Workspace.h"
+
+#include "decomp.h"
+
+
+// Reflection descriptors, from the 2013 initializers
+namespace RBX {
+}
 
 namespace RBX {
-	const char* const sTouchTransmitter = "TouchTransmitter";
+	const char *const sTouchTransmitter = "TouchTransmitter";
 
-	// mac: 0x4E2FAA.  The four vtable fixups, the reflection class-descriptor
-	// touch and the Diagnostics::Countable increment are all done by
-	// DescribedCreatable's own constructor, so they do not appear here.
-	// STUB: PLAYER 0x0081c590
-	// STUB: STUDIO 0x00911870
-	TouchTransmitter::TouchTransmitter()
-		: debouncer(new TouchDebouncer)
+	// This class encapsulates the de-bouncing of duplicate touch/untouch events.
+	// Note that there is a minor potential for memory leak, but not much. If a Part
+	// gets a bunch of touch events and then never any more, then it will keep the
+	// vector filled with old data until it is destroyed.
+	class TouchDebouncer
 	{
-		// mac: 0x4E313F: setName(std::string("TouchInterest")).  This is the
-		// last thing the ctor does, and it is the DEFAULT NAME a brand new
-		// TouchTransmitter carries.
+		struct Item
+		{
+			weak_ptr<PartInstance> other;
+			TouchPair::Type lastType;
+			RBX::Time expireTime;
+		};
+		std::vector<Item> items;
+		boost::mutex mutex;
+
+	public:
+		// This function in O(n), but that is probably the best compromise for
+		// performance. 1) The list will be small for most parts. 2) Managing
+		// expirations for a hash set is much more complicated. Here we just
+		// test for expiration during the sweep. Another edge case could occur
+		// if old objects pile up at the end of the vector. However, a new touch
+		// object always causes a full sweep of the vector, so this edge case
+		// can't lead to an indefinite leak: It will be small and finite
+		bool checkTouch(const shared_ptr<PartInstance>& other, TouchPair::Type type)
+		{
+			const boost::mutex::scoped_lock lock(mutex);
+
+			// Expire after 5 seconds - a reasonably long time for network lag
+			static const RBX::Time::Interval expiration = RBX::Time::Interval(5);
+
+			const RBX::Time now = RBX::Time::nowFast();
+
+			for (size_t i = 0; i < items.size(); )
+			{
+				Item& item = items[i];
+				if (item.other.lock() == other)
+				{
+					item.expireTime = now + expiration;
+					if (item.lastType != type)
+					{
+						item.lastType = type;
+						//RBX::StandardOut::singleton()->printf(RBX::MESSAGE_INFO, "Touch accepted");
+						return true;
+					}
+					else
+					{
+						//RBX::StandardOut::singleton()->printf(RBX::MESSAGE_INFO, "Touch rejected");
+						// Rejected!
+						return false;
+					}
+				}
+				else if (now > item.expireTime)
+				{
+					//RBX::StandardOut::singleton()->printf(RBX::MESSAGE_INFO, "Touch expired");
+					// fast-delete the entry
+					if (i < items.size() - 1)
+						item = items[items.size() - 1];
+					items.resize(items.size() - 1);
+					// don't increment i
+				}
+				else
+					++i;
+			}
+
+			// No entry found. Add one:
+			Item item = { other, type, now + expiration };
+			items.push_back(item);
+			return true;
+		}
+	};
+
+	// STUB: PLAYER 0x0081c590
+// STUB: STUDIO 0x00911870
+TouchTransmitter::TouchTransmitter()
+		:touchDebouncer(new TouchDebouncer())
+	{
 		setName("TouchInterest");
 	}
-
-	// mac: 0x4E31DC.  Deletes the debouncer (the out-of-line
-	// boost::scoped_ptr<TouchDebouncer>::~scoped_ptr at 0x4E3C66, which in
-	// turn runs std::vector<Item>::~vector at 0x4E3CA0).
 	TouchTransmitter::~TouchTransmitter()
 	{
-		delete debouncer;
 	}
 
-	// mac: 0x4E3296 (43 bytes) -- `mov eax,[this+5Ch]; ... mov [esp+8],0; jmp check`
-	bool TouchTransmitter::checkTouch(const shared_ptr<PartInstance>& part)
+	bool TouchTransmitter::checkTouch(const shared_ptr<PartInstance>& other)
 	{
-		return debouncer->check(part, TouchPair::Touched);
+		return touchDebouncer->checkTouch(other, TouchPair::Touch);
 	}
-
-	// mac: 0x4E32C2 (43 bytes) -- identical, with the immediate 1
-	bool TouchTransmitter::checkUntouch(const shared_ptr<PartInstance>& part)
+	bool TouchTransmitter::checkUntouch(const shared_ptr<PartInstance>& other)
 	{
-		return debouncer->check(part, TouchPair::Untouched);
+		return touchDebouncer->checkTouch(other, TouchPair::Untouch);
 	}
 }
 
-using namespace RBX;
 
-REFLECTION_BEGIN();
-REFLECTION_END();
+// Randomized Locations for hackflags
+namespace RBX 
+{ 
+    namespace Security
+    {
 
-// Class registrar (see Instance.cpp/Service.cpp note).
-namespace RBX {
-
-}
+    };
+};

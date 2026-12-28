@@ -1,13 +1,21 @@
+/* Effect.h -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2008 ROBLOX Corporation, All Rights Reserved */
+#include "Reflection/Reflection.h"
 #pragma once
 
-// V8DataModel/Effect.h -- October 2013: the marker base of the rendered effects (2016 name). A vptr and a virtual
-// destructor (0x009db820 STUDIO); Light keeps it at +0x60.
+// Common base class for graphical effect "nuggets"
+
 namespace RBX {
 
 	class Effect
 	{
+
 	public:
-		virtual ~Effect() {}
+		Effect();
+		virtual ~Effect();
+
+
+		
 	};
 
-} // namespace RBX
+} // namespace

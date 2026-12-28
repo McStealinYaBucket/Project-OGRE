@@ -1,33 +1,45 @@
-/* V8DataModel/ExtrudedPartInstance.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<ExtrudedPartInstance, PartInstance> 0x344628; display literal "TrussPart" (replaces 0-byte stub);
-     sExtrudedPartInstance = "TrussPart" (s-var VALUE is the Lua name; C++ name stays short).
-   TODO: full decompile (geometry/param surface).
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/ExtrudedPartInstance.h */
+/* ExtrudedPartInstance.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2009 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
+#include "Util/G3DCore.h"
+#include "V8Tree/Instance.h"
 
 #include "V8DataModel/PartInstance.h"
 
 namespace RBX {
 
-	extern const char* const sExtrudedPart;
+extern const char* const sExtrudedPart;
 
-	class ExtrudedPartInstance
-		: public DescribedCreatable<ExtrudedPartInstance, PartInstance, sExtrudedPart>
+class ExtrudedPartInstance
+	: public DescribedCreatable<ExtrudedPartInstance, PartInstance, sExtrudedPart>
+{
+private:
+	typedef DescribedCreatable<ExtrudedPartInstance, PartInstance, sExtrudedPart> Super;
+public:
+	ExtrudedPartInstance();
+	~ExtrudedPartInstance();
+
+	enum VisualTrussStyle
 	{
-	public:
-		enum VisualTrussStyle
-		{
-			FULL_ALTERNATING_CROSS_BEAM = 0,
-			BRIDGE_STYLE_CROSS_BEAM = 1,
-			NO_CROSS_BEAM = 2,
-		};
-
-		ExtrudedPartInstance() {}
-
-	public:
-		RBX::ExtrudedPartInstance::VisualTrussStyle getVisualTrussStyle() const;
-		void setVisualTrussStyle(RBX::ExtrudedPartInstance::VisualTrussStyle value);
+		FULL_ALTERNATING_CROSS_BEAM = 0, //classic style
+		BRIDGE_STYLE_CROSS_BEAM,
+		NO_CROSS_BEAM,
+		//OnlyInternalCrossBeam
 	};
 
-} // namespace RBX
+	static const Reflection::EnumPropDescriptor<ExtrudedPartInstance, VisualTrussStyle> prop_styleXml;
+ 
+	/*override*/ virtual PartType getPartType() const { return TRUSS_PART; }
+	/*override*/ virtual const Vector3& getMinimumUiSize() const;
+	/*override*/ virtual Faces getResizeHandleMask() const;
+	/*override*/ virtual int getResizeIncrement() const;
+	/*override*/ virtual void setPartSizeXml(const Vector3& rbxSize);
+
+	void			 setVisualTrussStyle(VisualTrussStyle value);
+	VisualTrussStyle getVisualTrussStyle() const { return visualTrussStyle; }
+private:
+	VisualTrussStyle visualTrussStyle;
+};
+
+} // namespace

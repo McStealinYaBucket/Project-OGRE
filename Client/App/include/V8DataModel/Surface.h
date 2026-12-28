@@ -1,26 +1,68 @@
-/* V8DataModel/Surface.h -- October 2013, minimal: only what PartInstance::getSurface needs.
-   Shape from the 2016 header (partInstance, surfId); 2013 evidence: PartInstance::getSurface
-   0x0071c220 returns it through the hidden pointer and builds it with the out-of-line
-   Surface(PartInstance*, NormalId) at 0x009b1a20 (folded by /OPT:ICF with RakNet's
-   RangeNode<uint24_t> ctor: two dword stores, `ret 8`). No 2013 __FILE__ names Surface.h, so
-   the path follows the 2016 tree. */
+/* Surface.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
 
+// NOTE: both Surface.h and Surfaces.h
+
+#include "V8World/Controller.h"
+#include "Util/SurfaceType.h"
 #include "Util/NormalId.h"
+
+class XmlElement;
 
 namespace RBX {
 
 	class PartInstance;
+	class IReferenceBinder;
+
+	namespace Reflection
+	{
+		class PropertyDescriptor;
+	}
 
 	class Surface
 	{
 	private:
-		PartInstance* partInstance;  // 0x00
-		NormalId surfId;             // 0x04
+		PartInstance*				partInstance;
+		NormalId					surfId;
 
 	public:
-		Surface(PartInstance* partInstance, NormalId surfId);
+		void flat();
+
+		Surface();
+
+		Surface(
+			PartInstance* partInstance,
+			NormalId surfId
+			);
+
+		Surface(const Surface& lhs);
+
+		PartInstance* getPartInstance() {return partInstance;}
+		const PartInstance* getConstPartInstance() const {return partInstance;}
+		NormalId getNormalId() const {return surfId;}
+
+		SurfaceType getSurfaceType() const;
+		void setSurfaceType(SurfaceType type);
+
+		LegacyController::InputType getInput() const;
+		void setSurfaceInput(LegacyController::InputType inputType);
+
+		float getParamA() const;
+		float getParamB() const;
+		void setParamA(float _paramA);
+		void setParamB(float _paramB);
+
+		void toggleSurfaceType();
+
+		static const Reflection::PropertyDescriptor& getSurfaceTypeStatic(NormalId face);
+		static const Reflection::PropertyDescriptor& getSurfaceInputStatic(NormalId face);
+		static const Reflection::PropertyDescriptor& getParamAStatic(NormalId face);
+		static const Reflection::PropertyDescriptor& getParamBStatic(NormalId face);
+
+		static bool isSurfaceDescriptor(const Reflection::PropertyDescriptor& desc);
+		static void registerSurfaceDescriptors();
 	};
 
-} // namespace RBX
+} // namespace

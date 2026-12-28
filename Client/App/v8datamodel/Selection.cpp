@@ -10,7 +10,7 @@ namespace RBX { RBX_REGISTER_CLASS(RBX::Selection); }
 namespace RBX {
 
 // FUNCTION: PLAYER 0x0086b070
-// STUB: STUDIO 0x0079f000
+// FUNCTION: STUDIO 0x0079f000
 Selection::Selection()
 	: selection(Instances())
 {
@@ -34,7 +34,7 @@ void Selection::connect(Instance* instance)
 }
 
 // FUNCTION: PLAYER 0x00868d20
-// STUB: STUDIO 0x0079d1b0
+// FUNCTION: STUDIO 0x0079d1b0
 void Selection::disconnect(Instance* instance) {
 	// The map owns one ancestry connection per selected instance.
 	// erase() follows disconnect(), matching the 2013 call order.

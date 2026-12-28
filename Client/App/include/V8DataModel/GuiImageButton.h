@@ -77,6 +77,9 @@ namespace RBX {
 		GuiDrawImage drawImage;
 		// +0x390/+228dw.
 		int imageState;
+
+	private:
+		char m_unplaced[16];		// 2013 size (operator new); fields not placed
 	};
 
 } // namespace RBX

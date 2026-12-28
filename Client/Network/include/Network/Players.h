@@ -24,6 +24,8 @@
 #include <string>
 #include "V8DataModel/ChatOption.h"
 #include "V8DataModel/FriendService.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RakNet {
 	struct SystemAddress;
@@ -31,6 +33,9 @@ namespace RakNet {
 }
 
 namespace RBX {
+// wave 25 fwd
+class DataModel; class Mouse; class Backpack; class SpawnLocation; class ModelInstance; class PartInstance; class Primitive; class Adorn; class ServiceProvider;
+
 namespace Network {
 
 	class ConcurrentRakPeer;
@@ -91,6 +96,10 @@ namespace Network {
 		boost::scoped_ptr<worker_thread> requestProcessor; // 0x8
 	public:
 		AbuseReporter(std::string abuseUrl);
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void add(AbuseReport& r, shared_ptr<Player> reportingPlayer, const std::list<ChatMessage>& chatHistory);
+		static worker_thread::work_result processRequests(shared_ptr<data> _data, std::string abuseUrl);
+	// --- end of 2016 members ---
 	};
 
 	extern const char* const sPlayers;
@@ -151,6 +160,7 @@ namespace Network {
 		// mac: 0x898962 helper: resolve a player from a character instance.
 		// Stubbed (network unported) -- returns 0.
 		static int playerFromCharacter(const shared_ptr<Instance>& character);
+		static Player* getPlayerFromCharacter(RBX::Instance* character);
 
 		// Sound era (0x244B9A): local-player detection stub.
 		static const Instance* findConstLocalPlayer(const Instance* context);
@@ -252,7 +262,7 @@ namespace Network {
 		void setAbuseReportUrl(std::string arg1);
 		void setChatFilterUrl(std::string arg1);
 		void setBuildUserPermissionsUrl(std::string arg1);
-		boost::shared_ptr<RBX::Instance> getPlayerFromCharacter(boost::shared_ptr<RBX::Instance> arg1);
+		boost::shared_ptr<RBX::Instance> getPlayerFromCharacterLua(boost::shared_ptr<RBX::Instance> arg1);
 		boost::shared_ptr<RBX::Instance> playerFromCharacter_reflected(boost::shared_ptr<RBX::Instance> arg1);
 		boost::shared_ptr<RBX::Instance> getPlayerFromCharacter_2013(boost::shared_ptr<RBX::Instance> arg1);
 		void setSysStatsUrl(std::string arg1);
@@ -264,6 +274,98 @@ namespace Network {
 		void setChatOption(RBX::Network::Players::ChatOption arg1);
 		bool getClassicChat() const;
 		bool getBubbleChat() const;
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		// Unfortunately the RakNet enums are not accessible via the Players class, so this identical enum is created
+			// and mapped in PluginInterfaceAdapter::OnReceive.  - Tim
+			enum ReceiveResult
+			{
+			// The plugin used this message and it shouldn't be given to the user.
+			PLAYERS_STOP_PROCESSING_AND_DEALLOCATE=0,
+			// The plugin is going to hold on to this message.  Do not deallocate it but do not pass it to other plugins either.
+			PLAYERS_STOP_PROCESSING,
+			};
+		const boost::intrusive_ptr<GuidItem<Instance>::Registry>& getGuidRegistry();
+		void raiseChatMessageSignal(const ChatMessage& message);
+		void raisePlayerChattedSignal(const ChatMessage& message);
+		void loadLocalPlayerGuis();
+		void gotBlockUserSuccess(std::string response, bool blockUser, int blockerUserId, int blockeeUserId, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void gotBlockUserError(std::string error, bool blockUser, int blockerUserId, int blockeeUserId, boost::function<void(std::string)> errorFunction);
+		static void onReceivedRawGetUserIdSuccess(weak_ptr<DataModel> weakDataModel, std::string response, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		static void onReceivedRawGetUserIdError(weak_ptr<DataModel> weakDataModel, std::string error, boost::function<void(std::string)> errorFunction);
+		static void onReceivedRawGetUserNameSuccess(weak_ptr<DataModel> weakDataModel, std::string response, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		static void onReceivedRawGetUserNameError(weak_ptr<DataModel> weakDataModel, std::string error, boost::function<void(std::string)> errorFunction);
+		void serverMakeBlockUserRequest(bool blockUser, int blockerUserId, int blockeeUserId, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void clientReceiveBlockUserFinished(int blockerUserId, int blockeeUserId, std::string errorString);
+		void internalBlockUser(int blockerUserId, int blockeeUserId, bool isBlocking, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		//- ReceiveResult OnReceiveChat(Player* sourceValidation, RakNet::RakPeerInterface* peer, RakNet::Packet* packet, unsigned char chatType);
+		//- ReceiveResult OnReceiveReportAbuse(Player* source, RakNet::RakPeerInterface* peer, RakNet::Packet* packet);
+		bool superSafeOn() const;
+		void resetLocalPlayer();
+		Player* getLocalPlayer() {return localPlayer.get();}
+		const Player* getConstLocalPlayer() const {return localPlayer.get();}
+		void getUserIdFromName(std::string userName, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void getNameFromUserId(int userId, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void getFriends(int userId, boost::function<void(shared_ptr<Instance>) > resumeFunction, boost::function<void(std::string)> errorFunction);
+		static void setAppearanceParent(shared_ptr<Instance> model, weak_ptr<Instance> instance);
+		//- static void doLoadAppearance(AsyncHttpQueue::RequestResult result, shared_ptr<Instances> instances, std::string contentDescription, shared_ptr<ModelInstance> model, shared_ptr<int> amountToLoad, boost::function<void (shared_ptr<Instance>)> resumeFunction, boost::function<void (std::string)> errorFunction);
+		static void doMakeAccoutrementRequests(std::string response, weak_ptr<DataModel> dataModel, shared_ptr<ModelInstance> model, boost::function<void (shared_ptr<Instance>)> resumeFunction, boost::function<void (std::string)> errorFunction);
+		static void makeAccoutrementRequests(std::string *response, std::exception *err, weak_ptr<DataModel> dataModel, shared_ptr<ModelInstance> model, boost::function<void (shared_ptr<Instance>)> resumeFunction, boost::function<void (std::string)> errorFunction);
+		void getCharacterAppearance(int userId, boost::function<void (shared_ptr<Instance>)> resumeFunction, boost::function<void (std::string)> errorFunction);
+		int getPreferredPlayers() const;
+		void setPreferredPlayers(int value);
+		void setGoldenHashes(const std::string& windowsHash, const std::string& macHash, const std::string& windowsPlayerBetaHash);
+		static void setGoldenHashes2(const std::set<std::string>& hashes);
+		//- static void setGoldMemHashes(const MemHashConfigs& hashes);
+		bool hasLeaderboardKey(const std::string& key) const;
+		boost::unordered_set<std::string>::const_iterator beginLeaderboardKey() const;
+		boost::unordered_set<std::string>::const_iterator endLeaderboardKey() const;
+		void setNonSuperSafeChatForAllPlayersEnabled(bool enabled);
+		bool getNonSuperSafeChatForAllPlayersEnabled() const;
+		void gamechat(const std::string& message);
+		void reportAbuse(Player* player, const std::string& comment);
+		std::list<ChatMessage>::const_iterator chatHistory_begin() { return chatHistory.begin(); }
+		std::list<ChatMessage>::const_iterator chatHistory_end() { return chatHistory.end(); }
+		bool canReportAbuse() const;
+		bool hasBuildUserPermissionsUrl() const;
+		std::string getBuildUserPermissionsUrl(int playerId) const;
+		bool getShouldAutoSpawnCharacter() const;
+		void blockUser(int blockerUserId, int blockeeUserId, 
+			boost::function<void(std::string)> resumeFunction = boost::function<void(bool)>(), 
+			boost::function<void(std::string)> errorFunction = boost::function<void(std::string)>());
+		void unblockUser(int blockerUserId, int blockeeUserId,
+			boost::function<void(std::string)> resumeFunction = boost::function<void(bool)>(), 
+			boost::function<void(std::string)> errorFunction = boost::function<void(std::string)>());
+		//- void buildClientRegion(Region2& clientRegion);
+		void renderDPhysicsRegions(Adorn* adorn);
+		static RBX::SystemAddress findLocalSimulatorAddress(const RBX::Instance* context);
+		static ModelInstance* findLocalCharacter(RBX::Instance* context);
+		static shared_ptr<Player> findAncestorPlayer(const RBX::Instance* context);
+		static shared_ptr<Player> findPlayerWithAddress(const RBX::SystemAddress& playerAddres, const RBX::Instance* context);
+		static int getPlayerCount(const RBX::Instance* context);
+		static bool getDistributedPhysicsEnabled();
+		//- static RBX::Network::GameMode getGameMode(const RBX::Instance* context)
+//- {
+//- STUB(0x7d0000d9);
+//- return RBX::Network::GameMode();
+//- }
+		//- static RBX::Network::GameMode getGameMode(const RBX::Instance* context, const int placeID)
+//- {
+//- STUB(0x7d0000d8);
+//- return RBX::Network::GameMode();
+//- }
+		static bool isCloudEdit(const RBX::Instance* context);
+		bool hashMatches(const std::string& hash);
+		static unsigned int checkGoldMemHashes(const std::vector<unsigned int>& hashes);
+		void disconnectPlayer(int userId, int reason);
+		void disconnectPlayerLocal(int userId, int reason);
+		bool getUseCoreScriptHealthBar();
+		void disconnectPlayer(Instance& instance, int userId, int reason);
+		void addChatMessage(const ChatMessage& message);
+		void checkChat(const std::string& message);
+		//- void sendFilteredChatMessageSignalHelper(const RakNet::SystemAddress& systemAddress,
+//- const shared_ptr<RakNet::BitStream>& baseData, const shared_ptr<Instance> sourceInstance, shared_ptr<ChatMessage> chatEvent, const ChatFilter::Result& response);
+		void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider);
+	// --- end of 2016 members ---
 	};
 
 } // namespace Network

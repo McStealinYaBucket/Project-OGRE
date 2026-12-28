@@ -1,19 +1,46 @@
-/* App/v8datamodel/RightAngleRampInstance.cpp -- October 2013 STUB. TODO: full decompile. */
-
+/* RightAngleRampInstance.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2009 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 
 #include "V8DataModel/RightAngleRampInstance.h"
+#include "V8World/RightAngleRampPoly.h"
+#include "V8World/Primitive.h"
 
+#include "decomp.h"
+
+
+// Reflection descriptors, from the 2013 initializers
 namespace RBX {
-	const char* const sRightAngleRamp = "RightAngleRampPart";
 }
 
-using namespace RBX;
+#ifdef _PRISM_PYRAMID_
 
-REFLECTION_BEGIN();
-REFLECTION_END();
+namespace RBX
+{
+const char* const  sRightAngleRamp = "RightAngleRampPart";
 
-// Class registrar (see Instance.cpp/Service.cpp note).
-namespace RBX {
+using namespace Reflection;
 
+const char* category_RightAngleRamp = "Part ";
+static const Vector3 InitialRightAngleRampPartSize = Vector3(4.0, 4.0, 2.0);
+
+RightAngleRampInstance::RightAngleRampInstance() : DescribedNonCreatable<RightAngleRampInstance, PartInstance, sRightAngleRamp>(InitialRightAngleRampPartSize)
+{
+	setName("RightAngleRamp");
+	Primitive* myPrim = this->getPartPrimitive();
+	myPrim->setGeometryType(Geometry::GEOMETRY_RIGHTANGLERAMP);
+	myPrim->setSurfaceType(NORM_X_NEG, UNIVERSAL);
+	myPrim->setSurfaceType(NORM_Y_NEG, UNIVERSAL);
+	myPrim->setSurfaceType(NORM_Y, NO_SURFACE);
+
+	shouldRenderSetDirty();
 }
+
+RightAngleRampInstance::~RightAngleRampInstance()
+{
+}
+
+
+}//namespace
+
+#endif // _PRISM_PYRAMID_

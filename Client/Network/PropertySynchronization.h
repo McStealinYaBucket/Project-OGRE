@@ -11,6 +11,8 @@
 #include "Util/Guid.h"
 #include "decomp.h"
 #include <boost/unordered_map.hpp>
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 namespace Network {
@@ -56,6 +58,21 @@ public:
 	int version;
 	RBX::Time expiration;
 	Item() : version(0) {}
+
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		typedef boost::unordered_map<PropertyKey, Item> Map;
+		//- Base(RBX::Time::Interval expirationTime):expirationTime(expirationTime) {
+//- STUB(0x7d00000c);
+//- }
+		size_t itemCount() const {
+	STUB(0x7d00000b);
+	return size_t();
+}
+		void expireItems()
+			{
+	STUB(0x7d00000a);
+}
+	// --- end of 2016 members ---
 };
 
 class MasterItem : public Item
@@ -119,8 +136,8 @@ public:
 	void expireItems() { Super::expireItems(); }
 	size_t itemCount() const { return Super::itemCount(); }
 
-	// FUNCTION: PLAYER 0x00578a70
-	// FUNCTION: STUDIO 0x00657d20
+	// STUB: PLAYER 0x00578a70
+	// STUB: STUDIO 0x00657d20
 	void onPropertyChanged(Reflection::ConstProperty prop)
 	{
 		std::pair<Map::iterator, bool> pair = map.insert(Map::value_type(detail::PropertyKey(prop), detail::MasterItem()));
@@ -193,6 +210,13 @@ public:
 	}
 
 	void setExpiration(RBX::Time::Interval expirationTime) { this->expirationTime = expirationTime; }
+
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		// Call this function when the master is about to send a property.
+			// The returned value specifies if a version reset message should
+			// be sent to the slave
+			typedef enum { SendVersionReset, DontSendVersionReset } PropertySendResult;
+	// --- end of 2016 members ---
 };
 
 } // namespace PropSync

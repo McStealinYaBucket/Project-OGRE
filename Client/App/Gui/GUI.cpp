@@ -1,3 +1,9 @@
+#include "FastLog.h"
+#include "V8DataModel/GuiRoot.h"
+#include "Gui/Layout.h"
+#include "Gui/RelativePanel.h"
+#include "Gui/TopMenuBar.h"
+LOGGROUP(GuiTargetLifetime)
 /* App/gui/GUI.cpp -- October 2013 (thirteenth-era render family on the
    twelfth-era landing: the GuiItem focus
    machinery + the UnifiedWidget process family).  Evidence: batch781
@@ -22,11 +28,8 @@
 #include "Gui/GUI.h"
 #include "Gui/UnifiedWidget.h"
 #include "Gui/TextDisplay.h"
-
 namespace RBX {
-
 	// -- GuiItem support members --
-
 	// mac: 0x5CD184 (84B, batch784; const per mangle __ZNK3RBX7GuiItem12getGuiParentEv):
 	// returns the Instance-tree parent when it isA<GuiItem>.
 	GuiItem* GuiItem::getGuiParent() const
@@ -38,7 +41,6 @@ namespace RBX {
 		}
 		return NULL;
 	}
-
 	// mac: 0x5CD1D8 / 0x5CD23C (batch785): children[index] + isA<GuiItem>.
 	// The binary reads the vector raw (no bound check); getChild(vector
 	// operator[]) is the same unchecked read.
@@ -51,7 +53,6 @@ namespace RBX {
 		}
 		return NULL;
 	}
-
 	const GuiItem* GuiItem::getGuiItem(int index) const
 	{
 		const Instance* child = getChild((size_t)index);
@@ -61,7 +62,6 @@ namespace RBX {
 		}
 		return NULL;
 	}
-
 	// mac: 0x5CF196 (61B, batch785): notify slot 32 when the +96 px is live,
 	// then write the px to 0 and release the +100 control block -- the
 	// same write-then-release order a shared_ptr reset performs.
@@ -960,3 +960,149 @@ namespace RBX {
 // 2013 has these too (named by the iOS build; bodies start from the 2016 source).
 namespace RBX {
 }
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+
+#include "decomp.h"
+namespace RBX {
+//- const Color4& GuiItem::disabledFill()		     {
+//- STUB(0x7d000054);
+//- static Color4 value; return value;
+//- }
+
+//- const Color4& GuiItem::translucentDebugBackdrop(){
+//- STUB(0x7d000053);
+//- static Color4 value; return value;
+//- }
+
+//- GuiItem::GuiItem()
+//- {
+//- STUB(0x7d000131);
+//- }
+
+//- GuiItem::~GuiItem()
+//- {
+//- STUB(0x7d000130);
+//- }
+
+//- Rect GuiItem::getMyRect(Canvas canvas) const
+//- {
+//- STUB(0x7d000050);
+//- }
+
+//- Vector2 Canvas::toPixelSize(const Vector2& percent) const		// std screen is 100% wide and 75% tall
+//- {
+//- STUB(0x7d00004f);
+//- }
+
+//- int Canvas::normalizedFontSize(int fontSize) const
+//- {
+//- STUB(0x7d00004e);
+//- }
+
+//- void GuiRoot::render2d(Adorn* adorn)
+//- {
+//- STUB(0x7d00004d);
+//- }
+
+//- void GuiRoot::render2dItem(Adorn* adorn, GuiItem* guiItem)
+//- {
+//- STUB(0x7d00004c);
+//- }
+
+/////////////////////////////////////////////////////////////////////////////////////
+//
+// ScreenPanel
+//
+
+//- void RelativePanel::init(const Layout& layout)
+//- {
+//- STUB(0x7d00004b);
+//- }
+
+//- Vector2 RelativePanel::getPosition(Canvas canvas) const
+//- {
+//- STUB(0x7d00004a);
+//- }
+
+/////////////////////////////////////////////////////////////////////////////////////
+//
+// TopMenuBar
+//
+//- void TopMenuBar::init()
+//- {
+//- STUB(0x7d000049);
+//- }
+
+//- TopMenuBar::TopMenuBar(
+//- const std::string& _title,
+//- Layout::Style _layoutStyle,
+//- bool translucentBackdrop)
+//- {
+//- STUB(0x7d00012f);
+//- }
+
+//- GuiResponse TopMenuBar::process(const UIEvent& uiEvent)
+//- {
+//- STUB(0x7d000047);
+//- }
+
+//- Vector2 TopMenuBar::getSize(Canvas canvas) const
+//- {
+//- STUB(0x7d000046);
+//- }
+
+//- Vector2 TopMenuBar::getChildPosition(const GuiItem* child, Canvas canvas) const
+//- {
+//- STUB(0x7d000045);
+//- }
+
+//- void TopMenuBar::render2d(Adorn* adorn)
+//- {
+//- STUB(0x7d000044);
+//- }
+
+/////////////////////////////////////////////////////////////////////////////////////
+//
+// UnifiedWidget
+//
+//- void UnifiedWidget::init()
+//- {
+//- STUB(0x7d000043);
+//- }
+
+//- UnifiedWidget::UnifiedWidget(const std::string& title)
+//- {
+//- STUB(0x7d00012e);
+//- }
+
+//- void UnifiedWidget::setMenuState(MenuState value)
+//- {
+//- STUB(0x7d000041);
+//- }
+
+//- GuiResponse UnifiedWidget::processKey(const UIEvent& uiEvent)
+//- {
+//- STUB(0x7d000040);
+//- }
+
+///////////////////////////////////////////////////////////////////////////
+//
+// TextDisplay
+//
+//- void TextDisplay::init()
+//- {
+//- STUB(0x7d00003f);
+//- }
+
+//- TextDisplay::TextDisplay(const std::string& title, const std::string& _label)
+//- {
+//- STUB(0x7d00012d);
+//- }
+
+//- Vector2 TextDisplay::getSize(Canvas canvas) const
+//- {
+//- STUB(0x7d00003d);
+//- }
+}
+// --- end of 2016 members ---

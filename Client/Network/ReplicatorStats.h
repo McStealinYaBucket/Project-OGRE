@@ -11,6 +11,8 @@
 #include "rbx/RunningAverage.h"
 #include "RakNetTime.h"
 #include "decomp.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 namespace Network {
@@ -83,6 +85,14 @@ struct ReplicatorStats
 	Time m_unk0xf50;                            // 0xf50 dataOutStep: Time::now<Benchmark>
 	undefined m_unk0xf58[0xf68 - 0xf58];        // 0xf58
 #endif
+
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void incrementPacketsReceived(PacketType type);
+		void incrementPacketsReceived(const std::string& categoryName);
+		void samplePacketsReceived(PacketType type, int size);
+		void samplePacketsReceived(const std::string& categoryName, int size);
+		void resetSecurityTimes();
+	// --- end of 2016 members ---
 };
 
 } // namespace Network

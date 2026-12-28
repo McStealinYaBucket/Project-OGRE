@@ -231,6 +231,8 @@
 #include "V8DataModel/TweenService.h"
 #include "V8DataModel/Toolbar.h"
 #include "V8DataModel/Button.h"
+#include "Util/AsyncHttpQueue.h"
+#include "Network/ChatFilter.h"
 
 RBX_REGISTER_CLASS(RBX::TestService);
 RBX_REGISTER_CLASS(RBX::FunctionalTest);

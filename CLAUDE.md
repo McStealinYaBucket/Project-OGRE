@@ -105,8 +105,8 @@ When two sources disagree, the higher one wins. Write the disagreement down in t
 
 ### Rules for the 2016 source
 
-- **Reference, not paste.** Read it to learn names and structure, then write the 2013 function from the 2013 disassembly. A pasted 2016 body almost never matches. Worse, it carries features and fixes that did not exist yet, and a partial match hides that.
-- **Never commit it, or any part of it, to this repository.** The same goes for the original binaries and the `.i64` files. `.gitignore` covers `ida/*.i64`, `ida/*.id?`, `ida/*.nam`, `ida/*.til`, `bin/` and `ref/`.
+- **Reference first.** An adapted body is a starting point, not a result. Read it to learn names and structure, then write the 2013 function from the 2013 disassembly. A pasted 2016 body almost never matches. Worse, it carries features and fixes that did not exist yet, and a partial match hides that.
+- **Adapted 2016 code may be committed** (repository owner's decision, 2026-12-28): a 2016 file cut down and changed to fit 2013, compiled here, with `// STUB:` on everything not at 100%. Never commit the 2016 tree itself or unmodified copies of its files (`tools/check_2016_copies.py`), nor the original binaries or the `.i64` files. `.gitignore` covers `ida/*.i64`, `ida/*.id?`, `ida/*.nam`, `ida/*.til`, `bin/` and `ref/`.
 - **Diff the 2016 class against the 2013 vftable before writing a header.** The vftable's slot count and the RTTI hierarchy are 2013 facts. A 2016 virtual with no slot did not exist yet. A 2013 slot with no 2016 counterpart was removed later, and it needs a placeholder name (`VTable0xNN`) until Mac symbols name it.
 - **Project files are the best lead on compiler flags.** The 2016 `.vcxproj`/`.props` per-configuration settings (`/O2`, `/Oy`, `/GS`, `/fp`, `/GL`, `/arch`, runtime library, `_SECURE_SCL`/`_ITERATOR_DEBUG_LEVEL`) are the starting hypothesis for each library's flags. The 2013 bytes decide (see [Build Layout](#build-layout)).
 
@@ -375,6 +375,7 @@ These carry over from OpenRBX unchanged:
   - An LTCG shell member keeps its plain thiscall only if engine code calls it: `Game::getOverlayDataModel` 0x0041ce60 needs an address-take stand-in until `DataModel::renderPass2d` exists.
   - 2013 `PartInstance::primitive` is at +0xb8 (ours +0xb0; checkDistributedReceive/Send/SendFast 0x00572050.. differ only there), and `Guid::Scope`'s default ctor does not initialize.
 - **Reflection descriptors come from the exe** (2026-12-28, `tools/recon/`, wave24 `descriptors.md`): run each initializer up to its constructor in an emulator, and the names, flags, defaults and security are its real arguments. Placeholder bodies need `STUB(0xaddr)`: /OPT:ICF merges identical ones and their descriptors then cannot pair.
+- **After a big import, run a second round** (2026-12-28, wave 25): PLAYER read 53.01% after one round and 57.45% after two on the same link, because the pairing starts from the names the previous score settled.
 - **Never judge a new link before its name tables are rebuilt**: one round of `gen_reccmp_csv.py --json` then `pair_bodies.py` on that link.
 - **Never count VMProtect code**: `reccmp/player-function-size.csv` must hold nothing at or above 0x00e28000 (`.vmp0`, `.vmp1`). Check it before each score and push, and keep the README's VMProtect paragraph.
 - **Pair by body before writing code** (2026-12-28, `notes/runs/2026-12-28-phase5-wave24/pairing.md`): `tools/ida/pair_bodies.py` pairs statics and templates that have no usable name (initializers, atexit destructors) from identical shapes and agreeing references. It took PLAYER from 28.89% to 42.93% with no source change. Run it after the generator rounds of every sweep.

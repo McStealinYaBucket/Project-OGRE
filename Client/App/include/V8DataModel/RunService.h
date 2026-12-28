@@ -98,6 +98,9 @@ namespace RBX {
 		static bool parallelPhysicsUserEnabled;
 
 		RunState getRunState() const		{return runState;}
+		bool isEditState() const			{return runState == RS_STOPPED;}
+		bool isRunState() const				{return runState == RS_RUNNING;}
+		bool isPauseState() const			{return runState == RS_PAUSED;}
 		double wallTime() const {return totalWallTime;}
 		double gameTime() const {return totalGameTime;}
 

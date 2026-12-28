@@ -1,26 +1,37 @@
-/* V8DataModel/StudioTool.h -- October 2013 STUB (minimal shell).
-   Evidence: NonFactoryProduct<StudioTool, Instance> 0x4AE1A8;
-     sStudioTool = "StudioTool".
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/StudioTool.h */
+/* StudioTool.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
-
 #include "V8Tree/Instance.h"
+#include "V8Tree/Verb.h"
 
 namespace RBX {
+	class Workspace;
+	class Mouse;
 
-	extern const char* const sStudioTool;
+	extern const char *const sStudioTool;
 
-	class StudioTool
+	class StudioTool 
 		: public DescribedNonCreatable<StudioTool, Instance, sStudioTool>
 	{
+	protected:
+		shared_ptr<Mouse> onEquipping(Workspace* workspace);
+		bool enabled;
 	public:
-		StudioTool() {}
+		StudioTool();
 
-	public:
-		bool getEnabled() const;
-		void setEnabled(bool value);
+		bool getEnabled() const { return enabled; }
+		void setEnabled(bool);
+
+		void activate();
+		void deactivate();
+
+		void equip(Workspace*);
+		void unequip();
+
+		rbx::signal<void(shared_ptr<Instance>)> equippedSignal;
+		rbx::signal<void()> activatedSignal;
+		rbx::signal<void()> unequippedSignal;
+		rbx::signal<void()> deactivatedSignal;
 	};
-
-} // namespace RBX
+}

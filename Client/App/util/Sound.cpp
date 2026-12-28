@@ -37,6 +37,7 @@
 #include <map>
 #include <string>
 #include <stdexcept>
+#include "Network/Players.h"
 
 // Global FMOD shim helpers (defined in util/FmodShim.cpp).
 void checkResult(FMOD_RESULT result);

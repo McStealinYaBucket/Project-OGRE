@@ -22,6 +22,8 @@
    renderSelectionBox, setServerGuiObject, processMouseEvent, processKeyEvent, checkForResize. */
 
 #pragma once
+#include "V8Tree/Instance.h"
+#include "Util/ContentId.h"
 
 #include "V8DataModel/GuiBase2d.h"
 #include "Util/UDim.h"
@@ -32,6 +34,7 @@
 #include <boost/function.hpp>
 #include <boost/scoped_ptr.hpp>
 #include "decomp.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -197,12 +200,18 @@ namespace RBX {
 			TweenEasingStyle variance;                     // 0x2c
 			float delayTime;                               // 0x30
 			boost::function<void(TweenStatus)> callback;   // 0x38
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool isDone() const { return elapsedTime >= totalTime; }
+	// --- end of 2016 members ---
 		};
 
 		struct Tweens
 		{
 			boost::scoped_ptr<Tween> sizeTween;      // 0x00
 			boost::scoped_ptr<Tween> positionTween;  // 0x04
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool empty() const { return !sizeTween && !positionTween; }
+	// --- end of 2016 members ---
 		};
 
 	private:
@@ -247,6 +256,139 @@ namespace RBX {
 		bool active;                    // 0x205
 		float backgroundTransparency;   // 0x208
 		G3D::Rect2D windowRectCache;    // 0x20c
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		enum ImageScale
+			{
+			SCALE_STRETCH = 0,
+			SCALE_SLICED = 1
+			};
+		static UDim2 TweenInterpolate(TweenEasingDirection style, TweenEasingStyle variance, 
+			float elapsedTime, float totalTime, const UDim2& startValue, const UDim2& endValue);
+		static void UpdateTween(Tween& tween, GuiObject* obj, boost::function<void(GuiObject*, UDim2)> updateFunc, float timeStep);
+		bool descendantOfBillboardGui();
+		//- void fireGenericInputEvent(const UIEvent& uiEvent);
+		//- void fireGestureEvent(const UserInputService::Gesture& gesture, const shared_ptr<const RBX::Reflection::ValueArray>& touchPositions, const shared_ptr<const Reflection::Tuple>& args);
+		void draggingEnded(const shared_ptr<Instance>& uiEvent);
+		bool tweenStep(const double& timeStep);
+		//- bool tweenSizeAndPosition(UDim2 endSize, UDim2 endPosition, TweenEasingDirection style, TweenEasingStyle variance, float time, bool overwrite, Lua::WeakFunctionRef callback);
+		//- bool tweenPosition(UDim2 endPosition, TweenEasingDirection style, TweenEasingStyle variance, float time, bool overwrite, Lua::WeakFunctionRef callback);
+		bool tweenPosition(UDim2 endPosition, TweenEasingDirection style, TweenEasingStyle variance,float time,  bool overwrite, bool removeOnCallback);
+		//- bool tweenPosition(UDim2 endPosition, TweenEasingDirection style, TweenEasingStyle variance,float time,  bool overwrite, bool removeOnCallback, TweenService* tweenService);
+		//- bool tweenSize(UDim2 endSize, TweenEasingDirection style, TweenEasingStyle variance, float time, bool overwrite, Lua::WeakFunctionRef callback);
+		bool tweenPositionDelay(UDim2 startValue, UDim2 endValue, float time, TweenEasingDirection style, TweenEasingStyle variance, float delay, bool overwrite, boost::function<void(TweenStatus)> callback);
+		//- bool tweenPositionDelay(UDim2 startValue, UDim2 endValue, float time, TweenEasingDirection style, TweenEasingStyle variance, float delay, bool overwrite, boost::function<void(TweenStatus)> callback, TweenService* tweenService);
+		bool tweenSizeDelay(UDim2 startValue, UDim2 endValue, float time, TweenEasingDirection style, TweenEasingStyle variance, float delay, bool overwrite, boost::function<void(TweenStatus)> callback);
+		//- static float convertFontSize(TextService::FontSize size)
+//- {
+//- STUB(0x7d000049);
+//- return float();
+//- }
+		void setRotation(float value);
+		float getRotation() const {
+	STUB(0x7d000048);
+	return float();
+}
+		//- bool setAbsoluteRotation(const Rotation2D& value);
+//- const Rotation2D& getAbsoluteRotation() const {
+//- STUB(0x7d000047);
+//- static Rotation2D value; return value;
+//- }
+		void setSelectionBox(bool value) { selectionBox = value; }
+		bool getSelectionBox() const {return selectionBox; }
+		GuiObject* getNextSelectionUp() const;
+		void setNextSelectionUp(GuiObject* value);
+		GuiObject* getNextSelectionDown() const;
+		void setNextSelectionDown(GuiObject* value);
+		GuiObject* getNextSelectionLeft() const;
+		void setNextSelectionLeft(GuiObject* value);
+		GuiObject* getNextSelectionRight() const;
+		void setNextSelectionRight(GuiObject* value);
+		void handleDrag(RBX::Vector2 mousePosition);
+		//- void handleDragging(const UIEvent& uiEvent);
+		void handleDragBegin(RBX::Vector2 mousePosition);
+		//- Gui::WidgetState getGuiState() const {
+//- STUB(0x7d000046);
+//- return Gui::WidgetState();
+//- }
+		//- void setGuiState(Gui::WidgetState state) {
+//- STUB(0x7d000045);
+//- }
+		bool canProcessMeAndDescendants() const {return getVisible();}
+		void setSelectable(bool value);
+		bool getSelectable() const {
+	STUB(0x7d000044);
+	return bool();
+}
+		float getTransparencyLegacy() const { return getBackgroundTransparency(); }
+		bool isCurrentlyVisible();
+		void onAncestorChanged(const AncestorChanged& uiEvent);
+		int getPersistentDataCost() const 
+			{
+			return Super::getPersistentDataCost() + 6;
+			}
+		bool recalculateAbsolutePlacement(const Rect2D& parentViewport);
+		Vector2 getAbsolutePosition() const;
+		void render2d(Adorn* adorn);
+		void renderSelectionFrame(Adorn* adorn, GuiObject* selectionImageObject);
+		void renderStudioSelectionBox(Adorn* adorn);
+		//- GuiResponse processGesture(const UserInputService::Gesture& gesture, const shared_ptr<const RBX::Reflection::ValueArray>& touchPositions, const shared_ptr<const Reflection::Tuple>& args);
+//- GuiResponse preProcess(const UIEvent& uiEvent) {
+//- STUB(0x7d000043);
+//- return GuiResponse();
+//- }
+		GuiObject* getSelectionImageObject() const {
+	STUB(0x7d000042);
+	return 0;
+}
+		void setSelectionImageObject(GuiObject* value);
+		float getRenderBackgroundAlpha() const;
+		Color4 getRenderBackgroundColor4() const;
+		//- float getFontSizeScale(bool _textScale, bool _textWrap, TextService::FontSize _fontSizeEnum, const Rect2D& rect);
+		//- float getScaledFontSize(const Rect2D& rect, const std::string& _textName, TextService::Font _font, bool _textWrap, float _fontSize);
+		void render2dImpl(	Adorn* adorn, 
+			const Color4& _backgroundColor);
+		void render2dImpl(	Adorn* adorn, 
+			const Color4& _backgroundColor,
+			Rect2D& rect);
+		//- Vector2 render2dTextImpl(	Adorn* adorn,
+//- const Color4& _backgroundColor,
+//- const std::string& textName,
+//- TextService::Font		_font,
+//- TextService::FontSize fontSize,
+//- const Color4& textColor,
+//- const Color4& textStrokeColor,
+//- bool textWrap,
+//- bool textScale,
+//- TextService::XAlignment _xalign,
+//- TextService::YAlignment _yalign);
+		//- Vector2 render2dTextImpl(	Adorn* adorn,
+//- const Rect2D& rectIn,
+//- const std::string& textName,
+//- TextService::Font		_font,
+//- TextService::FontSize fontSize,
+//- const Color4& textColor,
+//- const Color4& textStrokeColor,
+//- bool textWrap,
+//- bool textScale,
+//- TextService::XAlignment _xalign,
+//- TextService::YAlignment _yalign);
+		void render2dScale9Impl2(Adorn* adorn,
+			const TextureId& texId,
+			GuiDrawImage& guiImageDraw,
+			Rect2D& scaleRect,
+			GuiObject* clippingObject,
+			Color4& color,
+			Rect2D* overrideRect = NULL,
+			Rect2D* imageOffsetRect = NULL);
+		//- GuiResponse processTouchEvent(const UIEvent& uiEvent);
+		//- GuiResponse processMouseEventInternal(const UIEvent& uiEvent, bool fireEvents);
+//- GuiResponse preProcessMouseEvent(const UIEvent& uiEvent) {
+//- STUB(0x7d000041);
+//- return GuiResponse();
+//- }
+		//- GuiResponse processGamepadEvent(const UIEvent& uiEvent);
+		bool isSelectedObject();
+	// --- end of 2016 members ---
 	};
 
 	// The implicit destructors, emitted out of line in ImageLabel's .obj (the first user of the vftable).

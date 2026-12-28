@@ -1,125 +1,34 @@
-/* App/v8datamodel/BillboardGui.cpp -- October 2013 STUB -> adornee chain landed.
-   Source of truth: symbolled Mach-O Studio binary (0.126.0.39503), EAs noted per function.
-   Self-audit: setAdornee 0x283354 (700B incl. the unwinder coda) and
-   getAdorneeDangerous 0x284D16 (56B) landed from raw asm.  DELTAS:
-   (1) the raisePropertyDescriptor object in the binary sits at 0xFAFD38 whose
-   storage reads as a relocated (unloaded) block in dbq24 -- the landed registers
-   the named "Adornee" ref property with the landed RefPropDescriptor machinery
-   (method pair per the setAdornee/getAdorneeDangerous mangles; category_Data
-   carried from the landed corpus convention, category unread); (2) the
-   setAdornee tail call rcx=this+0x60 -> IAdornable::shouldRenderSetDirty
-   (0x828E16: *collector(+16) -> recomputeShouldRender) is PARKED -- the
-   IAdornable subobject is unported and the call is render-side only;
-   (3) C2 0x283B18 member defaults unpoured (render arcs era). */
-
+/* BillboardGui.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
 #include "stdafx.h"
 
 #include "V8DataModel/BillboardGui.h"
-#include "V8DataModel/ModelInstance.h"
+#include "V8DataModel/DataModel.h"
 #include "V8DataModel/PartInstance.h"
-#include "Util/Object.h"
-namespace RBX {
-	const char* const sAdornmentGui = "BillboardGui";
-}
-
-using namespace RBX;
-
-// "Adornee" ref property: the binary descriptor sits at 0xFAFD38 (raised from
-// setAdornee 0x283559); its storage is a relocated block in dbq24 -- landed
-// registers the named pair per the mangled method set.  DELTAs: category and
-// attribute bits unread.
-static Reflection::RefPropDescriptor<BillboardGui, Instance> prop_Adornee(
-	"Adornee", category_Data, &BillboardGui::getAdorneeDangerous, &BillboardGui::setAdornee);
-
-// BillboardGui::setRenderFunction 0x283DA0 (34B, mangle
-// __ZN3RBX12BillboardGui17setRenderFunctionEN5boost8functionIFvPS0_PNS_5AdornEEEE):
-// the by-value boost function body op= into the +0xC4 member (the
-// binary's two-step = the GCC sret of an op= job -- the landed direct
-// member assign bakes the same observable; the caller's temp-function
-// clear() after the call = the GCC temp dtor tail, replaced by the
-// natural C++ scope end here).  MSVC spelling note: the out-of-class
-// definition sits at file scope, where the global-namespace ::Adorn
-// (GfxBase/IAdornable.h:26 tree-convention fwd decl) and RBX::Adorn are
-// both visible -- the parameter type is spelled RBX::Adorn to pin the
-// class-space board (the mangle's PNS_5Adorn = RBX::Adorn).
-void BillboardGui::setRenderFunction(boost::function<void (BillboardGui*, RBX::Adorn*)> renderFunction)
-{
-	this->renderFunction = renderFunction;
-}
-
-// BillboardGui::setAdornee 0x283354 (700B incl. the coda): mangle
-// __ZN3RBX12BillboardGui10setAdorneeEPNS_8InstanceE.
-//   mac: 0x283369  shared_ptr<Instance>(weak @+240, sp_nothrow) = the OLD adornee
-//             lock probe; 0x283393 `cmp old.px, inst; jz ret` -- equal (incl.
-//             both-null) returns with NO property raise.
-//   mac: 0x28339E-3A3  the null-inst path jumps straight to the generic clear
-//             (0x283517): *+240 = NULL + the weak count emptied; the model
-//             and part slots are LEFT AS-IS on this path.
-//   mac: 0x2833AC-C1  non-null inst: desc = *(shadow +12) = the cached Instance
-//             descriptor read (landed getDescriptor()); isA(ModelInstance
-//             desc) -> 0x2833D9 arm: shared_from<ModelInstance>(inst) ->
-//             *+224 = px, weak_count(+228) op=(shared) -- landed weak
-//             operator=(shared_ptr); then +232 px = NULL (0x283426) and the
-//             +236 count emptied (0x283440 weak_count op=(empty)) landed
-//             adorneePart.reset() (the inlined last-ref destroy dance at
-//             mac: 0x283445-14 covers the old part ref).
-//   mac: 0x28345F-F7  the Part arm: isA(PartInstance desc) -> shared_from
-//             <PartInstance> -> *+232 = px, weak_count(+236) op=(shared);
-//             then the +224 px = NULL (0x2834DA) and the +228 count emptied
-//             (0x2834F4) -- landed adorneeModel.reset().
-//   mac: 0x283517-4D  the generic arm ALWAYS runs (even the null-inst path):
-//             shared_from<Instance>(inst) -> *+240 = px, weak_count(+244)
-//             op=(shared); release of the arm temporaries is the landed
-//             local shared dtor (none of these touch the member pair).
-//   mac: 0x283559  raisePropertyChanged(the Adornee PropertyDescriptor);
-//   mac: 0x28356E  (this+0x60) -> IAdornable::shouldRenderSetDirty() -- PARKED
-//             (see the header DELTAs).
-void BillboardGui::setAdornee(Instance* inst)
-{
-	shared_ptr<Instance> old = adornee.lock();
-
-	if (old.get() == inst)
-		return;
-
-	if (inst != NULL)
-	{
-		if (inst->getDescriptor().isA(ModelInstance::classDescriptor()))
-		{
-			adorneeModel = shared_from(static_cast<ModelInstance*>(inst));
-			adorneePart.reset();
-		}
-		else if (inst->getDescriptor().isA(PartInstance::classDescriptor()))
-		{
-			adorneePart = shared_from(static_cast<PartInstance*>(inst));
-			adorneeModel.reset();
-		}
-	}
-	// the null-inst path (0x28339E/0x2833A3 jz) skips BOTH probes: only the
-	// generic arm below runs; the model and part slots are left as-is.
-
-	adornee = shared_from(inst);
-
-	raisePropertyChanged(prop_Adornee);
-}
-
-// BillboardGui::getAdorneeDangerous 0x284D16 (56B): landed inline in the
-// header (the shared(weak +240, sp_nothrow) + px-return shape = lock() + .get()).
-
-REFLECTION_BEGIN();
-REFLECTION_END();
-
-// Class registrar (see Instance.cpp/Service.cpp note).
-namespace RBX {
-
-}
-
+#include "V8DataModel/Filters.h"
+#include "v8world/ContactManager.h"
+#include "v8world/World.h"
+#include "Gui/AdornBillboarder.h"
+#include "V8DataModel/UserInputService.h"
+#include "Gui/ViewportBillboarder.h"
+#include "V8DataModel/Workspace.h"
+//- #include "GfxBase/ViewportBillboarder.h"
+#include "GfxBase/AdornBillboarder.h"
+//- #include "GfxBase/AdornBillboarder2D.h"
+//- #include "GfxBase/AdornSurface.h"
 #include "Network/Player.h"
+#include "Network/Players.h"
+#include "V8DataModel/ModelInstance.h"
+#include "Util/Object.h"
 #include "decomp.h"
-// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
-// the constructor arguments; signatures are the descriptors' RTTI).
 #include "Util/UDim.h"
 #include "V8Tree/Instance.h"
+#include "decomp.h"
+
+
+// Reflection descriptors, from the 2013 initializers
 namespace RBX {
+static Reflection::RefPropDescriptor<BillboardGui, Instance> prop_Adornee(
+	"Adornee", category_Data, &BillboardGui::getAdorneeDangerous, &BillboardGui::setAdornee);
 static Reflection::PropDescriptor<BillboardGui, G3D::Vector3> prop_studsOffset("StudsOffset", "Data", &BillboardGui::getStudsOffset, &BillboardGui::setStudsOffset);
 static Reflection::PropDescriptor<BillboardGui, G3D::Vector3> prop_extentsOffset("ExtentsOffset", "Data", &BillboardGui::getExtentsOffset, &BillboardGui::setExtentsOffset);
 static Reflection::PropDescriptor<BillboardGui, G3D::Vector2> prop_sizeOffset("SizeOffset", "Data", &BillboardGui::getSizeOffset, &BillboardGui::setSizeOffset);
@@ -128,126 +37,362 @@ static Reflection::PropDescriptor<BillboardGui, bool> prop_Enabled("Enabled", "D
 static Reflection::PropDescriptor<BillboardGui, bool> prop_Active("Active", "Data", &BillboardGui::getActive, &BillboardGui::setActive);
 static Reflection::PropDescriptor<BillboardGui, bool> prop_AlwaysOnTop("AlwaysOnTop", "Data", &BillboardGui::getAlwaysOnTop, &BillboardGui::setAlwaysOnTop);
 static Reflection::RefPropDescriptor<BillboardGui, RBX::Instance> prop_LocalPlayerVisible("PlayerToHideFrom", "Data", &BillboardGui::getPlayerToHideFrom, &BillboardGui::setPlayerToHideFrom);
-
-// STUB: PLAYER 0x0090ea30
-// STUB: STUDIO 0x00938ef0
-G3D::Vector3 BillboardGui::getStudsOffset() const
-{
-	STUB(0x938ef0);
-	return G3D::Vector3();
 }
 
-// STUB: PLAYER 0x0090ea40
-// STUB: STUDIO 0x00938f00
-void BillboardGui::setStudsOffset(G3D::Vector3 value)
+
+namespace RBX {
+	const char* const sAdornmentGui = "BillboardGui";
+
+	const float kBillboardGuiPixelsPerStudInVR = 20;
+
+    static bool getBillboardFrame(const Camera* camera, const CoordinateFrame& cameraCFrame, const Vector3& partSize, const CoordinateFrame& partCFrame, const Vector3& partExtentRelativeOffset, const Vector3& partStudsOffset, const Vector2& billboardSizeRelativeOffset, const UDim2& billboardSize, bool vr, CoordinateFrame& result, Rect2D& viewport)
+    {
+		Extents localExtents = Extents::fromCenterCorner(Vector3(), partSize / 2);
+		Extents cameraSpaceExtents = localExtents.toWorldSpace(cameraCFrame.inverse() * partCFrame);
+
+        Vector3 relativeOffsetInCameraSpace = (partExtentRelativeOffset + Vector3::one()) * 0.5f * cameraSpaceExtents.size() + cameraSpaceExtents.min();
+        Vector3 billboardCenterInCameraSpace = relativeOffsetInCameraSpace + partStudsOffset;
+
+        Vector3 billboardCenterInWorldSpace = cameraCFrame.pointToWorldSpace(billboardCenterInCameraSpace);
+    
+        float pixelsPerStud = 1;
+        
+        if (vr)
+        {
+			pixelsPerStud = kBillboardGuiPixelsPerStudInVR;
+		}
+		else
+		{
+            Vector3 billboardCenterInCameraSpace = camera->project(billboardCenterInWorldSpace);
+
+			if (billboardCenterInCameraSpace.z <= 0 || billboardCenterInCameraSpace.z > 1000)
+                return false;
+
+			pixelsPerStud = billboardCenterInCameraSpace.z;
+        }
+
+        float studsPerPixel = 1.f / pixelsPerStud;   // undo the perspective effect of finding extents in screenspace.
+
+        //  -1 : to UI coordinates (0,0 upper left, )
+        Vector2 billboardSizeInStuds = (billboardSize * Vector2(pixelsPerStud, pixelsPerStud)) * studsPerPixel;
+        viewport = Rect2D(billboardSizeInStuds * pixelsPerStud);
+
+        Vector2 UIToCameraSpaceScaler(billboardSizeInStuds / viewport.wh());
+
+        billboardCenterInCameraSpace += Vector3(billboardSizeRelativeOffset * billboardSizeInStuds, 0);
+
+        CoordinateFrame desiredModelView;
+        desiredModelView.translation = billboardCenterInCameraSpace - Vector3(billboardSizeInStuds.x * 0.5f, billboardSizeInStuds.y * -0.5f, 0); 
+        desiredModelView.rotation.set(UIToCameraSpaceScaler.x, 0,0,0,UIToCameraSpaceScaler.y, 0,0,0, 1);
+
+    	result = cameraCFrame * desiredModelView;
+        return true;
+    }
+
+	// This is Moeller–Trumbore ray-triangle intersection algorithm, adapted for quads
+	// The only difference with quads is the barycentric coordinate boundary check.
+	static bool rayQuad(const Vector3& raySource, const Vector3& rayDir, const Vector3& v0, const Vector3& v1, const Vector3& v2, float& t, float& u, float& v)
+	{
+		Vector3 edge1 = v1 - v0;
+		Vector3 edge2 = v2 - v0;
+		Vector3 P = rayDir.cross(edge2);
+
+		float det = edge1.dot(P);
+
+		if (det <= 0)
+			return false;
+
+		Vector3 T = raySource - v0;
+		Vector3 Q = T.cross(edge1);
+
+		t = edge2.dot(Q) / det;
+		u = T.dot(P) / det;
+		v = rayDir.dot(Q) / det;
+
+		return t >= 0 && u >= 0 && u <= 1 && v >= 0 && v <= 1;
+	}
+    
+    static bool getBillboardHit(Workspace* workspace, const Vector2& pos, const RbxRay& ray, const Vector2& viewport, const CoordinateFrame& projectionFrame, bool alwaysOnTop, Vector2& result)
+    {
+        Vector3 v0 = projectionFrame.pointToWorldSpace(Vector3(0, 0, 0));
+        Vector3 v1 = projectionFrame.pointToWorldSpace(Vector3(0, -viewport.y, 0));
+        Vector3 v2 = projectionFrame.pointToWorldSpace(Vector3(viewport.x, 0, 0));
+        
+        float t, u, v;
+		if (!rayQuad(ray.origin(), ray.direction(), v0, v1, v2, t, u, v))
+			return false;
+        
+		result.x = v * viewport.x;
+		result.y = u * viewport.y;
+
+        if (alwaysOnTop)
+            return true;
+
+        RbxRay searchRay = RbxRay::fromOriginAndDirection(ray.origin(), ray.direction() * 2048);
+
+        FilterInvisibleNonColliding filter; // invisible & non-colliding parts don't block mouse-clicks
+
+        Vector3 hitPoint;
+        if (workspace->getWorld()->getContactManager()->getHit(searchRay, NULL, &filter, hitPoint) == NULL)
+            return true;
+        
+        float wt = ray.direction().dot(hitPoint - ray.origin());
+        
+        return (t < wt);
+    }
+
+	BillboardGui::BillboardGui()
+		: DescribedCreatable<BillboardGui, GuiLayerCollector, sAdornmentGui>("BillboardGui")
 {
-	STUB(0x938f00);
+	STUB(0x7d00020a);
+}
+	
+	void BillboardGui::setRenderFunction(boost::function<void(BillboardGui*, Adorn*)> func) 
+	{
+	STUB(0x7d00007c);
 }
 
-// STUB: PLAYER 0x0090eaa0
-// STUB: STUDIO 0x00938f60
-G3D::Vector3 BillboardGui::getExtentsOffset() const
-{
-	STUB(0x938f60);
-	return G3D::Vector3();
+	bool BillboardGui::askSetParent(const Instance* instance) const
+	{
+		return (Instance::fastDynamicCast<GuiBase2d>(instance) == NULL);
+	}
+
+    void BillboardGui::onStepped(const Stepped& uiEvent)
+    {
+	STUB(0x7d00007b);
 }
 
-// STUB: PLAYER 0x0090eab0
-// STUB: STUDIO 0x00938f70
-void BillboardGui::setExtentsOffset(G3D::Vector3 value)
-{
-	STUB(0x938f70);
+	bool BillboardGui::shouldRender3dSortedAdorn() const
+	{
+		const shared_ptr<Instance> part(getPart());
+		if (enabled && part)
+			// only render if part is still in DataModel
+			return DataModel::get(part.get()) ? true : false;
+		else
+			return false;
+	}
+
+	boost::shared_ptr<Instance> BillboardGui::getPart() const
+	{
+		boost::shared_ptr<Instance> part = adornee.lock();
+		if(!part)
+		{
+			// if no adornee specified, use parent if it is a partInstance.
+			// allows for easy insertion of billboard guis in the world that replicate and show for everyone.
+			part = shared_from(const_cast<Instance*>(getParent()));
+		}
+
+		return part;
+	}
+
+	Vector3 BillboardGui::render3dSortedPosition() const
+	{
+		boost::shared_ptr<Instance> part = getPart();
+
+        CoordinateFrame cframe;
+        Vector3 size;
+        calcAdornPlacement(part.get(), cframe, size);
+
+        return cframe.translation;
+	}
+
+	void BillboardGui::render3dSortedAdorn(Adorn* adorn)
+	{
+	STUB(0x7d00007a);
 }
 
-// STUB: PLAYER 0x0090eb10
-// STUB: STUDIO 0x00938fd0
-G3D::Vector2 BillboardGui::getSizeOffset() const
-{
-	STUB(0x938fd0);
-	return G3D::Vector2();
-}
+	//- GuiResponse BillboardGui::process(const UIEvent& uiEvent)
+//- {
+//- STUB(0x7d0001ba);
+//- }
 
-// STUB: PLAYER 0x0090eb20
-// STUB: STUDIO 0x00938fe0
-void BillboardGui::setSizeOffset(G3D::Vector2 value)
-{
-	STUB(0x938fe0);
-}
+    bool BillboardGui::canProcessMeAndDescendants() const
+    {
+        return false;
+    }
 
-// STUB: PLAYER 0x0090eb70
-// STUB: STUDIO 0x00939030
-RBX::UDim2 BillboardGui::getSize() const
-{
-	STUB(0x939030);
-	return RBX::UDim2();
-}
+	// STUB: PLAYER 0x0090f300
+// STUB: STUDIO 0x009397c0
+void BillboardGui::setPlayerToHideFrom(Instance* value)
+	{
+		if (value && !fastDynamicCast<RBX::Network::Player>(value))
+			throw std::runtime_error("HideFromPlayer can only be of type Player");
 
-// STUB: PLAYER 0x0090eba0
-// STUB: STUDIO 0x00939060
-void BillboardGui::setSize(RBX::UDim2 value)
-{
-	STUB(0x939060);
-}
+		if (playerToHideFrom.lock().get() != value)
+		{
+			playerToHideFrom = shared_from(value);
+			raisePropertyChanged(prop_LocalPlayerVisible);
+			shouldRenderSetDirty();
+		}
+	}
 
-bool BillboardGui::getEnabled() const
-{
-	STUB(0x7f000020);
-	return bool();
-}
-
-// STUB: PLAYER 0x0090e8a0
+	// STUB: PLAYER 0x0090e8a0
 // STUB: STUDIO 0x00938d20
 void BillboardGui::setEnabled(bool value)
-{
-	STUB(0x938d20);
+	{
+		if (enabled != value)
+		{
+			enabled = value;
+			raisePropertyChanged(prop_Enabled);
+			shouldRenderSetDirty();
+		}
+	}
+
+	// STUB: PLAYER 0x0090e8d0
+// STUB: STUDIO 0x00938d50
+void BillboardGui::setActive(bool value)
+	{
+		if (active != value)
+		{
+			active = value;
+			raisePropertyChanged(prop_Active);
+		}
+	}
+
+	void BillboardGui::setAdornee(Instance* value)
+	{
+	STUB(0x7d000078);
 }
+
+	// STUB: PLAYER 0x0090e900
+	// STUB: STUDIO 0x00938d80
+	void BillboardGui::onAncestorChanged(const AncestorChanged& uiEvent)
+	{
+		Super::onAncestorChanged(uiEvent);
+		shouldRenderSetDirty();
+	}
+
+	// STUB: PLAYER 0x0090ea30
+// STUB: STUDIO 0x00938ef0
+const Vector3& BillboardGui::getStudsOffset() const 
+	{ 
+		return partStudsOffset;
+	}
+
+	// STUB: PLAYER 0x0090ea40
+// STUB: STUDIO 0x00938f00
+void BillboardGui::setStudsOffset(const Vector3& value)
+	{
+		if (partStudsOffset != value)
+        {
+			partStudsOffset = value;
+			raisePropertyChanged(prop_studsOffset);
+		}
+	}
+
+	// STUB: PLAYER 0x0090eaa0
+// STUB: STUDIO 0x00938f60
+const Vector3& BillboardGui::getExtentsOffset() const 
+	{ 
+		return partExtentRelativeOffset;
+	}
+
+	// STUB: PLAYER 0x0090eab0
+// STUB: STUDIO 0x00938f70
+void BillboardGui::setExtentsOffset(const Vector3& value)
+	{
+		if (partExtentRelativeOffset != value)
+        {
+			partExtentRelativeOffset = value;
+			raisePropertyChanged(prop_extentsOffset);
+		}
+	}
+
+	// STUB: PLAYER 0x0090eb10
+// STUB: STUDIO 0x00938fd0
+const Vector2& BillboardGui::getSizeOffset() const 
+	{ 
+		return billboardSizeRelativeOffset;
+	}
+
+	// STUB: PLAYER 0x0090eb20
+// STUB: STUDIO 0x00938fe0
+void BillboardGui::setSizeOffset(const Vector2& value)
+	{
+		if (billboardSizeRelativeOffset != value)
+        {
+			billboardSizeRelativeOffset = value;
+			raisePropertyChanged(prop_sizeOffset);
+		}
+	}
+
+	// STUB: PLAYER 0x0090eb70
+// STUB: STUDIO 0x00939030
+UDim2 BillboardGui::getSize() const 
+	{ 
+		return billboardSize;
+	}
+
+	// STUB: PLAYER 0x0090eba0
+// STUB: STUDIO 0x00939060
+void BillboardGui::setSize(UDim2 value)
+	{
+		if (billboardSize != value)
+        {
+			billboardSize = value;
+			raisePropertyChanged(prop_Size);
+		}
+	}
+
+	// STUB: PLAYER 0x0090ec30
+// STUB: STUDIO 0x009390f0
+bool BillboardGui::getAlwaysOnTop() const 
+	{ 
+		return alwaysOnTop;
+	}
+
+	// STUB: PLAYER 0x0090ec40
+// STUB: STUDIO 0x00939100
+void BillboardGui::setAlwaysOnTop(bool value)
+	{
+		if (alwaysOnTop != value)
+        {
+			alwaysOnTop = value;
+			raisePropertyChanged(prop_AlwaysOnTop);
+		}
+	}
+
+    void BillboardGui::calcAdornPlacement(Instance* part, CoordinateFrame& cframe, Vector3& size) const
+    {
+        if (PartInstance* thePart = fastDynamicCast<PartInstance>(part))
+        {
+            cframe = thePart->calcRenderingCoordinateFrame();
+            size = thePart->getPartSizeXml();
+        }
+        else if (ModelInstance* theModel = fastDynamicCast<ModelInstance>(part) )
+        {
+            cframe = theModel->calculateModelCFrame();
+            size = theModel->calculateModelSize();
+        }
+        else
+        {
+            cframe = CoordinateFrame();
+		    size = Vector3(0, 0, 0);
+        }
+    }
+}
+
+// Ours only (not in the 2016 file)
+namespace RBX {
+//- bool BillboardGui::getEnabled() const
+//- {
+//- STUB(0x7f000020);
+//- return bool();
+//- }
 
 // STUB: PLAYER 0x0090e850
 // STUB: STUDIO 0x00938ce0
-bool BillboardGui::getActive() const
-{
-	STUB(0x938ce0);
-	return bool();
-}
-
-// STUB: PLAYER 0x0090e8d0
-// STUB: STUDIO 0x00938d50
-void BillboardGui::setActive(bool value)
-{
-	STUB(0x938d50);
-}
-
-// STUB: PLAYER 0x0090ec30
-// STUB: STUDIO 0x009390f0
-bool BillboardGui::getAlwaysOnTop() const
-{
-	STUB(0x9390f0);
-	return bool();
-}
-
-// STUB: PLAYER 0x0090ec40
-// STUB: STUDIO 0x00939100
-void BillboardGui::setAlwaysOnTop(bool value)
-{
-	STUB(0x939100);
-}
+//- bool BillboardGui::getActive() const
+//- {
+//- STUB(0x938ce0);
+//- return bool();
+//- }
 
 // STUB: PLAYER 0x0090ef10
 // STUB: STUDIO 0x009393d0
-RBX::Instance* BillboardGui::getPlayerToHideFrom() const
-{
-	STUB(0x9393d0);
-	return NULL;
-}
-
-// STUB: PLAYER 0x0090f300
-// STUB: STUDIO 0x009397c0
-void BillboardGui::setPlayerToHideFrom(RBX::Instance* value)
-{
-	STUB(0x9397c0);
-}
-}
-
-// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
-namespace RBX {
+//- RBX::Instance* BillboardGui::getPlayerToHideFrom() const
+//- {
+//- STUB(0x9393d0);
+//- return NULL;
+//- }
 }

@@ -1,35 +1,109 @@
-/* KeyframeSequence.h -- October 2013 STUB. Bases, class name and functionality are from the 2013 RTTI and class
-   registration (STUDIO); the behaviour is not decompiled. */
-
+/* KeyframeSequence.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "V8DataModel/Keyframe.h"
+#include "V8DataModel/IAnimatableJoint.h"
 
 namespace RBX {
+	extern const char *const sKeyframeSequence;
+	class AnimationTrackState;
+	class JointInstance;
 
-	extern const char* const sKeyframeSequence;
+	typedef std::pair<weak_ptr<Instance>, IAnimatableJoint *> JointPair;
+
+	struct PoseAccumulator
+	{
+		PoseAccumulator(const JointPair &joint) 
+			: joint(joint) {};
+		JointPair joint;
+		CachedPose pose;
+	};
 
 	class KeyframeSequence
 		: public DescribedCreatable<KeyframeSequence, Instance, sKeyframeSequence>
 	{
+	private:
+		typedef DescribedCreatable<KeyframeSequence, Instance, sKeyframeSequence> Super;
 	public:
-		// Names and values: EnumDesc ctor STUDIO 0x00968510.
-		enum Priority { IDLE_PRIORITY = 0, MOVEMENT_PRIORITY = 1, ACTION_PRIORITY = 2, CORE_PRIORITY = 1000 };
-		KeyframeSequence();
-		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		char unk_60[0x4c];
-		bool loop;	// +0xac
-		char unk_ad[0x3];
-		RBX::KeyframeSequence::Priority priority;	// +0xb0
+		enum Priority
+		{
+			CORE = 1000,			// This is lowest priority.  Reflection prevents use of negative numbers.
+			IDLE = 0,
+			MOVEMENT = 1,
+			ACTION = 2,
+		};
 
+	private:
+		struct CachedKeyframe
+		{
+			float time;
+			std::vector<CachedPose*> poses; // animatedJoints.Count == poses.Count;
+			bool operator<(const CachedKeyframe& rhs) const
+			{
+				return time < rhs.time;
+			}
+		};
+		struct Cache
+		{
+			bool isValid;
+			float duration;
+			std::vector<std::string> namedParts;
+			std::vector<std::pair<size_t, size_t> > animatedJoints; //ints index into namedParts;
+			std::vector<CachedPose> allPoses; // here mostly for memory management. 
+			size_t poseCount; 
+			std::vector<CachedKeyframe> keyframes; // sorted keyframes.
+			Cache()
+				: isValid(false)
+				, duration(0.0)
+			{};
+		};
+		mutable Cache cache;
+		void cacheData() const;
+		const Cache& getCachedData() const;
+		
+		void AppendPosePass0(const shared_ptr<Instance>& child) const;
+		void AppendPosePass1(const shared_ptr<Instance>& child, std::vector<CachedPose*>* poses) const;
+
+		void cacheKeyframePass0(const shared_ptr<Instance>& child) const;
+		void cacheKeyframePass1(const shared_ptr<Instance>& child) const;
+		CachedKeyframe makeKeyframe(Keyframe* kf) const;
+	protected:
+		bool loop;
+		Priority priority;
 	public:
-		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getKeyframes();
-		void addKeyframe(boost::shared_ptr<RBX::Instance> arg1);
-		void removeKeyframe(boost::shared_ptr<RBX::Instance> arg1);
-		bool getLoop() const;
+		KeyframeSequence();
+		
+		bool getLoop() const { return loop; }
 		void setLoop(bool value);
-		RBX::KeyframeSequence::Priority getPriority() const;
-		void setPriority(RBX::KeyframeSequence::Priority value);
+
+		Priority getPriority() const { return priority; }
+		void setPriority(Priority value);
+
+		/*override*/ bool askSetParent(const Instance* instance) const { return false; }
+		/*override*/ bool askAddChild(const Instance* instance) const 
+		{ 
+			return Instance::fastDynamicCast<Keyframe>(instance)  != NULL; 
+		}
+
+		void apply(std::vector<PoseAccumulator>& jointposes, double lastkeyframetime, double keyframetime, float trackweight) const;
+
+		/*override*/ void onChildAdded(Instance* child);
+		/*override*/ void onChildRemoved(Instance* child);
+
+		/*override*/ void verifySetAncestor(const Instance* const newParent, const Instance* const instanceGettingNewParent) const;
+
+		shared_ptr<const Instances> getKeyframes();
+		void addKeyframe(shared_ptr<Instance>);
+		void removeKeyframe(shared_ptr<Instance>);
+
+		void copyKeyframeSequence(KeyframeSequence* other);
+
+		void invalidateCache();
+
+		float getDuration() const;
+		
 	};
 
-} // namespace RBX
+} // namespace

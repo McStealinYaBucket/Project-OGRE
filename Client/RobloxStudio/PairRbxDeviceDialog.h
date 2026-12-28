@@ -1,0 +1,40 @@
+class PairRbxDeviceDialog;
+
+
+
+
+
+#pragma once
+
+#include <QDialog>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

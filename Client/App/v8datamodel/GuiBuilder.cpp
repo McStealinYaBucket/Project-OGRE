@@ -1,3 +1,7 @@
+#include "Util/AsyncHttpQueue.h"
+#include "Network/ChatFilter.h"
+#include "V8DataModel/Humanoid.h"
+#include "V8DataModel/TeleportService.h"
 /* App/v8datamodel/GuiBuilder.cpp — October 2013 (custom-stat surface only;
    buildGui SCOUTED, bodies queued).
    Evidence: buildGui 0x39715A (3493B) + panel builders (statsHud1 0x397F00 /

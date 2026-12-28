@@ -1,45 +1,35 @@
-/* App/v8datamodel/FileMesh.cpp -- October 2013 STUB. TODO: full decompile. */
-
+/* FileMesh.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 
 #include "V8DataModel/FileMesh.h"
 
+#include "decomp.h"
+
+
+// Reflection descriptors, from the 2013 initializers
 namespace RBX {
-	const char* const sFileMesh = "FileMesh";
+static Reflection::PropDescriptor<FileMesh, RBX::TextureId> desc_textureId("TextureId", "Data", &FileMesh::getTextureId, &FileMesh::setTextureId);
 }
 
 using namespace RBX;
 
-REFLECTION_BEGIN();
-REFLECTION_END();
+const char* const RBX::sFileMesh = "FileMesh";
 
-// Class registrar (see Instance.cpp/Service.cpp note).
-namespace RBX {
 
-}
-
-namespace RBX {
 // STUB: PLAYER 0x00744430
-FileMesh::FileMesh() {}
+FileMesh::FileMesh()
+{}
 
-FileMesh::~FileMesh()
-{
-}
-}
 
-// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
-// the constructor arguments; signatures are the descriptors' RTTI).
-namespace RBX {
-static Reflection::PropDescriptor<FileMesh, RBX::TextureId> desc_textureId("TextureId", "Data", &FileMesh::getTextureId, &FileMesh::setTextureId);
+//- void FileMesh::setMeshId(const MeshId& value)
+//- {
+//- STUB(0x7d000091);
+//- }
 
-// STUB: PLAYER 0x004c47f0
-// STUB: STUDIO 0x004633a0
-RBX::TextureId FileMesh::getTextureId() const
-{
-	return textureId;
-}
-
-void FileMesh::setTextureId(RBX::TextureId value)
+// STUB: PLAYER 0x00743b90
+// FUNCTION: STUDIO 0x007ff290
+void FileMesh::setTextureId(const TextureId& value)
 {
 	if (textureId!=value)
 	{
@@ -47,8 +37,13 @@ void FileMesh::setTextureId(RBX::TextureId value)
 		raisePropertyChanged(desc_textureId);
 	}
 }
-}
 
-// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+// Ours only (not in the 2016 file)
 namespace RBX {
+// STUB: PLAYER 0x004c47f0
+// STUB: STUDIO 0x004633a0
+//- RBX::TextureId FileMesh::getTextureId() const
+//- {
+//- STUB(0x7d000090);
+//- }
 }

@@ -31,13 +31,17 @@
    assert strings: SimBody.cpp:54-58) */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
 #include "rbx/memory.h"
+#include "decomp.h"
 #include "G3D/CoordinateFrame.h"
 #include "G3D/Matrix3.h"
 #include "G3D/Vector3.h"
 #include "Util/Quaternion.h"
 #include "Util/PV.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -234,6 +238,101 @@ namespace RBX {
 		                                // contact-normal torque; C2 zero).
 		G3D::Vector3 penetrationForce;    // +296 (2016 name; aggregated
 		                                // contact-normal force; C2 zero).
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		inline void clearForceAccumulators() {
+			force = getWorldGravityForce();
+			torque = Vector3(0.0, 0.0, 0.0);
+			}
+		inline void clearImpulseAccumulators() {
+			impulse = Vector3(0.0, 0.0, 0.0);
+			rotationalImpulse = Vector3(0.0, 0.0, 0.0);
+			}
+		static float maxDebugTorque();
+		static float maxDebugForce();
+		static float maxDebugLinearImpulse();
+		static float maxDebugRotationalImpulse();
+		const Body* getBodyConst() const {return body;}
+		void setUID( boost::uint64_t _uid ) {
+	STUB(0x7d000085);
+}
+		boost::uint64_t getUID() const {
+	STUB(0x7d000084);
+	return boost::uint64_t();
+}
+		inline const Vector3& getRotationallmpulse() const	{return rotationalImpulse;}
+		inline int& getBuoyancyBodyIndex()	{
+	STUB(0x7d000083);
+	static int value; return value;
+}
+		inline bool	isBuoyancyBody()	const	{
+	STUB(0x7d000082);
+	return bool();
+}
+		inline const int& getHumanoidConnectorCount() const {
+	STUB(0x7d000081);
+	static int value; return value;
+}
+		inline const int& getSecondPassConnectorCount() const {
+	STUB(0x7d000080);
+	static int value; return value;
+}
+		inline const int& getRealTimeConnectorCount() const {
+	STUB(0x7d00007f);
+	static int value; return value;
+}
+		inline const int& getJointConnectorCount() const {
+	STUB(0x7d00007e);
+	static int value; return value;
+}
+		inline const int& getBuoyancyConnectorCount() const {
+	STUB(0x7d00007d);
+	static int value; return value;
+}
+		inline const int& getContactConnectorCount() const {
+	STUB(0x7d00007c);
+	static int value; return value;
+}
+		inline const int& getConnectorCount() const {
+	STUB(0x7d00007b);
+	static int value; return value;
+}
+		inline void incrementHumanoidConnectorCount() {
+	STUB(0x7d00007a);
+}
+		inline void decrementHumanoidConnectorCount() {
+	STUB(0x7d000079);
+}
+		inline void incrementSecondPassConnectorCount() {
+	STUB(0x7d000078);
+}
+		inline void decrementSecondPassConnectorCount() {
+	STUB(0x7d000077);
+}
+		inline void incrementRealTimeConnectorCount() {
+	STUB(0x7d000076);
+}
+		inline void decrementRealTimeConnectorCount() {
+	STUB(0x7d000075);
+}
+		inline void incrementJointConnetorCount() {
+	STUB(0x7d000074);
+}
+		inline void decrementJointConnetorCount() {
+	STUB(0x7d000073);
+}
+		inline void incrementBuoyancyConnectorCount() {
+	STUB(0x7d000072);
+}
+		inline void decrementBuoyancyConnectorCount() {
+	STUB(0x7d000071);
+}
+		inline void incrementContactConnectorCount() {
+	STUB(0x7d000070);
+}
+		inline void decrementContactConnectorCount() {
+	STUB(0x7d00006f);
+}
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX

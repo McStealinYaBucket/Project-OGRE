@@ -5,11 +5,15 @@
    Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/DebugSettings.h */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
 #include "V8DataModel/GlobalAdvancedSettings.h"
+#include "decomp.h"
 #include "Util/Limits.h"
 #include "reflection/Type.h"
 #include "rbx/rbxtime.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -72,14 +76,11 @@ namespace RBX {
 
 
 
-
-
-
 		// Pushed by ScriptContext::version (0x18E942, section 249).
 		// 2016-carry ("?" default); the RobloxVersion property queues
 		static std::string robloxVersion;
-		// FUNCTION: PLAYER 0x00658b40
-		// FUNCTION: STUDIO 0x007735a0
+		// STUB: PLAYER 0x00658b40
+		// STUB: STUDIO 0x007735a0
 		std::string getRobloxVersion() const
 		{
 			RBXASSERT(!robloxVersion.empty());
@@ -143,6 +144,15 @@ namespace RBX {
 		void setTickCountPreciseOverride(RBX::Time::SampleMethod value);
 		int getLuaRamLimit() const;
 		void setLuaRamLimit(int value);
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool getReportExtendedMachineConfiguration() const {
+	STUB(0x7d000002);
+	return bool();
+}
+		void setVertexShaderModel(float);
+		void setPixelShaderModel(float);
+		std::string deviceName() const;
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX

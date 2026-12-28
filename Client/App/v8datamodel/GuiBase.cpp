@@ -30,7 +30,6 @@ namespace RBX {
 	// FUNCTION: STUDIO 0x008d8ed0
 	GuiBase::GuiBase(const char* name)
 		: Super(name)
-		, m_unk0x78(0.0f)
 	{
 	}
 

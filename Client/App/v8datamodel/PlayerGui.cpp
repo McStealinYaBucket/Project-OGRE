@@ -1,3 +1,11 @@
+#include "Util/AsyncHttpQueue.h"
+
+#include "V8DataModel/Humanoid.h"
+#include "V8DataModel/TeleportService.h"
+#include "FastLog.h"
+#include "V8DataModel/DataModel.h"
+#include "V8DataModel/UserInputService.h"
+LOGGROUP(GuiTargetLifetime)
 /* App/v8datamodel/PlayerGui.cpp -- October 2013. BasePlayerGui, CoreGuiService, PlayerGui and
    StarterGuiService live in this one file: BasePlayerGui::scriptShouldRun's assert records
    ...\Client\App\v8datamodel\PlayerGui.cpp line 60, and the four classes' functions interleave in
@@ -298,3 +306,220 @@ namespace RBX {
 static Reflection::EventDesc<StarterGuiService, void (RBX::StarterGuiService::CoreGuiType, bool)> event_CoreGuiChangedSignal(&StarterGuiService::coreGuiChangedSignal, "CoreGuiChangedSignal", "coreGuiType", "enabled", Security::RobloxScript);
 
 }
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "V8DataModel/TextLabel.h"
+#include "v8datamodel/ImageLabel.h"
+#include "V8DataModel/Frame.h"
+#include "V8DataModel/DebrisService.h"
+#include "V8DataModel/ScreenGui.h"
+#include "V8DataModel/Workspace.h"
+#include "V8DataModel/GuiBase2d.h"
+#include "v8datamodel/GuiService.h"
+
+#include "GfxBase/IAdornableCollector.h"
+#include "Util/LuaWebService.h"
+#include "V8DataModel/Script.h"
+#include "V8DataModel/ScriptContext.h"
+#include "decomp.h"
+namespace RBX {
+//- bool BasePlayerGui::findModalGuiObject()
+//- {
+//- STUB(0x7d000108);
+//- }
+
+//- void BasePlayerGui::setSelectedObject(GuiObject* value)
+//- {
+//- STUB(0x7d000107);
+//- }
+
+//- bool BasePlayerGui::isCloserGuiObject(const Rect2D& currentRect, const Vector2& inputDirection, const GuiObject* guiObjectToTest,
+//- float& minIntersectDist, float& minProjection, const GuiObject* nextSelectionGuiObject)
+//- {
+//- STUB(0x7d000106);
+//- }
+
+//- GuiObject* BasePlayerGui::checkForTupleSelection(const Vector2& direction, const Rect2D& currentRect,
+//- const shared_ptr<const Reflection::Tuple>& selectionTuple)
+//- {
+//- STUB(0x7d000105);
+//- return 0;
+//- }
+
+//- GuiObject* BasePlayerGui::checkForDefaultGuiSelection(const Vector2& direction, const Rect2D& currentRect,
+//- const shared_ptr<Instance> selectionAncestor)
+//- {
+//- STUB(0x7d000104);
+//- return 0;
+//- }
+
+//- GuiObject* BasePlayerGui::selectNewGuiObject(const Vector2& direction)
+//- {
+//- STUB(0x7d000103);
+//- return 0;
+//- }
+
+//- bool BasePlayerGui::askAddChild(const Instance* instance) const
+//- {
+//- STUB(0x7d000102);
+//- }
+
+// all descendants
+//- void BasePlayerGui::render3dAdorn(Adorn* adorn)
+//- {
+//- STUB(0x7d000101);
+//- }
+
+//- void BasePlayerGui::tryRenderSelectionFrame(Adorn* adorn)
+//- {
+//- STUB(0x7d000100);
+//- }
+
+//- void BasePlayerGui::render2d(Adorn* adorn)
+//- {
+//- STUB(0x7d0000ff);
+//- }
+
+//- GuiResponse BasePlayerGui::processChildren(boost::function<GuiResponse(GuiBase2d*)> func)
+//- {
+//- STUB(0x7d0000fe);
+//- }
+
+//- GuiResponse BasePlayerGui::processInputOnChild(GuiBase2d* guiBase, const UIEvent& uiEvent)
+//- {
+//- STUB(0x7d0000fd);
+//- }
+
+//- GuiResponse BasePlayerGui::process(const UIEvent& uiEvent)
+//- {
+//- STUB(0x7d0000fc);
+//- }
+
+//- GuiResponse BasePlayerGui::processGestureOnChild(GuiBase2d* guiBase, const UserInputService::Gesture gesture, shared_ptr<const RBX::Reflection::ValueArray> touchPositions, shared_ptr<const Reflection::Tuple> args)
+//- {
+//- STUB(0x7d0000fb);
+//- }
+
+//- GuiResponse BasePlayerGui::processGesture(const UserInputService::Gesture gesture, shared_ptr<const RBX::Reflection::ValueArray> touchPositions, shared_ptr<const Reflection::Tuple> args)
+//- {
+//- STUB(0x7d0000fa);
+//- }
+
+void PlayerGui::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
+{
+	STUB(0x7d0000f9);
+}
+
+//- bool PlayerGui::askForbidParent(const Instance* parent) const
+//- {
+//- STUB(0x7d0000f8);
+//- }
+
+void PlayerGui::setTopbarTransparency(float transparency)
+{
+	STUB(0x7d0000f7);
+}
+
+float PlayerGui::getTopbarTransparency(void)
+{
+	STUB(0x7d0000f6);
+	return float();
+}
+
+void PlayerGui::setSelectionImageObject(GuiObject* value)
+{
+	STUB(0x7d0000f5);
+}
+
+//- void StarterGuiService::registerSetCore(std::string parameterName, Lua::WeakFunctionRef setFunction)
+//- {
+//- STUB(0x7d0000f4);
+//- }
+
+//- void StarterGuiService::registerGetCore(std::string parameterName, Lua::WeakFunctionRef getFunction)
+//- {
+//- STUB(0x7d0000f3);
+//- }
+
+//- void StarterGuiService::setCore(std::string parameterName, Reflection::Variant value)
+//- {
+//- STUB(0x7d0000f2);
+//- }
+
+//- void StarterGuiService::getCore(std::string parameterName,  boost::function<void(Reflection::Variant)> resumeFunction, boost::function<void(std::string)> errorFunction)
+//- {
+//- STUB(0x7d000148);
+//- }
+
+//- void StarterGuiService::setShowGui(bool value)
+//- {
+//- STUB(0x7d000147);
+//- }
+
+//- void StarterGuiService::setResetPlayerGui(bool value)
+//- {
+//- STUB(0x7d000146);
+//- }
+
+//- void StarterGuiService::render2d(Adorn* adorn)
+//- {
+//- STUB(0x7d000145);
+//- }
+
+//- void StarterGuiService::render3dAdorn(Adorn* adorn)
+//- {
+//- STUB(0x7d000144);
+//- }
+
+//- void StarterGuiService::append3dSortedAdorn(std::vector<AdornableDepth>& sortedAdorn, const Camera* camera) const
+//- {
+//- STUB(0x7d000143);
+//- }
+
+//- GuiResponse StarterGuiService::process(const UIEvent& uiEvent)
+//- {
+//- STUB(0x7d000142);
+//- }
+
+//- shared_ptr<RBX::ScreenGui> CoreGuiService::getRobloxScreenGui()
+//- {
+//- STUB(0x7d000141);
+//- }
+
+//- void CoreGuiService::addChild(RBX::Instance* instance)
+//- {
+//- STUB(0x7d000140);
+//- }
+
+//- void CoreGuiService::removeChild(RBX::Instance* instance)
+//- {
+//- STUB(0x7d00013f);
+//- }
+
+//- Instance* CoreGuiService::findGuiChild(const std::string &Name)
+//- {
+//- STUB(0x7d00013e);
+//- return 0;
+//- }
+
+//- void CoreGuiService::setGuiVisibility(bool visible)
+//- {
+//- STUB(0x7d00013d);
+//- }
+
+//- void CoreGuiService::displayOnScreenMessage(int slot, const std::string &message, double duration)
+//- {
+//- STUB(0x7d00013c);
+//- }
+
+//- void CoreGuiService::clearOnScreenMessage(int slot)
+//- {
+//- STUB(0x7d00018e);
+//- }
+
+//- void CoreGuiService::setSelectionImageObject(GuiObject* value)
+//- {
+//- STUB(0x7d00018d);
+//- }
+}
+// --- end of 2016 members ---

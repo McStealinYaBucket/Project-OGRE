@@ -1,30 +1,31 @@
-/* V8DataModel/BevelMesh.h -- October 2013 STUB (minimal shell).
-   Evidence: NonFactoryProduct<BevelMesh, DataModelMesh> 0x282C78;
-     sBevelMesh = "BevelMesh".
-   TODO: full decompile (mesh geometry surface).
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/BevelMesh.h */
+/* BevelMesh.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
-#include "V8DataModel/DataModelMesh.h"
+#include "DataModelMesh.h"
 
-namespace RBX {
-
+namespace RBX
+{
 	extern const char* const sBevelMesh;
-
 	class BevelMesh
 		: public DescribedNonCreatable<BevelMesh, DataModelMesh, sBevelMesh>
-	{
+	{	
+	protected :
+		float bevel;
+		float roundness;
+		float bulge; // TODO : note, quick hack putting it in here.
 	public:
-		BevelMesh() {}
+		BevelMesh();
 
-	public:
-		float getBevel() const;
-		void setBevel(float value);
-		float getRoundness() const;
-		void setRoundness(float value);
-		float getBulge() const;
-		void setBulge(float value);
+		const float getRoundness() const;
+		void setRoundness(const float roundness);
+
+		const float getBevel() const;
+		void setBevel(const float bevel);
+
+		const float getBulge() const;
+		void setBulge(const float bulge);
 	};
-
-} // namespace RBX
+}

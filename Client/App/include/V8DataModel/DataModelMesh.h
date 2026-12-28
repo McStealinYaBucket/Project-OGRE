@@ -1,41 +1,56 @@
-/* V8DataModel/DataModelMesh.h -- October 2013 STUB (minimal shell).
-   Evidence: NonFactoryProduct<DataModelMesh, Instance> 0x31458E; abstract mesh root (DataModelMesh C2 0x31393E);
-     sDataModelMesh = "DataModelMesh".
-   TODO: full decompile (mesh geometry surface).
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/DataModelMesh.h */
+/* DataModelMesh.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "Util/G3DCore.h"
 
-namespace RBX {
-
-	extern const char* const sDataModelMesh;
-
+namespace RBX
+{
+	extern const char *const sDataModelMesh;
+		
 	class DataModelMesh
 		: public DescribedNonCreatable<DataModelMesh, Instance, sDataModelMesh>
 	{
 	public:
+		// Do not change these integer values, they correlate to the enum on the RBXViewNew side
 		enum LODType
 		{
 			LOW_LOD = 0,
 			MEDIUM_LOD = 1,
-			HIGH_LOD = 2,
+			HIGH_LOD = 2
 		};
+		
+	protected:
+		Vector3 scale;
+		Vector3 vertColor;
+		Vector3 offset;
 
-		DataModelMesh() {}
+		LODType LODx;
+		LODType LODy;
 
 	public:
-		RBX::DataModelMesh::LODType getLevelOfDetailX() const;
-		void setLevelOfDetailX(RBX::DataModelMesh::LODType value);
-		RBX::DataModelMesh::LODType getLevelOfDetailY() const;
-		void setLevelOfDetailY(RBX::DataModelMesh::LODType value);
-		G3D::Vector3 getScale() const;
-		void setScale(G3D::Vector3 value);
-		G3D::Vector3 getVertColor() const;
-		void setVertColor(G3D::Vector3 value);
-		G3D::Vector3 getOffset() const;
-		void setOffset(G3D::Vector3 value);
-	};
+		DataModelMesh();
 
-} // namespace RBX
+		LODType getLevelOfDetailX() const {return LODx; }
+		void setLevelOfDetailX(LODType val);
+
+		LODType getLevelOfDetailY() const {return LODy; }
+		void setLevelOfDetailY(LODType val);
+
+		const G3D::Vector3& getScale() const {return scale;}
+		void setScale(const G3D::Vector3& value);
+
+		const G3D::Vector3 &getVertColor() const {return vertColor;}
+		void setVertColor(const G3D::Vector3& value);
+
+		float getAlpha() const;
+
+		const G3D::Vector3& getOffset() const {return offset;}
+		void setOffset(const G3D::Vector3& value);
+
+	protected:
+		bool askSetParent(const Instance* instance) const;
+	};
+}

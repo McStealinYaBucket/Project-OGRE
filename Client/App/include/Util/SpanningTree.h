@@ -71,8 +71,8 @@ namespace RBX {
 		// FUNCTION: STUDIO 0x007aa330 FOLDED
 		virtual void onSpanningEdgeAdded(SpanningEdge* edge) {}
 		virtual void onSpanningEdgeRemoving(SpanningEdge* edge) {}
-		// STUB: PLAYER 0x008c8450
-		// STUB: STUDIO 0x006125f0
+		// FUNCTION: PLAYER 0x008c8450 FOLDED
+		// FUNCTION: STUDIO 0x006125f0 FOLDED
 		virtual void onSpanningEdgeRemoved(SpanningEdge* edge, SpanningNode* child) {}
 		virtual bool validateTree(SpanningNode* root) { return true; }
 

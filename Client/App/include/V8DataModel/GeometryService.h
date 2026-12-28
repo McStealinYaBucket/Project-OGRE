@@ -1,27 +1,59 @@
-/* V8DataModel/GeometryService.h -- October 2013 STUB (minimal, unblocks DataModel).
-   Evidence: ServiceProvider::create<GeometryService> from DataModel::initializeContents
-     0x2D3336 (created in initializeContents.); "GeometryService" string in both 2013 PEs.
-   Functionality + Service base carried from March 2016 conventions.
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/GeometryService.h */
-
+/* GeometryService.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
 #pragma once
-
 #include "V8Tree/Instance.h"
+
 #include "V8Tree/Service.h"
+#include "Util/G3DCore.h"
+#include "Util/Extents.h"
+#include "G3D/Array.h"
+
+#include "util/PartMaterial.h"
 
 namespace RBX {
 
-	extern const char* const sGeometryService;
+class PartInstance;
+class Primitive;
+class ContactManager;
+class World;
+class Workspace;
+class Instance;
 
-	class GeometryService
-		: public DescribedNonCreatable<GeometryService, Instance, sGeometryService>
-		, public Service
-	{
-	public:
-		GeometryService();
-	private:
-		char unk_64[0x14];	// 2013 size 0x78 (create<GeometryService>, STUDIO 0x756460); fields not decompiled
-	};
+extern const char* const sGeometryService;
+class GeometryService 
+	: public DescribedNonCreatable<GeometryService, Instance, sGeometryService>
+	, public Service
+{
+private:
+	typedef DescribedNonCreatable<GeometryService, Instance, sGeometryService> Super;
+	Workspace *workspace;
+	G3D::Array<Primitive*> foundPrimitives;
 
-} // namespace RBX
+public:
+	GeometryService();
+
+	Vector3 getHitLocationFilterStairs(Instance *ancestor, RBX::RbxRay ray, Primitive **hitPrim);
+
+	Vector3 getHitLocationFilterDescendents(Instance *ancestor, RBX::RbxRay ray, Primitive **hitPrim, Vector3& surfaceNormal, PartMaterial& surfaceMaterial, bool terrainCellsAreCubes, bool ignoreWaterCells);
+	Vector3 getHitLocationFilterDescendents(const Instances *ancestors, RBX::RbxRay ray, Primitive **hitPrim, Vector3& surfaceNormal, PartMaterial& surfaceMaterial, bool terrainCellsAreCubes, bool ignoreWaterCells);
+
+	// we template this function to avoid heavy code duplication: IgnoreType is currently either Instance or Instances
+	template<class IgnoreType>
+	Vector3 getHitLocationPartFilterDescendents(IgnoreType *ancestor, RBX::RbxRay ray, shared_ptr<PartInstance>& result, Vector3& surfaceNormal, PartMaterial& surfaceMaterial, bool terrainCellsAreCubes, bool ignoreWaterCells);
+
+	void getPartsTouchingExtents(
+				const Extents& extents, 
+				const Primitive* ignore,
+				int maxCount,
+				G3D::Array<PartInstance*>& found);
+
+	void getPartsTouchingExtentsWithIgnore(
+				const Extents& extents, 
+				const Instances* ancestors,
+				int maxCount,
+				G3D::Array<PartInstance*>& found);
+
+protected:
+	virtual void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider);
+};
+
+}

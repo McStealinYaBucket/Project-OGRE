@@ -1,3 +1,4 @@
+#include "decomp.h"
 /* V8Kernel/Connector.h -- October 2013 (kernel connector base).
    Evidence: KernelData::addConnector/removeConnector dispatch via
    vtbl+0 (getConnectorKernelType) + vtbl+28 (getBody(0/1))
@@ -16,6 +17,8 @@
    2016 + KernelData.cpp assert strings). */
 
 #pragma once
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -83,6 +86,100 @@ namespace RBX {
 		int secondPassIndex;  // +12.
 		int jointIndex;       // +16.
 		int contactIndex;     // +20.
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		int& getBuoyancyIndex()	{
+	STUB(0x7d00000c);
+	static int value; return value;
+}
+		bool isBuoyancy()		{
+	STUB(0x7d00000b);
+	return bool();
+}
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX
+
+// 2016 text of classes the 2013 RTTI also has (wave 25)
+namespace RBX {
+class JointConnector
+		: public Connector
+	{
+	protected:
+		/*override*/ virtual KernelType getConnectorKernelType() const {return JOINT;}
+	};
+}
+namespace RBX {
+//////////////////////////////////////////////////////////////////////////
+
+	class PointToPointBreakConnector 
+		: public JointConnector 
+	{
+	protected:
+		//- Point*		point0;
+//- Point*		point1;
+		float		k;		// spring constant			
+		float		breakForce;
+
+		// state variable
+		bool		broken;		
+
+		void forceToPoints(const G3D::Vector3& force);
+
+		/*override*/ Body* getBody(BodyIndex id);
+
+	public:
+		// initialize 
+//- PointToPointBreakConnector(Point* point0, Point* point1, float k, float breakForce) :
+//- point0(point0),
+//- point1(point1),
+//- k(k),
+//- breakForce(breakForce),
+//- broken(false)
+//- {
+//- STUB(0x7d000003);
+//- }
+			
+		/////////// Called by kernel //////////////////////////////
+		/*override*/ virtual void computeForce(bool throttling);
+
+		/*override*/ virtual bool getBroken() {	return broken;	}
+
+		/* override */ virtual float potentialEnergy();
+
+		///////// for breakage - one "Joint" may need to break all connectors
+		inline void setBroken() {	broken = true;	}
+
+		float getStiffness() const { return k; }
+		void setStiffness( float value ) { k = value; }
+	};
+}
+namespace RBX {
+//////////////////////////////////////////////////////////////////////////
+
+	// TODO: update normal very infrequently....
+
+	class NormalBreakConnector 
+		: public PointToPointBreakConnector 
+		, public Allocator<NormalBreakConnector>
+	{
+	private:
+		NormalId	normalIdBody0;
+
+	public:
+		//- NormalBreakConnector(
+//- Point* point0,
+//- Point* point1,
+//- float k,
+//- float breakForce,
+//- NormalId normalIdBody0)
+//- : PointToPointBreakConnector(point0, point1, k, breakForce)
+//- , normalIdBody0(normalIdBody0)
+//- {
+//- STUB(0x7d000004);
+//- }
+
+		/////////// Called by kernel //////////////////////////////
+		/*override*/ virtual void computeForce(bool throttling);
+	};
+}

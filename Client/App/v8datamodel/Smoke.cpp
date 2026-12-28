@@ -1,39 +1,15 @@
-/* App/v8datamodel/Smoke.cpp -- October 2013 STUB. TODO: full decompile. */
-
+/* Smoke.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 
 #include "V8DataModel/Smoke.h"
+#include "V8DataModel/Workspace.h"
+#include "V8DataModel/PartInstance.h"
 
-namespace RBX {
-	const char* const sSmoke = "Smoke";
-}
+#include "decomp.h"
 
-using namespace RBX;
 
-REFLECTION_BEGIN();
-REFLECTION_END();
-
-// Class registrar (see Instance.cpp/Service.cpp note).
-namespace RBX {
-
-}
-
-namespace RBX {
-// STUB: PLAYER 0x0075d2a0
-// STUB: STUDIO 0x0089bb70
-Smoke::Smoke()
-	: DescribedCreatable<Smoke, Instance, sSmoke>("Smoke")
-	, enabled(true)
-	, color(G3D::Color3::white())
-	, size(1)
-	, opacity(0.5)
-	, riseVelocity(1)
-{
-}
-}
-
-// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
-// the constructor arguments; signatures are the descriptors' RTTI).
+// Reflection descriptors, from the 2013 initializers
 namespace RBX {
 static Reflection::BoundProp<bool> prop_Enabled("Enabled", "Data", &Smoke::enabled);
 static Reflection::PropDescriptor<Smoke, G3D::Color3> prop_Color("Color", "Data", &Smoke::getColor, &Smoke::setColor);
@@ -43,11 +19,36 @@ static Reflection::PropDescriptor<Smoke, float> prop_RiseVelocityUi("RiseVelocit
 static Reflection::PropDescriptor<Smoke, float> prop_Size("size_xml", "Data", &Smoke::getSize_xml, &Smoke::setSize, Reflection::PropertyDescriptor::STREAMING);
 static Reflection::PropDescriptor<Smoke, float> prop_Opacity("opacity_xml", "Data", &Smoke::getOpacity_xml, &Smoke::setOpacity, Reflection::PropertyDescriptor::STREAMING);
 static Reflection::PropDescriptor<Smoke, float> prop_RiseVelocity("riseVelocity_xml", "Data", &Smoke::getRiseVelocity_xml, &Smoke::setRiseVelocity, Reflection::PropertyDescriptor::STREAMING);
-
-G3D::Color3 Smoke::getColor() const
-{
-	return color;
 }
+
+namespace RBX {
+
+const char* const sSmoke = "Smoke";
+
+
+
+
+
+const float Smoke::MaxRiseVelocity = 25.0f;
+const float Smoke::MaxSize = 100.0f;
+
+// FUNCTION: PLAYER 0x0075d2a0
+// FUNCTION: STUDIO 0x0089bb70
+Smoke::Smoke() 
+	: DescribedCreatable<Smoke, Instance, sSmoke>("Smoke")
+	, enabled(true)
+	, size(1)
+	, opacity(0.5)
+	, riseVelocity(1)
+	, color(G3D::Color3::white())
+{
+
+}
+
+Smoke::~Smoke()
+{
+}
+
 
 // FUNCTION: PLAYER 0x0075c8c0
 // FUNCTION: STUDIO 0x0089b190
@@ -59,27 +60,38 @@ void Smoke::setColor(G3D::Color3 value)
 	}
 }
 
-float Smoke::getSizeRaw() const
+float Smoke::getClampedSize() const
 {
-	return size;
+	return G3D::clamp(getSizeRaw(), 0.1f, MaxSize);
 }
 
-// STUB: PLAYER 0x0075caf0
-// STUB: STUDIO 0x0089b390
+// FUNCTION: PLAYER 0x0075caf0
+// FUNCTION: STUDIO 0x0089b390
 void Smoke::setSizeUi(float value)
 {
-	if (size != value)
-	{
+	float clampedSize = G3D::clamp(value, 0.1f, MaxSize);
+	if(clampedSize != getSizeRaw()){
+		setSize(clampedSize);
+	}
+	else if(clampedSize != value){
+		raisePropertyChanged(prop_SizeUi);
+	}
+}
+// FUNCTION: PLAYER 0x0075c960
+// FUNCTION: STUDIO 0x0089b230
+void Smoke::setSize(float value)
+{
+	if (size != value) {
 		size = value;
+		raisePropertyChanged(prop_Size);
 		raisePropertyChanged(prop_SizeUi);
 	}
 }
 
-float Smoke::getOpacityRaw() const
+float Smoke::getClampedOpacity() const
 {
-	return opacity;
+	return G3D::clamp(getOpacityRaw(), 0, 1);
 }
-
 // STUB: PLAYER 0x0075cb70
 // STUB: STUDIO 0x0089b410
 void Smoke::setOpacityUi(float value)
@@ -92,44 +104,6 @@ void Smoke::setOpacityUi(float value)
 		raisePropertyChanged(prop_OpacityUi);
 	}
 }
-
-float Smoke::getRiseVelocityRaw() const
-{
-	return riseVelocity;
-}
-
-// STUB: PLAYER 0x0075cbe0
-// STUB: STUDIO 0x0089b480
-void Smoke::setRiseVelocityUi(float value)
-{
-	if (riseVelocity != value)
-	{
-		riseVelocity = value;
-		raisePropertyChanged(prop_RiseVelocityUi);
-	}
-}
-
-float Smoke::getSize_xml() const
-{
-	return size;
-}
-
-// STUB: PLAYER 0x0075c960
-// STUB: STUDIO 0x0089b230
-void Smoke::setSize(float value)
-{
-	if (size != value) {
-		size = value;
-		raisePropertyChanged(prop_Size);
-		raisePropertyChanged(prop_SizeUi);
-	}
-}
-
-float Smoke::getOpacity_xml() const
-{
-	return opacity;
-}
-
 // STUB: PLAYER 0x0075c9d0
 // STUB: STUDIO 0x0089b2a0
 void Smoke::setOpacity(float value)
@@ -141,9 +115,21 @@ void Smoke::setOpacity(float value)
 	}
 }
 
-float Smoke::getRiseVelocity_xml() const
+float Smoke::getClampedRiseVelocity() const
 {
-	return riseVelocity;
+	return G3D::clamp(getRiseVelocityRaw(), -MaxRiseVelocity, MaxRiseVelocity);
+}
+// STUB: PLAYER 0x0075cbe0
+// STUB: STUDIO 0x0089b480
+void Smoke::setRiseVelocityUi(float value)
+{
+	float clampedRiseVelocity = G3D::clamp(value, -MaxRiseVelocity, MaxRiseVelocity);
+	if(clampedRiseVelocity != getRiseVelocityRaw()){
+		setRiseVelocity(clampedRiseVelocity);
+	}
+	else if(clampedRiseVelocity != value){
+		raisePropertyChanged(prop_RiseVelocityUi);
+	}
 }
 
 // STUB: PLAYER 0x0075ca50
@@ -155,5 +141,46 @@ void Smoke::setRiseVelocity(float value)
 		raisePropertyChanged(prop_RiseVelocity);
 		raisePropertyChanged(prop_RiseVelocityUi);
 	}
+}
+
+
+
+} // namespace
+
+// Ours only (not in the 2016 file)
+namespace RBX {
+//- G3D::Color3 Smoke::getColor() const
+//- {
+//- STUB(0x7d00011e);
+//- }
+
+//- float Smoke::getSizeRaw() const
+//- {
+//- STUB(0x7d00011d);
+//- }
+
+//- float Smoke::getOpacityRaw() const
+//- {
+//- STUB(0x7d00011c);
+//- }
+
+//- float Smoke::getRiseVelocityRaw() const
+//- {
+//- STUB(0x7d00011b);
+//- }
+
+float Smoke::getSize_xml() const
+{
+	return size;
+}
+
+float Smoke::getOpacity_xml() const
+{
+	return opacity;
+}
+
+float Smoke::getRiseVelocity_xml() const
+{
+	return riseVelocity;
 }
 }

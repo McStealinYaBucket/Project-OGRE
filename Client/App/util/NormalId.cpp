@@ -225,8 +225,8 @@ namespace RBX {
 		answer[xyz] = (normalId < NORM_X_NEG) ? 1.0f : -1.0f;
 		return answer;
 	}
-	// FUNCTION: PLAYER 0x008c7760
-	// FUNCTION: STUDIO 0x009ca540
+	// STUB: PLAYER 0x008c7760
+	// STUB: STUDIO 0x009ca540
 	const Vector3& normalIdToVector3(NormalId normalId)	// 0x233054 (assert at NormalId.cpp line 268)
 	{
 		switch (normalId)

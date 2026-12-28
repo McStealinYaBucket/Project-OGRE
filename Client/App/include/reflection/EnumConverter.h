@@ -123,8 +123,8 @@ namespace RBX {
 		template<typename T>
 		class Singleton : boost::noncopyable
 		{
-			// FUNCTION: PLAYER 0x007778b0
-			// FUNCTION: STUDIO 0x00720e60
+			// STUB: PLAYER 0x007778b0
+			// STUB: STUDIO 0x00720e60
 			static T& doGetSingleton()
 			{
 				static T s;
@@ -158,8 +158,8 @@ template<typename Enum> class EnumRegistrar;
 		private:
 			// You must implement the following constructor for each EnumDesc that you define
 			EnumDesc();
-			// FUNCTION: PLAYER 0x00776670
-			// FUNCTION: STUDIO 0x0071e780
+			// STUB: PLAYER 0x00776670
+			// STUB: STUDIO 0x0071e780
 			~EnumDesc()
 			{
 				// Force linking of EnumRegistrar<Enum>, which will force clients
@@ -255,7 +255,7 @@ template<typename Enum> class EnumRegistrar;
 				return *enumToName[value];
 			}
 
-			// FUNCTION: PLAYER 0x006c8c60
+			// STUB: PLAYER 0x006c8c60
 			// STUB: STUDIO 0x00719270
 			std::string convertToString(const Enum& value) const
 			{
@@ -266,8 +266,8 @@ template<typename Enum> class EnumRegistrar;
 				return enumToString[value];
 			}
 
-			// FUNCTION: PLAYER 0x007761a0
-			// FUNCTION: STUDIO 0x0071dfb0
+			// STUB: PLAYER 0x007761a0
+			// STUB: STUDIO 0x0071dfb0
 			const Item* convertToItem(const Enum& value) const
 			{
 				RBXASSERT(value>=0);
@@ -330,7 +330,7 @@ template<typename Enum> class EnumRegistrar;
 				value = enumValue;
 				return result;
 			}
-			// FUNCTION: PLAYER 0x00772590
+			// STUB: PLAYER 0x00772590
 			// STUB: STUDIO 0x00719380
 			/*implement*/ bool convertToString(size_t index, std::string& stringValue) const
 			{

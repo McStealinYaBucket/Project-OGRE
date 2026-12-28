@@ -17,6 +17,9 @@ namespace RBX {
 	{
 	public:
 		NotificationObject() {}
+
+	private:
+		char m_unplaced[84];		// 2013 size (operator new); fields not placed
 	};
 
 } // namespace RBX

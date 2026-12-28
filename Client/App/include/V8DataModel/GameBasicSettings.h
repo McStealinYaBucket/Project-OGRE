@@ -22,13 +22,17 @@
    2013 has only two ControlModes (EnumDesc ctor 0x006f7c20). */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
 #include "V8DataModel/GlobalSettings.h"
+#include "decomp.h"
 #include "V8DataModel/GameSettings.h"
 #include "rbx/signal.h"
 
 #include <map>
 #include <string>
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -108,6 +112,146 @@ namespace RBX {
 		bool studio;									// 0x7d  false
 		std::map<std::string, bool> tutorialState;		// 0x80
 		bool allTutorialsDisabled;						// 0x8c  false
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		enum CameraMode {CAMERA_MODE_DEFAULT = 0, CAMERA_MODE_CLASSIC = 1, CAMERA_MODE_FOLLOW = 2};
+		enum TouchCameraMovementMode {
+			TOUCH_CAMERA_MOVEMENT_MODE_DEFAULT = 0, 
+			TOUCH_CAMERA_MOVEMENT_MODE_CLASSIC = 1, 
+			TOUCH_CAMERA_MOVEMENT_MODE_FOLLOW = 2 };
+		enum ComputerCameraMovementMode {
+			COMPUTER_CAMERA_MOVEMENT_MODE_DEFAULT = 0, 
+			COMPUTER_CAMERA_MOVEMENT_MODE_CLASSIC = 1, 
+			COMPUTER_CAMERA_MOVEMENT_MODE_FOLLOW = 2};
+		enum TouchMovementMode { 
+			TOUCH_MOVEMENT_MODE_DEFAULT = 0, 
+			TOUCH_MOVEMENT_MODE_THUMBSTICK = 1, 
+			TOUCH_MOVEMENT_MODE_DPAD = 2, 
+			TOUCH_MOVEMENT_MODE_THUMBPAD = 3, 
+			TOUCH_MOVEMENT_MODE_CLICK_TO_MOVE = 4 };
+		enum ComputerMovementMode { 
+			COMPUTER_MOVEMENT_MODE_DEFAULT = 0, 
+			COMPUTER_MOVEMENT_MODE_KBD_MOUSE = 1, 
+			COMPUTER_MOVEMENT_MODE_CLICK_TO_MOVE = 2};
+		enum RotationType {
+			ROTATION_TYPE_MOVEMENT_RELATIVE = 0,
+			ROTATION_TYPE_CAMERA_RELATIVE = 1};
+		CameraMode getCameraMode() const {
+	STUB(0x7d000040);
+	return CameraMode();
+}
+		GameBasicSettings::CameraMode getCameraModeWithDefault() const;
+		void setCameraMode(CameraMode setting);
+		TouchCameraMovementMode getTouchCameraMovementMode() const {
+	STUB(0x7d00003f);
+	return TouchCameraMovementMode();
+}
+		void setTouchCameraMovementMode(TouchCameraMovementMode setting);
+		bool getTouchCameraMovementModeModified() const {
+	STUB(0x7d00003e);
+	return bool();
+}
+		void setTouchCameraMovementModeModified(bool setting);
+		ComputerCameraMovementMode getComputerCameraMovementMode() const {
+	STUB(0x7d00003d);
+	return ComputerCameraMovementMode();
+}
+		void setComputerCameraMovementMode(ComputerCameraMovementMode setting);
+		bool getComputerCameraMovementModeModified() const {
+	STUB(0x7d00003c);
+	return bool();
+}
+		void setComputerCameraMovementModeModified(bool setting);
+		TouchMovementMode getTouchMovementMode() const {
+	STUB(0x7d00003b);
+	return TouchMovementMode();
+}
+		void setTouchMovementMode(TouchMovementMode setting);
+		bool getTouchMovementModeModified() const {
+	STUB(0x7d00003a);
+	return bool();
+}
+		void setTouchMovementModeModified(bool setting);
+		ComputerMovementMode getComputerMovementMode() const {
+	STUB(0x7d000039);
+	return ComputerMovementMode();
+}
+		void setComputerMovementMode(ComputerMovementMode setting);
+		bool getComputerMovementModeModified() const {
+	STUB(0x7d000038);
+	return bool();
+}
+		void setComputerMovementModeModified(bool setting);
+		RotationType getRotationType() const;
+		void setRotationType(RotationType setting);
+		bool isMouseLocked() const { return mouseLocked; }
+		void setCanMousePan(bool canPan) { canMousePan = canPan; }
+		bool getCanMousePan() { return canMousePan; }
+		void setFreeLook(bool canLook) { freeLook = canLook; }
+		bool getFreeLook() { return freeLook; }
+		bool inClassicMode()	{ return controlMode == CONTROL_CLASSIC; }
+		bool inMouseLockMode()	{ return controlMode == CONTROL_MOUSELOCK; }
+		bool inHybridMode()		{
+	STUB(0x7d000037);
+	return bool();
+}
+		bool inCamlockMode()	{
+	STUB(0x7d000036);
+	return bool();
+}
+		bool inMousepanMode()	{
+	STUB(0x7d000035);
+	return bool();
+}
+		bool mouseLockedInMouseLockMode()	{ return inMouseLockMode() && isMouseLocked(); }
+		bool camLockedInCamLockMode()		{ return inCamlockMode() && !getFreeLook(); }
+		GameSettings::UploadSetting getPostImageSetting() const {
+	STUB(0x7d000034);
+	return GameSettings::UploadSetting();
+}
+		void setPostImageSetting(GameSettings::UploadSetting setting);
+		bool getFullScreenConst() const { return fullscreen; }
+		Vector2 getStartScreenPos() const {
+	STUB(0x7d000033);
+	return Vector2();
+}
+		void setStartScreenPos(Vector2 value);
+		Vector2 getStartScreenSize() const {
+	STUB(0x7d000032);
+	return Vector2();
+}
+		void setStartScreenSize(Vector2 value);
+		bool getStartMaximized() const {
+	STUB(0x7d000031);
+	return bool();
+}
+		void setStartMaximized(bool value);
+		float getMasterVolume() const {
+	STUB(0x7d000030);
+	return float();
+}
+		void setMasterVolume(float value);
+		float getMouseSensitivity() const;
+		void setMouseSensitivity(float value);
+		void setStudioMode(bool value) 
+			{
+			if(value != studio)
+			{
+			studioModeChangedSignal(value);
+			studio = value; 
+			}
+			}
+		bool getUsedHideHudShortcut() const {
+	STUB(0x7d00002f);
+	return bool();
+}
+		void setUsedHideHudShortcut(bool value) {
+	STUB(0x7d00002e);
+}
+		std::string getGoogleAnalyticsClientId() const;
+		void setGoogleAnalyticsClientId(const std::string& id);
+		void verifySetParent(const Instance* instance) const;
+		void recordSettingsInGA(bool touchEnabled) const;
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX

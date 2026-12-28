@@ -7,9 +7,14 @@
    (binary returns insert-status/char, ignored on every known caller path - TODO-verify). */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
 #include <set>
+#include "decomp.h"
 #include "rbx/Debug.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
+#include "Util/PV.h"
 
 namespace RBX {
 
@@ -60,6 +65,26 @@ namespace RBX {
 	private:
 		IMovingManager* iMovingManager;
 		int stepsToSleep;
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+//- const Primitive* getConstPartPrimitiveVirtual() const {
+//- STUB(0x7d00000a);
+//- return 0;
+//- }
+		bool getSleeping() const {
+			return (stepsToSleep == 0);
+			}
+		//- const MovementHistory& getMovementHistory() const;
+		void clearMovementHistory();
+		void addMovementNode(const CoordinateFrame& cFrame, const Velocity& velocity, const Time& timeStamp);
+		void setLastCFrame(const CoordinateFrame& cFrame);
+		const CoordinateFrame& getLastCFrame(const CoordinateFrame& defaultCFrame) const;
+		bool hasLastCFrame() {
+	STUB(0x7d000009);
+	return bool();
+}
+		void setLastUpdateTime(const Time& time);
+		const Time& getLastUpdateTime() const;
+	// --- end of 2016 members ---
 	};
 
 	class RBXBaseClass IMovingManager
@@ -79,6 +104,13 @@ namespace RBX {
 		friend class IMoving;
 		std::set<IMoving*> moving;
 		std::set<IMoving*>::iterator current;
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		typedef std::set<IMoving*> MovingSet;
+		void moved(IMoving* iMoving);
+		void onMovingHeartbeat();
+		int getNumberMoving() const {return static_cast<int>(moving.size());}
+		void updateHistory();
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX

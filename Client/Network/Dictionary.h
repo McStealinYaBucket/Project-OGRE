@@ -39,8 +39,8 @@ namespace Network {
 		int nextIndex;                          // 0xe0c
 		static bool isDefaultValue(const T& value);
 	public:
-		// FUNCTION: PLAYER 0x00592be0
-		// FUNCTION: STUDIO 0x00638fc0
+		// STUB: PLAYER 0x00592be0
+		// STUB: STUDIO 0x00638fc0
 		SenderDictionary()
 			: nextIndex(1)
 		{
@@ -150,8 +150,8 @@ namespace Network {
 	public:
 		void learn(unsigned char id, const T& value) { dictionary[id] = value; }
 		bool get(unsigned char id, T& value) { value = dictionary[id]; return true; }
-		// FUNCTION: PLAYER 0x005a8aa0
-		// FUNCTION: STUDIO 0x00618720
+		// STUB: PLAYER 0x005a8aa0
+		// STUB: STUDIO 0x00618720
 		bool receive(RakNet::BitStream& stream, T& value)
 		{
 			unsigned char id;

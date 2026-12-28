@@ -1,40 +1,23 @@
-/* App/v8datamodel/TextureTrail.cpp -- October 2013 STUB. TODO: full decompile. */
-
+/* TextureTrail.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
 #include "stdafx.h"
 
 #include "V8DataModel/TextureTrail.h"
 
-namespace RBX {
-	const char* const sTextureTrail = "TextureTrail";
-}
-
-using namespace RBX;
-
-REFLECTION_BEGIN();
-REFLECTION_END();
-
-// Class registrar (see Instance.cpp/Service.cpp note).
-namespace RBX {
-
-}
-
-namespace RBX {
-// STUB: PLAYER 0x0093a1e0
-// STUB: STUDIO 0x00963730
-TextureTrail::TextureTrail()
-	: DescribedCreatable<TextureTrail, GuiBase3d, sTextureTrail>(sTextureTrail)
-	, textureSize(1, 1)
-	, velocity(2.0f)
-	, studsBetweenTextures(4.0f)
-	, cycleOffset(0.0f)
-{
-}
-}
-
-#include "decomp.h"
-// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
-// the constructor arguments; signatures are the descriptors' RTTI).
+#include "Gui/Adorn.h"
+//- #include "GfxBase/TextureProxyBase.h"
+#include "rbx/rbxTime.h"
+#include "reflection/reflection.h"
+#include "Util/ContentId.h"
+#include "V8DataModel/Camera.h"
+#include "V8DataModel/GuiBase3d.h"
 #include "V8DataModel/PartInstance.h"
+#include "V8DataModel/Workspace.h"
+#include "V8Tree/Service.h"
+#include "decomp.h"
+#include "decomp.h"
+
+
+// Reflection descriptors, from the 2013 initializers
 namespace RBX {
 static Reflection::RefPropDescriptor<TextureTrail, RBX::PartInstance> prop_From("From", "Data", &TextureTrail::getFrom, &TextureTrail::setFrom, Reflection::PropertyDescriptor::STANDARD, Security::RobloxPlace);
 static Reflection::RefPropDescriptor<TextureTrail, RBX::PartInstance> prop_To("To", "Data", &TextureTrail::getTo, &TextureTrail::setTo, Reflection::PropertyDescriptor::STANDARD, Security::RobloxPlace);
@@ -43,82 +26,120 @@ static Reflection::PropDescriptor<TextureTrail, G3D::Vector2> prop_TextureSize("
 static Reflection::PropDescriptor<TextureTrail, float> prop_Velocity("Velocity", "Data", &TextureTrail::getVelocity, &TextureTrail::setVelocity, Reflection::PropertyDescriptor::STANDARD, Security::RobloxPlace);
 static Reflection::PropDescriptor<TextureTrail, float> prop_StudsBetweenTextures("StudsBetweenTextures", "Data", &TextureTrail::getStudsBetweenTextures, &TextureTrail::setStudsBetweenTextures, Reflection::PropertyDescriptor::STANDARD, Security::RobloxPlace);
 static Reflection::PropDescriptor<TextureTrail, float> prop_CycleOffset("CycleOffset", "Data", &TextureTrail::getCycleOffset, &TextureTrail::setCycleOffset, Reflection::PropertyDescriptor::STANDARD, Security::RobloxPlace);
+}
 
-RBX::PartInstance* TextureTrail::getFrom() const
+namespace RBX {
+
+const char* const sTextureTrail = "TextureTrail";
+
+
+
+
+
+
+
+
+// FUNCTION: PLAYER 0x0093a1e0
+// FUNCTION: STUDIO 0x00963730
+TextureTrail::TextureTrail()
+	: DescribedCreatable<TextureTrail, GuiBase3d, sTextureTrail>(sTextureTrail),
+	textureSize(1, 1),
+	velocity(2.0f),
+	studsBetweenTextures(4.0f),
+	cycleOffset(0.0f)
 {
-	STUB(0x7f00000b);
-	return NULL;
 }
 
 // STUB: PLAYER 0x00939b50
-// STUB: STUDIO 0x00963060
-void TextureTrail::setFrom(RBX::PartInstance* value)
-{
-	STUB(0x963060);
+// FUNCTION: STUDIO 0x00963060
+void TextureTrail::setFrom(PartInstance* value) {
+	setPartInstance(from, value, prop_From);
 }
 
-RBX::PartInstance* TextureTrail::getTo() const
-{
-	STUB(0x7f00000c);
-	return NULL;
+PartInstance* TextureTrail::getFrom() const {
+	return from.lock().get();
 }
 
-// STUB: PLAYER 0x00939b70
-// STUB: STUDIO 0x00963080
-void TextureTrail::setTo(RBX::PartInstance* value)
-{
-	STUB(0x963080);
+// FUNCTION: PLAYER 0x00939b70
+// FUNCTION: STUDIO 0x00963080
+void TextureTrail::setTo(PartInstance* value) {
+	setPartInstance(to, value, prop_To);
 }
 
-RBX::TextureId TextureTrail::getTexture() const
-{
-	STUB(0x7f00000d);
-	return RBX::TextureId();
+PartInstance* TextureTrail::getTo() const {
+	return to.lock().get();
 }
 
-void TextureTrail::setTexture(RBX::TextureId value)
-{
-	STUB(0x7f00000e);
+void TextureTrail::setTexture(TextureId texture) {
+	this->texture = texture;
 }
 
-G3D::Vector2 TextureTrail::getTextureSize() const
-{
-	return textureSize;
+TextureId TextureTrail::getTexture() const {
+	return texture;
 }
 
-void TextureTrail::setTextureSize(G3D::Vector2 textureSize)
-{
+void TextureTrail::setTextureSize(Vector2 textureSize) {
 	this->textureSize.x = textureSize.x;
 	this->textureSize.y = textureSize.y;
 }
 
-float TextureTrail::getVelocity() const
-{
-	return velocity;
+Vector2 TextureTrail::getTextureSize() const {
+	return textureSize;
 }
 
-void TextureTrail::setVelocity(float velocity)
-{
+void TextureTrail::setVelocity(float velocity) {
 	this->velocity = velocity;
 }
 
-float TextureTrail::getStudsBetweenTextures() const
-{
-	return studsBetweenTextures;
+float TextureTrail::getVelocity() const {
+	return velocity;
 }
 
-void TextureTrail::setStudsBetweenTextures(float spacing)
-{
+void TextureTrail::setStudsBetweenTextures(float spacing) {
 	this->studsBetweenTextures = spacing;
 }
 
-float TextureTrail::getCycleOffset() const
-{
+float TextureTrail::getStudsBetweenTextures() const {
+	return studsBetweenTextures;
+}
+
+void TextureTrail::setCycleOffset(float cycleOffset) {
+	this->cycleOffset = cycleOffset;
+}
+
+float TextureTrail::getCycleOffset() const {
 	return cycleOffset;
 }
 
-void TextureTrail::setCycleOffset(float cycleOffset)
-{
-	this->cycleOffset = cycleOffset;
+void TextureTrail::render3dAdorn(Adorn *adorn) {
+	STUB(0x7d000155);
 }
+
+void TextureTrail::renderInternal(
+		const Workspace* workspace, const Camera* camera,
+		const Vector3& fromPosition, const Vector3& toPosition,
+		const TextureId& texture, std::string context, const Vector2& textureSize,
+		float velocity, float studsBetweenTextures, float cycleOffset,
+		const Color4& color, Adorn* adorn) {
+	STUB(0x7d000154);
+}
+
+void TextureTrail::setPartInstance(weak_ptr<PartInstance>& data,
+		PartInstance* newValue, const PartProp& prop) {
+	if(data.lock().get() != newValue){
+		data = shared_from(newValue);
+		raisePropertyChanged(prop);
+	}
+}
+
+bool TextureTrail::getPosition(const weak_ptr<PartInstance>& dataSource,
+		Vector3* out) {
+	PartInstance* dataPtr = dataSource.lock().get();
+	if (dataPtr) {
+		(*out) = dataPtr->getTranslationUi();
+		return true;
+	}
+	return false;
+}
+
 }

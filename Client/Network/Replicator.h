@@ -10,6 +10,7 @@
 // defaultObjects and minus 0xf7c from incomingPackets on. SIZE 0x2328 (STUDIO).
 
 #include "V8DataModel/DataModelJob.h"
+#include "decomp.h"
 #include "V8Tree/Instance.h"
 #include "Streaming.h"
 #include "PluginInterface2.h"
@@ -32,6 +33,8 @@
 #include <queue>
 #include <vector>
 #include <stdexcept>
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 	class NetworkSettings;
@@ -71,6 +74,9 @@ class Replicator
 	, public Voxel::CellChangeListener
 {
 public:
+	class StatsItem;
+	class NewInstanceItem;
+	class JoinDataItem;
 	class DeleteInstanceItem;
 	class EventInvocationItem;
 	class ChangePropertyItem;
@@ -116,6 +122,13 @@ public:
 		};
 		Unk0x28 m_unk0x28;                                 // 0x28
 		bool readyToSendChunks;                            // 0x30
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool hasDataToSend()
+			{
+	STUB(0x7d000009);
+	return bool();
+}
+	// --- end of 2016 members ---
 	};
 
 	Replicator(RakNet::SystemAddress remotePlayerId, boost::shared_ptr<ConcurrentRakPeer> rakPeer,
@@ -351,6 +364,155 @@ protected:
 	SharedDictionary<RBX::SystemAddress> systemAddressDictionary; // 0x2290
 
 	rbx::signals::scoped_connection m_unk0x2aa0;           // 0x2aa0
+
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		//testing
+			enum PropertyCacheType
+			{
+			PropertyCacheType_All,
+			PropertyCacheType_NonCacheable,
+			PropertyCacheType_Cacheable
+			};
+		enum DisconnectReason
+			{
+			DisconnectReason_BadHash,
+			DisconnectReason_SecurityKeyMismatch,
+			DisconnectReason_ProtocolMismatch,
+			DisconnectReason_ReceivePacketError,
+			DisconnectReason_ReceivePacketStreamError,
+			DisconnectReason_SendPacketError,
+			DisconnectReason_IllegalTeleport,
+			DisconnectReason_DuplicatePlayer,
+			DisconnectReason_DuplicateTicket,
+			DisconnectReason_TimeOut,
+			DisconnectReason_LuaKick,
+			DisconnectReason_OnRemoteSysStats,
+			DisconnectReason_HashTimeOut,
+			DisconnectReason_CloudEditKick
+			};
+		//- void readPlayerSimulationRegion(const PartInstance* playerHead, Region2::WeightedPoint& weightedPoint){
+//- STUB(0x7d000008);
+//- }
+		double incomingPacketsCountHeadWaitTimeSec(const RBX::Time& timeNow);
+		void requestDisconnectWithSignal(DisconnectReason reason);
+		unsigned int getApproximateSizeOfPendingClusterDeltas() const { return approximateSizeOfPendingClusterDeltas; }
+		void enableProcessPackets();
+		double getRakOffsetTime() {
+	STUB(0x7d000007);
+	return double();
+}
+		shared_ptr<Instance> getPlayer();
+		bool isInstanceAChildOfClientsCharacterModel(const Instance* testInstance) const;
+		bool UsesReliabilityLayer(void) const {return true;}
+		const RBX::Name& getClassName() const {
+			return Name::getNullName();
+			}
+		int getPort() const;
+		std::string getIpAddress() const;
+		shared_ptr<Instance> sendMarker();
+		void closeConnection();
+		bool processNextIncomingPacket();
+		//- ReplicatorStats::PhysicsSenderStats& physicsSenderStats();
+		int getBufferCountAvailable(int bufferLimit, PacketPriority priority);
+		std::string getMetric(const std::string& metric) const;
+		void addTopReplicationContainers(ServiceProvider* newProvider);
+		static bool isTopContainer(const Instance* instance);
+		bool isInStreamedRegions(const Extents& ext) const;
+		bool isAreaInStreamedRadius(const Vector3& center, float radius) const;
+		bool isStreamingEnabled() const {
+	STUB(0x7d000006);
+	return bool();
+}
+		bool isProtocolCompatible() const {return true;}
+		static void teachDictionaries(const Replicator* rep, RakNet::BitStream& bitStream, bool teachSchema, bool toBeCompressed);
+		void sendDictionaries();
+		bool isServerReplicator() {return false;}
+		void sendDisconnectionSignal(std::string peer, bool lostConnection);
+		Time getSendQueueHeadTime() const { return pendingItems.head_time(); }
+		RBX::Time remoteRaknetTimeToLocalRbxTime(const RemoteTime& time);
+		RBX::Time raknetTimeToRbxTime(const RakNet::Time& time);
+		RakNet::Time rbxTimeToRakNetTime(const RBX::Time& time);
+		// An ordered list of the top-most replication containers
+			typedef std::list<Instance*> TopReplConts;
+		// Instances whose children should be replicated
+			typedef boost::unordered_map<const Reflection::ClassDescriptor*, TopReplConts::iterator> TopReplContsMap;
+		void pushIncomingPacket(RakNet::Packet* packet);
+		void clearIncomingPackets();
+		bool canReplicateInstance(Instance* instance, int replicationProtocolVersion);
+		void learnDictionaries(RakNet::BitStream& rawBitStream, bool compressed, bool learnSchema);
+		bool prepareRemotePlayer(shared_ptr<Instance> instance) { return false; }
+		bool checkRemotePlayer() { return true; }
+		//- void processDeserializedPacket(const DeserializedPacket& deserializedPacket);
+		static void closeReplicationItem(ReplicationData& item);
+		bool disconnectReplicationData(shared_ptr<Instance> instance);
+		void onCombinedSignal(ReplicationData* replicationData, Instance::CombinedSignalType type, const ICombinedSignalData* genericData);
+		void onChildAdded(shared_ptr<Instance> child, boost::function<void (shared_ptr<Instance>)> replicationMethodFunc);
+		void onTerrainParentChanged(shared_ptr<Instance> instance, shared_ptr<Instance> parent);
+		void terrainCellChanged(const Voxel::CellChangeInfo& info);
+		//- void onTerrainRegionChanged(const Voxel2::Region& region);
+		const Instance* getDefault(const RBX::Name& className);
+		void onSentTag(int tag) {}
+		void createPhysicsReceiver(NetworkSettings::PhysicsReceiveMethod method, bool isServer);
+		//- void readPropertiesFromValueArray(const std::vector<PropValuePair>& propValueArray, Instance* instance);
+		//- void readProperties(RakNet::BitStream& inBitstream, Instance* instance, PropertyCacheType cacheType, bool useDictionary, bool preventBounceBack = true, std::vector<PropValuePair>* valueArray = NULL);
+		void writeProperties(const Instance* instance, RakNet::BitStream& outBitstream, PropertyCacheType cacheType, bool useDictionary);
+		int sendItems(ItemSender& sender, ItemQueue& itemQueue);
+		//- void sendClusterChunk(const StreamRegion::Id &regionId);
+		//- shared_ptr<DeserializedItem> deserializeItem(RakNet::BitStream& inBitstream, Item::ItemType itemType);
+		void processHashStats(unsigned int hashStats) {}
+		void checkPingItemTime() {}
+		ReplicationData& addReplicationData(shared_ptr<Instance> instance, bool listenToChanges, bool replicateChildren);
+		void sendClusterContent(shared_ptr<RakNet::BitStream>& bitStream, ClusterUpdateBuffer& container, unsigned maxBytesSend);
+		//- void sendClusterContent(shared_ptr<RakNet::BitStream>& bitStream, ClusterChunksIterator& container, unsigned maxBytesSend);
+		//- void sendClusterContent(shared_ptr<RakNet::BitStream>& bitStream, OneQuarterClusterChunkCellIterator &container);
+		static void RemoteCheatHelper2(weak_ptr<RBX::DataModel> weakDataModel);
+		bool deserializeValue(RakNet::BitStream& inBitStream, const Reflection::Type& type,	Reflection::Variant& value);
+		//- unsigned int readJoinDataItem(DeserializedJoinDataItem* item);
+		bool isClassRemoved(const Instance* instance) {return false;}
+		bool isPropertyRemoved(const Instance* instance, const Name& propertyName) {return false;}
+		bool isEventRemoved(const Instance* instance, const Name& eventName) {return false;}
+		bool isPropertyCacheable(const Reflection::Type& type);
+		bool isPropertyCacheable(const Reflection::Type* type, bool isEnum);
+		//- bool ProcessOutdatedProperties(RakNet::BitStream& inBitstream, Instance* instance, PropertyCacheType cacheType, bool useDictionary, bool preventBounceBack, std::vector<PropValuePair>* valueArray) {
+//- STUB(0x7d000005);
+//- return bool();
+//- }
+		bool ProcessOutdatedEnumSerialization(const Reflection::Type& type, const Reflection::Variant& value, RakNet::BitStream& outBitStream) {return false;}
+		bool ProcessOutdatedEnumDeserialization(RakNet::BitStream& inBitStream, const Reflection::Type& type, Reflection::Variant& value) {return false;}
+		static void compressBitStream(const RakNet::BitStream& inUncompressedBitStream, RakNet::BitStream& outCompressedBitStream, uint8_t compressRatio);
+		void enableDeserializePacketThread();
+		//- typedef std::map<const Reflection::PropertyDescriptor*, shared_ptr<SharedBinaryStringDictionary> > PropertyBinaryStrings;
+		bool removeFromPendingNewInstances(const Instance* instance);
+		//- void createStatsItems(RBX::Stats::StatsService* stats);
+		//- void updateStatsItem(RBX::Stats::StatsService* stats);
+		void clusterOutStep();
+		bool serializeValue(const Reflection::Type& type, const Reflection::Variant& value, RakNet::BitStream& outBitStream);
+		void serializeVariant(const Reflection::Variant& value, RakNet::BitStream& outBitStream);
+		void deserializeVariant(RakNet::BitStream& inBitStream, Reflection::Variant& value);
+		void deserializeEventInvocation(RakNet::BitStream& inBitStream, Reflection::EventInvocation& eventInvocation, bool resolveRefTypes = true);
+		void addToPendingItemsList(shared_ptr<Instance> instance);
+		void sendFilteredChatMessage(const RakNet::SystemAddress &systemAddress, const shared_ptr<RakNet::BitStream> &data,	const shared_ptr<Instance> sourceInstance, const std::string &blacklist, const std::string &whitelist);
+		void writeInstance(shared_ptr<Instance> instance, RakNet::BitStream* outBitstream);
+		void receiveData(RakNet::BitStream& bitStream);
+		void receiveData(RakNet::Packet *packet);
+		//- void readInstanceNewItem(DeserializedNewInstanceItem* item, bool isJoinData);
+		//- void readInstanceDeleteItem(DeserializedDeleteInstanceItem* item);
+		void deleteInstanceById(Guid::Data id);
+		//- void readChangedPropertyItem(DeserializedChangePropertyItem* item);
+		//- void readMarkerItem(DeserializedMarkerItem* item);
+		void processMarker(int id);
+		//- void readDataPingItem(DeserializedPingItem* item);
+		void processDataPing(bool isPingBack, RakNet::Time timeStamp);
+		//- void readEventInvocationItem(DeserializedEventInvocationItem* item);
+		void sendNetPmcChallenge() {}
+		bool shouldStreamingHandleOnAddedForChild(shared_ptr<const Instance> child);
+		bool isHighPriorityInstance(const Instance* instance);
+		void assignParent(Instance* instance, Instance* parent);
+		void disconnectClusterReplicationData();
+		void deserializePacketsThreadImpl();
+		//- void deserializeData(RakNet::BitStream& inBitstream, std::vector<shared_ptr<DeserializedItem> >& items);
+		void logPacketError(RakNet::Packet* packet, const std::string& type, const std::string& message);
+	// --- end of 2016 members ---
 };
 
 } // namespace Network

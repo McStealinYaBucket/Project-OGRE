@@ -1,21 +1,25 @@
-/* V8DataModel/ModelInstance.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<ModelInstance, PVInstance, sModel> 0x437C70;
-     sModelInstance = "Model" (0.125 metadata class list; C++ name differs from Lua).
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/ModelInstance.h */
+/* ModelInstance.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
+#include "Util/G3DCore.h"
+#include "V8Tree/Instance.h"
 
+#include "V8DataModel/Camera.h"
 #include "V8DataModel/PVInstance.h"
+#include "V8DataModel/IModelModifier.h"
 #include "GfxBase/IAdornable.h"
+#include "GfxBase/Part.h"
 #include "Util/CameraSubject.h"
 #include "Util/Selectable.h"
-#include "V8DataModel/PartInstance.h"
+
+#include "boost/optional/optional.hpp"
 
 namespace RBX {
 
-	extern const char* const sModel;
+	class IModelModifier;
 
+	extern const char* const sModel;
 	// VTABLE: PLAYER 0x00b3f6bc RBX::Debugable
 	// VTABLE: STUDIO 0x00c14ffc RBX::Debugable
 	// VTABLE: PLAYER 0x00b3f68c RBX::IHasPrimaryPart
@@ -28,67 +32,250 @@ namespace RBX {
 	// VTABLE: STUDIO 0x00c14f64 RBX::Selectable
 	// VTABLE: PLAYER 0x00b3f61c RBX::IHasLocation
 	// VTABLE: STUDIO 0x00c14f5c RBX::IHasLocation
-	class ModelInstance
+	class ModelInstance 
 		: public DescribedCreatable<ModelInstance, PVInstance, sModel>
-		// 2013 RTTI 0x00b3f6bc: IHasPrimaryPart +0x60 (in PVInstance), IAdornable +0x68,
-		// CameraSubject +0x80, Selectable +0x94, Diagnostics::Countable<ModelInstance> +0x98,
-		// virtual IHasLocation +0x12c. Members not modelled yet.
 		, public IAdornable
 		, public CameraSubject
-		, public Selectable
+		, public Diagnostics::Countable<ModelInstance>
 	{
-	public:
-		ModelInstance() {}
+	private:
+		typedef DescribedCreatable<ModelInstance, PVInstance, sModel> Super;
 
-		// Primary-vftable overrides (0x00b3f6bc slots +0x14/+0x18/+0x48/+0x50..+0x5c/+0x64).
-		/*override*/ virtual void setName(const std::string& value);
-		/*override*/ virtual int getPersistentDataCost() const;
+	public:
+		static bool showModelCoordinateFrames;
+		bool lockedName;
+
+		static void hackPhysicalCharacter();
+
+		void translateBy(Vector3 offset);
+
+		CoordinateFrame getPrimaryCFrame();
+		void setPrimaryCFrame(CoordinateFrame newCFrame);
+
+		/////////////////////////////////////////////////////////////
+		// Instance
+		//
+		/*override*/ void setName(const std::string& value);
+	private:
+		PartInstance* computedPrimaryPart;							// should always be safe	
+		weak_ptr<PartInstance> primaryPartSetByUser;				// any risk this could be set outside the model?
+		CoordinateFrame modelInPrimary;
+
+
+		CoordinateFrame modelCFrame;
+		Vector3 modelSize;
+
+		bool needsSizeRecalc;
+		bool needsCFrameRecalc;
+
+		static G3D::Color4 sPrimaryPartHoverOverColor;
+        static G3D::Color4 sPrimaryPartSelectColor;
+		static float sPrimaryPartLineThickness;
+
+		void computePrimaryPart();
+
+		void dirtyAll();
+		std::vector<Instance*> modelModifiers;				// child model modifiers
+
+		Extents computeExtentsLocal(const CoordinateFrame& modelLocation);
+
+		void setExtentsDirty();
+
 	protected:
-		/*override*/ virtual bool askSetParent(const Instance* instance) const;
-		/*override*/ virtual void onDescendantAdded(Instance* instance);
-		/*override*/ virtual void onDescendantRemoving(const shared_ptr<Instance>& instance);
-		/*override*/ virtual void onChildAdded(Instance* child);
-		/*override*/ virtual void onChildRemoving(Instance* child);
-		/*override*/ virtual void onChildChanged(Instance* instance, const PropertyChanged& event);
-	public:
+		/////////////////////////////////////////////////////////////
+		// IAdornable3d
+		//
+		/*override*/ bool shouldRender3dAdorn() const;
+		/*override*/ void render3dAdorn(Adorn* adorn);
+		/*override*/ void render3dSelect(Adorn* adorn, SelectState selectState);
 
-		// IHasPrimaryPart / IHasLocation / CameraSubject / IAdornable overrides (2013 secondary
-		// vftables of 0x00b3f6bc). Bodies in ModelInstance.cpp.
-		/*override*/ virtual PartInstance* getPrimaryPart();
-		/*override*/ virtual G3D::CoordinateFrame getLocation();
-		/*override*/ virtual G3D::CoordinateFrame getRenderLocation();
-		/*override*/ virtual G3D::Vector3 getRenderSize();
-		/*override*/ virtual void onCameraNear(float distance);
-		/*override*/ virtual void getCameraIgnorePrimitives(std::vector<const Primitive*>& primitives);
-	protected:
-		/*override*/ virtual bool shouldRender3dAdorn() const;
-	public:
-		/*override*/ virtual void render3dAdorn(RBX::Adorn* adorn);
-		/*override*/ virtual void render3dSelect(RBX::Adorn* adorn, SelectState selectState);
+		/////////////////////////////////////////////////////////////
+		// Instance
+		//
+		/*override*/ void onDescendantAdded(Instance* instance);
+		/*override*/ void onDescendantRemoving(const shared_ptr<Instance>& instance);
+		/*override*/ bool askSetParent(const Instance* instance) const;
+		/*override*/ void onChildAdded(Instance* child);
+		/*override*/ void onChildRemoving(Instance* child);
+		/*override*/ void onChildChanged(Instance* instance, const PropertyChanged& event);
 
-		// PVInstance overrides (2013 vftable 0x00b3f6bc slots +0x78/+0x7c/+0x80). Not written yet.
-	protected:
-		/*override*/ virtual bool hitTestImpl(const RbxRay& worldRay, G3D::Vector3& worldHitPoint);
-	public:
-		/*override*/ virtual Extents computeExtentsWorld() const;
-		/*override*/ virtual void legacyTraverseState(const G3D::CoordinateFrame& cf);
+		// PVInstance
+		/*override*/ bool hitTestImpl(const class RBX::RbxRay& worldRay, G3D::Vector3& worldHitPoint);
 
 	public:
-		G3D::CoordinateFrame getModelInPrimary() const;
-		void setModelInPrimary(G3D::CoordinateFrame value);
-		void setPrimaryPartSetByUser(RBX::PartInstance* value);
-		void breakJoints();
-		void breakJoints_2013();
+		ModelInstance();
+		~ModelInstance();
+
+		// Legacy - just storing for now
+		void setPrimaryPartSetByUser(PartInstance* set);
+		PartInstance* getPrimaryPartSetByUser() const;
+
+		void lockName() { lockedName = true; }
+
+		void setModelInPrimary(const CoordinateFrame& set) {modelInPrimary = set;}
+		const CoordinateFrame& getModelInPrimary() const {return modelInPrimary;}
+
+		Part computePart();
+
+		Vector3 calculateModelSize();
+		CoordinateFrame calculateModelCFrame();
+		void setIdentityOrientation();
+		void resetOrientationToIdentity();
+
+		void setInsertFlash(bool value);
+
+		////////////////////////////////////////////////////////////////////////
+		// IHasLocation
+		//
+		/*override*/ CoordinateFrame getLocation();
+
+		////////////////////////////////////////////////////////////////////////
+		// CameraSubject
+		//
+		/*override*/ CoordinateFrame getRenderLocation() {return getLocation();}
+		/*override*/ Vector3 getRenderSize()	{return calculateModelSize();}
+		/*override*/ void onCameraNear(float distance);
+		/*override*/ void getCameraIgnorePrimitives(std::vector<const Primitive*>& primitives);
+
+		////////////////////////////////////////////////////////////////////////
+		// IHasPrimaryPart
+		//
+		/*override*/ PartInstance* getPrimaryPart();
+
+		////////////////////////////////////////////////////////////////////////
+		// PVInstance
+		//
+		/*override*/ Extents computeExtentsWorld() const;
+
+        //////////////////////////////////////////////////////////////////////////
+        // Selectable
+        //
+        /*override*/ bool isSelectable3d();
+
+		/////////////////////////////////////////////////////////////////////
+		/////////////////////////////////////////////////////////////////////
+
+		bool containedByFrustum(const class RBX::Frustum& frustrum) const;
+		void setFrontAndTop(const Vector3& front);
+
 		void makeJoints();
+		void breakJoints();
+
+		// util
+		int computeNumParts() const;			// fast way of counting parts
+		float computeTotalMass() const;			// kg
+		float computeLargestMoment() const;		// kg*rbx^2
+		std::vector<PartInstance*> getDescendantPartInstances() const;
+
+		static const G3D::Color4& primaryPartSelectColor() { return sPrimaryPartSelectColor; }
+		static void setPrimaryPartSelectColor(const G3D::Color4& color) { sPrimaryPartSelectColor = color; }
+
+        static const G3D::Color4& primaryPartHoverOverColor() { return sPrimaryPartHoverOverColor; }
+		static void setPrimaryPartHoverOverColor(const G3D::Color4& color) { sPrimaryPartHoverOverColor = color; }
+
+		static float primaryPartLineThickness() { return sPrimaryPartLineThickness; }
+		static void setPrimaryPartLineThickness(float thickness) { sPrimaryPartLineThickness = thickness; }
+
+		///////////////////////////////////////////////////////
+		// Group
+		template<class _InIt>
+		shared_ptr<ModelInstance> group(_InIt _First, _InIt _Last)
+		{
+			// TODO: Exception handling
+			// TODO: safety: Make a copy of the collection and use THandles?
+			shared_ptr<ModelInstance> newModelInstance = ModelInstance::createInstance();
+
+			if (!newModelInstance->canSetChildren(_First, _Last))
+				throw std::runtime_error("The requested items cannot be grouped together");
+
+			ModelInstance* commonModel = NULL;
+			{
+				_InIt iter = _First;
+				if (iter != _Last)
+				{
+					Instance* commonParent = (*iter)->getParent();
+					for (++iter; iter != _Last; ++iter)
+						commonParent = Instance::findCommonNode(commonParent, (*iter)->getParent());
+
+					for (; commonParent; commonParent = commonParent->getParent())
+					{
+						commonModel = Instance::fastDynamicCast<ModelInstance>(commonParent);
+						if (commonModel)
+							break;
+					}
+				}
+			}
+			if (!commonModel)
+				commonModel = this;
+
+			newModelInstance->setParent(commonModel);
+
+			for (; _First != _Last; ++_First)
+				(*_First)->setParent(newModelInstance.get());
+
+			return newModelInstance;
+		}								 
+
+		// Find Modifier
+		template<class C>
+		C* findFirstModifierOfType() 
+		{
+			std::vector<Instance*>::iterator end = modelModifiers.end();
+			for (std::vector<Instance*>::iterator iter = modelModifiers.begin(); iter!=end; ++iter)
+				if (C* c = Instance::fastDynamicCast<C>(*iter))
+					return c;
+
+			return NULL;
+		}
+
+		// Find Modifier
+		template<class C>
+		const C* findConstFirstModifierOfType() const
+		{
+			std::vector<Instance*>::const_iterator end = modelModifiers.end();
+			for (std::vector<Instance*>::const_iterator iter = modelModifiers.begin(); iter!=end; ++iter)
+				if (const C* c = Instance::fastDynamicCast<C>(*iter))
+					return c;
+			return NULL;
+		}
+
+
+		// Find Modifier - static version that takes any instance and checks if its a model
+		template<class C>
+		static C* findFirstModifierOfType(Instance* instance)
+		{
+			if (instance) {
+				if (ModelInstance* m = instance->fastDynamicCast<ModelInstance>()) {
+					return m->findFirstModifierOfType<C>();
+				}
+			}
+			return NULL;
+		}
+
+		// Find Modifier - static version that takes any instance and checks if its a model
+		template<class C>
+		static const C* findConstFirstModifierOfType(const Instance* instance)
+		{
+			if (instance) {
+				if (const ModelInstance* m = instance->fastDynamicCast<ModelInstance>()) {
+					return m->findConstFirstModifierOfType<C>();
+				}
+			}
+			return NULL;
+		}
+
+
+	public:	// 2013 has these too
+		void breakJoints_2013();
 		void makeJoints_2013();
-		G3D::Vector3 calculateModelSize();
-		G3D::CoordinateFrame calculateModelCFrame();
 		void moveToPointAndJoin(G3D::Vector3 arg1);
 		void moveTo(G3D::Vector3 arg1);
 		void moveTo_2013(G3D::Vector3 arg1);
-		void translateBy(G3D::Vector3 arg1);
-		void setIdentityOrientation();
-		void resetOrientationToIdentity();
+	public:
+		/*override*/ virtual void legacyTraverseState(const G3D::CoordinateFrame& cf);	// 2013 only
+
+	private:
+		char m_unplaced[4];		// 2013 size (operator new); fields not placed
 	};
 
-} // namespace RBX
+} // namespace

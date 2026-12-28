@@ -108,8 +108,8 @@ namespace RBX
 				delete instance;
 			}
 		};
-		// FUNCTION: PLAYER 0x00597980
-		// FUNCTION: STUDIO 0x0063ac30
+		// STUB: PLAYER 0x00597980
+		// STUB: STUDIO 0x0063ac30
 		template<class T>
 		static shared_ptr<T> create()
 		{
@@ -225,8 +225,8 @@ namespace RBX
 			}
 		public:
 			static bool wasConstructed() {return isConstructed == isConstructedTrue();}
-			// FUNCTION: PLAYER 0x0077ebf0
-			// FUNCTION: STUDIO 0x00729990
+			// STUB: PLAYER 0x0077ebf0
+			// STUB: STUDIO 0x00729990
 			/* override */ shared_ptr<Object> create() const {
 				RBXASSERT(wasConstructed());
 				return Creatable<FactoryClass>::template create<Class>();

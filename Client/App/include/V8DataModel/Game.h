@@ -54,6 +54,7 @@ namespace RBX {
 		// The /GL shell's COMDAT is PLAYER 0x0041ce60 / STUDIO 0x004d5770 (hidden return slot, ret 4).
 		boost::shared_ptr<OverlayDataModel> getOverlayDataModel() const { return overlayDataModel; }
 
+		static void globalInit();
 		static void globalExit();
 
 		void setupDataModel(const std::string& baseUrl);

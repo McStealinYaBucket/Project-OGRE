@@ -22,7 +22,7 @@ namespace RBX {
 	{
 	public:
 		// FUNCTION: PLAYER 0x006be930
-		// FUNCTION: STUDIO 0x00836e40
+		// STUB: STUDIO 0x00836e40
 		GuiTextMixin(const std::string& text, const G3D::Color3& textColor)
 			: filterState(0)
 			, text(text)

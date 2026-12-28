@@ -7,6 +7,8 @@
 
 #include "V8Kernel/ContactConnector.h"
 #include "V8Kernel/Body.h"
+#include "FastLog.h"
+FASTFLAG(BallBlockNarrowphaseFixEnabled)
 #include "V8Kernel/SimBody.h"
 #include "V8Kernel/Pair.h"
 #include "V8Kernel/ContactParams.h"
@@ -45,14 +47,12 @@ namespace RBX {
 		// (zero); frictionOffset zero. The +28..+96 impulse region is
 		// deliberately untouched (binary C2 never stores there either).
 	}
-
 	// FUNCTION: PLAYER 0x00850c90
 	// FUNCTION: STUDIO 0x009a8980
 	Body* ContactConnector::getBody(BodyIndex id)
 	{
 		return (id == body0) ? geoPair.body0 : geoPair.body1;
 	}
-
 	// mac: 0x527CDE (batch256).
 	// STUB: PLAYER 0x0084e8b0
 	// STUB: STUDIO 0x009a65a0
@@ -83,7 +83,6 @@ namespace RBX {
 		}
 		return false;
 	}
-
 	// mac: 0x527E42 (batch256: null Body*& scratch forward).
 	// FUNCTION: PLAYER 0x0084ea10
 	// FUNCTION: STUDIO 0x009a6700
@@ -93,10 +92,7 @@ namespace RBX {
 		Body* scratch = NULL;
 		return getReordedSimBody(simBody0, simBody1, scratch, params);
 	}
-
-	// mac: 0x562FD0 (177B, batch308: compute* by geoPairType, then the
-	// base updateContactPoint unconditionally (tail jmp -- runs on
-	// every arm including default-after-assert)).
+	// mac: 0x562FD0 (177B, batch308: compute* by geoPairType, then the base updateContactPoint unconditionally (tail jmp -- runs on every arm including default-after-assert)).
 	// STUB: PLAYER 0x00852c00
 	// STUB: STUDIO 0x009aa8b0
 	void GeoPairConnector::updateContactPoint()
@@ -118,7 +114,6 @@ namespace RBX {
 		}
 		ContactConnector::updateContactPoint();
 	}
-
 	// mac: 0x5296B2 (batch290).
 	// STUB: PLAYER 0x0084ea30
 	// STUB: STUDIO 0x009a6720
@@ -186,10 +181,8 @@ namespace RBX {
 			}
 		}
 	}
-
 	int ContactConnector::inContactHit = 0;
 	int ContactConnector::outOfContactHit = 0;
-
 	float ContactConnector::percentActive()
 	{
 		int denom = inContactHit + outOfContactHit;
@@ -199,13 +192,11 @@ namespace RBX {
 		outOfContactHit = 0;
 		return answer;
 	}
-
 	// 2016 shape (both bodies' throttle AND).
 	bool ContactConnector::canThrottle() const
 	{
 		return geoPair.body0->getCanThrottle() && geoPair.body1->getCanThrottle();
 	}
-
 	void ContactConnector::reset()
 	{
 		firstApproach = 0.0f;
@@ -215,10 +206,7 @@ namespace RBX {
 		penetrationVelocity = 0.0f;
 		reboundVelocity = 0.0f;
 	}
-
-	// 2016 shape (body linear velocities at the contact point;
-	// 2016 reads getPvUnsafe (updatePV + PV); spelled on members here --
-	// linearVelocityAtPoint(pos) == linearVelocityAtOffset(pos - frame)).
+	// 2016 shape (body linear velocities at the contact point; 2016 reads getPvUnsafe (updatePV + PV); spelled on members here -- linearVelocityAtPoint(pos) == linearVelocityAtOffset(pos - frame)).
 	float ContactConnector::computeRelativeVelocity(const PairParams& params,
 		G3D::Vector3* deltaVnormal, G3D::Vector3* perpVel)
 	{
@@ -236,15 +224,15 @@ namespace RBX {
 			*perpVel = deltaV - params.normal * normalVel;
 		return normalVel;
 	}
-
 	// 2016 shape.
 	float ContactConnector::computeRelativeVelocity()
 	{
 		updateContactPoint();
 		return -computeRelativeVelocity(contactPoint, NULL, NULL);
 	}
-
 	// 2016 shape (reorder + relative velocity across the contact).
+	// STUB: PLAYER 0x0084f2e0
+	// STUB: STUDIO 0x009a6fd0
 	bool ContactConnector::getSimBodyAndContactVelocity(SimBody*& simBody0, SimBody*& simBody1,
 		PairParams& params, float& normalVel, G3D::Vector3& perpVel)
 	{
@@ -254,10 +242,8 @@ namespace RBX {
 			outOfContactHit++;
 			return false;
 		}
-
 		RBXASSERT(simBody0 != NULL || simBody1 != NULL);
 		inContactHit++;
-
 		G3D::Vector3 deltaV = -simBody0->getPV().linearVelocityAtPoint(params.position);
 		if (simBody1 != NULL)
 			deltaV += simBody1->getPV().linearVelocityAtPoint(params.position);
@@ -266,16 +252,11 @@ namespace RBX {
 			PV bpv(bodyNotInKernel->getCoordinateFrame(), bodyNotInKernel->getVelocity());
 			deltaV += bpv.linearVelocityAtPoint(params.position);
 		}
-
 		normalVel = params.normal.dot(deltaV);
 		perpVel = deltaV - params.normal * normalVel;
-
 		return true;
 	}
-
-	// mac: 0x528126 (batch290; 2016 computeForce text -- binary-identical
-	// structure including the friction cone, decay, gating and
-	// per-sim force application).
+	// mac: 0x528126 (batch290; 2016 computeForce text -- binary-identical structure including the friction cone, decay, gating and per-sim force application).
 	// STUB: PLAYER 0x0084f5a0
 	// STUB: STUDIO 0x009a7290
 	void ContactConnector::computeForce(bool throttling)
@@ -484,3 +465,101 @@ bool ContactConnector::isIntersecting()
 
 }
 }
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+
+#include "decomp.h"
+namespace RBX {
+//////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////
+
+// STUB: PLAYER 0x0084ec10
+// STUB: STUDIO 0x009a6900
+void BallBallConnector::updateContactPoint()
+{
+	const Vector3& p0 = geoPair.body0->getPosFast();
+	contactPoint.normal = geoPair.body1->getPosFast() - p0;
+
+	contactPoint.length = contactPoint.normal.unitize() - radiusSum;
+	contactPoint.position = p0 + radius0 * contactPoint.normal;
+	ContactConnector::updateContactPoint();
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////
+
+// FUNCTION: PLAYER 0x0084f060
+// FUNCTION: STUDIO 0x009a6d50
+void BallBlockConnector::updateContactPoint()
+{
+	if (geoPairType == BALL_PLANE_PAIR) {
+		computeBallPlane(contactPoint);
+	}
+	else if (geoPairType == BALL_EDGE_PAIR) {
+		computeBallEdge(contactPoint);
+	}
+	else {
+		computeBallPoint(contactPoint);
+	}
+	ContactConnector::updateContactPoint();
+}
+
+void BallBlockConnector::computeBallPlane(PairParams& params) 
+{
+	const Vector3& p0 = geoPair.body0->getPosFast();
+	const CoordinateFrame& c1 = geoPair.body1->getCoordinateFrameFast();
+	Vector3 p1 = c1.pointToWorldSpace(offset1);
+
+	params.normal = -Math::getWorldNormal(normalId1, c1);
+
+	Vector3 delta = p1 - p0;			// vector from p1 to p0, edge point to center of ball
+	Vector3 centerToPlanePoint = params.normal * params.normal.dot(delta);
+    if( FFlag::BallBlockNarrowphaseFixEnabled )
+    {
+        params.position = p0 + radius0 * params.normal;
+    }
+    else
+    {
+        params.position = p0 + centerToPlanePoint;
+    }
+
+	params.length = centerToPlanePoint.length() - radius0;
+}
+
+void BallBlockConnector::computeBallEdge(PairParams& params) 
+{
+	const Vector3& p0 = geoPair.body0->getPosFast();
+	const CoordinateFrame& c1 = geoPair.body1->getCoordinateFrameFast();
+
+	Vector3 p1 = c1.pointToWorldSpace(offset1);
+
+	Vector3 edgeNormal = Math::getWorldNormal(normalId1, c1);
+	Vector3 delta = p1 - p0;	// vector from p0 to p1, center of ball to edge point
+	Vector3 projection = edgeNormal * edgeNormal.dot(delta);
+    if( FFlag::BallBlockNarrowphaseFixEnabled )
+    {
+        params.normal = delta - projection;			// right now normal is not unitized
+        params.length = params.normal.unitize() - radius0;
+        params.position = p0 + radius0 * params.normal;
+    }
+    else
+    {
+        params.normal = delta - projection;			// right now normal is not unitized
+        params.position = p0 + params.normal;
+        params.length = params.normal.unitize() - radius0;
+    }
+}
+
+void BallBlockConnector::computeBallPoint(PairParams& params) 
+{
+	const Vector3& pCenter = geoPair.body0->getPosFast();
+	params.position = geoPair.body1->getCoordinateFrameFast().pointToWorldSpace(offset1);
+	params.normal = params.position - pCenter;
+	params.length = params.normal.unitize() - radius0;
+    if( FFlag::BallBlockNarrowphaseFixEnabled )
+    {
+        params.position = params.position - params.length * params.normal;
+    }
+}
+}
+// --- end of 2016 members ---

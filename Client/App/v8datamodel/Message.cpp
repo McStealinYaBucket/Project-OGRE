@@ -1,62 +1,80 @@
-/* App/v8datamodel/Message.cpp -- October 2013 STUB. TODO: full decompile. */
-
+/* Message.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 
 #include "V8DataModel/Message.h"
+#include "Util/G3DCore.h"
+#include "Util/Rect.h"
+//- #include "AppDraw/DrawPrimitives.h"
+#include "Gui/Adorn.h"
 
+
+#include "Network/Player.h"
+#include "Gui/ProfanityFilter.h"
+#include "V8DataModel/ContentFilter.h"
+#include "V8DataModel/Hint.h"
+#include "decomp.h"
+
+
+// Reflection descriptors, from the 2013 initializers
 namespace RBX {
-	const char* const sMessage = "Message";
+static Reflection::PropDescriptor<Message, std::string> desc_Text("Text", "Appearance", &Message::getText, &Message::setText);
 }
 
-using namespace RBX;
 
-REFLECTION_BEGIN();
-REFLECTION_END();
 
-// Class registrar (see Instance.cpp/Service.cpp note).
-namespace RBX {
-
-}
+void (*gMessageSetTextCallback)(const RBX::Message*);
+void (*gMessageGetTextCallback)(const std::string& text);
+void (*gMessageDtorCallback)(const RBX::Message*);
 
 namespace RBX {
+
+const char* const sMessage	= "Message";
+const char* const sHint		= "Hint";
+
+
 // STUB: PLAYER 0x007f38a0
 // STUB: STUDIO 0x008ed3b0
 Message::Message()
-	: DescribedCreatable<Message, Instance, sMessage>("Message")
+	:DescribedCreatable<Message, Instance, sMessage>("Message")
 {
 }
 
 Message::~Message()
 {
-}
-}
-
-#include "Gui/ProfanityFilter.h"
-#include "V8DataModel/ContentFilter.h"
-// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
-// the constructor arguments; signatures are the descriptors' RTTI).
-namespace RBX {
-static Reflection::PropDescriptor<Message, std::string> desc_Text("Text", "Appearance", &Message::getText, &Message::setText);
-
-std::string Message::getText() const
-{
-	return text;
+	if (gMessageDtorCallback)
+	    gMessageDtorCallback(this);
 }
 
 // STUB: PLAYER 0x007f2fb0
 // STUB: STUDIO 0x008ecac0
-void Message::setText(std::string value)
+void Message::setText(const std::string& value)		{
+	STUB(0x7d00003b);
+}
+
+const std::string& Message::getText() const {
+	if (gMessageGetTextCallback)
+	    gMessageGetTextCallback(this->text);
+    return text;
+}
+
+// STUB: PLAYER 0x007f3090
+// STUB: STUDIO 0x008ecba0
+void Message::renderFullScreen(Adorn* adorn)
 {
-	if (text != value)
-	{
-		text = value;
-		raisePropertyChanged(desc_Text);
-	}
-}
+	STUB(0x7d00003a);
 }
 
-// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
-namespace RBX {
-
-
+// STUB: PLAYER 0x007f3970
+// STUB: STUDIO 0x008ed480
+void Message::render2d(Adorn* adorn)
+{
+	STUB(0x7d000039);
 }
+
+void Hint::render2d(Adorn* adorn)
+{
+	STUB(0x7d0000e3);
+}	
+
+} // namespace

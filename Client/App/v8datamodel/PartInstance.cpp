@@ -1,1538 +1,95 @@
-/* App/v8datamodel/PartInstance.cpp — October 2013 (ctor shell).
-   Evidence: init<FWPartInstance> 0x44B86E + FWDictionnary<FWPartInstance>
-     traffic; parent chain Instance -> PVInstance -> PartInstance (see
-     PVInstance.h); FW chain FWInstance -> FWPVInstance -> FWPartInstance.
-   TODO: full decompile. */
-
+/* PartInstance.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 
 #include "V8DataModel/PartInstance.h"
+#include "V8DataModel/JointInstance.h"
+#include "V8DataModel/BasicPartInstance.h"
+#include "V8DataModel/TouchTransmitter.h"
+#include "V8DataModel/Workspace.h"
+#include "V8DataModel/DataModel.h"
+#include "V8World/Primitive.h"
+#include "V8World/Contact.h"
+#include "V8World/Clump.h"
+#include "V8World/Assembly.h"
+#include "V8World/Mechanism.h"
+#include "V8World/HumanoidStage.h"
+#include "V8World/RigidJoint.h"
+#include "V8World/MotorJoint.h"
+#include "V8World/World.h"
+#include "v8world/SpatialFilter.h"
+#include "V8World/Tolerance.h"
+#include "V8Kernel/Body.h"
+#include "V8Kernel/Connector.h"
+#include "V8Kernel/Kernel.h"
+#include "Tool/Dragger.h"
+#include "Tool/ToolsArrow.h"
+#include "Gui/Adorn.h"
+#include "AppDraw/Draw.h"
+#include "AppDraw/DrawAdorn.h"
+#include "AppDraw/HitTest.h"
+#include "Util/Math.h"
+#include "Util/Color.h"
+//- #include "util/RobloxGoogleAnalytics.h"
+#include "Network/NetworkOwner.h"
+#include "G3D/CollisionDetection.h"
+//- #include "v8datamodel/PartCookie.h"
+
+#include "humanoid/Humanoid.h"
+
+#include "GfxBase/GfxPart.h"
+
+#include "Network/Players.h"
+#include "Network/api.h"
+#include "v8world/ContactManager.h"
+#include "Network/NetworkOwner.h"
+#include "V8DataModel/ScriptContext.h"
+#include "script/LuaInstanceBridge.h"
 #include "V8DataModel/ModelInstance.h"
 #include "V8DataModel/Surface.h"
 #include "V8DataModel/FWService.h"
 #include "Util/Utilities.h"
-#include "Util/Math.h"
 #include "G3D/Vector3.h"
 #include "G3D/Matrix3.h"
-#include "V8DataModel/TouchTransmitter.h"
-#include "V8DataModel/Workspace.h"
-#include "V8World/ContactManager.h"
-#include "V8World/World.h"
-#include "V8World/Mechanism.h"
-#include "Tool/Dragger.h"
 #include "Util/DFFlag.h"
 #include "Util/Object.h"
 #include "decomp.h"
 #include <cfloat>
-
-namespace RBX {
-	const char* const sPart = "BasePart";
-}
-
-using namespace RBX;
-
-REFLECTION_BEGIN();
-const Reflection::EnumPropDescriptor<PartInstance, Material> PartInstance::prop_renderMaterial("Material", category_Appearance, &PartInstance::getRenderMaterial, &PartInstance::setRenderMaterial);
-const Reflection::PropDescriptor<PartInstance, BrickColor> PartInstance::prop_BrickColor("BrickColor", category_Appearance, &PartInstance::getColor, &PartInstance::setColor);
-const Reflection::PropDescriptor<PartInstance, G3D::Color3> PartInstance::prop_Color("Color", category_Appearance, &PartInstance::getColor3, &PartInstance::setColor3);
-const Reflection::PropDescriptor<PartInstance, float> PartInstance::prop_Transparency("Transparency", category_Appearance, &PartInstance::getTransparencyXml, &PartInstance::setTransparency);
-const Reflection::PropDescriptor<PartInstance, float> PartInstance::prop_Reflectance("Reflectance", category_Appearance, &PartInstance::getReflectance, &PartInstance::setReflectance);
-const Reflection::PropDescriptor<PartInstance, float> PartInstance::prop_AlphaModifier("AlphaModifier", category_Appearance, &PartInstance::getAlphaModifier, &PartInstance::setAlphaModifier);
-const Reflection::PropDescriptor<PartInstance, bool> PartInstance::prop_Locked("Locked", category_Behavior, &PartInstance::getPartLocked, &PartInstance::setPartLocked);
-const Reflection::PropDescriptor<PartInstance, float> PartInstance::prop_Friction("Friction", category_Data, &PartInstance::getFriction, &PartInstance::setFriction);
-const Reflection::PropDescriptor<PartInstance, float> PartInstance::prop_Elasticity("Elasticity", category_Data, &PartInstance::getElasticity, &PartInstance::setElasticity);
-const Reflection::PropDescriptor<PartInstance, bool> PartInstance::prop_Anchored("Anchored", category_Behavior, &PartInstance::getAnchored, &PartInstance::setAnchored);
-const Reflection::PropDescriptor<PartInstance, bool> PartInstance::prop_Dragging("DraggingV1", category_Behavior, &PartInstance::getDragging, &PartInstance::setDragging);
-const Reflection::PropDescriptor<PartInstance, bool> PartInstance::prop_CanCollide("CanCollide", category_Behavior, &PartInstance::getCanCollide, &PartInstance::setCanCollide);
-const Reflection::PropDescriptor<PartInstance, G3D::CoordinateFrame> PartInstance::prop_CFrame("CFrame", category_Data, &PartInstance::getCoordinateFrame, &PartInstance::setCoordinateFrameRoot);
-const Reflection::PropDescriptor<PartInstance, G3D::Vector3> PartInstance::prop_Position("Position", category_Data, &PartInstance::getTranslationUi, &PartInstance::setTranslationUi);const Reflection::PropDescriptor<PartInstance, G3D::Vector3> PartInstance::prop_Rotation("Rotation", category_Data, &PartInstance::getRotationUi, &PartInstance::setRotationUi);const Reflection::PropDescriptor<PartInstance, G3D::Vector3> PartInstance::prop_Size("Size", category_Data, &PartInstance::getPartSizeUi, &PartInstance::setPartSizeXml);const Reflection::PropDescriptor<PartInstance, bool> PartInstance::prop_NetworkIsSleeping("NetworkIsSleeping", category_Data, &PartInstance::getNetworkIsSleeping, &PartInstance::setNetworkIsSleeping);
-REFLECTION_END();
-
-// Class registrar (see Instance.cpp/Service.cpp note).
-namespace RBX {
-
-}
-
-namespace RBX {
-
-	// Direct Described base init (PartInstance is only an indirect base).
-	typedef DescribedNonCreatable<PartInstance, PVInstance, sPart, Reflection::ClassDescriptor::PERSISTENT> PartSuper;
-
-	PartInstance::PartInstance()
-		: PartSuper("Part", FWBase::init<FWPartInstance>((FWPartInstance*)NULL))
-		, primitive(new Primitive(Primitive::GEOMETRY_BLOCK))
-		, gfxPartLink(NULL)
-		, sleepingState(0)
-		, continousMotion(false)
-		, lastWasRemote(false)
-		, renderUiStep(0)
-		, networkIsSleeping(false)
-	{
-		initPhysics(G3D::Vector3(4.0f, 1.0f, 2.0f));
-	}
-
-	PartInstance::PartInstance(const char* name, FWPartInstance* fw)
-		: PartSuper(name, fw != NULL ? fw : FWBase::init<FWPartInstance>((FWPartInstance*)NULL))
-		, primitive(new Primitive(Primitive::GEOMETRY_BLOCK))
-		, gfxPartLink(NULL)
-		, sleepingState(0)
-		, continousMotion(false)
-		, lastWasRemote(false)
-		, renderUiStep(0)
-		, networkIsSleeping(false)
-	{
-	}
-
-	bool PartInstance::disableInterpolation = false;
-
-} // namespace RBX
-
-namespace RBX {
-namespace Reflection
-{
-	/* EnumDesc<Material> 0x441DC4: pair order verbatim + legacy aliases
-	   ("Corroded Metal", "Aluminum" — spaces bar addPair, hence legacy). */
-	// FUNCTION: PLAYER 0x00722680
-	// STUB: STUDIO 0x007bde50
-	template<>
-	EnumDesc<Material>::EnumDesc()
-		:EnumDescriptor("Material", typeid(Material))
-	{
-		addPair(Plastic, "Plastic");
-		addPair(Wood, "Wood");
-		addPair(Slate, "Slate");
-		addPair(Concrete, "Concrete");
-		addPair(CorrodedMetal, "CorrodedMetal");
-		addPair(DiamondPlate, "DiamondPlate");
-		addPair(Foil, "Foil");
-		addPair(Grass, "Grass");
-		addPair(Ice, "Ice");
-		addPair(Marble, "Marble");
-		addPair(Granite, "Granite");
-		addPair(Brick, "Brick");
-		addPair(Pebble, "Pebble");
-		addPair(Sand, "Sand");
-		addPair(Fabric, "Fabric");
-		addLegacyName("Corroded Metal", CorrodedMetal);
-		addLegacyName("Aluminum", Foil);
-	}
-
-	template<>
-	Material& Variant::convert<Material>(void)
-	{
-		return genericConvert<Material>();
-	}
-
-	template<>
-	const Type& Type::getSingleton<Material>()
-	{
-		return EnumDesc<Material>::singleton();
-	}
-	template<> EnumRegistrar<Material> EnumRegistrar<Material>::registrar(0);
-	template<> TypeRegistrar<Material> TypeRegistrar<Material>::registrar(0);
-} // namespace Reflection
-} // namespace RBX
-
-namespace RBX {
-
-	//////////////////////////////////////////////////////////////////////////////////
-	// FW-backed physical appearance (EAs in the header comment).
-	// Physics live-state calls (Primitive::setSpecificGravity, IAdornable
-	// render-dirty) are TODO-skipped: no Primitive is ever attached in
-	// bring-up, and the binary touches it unconditionally (in-engine it
-	// always exists). The FW + Changed-event behavior below is exact.
-	//////////////////////////////////////////////////////////////////////////////////
-
-	/* sub_4435F8 equivalent (called by setRenderMaterial 0x448F10). */
-	static float toSpecificGravity(Material material)
-	{
-		switch (material)
-		{
-		case Plastic: return 0.7f;
-		case Wood: return 0.350f;
-		case Marble: return 2.563f;
-		case Slate: return 2.691f;
-		case Concrete: return 2.403f;
-		case Granite: return 2.691f;
-		case Brick: return 1.922f;
-		case Pebble: return 2.403f;
-		case CorrodedMetal: return 7.850f;
-		case DiamondPlate: return 7.850f;
-		case Foil: return 7.700f;
-		case Grass: return 0.9f;
-		case Sand: return 1.602f;
-		case Fabric: return 0.7f;
-		case Ice: return 0.919f;
-		default: return 1.0f;
-		}
-	}
-
-		/* mac: 0x4437AE: PVInstance("Part", fresh FW) + physics init. The default
-	   ctor shares it (default size 4x1x2 — TODO verify vs factory path). */
-	// STUB: PLAYER 0x007268d0
-	// STUB: STUDIO 0x007c1e00
-	PartInstance::PartInstance(const G3D::Vector3& initialSize)
-		: PartSuper("Part", FWBase::init<FWPartInstance>((FWPartInstance*)NULL))
-		, primitive(new Primitive(Primitive::GEOMETRY_BLOCK))
-		, gfxPartLink(NULL)
-		, sleepingState(0)
-		, continousMotion(false)
-		, lastWasRemote(false)
-		, networkIsSleeping(false)
-	{
-		initPhysics(initialSize);
-	}
-
-	/* mac: 0x4437AE tail: surfaces + size + physical defaults + owner. */
-	void PartInstance::initPhysics(const G3D::Vector3& initialSize)
-	{
-		primitive->setSurfaceType(NORM_Y, STUDS);
-		primitive->setSurfaceType(NORM_Y_NEG, INLET);
-		primitive->setSize(initialSize);
-		primitive->setFriction(0.3f);
-		primitive->setElasticity(0.5f);
-		primitive->setSpecificGravity(toSpecificGravity(getRenderMaterial()));
-		primitive->setAnchoredProperty(false);
-		primitive->setPreventCollide(false);
-		onGuidChanged();
-	}
-
-/* mac: 0x44B4D6 */
-	Material PartInstance::getRenderMaterial() const
-	{
-		return static_cast<const FWPartInstance*>(fw())->material;
-	}
-
-	/* mac: 0x448F10: FW compare+set; + Primitive::setSpecificGravity(toSpecificGravity)
-	   + raise unk_FB4904 (TODO: unidentified density-family descriptor) + raise.
-	   TODO(Primitive): re-enable the guarded physics call when the module lands. */
-	// STUB: PLAYER 0x007206b0
-	// STUB: STUDIO 0x007bc100
-	void PartInstance::setRenderMaterial(Material value)
-	{
-		FWPartInstance* partFw = static_cast<FWPartInstance*>(fw());
-		if (partFw->material != value)
-		{
-			FWRef ref;
-			ref.fwPtr = partFw->sharedSelf();
-			FWValue<Material>::set(partFw->material, value, &ref);
-			primitive->setSpecificGravity(toSpecificGravity(value));
-			this->raisePropertyChanged(prop_renderMaterial);
-		}
-	}
-
-	/* mac: 0x44B49A */
-	BrickColor PartInstance::getColor() const
-	{
-		return static_cast<const FWPartInstance*>(fw())->brickColor;
-	}
-
-	/* mac: 0x449056: FW compare+set; raises BrickColor + Color. */
-	// STUB: PLAYER 0x007207d0
-	// STUB: STUDIO 0x007bc220
-	void PartInstance::setColor(BrickColor value)
-	{
-		FWPartInstance* partFw = static_cast<FWPartInstance*>(fw());
-		if (value != partFw->brickColor)
-		{
-			FWRef ref;
-			ref.fwPtr = partFw->sharedSelf();
-			FWValue<BrickColor>::set(partFw->brickColor, value, &ref);
-			this->raisePropertyChanged(prop_BrickColor);
-			this->raisePropertyChanged(prop_Color);
-		}
-	}
-
-	/* mac: 0x44B3EC: Color3 of the current BrickColor. */
-	G3D::Color3 PartInstance::getColor3() const
-	{
-		return getColor().color3();
-	}
-
-	/* mac: 0x44B418: closest-match BrickColor through the virtual setColor. */
-	void PartInstance::setColor3(const G3D::Color3& value)
-	{
-		setColor(BrickColor::closest(value));
-	}
-
-	/* mac: 0x44B512 */
-	float PartInstance::getTransparencyXml() const
-	{
-		return static_cast<const FWPartInstance*>(fw())->transparency;
-	}
-
-	/* mac: 0x448F92: FW compare+set + raise. TODO(IAdornable): shouldRenderSetDirty(+108). */
-	// STUB: PLAYER 0x00720710
-	// STUB: STUDIO 0x007bc160
-	void PartInstance::setTransparency(float value)
-	{
-		FWPartInstance* partFw = static_cast<FWPartInstance*>(fw());
-		if (partFw->transparency != value)
-		{
-			FWRef ref;
-			ref.fwPtr = partFw->sharedSelf();
-			FWValue<float>::set(partFw->transparency, value, &ref);
-			this->raisePropertyChanged(prop_Transparency);
-		}
-	}
-
-	/* mac: 0x44B52E */
-	float PartInstance::getReflectance() const
-	{
-		return static_cast<const FWPartInstance*>(fw())->reflectance;
-	}
-
-	/* mac: 0x448FFA */
-	// STUB: PLAYER 0x00720790
-	// STUB: STUDIO 0x007bc1e0
-	void PartInstance::setReflectance(float value)
-	{
-		FWPartInstance* partFw = static_cast<FWPartInstance*>(fw());
-		if (partFw->reflectance != value)
-		{
-			FWRef ref;
-			ref.fwPtr = partFw->sharedSelf();
-			FWValue<float>::set(partFw->reflectance, value, &ref);
-			this->raisePropertyChanged(prop_Reflectance);
-		}
-	}
-
-	/* mac: 0x44B520 */
-	float PartInstance::getAlphaModifier() const
-	{
-		return static_cast<const FWPartInstance*>(fw())->alphaModifier;
-	}
-
-	/* mac: 0x4427A2 */
-	void PartInstance::setAlphaModifier(float value)
-	{
-		FWPartInstance* partFw = static_cast<FWPartInstance*>(fw());
-		if (partFw->alphaModifier != value)
-		{
-			FWRef ref;
-			ref.fwPtr = partFw->sharedSelf();
-			FWValue<float>::set(partFw->alphaModifier, value, &ref);
-			this->raisePropertyChanged(prop_AlphaModifier);
-		}
-	}
-
-	// [77] +0x134 onCameraNear 0x444BBA (93B, batch265). 2013: CameraSubject slot +0x14.
-	// STUB: PLAYER 0x00720ae0
-	// STUB: STUDIO 0x007bc500
-	void PartInstance::onCameraNear(float distance)
-	{
-		if (distance < 3.0f)
-			setAlphaModifier(0.0f);
-		else if (distance >= 6.0f)
-			setAlphaModifier(1.0f);
-		else
-			setAlphaModifier(0.5f);
-	}
-
-	// mac: 0x442830 (batch284: :1615 prim assert + prim+92 owner read).
-	// STUB: PLAYER 0x0071bf10
-	// STUB: STUDIO 0x007b7970
-	SystemAddress PartInstance::getNetworkOwner() const
-	{
-		Primitive* prim = getPartPrimitive();
-		RBXASSERT(prim != NULL);  // :1615 "getConstPartPrimitive()"
-		return prim->getNetworkOwner();
-	}
-
-	// mac: 0x44562A (batch284: on-demand +196 byte, NULL-safe).
-	bool PartInstance::getIsCurrentlyStreamRemovingPart() const
-	{
-		const OnDemandInstance* onDemand = onDemandRead();
-		if (onDemand != NULL)
-			return static_cast<const OnDemandPartInstance*>(onDemand)->streamRemoving;
-		return false;
-	}
-
-	/* mac: 0x44B53C */
-	bool PartInstance::getPartLocked() const
-	{
-		return static_cast<const FWPartInstance*>(fw())->locked;
-	}
-
-	/* mac: 0x448D8C: xor-inequality compare + FW set + raise. */
-	// STUB: PLAYER 0x00720680
-	// STUB: STUDIO 0x007bc0d0
-	void PartInstance::setPartLocked(bool value)
-	{
-		FWPartInstance* partFw = static_cast<FWPartInstance*>(fw());
-		if ((value ^ (partFw->locked != 0)) == 1)
-		{
-			FWRef ref;
-			ref.fwPtr = partFw->sharedSelf();
-			FWValue<bool>::set(partFw->locked, value, &ref);
-			this->raisePropertyChanged(prop_Locked);
-		}
-	}
-
-} // namespace RBX
-
-namespace RBX {
-
-	/* mac: 0x44278E / 0x44277A / 0x441B30: Primitive live state. */
-	float PartInstance::getFriction() const
-	{
-		return primitive->getFriction();
-	}
-
-	float PartInstance::getElasticity() const
-	{
-		return primitive->getElasticity();
-	}
-
-	float PartInstance::getSpecificGravity() const
-	{
-		return primitive->getSpecificGravity();
-	}
-
-	/* mac: 0x4490B6: clamp [0,2], Primitive compare+store + raise. */
-	// STUB: PLAYER 0x0071c140
-	// STUB: STUDIO 0x007b7ba0
-	void PartInstance::setFriction(float value)
-	{
-		float clamped = 0.0f;
-		if (value > 0.0f)
-			clamped = value < 2.0f ? value : 2.0f;
-		if (clamped != primitive->getFriction())
-		{
-			primitive->setFriction(clamped);
-			this->raisePropertyChanged(prop_Friction);
-		}
-	}
-
-	/* mac: 0x449118: clamp [0,1], Primitive compare+store + raise. */
-	// STUB: PLAYER 0x0071c1b0
-	// STUB: STUDIO 0x007b7c10
-	void PartInstance::setElasticity(float value)
-	{
-		float clamped = 0.0f;
-		if (value > 0.0f)
-			clamped = value < 1.0f ? value : 1.0f;
-		if (clamped != primitive->getElasticity())
-		{
-			primitive->setElasticity(clamped);
-			this->raisePropertyChanged(prop_Elasticity);
-		}
-	}
-
-	// vtable+0xd4. 2013 body: grid-ray hit against the primitive's extents, then
-	// Surface(this, normalId) through the hidden return pointer (ctor 0x009b1a20).
-	// STUB: PLAYER 0x0071c220
-	// STUB: STUDIO 0x007b7c80
-	Surface PartInstance::getSurface(const RbxRay& gridRay, int& surfaceId)
-	{
-		STUB(0x0071c220);
-		return Surface(this, NORM_X);
-	}
-
-	/* mac: 0x4427FE (batch252: prim+0xAC deref + prim+253 byte -- the
-	anchored flag; Primitive.h +252/+253 labels swapped to match). */
-	bool PartInstance::getAnchored() const
-	{
-		return primitive->getAnchoredProperty();
-	}
-
-	/* mac: 0x448AC4 */
-	// STUB: PLAYER 0x0071c0f0
-	// STUB: STUDIO 0x007b7b50
-	void PartInstance::setAnchored(bool value)
-	{
-		if (value != primitive->getAnchoredProperty())
-		{
-			primitive->setAnchoredProperty(value);
-			this->raisePropertyChanged(prop_Anchored);
-		}
-	}
-
-	/* [34] +0x88 setCanCollide 0x448A72 (82B). */
-	bool PartInstance::getCanCollide() const
-	{
-		return !primitive->getPreventCollide();
-	}
-	// STUB: PLAYER 0x0071c0a0
-	// STUB: STUDIO 0x007b7b00
-	void PartInstance::setCanCollide(bool value)
-	{
-		bool prevent = !value;
-		if (prevent != primitive->getPreventCollide())
-		{
-			primitive->setPreventCollide(prevent);
-			this->raisePropertyChanged(prop_CanCollide);
-		}
-	}
-
-	bool PartInstance::getDragging() const
-	{
-		return primitive->getDragging();
-	}
-
-	/* mac: 0x442A12 (raise unk_FB4C58 TODO-skipped: descriptor unidentified). */
-	// STUB: PLAYER 0x0071be90
-	// STUB: STUDIO 0x007b78f0
-	void PartInstance::setDragging(bool value)
-	{
-		if (value != primitive->getDragging())
-		{
-			primitive->setDragging(value);
-		}
-	}
-
-	/* mac: 0x4419EC: Primitive live state. */
-	const G3D::CoordinateFrame& PartInstance::getCoordinateFrame() const
-	{
-		return primitive->getCoordinateFrame();
-	}
-
-	// [50] +0xC8 getLocation 0x37D7D0 (61B). 2013: IHasLocation slot (vtordisp thunk 0x00723590).
-	// STUB: PLAYER 0x00723520
-	// STUB: STUDIO 0x0079f3b0
-	G3D::CoordinateFrame PartInstance::getLocation()
-	{
-		return getCoordinateFrame();
-	}
-
-	// [49] +0xC4 computeExtentsWorld 0x442A62 (37B).
-	// STUB: PLAYER 0x0071b7a0
-	// STUB: STUDIO 0x007b7220
-	Extents PartInstance::computeExtentsWorld() const
-	{
-		return primitive->getExtentsWorld();
-	}
-
-	// [52] +0xD0 legacyTraverseState 0x4476B0 (183B).
-	// OPERAND-ORDER NOTE: the call setup pushes (out, argCF, legacyOffset)
-	// with no ecx write, so it reads as the source order `cf * (*legacyOffset)`
-	// (parent/traverse frame first, local legacy offset second -- standard
-	// scene-graph composition, world = parent * local).  The member-vs-free
-	// convention is ambiguous in the disasm (member mangling, cdecl shape);
-	// in-tree only the member operator* exists, and both spellings compile
-	// to the same composition.  If a future Studio-drag test shows mirrored
-	// placement, flip the operands.
-	// STUB: PLAYER 0x0071bae0
-	// STUB: STUDIO 0x007b7540
-	void PartInstance::legacyTraverseState(const G3D::CoordinateFrame& cf)
-	{
-		// PartInstance.cpp:1115 "onDemandRead() && onDemandWrite()->legacyOffset".
-		OnDemandPartInstance* od =
-			static_cast<OnDemandPartInstance*>(onDemandWrite());
-		RBXASSERT(onDemandRead() != NULL && od->legacyOffset != NULL);
-		G3D::CoordinateFrame moved = cf * (*od->legacyOffset);
-		primitive->setGridCorner(moved);
-	}
-
-	// [8] +0x20 getPersistentDataCost 0x2CBE40 (25B).
-	// FUNCTION: PLAYER 0x007234f0
-	// FUNCTION: STUDIO 0x0079f3a0
-	int PartInstance::getPersistentDataCost() const
-	{
-		return Instance::getPersistentDataCost() + 16;
-	}
-
-	// [21] +0x54 askSetParent 0x444E5A (83B).
-	// STUB: PLAYER 0x006de360
-	// STUB: STUDIO 0x007c08d0
-	bool PartInstance::askSetParent(const Instance* parent) const
-	{
-		if (parent == NULL)
-			return false;
-		return Instance::fastDynamicCast<ModelInstance>(parent) != NULL;
-	}
-
-	// [27] +0x6C onChildRemoved 0x442D7C (61B).  +40 is the on-demand
-	// touchTransmitter (see OnDemand.h member map).
-	// STUB: PLAYER 0x0071ae90
-	// STUB: STUDIO 0x007b6a00
-	void PartInstance::onChildRemoved(Instance* child)
-	{
-		const OnDemandInstance* ro = onDemandRead();
-		if (ro != NULL
-			&& static_cast<const OnDemandPartInstance*>(ro)->touchTransmitter == child)
-			static_cast<OnDemandPartInstance*>(onDemandWrite())->touchTransmitter = NULL;
-	}
-
-	// [49] +0xC4 onGuidChanged 0x44428A (136B).  The FW-myWorld assert
-	// (PartInstance.cpp:412 "!fw()->myWorld.get()") queues with the FW-world
-	// setter lifecycle (who sets myWorld is unmapped); the Primitive side
-	// is asserted live inside setGuid (:152, prim worldless).
-	// STUB: PLAYER 0x0071cf80
-	// STUB: STUDIO 0x007b89d0
-	void PartInstance::onGuidChanged()
-	{
-		// 2013 calls this through GuidItem<Instance> (this+4): getGuid()
-		// reads the inherited registry GUID at primary this+0x10.
-		primitive->setGuid(this->getGuid());
-	}
-
-	// [10] +0x28 onServiceProvider 0x44523E (166B).  fw read is +68
-	// (fwBase) -> +12 (holder); register acts on the LIVE +68 slot via
-	// fwRef() (layout-identical FWRef -- the dict may redirect it, which is
-	// exactly how clearTerrain's unlock lands).  The :738 assert is carried.
-	// STUB: PLAYER 0x00726cb0
-	// STUB: STUDIO 0x007c21e0
-	void PartInstance::onServiceProvider(ServiceProvider* oldProvider,
-		ServiceProvider* newProvider)
-	{
-		(void)oldProvider;
-		if (newProvider == NULL)
-			return;
-		FWService* fwService = ServiceProvider::find<FWService>(newProvider);
-		FWBase* f = fw();
-		FWDictionnaryBase* holder =
-			(f != NULL) ? f->holder.get() : NULL;
-		if (holder != NULL)
-		{
-			// PartInstance.cpp:738 "fwService->isOwnedHolder(...)".
-			RBXASSERT(fwService != NULL && fwService->isOwnedHolder(holder));
-		}
-		else
-		{
-			RBXASSERT(fwService != NULL);
-			if (fwService != NULL)
-			{
-				fwService->partDict().registerFlyweight(fwRef());
-			}
-		}
-	}
-
-	// [7] +0x1C setName 0x4441B4 (213B).  The two FastLog lines
-	// ("PartInstance %p named" / "Name: %s") need the PartInstanceLifetime
-	// channel -- absent, so skipped like the other lifetime logs.
-	// STUB: PLAYER 0x0071b800
-	// STUB: STUDIO 0x007b7280
-	void PartInstance::setName(const std::string& value)
-	{
-		Instance::setName(value);
-		if (value == "HumanoidRootPart")
-			primitive->setSizeMultiplier(Primitive::SIZE_MULTIPLIER_2);
-		else if (value == "Torso")
-			primitive->setSizeMultiplier(Primitive::SIZE_MULTIPLIER_1);
-		else
-			primitive->setSizeMultiplier(Primitive::SIZE_MULTIPLIER_0);
-	}
-
-	/* mac: 0x441A08: mechanism-root dispatch under DFFlag (script context).
-	   Bring-up: flag false -> direct primitive write, no Changed event (binary
-	   raises none here either). Mechanism/NetworkOwner redispatch TODO. */
-	void PartInstance::setCoordinateFrameRoot(const G3D::CoordinateFrame& value)
-	{
-		if (DFFlag::PromoteAssemblyModifications)
-		{
-			// TODO: script-context check + mechanism-root primitive redispatch.
-		}
-		primitive->setCoordinateFrame(value);
-	}
-
-	// vtable+0x78 (PVInstance virtual). Body not written yet.
-	// STUB: PLAYER 0x00720370
-	// STUB: STUDIO 0x007bbdc0
-	bool PartInstance::hitTestImpl(const RbxRay& worldRay, G3D::Vector3& worldHitPoint)
-	{
-		STUB(0x00720370);
-		return false;
-	}
-
-	// vtable+0x4c (Instance virtual). Body not written yet.
-	// STUB: PLAYER 0x007239f0
-	// STUB: STUDIO 0x007bef80
-	void PartInstance::onAncestorChanged(const AncestorChanged& event)
-	{
-		STUB(0x007239f0);
-	}
-
-	/* mac: 0x447A86: compare, sanitize (NaN -> sink far below), orthonormalize,
-	   store via Primitive (setPhysics equivalent), raise CFrame.
-	   TODO-skipped: InterpolatedCFrame history (+184), onPVChangedFromReflection,
-	   unk_FB48AC/FB48D8 raises (hypothesized PositionUi/RotationUi), onDemand signal. */
-	// STUB: PLAYER 0x00725430
-	// STUB: STUDIO 0x007c09b0
-	void PartInstance::setCoordinateFrame(const G3D::CoordinateFrame& value)
-	{
-		const G3D::CoordinateFrame& current = primitive->getCoordinateFrame();
-		if (value.translation != current.translation || !(value.rotation == current.rotation))
-		{
-			// NOTE: hasNanOrInf is fabsf(f) >= inf: FALSE for NaN, TRUE for Inf
-			// (IEEE quirk, binary-faithful — parsetest 42 proves only Inf sinks).
-			G3D::CoordinateFrame orthoValue = value;
-			if (Math::hasNanOrInf(orthoValue.rotation))
-			{
-				orthoValue = G3D::CoordinateFrame(G3D::Matrix3::identity(), G3D::Vector3(0.0f, -FLT_MAX, 0.0f));
-			}
-			else
-			{
-				Math::orthonormalizeIfNecessary(orthoValue.rotation);
-			}
-			primitive->setCoordinateFrame(orthoValue);
-			interpolatedCFrame.clearHistory();
-			this->raisePropertyChanged(prop_CFrame);
-			this->raisePropertyChanged(prop_Position);
-			this->raisePropertyChanged(prop_Rotation);
-			// setCoordinateFrameChanged tail (0x447C06: fire +32 iff OD exists).
-			if (onDemandRead())
-				static_cast<OnDemandPartInstance*>(onDemandWrite())->coordinateFrameChangedSignal();
-		}
-	}
-
-	// vtable+0xc4 / +0xc8 (2013 vftable 0x00b4c784). Bodies not written yet.
-	// STUB: PLAYER 0x00725580
-	// STUB: STUDIO 0x007c0b00
-	void PartInstance::setLinearVelocity(const G3D::Vector3& value)
-	{
-		STUB(0x00725580);
-	}
-
-	// STUB: PLAYER 0x007256b0
-	// STUB: STUDIO 0x007c0c30
-	void PartInstance::setRotationalVelocity(const G3D::Vector3& value)
-	{
-		STUB(0x007256b0);
-	}
-
-	/* Script-facing Ui views (see header EAs). getTranslationUi is a direct
-	   translation read (0x4484A0: single return of CF+36). setTranslationUi per
-	   0x4483DE decomp: component-wise translation early-out, then the same
-	   break-joints (slot 61) -> virtual setCoordinateFrame (slot 52) -> safeMove
-	   -> re-join (slot 60) flow as RotationUi (no extra raises, no degree
-	   conversion). RotationUi bodies per 0x4484C0/0x4485B8 decomp:
-	   euler-degrees <-> rotation via from/toEulerAnglesXYZ; setter funnels through
-	   virtual setCoordinateFrame (which raises CFrame+Position+Rotation).
-	   destroyJoints/safeMove/join (slots 61/60) TODO: methods absent from tree. */
-	// IMoving override.
-	// STUB: PLAYER 0x0071aff0
-	// STUB: STUDIO 0x007b6b30
-	bool PartInstance::isInContinousMotion()
-	{
-		return continousMotion;
-	}
-	// STUB: PLAYER 0x0071bc70
-	// STUB: STUDIO 0x007b76d0
-	G3D::Vector3 PartInstance::getTranslationUi() const
-	{
-		return primitive->getCoordinateFrame().translation;
-	}
-	// STUB: PLAYER 0x0071bc80
-	// STUB: STUDIO 0x007b76e0
-	G3D::Vector3 PartInstance::getRotationUi() const
-	{
-		float x, y, z;
-		primitive->getCoordinateFrame().rotation.toEulerAnglesXYZ(x, y, z);
-		return G3D::Vector3(G3D::toDegrees(x), G3D::toDegrees(y), G3D::toDegrees(z));
-	}
-	// STUB: PLAYER 0x00720db0
-	// STUB: STUDIO 0x007bc8d0
-	void PartInstance::setTranslationUi(const G3D::Vector3& value)
-	{
-		G3D::CoordinateFrame current = primitive->getCoordinateFrame();
-		if (value != current.translation)
-		{
-			current.translation = value;
-			setCoordinateFrame(current);
-		}
-	}
-	/* Sleep/motion/buoyancy (moverrides EAs; MI wiring TODO, see header).
-	   getSleeping reads the +0x68 store; isInContinousMotion (0x444E3A,
-	   non-const per mangling) reads the +0x101 flag; onBuoyancyChanged
-	   (0x444DF2) fires the +0x144 signal. */
-	bool PartInstance::getSleeping() const
-	{
-		return sleepingState != 0;
-	}
-	// STUB: PLAYER 0x00720e70
-	// STUB: STUDIO 0x007bc990
-	void PartInstance::setRotationUi(const G3D::Vector3& value)
-	{
-		G3D::CoordinateFrame current = primitive->getCoordinateFrame();
-		G3D::Matrix3 r = G3D::Matrix3::fromEulerAnglesXYZ(G3D::toRadians(value.x), G3D::toRadians(value.y), G3D::toRadians(value.z));
-		if (!(r == current.rotation))
-		{
-			current.rotation = r;
-			setCoordinateFrame(current);
-		}
-	}
-	// IMoving override (2013 slot is a `this+0xec` jump into the signal, 0x00439b20).
-	// STUB: PLAYER 0x00722a80
-	// STUB: STUDIO 0x007be1f0
-	void PartInstance::onBuoyancyChanged(bool buoyant)
-	{
-		buoyancyChangedSignal(buoyant);
-	}
-	/* OnDemand source (C2 0x442DBC, pool 200) + OD-driven bodies.
-	   initOnDemand 0x444114; getters 0x44B6A0/0x44B65C (Write+offset);
-	   hasTouchTransmitter 0x44BA7C; reportTouches 0x4446A6; onSleepingChanged
-	   0x444C98; onClumpChanged 0x444C3E. Gfx paths are null-guarded dead
-	   branches this build (gfxPartLink always NULL; GfxPart module TODO). */
-	// STUB: PLAYER 0x00726bb0
-	// STUB: STUDIO 0x007c20e0
-	OnDemandInstance* PartInstance::initOnDemand()
-	{
-		return new OnDemandPartInstance(this);
-	}
-	TouchedSignal& PartInstance::getOrCreateTouchedSignal()
-	{
-		return static_cast<OnDemandPartInstance*>(onDemandWrite())->touchedSignal;
-	}
-	// mac: 0x44B6E4 (25B): `onDemandWrite(this); add eax, 38h` -- the ended
-	// signal lives at OnDemand+56, right after touchedSignal at +48.
-	TouchedSignal& PartInstance::getOrCreateTouchedEndedSignal()
-	{
-		return static_cast<OnDemandPartInstance*>(onDemandWrite())->touchedEndedSignal;
-	}
-	TouchedSignal& PartInstance::getOrCreateLocalSimulationTouchedSignal()
-	{
-		return static_cast<OnDemandPartInstance*>(onDemandWrite())->localSimulationTouchedSignal;
-	}
-	bool PartInstance::hasTouchTransmitter() const
-	{
-		const OnDemandPartInstance* od = static_cast<const OnDemandPartInstance*>(onDemandRead());
-		return od != NULL && od->touchTransmitter != NULL;
-	}
-	// IMoving override.
-	// STUB: PLAYER 0x00726c10
-	// STUB: STUDIO 0x007c2140
-	bool PartInstance::reportTouches() const
-	{
-		// Non-const Write calls from a const method mirror the binary (which calls
-		// non-const onDemandWrite 0x543F36 from const reportTouches).
-		PartInstance* self = const_cast<PartInstance*>(this);
-		if (onDemandRead())
-		{
-			if (!self->getOrCreateTouchedSignal().empty())
-				return true;
-		}
-		if (onDemandRead())
-		{
-			if (!self->getOrCreateLocalSimulationTouchedSignal().empty())
-				return true;
-		}
-		if (hasTouchTransmitter())
-			return true;
-		return findConstFirstChildOfType<TouchTransmitter>() != NULL;
-	}
-	// mac: 0x44A8F0 (153B).  DELTA, parameter name: the binary names nothing (it
-	// is `arg_4`), so `otherPart` follows the TouchPair part0/part1 reading.
-	void PartInstance::reportTouch(const shared_ptr<PartInstance>& otherPart)
-	{
-		if (hasTouchTransmitter())
-		{
-			OnDemandPartInstance* od = static_cast<OnDemandPartInstance*>(onDemandWrite());
-			if (od->touchTransmitter->checkTouch(otherPart))
-			{
-				// The source spells the second onDemandWrite as a getter
-				// call (the binary calls 0x543F36 twice, at 0x44A90D and
-				// mac: 0x44A928); the getter returns the +48 signal and the
-				// argument goes across BY VALUE as a shared_ptr<Instance>
-				// copy, exactly the stack temp the disasm builds.
-				getOrCreateTouchedSignal()(shared_ptr<Instance>(otherPart));
-			}
-		}
-	}
-	// mac: 0x445590 (153B).  Byte-for-byte the mirror of reportTouch, with
-	// checkUntouch and the +56 (touchedEndedSignal) signal.
-	void PartInstance::reportUntouch(const shared_ptr<PartInstance>& otherPart)
-	{
-		if (hasTouchTransmitter())
-		{
-			OnDemandPartInstance* od = static_cast<OnDemandPartInstance*>(onDemandWrite());
-			if (od->touchTransmitter->checkUntouch(otherPart))
-			{
-				getOrCreateTouchedEndedSignal()(shared_ptr<Instance>(otherPart));
-			}
-		}
-	}
-	// STUB: PLAYER 0x00722910
-	// STUB: STUDIO 0x007be080
-	void PartInstance::onSleepingChanged(bool sleeping)
-	{
-		// Lifetime guard (binary holds shared_from 0x967EF4 across the body).
-		shared_ptr<PartInstance> guard = shared_from(this);
-		RBXASSERT(sleeping == getSleeping());  // PartInstance.cpp:606
-		if (onDemandRead())
-		{
-			static_cast<OnDemandPartInstance*>(onDemandWrite())->sleepingSignal(sleeping);
-		}
-		if (gfxPartLink != NULL)
-		{
-			// TODO: GfxPart::onSleepingChanged(gfx, sleeping, this) (module + slot unmapped).
-		}
-		adornable.shouldRenderSetDirty();
-		if (sleeping)
-			interpolatedCFrame.clearHistory();
-	}
-	// IMoving override.
-	// STUB: PLAYER 0x007228d0
-	// STUB: STUDIO 0x007be040
-	void PartInstance::onClumpChanged()
-	{
-		if (onDemandRead())
-		{
-			static_cast<OnDemandPartInstance*>(onDemandWrite())->clumpSignal();
-		}
-		if (gfxPartLink != NULL)
-			{
-			// TODO: GfxPart::onClumpChanged(gfx) (module + slot unmapped).
-		}
-	}
-	/* Network-sleeping Changed callback + sampler (moverrides/icfalgo EAs).
-	   onNetworkIsSleepingChanged 0x448A0E: primitive CF -> setRenderedFrame
-	   (2-arg) -> raise prop. Backing is a local bool (2016 routes through
-	   Primitive::get/setNetworkIsSleeping — 2013 bodies unmapped, TODO).
-	   addInterpolationSample 0x447962: remote ? (clear-if-new + render) :
-	   setValue; latch store; returns the flag. */
-	bool PartInstance::getNetworkIsSleeping() const
-	{
-		return networkIsSleeping;
-	}
-	void PartInstance::setNetworkIsSleeping(bool value)
-	{
-		networkIsSleeping = value;
-	}
-	// IMoving override.
-	// STUB: PLAYER 0x0071bee0
-	// STUB: STUDIO 0x007b7940
-	void PartInstance::onNetworkIsSleepingChanged()
-	{
-		interpolatedCFrame.setRenderedFrame(primitive->getCoordinateFrame());
-		this->raisePropertyChanged(prop_NetworkIsSleeping);
-	}
-	bool PartInstance::getLastWasRemote() const
-	{
-		return lastWasRemote;
-	}
-	// STUB: PLAYER 0x0071b000
-	// STUB: STUDIO 0x007b6b40
-	bool PartInstance::addInterpolationSample(const G3D::CoordinateFrame& cf, const RemoteTime& rt, bool isRemote)
-	{
-		if (isRemote)
-		{
-			if (!lastWasRemote)
-				interpolatedCFrame.clearHistory();
-			interpolatedCFrame.setRenderedFrame(cf, rt);
-		}
-		else
-			interpolatedCFrame.setValue(this, cf, rt);
-		lastWasRemote = isRemote;
-		return isRemote;
-	}
-	/* TouchTransmitter management (touchnotify EAs).
-	   add 0x442A88: assert empty (:234), Creatable TouchTransmitter, parent it,
-	   store OD+40 iff parented. remove 0x442B6E: Read-gated unparent + clear.
-	   setParent used for setParentInternal(child,parent,false) (tree signature differs). */
-	// STUB: PLAYER 0x007212f0
-	// STUB: STUDIO 0x007bcef0
-	void PartInstance::addTouchTransmitter()
-	{
-		RBXASSERT(onDemandRead() == NULL || !hasTouchTransmitter());  // PartInstance.cpp:234
-		shared_ptr<TouchTransmitter> tt = Creatable<Instance>::create<TouchTransmitter>();
-		tt->setParent(this);
-		if (tt->getParent() == this)
-			static_cast<OnDemandPartInstance*>(onDemandWrite())->touchTransmitter = tt.get();
-	}
-	void PartInstance::removeTouchTransmitter()
-	{
-		// Read-gated; mutation via Write (mirrors binary).
-	if (onDemandRead() != NULL)
-		{
-			OnDemandPartInstance* od = static_cast<OnDemandPartInstance*>(onDemandWrite());
-			if (od->touchTransmitter != NULL)
-			{
-				od->touchTransmitter->setParent(NULL);
-				od->touchTransmitter = NULL;
-			}
-		}
-	}
-	/* mac: 0x467630: always SYMETRIC (subclasses override). */
-	// STUB: PLAYER 0x0096bde0
-	PartInstance::FormFactor PartInstance::getFormFactor() const
-	{
-		return SYMETRIC;
-	}
-
-	/* mac: 0x44CA1C: always BLOCK_PART (subclasses override). */
-	// FUNCTION: PLAYER 0x00962a50 FOLDED
-	// FUNCTION: STUDIO 0x00892cf0 FOLDED
-	PartType PartInstance::getPartType() const
-	{
-		return BLOCK_PART;
-	}
-
-	/* mac: 0x44CA30: self (subclasses with children override). 2013: IHasPrimaryPart slot. */
-	// FUNCTION: PLAYER 0x00723500
-	// FUNCTION: STUDIO 0x0079f430
-	PartInstance* PartInstance::getPrimaryPart()
-	{
-		return this;
-	}
-
-	// mac: 0x686BA0 (vtable slot [39] +0x9C).  Both minimum-size accessors return
-	// a POINTER to a function-local `static G3D::Vector3 minSize` filled in
-	// under a __cxa_guard the first time they are called; the value is three
-	// identical dwords written back to back.
-	// FUNCTION: PLAYER 0x00723440
-	// FUNCTION: STUDIO 0x0079f2f0
-	const G3D::Vector3* PartInstance::getMinimumUiSize() const
-	{
-		static G3D::Vector3 minSize(1.0f, 1.0f, 1.0f);   // 0x3F800000 x3
-		return &minSize;
-	}
-
-	// mac: 0x485E98 (vtable slot [40] +0xA0).
-	// FUNCTION: PLAYER 0x00723480
-	// FUNCTION: STUDIO 0x0079f330
-	const G3D::Vector3* PartInstance::getMinimumUiSizeCustom() const
-	{
-		static G3D::Vector3 minSize(0.2f, 0.2f, 0.2f);   // 0x3E4CCCCD x3
-		return &minSize;
-	}
-
-	// mac: 0x4449D6.  The three-way dispatch on getFormFactor() (vtbl+0xCC) is
-	// literally a switch on the returned int: 0 -> SYMMETRIC, 1 -> CUSTOM,
-	// 2 -> BRICK, anything else -> the default arm.  Every arm but the
-	// default starts from the component-wise max against getMinimumUiSize()
-	// (read through the returned POINTER: `maxss xmm0, [eax+8]`) and rounds
-	// it with Math::iRoundVector3 (0x22DF8D); BRICK then scales y by 0.4f
-	// (dword_C1E558, the plate stud height) and CUSTOM by 1.2f (dword_C68364)
-	// -- the exact inverses of setPartSizeUi's `/0.4f` and `/1.2f`.  The
-	// default arm (PLATE/CYLINDER/PYRAMID) is NOT rounded and clamps against
-	// getMinimumUiSizeCustom() instead.
-	// STUB: PLAYER 0x0071d2e0
-	// STUB: STUDIO 0x007b8d30
-	G3D::Vector3 PartInstance::uiToXmlSize(const G3D::Vector3& uiSize) const
-	{
-		FormFactor formFactor = getFormFactor();
-		if (formFactor == FormFactor::BRICK)                        // 2
-		{
-			G3D::Vector3 size = Math::iRoundVector3(uiSize.max(*getMinimumUiSize()));
-			size.y *= 0.4f;
-			return size;
-		}
-		if (formFactor == FormFactor::CUSTOM)                       // 1
-		{
-			G3D::Vector3 size = Math::iRoundVector3(uiSize.max(*getMinimumUiSize()));
-			size.y *= 1.2f;
-			return size;
-		}
-		if (formFactor == FormFactor::SYMETRIC)                     // 0
-		{
-			return Math::iRoundVector3(uiSize.max(*getMinimumUiSize()));
-		}
-		// PLATE / CYLINDER / PYRAMID (and any other FormFactor value): no
-		// rounding, and the CUSTOM minimum is the clamp.
-		return uiSize.max(*getMinimumUiSizeCustom());
-	}
-
-	// mac: 0x44261E (47B): 12-byte copy of the Primitive size.
-	G3D::Vector3 PartInstance::getPartSizeUi() const
-	{
-		return primitive->getSize();
-	}
-
-	// mac: 0x442602 (28B, __ZNK3RBX12PartInstance14getPartSizeXmlEv): the
-	// const& pass-through twin of the copy above.  rarc10 raw: sub
-	// esp,8 / mov eax,[this+0AC] (the Primitive px) / mov [esp],eax /
-	// call __ZNK3RBX9Primitive7getSizeEv / add esp,8 / retn.  The
-	// bubble-imposter arm (0x5C4CA9) materially derefs the return --
-	// x/y qword + z dword into the AB C2's byval size -- so the ImCo
-	// source read is a const Vector3&, exactly this forwarding shape.
-	const G3D::Vector3& PartInstance::getPartSizeXml() const
-	{
-		return primitive->getSize();
-	}
-
-	// [52] +0xD0 getRenderSize 0x280400 (31B). 2013: CameraSubject slot +0x10.
-	// FUNCTION: PLAYER 0x00723560
-	// STUB: STUDIO 0x0079f410
-	G3D::Vector3 PartInstance::getRenderSize()
-	{
-		return getPartSizeUi();
-	}
-
-	// [51] +0xCC getRenderLocation 0x2803E0 (31B). 2013: CameraSubject slot +0x0c.
-	// STUB: PLAYER 0x007235a0
-	// STUB: STUDIO 0x0079f3f0
-	G3D::CoordinateFrame PartInstance::getRenderLocation()
-	{
-		G3D::CoordinateFrame out;
-		calcRenderingCoordinateFrame(out, this);
-		return out;
-	}
-
-	// [28] +0x5C setPartSizeXml 0x448870 (309B).
-	// STUB: PLAYER 0x0071bd70
-	// STUB: STUDIO 0x007b77d0
-	void PartInstance::setPartSizeXml(const G3D::Vector3& value)
-	{
-		// NaN-aware 3-word change-detect (NaN always proceeds; Vector3
-		// operator== is false on NaN components, matching ucomiss+jnp).
-		if (value == primitive->getSize())
-			return;
-		G3D::Vector3 newSize;
-		if (hasThreeDimensionalSize())
-			newSize = value;
-		else
-			newSize = G3D::Vector3(value.x, value.x, value.x);  // xxx() splat
-		if (onDemandRead() != NULL
-			&& static_cast<OnDemandPartInstance*>(
-				onDemandWrite())->legacyOffset != NULL)
-		{
-			G3D::CoordinateFrame corner = primitive->getGridCorner();
-			primitive->setSize(newSize);
-			primitive->setGridCorner(corner);
-		}
-		else
-		{
-			primitive->setSize(newSize);
-		}
-		this->raisePropertyChanged(prop_Size);
-		// DELTA: second raise of unk_FB4AE0 (descriptor EA unknown).
-		if (onDemandRead() != NULL)
-			static_cast<OnDemandPartInstance*>(
-				onDemandWrite())->frameDirty = true;
-	}
-
-	// mac: 0x4491BE (1011B, batch305: face-sign grow + form-factor Y adjust
-	// + CF shift + setCoordinateFrame/setPartSizeXml; ContactManager
-	// revert arm queues behind Dragger::intersectingWorldOrOthers).
-	// STUB: PLAYER 0x0071da70
-	// STUB: STUDIO 0x007b94e0
-	bool PartInstance::resizeImpl(NormalId normal, int increment)
-	{
-		if (increment == 0)
-			return false;
-		Primitive* prim = getPartPrimitive();
-		G3D::Vector3 oldSize = prim->getSize();
-		G3D::CoordinateFrame cf = prim->getCoordinateFrame();
-		G3D::Vector3 delta(0.0f, 0.0f, 0.0f);
-		// Face sign (rodata 0xCA2470 {-1.0f, +1.0f} verified 2026-10-05,
-		// indexed by (normal < 3): +faces grow +center, -faces -center).
-		float sign = (normal < 3) ? 1.0f : -1.0f;
-		if (hasThreeDimensionalSize())
-		{
-			// No Vector3::operator[] in-tree (G3D vendored) -- lane select.
-			if (normal % 3 == 0)
-				delta.x = (float)increment;
-			else if (normal % 3 == 1)
-				delta.y = (float)increment;
-			else
-				delta.z = (float)increment;
-		}
-		else
-		{
-			// :1884 assert arm (getFormFactor() == SYMETRIC under the
-			// A63E9D flag byte) is dead in-tree -- getFormFactor()
-			// always returns SYMETRIC (loud DELTA if that changes).
-			delta = G3D::Vector3((float)increment, (float)increment, (float)increment);
-		}
-		float baseY = oldSize.y;
-		FormFactor ff = getFormFactor();
-		if (ff == BRICK)
-			baseY = oldSize.y / 0.4f;
-		else if (ff == CUSTOM)
-			baseY = oldSize.y / 1.2f;
-		G3D::Vector3 newUiSize(oldSize.x + delta.x, baseY + delta.y, oldSize.z + delta.z);
-		G3D::Vector3 xmlSize = uiToXmlSize(newUiSize);
-		G3D::Vector3 d = xmlSize - oldSize;
-		// offset = R * d, explicit lanes (binary assoc: (m2*z)+((m0*x)+(m1*y))).
-		const float* mrows = cf.rotation;
-		G3D::Vector3 offset(
-			((mrows[2] * d.z) + ((mrows[0] * d.x) + (mrows[1] * d.y))),
-			((mrows[5] * d.z) + ((mrows[3] * d.x) + (mrows[4] * d.y))),
-			((mrows[8] * d.z) + ((mrows[6] * d.x) + (mrows[7] * d.y))));
-		G3D::Vector3 newT = cf.translation + offset * (0.5f * sign);
-		setCoordinateFrame(G3D::CoordinateFrame(cf.rotation, newT));
-		setPartSizeXml(xmlSize);
-		if (Workspace::getContactManagerIfInWorkspace(this) != NULL)
-		{
-			// DELTA (Dragger era): intersectingWorldOrOthers +
-			// setCoordinateFrame/setPartSizeXml revert need
-			// Dragger::intersectingWorldOrOthers (only safeMoveNoDrop
-			// modeled). Loud if a workspace CM ever exists in-tree.
-			RBXASSERT(false && "resizeImpl: Dragger intersectingWorldOrOthers era");
-		}
-		return true;
-	}
-
-	// mac: 0x44917A (67B, batch304: slot-61 destroyJoints + resizeImpl +
-	// slot-60 join, by name per the IMoving-call precedent).
-	// FUNCTION: PLAYER 0x00720810
-	// FUNCTION: STUDIO 0x007bc260
-	bool PartInstance::resize(NormalId normal, int increment)
-	{
-		destroyJoints();
-		bool ok = resizeImpl(normal, increment);
-		join();
-		return ok;
-	}
-
-	// mac: 0x44264E (300B, batch307).
-	// STUB: PLAYER 0x00722a90
-	// STUB: STUDIO 0x007be200
-	void PartInstance::setPartSizeUi(const G3D::Vector3& value)
-	{
-		destroyJoints();  // slot 61.
-		G3D::Vector3 adjusted = value;
-		FormFactor ff = getFormFactor();  // slot 51.
-		if (ff == BRICK)
-			adjusted.y = value.y / 0.4f;
-		else if (ff == CUSTOM)
-			adjusted.y = value.y / 1.2f;
-		G3D::Vector3 xmlSize = uiToXmlSize(adjusted);
-		// NaN-aware compares (ucomiss+jnp: NaN always differs -- same
-		// convention as setPartSizeXml).
-		if (xmlSize == primitive->getSize())
-		{
-			if (!(xmlSize == value))
-				this->raisePropertyChanged(prop_Size);  // DELTA: binary raises unk_FB4AE0
-		}
-		else
-		{
-			setPartSizeXml(xmlSize);  // slot 47.
-		}
-		safeMove();
-		join();  // slot 60.
-		// +36 signal arm (0x442739: partSizeChangedSignal, named by
-		// firer -- TODO-verify; dead when on-demand is NULL).
-		if (onDemandRead() != NULL)
-			static_cast<OnDemandPartInstance*>(
-				onDemandWrite())->partSizeChangedSignal();
-	}
-
-	// mac: 0x4489CC (66B, batch307).
-	// STUB: PLAYER 0x00720f50
-	// STUB: STUDIO 0x007bca70
-	void PartInstance::setPartSizeUnjoined(const G3D::Vector3& value)
-	{
-		setPartSizeXml(uiToXmlSize(value));  // slot 47.
-		safeMove();
-	}
-
-	// mac: 0x4481A6 (61B).
-	bool PartInstance::computeNetworkOwnerIsSomeoneElse() const
-	{
-		if (primitive->getConstMechanism() == NULL)
-			return false;
-		// Unreachable today (see header tripwire): the tail reads
-		// (getConstMechanismPrimitive(mech)+244)+224.  False keeps the
-		// callers' short-circuit exact.
-		return false;
-	}
-
-	// mac: 0x447C1E (759B).
-	// Asserts :1236 (same-mechanism, both NULL today -- passes) carried;
-	// :1237 needs getConstMechanismPrimitive (Mechanism shell) and is
-	// unexecutable while both are NULL (the binary would deref NULL too),
-	// so it queues with the shell.
-	// The a2!=root branch composes out = rendering(root) * rel with
-	// rel = rootCF.inverse() * thisCF, assembled from the binary's own
-	// ops (transpose/negate/row-dots/compose -- see the note below), NOT
-	// via CoordinateFrame::inverse (no such call in the binary).
-	// STUB: PLAYER 0x0071d640
-	// STUB: STUDIO 0x007b90b0
-	void PartInstance::calcRenderingCoordinateFrame(G3D::CoordinateFrame& out,
-		PartInstance* root)
-	{
-		RBXASSERT(primitive->getConstMechanism()
-			== root->primitive->getConstMechanism());  // :1236
-		if (root == this)
-		{
-			Workspace* ws = Workspace::getWorkspaceIfInWorkspace(this);
-			World* world = (ws != NULL) ? ws->getWorld() : NULL;
-			// DELTA guards: the binary derefs ws/world unconditionally
-			// (callers always run in-workspace); the harness drives free
-			// parts, so NULL falls through to the copy branch instead of
-			// faulting.  Revisit if free-part rendering ever matters.
-			if (!disableInterpolation && ws != NULL && world != NULL
-				&& world->getUiStepId() > renderUiStep
-				&& computeNetworkOwnerIsSomeoneElse()
-				&& !lastWasRemote)
-			{
-				renderUiStep = world->getUiStepId();
-				// Binary passes &interpolatedCFrame as the part arg; our
-				// computeValue accepts NULL for "no latch sync", which is
-				// the binary's observable (its arg is ignored -- see the
-				// ICF header note).
-				interpolatedCFrame.computeValue(out, NULL);
-			}
-			else
-			{
-				const G3D::CoordinateFrame& cf =
-					primitive->getCoordinateFrame();
-				interpolatedCFrame.setRenderedFrame(cf);
-				out = cf;
-			}
-			return;
-		}
-		// Relative branch.  rel.rot = transpose(rootCF.rot) (binary v27),
-		// rel.trans = -rel.rot * rootCF.trans (the v22-negate + dot loop),
-		// composed = rel * thisCF (binary v17), out = rootRendering *
-		// composed (final operator*).  Verified at identity + single
-		// translation (see section 105); a two-part mechanism fixture for
-		// full proof queues with the Mechanism shell.
-		const G3D::CoordinateFrame& rootCF =
-			root->primitive->getCoordinateFrame();
-		const G3D::CoordinateFrame& thisCF = primitive->getCoordinateFrame();
-		G3D::Matrix3 relRot = rootCF.rotation.transpose();
-		G3D::Matrix3 negRel = -relRot;
-		G3D::Vector3 relTrans(
-			negRel.row(0).dot(rootCF.translation),
-			negRel.row(1).dot(rootCF.translation),
-			negRel.row(2).dot(rootCF.translation));
-		G3D::CoordinateFrame rel(relRot, relTrans);
-		G3D::CoordinateFrame composed = rel * thisCF;
-		G3D::CoordinateFrame rootRendering;
-		root->calcRenderingCoordinateFrame(rootRendering, root);
-		out = rootRendering * composed;
-	}
-
-	// mac: 0x44504C: Workspace::getWorldIfInWorkspace(this) then
-	// World::createAutoJoints(getPartPrimitive()) when there is a World.
-	// STUB: PLAYER 0x0071bac0
-	// STUB: STUDIO 0x007b7520
-	void PartInstance::join()
-	{
-		World* world = Workspace::getWorldIfInWorkspace(this);
-		if (world != NULL)
-			world->createAutoJoints(getPartPrimitive());
-	}
-
-	// mac: 0x444FE0: same shape with World::destroyAutoJoints(prim, true).
-	// STUB: PLAYER 0x0071ba60
-	// STUB: STUDIO 0x007b74c0
-	void PartInstance::destroyJoints()
-	{
-		World* world = Workspace::getWorldIfInWorkspace(this);
-		if (world != NULL)
-			world->destroyAutoJoints(getPartPrimitive(), true);
-	}
-
-	// mac: 0x44787C: assert the primitive, then a no-drop safe move of just this
-	// part through Dragger when a ContactManager is reachable.
-	// STUB: PLAYER 0x00720cd0
-	// STUB: STUDIO 0x007bc7f0
-	void PartInstance::safeMove()
-	{
-		RBXASSERT(getPartPrimitive());   // PartInstance.cpp:1161
-		ContactManager* contactManager = Workspace::getContactManagerIfInWorkspace(this);
-		if (contactManager != NULL)
-		{
-			G3D::Array<Primitive*, 10, 32> prims;
-			prims.append(getPartPrimitive());
-			Dragger::safeMoveNoDrop(prims, G3D::Vector3::zero(), *contactManager);
-		}
-	}
-
-	template<> bool StringConverter<Material>::convertToValue(const std::string& text, Material& value)
-	{
-		return Reflection::EnumDesc<Material>::singleton().convertToValue(text.c_str(), value);
-	}
-	template<> std::string StringConverter<Material>::convertToString(const Material& value)
-	{
-		return Reflection::EnumDesc<Material>::singleton().convertToString(value);
-	}
-
-	// mac: 0x441A7C (31B, batch233): PV+48 linear.
-	const G3D::Vector3& PartInstance::getLinearVelocity() const
-	{
-		return getPartPrimitive()->getPV()->velocity.linear;
-	}
-
-	// mac: 0x441A9C (batch233): PV+60 rotational.
-	const G3D::Vector3& PartInstance::getRotationalVelocity() const
-	{
-		return getPartPrimitive()->getPV()->velocity.rotational;
-	}
-
-	// mac: 0x448776 (31B) __ZNK3RBX12PartInstance11getVelocityEv: PV+48 linear
-	// read (identical 31B body to getLinearVelocity; the render-side
-	// alias the chat-bubble arm calls).
-	const G3D::Vector3& PartInstance::getVelocity() const
-	{
-		return getPartPrimitive()->getPV()->velocity.linear;
-	}
-
-	// mac: 0x443524 (209B, sret)
-	// __ZNK3RBX12PartInstance27getRenderingCoordinateFrameEv.  2026-10-20
-	// raw re-pin: the interpolation arm requires !lastWasRemote (the last
-	// sample LOCAL) -- the earlier arm/simple polarity note was a misread.
-	// ICF arm: (mechPrim = mechanism->getConstMechanismPrimitive()) then
-	// BOTH pointer hops guarded in the binary (mechPrim-null at 0x4435xx,
-	// the +0xF4 model slot's px-null after) -> other = (md - 0x60) and the
-	// answer = other->getLastComputedRenderingCoordinateFrame(other) (the
-	// other->other self-root arm).  Simple arm = the primitive's plain
-	// frame copy.
-	// STUB: PLAYER 0x0071d900
-	// STUB: STUDIO 0x007b9370
-	G3D::CoordinateFrame PartInstance::getRenderingCoordinateFrame() const
-	{
-		if (!disableInterpolation)
-		{
-			const Mechanism* mechanism = primitive->getConstMechanism();
-			if (mechanism != NULL
-				&& computeNetworkOwnerIsSomeoneElse()
-				&& !lastWasRemote)
-			{
-				Primitive const* mechPrim =
-					mechanism->getConstMechanismPrimitive();
-				if (mechPrim != NULL)
-				{
-					// +0xF4 = the prim->PartInstance owner back-slot (typed
-					// member DELTA: unpoured in Primitive).
-					void* modelRef = *(void**)((char*)mechPrim + 0xF4);
-					if (modelRef != NULL)
-					{
-						PartInstance const* other =
-							reinterpret_cast<PartInstance const*>(
-								reinterpret_cast<const char*>(modelRef) - 0x60);
-						return other->getLastComputedRenderingCoordinateFrame(
-							other);
-					}
-				}
-			}
-		}
-		return primitive->getCoordinateFrame();
-	}
-
-	// mac: 0x447F16 (656B, sret)
-	// __ZNK3RBX12PartInstance39getLastComputedRenderingCoordinateFrameEPKS0_:
-	//   flag-first asserts (:1257 0x4E9 / :1258 0x4EA) landed as the
-	//   corpus _debugHook expansion (LuaArguments.h idiom; Debug.h
-	//   RBX_LOG_ASSERT = the same GCC shape) with the binary's fully
-	//   baked strings -- build-agent path + the 2013 source line, and
-	//   the 2013 accessor name getConstPartPrimitive (our landed
-	//   accessor = getPartPrimitive(); name DELTA).  Self-root
-	//   (this == mechanismRootPart): the +0xB8 copy =
-	//   interpolatedCFrame.renderedFrame (ICF first member at
-	//   PartInstance+184).  Relative arm mirrors
-	//   calcRenderingCoordinateFrame's relative branch (cpp :1102-1121)
-	//   verbatim -- incl. the negated-transpose dot loop (float assoc
-	//   accepted as landed) -- with the root self-recursion in place of
-	//   calc's root self-call.
-	// STUB: PLAYER 0x0071d7d0
-	// STUB: STUDIO 0x007b9240
-	G3D::CoordinateFrame PartInstance::getLastComputedRenderingCoordinateFrame(
-		PartInstance const* mechanismRootPart) const
-	{
-		if (FLog::Asserts != 0)
-		{
-			// :1257
-			if (!(getPartPrimitive()->getConstMechanism()
-					== mechanismRootPart->getPartPrimitive()
-						->getConstMechanism())
-				&& (RBX::_internal::_debugHook == 0
-					|| RBX::_internal::_debugHook(
-						"this->getConstPartPrimitive()->getConstMechanism() == mechanismRootPart->getConstPartPrimitive()->getConstMechanism()",
-						"/Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/PartInstance.cpp",
-						1257) == 0))
-			{
-				ReleaseAssert(FLog::Asserts,
-					"this->getConstPartPrimitive()->getConstMechanism() == mechanismRootPart->getConstPartPrimitive()->getConstMechanism() "
-					"file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/PartInstance.cpp line: 1257");
-			}
-			// :1258
-			if (!(mechanismRootPart->getPartPrimitive()->getConstMechanism()
-					->getConstMechanismPrimitive()
-				== mechanismRootPart->getPartPrimitive())
-				&& (RBX::_internal::_debugHook == 0
-					|| RBX::_internal::_debugHook(
-						"mechanismRootPart->getConstPartPrimitive()->getConstMechanism()->getConstMechanismPrimitive() == mechanismRootPart->getConstPartPrimitive()",
-						"/Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/PartInstance.cpp",
-						1258) == 0))
-			{
-				ReleaseAssert(FLog::Asserts,
-					"mechanismRootPart->getConstPartPrimitive()->getConstMechanism()->getConstMechanismPrimitive() == mechanismRootPart->getConstPartPrimitive() "
-					"file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/PartInstance.cpp line: 1258");
-			}
-		}
-
-		if (this != mechanismRootPart)
-		{
-			const G3D::CoordinateFrame& rootCF =
-				mechanismRootPart->primitive->getCoordinateFrame();
-			const G3D::CoordinateFrame& thisCF =
-				primitive->getCoordinateFrame();
-			G3D::Matrix3 relRot = rootCF.rotation.transpose();
-			G3D::Matrix3 negRel = -relRot;
-			G3D::Vector3 relTrans(
-				negRel.row(0).dot(rootCF.translation),
-				negRel.row(1).dot(rootCF.translation),
-				negRel.row(2).dot(rootCF.translation));
-			G3D::CoordinateFrame rel(relRot, relTrans);
-			G3D::CoordinateFrame composed = rel * thisCF;
-			G3D::CoordinateFrame rootRendering =
-				mechanismRootPart->getLastComputedRenderingCoordinateFrame(
-					mechanismRootPart);
-			return rootRendering * composed;
-		}
-		return interpolatedCFrame.renderedFrame;
-	}
-
-	// IAdornable vtable+0x04 (0x00b4c704). Body not written yet.
-	// STUB: PLAYER 0x0071d570
-	// STUB: STUDIO 0x007b8fe0
-	bool PartInstance::shouldRender3dAdorn() const
-	{
-		STUB(0x0071d570);
-		return false;
-	}
-
-	// IAdornable vtable+0x20. Body not written yet.
-	// STUB: PLAYER 0x0071ed40
-	// STUB: STUDIO 0x007ba790
-	void PartInstance::render3dAdorn(RBX::Adorn* adorn)
-	{
-		STUB(0x0071ed40);
-	}
-
-	// IAdornable vtable+0x28. Body not written yet.
-	// STUB: PLAYER 0x00720340
-	// STUB: STUDIO 0x007bbd90
-	void PartInstance::render3dSelect(RBX::Adorn* adorn, SelectState selectState)
-	{
-		STUB(0x00720340);
-	}
-
-	// CameraSubject vtable+0x18 (0x00b4c6d8). Body not written yet.
-	// STUB: PLAYER 0x007235c0
-	// STUB: STUDIO 0x0079fc10
-	void PartInstance::getCameraIgnorePrimitives(std::vector<const Primitive*>& primitives)
-	{
-		STUB(0x007235c0);
-	}
-
-	// FUNCTION: PLAYER 0x0071b970
-	// FUNCTION: STUDIO 0x007b8f90
-	PartInstance* PartInstance::fromPrimitive(Primitive* p)
-	{
-		return p ? static_cast<PartInstance*>(p->getOwner()) : NULL;
-	}
-
-	// Folds into fromPrimitive (PLAYER 0x0071b970).
-	const PartInstance* PartInstance::fromConstPrimitive(const Primitive* p)
-	{
-		return p ? static_cast<const PartInstance*>(p->getOwner()) : NULL;
-	}
-
-} // namespace RBX
-
-#include "V8World/Assembly.h"
 #include "V8World/Joint.h"
-// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
-// the constructor arguments; signatures are the descriptors' RTTI).
 #include "Util/BrickColor.h"
 #include "Util/Faces.h"
 #include "Util/SystemAddress.h"
 #include "V8Tree/Instance.h"
+#include "decomp.h"
+
+
+// Reflection descriptors, from the 2013 initializers
 namespace RBX {
-static Reflection::PropDescriptor<PartInstance, G3D::Vector3> prop_Velocity("Velocity", "Data", &PartInstance::getVelocity, &PartInstance::setVelocity);
-static Reflection::PropDescriptor<PartInstance, G3D::Vector3> prop_RotVelocity("RotVelocity", "Data", &PartInstance::getRotVelocity, &PartInstance::setRotationalVelocityRoot);
+const Reflection::EnumPropDescriptor<PartInstance, PartMaterial> PartInstance::prop_renderMaterial("Material", category_Appearance, &PartInstance::getRenderMaterial, &PartInstance::setRenderMaterial);
+const Reflection::PropDescriptor<PartInstance, BrickColor> PartInstance::prop_BrickColor("BrickColor", category_Appearance, &PartInstance::getColor, &PartInstance::setColor);
+const Reflection::PropDescriptor<PartInstance, G3D::Color3> PartInstance::prop_Color("Color", category_Appearance, &PartInstance::getColor3, &PartInstance::setColor3);
+const Reflection::PropDescriptor<PartInstance, float> PartInstance::prop_Transparency("Transparency", category_Appearance, &PartInstance::getTransparencyXml, &PartInstance::setTransparency);
+const Reflection::PropDescriptor<PartInstance, float> PartInstance::prop_Reflectance("Reflectance", category_Appearance, &PartInstance::getReflectance, &PartInstance::setReflectance);
+static const Reflection::PropDescriptor<PartInstance, float> prop_AlphaModifier("AlphaModifier", category_Appearance, &PartInstance::getAlphaModifier, &PartInstance::setAlphaModifier);
+const Reflection::PropDescriptor<PartInstance, bool> PartInstance::prop_Locked("Locked", category_Behavior, &PartInstance::getPartLocked, &PartInstance::setPartLocked);
+const Reflection::PropDescriptor<PartInstance, float> PartInstance::prop_Friction("Friction", category_Data, &PartInstance::getFriction, &PartInstance::setFriction);
+const Reflection::PropDescriptor<PartInstance, float> PartInstance::prop_Elasticity("Elasticity", category_Data, &PartInstance::getElasticity, &PartInstance::setElasticity);
+const Reflection::PropDescriptor<PartInstance, bool> PartInstance::prop_Anchored("Anchored", category_Behavior, &PartInstance::getAnchored, &PartInstance::setAnchored);
+static const Reflection::PropDescriptor<PartInstance, bool> prop_Dragging("DraggingV1", category_Behavior, &PartInstance::getDragging, &PartInstance::setDragging);
+const Reflection::PropDescriptor<PartInstance, bool> PartInstance::prop_CanCollide("CanCollide", category_Behavior, &PartInstance::getCanCollide, &PartInstance::setCanCollide);
+const Reflection::PropDescriptor<PartInstance, G3D::CoordinateFrame> PartInstance::prop_CFrame("CFrame", category_Data, &PartInstance::getCoordinateFrame, &PartInstance::setCoordinateFrameRoot);
+static const Reflection::PropDescriptor<PartInstance, G3D::Vector3> prop_Position("Position", category_Data, &PartInstance::getTranslationUi, &PartInstance::setTranslationUi);
+static const Reflection::PropDescriptor<PartInstance, G3D::Vector3> prop_Rotation("Rotation", category_Data, &PartInstance::getRotationUi, &PartInstance::setRotationUi);
+const Reflection::PropDescriptor<PartInstance, G3D::Vector3> PartInstance::prop_Size("Size", category_Data, &PartInstance::getPartSizeUi, &PartInstance::setPartSizeXml);
+static const Reflection::PropDescriptor<PartInstance, bool> prop_NetworkIsSleeping("NetworkIsSleeping", category_Data, &PartInstance::getNetworkIsSleeping, &PartInstance::setNetworkIsSleeping);
+const Reflection::PropDescriptor<PartInstance, G3D::Vector3> PartInstance::prop_Velocity("Velocity", "Data", &PartInstance::getLinearVelocity, &PartInstance::setLinearVelocity);
+const Reflection::PropDescriptor<PartInstance, G3D::Vector3> PartInstance::prop_RotVelocity("RotVelocity", "Data", &PartInstance::getRotVelocity, &PartInstance::setRotationalVelocityRoot);
 static Reflection::PropDescriptor<PartInstance, float> prop_Density("SpecificGravity", "Data", &PartInstance::getSpecificGravity, NULL, Reflection::PropertyDescriptor::UI);
 static Reflection::BoundFuncDesc<PartInstance, void()> desc_unjoin(&PartInstance::breakJoints, "BreakJoints", Security::None);
 static Reflection::BoundFuncDesc<PartInstance, void()> dep_breakJoints(&PartInstance::breakJoints_2013, "breakJoints", Security::None, Reflection::Descriptor::Attributes::deprecated(desc_unjoin));
 static Reflection::BoundFuncDesc<PartInstance, void()> desc_join(&PartInstance::makeJoints, "MakeJoints", Security::None);
 static Reflection::BoundFuncDesc<PartInstance, void()> desc_joinOld(&PartInstance::makeJoints_2013, "makeJoints", Security::None);
-static Reflection::BoundFuncDesc<PartInstance, float()> desc_getMass(&PartInstance::getMassScript, "GetMass", Security::None);
+//- static Reflection::BoundFuncDesc<PartInstance, float()> desc_getMass(&PartInstance::getMassScript, "GetMass", Security::None);
 static Reflection::BoundFuncDesc<PartInstance, float()> desc_getMassOld(&PartInstance::getMass_2013, "getMass", Security::None);
 static Reflection::BoundFuncDesc<PartInstance, bool()> desc_isGrounded(&PartInstance::isGrounded, "IsGrounded", Security::None);
 static Reflection::BoundFuncDesc<PartInstance, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>(bool)> desc_getConnectedParts(&PartInstance::getConnectedParts, "GetConnectedParts", "recursive", false, Security::None);
@@ -1544,6 +101,2290 @@ static Reflection::BoundFuncDesc<PartInstance, bool(RBX::NormalId, int)> desc_re
 static Reflection::BoundFuncDesc<PartInstance, bool(RBX::NormalId, int)> desc_dep_resize(&PartInstance::resize_reflected_2013, "resize", "normalId", "deltaAmount", Security::None, Reflection::Descriptor::Attributes::deprecated(desc_resize));
 static Reflection::PropDescriptor<PartInstance, RBX::SystemAddress> prop_NetworkOwner("NetworkOwnerV3", "Data", &PartInstance::getNetworkOwnerV3, &PartInstance::setNetworkOwner, Reflection::PropertyDescriptor::REPLICATE_ONLY);
 static Reflection::PropDescriptor<PartInstance, float> prop_ReceiveAge("ReceiveAge", "Part ", &PartInstance::getReceiveInterval, NULL, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING);
+}
+
+DYNAMIC_FASTFLAG(HumanoidFloorPVUpdateSignal)
+
+// Physical Material Properties
+
+LOGGROUP(PartInstanceLifetime)
+
+DYNAMIC_FASTFLAG(HumanoidCookieRecursive)
+
+//Deprecate FormFactor
+
+DYNAMIC_FASTFLAG(CleanUpInterpolationTimestamps)
+
+namespace
+{
+	bool computeNetworkOwnerIsSomeoneElseImpl(const RBX::SystemAddress& address, const RBX::SystemAddress& localAddress)
+	{
+	STUB(0x7d000117);
+	return bool();
+}
+
+	bool currentSecurityIdentityIsScript()
+	{
+		RBX::Security::Context securityContext = RBX::Security::Context::current();
+
+		if (securityContext.identity == RBX::Security::LocalGUI_ ||
+			securityContext.identity == RBX::Security::GameScript_ ||
+			securityContext.identity == RBX::Security::GameScriptInRobloxPlace_ ||
+			securityContext.identity == RBX::Security::RobloxGameScript_ ||
+#if defined(RBX_STUDIO_BUILD)
+            securityContext.identity == RBX::Security::StudioPlugin ||
+#endif
+			securityContext.identity == RBX::Security::CmdLine_)
+		{
+			return true;
+		} else {
+			return false;
+		}
+	}
+}
+
+namespace RBX {
+
+bool PartInstance::showContactPoints = false;
+bool PartInstance::showJointCoordinates = false;
+bool PartInstance::highlightSleepParts = false;
+bool PartInstance::highlightAwakeParts = false;
+bool PartInstance::showBodyTypes = false;
+bool PartInstance::showAnchoredParts = false;
+bool PartInstance::showPartCoordinateFrames = false;
+bool PartInstance::showUnalignedParts = false;
+bool PartInstance::showSpanningTree = false;
+bool PartInstance::showMechanisms = false;
+bool PartInstance::showAssemblies = false;
+bool PartInstance::showReceiveAge = false;
+bool PartInstance::disableInterpolation = false;
+bool PartInstance::showInterpolationPath = false;
+
+const char* const  sPart = "BasePart";
+
+// Declare some dictionary entries
+//- static const RBX::Name& namePart = RBX::Name::declare(sPart);
+//- static const RBX::Name& nameCFrame = RBX::Name::declare("CFrame");
+//- static const RBX::Name& namePosition = RBX::Name::declare("Position");
+
+using namespace Reflection;
+
+///////////////////////////
+// New stuff - coordinate frame, Ui Position, Velocity
+// Old files used PVInstance::"CoordinateFrame", "Velocity" and "RotVel", but
+// no files really had any legacy velocity data - the Velocity field here will pick up the Velocity of old PVInstances for parts
+
+
+//////////////////////////
+
+const char* category_Part = "Part ";
+
+namespace Reflection {
+
+
+
+
+
+
+
+
+//- template<>
+//- EnumDesc<PartInstance::FormFactor>::EnumDesc()
+//- :EnumDescriptor("FormFactor")
+//- {
+//- STUB(0x7d0001e9);
+//- }
+
+//- template<>
+//- EnumDesc<PartMaterial>::EnumDesc()
+//- :EnumDescriptor("Material")
+//- {
+//- STUB(0x7d0001e8);
+//- }
+
+template<>
+PartMaterial& Variant::convert<PartMaterial>(void)
+{
+	return genericConvert<PartMaterial>();
+}
+
+}//namespace Reflection
+
+template<>
+bool StringConverter<PartMaterial>::convertToValue(const std::string& text, PartMaterial& value)
+{
+	return Reflection::EnumDesc<PartMaterial>::singleton().convertToValue(text.c_str(),value);
+}
+
+
+// STUB: PLAYER 0x0071b7a0
+// STUB: STUDIO 0x007b7220
+// Network Ownership API
+  
+  
+
+    
+// shape, size, form factor - both UI and streaming
+
+
+
+// color, transparency, reflectance, anchored, canCollide, locked
+
+
+
+// DFFlagNetworkOwnershipRuleReplicates -> Commented Out for now because cannot introduce new Enum safely
+//static const EnumPropDescriptor<PartInstance, NetworkOwnership> prop_networkOwnershipRule("NetworkOwnershipRule", category_Behavior, &PartInstance::getNetworkOwnershipRule, &PartInstance::setNetworkOwnershipRule, PropertyDescriptor::REPLICATE_ONLY);
+//Client side only LocalTransparencyModifier property
+
+
+
+
+// Used for network communication - streamed, not in the UI
+// Nuked "v1" because the "" empty string is no longer legal
+#ifdef RBX_TEST_BUILD
+#endif
+
+// New way of reporting touches
+
+
+
+
+
+
+// Temporary property for handling concurrent drags
+
+Extents PartInstance::computeExtentsWorld() const
+{
+	return getConstPartPrimitive()->getExtentsWorld();
+}
+
+// STUB: PLAYER 0x007212f0
+// STUB: STUDIO 0x007bcef0
+void PartInstance::addTouchTransmitter()
+{
+	RBXASSERT(!onDemandRead() || onDemandRead()->touchTransmitter == NULL);
+	shared_ptr<TouchTransmitter> tt = Creatable<Instance>::create<TouchTransmitter>();
+	tt->setParent(this);
+
+	if (tt->getParent() == this)	// sanity check
+		onDemandWrite()->touchTransmitter = tt.get();
+}
+
+void PartInstance::removeTouchTransmitter()
+{
+	if (!onDemandRead() || onDemandRead()->touchTransmitter == NULL)
+		return;
+	onDemandWrite()->touchTransmitter->setParent(NULL);
+	onDemandWrite()->touchTransmitter = 0;
+}
+
+// STUB: PLAYER 0x007213f0
+// STUB: STUDIO 0x007bcff0
+void PartInstance::incrementTouchedSlotCount()
+{
+	RBX_CRASH_ASSERT(!onDemandRead() || onDemandRead()->touchedSlotCount >= 0);
+	if (++(onDemandWrite()->touchedSlotCount) == 1) 
+		// TODO: This isn't thread-safe, as it might appear
+		addTouchTransmitter();
+	RBX_CRASH_ASSERT(onDemandRead()->touchedSlotCount >= 0);
+}
+
+// STUB: PLAYER 0x0071adc0
+// STUB: STUDIO 0x007b6930
+void PartInstance::decrementTouchedSlotCount()
+{
+	RBX_CRASH_ASSERT(!onDemandRead() || onDemandRead()->touchedSlotCount >= 0);
+
+	if (--(onDemandWrite()->touchedSlotCount) == 0)
+		// TODO: This isn't thread-safe, as it might appear
+		removeTouchTransmitter();
+	RBX_CRASH_ASSERT(onDemandRead()->touchedSlotCount >= 0);
+}
+
+// STUB: PLAYER 0x0071ae90
+// STUB: STUDIO 0x007b6a00
+void PartInstance::onChildRemoved(Instance* child)
+{
+	Super::onChildRemoved(child);
+	if (onDemandRead() && child == onDemandRead()->touchTransmitter)
+		onDemandWrite()->touchTransmitter = NULL;
+}
+
+PartInstance::OnDemandPartInstance::OnDemandPartInstance(PartInstance* owner) 
+	: touchTransmitter(NULL)
+    , isCurrentlyStreamRemovingPart(false)
+{
+	touchedSlotCount = 0;
+	touchedSignal.part = owner;
+	touchEndedSignal.part = owner;
+}
+
+static float toSpecificGravity(PartMaterial material)
+{
+	// http://www.simetric.co.uk/si_materials.htm
+	switch (material)
+	{
+		case LEGACY_MATERIAL:
+		case PLASTIC_MATERIAL: 
+		case SMOOTH_PLASTIC_MATERIAL: 
+		case NEON_MATERIAL:
+			return 0.7;
+		case WOOD_MATERIAL: return 0.350;				// Pine
+		case WOODPLANKS_MATERIAL: return 0.350;
+		case MARBLE_MATERIAL: return 2.563;
+		case SLATE_MATERIAL: return 2.691;
+		case CONCRETE_MATERIAL: return 2.403;
+		case GRANITE_MATERIAL: return 2.691;
+		case BRICK_MATERIAL: return 1.922;
+		case PEBBLE_MATERIAL: return 2.403;
+		case COBBLESTONE_MATERIAL: return 2.691;
+		case RUST_MATERIAL: return 7.850;
+		case DIAMONDPLATE_MATERIAL: return 7.850;
+		case ALUMINUM_MATERIAL: return 7.700;
+		case METAL_MATERIAL: return 7.850;
+		case GRASS_MATERIAL: return 0.9;
+		case SAND_MATERIAL: return 1.602;
+		case FABRIC_MATERIAL: return 0.7;
+		case ICE_MATERIAL: return 0.919;
+		case AIR_MATERIAL: return 0;
+		case WATER_MATERIAL: return 1;
+		case ROCK_MATERIAL: return 2.691;
+		case GLACIER_MATERIAL: return 0.919;
+		case SNOW_MATERIAL: return 0.9;
+		case SANDSTONE_MATERIAL: return 2.691;
+		case MUD_MATERIAL: return 0.9;
+		case BASALT_MATERIAL: return 2.691;
+		case GROUND_MATERIAL: return 0.9;
+		case CRACKED_LAVA_MATERIAL: return 2.691;
+		default: RBXASSERT(false); return 1;
+	}
+}
+
+static const char* partName("Part");
+
+// STUB: PLAYER 0x007268d0
+// STUB: STUDIO 0x007c1e00
+PartInstance::PartInstance(const Vector3& initialSize)
+	: DescribedNonCreatable<PartInstance, PVInstance, sPart>(partName, FWBase::init<FWPartInstance>((FWPartInstance*)NULL))
+{
+	STUB(0x7d000087);
+}
+
+PartInstance::~PartInstance() 
+{
+	FASTLOG2(FLog::PartInstanceLifetime, "PartInstance destroyed: %p, primitive: %p", this, getPartPrimitive());
+
+	RBXASSERT(getPartPrimitive());
+	RBXASSERT(getPartPrimitive()->getClump()==NULL);
+	RBXASSERT(getPartPrimitive()->getWorld() == NULL);
+}
+
+// STUB: PLAYER 0x00726bb0
+// STUB: STUDIO 0x007c20e0
+OnDemandInstance* PartInstance::initOnDemand()
+{
+	return new OnDemandPartInstance(this);
+}
+
+// reset on part creation and on setting of PV - only server side;
+void PartInstance::resetNetworkOwnerTime(double extraTime)
+{
+	networkOwnerTime = Time::now<Time::Fast>() + Time::Interval(extraTime);		// three seconds takeover server side
+}
+
+bool PartInstance::networkOwnerTimeUp() const
+{
+	return Time::now<Time::Fast>() > networkOwnerTime;
+}
+
+// STUB: PLAYER 0x0071b800
+// STUB: STUDIO 0x007b7280
+// Super Hack - any PartInstance named "Torso" tries to be the assembly root - somewhat consistent with the humanoid code
+void PartInstance::setName(const std::string& value)
+{
+	Super::setName(value);
+
+	FASTLOG1(FLog::PartInstanceLifetime, "PartInstance %p named", this);
+	FASTLOGS(FLog::PartInstanceLifetime, "Name: %s", value);
+
+	if (value == "HumanoidRootPart")
+	{
+		getPartPrimitive()->setSizeMultiplier(Primitive::ROOT_SIZE);
+	} else if (value == "Torso") {
+		getPartPrimitive()->setSizeMultiplier(Primitive::TORSO_SIZE);
+	} else {
+		getPartPrimitive()->setSizeMultiplier(Primitive::DEFAULT_SIZE);
+	}
+}
+
+
+// STUB: PLAYER 0x0071cf80
+// STUB: STUDIO 0x007b89d0
+void PartInstance::onGuidChanged()
+{
+	RBXASSERT(!getPartPrimitive()->getWorld());		// not in workspace!
+	getPartPrimitive()->setGuid(this->getGuid());
+}
+
+
+//	If size.x = 3.0,
+// then 1/2 size = 1.5
+// snapInPart = 1.5 - 1.0 = .5
+CoordinateFrame PartInstance::worldSnapLocation() const
+{
+	Vector3 snapInPart;
+	Vector3 halfSize = getConstPartPrimitive()->getSize() * 0.5f;
+	snapInPart.y = -halfSize.y;									// i.e., at the bottom of the part
+	snapInPart.x = halfSize.x - Math::iFloor(halfSize.x);		// i.e. Size 
+	snapInPart.z = halfSize.z - Math::iFloor(halfSize.z);
+
+	CoordinateFrame localSnapLocation(snapInPart);
+
+	return getCoordinateFrame() * localSnapLocation;
+}
+
+
+bool PartInstance::aligned(bool useGlobalGridSetting) const
+{
+	CoordinateFrame myCoord = worldSnapLocation();
+	
+	CoordinateFrame myCoordSnapped;
+	
+	if (!useGlobalGridSetting || AdvArrowToolBase::advGridMode == DRAG::ONE_STUD)
+		myCoordSnapped = Math::snapToGrid(myCoord, Dragger::dragSnap());
+	else
+	{
+		if (AdvArrowToolBase::advGridMode == DRAG::QUARTER_STUD)  // Note "QUARTER_STUD" == 0.2 Stud
+			myCoordSnapped = Math::snapToGrid(myCoord, Vector3(0.2f, 0.1f, 0.2f)); // Vertical snapping relies on 0.1 increments
+		else
+			return false;
+	}
+
+
+
+	bool isAligned = Math::fuzzyEq(myCoord, myCoordSnapped);
+#ifdef _DEBUG
+	if (isAligned) {
+		Vector3 extentPoint = getConstPartPrimitive()->getSize();
+		Vector3 pointInMe = myCoord.pointToWorldSpace(extentPoint);
+		Vector3 pointSnapped = myCoordSnapped.pointToWorldSpace(extentPoint);
+		float delta = (pointInMe - pointSnapped).magnitude();
+		RBXASSERT(delta < (Tolerance::maxOverlapOrGap() * 0.5));
+	}
+#endif
+	return isAligned;
+}
+
+
+
+// FUNCTION: PLAYER 0x0071b8b0
+// FUNCTION: STUDIO 0x007b7330
+bool PartInstance::lockedInPlace() const		// true if you could not normally "pull" this part out
+{
+	bool weldTop = false;
+	bool weldBottom = false;
+	const Joint* j = getConstPartPrimitive()->getConstFirstJoint();
+	while (j) {
+		if (RigidJoint::isRigidJoint(j) || Joint::isMotorJoint(j))
+		{
+			NormalId norm = j->getNormalId(j->getPrimitiveId(getConstPartPrimitive()));
+			if (norm == NORM_Y) {
+				weldTop = true;
+			}
+			if (norm == NORM_Y_NEG) {
+				weldBottom = true;
+			}
+		}
+		j = getConstPartPrimitive()->getConstNextJoint(j);
+	}
+	return (weldTop && weldBottom);
+}
+
+// STUB: PLAYER 0x00726c10
+// STUB: STUDIO 0x007c2140
+// Determines whether the local simulation engine should report touches
+bool PartInstance::reportTouches() const
+{
+    bool hasTouchedSignalConnections =
+        onDemandRead() && (!onDemandRead()->touchedSignal.empty() || !onDemandRead()->localSimulationTouchedSignal.empty());
+    
+	return (
+                hasTouchedSignalConnections
+			||  hasTouchTransmitter()
+			||	this->findConstFirstChildOfType<TouchTransmitter>()
+			);
+}
+
+
+void PartInstance::primitivesToParts(const G3D::Array<Primitive*>& primitives,
+									 std::vector<shared_ptr<PartInstance> >& parts)
+{
+	for (unsigned int i = 0; i < static_cast<unsigned int>(primitives.size()); ++i) {
+		PartInstance* part = PartInstance::fromPrimitive(primitives[i]);
+		parts.push_back(shared_from(part));
+	}
+}
+
+void PartInstance::findParts(Instance* instance, std::vector<weak_ptr<PartInstance> >& parts)
+{
+	if (PartInstance* part = Instance::fastDynamicCast<PartInstance>(instance)) {
+		parts.push_back(shared_from(part));
+	}
+
+	for (size_t i = 0; i < instance->numChildren(); i++) {
+		findParts(instance->getChild(i), parts);
+	}
+}
+
+// STUB: PLAYER 0x0071d200
+// STUB: STUDIO 0x007b8c50
+bool PartInstance::nonNullInWorkspace(const shared_ptr<PartInstance>& part)
+{
+	bool answer = (part.get() && part->getPartPrimitive()->getWorld());
+	RBXASSERT(!answer || part->getPartPrimitive()->inPipeline());
+	return answer;
+}
+
+bool PartInstance::partIsLegacyCustomPhysProperties(const PartInstance* part)
+{
+	STUB(0x7d000114);
+	return bool();
+}
+
+
+void convertPartsToNewGANotify(DataModel* dataModel)
+{
+	STUB(0x7d000113);
+}
+
+void PartInstance::convertToNewPhysicalPropRecursive(RBX::Instance* instance)
+{
+	STUB(0x7d000112);
+}
+
+bool PartInstance::instanceOrChildrenContainsNewCustomPhysics(RBX::Instance* instance)
+{
+	STUB(0x7d000111);
+	return bool();
+}
+
+Vector3 PartInstance::xmlToUiSize(const Vector3& xmlSize) const
+{
+	Vector3 uiSize = xmlSize;
+
+	{
+		switch (getFormFactor())
+		{
+		case BRICK:
+			uiSize.y = xmlSize.y / brickHeight();
+			break;
+		case PLATE:
+			uiSize.y = xmlSize.y / plateHeight();	//   /= 0.4;
+			break;
+		default:
+			break;
+		}
+	}
+	return uiSize;
+}
+
+// STUB: PLAYER 0x0071d2e0
+// STUB: STUDIO 0x007b8d30
+Vector3 PartInstance::uiToXmlSize(const Vector3& uiSize) const
+{
+	// >= minimium size (default 1.0) (no longer require int on all sides)
+	Vector3 gridUiSize, newRbxSize;
+
+	{
+		switch (getFormFactor())
+		{
+		case BRICK:
+			gridUiSize = Math::iRoundVector3(uiSize.max(getMinimumUiSize()));
+			newRbxSize = gridUiSize;
+			newRbxSize.y = gridUiSize.y * brickHeight();
+			break;
+		case PLATE:
+			gridUiSize = Math::iRoundVector3(uiSize.max(getMinimumUiSize()));
+			newRbxSize = gridUiSize;
+			newRbxSize.y = gridUiSize.y * plateHeight();
+			break;
+		case SYMETRIC:
+			newRbxSize = Math::iRoundVector3(uiSize.max(getMinimumUiSize()));
+			break;
+		case CUSTOM:
+		default:
+			newRbxSize = uiSize.max(getMinimumUiSizeCustom());
+			break;
+		}
+	}
+
+
+	return newRbxSize;
+}
+
+
+// STUB: PLAYER 0x00720ae0
+// STUB: STUDIO 0x007bc500
+void PartInstance::onCameraNear(float distance)
+{
+	if (distance < cameraTransparentDistance()) {
+		setLocalTransparencyModifier(1.0);
+	}
+	else if (distance < cameraTranslucentDistance()) {
+		setLocalTransparencyModifier(0.5);
+	}
+	else {
+		setLocalTransparencyModifier(0.0);
+	}
+}
+
+// STUB: PLAYER 0x007228d0
+// STUB: STUDIO 0x007be040
+void PartInstance::onClumpChanged()
+{
+	if (getGfxPart())
+		getGfxPart()->onClumpChanged(this);
+
+    if (onDemandRead())
+    	onDemandWrite()->clumpChangedSignal(shared_from(this));
+
+	
+
+	if (true)
+		interpolatedCFrame.clearHistory();
+}
+
+
+// STUB: PLAYER 0x00722910
+// STUB: STUDIO 0x007be080
+void PartInstance::onSleepingChanged(bool sleeping)
+{
+	// Prevent this from being destroyed because of a side-effect of sleepingChangedSignal
+	// TODO: This may be removable if we have user slots, like scripts, run asynchronously.
+	shared_ptr<Instance> keep(shared_from(this));
+
+	RBXASSERT(sleeping == getSleeping());
+	if(onDemandRead())
+		onDemandWrite()->sleepingChangedSignal(sleeping);
+
+	if(getGfxPart())
+		getGfxPart()->onSleepingChanged(sleeping, this);
+
+	shouldRenderSetDirty();
+}
+
+// STUB: PLAYER 0x00722a80
+// STUB: STUDIO 0x007be1f0
+void PartInstance::onBuoyancyChanged( bool value )
+{
+    if (onDemandRead())
+    	onDemandWrite()->buoyancyChangedSignal(value);
+}
+    
+// STUB: PLAYER 0x0071aff0
+// STUB: STUDIO 0x007b6b30
+bool PartInstance::isInContinousMotion()
+{
+	STUB(0x7d00004d);
+	return bool();
+}
+
+// FUNCTION: PLAYER 0x006de360
+// FUNCTION: STUDIO 0x007c08d0
+bool PartInstance::askSetParent(const Instance* instance) const
+{
+	return Instance::fastDynamicCast<ModelInstance>(instance)!=NULL;
+}
+
+
+// FUNCTION: PLAYER 0x0071b970
+	// FUNCTION: STUDIO 0x007b8f90
+	PartInstance* PartInstance::fromPrimitive(Primitive* p)
+	{
+		return p ? static_cast<PartInstance*>(p->getOwner()) : NULL;
+	}
+
+
+const PartInstance* PartInstance::fromConstPrimitive(const Primitive* p)
+{
+	return p 
+		? rbx_static_cast<PartInstance*>(p->getOwner())
+		: NULL;
+}
+
+
+// STUB: PLAYER 0x0071b990
+// STUB: STUDIO 0x007b73f0
+Clump* PartInstance::getClump()
+{
+	Primitive* p = this->getPartPrimitive();
+	RBXASSERT(p);
+	return p ? p->getClump() : NULL;
+}
+
+const Clump* PartInstance::getConstClump() const
+{
+	const Primitive* p = this->getConstPartPrimitive();
+	RBXASSERT(p);
+	return p ? p->getConstClump() : NULL;
+}
+
+
+PartInstance* PartInstance::fromAssembly(Assembly* a)
+{
+	RBXASSERT(a);
+	Primitive* p = a->getAssemblyPrimitive();
+	return PartInstance::fromPrimitive(p);
+}
+
+// STUB: PLAYER 0x0071b9f0
+// STUB: STUDIO 0x007b7450
+const PartInstance* PartInstance::fromConstAssembly(const Assembly* a)
+{
+	RBXASSERT(a);
+	const Primitive* p = a->getConstAssemblyPrimitive();
+	return PartInstance::fromConstPrimitive(p);
+}
+
+// STUB: PLAYER 0x0071ba60
+// STUB: STUDIO 0x007b74c0
+// destroy explicit (manual) joints and implicit (auto) joints 
+void PartInstance::destroyJoints()
+{
+	STUB(0x7d00004c);
+}
+
+// only destroy auto joints
+void PartInstance::destroyImplicitJoints()
+{
+	if (World* world = Workspace::getWorldIfInWorkspace(this)) {
+		world->destroyAutoJoints(getPartPrimitive(), false);
+	}
+}
+
+// FUNCTION: PLAYER 0x0071bac0
+// FUNCTION: STUDIO 0x007b7520
+void PartInstance::join()
+{
+	if (World* world = Workspace::getWorldIfInWorkspace(this)) {
+		world->createAutoJoints(getPartPrimitive());
+	}
+}
+
+bool PartInstance::computeSurfacesNeedAdorn() const
+{
+	for (int i = 0; i < 6; ++i) {
+		SurfaceType type = getSurfaceType(NormalId(i));
+		if (type == ROTATE 
+			|| type == ROTATE_P
+			|| type == ROTATE_V) 
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+Part PartInstance::getPart()
+{
+	Vector6<SurfaceType> surf6;
+	for (int i = 0; i < 6; i++) {
+		surf6[i] = getSurfaceType(NormalId(i));
+	}
+
+	return Part(
+		getPartType(),
+		getConstPartPrimitive()->getSize(),
+		Color4(getColor3(), alpha()),
+		surf6,
+		calcRenderingCoordinateFrame());
+}
+
+// STUB: PLAYER 0x00726cb0
+// STUB: STUDIO 0x007c21e0
+void PartInstance::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
+{
+	Super::onServiceProvider(oldProvider, newProvider);
+}
+
+// STUB: PLAYER 0x00723740
+// STUB: STUDIO 0x007becd0
+void PartInstance::updatePrimitiveState()
+{
+	STUB(0x7d00004b);
+}
+
+// STUB: PLAYER 0x007239f0
+// STUB: STUDIO 0x007bef80
+// Into / out of the World (not datamodel)
+void PartInstance::onAncestorChanged(const AncestorChanged& event)
+{
+	Super::onAncestorChanged(event);
+
+	// If there are any physics Joints connected to this PartInstance's primitive 
+	// that are not a decendent of the PartInstance, process the JointInstance as if
+	// it were a child (special case for Joints since they can essentially have 2 parents,
+	// and are processed as such by the physics pipeline)
+	Primitive* prim = getPartPrimitive();
+	if (prim->getNumJoints() > 0 && prim->findWorld() != Workspace::getWorldIfInWorkspace(this))
+	{
+		std::vector<Joint*> processJoints;
+		for (int i = 0; i < prim->getNumJoints(); i++)
+		{
+			if (rbx_static_cast<Joint*>(prim->getJoint(i))->getJointOwner())
+				processJoints.push_back(rbx_static_cast<Joint*>(prim->getJoint(i)));
+		}
+		for (unsigned int i = 0; i < processJoints.size(); i++)
+		{
+			JointInstance* jointInstance = static_cast<JointInstance*>(processJoints[i]->getJointOwner());
+			jointInstance->onCoParentChanged();
+		}
+	}
+
+	updatePrimitiveState();
+	updateHumanoidCookie();
+}
+
+
+// STUB: PLAYER 0x0071d570
+// STUB: STUDIO 0x007b8fe0
+bool PartInstance::shouldRender3dAdorn() const
+{
+	return ((getTransparencyUi() < 1.0f) &&
+			(computeSurfacesNeedAdorn()
+			||	PartInstance::showContactPoints
+            ||	PartInstance::showJointCoordinates
+			||	PartInstance::highlightSleepParts
+			||	PartInstance::highlightAwakeParts
+			||	PartInstance::showBodyTypes
+			||	PartInstance::showPartCoordinateFrames
+			||	PartInstance::showAnchoredParts
+			||	PartInstance::showUnalignedParts
+			||	PartInstance::showSpanningTree
+			||	Workspace::showEPhysicsOwners
+			||	Workspace::showEPhysicsRegions
+			||	PartInstance::showMechanisms
+			||	PartInstance::showAssemblies
+			||	PartInstance::showReceiveAge
+			||  PartInstance::showInterpolationPath));
+}
+
+
+// STUB: PLAYER 0x0071ed40
+// STUB: STUDIO 0x007ba790
+void PartInstance::render3dAdorn(Adorn* adorn) 
+{
+	STUB(0x7d00004a);
+}
+
+// STUB: PLAYER 0x00720340
+// STUB: STUDIO 0x007bbd90
+void PartInstance::render3dSelect(Adorn* adorn, SelectState selectState) 
+{
+	Draw::selectionBox(
+		getPart(),
+		adorn,
+		selectState,
+		0.02f);
+}
+
+
+
+
+
+// STUB: PLAYER 0x00720370
+// STUB: STUDIO 0x007bbdc0
+bool PartInstance::hitTestImpl(const RBX::RbxRay& worldRay, Vector3& worldHitPoint) 
+{
+	RBX::RbxRay rayInPartCoords = getCoordinateFrame().toObjectSpace(worldRay);	
+
+	Vector3 hitPointInPartCoords;
+
+	bool answer = HitTest::hitTest(getPart(), rayInPartCoords, hitPointInPartCoords, 1.0);
+
+	if (answer)
+	{
+		worldHitPoint = getCoordinateFrame().pointToWorldSpace(hitPointInPartCoords);
+		return true;
+	}
+	return false;
+}
+
+
+
+// TODO:  Change this - should occur on a surface by surface basis
+
+void PartInstance::onSurfaceChanged(NormalId surfId)
+{
+	shouldRenderSetDirty();
+}
+
+////////////////////////////////////////////////////////////////////
+//
+// Sets and gets
+
+// Server side - any pv change sets network owner to Server and resets the clock
+void PartInstance::onPVChangedFromReflection()
+{
+	STUB(0x7d000109);
+}
+
+shared_ptr<const Instances> PartInstance::getTouchingParts()
+{
+	RBXASSERT(getPartPrimitive());
+
+	if (ContactManager* contactManager = Workspace::getContactManagerIfInWorkspace(this))
+		return contactManager->getPartCollisions(getPartPrimitive());
+
+	return shared_ptr<const Instances>();
+}
+
+// STUB: PLAYER 0x00720cd0
+// STUB: STUDIO 0x007bc7f0
+void PartInstance::safeMove()
+{
+	RBXASSERT(getPartPrimitive());
+	RBXASSERT_IF_VALIDATING(!getPartPrimitive()->hasAutoJoints());
+
+	if (ContactManager* contactManager = Workspace::getContactManagerIfInWorkspace(this)) {
+		G3D::Array<Primitive*> temp;
+		temp.append(getPartPrimitive());
+		Dragger::safeMoveNoDrop(temp, Vector3::zero(), *contactManager);
+	}
+}
+
+void PartInstance::addInterpolationSample(const CoordinateFrame& value, const Velocity& velocity, const RemoteTime& timeStamp, Time now, float localTimeOffest, int numNodesAhead)
+{
+	STUB(0x7d000049);
+}
+
+void PartInstance::setInterpolationDelay(float value)
+{
+	STUB(0x7d000107);
+}
+
+// All position changes from script go through this function
+void PartInstance::setPhysics(const CoordinateFrame& value)
+{
+	if (value != getPartPrimitive()->getCoordinateFrame())
+	{
+		RBXASSERT_IF_VALIDATING(Math::isOrthonormal(value.rotation));
+
+		getPartPrimitive()->setCoordinateFrame(value);
+	}
+}
+
+void PartInstance::setPhysics(const PV& pv)
+{
+	getPartPrimitive()->setVelocity(pv.velocity);
+	setPhysics(pv.position);
+}
+
+// STUB: PLAYER 0x00725430
+// STUB: STUDIO 0x007c09b0
+void PartInstance::setCoordinateFrame(const CoordinateFrame& value)
+{
+	STUB(0x7d000048);
+}
+
+CoordinateFrame PartInstance::computeRenderingCoordinateFrame(PartInstance* mechanismRootPart, const Time& t)
+{
+	STUB(0x7d000047);
+	return CoordinateFrame();
+}
+
+// STUB: PLAYER 0x0071d9b0
+// STUB: STUDIO 0x007b9420
+CoordinateFrame PartInstance::calcRenderingCoordinateFrame()
+{
+	
+	
+	return calcRenderingCoordinateFrame(Time::nowFast());
+}
+
+CoordinateFrame PartInstance::calcRenderingCoordinateFrame(const Time& t)
+{
+	Mechanism* m = getPartPrimitive()->getMechanism();
+	bool networkOwnerIsSomeoneElse = computeNetworkOwnerIsSomeoneElse();
+	
+	return calcRenderingCoordinateFrameImpl(t);
+}
+
+CoordinateFrame PartInstance::calcRenderingCoordinateFrameImpl(const Time& t)
+{
+	STUB(0x7d000104);
+	return CoordinateFrame();
+}
+
+bool PartInstance::computeNetworkOwnerIsSomeoneElse() const
+{
+	if (const Mechanism* m = getConstPartPrimitive()->getConstMechanism()) {
+        // Use root of mechanism (not Assembly, as done previously) to determine network ownership
+		const Primitive* mechRoot = m->getConstMechanismPrimitive();
+		const PartInstance* mechRootPart = PartInstance::fromConstPrimitive(mechRoot);
+		
+		return mechRootPart->cachedNetworkOwnerIsSomeoneElse;
+	}
+	else {
+		return false;
+	}
+}
+
+// A bunch of heuristic rules to categorize a part as projectile
+// STUB: PLAYER 0x007204c0
+// STUB: STUDIO 0x007bbf10
+bool PartInstance::isProjectile() const
+{
+	if (getLinearVelocity().squaredMagnitude() < 25.0 * 25.0)		// slow objects are not projectiles
+		return false;
+	
+	const Primitive* p = getConstPartPrimitive();
+
+	const Primitive* clumpRoot = p->getRoot<Primitive>();
+	if (clumpRoot->numChildren() > 0)				// clumps of more than one parts are not projectiles
+		return false;
+	RBXASSERT(p == clumpRoot);
+	const Clump* c = p->getConstClump();
+	const Clump* assemblyRoot = c->getRootClump();
+	if (assemblyRoot->numChildren() > 0)			// Assemblies of more than one clumps are not projectiles
+		return false;
+	RBXASSERT(c == assemblyRoot);
+	const Assembly* a = p->getConstAssembly();
+	const Assembly* mechanismRoot = Mechanism::getConstMovingAssemblyRoot(a);
+	if (mechanismRoot->numChildren() > 0)			// Mechanisms of more than one assemblies are not projectiles
+		return false;
+	RBXASSERT(a == mechanismRoot);
+
+	return true;
+}
+
+const CoordinateFrame& PartInstance::getCoordinateFrame() const
+{
+	return getConstPartPrimitive()->getCoordinateFrame();
+}
+
+void PartInstance::setCoordinateFrameRoot(const CoordinateFrame& value)
+{
+	STUB(0x7d000103);
+}
+
+// STUB: PLAYER 0x00720db0
+// STUB: STUDIO 0x007bc8d0
+void PartInstance::setTranslationUi(const Vector3& set)
+{
+	CoordinateFrame current = getCoordinateFrame();
+	if (current.translation != set)
+    {
+		current.translation = set;
+		destroyJoints();
+		setCoordinateFrame(current);
+		safeMove();
+		join();
+	}
+}
+
+// FUNCTION: PLAYER 0x0071bc70
+// FUNCTION: STUDIO 0x007b76d0
+const Vector3& PartInstance::getTranslationUi() const
+{
+	return getConstPartPrimitive()->getCoordinateFrame().translation;		// getBody()->getPos();
+}
+
+// STUB: PLAYER 0x00720e70
+// STUB: STUDIO 0x007bc990
+/**
+ * Sets the rotation of the part using euler angles (in degrees).
+ */
+void PartInstance::setRotationUi(const Vector3& set)
+{
+    CoordinateFrame current = getCoordinateFrame();
+    Matrix3 rotation = Matrix3::fromEulerAnglesXYZ(Math::degreesToRadians(set.x),Math::degreesToRadians(set.y),Math::degreesToRadians(set.z));
+    if ( rotation != current.rotation )
+    {
+        current.rotation = rotation;
+		destroyJoints();
+		setCoordinateFrame(current);
+		safeMove();
+		join();
+    }
+}
+
+// FUNCTION: PLAYER 0x0071bc80
+// FUNCTION: STUDIO 0x007b76e0
+/**
+ * Gets the rotation of the part using euler angles (in degrees).
+ */
+const Vector3 PartInstance::getRotationUi() const
+{
+    CoordinateFrame current = getCoordinateFrame();
+
+    float x;
+    float y;
+    float z;
+    current.rotation.toEulerAnglesXYZ(x,y,z);
+
+    Vector3 v(
+        Math::radiansToDegrees(x),
+        Math::radiansToDegrees(y),
+        Math::radiansToDegrees(z) );
+    return v;
+}
+
+// STUB: PLAYER 0x00725580
+// STUB: STUDIO 0x007c0b00
+void PartInstance::setLinearVelocity(const Vector3& set)
+{
+	STUB(0x7d000046);
+}
+
+float PartInstance::getMass() const
+{
+	return getConstPartPrimitive()->getConstBody()->getMass();
+}
+
+RBX::Vector3 PartInstance::getPrincipalMoment() const
+{
+	return getConstPartPrimitive()->getConstBody()->getIBodyV3();
+
+}
+
+int PartInstance::getMassScript(lua_State* L)
+{
+	
+	lua_pushnumber(L, getMass());
+	return 1;
+}
+
+const Velocity& PartInstance::getVelocity() const
+{
+	STUB(0x7d000101);
+	static Velocity value; return value;
+}
+
+const Vector3& PartInstance::getLinearVelocity() const
+{
+	STUB(0x7d000100);
+	static Vector3 value; return value;
+}
+
+// STUB: PLAYER 0x00721dd0
+// STUB: STUDIO 0x007bd920
+void PartInstance::setRotationalVelocityRoot(const Vector3& set)
+{
+	STUB(0x7d000045);
+}
+
+// STUB: PLAYER 0x007256b0
+// STUB: STUDIO 0x007c0c30
+void PartInstance::setRotationalVelocity(const Vector3& set)
+{
+	Velocity vel = getPartPrimitive()->getBody()->getVelocity();
+	if (vel.rotational != set) {
+		vel.rotational = set;
+		getPartPrimitive()->setVelocity(vel);
+		onPVChangedFromReflection();
+		raisePropertyChanged(PartInstance::prop_RotVelocity);
+	}
+}
+
+const Vector3& PartInstance::getRotationalVelocity() const
+{
+	STUB(0x7d0000fe);
+	static Vector3 value; return value;
+}
+
+
+const Vector3& PartInstance::getPartSizeXml() const
+{
+	return getConstPartPrimitive()->getSize();
+}
+
+// FUNCTION: STUDIO 0x007b77a0
+Vector3 PartInstance::getPartSizeUi() const
+{
+	return getConstPartPrimitive()->getSize();
+}
+
+// STUB: PLAYER 0x0071bd70
+// STUB: STUDIO 0x007b77d0
+void PartInstance::setPartSizeXml(const Vector3& rbxSize)
+{
+	{
+		if (rbxSize != getPartSizeXml())
+		{
+			RBXASSERT_VERY_FAST(!getPartPrimitive()->hasAutoJoints());
+
+			Vector3 newRbxSize = hasThreeDimensionalSize() ? rbxSize : rbxSize.xxx();
+
+			// current smallest size is plate height (0.4) and grid x,z (1.0)
+			// TODO: ASSERT
+			//RBXASSERT(newRbxSize.max(Vector3(1.0, plateHeight(), 1.0)) == newRbxSize);
+
+			getPartPrimitive()->setSize(newRbxSize);
+
+			raisePropertyChanged(prop_size);
+
+			refreshPartSizeUi();
+		}
+	}
+}
+void PartInstance::refreshPartSizeUi()
+{
+	STUB(0x7d0000fd);
+}
+
+// STUB: PLAYER 0x00720f50
+// STUB: STUDIO 0x007bca70
+void PartInstance::setPartSizeUnjoined(const Vector3& uiSize)
+{
+	RBXASSERT_VERY_FAST(!getPartPrimitive()->hasAutoJoints());
+	Vector3 newRbxSize = this->uiToXmlSize(uiSize);
+	setPartSizeXml(newRbxSize);
+	safeMove();			// only moves if in-world
+}
+
+
+// STUB: PLAYER 0x00722a90
+// STUB: STUDIO 0x007be200
+void PartInstance::setPartSizeUi(const Vector3& uiSize)
+{
+	destroyJoints();
+		// Snap to nearest alignment:
+		Vector3 clampedSize = uiToXmlSize(xmlToUiSize(uiSize));
+		if(clampedSize != getPartSizeXml()){
+			setPartSizeXml(clampedSize );
+		}
+		else if(clampedSize != uiSize){
+			refreshPartSizeUi();
+		}
+		safeMove();			// only moves if in-world
+	join();
+}
+
+bool PartInstance::getDragging() const
+{
+	return getConstPartPrimitive()->getDragging();
+}
+
+// STUB: PLAYER 0x0071be90
+// STUB: STUDIO 0x007b78f0
+void PartInstance::setDragging(bool value)
+{
+	STUB(0x7d000044);
+}
+
+bool PartInstance::getNetworkIsSleeping() const
+{
+	return getConstPartPrimitive()->getNetworkIsSleeping();
+}
+
+// Only set through replication, or in the filter stage
+//
+void PartInstance::setNetworkIsSleeping(bool value)
+{
+	STUB(0x7d0000fb);
+}
+    
+//- void PartInstance::onNetworkIsSleepingChanged(Time now)
+//- {
+//- STUB(0x7d000283);
+//- }
+
+// STUB: PLAYER 0x0071bf10
+// STUB: STUDIO 0x007b7970
+const RBX::SystemAddress PartInstance::getNetworkOwner() const
+{
+	RBXASSERT(getConstPartPrimitive());
+	return getConstPartPrimitive()->getNetworkOwner();
+}
+
+void PartInstance::setNetworkOwnerNotifyIfServer(const RBX::SystemAddress value, bool ownershipBecomingManual)
+{
+	STUB(0x7d0000fa);
+}
+
+
+
+
+
+
+
+
+
+// STUB: PLAYER 0x0071bf80
+// STUB: STUDIO 0x007b79e0
+void PartInstance::setNetworkOwner(const RBX::SystemAddress value)
+{
+	STUB(0x7d000043);
+}
+
+void PartInstance::setNetworkOwnerAndNotify(const RBX::SystemAddress value)
+{
+	const RBX::SystemAddress oldOwner = getConstPartPrimitive()->getNetworkOwner();
+	setNetworkOwner(value);
+
+	notifyNetworkOwnerChanged(oldOwner);
+}
+
+void PartInstance::notifyNetworkOwnerChanged(const RBX::SystemAddress oldOwner)
+{
+	STUB(0x7d0000f8);
+}
+
+rbx::remote_signal<void(RBX::SystemAddress)>* PartInstance::getOrCreateNetworkOwnerChangedSignal(bool create)
+{
+    return NULL;
+}
+
+void PartInstance::processRemoteEvent(const EventDescriptor& descriptor, const EventArguments& args, const SystemAddress& source)
+{
+	STUB(0x7d0000f7);
+}
+
+bool PartInstance::getCanCollide() const
+{
+	return !getConstPartPrimitive()->getPreventCollide();
+}
+
+// FUNCTION: PLAYER 0x0071c0a0
+// FUNCTION: STUDIO 0x007b7b00
+void PartInstance::setCanCollide(bool value)
+{
+	bool preventCollide = !value;
+	if (preventCollide != getPartPrimitive()->getPreventCollide()) {
+		getPartPrimitive()->setPreventCollide( preventCollide );
+		raiseChanged(prop_CanCollide);
+	}
+}
+
+bool PartInstance::getAnchored() const
+{
+	return getConstPartPrimitive()->getAnchoredProperty();
+}
+
+// STUB: PLAYER 0x0071c0f0
+// STUB: STUDIO 0x007b7b50
+void PartInstance::setAnchored(bool value)
+{
+	STUB(0x7d000042);
+}
+
+// FUNCTION: PLAYER 0x0071c120
+// FUNCTION: STUDIO 0x007b7b80
+bool PartInstance::isGrounded()
+{
+    return (primitive != NULL) && primitive->computeIsGrounded();
+}
+
+static void getConnectedPartsVisitor(Primitive *prim, shared_ptr<Instances> &inst)
+{
+    if (prim != NULL && PartInstance::fromPrimitive(prim) != NULL)
+    {
+        inst->push_back(shared_from(PartInstance::fromPrimitive(prim)));
+    }
+}
+
+void PartInstance::getConnectedPartsRecursiveImpl(shared_ptr<Instances> &objs, boost::unordered_set<PartInstance*> &seen) const
+{
+    const Workspace* ws = Workspace::findConstWorkspace(this);
+    const Instance* terrain = ws != NULL ? ws->getTerrain() : NULL;
+    for (int i = 0; i < primitive->getNumJoints(); ++i)
+    {
+        Primitive* otherNeighbor = primitive->getJointOther(i);
+        if (otherNeighbor != NULL  &&
+            (Joint::isKinematicJoint(primitive->getJoint(i))))
+        {
+            PartInstance* otherPart = PartInstance::fromPrimitive(otherNeighbor);
+            if (otherPart != NULL && otherPart != terrain && seen.find(otherPart) == seen.end())
+            {
+                seen.insert(otherPart);
+                objs->push_back(shared_from(otherPart));
+                otherPart->getConnectedPartsRecursiveImpl(objs, seen);
+            }
+        }
+    }
+}
+
+void PartInstance::gatherResetOwnershipDataPreUnanchor(std::vector<Primitive*>& previousOwnershipRoots)
+{
+	Primitive* partPrim = getPartPrimitive();
+	for (int i = 0; i < partPrim->getNumJoints(); ++i)
+	{
+		Primitive* otherNeighbor = partPrim->getJointOther(i);
+		if (otherNeighbor)
+		{
+			if (Joint::isRigidJoint(partPrim->getJoint(i)))
+			{
+				// Kinematic Joint neighbors will be 
+				if (Assembly* assembly = otherNeighbor->getAssembly())
+				{
+					for (int i = 0; i < assembly->numChildren(); i++)
+					{
+						if (Primitive* rootChildAssemblyPrim = assembly->getTypedChild<Assembly>(i)->getAssemblyPrimitive()->getRootMovingPrimitive())
+						{
+							previousOwnershipRoots.push_back(rootChildAssemblyPrim);
+						}
+					}
+				}
+			}
+			else if (!otherNeighbor->computeIsGrounded())
+			{
+				// Free Motion joints will be their own assembly, make sure to Add their Root.
+				if (Primitive* rootMovingPrim = otherNeighbor->getRootMovingPrimitive())
+					previousOwnershipRoots.push_back(rootMovingPrim);
+			}
+		}
+	}
+}
+
+void PartInstance::updateOwnershipSettingsPostUnAnchor(std::vector<Primitive*>& previousOwnershipRoots)
+{
+	RBX::SystemAddress consistentAddress;
+	bool hasConsistentOwner;
+	bool hasConsistentManualOwnershipRule;
+	PartInstance::checkConsistentOwnerAndRuleResetRoots(consistentAddress, hasConsistentOwner, hasConsistentManualOwnershipRule, previousOwnershipRoots);
+	Primitive* currentRootMovingPrim = getPartPrimitive()->getRootMovingPrimitive();
+	if (hasConsistentOwner)
+	{
+		for (unsigned int i = 0; i < previousOwnershipRoots.size(); i++)
+		{
+			Primitive* rootPrim = previousOwnershipRoots[i]->getRootMovingPrimitive();
+			if (previousOwnershipRoots[i] == rootPrim)
+			{
+				PartInstance::fromPrimitive(rootPrim)->setNetworkOwnerNotifyIfServer(consistentAddress, hasConsistentManualOwnershipRule);
+			}
+		}
+
+		if (currentRootMovingPrim)
+			PartInstance::fromPrimitive(currentRootMovingPrim)->setNetworkOwnerNotifyIfServer(consistentAddress, hasConsistentManualOwnershipRule);
+	}
+
+}
+
+void PartInstance::gatherResetOwnershipDataPreAnchor(std::vector<Primitive*>& futureMechRoots, RootPrimitiveOwnershipData& ownershipData)
+{
+	STUB(0x7d00021a);
+}
+
+void PartInstance::updateOwnershipSettingsPostAnchor(std::vector<Primitive*>& futureMechRoots, RootPrimitiveOwnershipData& ownershipData)
+{
+	STUB(0x7d000219);
+}
+
+void PartInstance::updateResetOwnershipSettingsOnUnAnchor()
+{
+	STUB(0x7d000218);
+}
+    
+// STUB: PLAYER 0x00725790
+// STUB: STUDIO 0x007c0d10
+shared_ptr<const Instances> PartInstance::getConnectedParts(bool recursive)
+{
+    const Workspace* ws = Workspace::findConstWorkspace(this);
+    const Instance* terrain = ws != NULL ? ws->getTerrain() : NULL;
+    shared_ptr<Instances> result(new Instances());
+    if (!recursive)
+    {
+        result->push_back(shared_from(this));
+        for (int i = 0; i < primitive->getNumJoints(); ++i)
+        {
+            Primitive* otherNeighbor = primitive->getJointOther(i);
+            if (otherNeighbor != NULL && PartInstance::fromPrimitive(otherNeighbor) != NULL &&
+                PartInstance::fromPrimitive(otherNeighbor) != terrain &&
+                (Joint::isKinematicJoint(primitive->getJoint(i))))
+            {
+                result->push_back(shared_from(PartInstance::fromPrimitive(otherNeighbor)));
+            }
+        }
+    } else { // recursive
+        if (primitive != NULL && primitive->getAssembly() != NULL)
+        {
+            if (!primitive->getAssembly()->computeIsGrounded())
+            {
+                primitive->getAssembly()->visitPrimitives(boost::bind(&getConnectedPartsVisitor, _1, result));
+            } else {
+                boost::unordered_set<PartInstance*> seen = boost::unordered_set<PartInstance*>();
+                // add ourself to the list of parts
+                result->push_back(shared_from(this));
+                seen.insert(this);
+                getConnectedPartsRecursiveImpl(result, seen);
+            }
+        }
+    }
+    return result;
+}
+
+shared_ptr<Instance> PartInstance::getRootPart()
+{
+	PartInstance* part = NULL;
+	if (primitive != NULL && primitive->getAssembly() != NULL)
+	{	
+		part = PartInstance::fromPrimitive(primitive->getAssembly()->getAssemblyPrimitive());
+	}
+	return shared_from(part);
+}
+
+// STUB: PLAYER 0x00720680
+// STUB: STUDIO 0x007bc0d0
+void PartInstance::setPartLocked(bool value)
+{
+	if (value != partFw()->locked)
+	{
+		FWRef ref;
+		ref.fwPtr = partFw()->sharedSelf();
+		FWValue<bool>::set(partFw()->locked, value, &ref);
+		raisePropertyChanged(prop_Locked);
+	}
+}
+
+// STUB: PLAYER 0x00725b80
+// STUB: STUDIO 0x007c1100
+bool PartInstance::getLocked(Instance* instance)
+{
+	if (PartInstance* part = Instance::fastDynamicCast<PartInstance>(instance)) {
+		return part->getPartLocked();
+	}
+	else {
+		for (size_t i = 0; i < instance->numChildren(); i++) {
+			if (getLocked(instance->getChild(i))) {
+				return true;
+			}
+		}
+		return false;
+	}
+}
+
+void PartInstance::setLocked(Instance* instance, bool value)
+{
+	if (PartInstance* part = Instance::fastDynamicCast<PartInstance>(instance)) {
+		part->setPartLocked(value);
+	}
+	else {
+		for (size_t i = 0; i < instance->numChildren(); i++) {
+			setLocked(instance->getChild(i), value);
+		}
+	}
+}
+
+void PartInstance::printNetAPIDisabledMessage()
+{
+	StandardOut::singleton()->printf(MESSAGE_WARNING, "SetNetworkOwnership API Disabled");
+}
+
+PartMaterial PartInstance::getRenderMaterial() const
+{
+	return getConstPartPrimitive()->getPartMaterial();
+}
+
+// STUB: PLAYER 0x007206b0
+// STUB: STUDIO 0x007bc100
+void PartInstance::setRenderMaterial(PartMaterial value)
+{
+	if(value != getPartPrimitive()->getPartMaterial())
+	{
+		getPartPrimitive()->setSpecificGravity(toSpecificGravity(value));
+		// Has to be in this order for the correct SpecificGravity to be used
+		getPartPrimitive()->setPartMaterial(value);
+		raisePropertyChanged(prop_Density);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void PartInstance::setNetworkOwnerScript(shared_ptr<Instance> playerInstance)
+{
+	STUB(0x7d000217);
+}
+    
+    
+shared_ptr<Instance> PartInstance::getNetworkOwnerScript()
+{
+	STUB(0x7d000216);
+	return shared_ptr<Instance>();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool PartInstance::isPlayerCharacterPart(PartInstance* part)
+{
+	STUB(0x7d000215);
+	return bool();
+}
+
+void PartInstance::checkConsistentOwnerAndRuleResetRoots(RBX::SystemAddress& consistentAddress, bool& hasConsistentOwner, bool& hasConsistentManualOwnershipRule, std::vector<Primitive*>& primRoots)
+{
+	STUB(0x7d000214);
+}
+
+// STUB: PLAYER 0x00720710
+// STUB: STUDIO 0x007bc160
+void PartInstance::setTransparency(float value)
+{
+	if (value != partFw()->transparency)
+	{
+		FWRef ref;
+		ref.fwPtr = partFw()->sharedSelf();
+		FWValue<float>::set(partFw()->transparency, value, &ref);
+		raisePropertyChanged(prop_Transparency);
+		shouldRenderSetDirty();
+	}
+}
+
+void PartInstance::setLocalTransparencyModifier(float value)
+{
+	if (value != partFw()->alphaModifier)
+	{
+		FWRef ref;
+		ref.fwPtr = partFw()->sharedSelf();
+		FWValue<float>::set(partFw()->alphaModifier, value, &ref);
+	}
+}
+
+// STUB: PLAYER 0x00720790
+// STUB: STUDIO 0x007bc1e0
+void PartInstance::setReflectance(float value)
+{
+	if (value != partFw()->reflectance)
+	{
+		FWRef ref;
+		ref.fwPtr = partFw()->sharedSelf();
+		FWValue<float>::set(partFw()->reflectance, value, &ref);
+		raisePropertyChanged(prop_Reflectance);
+	}
+}
+
+// STUB: PLAYER 0x007207d0
+// STUB: STUDIO 0x007bc220
+void PartInstance::setColor(BrickColor value)
+{
+	if (value != partFw()->brickColor)
+	{
+		FWRef ref;
+		ref.fwPtr = partFw()->sharedSelf();
+		FWValue<BrickColor>::set(partFw()->brickColor, value, &ref);
+		raisePropertyChanged(prop_BrickColor);
+		raisePropertyChanged(prop_Color);
+	}
+}
+
+// STUB: PLAYER 0x0071c140
+// STUB: STUDIO 0x007b7ba0
+void PartInstance::setFriction(float friction) 
+{
+	float newVal = G3D::clamp(friction, -FLT_MIN, FLT_MAX);
+	if (newVal != getPartPrimitive()->getFriction()) {
+		getPartPrimitive()->setFriction(newVal);
+		raisePropertyChanged(prop_Friction);
+	}
+}
+
+float PartInstance::getFriction() const						
+{
+	return getConstPartPrimitive()->getFriction();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: PLAYER 0x0071c1b0
+// FUNCTION: STUDIO 0x007b7c10
+void PartInstance::setElasticity(float elasticity) 
+{
+	float newVal = G3D::clamp(elasticity, 0.0f, 1.0f);
+	if (newVal != getPartPrimitive()->getElasticity()) {
+		getPartPrimitive()->setElasticity(newVal);
+		raisePropertyChanged(prop_Elasticity);
+	}
+}
+
+float PartInstance::getElasticity() const						
+{
+	return getConstPartPrimitive()->getElasticity();
+}
+
+float PartInstance::getSpecificGravity() const
+{
+	return getConstPartPrimitive()->getSpecificGravity();
+}
+
+// mac: 0x44917A (67B, batch304: slot-61 destroyJoints + resizeImpl +
+	// slot-60 join, by name per the IMoving-call precedent).
+	// STUB: PLAYER 0x00720810
+	// STUB: STUDIO 0x007bc260
+	bool PartInstance::resize(NormalId normal, int increment)
+	{
+		destroyJoints();
+		bool ok = resizeImpl(normal, increment);
+		join();
+		return ok;
+	}
+
+// STUB: PLAYER 0x007280b0
+// STUB: STUDIO 0x007c3570
+bool PartInstance::resizeFloat(NormalId localNormalId, float amount, bool checkIntersection)
+{
+	destroyJoints();
+	bool result = advResizeImpl(localNormalId, amount, checkIntersection);
+	join();
+	return result;
+}
+
+// STUB: PLAYER 0x0071da70
+// STUB: STUDIO 0x007b94e0
+bool PartInstance::resizeImpl(NormalId localNormalId, int amount)
+{
+	RBXASSERT_VERY_FAST(!getPartPrimitive()->hasAutoJoints());
+
+	if (amount == 0) {
+		return false;
+	}
+	else {
+		Vector3 originalSizeXml = getPartSizeXml();
+		CoordinateFrame originalPosition = getCoordinateFrame();
+
+		Vector3 deltaSizeUi; 
+		float posNeg = (localNormalId < NORM_X_NEG) ? 1.0f : -1.0f;
+
+		if (hasThreeDimensionalSize()) {
+			deltaSizeUi[localNormalId % 3] = (float)amount;
+		}
+		else {
+			{
+				RBXASSERT(getFormFactor() == PartInstance::SYMETRIC);
+			}
+			deltaSizeUi = amount * Vector3(1,1,1);
+		}  
+
+		Vector3 newSizeUi = xmlToUiSize(originalSizeXml) + deltaSizeUi;
+		Vector3 newSizeXml = uiToXmlSize(newSizeUi);			// will snap on setting uiSize;
+		Vector3 deltaSizeXml = newSizeXml - originalSizeXml;
+		Vector3 deltaSizeWorld = originalPosition.rotation * deltaSizeXml;
+		Vector3 newTranslation = originalPosition.translation + (0.5f * deltaSizeWorld * posNeg);
+		CoordinateFrame newCoord(originalPosition.rotation, newTranslation);
+
+		setCoordinateFrame(newCoord);
+		setPartSizeXml(newSizeXml);
+
+		if (ContactManager* contactManager = Workspace::getContactManagerIfInWorkspace(this)) {
+			if (Dragger::intersectingWorldOrOthers(	*this, 
+													*contactManager, 
+													Tolerance::maxOverlapAllowedForResize(),
+													Dragger::maxDragDepth())) {
+				
+				setCoordinateFrame(originalPosition);
+				setPartSizeXml(originalSizeXml);
+				return false;
+			}
+		}
+		return true;
+	}
+}
+
+// STUB: PLAYER 0x00727ad0
+// STUB: STUDIO 0x007c2f90
+bool PartInstance::advResizeImpl(NormalId localNormalId, float amount, bool checkIntersection)
+{
+	RBXASSERT_VERY_FAST(!getPartPrimitive()->hasAutoJoints());
+
+	// Blow out if the requested change is less than the min resize increment.
+	if ( fabs(amount) < getMinimumResizeIncrement() ) {
+		return false;
+	}
+	else {
+		// Set the form factor to CUSTOM if resizing a part off the 1 stud grid (or 1.2 or 0.4 stud grid in the y-direction)
+		if(getFormFactor() != PartInstance::CUSTOM)
+		{
+			float fractPart, intPart, resizeIncrement;
+			switch(getFormFactor())
+			{
+				case PartInstance::BRICK:
+                    resizeIncrement = (localNormalId == NORM_Y || localNormalId == NORM_Y_NEG) ? 1.2f : 1.0f;
+					break;
+				case PartInstance::PLATE:
+					resizeIncrement = (localNormalId == NORM_Y || localNormalId == NORM_Y_NEG) ? 0.4f : 1.0f;
+					break;
+				case PartInstance::SYMETRIC:
+				default:
+					resizeIncrement = 1.0f;
+					break;
+			}
+
+			fractPart = modff (fabs(amount)/resizeIncrement, &intPart);
+			if(fractPart > 0.0001f)
+			{
+				BasicPartInstance* aBPI = this->fastDynamicCast<BasicPartInstance>();
+				if(aBPI)
+				{
+					//aBPI->setFormFactorUi(PartInstance::CUSTOM);
+				}
+			}
+		}
+
+		Vector3 originalSizeXml = getPartSizeXml();
+		CoordinateFrame originalPosition = getCoordinateFrame();
+
+		Vector3 deltaSizeUi; 
+		float posNeg = (localNormalId < NORM_X_NEG) ? 1.0f : -1.0f;
+
+		if (hasThreeDimensionalSize()) {
+			deltaSizeUi[localNormalId % 3] = (float)amount;
+		}
+		else {
+			{
+				RBXASSERT(getFormFactor() == PartInstance::SYMETRIC);
+			}
+			deltaSizeUi = amount * Vector3(1,1,1);
+		}
+
+		Vector3 newSizeUi = originalSizeXml + deltaSizeUi;
+		Vector3 newSizeXml;
+		newSizeXml.x = newSizeUi.x < getMinimumXOrZDimension() ? getMinimumXOrZDimension() : newSizeUi.x;
+		newSizeXml.y = newSizeUi.y < getMinimumYDimension() ? getMinimumYDimension() : newSizeUi.y;
+		newSizeXml.z = newSizeUi.z < getMinimumXOrZDimension() ? getMinimumXOrZDimension() : newSizeUi.z;
+		Vector3 deltaSizeXml = newSizeXml - originalSizeXml;
+		Vector3 deltaSizeWorld = originalPosition.rotation * deltaSizeXml;
+		Vector3 newTranslation = originalPosition.translation + (0.5f * deltaSizeWorld * posNeg);
+		CoordinateFrame newCoord(originalPosition.rotation, newTranslation);
+
+		setCoordinateFrame(newCoord);
+		setPartSizeXml(newSizeXml);
+
+		if (checkIntersection)
+		{
+			if (ContactManager* contactManager = Workspace::getContactManagerIfInWorkspace(this)) {
+				if (Dragger::intersectingWorldOrOthers(	*this, 
+														*contactManager, 
+														Tolerance::maxOverlapAllowedForResize(),
+														Dragger::maxDragDepth())) {
+					
+					setCoordinateFrame(originalPosition);
+					setPartSizeXml(originalSizeXml);
+					return false;
+				}
+			}
+		}
+
+		return true;
+	}
+}
+
+float PartInstance::getMinimumYDimension(void) const
+{
+	{
+		switch (getFormFactor())
+		{
+		case BRICK:
+			return 1.2f;
+		case PLATE:
+			return 0.4f;
+		case CUSTOM:
+			return 0.2f;
+		default:
+			return 1.0f;
+		}
+	}
+}
+
+float PartInstance::getMinimumXOrZDimension(void) const
+{
+	{
+		switch (getFormFactor())
+		{
+		case CUSTOM:
+			return 0.2f;
+		default:
+			return 1.0f;
+		}
+	}
+}
+
+
+
+// STUB: PLAYER 0x0071c220
+// STUB: STUDIO 0x007b7c80
+// This is in Grid Location units - parts have their corner at 0,0,0
+Surface PartInstance::getSurface(const RBX::RbxRay& gridRay, int& surfaceId)
+{
+	const CoordinateFrame& currentCoord = getCoordinateFrame();
+
+	RBX::RbxRay localRay = currentCoord.toObjectSpace(gridRay);
+
+	Extents extents = getPartPrimitive()->getExtentsLocal();
+	Vector3 hitPoint;
+
+	G3D::CollisionDetection::collisionLocationForMovingPointFixedAABox(
+							localRay.origin(),
+							localRay.direction(),
+							G3D::AABox(extents.min(), extents.max()),
+							hitPoint);
+
+	for (int i = 0; i < 3; ++i) {
+		if (hitPoint[i] == extents.max()[i]) {
+			surfaceId = i;
+			return Surface(this, (NormalId)surfaceId);
+		}
+		if (hitPoint[i] == extents.min()[i]) {
+			surfaceId = 3+i;
+			return Surface(this, (NormalId)surfaceId);
+		}
+	}
+	RBXASSERT_IF_VALIDATING(0);
+	return Surface(NULL, NORM_X);
+}
+
+SurfaceType PartInstance::getSurfaceType(NormalId surfId) const
+{
+	return getConstPartPrimitive()->getSurfaceType(surfId);
+}
+
+// STUB: PLAYER 0x0071c3f0
+// STUB: STUDIO 0x007b7e50
+void PartInstance::setSurfaceType(NormalId surfId, SurfaceType type)
+{
+	if (type != getPartPrimitive()->getSurfaceType(surfId))
+	{
+		getPartPrimitive()->setSurfaceType(surfId, type);
+		onSurfaceChanged(surfId);
+		raiseSurfacePropertyChanged(Surface::getSurfaceTypeStatic(surfId));
+	}
+}
+
+LegacyController::InputType PartInstance::getInput(NormalId surfId) const
+{
+	return getConstPartPrimitive()->getConstSurfaceData(surfId).inputType;
+}
+
+// STUB: PLAYER 0x0071c4b0
+// STUB: STUDIO 0x007b7f10
+void PartInstance::setSurfaceInput(NormalId surfId, LegacyController::InputType inputType)
+{
+	RBXASSERT(getPartPrimitive());
+	SurfaceData current = getPartPrimitive()->getSurfaceData(surfId);
+	if (inputType != current.inputType)
+	{
+		current.inputType = inputType;
+		getPartPrimitive()->setSurfaceData(surfId, current);
+		onSurfaceChanged(surfId);
+		raiseSurfacePropertyChanged(Surface::getSurfaceInputStatic(surfId));
+	}
+}
+
+// STUB: PLAYER 0x0071c570
+// STUB: STUDIO 0x007b7fd0
+float PartInstance::getParamA(NormalId surfId) const
+{
+	RBXASSERT(getConstPartPrimitive());
+	return getConstPartPrimitive()->getConstSurfaceData(surfId).paramA;
+}
+
+// STUB: PLAYER 0x0071c620
+// STUB: STUDIO 0x007b8080
+float PartInstance::getParamB(NormalId surfId) const
+{
+	RBXASSERT(getConstPartPrimitive());
+	return getConstPartPrimitive()->getConstSurfaceData(surfId).paramB;
+}
+
+// STUB: PLAYER 0x0071c6d0
+// STUB: STUDIO 0x007b8130
+void PartInstance::setParamA(NormalId surfId, float value)
+{
+	SurfaceData current = getPartPrimitive()->getSurfaceData(surfId);
+	if (current.paramA != value)
+	{
+		current.paramA = value;
+		getPartPrimitive()->setSurfaceData(surfId, current);
+		onSurfaceChanged(surfId);
+		raiseSurfacePropertyChanged(Surface::getParamAStatic(surfId));
+	}
+}
+
+// STUB: PLAYER 0x0071c760
+// STUB: STUDIO 0x007b81c0
+void PartInstance::setParamB(NormalId surfId, float value)
+{
+	SurfaceData current = getPartPrimitive()->getSurfaceData(surfId);
+	if (current.paramB != value)
+	{
+		current.paramB = value;
+		getPartPrimitive()->setSurfaceData(surfId, current);
+		onSurfaceChanged(surfId);
+		raiseSurfacePropertyChanged(Surface::getParamBStatic(surfId));
+	}
+}
+
+bool PartInstance::containedByFrustum(const RBX::Frustum& frustum) const
+{
+	return frustum.containsAABB(getConstPartPrimitive()->getExtentsLocal(), getCoordinateFrame());
+}
+
+bool PartInstance::intersectFrustum(const RBX::Frustum& frustum) const
+{
+    return frustum.intersectsAABB(getConstPartPrimitive()->getExtentsLocal(), getCoordinateFrame());
+}
+
+bool PartInstance::isStandardPart() const
+{
+	// Inlets on bottom, all sides flat, anything on top
+	return (	(getSurfaceType(NORM_Y_NEG) == INLET)
+		&&	(getSurfaceType(NORM_Z_NEG) == NO_SURFACE)
+		&&	(getSurfaceType(NORM_Z) == NO_SURFACE)
+		&&	(getSurfaceType(NORM_X_NEG) == NO_SURFACE)
+		&&	(getSurfaceType(NORM_X) == NO_SURFACE)	);
+}
+
+namespace Reflection
+{
+	
+
+
+
+
+
+}
+
+static float getComponent(const XmlElement* element, const XmlTag& name)
+{
+	float result = 0.0f;
+	if(const XmlElement* valueElement = element->findFirstChildByTag(name)){
+		bool gotComponent = valueElement->getValue(result);
+		RBXASSERT(gotComponent);
+		return result;
+	}
+	return result;
+}
+
+namespace Reflection {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}//namespace Reflection
+
+void PartInstance::fireOutfitChanged()
+{
+	OutfitChangedSignalData data;
+	combinedSignal(OUTFIT_CHANGED, &data);
+	if(onDemandRead())
+		onDemandWrite()->outfitChangedSignal();
+}
+
+void PartInstance::reportTouch(const shared_ptr<PartInstance>& other)
+{
+	if (hasTouchTransmitter() && onDemandWrite()->touchTransmitter->checkTouch(other))
+		onDemandWrite()->touchedSignal(other);
+}
+void PartInstance::reportUntouch(const shared_ptr<PartInstance>& other)
+{
+	if (hasTouchTransmitter() && onDemandWrite()->touchTransmitter->checkUntouch(other))
+		onDemandWrite()->touchEndedSignal(other);
+}
+
+void PartInstance::setIsCurrentlyStreamRemovingPart() {
+	onDemandWrite()->isCurrentlyStreamRemovingPart = true;
+}
+
+bool PartInstance::getIsCurrentlyStreamRemovingPart() const {
+	return onDemandRead() && onDemandRead()->isCurrentlyStreamRemovingPart;
+}
+
+    Humanoid* PartInstance::findAncestorModelWithHumanoid()
+    {
+        Instance* current = getParent();
+        
+        while (current)
+        {
+            if (Humanoid* humanoid = Humanoid::modelIsCharacter(current))
+                return humanoid;
+            
+            current = current->getParent();
+        }
+        
+        return NULL;
+    }
+
+	void PartInstance::updateHumanoidCookie()
+	{
+	STUB(0x7d000211);
+}
+
+	void PartInstance::humanoidChanged()
+	{
+		updateHumanoidCookie();
+		Super::humanoidChanged();
+	}
+    
+    // STUB: PLAYER 0x0071aa60
+// STUB: STUDIO 0x007b65d0
+float PartInstance::getReceiveInterval() const
+    {
+        return interpolatedCFrame.getSampleInterval();
+    }
+
+	void PartInstance::createRenderingCoordinateFrame()
+	{
+	STUB(0x7d000210);
+}
+
+} // namespace
+
+// Ours only (not in the 2016 file)
+namespace RBX {
+//- /* mac: 0x44B49A */
+//- BrickColor PartInstance::getColor() const
+//- {
+//- STUB(0x7d0002df);
+//- }
+
+//- /* mac: 0x44B3EC: Color3 of the current BrickColor. */
+//- G3D::Color3 PartInstance::getColor3() const
+//- {
+//- STUB(0x7d0002de);
+//- }
+
+//- /* mac: 0x44B418: closest-match BrickColor through the virtual setColor. */
+//- void PartInstance::setColor3(const G3D::Color3& value)
+//- {
+//- STUB(0x7d0002dd);
+//- }
+
+//- /* mac: 0x44B512 */
+//- float PartInstance::getTransparencyXml() const
+//- {
+//- STUB(0x7d0002dc);
+//- }
+
+//- /* mac: 0x44B52E */
+//- float PartInstance::getReflectance() const
+//- {
+//- STUB(0x7d0002db);
+//- }
+
+/* mac: 0x44B520 */
+	float PartInstance::getAlphaModifier() const
+	{
+		return static_cast<const FWPartInstance*>(fw())->alphaModifier;
+	}
+
+/* mac: 0x4427A2 */
+	void PartInstance::setAlphaModifier(float value)
+	{
+	STUB(0x7d00020f);
+}
+
+//- /* mac: 0x44B53C */
+//- bool PartInstance::getPartLocked() const
+//- {
+//- STUB(0x7d0002d9);
+//- }
+
+// [8] +0x20 getPersistentDataCost 0x2CBE40 (25B).
+	// STUB: PLAYER 0x007234f0
+	// STUB: STUDIO 0x0079f3a0
+//- int PartInstance::getPersistentDataCost() const
+//- {
+//- STUB(0x7d0002d8);
+//- }
+
+//- /* mac: 0x44CA1C: always BLOCK_PART (subclasses override). */
+	// FUNCTION: PLAYER 0x00962a50 FOLDED
+	// FUNCTION: STUDIO 0x00892cf0 FOLDED
+//- PartType PartInstance::getPartType() const
+//- {
+//- STUB(0x7d0002d7);
+//- }
+
+//- /* mac: 0x44CA30: self (subclasses with children override). 2013: IHasPrimaryPart slot. */
+	// STUB: PLAYER 0x00723500
+	// STUB: STUDIO 0x0079f430
+//- PartInstance* PartInstance::getPrimaryPart()
+//- {
+//- STUB(0x7d0002d6);
+//- return 0;
+//- }
+
+// mac: 0x686BA0 (vtable slot [39] +0x9C).  Both minimum-size accessors return
+	// a POINTER to a function-local `static G3D::Vector3 minSize` filled in
+	// under a __cxa_guard the first time they are called; the value is three
+	// identical dwords written back to back.
+	// STUB: PLAYER 0x00723440
+	// STUB: STUDIO 0x0079f2f0
+//- const G3D::Vector3* PartInstance::getMinimumUiSize() const
+//- {
+//- STUB(0x7d0002d5);
+//- return 0;
+//- }
+
+// mac: 0x485E98 (vtable slot [40] +0xA0).
+	// STUB: PLAYER 0x00723480
+	// STUB: STUDIO 0x0079f330
+//- const G3D::Vector3* PartInstance::getMinimumUiSizeCustom() const
+//- {
+//- STUB(0x7d0002d4);
+//- return 0;
+//- }
+
+// [52] +0xD0 getRenderSize 0x280400 (31B). 2013: CameraSubject slot +0x10.
+	// STUB: PLAYER 0x00723560
+	// STUB: STUDIO 0x0079f410
+//- G3D::Vector3 PartInstance::getRenderSize()
+//- {
+//- STUB(0x7d0002d3);
+//- }
 
 // STUB: PLAYER 0x0071b450
 // STUB: STUDIO 0x007b6f10
@@ -1558,13 +2399,6 @@ G3D::Vector3 PartInstance::getRotVelocity() const
 {
 	STUB(0x7b7780);
 	return G3D::Vector3();
-}
-
-// STUB: PLAYER 0x00721dd0
-// STUB: STUDIO 0x007bd920
-void PartInstance::setRotationalVelocityRoot(G3D::Vector3 value)
-{
-	STUB(0x7bd920);
 }
 
 void PartInstance::breakJoints()
@@ -1587,32 +2421,16 @@ void PartInstance::makeJoints_2013()
 	STUB(0x7f00009b);
 }
 
-float PartInstance::getMassScript()
-{
-	STUB(0x7f00009c);
-	return float();
-}
+//- float PartInstance::getMassScript()
+//- {
+//- STUB(0x7f00009c);
+//- return float();
+//- }
 
 float PartInstance::getMass_2013()
 {
 	STUB(0x7f00009d);
 	return float();
-}
-
-// STUB: PLAYER 0x0071c120
-// STUB: STUDIO 0x007b7b80
-bool PartInstance::isGrounded()
-{
-	STUB(0x7b7b80);
-	return (primitive != NULL) && primitive->computeIsGrounded();
-}
-
-// STUB: PLAYER 0x00725790
-// STUB: STUDIO 0x007c0d10
-boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> PartInstance::getConnectedParts(bool arg1)
-{
-	STUB(0x7c0d10);
-	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
 }
 
 // STUB: PLAYER 0x0071bd30
@@ -1662,86 +2480,21 @@ RBX::SystemAddress PartInstance::getNetworkOwnerV3() const
 	STUB(0x7f0000a4);
 	return RBX::SystemAddress();
 }
-
-// STUB: PLAYER 0x0071bf80
-// STUB: STUDIO 0x007b79e0
-void PartInstance::setNetworkOwner(RBX::SystemAddress value)
-{
-	STUB(0x7b79e0);
 }
 
-// STUB: PLAYER 0x0071aa60
-// STUB: STUDIO 0x007b65d0
-float PartInstance::getReceiveInterval() const
-{
-	STUB(0x7b65d0);
-	return float();
-}
-}
-
-// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
-namespace RBX {
-
-
-// STUB: PLAYER 0x0071b990
-// STUB: STUDIO 0x007b73f0
-Clump* PartInstance::getClump()
-{
-	Primitive* p = this->getPartPrimitive();
-	RBXASSERT(p);
-	return p ? p->getClump() : NULL;
-}
-
-// STUB: PLAYER 0x0071b9f0
-// STUB: STUDIO 0x007b7450
-const PartInstance* PartInstance::fromConstAssembly(const Assembly* a)
-{
-	RBXASSERT(a);
-	const Primitive* p = a->getConstAssemblyPrimitive();
-	return PartInstance::fromConstPrimitive(p);
-}
-
-
-
-
-
-
-
-// STUB: PLAYER 0x0071d200
-// STUB: STUDIO 0x007b8c50
-bool PartInstance::nonNullInWorkspace(const shared_ptr<PartInstance>& part)
-{
-	bool answer = (part.get() && part->getPartPrimitive()->getWorld());
-	RBXASSERT(!answer || part->getPartPrimitive()->inPipeline());
-	return answer;
-}
-
-
-
-
-// STUB: PLAYER 0x00725b80
-// STUB: STUDIO 0x007c1100
-bool PartInstance::getLocked(Instance* instance)
-{
-	if (PartInstance* part = Instance::fastDynamicCast<PartInstance>(instance)) {
-		return part->getPartLocked();
-	}
-	else {
-		for (size_t i = 0; i < instance->numChildren(); i++) {
-			if (getLocked(instance->getChild(i))) {
-				return true;
-			}
-		}
-		return false;
-	}
-}
-
-
-// STUB: PLAYER 0x007280b0
-// STUB: STUDIO 0x007c3570
-bool PartInstance::resizeFloat(NormalId localNormalId, float amount, bool checkIntersection)
-{
-	STUB(0x7c3570);
-	return bool();
-}
-}
+#include "reflection/EnumConverter.h"
+namespace RBX { namespace Reflection {
+//- template<>
+//- /* EnumDesc<Material> 0x441DC4: pair order verbatim + legacy aliases
+//- ("Corroded Metal", "Aluminum" — spaces bar addPair, hence legacy). */
+	// STUB: PLAYER 0x00722680
+	// STUB: STUDIO 0x007bde50
+//- template<>
+//- EnumDesc<Material>::EnumDesc()
+//- :EnumDescriptor("Material", typeid(Material))
+//- {
+//- STUB(0x7d0002d2);
+//- }
+//- template<> EnumRegistrar<Material> EnumRegistrar<Material>::registrar(0);
+//- template<> TypeRegistrar<Material> TypeRegistrar<Material>::registrar(0);
+} }

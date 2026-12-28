@@ -1,3 +1,7 @@
+#include "FastLog.h"
+FASTFLAG(CamelCaseHackEnabled)
+FASTFLAG(ImmediateYieldResultsEnabled)
+LOGGROUP(Asserts)
 /* script/LuaInstanceBridge.cpp -- October 2013 (Instance bridge,
    sections 258a-d; evidence: see include/script/LuaInstanceBridge.h).
    Complete: null/non-null push, registerClass, on_index/on_newindex
@@ -80,6 +84,8 @@ namespace RBX { namespace Lua {
 		return 1;
 	}
 	// mac: 0x173982 (35B, batch516): pushes true unconditionally, verbatim.
+	// FUNCTION: PLAYER 0x00876cc0
+	// FUNCTION: STUDIO 0x009db8e0
 	int ObjectBridge::lockInstance(lua_State* L)
 	{
 		lua_pushboolean(L, 1);
@@ -157,7 +163,6 @@ namespace RBX { namespace Lua {
 	}
 	// registerInstanceClassLibrary (mac: 0x199134) is inline in LuaInstanceBridge.h: 2013 PLAYER inlines it
 	// into ScriptContext::openState (0x00688860) and has no out-of-line copy.
-
 
 
 
@@ -810,11 +815,6 @@ namespace RBX { namespace Lua {
 		on_newindex(getObject(L, 1), name, L);
 		return 0;
 	}
-
-
-
-
-
 	// mac: 0x175B4A (720B, batches 735/736): callMemberFunction -- the plain
 	// closure.  Same prologue (its own assert line 829 + throw text), then
 	// the descriptor executes against a LuaArguments starting at arg 1 (the
@@ -1021,7 +1021,7 @@ int ObjectBridge::callMemberYieldFunction(lua_State* L)
 // the descriptor with our two continuations, then either return the
 // immediate result or capture the yield.
 // FUNCTION: PLAYER 0x0087c580
-// STUB: STUDIO 0x009e0c00
+// FUNCTION: STUDIO 0x009e0c00
 int YieldFunctionStateObject::execute()
 {
 	isExecuting = true;
@@ -1072,3 +1072,51 @@ namespace RBX { namespace Lua {
 		lua_pop(L, 1);
 	}
 } }
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "Util/BrickColor.h"
+#include "V8DataModel/Decal.h"
+#include "V8DataModel/Workspace.h"
+
+#include "V8DataModel/Script.h"
+#include "Gui/Gui.h"
+#include "V8DataModel/Stats.h"
+#include "v8datamodel/PlayerGui.h"
+
+#include "script/ThreadRef.h"
+#include "util/sound.h"
+#include "Util/ContentId.h"
+#include "Util/ContentId.h"
+#include "Network/Players.h"
+#include "Network/Player.h"
+#include "V8DataModel/Camera.h"
+#include "V8Tree/Service.h"
+#include "V8DataModel/Hopper.h"
+#include "v8datamodel/debugsettings.h"
+#include "reflection/EnumConverter.h"
+#include "Reflection/Type.h"
+
+#include "rbx/Profiler.h"
+#include "decomp.h"
+namespace RBX { namespace Lua {
+//- template<>
+//- int Bridge< shared_ptr<Instance>, false >::on_index(const shared_ptr<Instance>& object, const char* name, lua_State *L)
+//- {
+//- STUB(0x7d000136);
+//- }
+
+// The default implementation for on_tostring is available in LuaBridge.cpp. This is a specialization.
+//- template<>
+//- int Bridge< shared_ptr<Instance>, false >::on_tostring(const shared_ptr<Instance>& object, lua_State *L)
+//- {
+//- STUB(0x7d000135);
+//- }
+}}
+namespace RBX {
+//- template<>
+//- void Bridge< shared_ptr<Instance>, false >::on_newindex(shared_ptr<Instance>& object, const char* name, lua_State *L)
+//- {
+//- STUB(0x7d000134);
+//- }
+}
+// --- end of 2016 members ---

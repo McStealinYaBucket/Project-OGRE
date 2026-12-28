@@ -15,6 +15,7 @@
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "decomp.h"
 #include "V8Tree/Service.h"
 #include "Util/ContentId.h"
 #include "rbx/signal.h"
@@ -22,6 +23,8 @@
 #include "boost/thread/recursive_mutex.hpp"
 #include <map>
 #include "reflection/Type.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -120,6 +123,52 @@ namespace RBX {
 		void loadAsset_2013(int arg1, boost::function<void(boost::shared_ptr<RBX::Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction);
 		void loadAssetVersion(int arg1, boost::function<void(boost::shared_ptr<RBX::Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction);
 		void insert_reflected(boost::shared_ptr<RBX::Instance> arg1);
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void getLatestAssetVersion(int id, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void internalDelete(shared_ptr<Instance> instance);
+		enum InsertRequestType { ASSET, ASSET_VERSION };
+		//- void safeInsert(ContentId asset, bool clientInsert, boost::function<void(shared_ptr<Instance>, AsyncHttpQueue::RequestResult requestResult, shared_ptr<std::exception> requestError)> callback);
+		//- void safeInsert(InsertRequestType requestType, int id, bool clientInsert, boost::function<void(shared_ptr<Instance>, AsyncHttpQueue::RequestResult requestResult, shared_ptr<std::exception> requestError)> callback);
+		bool getAllowInsertFreeModels() const {
+	STUB(0x7d000050);
+	return bool();
+}
+		void setAllowInsertFreeModels(bool value);
+		void dispatchRequest(const std::string& url, boost::function<void(shared_ptr<const Reflection::ValueArray>)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void privateLoadAsset(int id, bool isAssetVersion, boost::function<void(shared_ptr<Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void populateExtraInsertUrlParams(std::stringstream& url, bool clientInsert);
+		void getLatestAssetVersionSuccess(std::string result, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void getLatestAssetVersionError(std::string error, boost::function<void(std::string)> errorFunction);
+		//- void backendInsertReady(
+//- std::string key,
+//- shared_ptr<Instance> pseudoRoot,
+//- AsyncHttpQueue::RequestResult requestResult,
+//- shared_ptr<std::exception> requestError);
+		//- static void BackendInsertReadyHelper(
+//- weak_ptr<InsertService> insertService,
+//- std::string key,
+//- shared_ptr<Instance> pseudoRoot,
+//- AsyncHttpQueue::RequestResult requestResult,
+//- shared_ptr<std::exception> requestError);
+		//- void remoteInsertItemsLoaded(
+//- weak_ptr<ContentProvider> weakCp,
+//- AsyncHttpQueue::RequestResult requestResult,
+//- shared_ptr<Instances> instances,
+//- shared_ptr<std::exception> requestError,
+//- boost::function<void(shared_ptr<Instance>, AsyncHttpQueue::RequestResult, shared_ptr<std::exception>)> resultFunction);
+		//- static void RemoteInsertItemsLoadedHelper(
+//- weak_ptr<InsertService> insertService,
+//- weak_ptr<ContentProvider> cp,
+//- AsyncHttpQueue::RequestResult requestResult,
+//- shared_ptr<Instances> instances,
+//- shared_ptr<std::exception> requestError,
+//- boost::function<void(shared_ptr<Instance>, AsyncHttpQueue::RequestResult, shared_ptr<std::exception>)> resultFunction);
+		void insertResultsReady(std::string key, shared_ptr<Instance> container);
+		void insertResultsError(std::string key, std::string message);
+		std::string addBaseUrl(const std::string& urlPiece);
+		std::string addBaseUrlAndId(const std::string& urlPiece, int id);
+		std::string addBaseUrlAndQuery(const std::string& urlPiece, const std::string& query, int page);
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX

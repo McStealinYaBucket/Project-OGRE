@@ -10,11 +10,14 @@
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "decomp.h"
 #include "V8Tree/Service.h"
 #include <list>
 #include <map>
 #include <set>
 #include "script/ThreadRef.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -111,6 +114,67 @@ namespace RBX {
 		bool getShowLegacyPlayerList() const;
 		void setShowLegacyPlayerList(bool value);
 		void openBrowserWindow_reflected(std::string arg1);
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		typedef std::pair<weak_ptr<GuiObject>, shared_ptr<const Reflection::Tuple> > SelectionGroupPair;
+		typedef boost::unordered_map<std::string, SelectionGroupPair> SelectionMap;
+		void getScreenResolutionNoRetry(boost::function<void(Vector2)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		int getBrickCount();
+		shared_ptr<Instance> getClosestDialogToPosition(Vector3 position);
+		bool showStatsBasedOnInputString(std::string inputText);
+		enum UiMessageType
+			{
+			UIMESSAGE_ERROR,
+			UIMESSAGE_INFO
+			};
+		void fireMenuOpenedSignal() {
+	STUB(0x7d00004f);
+}
+		void fireMenuClosedSignal() {
+	STUB(0x7d00004e);
+}
+		void setMenuOpen(bool value);
+		bool getMenuOpen() const {
+	STUB(0x7d00004d);
+	return bool();
+}
+		void removeSpecialKey(SpecialKey key);
+		//- bool processKeyDown(const UIEvent& uiEvent);
+		const Vector4& getGlobalGuiInset() const {
+	STUB(0x7d00004c);
+	static Vector4 value; return value;
+}
+		Vector2 getScreenResolution();
+		void getScreenResolutionLua(boost::function<void(Vector2)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void setErrorMessage(std::string newErrorMessage);
+		std::string getErrorMessage();
+		void setUiMessage(UiMessageType msgType, std::string newErrorMessage);
+		std::string getUiMessage();
+		void toggleFullscreen();
+		bool isTenFootInterface();
+		GuiObject* getSelectedGuiObjectLua() const;
+		void setSelectedGuiObjectLua(GuiObject* value);
+		GuiObject* getSelectedCoreGuiObjectLua() const;
+		void setSelectedCoreGuiObjectLua(GuiObject* value);
+		GuiObject* getSelectedGuiObject();
+		void addSelectionGroup(std::string selectionGroupName, shared_ptr<Instance> selectionParent);
+		void addSelectionGroup(std::string selectionGroupName, shared_ptr<const Reflection::Tuple> selectionTuple);
+		void removeSelectionGroup(std::string selectionGroupName);
+		SelectionGroupPair getSelectedObjectGroup(shared_ptr<GuiObject> object);
+		bool getGamepadNavEnabled() const {
+	STUB(0x7d00004b);
+	return bool();
+}
+		void setGamepadNavEnabled(bool value);
+		bool getCoreGamepadNavEnabled() const {
+	STUB(0x7d00004a);
+	return bool();
+}
+		void setCoreGamepadNavEnabled(bool value);
+		bool getAutoGuiSelectionAllowed() const;
+		void setAutoGuiSelectionAllowed(bool value);
+		typedef boost::function<void(std::string, std::string, Reflection::AsyncCallbackDescriptor::ResumeFunction, Reflection::AsyncCallbackDescriptor::ErrorFunction)> NotificationCallback;
+		void queueDialogWrapper(DialogWrapper* newDialog, bool preempted);
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX

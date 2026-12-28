@@ -1,22 +1,42 @@
-/* V8World/KernelJoint.h -- October 2013 (kernel-joint type identity).
-   Minimal subclass: GroundStage::onKernelJointAdded/Removing take
-   KernelJoint* (batches 208/219a) and touch only the Edge interface
-   (prims + downstreamOfStage), so no members/methods are modeled.
-   getJointType override returns KERNEL_JOINT (binary dispatches type 12
-   here -- GroundStage::onEdgeAdded gates edgeType==0 && jointType==12).
-   C2 lives elsewhere (no in-tree construction sites); none declared.
-   Original file: Client/App/v8world/KernelJoint.h (path inferred) */
-
+/* V8World/KernelJoint.h -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
 #pragma once
 
 #include "V8World/Joint.h"
+#include "V8Kernel/Connector.h"
 
 namespace RBX {
-
-	class KernelJoint : public Joint
+	class KernelJoint 
+		: public Joint
+		, public Connector		// Implements "computeForce"
 	{
+	private:
+		typedef Joint Super;
+		// IPipelined
+    protected:
+		/*override*/ void putInKernel(Kernel* kernel);
+		/*override*/ void removeFromKernel();
+    private:
+		// Joint
+		/*override*/ JointType getJointType() const	{return Joint::KERNEL_JOINT;}
+		// Connector
+		/*override*/ Body* getBody(BodyIndex id) {
+			RBXASSERT(inKernel());
+			if (id == body0) {
+				return getEngineBody();
+			}
+			else {
+				return NULL;
+			}
+		}
+
+	protected:
+		/*implement*/ virtual Body* getEngineBody() = 0;
+		/*override*/ KernelType getConnectorKernelType() const {return Connector::KERNEL_JOINT;}
+
 	public:
-		virtual int getJointType() const { return KERNEL_JOINT; }
+		KernelJoint()	{}
+		~KernelJoint()	{}
 	};
 
-} // namespace RBX
+} // namespace
+

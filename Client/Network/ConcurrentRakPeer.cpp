@@ -426,3 +426,29 @@ ConcurrentRakPeer::ConcurrentRakPeer(RakNet::RakPeerInterface* peer, DataModel* 
 
 } // namespace Network
 } // namespace RBX
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "RakNetStatistics.h"
+#include "NetworkSettings.h"
+#include "util/SystemAddress.h"
+#include "decomp.h"
+namespace RBX { namespace Network {
+const RakNet::RakNetStatistics *  ConcurrentRakPeer::GetStatistics( const RakNet::SystemAddress systemAddress ) const
+{ 
+	boost::mutex::scoped_lock lock(statsUpdateJob->mapMutex);
+	return &statsUpdateJob->statsMap[systemAddress].rakStats;
+}
+
+double ConcurrentRakPeer::GetBandwidthExceeded( const RakNet::SystemAddress systemAddress )
+{ 
+	boost::mutex::scoped_lock lock(statsUpdateJob->mapMutex);
+	return statsUpdateJob->statsMap[systemAddress].averageBandwidthExceeded.value(); 
+}
+
+double ConcurrentRakPeer::GetCongestionControlExceeded( const RakNet::SystemAddress systemAddress )
+{ 
+	boost::mutex::scoped_lock lock(statsUpdateJob->mapMutex);
+	return statsUpdateJob->statsMap[systemAddress].averageCongestionControlExceeded.value(); 
+}
+}}
+// --- end of 2016 members ---

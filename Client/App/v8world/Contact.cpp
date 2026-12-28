@@ -10,6 +10,8 @@
 #include "V8Kernel/Constants.h"
 #include "V8Kernel/Kernel.h"
 #include "Util/FastFlags.h"
+#include "FastLog.h"
+FASTFLAG(BlockBlockNarrowPhaseRefactor)
 
 namespace RBX {
 
@@ -46,7 +48,7 @@ namespace RBX {
 		{
 			for (int i = 0; i < numConnectors(); ++i)
 			{
-				GeoPairConnector* connector = getConnector(i);
+				ContactConnector* connector = getConnector(i);
 				connector->reset();
 			}
 		}
@@ -400,8 +402,6 @@ namespace RBX {
 
 
 
-
-
 #define myData (myData())  // 2013 assert text "myData && contactParams" (2013 had members by these names)
 #define contactParams (getContactData())
 	// mac: 0x55EBD6 (178B, batch308: :414 myData && contactParams assert,
@@ -471,6 +471,8 @@ namespace RBX {
 	}
 
 	// Batch275: base triple + 148B solver block.
+	// STUB: PLAYER 0x00851c90
+	// STUB: STUDIO 0x009a9940
 	void BlockBlockContact::generateDataForMovingAssemblyStage()
 	{
 		Contact::generateDataForMovingAssemblyStage();
@@ -499,7 +501,7 @@ namespace RBX {
 
 	// STUB: PLAYER 0x00851f40
 	// STUB: STUDIO 0x009a9bf0
-	GeoPairConnector* BlockBlockContact::getConnector(int i)
+	ContactConnector* BlockBlockContact::getConnector(int i)
 	{
 		return myData()->getConnector(i);
 	}
@@ -521,3 +523,324 @@ namespace RBX {
 
 
 }
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+
+#include "V8World/Ball.h"
+#include "V8World/Block.h"
+#include "v8World/Geometry.h"
+#include "v8World/World.h"
+#include "V8Kernel/ContactConnector.h"
+#include "V8Kernel/Body.h"
+#include "Util/StlExtra.h"
+#include "decomp.h"
+namespace RBX {
+float BlockBlockContact::pairHitRatio()
+{
+	STUB(0x7d00009d);
+	return float();
+}
+
+float BlockBlockContact::featureHitRatio()
+{
+	STUB(0x7d00009c);
+	return float();
+}
+
+//////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////
+
+Body* Contact::getBody(int i) 
+{
+	return getPrimitive(i)->getBody();
+}
+
+//- Contact::Contact(Primitive* p0,
+//- Primitive* p1)
+//- {
+//- STUB(0x7d00021f);
+//- }
+
+/*
+For every contact pair - maximum of one notification for every UI step.
+In addition, the contact must leave contact to create another event
+in the next UI step
+
+							In Contact
+
+						true		false
+Last == This			last = this	ignore
+Last == this-1			last = this	last-> -1
+Last == this-2			last = this last-> -1
+Last == -1				notify		ignore
+*/
+
+// STUB: PLAYER 0x008508d0
+// STUB: STUDIO 0x009a85c0
+bool Contact::step(int longStepId)
+{
+	STUB(0x7d00009a);
+	return bool();
+}
+
+bool Contact::computeIsAdjacentUi(float spaceAllowed)
+{
+	bool isOverlapping = computeIsCollidingUi(spaceAllowed);
+	if (isOverlapping) {
+		return false;
+	}
+	else {
+		bool isProximate = computeIsCollidingUi(-spaceAllowed);
+		return isProximate;
+	}
+}
+
+// STUB: PLAYER 0x00850a10
+// STUB: STUDIO 0x009a8700
+bool Contact::computeIsCollidingUi(float overlapIgnored)
+{
+	STUB(0x7d000099);
+	return bool();
+}
+
+void Contact::invalidateContactCache()
+{
+}
+
+//////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////
+
+Ball* BallBallContact::ball(int i) 
+{
+	return rbx_static_cast<Ball*>(getPrimitive(i)->getGeometry());
+}
+
+//- ContactConnector* BallBallContact::getConnector(int i)
+//- {
+//- STUB(0x7d000098);
+//- return 0;
+//- }
+
+// STUB: PLAYER 0x00851e30
+// STUB: STUDIO 0x009a9ae0
+bool BallBallContact::computeIsColliding(float overlapIgnored)
+{
+	float r0 = ball(0)->getRadius();
+	float r1 = ball(1)->getRadius();
+
+	Vector3 delta = getBody(1)->getPos() - getBody(0)->getPos();
+	float radSum = r0 + r1;
+
+	float radSumOverlapIgnored = radSum - overlapIgnored;
+
+	return radSumOverlapIgnored > 0 && delta.squaredMagnitude() < radSumOverlapIgnored * radSumOverlapIgnored;
+}
+
+// STUB: PLAYER 0x00852d30
+// STUB: STUDIO 0x009aa9e0
+bool BallBallContact::stepContact() 
+{
+	STUB(0x7d000097);
+	return bool();
+}
+
+//- void BallBallContact::generateDataForMovingAssemblyStage(void)
+//- {
+//- STUB(0x7d000096);
+//- }
+
+//////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////
+Primitive* BallBlockContact::ballPrim() {return getPrimitive(0);}
+
+Primitive* BallBlockContact::blockPrim() {return getPrimitive(1);}
+
+Ball* BallBlockContact::ball() {
+	return rbx_static_cast<Ball*>(ballPrim()->getGeometry());
+}
+
+Block* BallBlockContact::block() {
+	return rbx_static_cast<Block*>(blockPrim()->getGeometry());
+}
+
+//- ContactConnector* BallBlockContact::getConnector(int i)
+//- {
+//- STUB(0x7d000095);
+//- return 0;
+//- }
+
+// STUB: PLAYER 0x00851c40
+// STUB: STUDIO 0x009a98b0
+bool BallBlockContact::computeIsColliding(float overlapIgnored)	
+{
+	int onBorder;
+	Vector3int16 clip;
+	Vector3 projectionInBlock;
+	return computeIsColliding(onBorder, clip, projectionInBlock, overlapIgnored);
+}
+
+// STUB: PLAYER 0x00852e50
+// STUB: STUDIO 0x009aab00
+bool BallBlockContact::stepContact() 
+{
+	STUB(0x7d000094);
+	return bool();
+}
+
+//- void BallBlockContact::generateDataForMovingAssemblyStage(void)
+//- {
+//- STUB(0x7d000093);
+//- }
+
+/////////////////////////////////////////////////////////////////
+//
+//	Match array - for every 8 steps (world step),
+//
+//	match new block contact pairs with ones from the previous eight steps
+//
+
+Block* BlockBlockContact::block(int i) {
+	return rbx_static_cast<Block*>(getPrimitive(i)->getGeometry());
+}
+
+// STUB: PLAYER 0x00852280
+// STUB: STUDIO 0x009a9f30
+bool BlockBlockContact::computeIsColliding(float overlapIgnored)
+{
+	bool planeContact = false;
+	return computeIsColliding(overlapIgnored, planeContact);
+}
+
+// STUB: PLAYER 0x00855300
+// STUB: STUDIO 0x009acfb0
+bool BlockBlockContact::stepContact() 
+{
+	STUB(0x7d000092);
+	return bool();
+}
+
+////////////////////////////////////////////////////////////////////////////////////////
+
+void BlockBlockContact::loadGeoPairEdgeEdge(
+											int b0, 
+											int b1, 
+											int edge0, 
+											int edge1) 
+{
+	STUB(0x7d000091);
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////
+
+
+void BlockBlockContact::loadGeoPairPointPlane(	int pointBody,
+												int planeBody, 
+												int pointID, 
+												NormalId pointFaceID, 
+												NormalId planeFaceID) 
+{
+	STUB(0x7d000090);
+}
+
+bool BlockBlockContact::geoFeaturesOverlap(	int pointBody,
+											int planeBody, 
+											int pointID, 
+											NormalId pointFaceID, 
+											NormalId planeFaceID) 
+{
+	Vector3 pVertexInWorld = getBody(pointBody)->getCoordinateFrameFast().pointToWorldSpace(*block(pointBody)->getFaceVertex(pointFaceID, pointID));
+	Vector3 pVertexInPlaneBody = getBody(planeBody)->getCoordinateFrameFast().pointToObjectSpace(pVertexInWorld);
+	Vector3 pPlaneVertexInPlanBody = *block(planeBody)->getFaceVertex(planeFaceID, 0);
+
+	float overlap = normalIdToVector3(planeFaceID).dot(pVertexInPlaneBody - pPlaneVertexInPlanBody);
+
+	return overlap < -ContactConnector::overlapGoal();
+}
+
+////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////
+
+
+// returns true if in contact
+bool BlockBlockContact::getBestPlaneEdge(float overlapIgnored, bool& planeContact)
+{
+	STUB(0x7d00008f);
+	return bool();
+}
+
+///////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////
+
+//- BlockBlockContact::BlockBlockContact(Primitive* p0, Primitive* p1)
+//- {
+//- STUB(0x7d0001f1);
+//- }
+
+//- BlockBlockContactData::BlockBlockContactData(BlockBlockContact* owner)
+//- {
+//- STUB(0x7d000151);
+//- }
+
+//- ContactConnector* BlockBlockContactData::getConnector(int i)
+//- {
+//- STUB(0x7d00008c);
+//- return 0;
+//- }
+
+void BlockBlockContactData::clearConnectors()
+{
+	STUB(0x7d00008b);
+}
+
+// STUB: PLAYER 0x00855250
+// STUB: STUDIO 0x009acf00
+bool BlockBlockContactData::stepContact() 
+{
+	STUB(0x7d00008a);
+	return bool();
+}
+
+void BlockBlockContactData::loadGeoPairEdgeEdgePlane(
+													int edgeBody, 
+													int planeBody, 
+													int edge0, 
+													int edge1) 
+{
+	STUB(0x7d000089);
+}
+
+// returns true if in contact
+// STUB: PLAYER 0x00851200
+// STUB: STUDIO 0x009a8f10
+bool BlockBlockContactData::getBestPlaneEdge(float overlapIgnored, bool& planeContact)
+{
+	STUB(0x7d000110);
+	return bool();
+}
+
+////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////
+//
+//
+//	BlockBlock::computePlaneContact (& helper functions)
+//
+
+// returns number of contact points
+int BlockBlockContactData::computePlaneContact(void) 
+{
+	STUB(0x7d00010f);
+	return int();
+}
+
+///////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////
+
+int BlockBlockContactData::intersectRectQuad(Vector2& planeRect, Vector2 (&otherQuad)[4])
+{
+	STUB(0x7d000150);
+	return int();
+}
+}
+// --- end of 2016 members ---

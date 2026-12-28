@@ -1,50 +1,121 @@
-/* V8DataModel/VehicleSeat.h -- October 2013 STUB (minimal shell).
-   Evidence: SIMPLIFIED parent (true FactoryProduct<VehicleSeat, SeatImpl<PartInstance>>); SeatImpl TODO;
-     sVehicleSeat = "VehicleSeat" (0.125 metadata class list).
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/VehicleSeat.h */
+/* VehicleSeat.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
+#include "Util/G3DCore.h"
+#include "V8Tree/Instance.h"
+#include "V8Tree/Service.h"
 
-#include "V8DataModel/BasicPartInstance.h"
+#include "V8DataModel/PartInstance.h"
+#include "V8DataModel/Seat.h"
 
 namespace RBX {
 
-	extern const char* const sVehicleSeat;
+class RotateJoint;
+class RotateVJoint;
+class Humanoid;
+class VehicleController;
 
-	class VehicleSeat
-		: public DescribedCreatable<VehicleSeat, BasicPartInstance, sVehicleSeat>
-	{
-	public:
-		VehicleSeat();
-	public:
-		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		char unk_170[0xd0];
-		float maxSpeed;	// +0x240
-		float turnSpeed;	// +0x244
-		float torque;	// +0x248
-		bool enableHud;	// +0x24c
-		char unk_24d[0x3];
-		int throttle;	// +0x250
-		int steer;	// +0x254
-		char unk_258[0x48];
+extern const char* const sVehicleSeat;
 
-	public:
+class VehicleSeat : public DescribedCreatable<VehicleSeat, SeatImpl<PartInstance>, sVehicleSeat>
+				  , public KernelJoint
+{
+private:
+		typedef DescribedCreatable<VehicleSeat, SeatImpl<PartInstance>, sVehicleSeat> Super;
+
+		// saves
+	int unk21c;					// 0x21c (STUDIO ctor 0x007a99b0)
+	std::string unkString220;	// 0x220
+	int unk23c;					// 0x23c
+		float maxSpeed;
+		float turnSpeed;
+		float torque;			// dominates low-end startup performance
+		bool  enableHud;
+
+		// only for controller/seat interface
+		int throttle;			// -1, 0, 1 back, forward
+		int steer;				// -1, 0, 1	left to right
+
+		World* world;
+	
+		G3D::Array<RotateJoint*> hinges;
+		G3D::Array<bool> onRights;
+		G3D::Array<bool> axlePointingIns;
+
+		weak_ptr<VehicleController> myController;
+
+		int computeNumHinges();
+		void doLoadHinges(Primitive* primitive);
+		void loadMotorsAndHinges();
+		void getJointInfo(RotateJoint* rotateJoint, bool& aligned, bool& onRight, bool& axlePointingIn);
+		void stepHinges();
+		int lookupFunction(int throttle, int steer, bool onRight, bool overMaxSpeed, bool overTurnSpeed, float jointVelocity);
+		
+
+		//////////////////////////////////////////////////////////////////////////
+		// Instance
+		/*override*/ void onAncestorChanged(const AncestorChanged& event);
+		/*override*/ void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider);
+
+		//////////////////////////////////////////////////////////////////////////
+		// Seat
+		/*override*/ void onSeatedChanged(bool seated, Humanoid* humanoid);
+		/*override*/ void createSeatWeld(Humanoid *h);
+		/*override*/ void findAndDestroySeatWeld();
+		/*override*/ void setOccupant(Humanoid* value);
+
+		///////////////////////////////////////////////////////////////////////////
+		// KernelJoint / Connector
+		/*override*/ void computeForce(bool throttling);
+		/*override*/ Body* getEngineBody();
+		/*override*/ bool canStepUi() const						{return true;}
+		/*override*/ bool stepUi(double distributedGameTime);
+
+		///////////////////////////////////////////////////////////////////////////
+		// IAdornable
+		/*override*/ bool shouldRender2d() const;
+		/*override*/ void render2d(Adorn* adorn);
+
+		///////////////////////////////////////////////////////////////////////////
+		// CameraSubject
+		/*override*/ void getCameraIgnorePrimitives(std::vector<const Primitive*>& primitives);
+
+		void onLocalSeated(Humanoid* humanoid);
+		void onLocalUnseated(Humanoid* humanoid);
+
+public:
+
+		VehicleSeat();								
+		virtual ~VehicleSeat();								
+
+		int getNumHinges() const;
+
+		void setThrottle(int value);
+		int getThrottle() const {return throttle;}
+
+		void setEnableHud(bool value);
+		bool getEnableHud() const { return enableHud; }
+
+		void setSteer(int value);
+		int getSteer() const {return steer;}
+
+		void setMaxSpeed(float value);
+		float getMaxSpeed() const {return maxSpeed;}
+
+		void setTurnSpeed(float value);
+		float getTurnSpeed() const {return turnSpeed;}
+
+		void setTorque(float value);
+		float getTorque() const {return torque;}
+
+		Humanoid* getLocalHumanoid();
+
+	public:	// 2013 has these too
 		bool getDisabled() const;
 		void setDisabled(bool value);
-		int getThrottle() const;
-		void setThrottle(int value);
-		int getSteer() const;
-		void setSteer(int value);
-		float getMaxSpeed() const;
-		void setMaxSpeed(float value);
-		float getTurnSpeed() const;
-		void setTurnSpeed(float value);
-		float getTorque() const;
-		void setTorque(float value);
-		bool getEnableHud() const;
-		void setEnableHud(bool value);
-		int getNumHinges() const;
 	};
 
-} // namespace RBX
+
+
+} // namespace

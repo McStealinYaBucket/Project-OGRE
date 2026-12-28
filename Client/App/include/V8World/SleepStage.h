@@ -17,6 +17,7 @@
    Client/App/include/V8World/SleepStage.h (2013 assert path of the .cpp: Client\App\V8World). */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
 #include "V8World/IWorldStage.h"
 #include "V8World/Enum.h"
@@ -28,6 +29,8 @@
 
 #include <set>
 #include <vector>
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -107,6 +110,32 @@ namespace RBX {
 		boost::scoped_ptr<Profiling::CodeProfiler> profilingJointSleep;	// 0x140
 		boost::scoped_ptr<Profiling::CodeProfiler> profilingWake;		// 0x144
 		boost::scoped_ptr<Profiling::CodeProfiler> profilingSleep;		// 0x148
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		typedef AssemblySet::iterator AssemblySetIt;
+		typedef AssemblySet::const_iterator CAssemblySetIt;
+		void stepAssembliesRecursiveWakePending();
+		void stepAssembliesWakePending();
+		//- void doContacts(ContactLists& contactLists);
+		void stepContacts(ContactList& contactList);
+		void stepAssembliesAwake();
+		void stepAssembliesSleepingChecking();
+		static float highVelocityContact();
+		void wakeAssemblies(AssemblySet& wakeSet, int maxDepth, Sim::AssemblyState checkState);
+		void traverse(Assembly* assembly, std::deque<Assembly*>& aDeque, int maxDepth);
+		Sim::EdgeState computeContactState(bool assembliesMoving, bool inContact, bool canCollide, bool wasTouching);
+		bool edgeIsAwake(Edge* e);
+		bool atLeastOneAssemblyMoving(Assembly* a0, Assembly* a1);
+		bool shouldSleep(Assembly* a);
+		bool preventNeighborSleep(Assembly* a);
+		Sim::AssemblyState computeStateFromNeighbors(Assembly* a);
+		bool forceNeighborAwake(Assembly* a);
+		bool movingTooMuchToSleep(Assembly* a);
+		bool validate();
+		bool validateJoints();
+		int getMetric(IWorldStage::MetricType metricType);
+		void stepSleepStage(int worldStepId, int uiStepId, bool _throttling);
+		int numTouchingContacts();
+	// --- end of 2016 members ---
 	};
 
 	// The IndexArray template SleepStage.obj carries out of line:

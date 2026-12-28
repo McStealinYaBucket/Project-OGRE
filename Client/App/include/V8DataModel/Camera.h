@@ -1,171 +1,335 @@
-/* V8DataModel/Camera.h -- October 2013 (camera render-shape arc).
-   Evidence: C2 0x289114 (647B) member writes; coordinateFrame 0x28E09A
-   (11B; header-inline -- returns the +0x70 CF by reference); frustum
-   0x2898F0 (103B; 2-arg entry = the 3-arg body with -farPlane) +
-   frustum 0x28E146 (398B, 3-arg); nearPlaneZ 0x28DD74 (landed; const
-   -0.5); setCameraPanMode 0x288360 (landed; +0x1B8 store);
-   getImagePlaneDepth 0x28DD88 (41B, decl; body in Camera.cpp);
-   project 0x28DDB2 (342B, decl; body in Camera.cpp).
-   Member map (GCC offsets; MSVC layout DELTA -- member ORDER is the
-   invariant):
-     +0x64  rbx::signals::signal<void()>        (C2 ctor; name DELTA)
-     +0x68  rbx::signals::signal<void(bool)>    (C2 ctor; name DELTA)
-     +0x70  G3D::CoordinateFrame cf             (C2: lookAt(Vector3::zero())
-            then translation (0,20,20))
-     +0xA0  G3D::Matrix3                        (C2: Matrix3::identity(); name DELTA)
-     +0xC4  int (0)
-     +0xC8  int (0)
-     +0xCC  float (-5.0f)
-     +0xD0  G3D::CoordinateFrame preRenderTmpCFs[4]  (DELTA name; through +0x18C)
-     +0x190 int (0)
-     +0x194 float (-1.0f)
-     +0x198 int (0)
-     +0x19C int (0)
-     +0x1A0 int (0)
-     +0x1A4 float farPlane  (C2: 5000.0f)
-     +0x1A8 float fov       (C2: 0xFFFFFFFF bit pattern -- bubsurf5
-            dword_FB009C "f nan"; numeric_limits<float>::quiet_NaN would
-            bake 0xFFC00000, so the C2 init bit-casts the exact dword)
-     +0x1AC..+0x1B4  3-slot gap unmodeled in the C2 decode (queued DELTA)
-     +0x1B8 int cameraPanMode (0; landed member)
-     +0x1BC float zoom      (C2: 1.0f / (2.0f * tanf(fov * 0.5f)) -- NaN
-            via the fov)
-   DELTAs queued: the +0x64/+0x68 signal connect sites (the C2 call_once
-   dance) park with the camera-pan arc; the preRenderTmpCFs consumers
-   park with the viewports; the 4-slot top gap re-decodes then.
-
-   Method bodies live in Camera.cpp:
-     coordinateFrame      0x28E09A (11B) -> header-inline here (bare
-                          this+0x70 reference return in the binary).
-     frustum(rect)        0x2898F0 (103B) -> frustum(rect, -farPlane, out)
-                          with the out slot copied back (the binary
-                          negates farPlane through a sign-masked float).
-     frustum(rect, far, out) 0x28E146 (398B, const): resize(0,false)
-                          first; hasNanOrInf(cf) early-out; width/height
-                          from the rect; k = 0.5f/zoom; horizontalFov =
-                          ((width*k)/height*fov)/k (left-to-right);
-                          local Frustum(cf.translation, -column(2),
-                          column(1), 0.5f, -negatedFar, horizontalFov,
-                          fov); the copy into out.faceArray.
-
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/Camera.h */
+/* Camera.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
+#include "V8Tree/Service.h"
 
 #include "V8Tree/Instance.h"
-#include "rbx/signal.h"
-#include "G3D/CoordinateFrame.h"
-#include "G3D/Matrix3.h"
-#include "G3D/Rect2D.h"
+#include "decomp.h"
+#include "Util/G3DCore.h"
+#include "Util/HeartbeatInstance.h"
+#include <vector>
+#include "RbxG3D/Frustum.h"
 
 namespace RBX {
 
-	extern const char* const sCamera;
+class ICameraOwner;
+class CameraSubject;
+class ContactManager;
+class Primitive;
+class NavKeys;
+class Extents;
+class ModelInstance;
+class PartInstance;
+class HitTestFilter;
 
-	class Frustum;
+extern const char* const sCamera;
+class Camera	: public DescribedCreatable<Camera, Instance, sCamera, Reflection::ClassDescriptor::PERSISTENT_LOCAL>
+				, public HeartbeatInstance
+{
+public:
 
-	class Camera
-		: public DescribedCreatable<Camera, Instance, sCamera, Reflection::ClassDescriptor::PERSISTENT_LOCAL>
+	rbx::signal<void()> interpolationFinishedSignal;
+	rbx::signal<void(bool)> firstPersonTransitionSignal;
+
+	// Warning - these enums are part of the XML - only append
+	enum CameraType {	FIXED_CAMERA = 0,
+								ATTACH_CAMERA = 1,		// maintain fixed position and rotation w.r.t target coordinate frame
+								WATCH_CAMERA = 2,		// rotate to keep target in view
+								TRACK_CAMERA = 3,		// translate to keep target in view
+								FOLLOW_CAMERA = 4,		// rotate and translate to keep target in view
+								CUSTOM_CAMERA = 5,
+								LOCKED_CAMERA = 6,
+								NUM_CAMERA_TYPE = 7};
+	typedef enum {ZOOM_IN_OR_OUT, ZOOM_OUT_ONLY} ZoomType;
+	enum CameraMode
+    {
+		CAMERAMODE_CLASSIC			= 0,
+	    CAMERAMODE_LOCKFIRSTPERSON	= 1
+    };
+	enum CameraPanMode
 	{
-	public:
-		enum CameraType
-		{
-			FIXED_CAMERA = 0,
-			ATTACH_CAMERA = 1,
-			WATCH_CAMERA = 2,
-			TRACK_CAMERA = 3,
-			FOLLOW_CAMERA = 4,
-			CUSTOM_CAMERA = 5,
-			LOCKED_CAMERA = 6,
-		};
-
-		enum CameraPanMode
-		{
-			CAMERAPANMODE_CLASSIC = 0,
-			CAMERAPANMODE_EDGEBUMP = 1,
-		};
-
-		enum CameraMode
-		{
-			CAMERAMODE_CLASSIC = 0,
-			CAMERAMODE_LOCKFIRSTPERSON = 1,
-		};
-
-		// C2 0x289114 (647B) -- member map above; the explicit writes live
-		// in Camera.cpp (the DescribedCreatable chain runs first; the
-		// front signal/cf slots default-construct from the base path).
-		Camera();
-
-		// mac: 0x28DD74: near plane Z (constant -0.5).
-		double nearPlaneZ() const { return -0.5; }
-		// mac: 0x288360: set camera pan mode.
-		void setCameraPanMode(int mode) { cameraPanMode = mode; }
-
-		// mac: 0x28E09A (11B): the +0x70 frame, by reference -- the binary body
-		// is a bare this+0x70 return, so 2013 spells it header-inline.
-		// STUB: PLAYER 0x006b4820
-		// STUB: STUDIO 0x006f7fd0
-		const G3D::CoordinateFrame& coordinateFrame() const { return cf; }
-
-		// mac: 0x28DD88 (41B, const): the image-plane depth = rect height * zoom
-		// (the projection-scale denominator the billboard chain uses).
-		float getImagePlaneDepth(const G3D::Rect2D& rect) const;
-
-		// mac: 0x28DDB2 (342B): world -> screen.  Returns {halfW + camX*scale,
-		// halfH - camY*scale, scale} with scale = rect.height()*zoom/depth
-		// (depth = -(col2 . rel); cam-space via the rotation-column dots).
-		// Behind-plane projects to the +/- infinity corner keyed on the
-		// camera-space x/y signs.
-		G3D::Vector3 project(const G3D::Vector3& worldPoint,
-			const G3D::Rect2D& rect) const;
-
-		// mac: 0x2898F0 (103B): the 2-arg entry -- builds the 3-arg with
-		// -farPlane and returns the out slot by value.
-		RBX::Frustum frustum(const G3D::Rect2D& rect) const;
-		// mac: 0x28E146 (398B, const): the frustum build body (see Camera.cpp).
-		void frustum(const G3D::Rect2D& rect, float negatedFarPlane,
-			RBX::Frustum& out) const;
-
-	private:
-		rbx::signals::signal<void()> signalVoid;      // +0x64 (name DELTA)
-		rbx::signals::signal<void(bool)> signalBool;  // +0x68 (name DELTA)
-		G3D::CoordinateFrame cf;                      // +0x70
-		G3D::Matrix3 unknownA0;                       // +0xA0 (name DELTA)
-		int unknownC4;                                // +0xC4
-		int unknownC8;                                // +0xC8
-		float unknownCC;                              // +0xCC
-		G3D::CoordinateFrame preRenderTmpCFs[4];      // +0xD0..+0x18C
-		int unknown190;                               // +0x190
-		float unknown194;                             // +0x194
-		int unknown198;                               // +0x198
-		int unknown19C;                               // +0x19C
-		int unknown1A0;                               // +0x1A0
-		float farPlane;                               // +0x1A4
-		float fov;                                    // +0x1A8
-		// +0x1AC..+0x1B4 = 3 slots unmodeled in the C2 decode (queued).
-		int cameraPanMode;                            // +0x1B8
-		float zoom;                                   // +0x1BC
-
-	public:
-		RBX::Camera::CameraType getCameraType() const;
-		void setCameraType(RBX::Camera::CameraType value);
-		G3D::CoordinateFrame getCameraCoordinateFrame() const;
-		void setCameraCoordinateFrame(G3D::CoordinateFrame value);
-		G3D::CoordinateFrame getCameraFocus() const;
-		void setCameraFocus(G3D::CoordinateFrame value);
-		float getFieldOfViewDegrees() const;
-		void setFieldOfViewDegrees(float value);
-		RBX::Instance* getCameraSubjectInstanceDangerous() const;
-		void setCameraSubject(RBX::Instance* value);
-		void setRoll(float arg1);
-		float getRollSlow();
-		float getTiltSpeed();
-		float getPanSpeed();
-		void setCameraPanMode_reflected(RBX::Camera::CameraPanMode arg1);
-		bool zoom_2013(float arg1);
-		void panUnits(int arg1);
-		bool tiltUnits(int arg1);
-		void beginCameraInterpolation(G3D::CoordinateFrame arg1, G3D::CoordinateFrame arg2, float arg3);
+		CAMERAPANMODE_CLASSIC		= 0,
+		CAMERAPANMODE_EDGEBUMP		= 1,
 	};
 
-} // namespace RBX
+
+	static float	distanceDefault()			{return 36.0f;}		// grids
+	static float	distanceMin()				{return 0.5f;}		// down from 4.0
+	static float	distanceMax()				{return 1000.0f;}	
+	static float	distanceMaxCharacter()		{return 400.0f;}
+	static float	distanceMinOcclude()		{return 4.0f;}
+
+	static double	interpolationSpeed()		{return 5.0f;} // studs per second
+
+	static bool legalCameraCoord(const CoordinateFrame& c);
+
+	static float CameraKeyMoveFactor;
+	static float CameraMouseWheelMoveFactor;
+	static float CameraShiftKeyMoveFactor;
+
+	Camera();
+	~Camera() {}
+
+	// Yuck - called by Window code
+	void step(double elapsedTime);
+	void stepSubject();
+
+	void pushCameraHistoryStack();
+	std::pair<CoordinateFrame,CoordinateFrame> popCameraHistoryStack(bool backward);
+
+	void getHeadingElevationDistance(float& heading, float& elevation, float& distance);
+
+	bool isCharacterCamera() const;
+	bool isFirstPersonCamera() const;	// hack for now - this should be in CameraSubject?? discuss
+
+	bool isPartInFrustum(const PartInstance& part) const;
+	bool isPartVisibleFast(const PartInstance& part, const ContactManager& contactManager, const HitTestFilter* filter = NULL) const; // uses only one ray to do check (can have inaccurate results, but takes 1/4 the time)
+
+	bool isLockedToFirstPerson() const;
+
+	CameraSubject* getCameraSubject();
+	const CameraSubject* getConstCameraSubject() const;
+	Instance* getCameraSubjectInstanceDangerous() const;	// for reflection only
+	void setCameraSubject(Instance* newSubject);
+
+	void setCameraLerpGoals(const CoordinateFrame& cameraCoordValue, const CoordinateFrame& cameraFocusValue);
+
+	const CoordinateFrame& getCameraFocus() const { return cameraFocus; }
+	void setCameraFocus(const CoordinateFrame& value);	// sets camera focus and camera focus goal
+	void setCameraFocusWithoutPropertyChange(const CoordinateFrame& value);
+	void setCameraFocusOnly(const CoordinateFrame& value);		// sets camera focus
+	void setCameraFocusOnlyWithoutPropertyChange(const CoordinateFrame& value);
+	void setCameraFocusAndMaintainFocus(const CoordinateFrame& value, bool maintainFocusOnPoint);
+
+	const CoordinateFrame& getCameraCoordinateFrame() const  {return cameraCoord;}
+	void setCameraCoordinateFrame(const CoordinateFrame& value);
+
+	CoordinateFrame getRenderingCoordinateFrame() const;
+	CoordinateFrame getRenderingCoordinateFrameLua() { return getRenderingCoordinateFrame(); }
+
+	bool getHeadLocked() const {
+	STUB(0x7d000002);
+	return bool();
+}
+	void setHeadLocked(bool value);
+
+	CameraType getCameraType() const	{return cameraType;}
+	void setCameraType(CameraType value);
+
+	bool canZoom(bool inwards) const;
+	bool canTilt(int up) const;
+
+	// Cursor Control
+	void onMousePan(const Vector2& wrapMouseDelta);
+	void onMouseTrack(const Vector2& wrapMouseDelta);
+
+	// Zoom
+	bool zoom(float in);
+	bool setDistanceFromTarget(float newDistance);
+	bool setDistanceFromTarget(float newDistance, CoordinateFrame& newCameraPos, const CoordinateFrame& newCameraFocus);
+
+	bool zoomExtents();	// of the world
+	void zoomExtents(const ModelInstance* model, ZoomType zoomType);
+	void zoomExtents(const Extents& extents, ZoomType zoomType);
+
+	void lerpToExtents(const Extents& extents);
+
+	// Pan
+	void panRadians(float angle);
+	void panUnits(int units);
+	void panSpeedRadians(float tilt);
+	float getPanSpeed(void) { return panSpeed; }
+
+	// Tilt
+	bool tiltRadians(float up);
+	bool tiltUnits(int up);
+	void tiltSpeedRadians(float tilt);
+	float getTiltSpeed(void) { return tiltSpeed; }
+
+	// 
+	void setCameraPanMode(Camera::CameraPanMode mode);
+	Camera::CameraPanMode getCameraPanMode() const { return cameraPanMode; }
+
+	// LookAt
+	void lookAt(const Vector3& point, bool lerpCamera);
+	void setImageServerViewNoLerp(const CoordinateFrame& modelCoord);
+
+	// Fly
+	void doFly(const NavKeys& nav, int steps);
+
+	// Camera History
+	void stepCameraHistoryForward();
+	void stepCameraHistoryBackward();
+
+	// Util
+	static float getNewZoomDistance(float currentDistance, float in);
+    
+    bool hasClientPlayer() const;
+    
+	// Clipping plane, *not* imaging plane. Returns a negative z-value.
+	float nearPlaneZ() const;
+
+	// Returns a negative z-value.
+	inline float farPlaneZ() const {
+		return -5e3f;
+	}
+
+	inline float getFieldOfView() const {
+		return fieldOfView;
+	}
+	inline float getFieldOfViewDegrees() const {
+		return G3D::toDegrees(fieldOfView);
+	}
+	void setFieldOfViewDegrees(float value);
+
+	inline float getRoll() const{
+		return roll;
+	}
+	void setRoll(float value);
+	float getRollSlow();
+
+	// Taken from RbxCamera, a derivative of the G3D Camera.
+	// Returns the image plane depth, <I>s'</I>, given the current field
+	// of view for film of dimensions width x height.  See
+	// setImagePlaneDepth for a discussion of worldspace values width and height. 
+	float getImagePlaneDepth() const;
+
+	// Returns the Camera space width of the viewport.
+	float getViewportWidth() const;
+
+	// Returns the Camera space height of the viewport.
+	float getViewportHeight() const;
+
+	// Taken from RbxCamera, a derivative of the G3D Camera.
+	// Projects a world space point onto a width x height screen.  The
+	// returned coordinate uses pixmap addressing: x = right and y =
+	// down.  The resulting z value is <I>rhw</I>.
+	// If the point is behind the camera, Vector3::inf() is returned.
+	Vector3 project(const Vector3& point) const;
+	// 2013: the viewport is an argument (ViewportBillboarder)
+	Vector3 project(const Vector3& worldPoint, const Rect2D& rect) const;
+	float getImagePlaneDepth(const Rect2D& rect) const;
+	shared_ptr<const Reflection::Tuple> projectLua(Vector3 point);
+	shared_ptr<const Reflection::Tuple> projectViewportLua(Vector3 point);
+
+	// Taken from RbxCamera, a derivative of the G3D Camera.
+	// Returns the world space ray passing through the center of pixel
+	// (x, y) on the image plane.  The pixel x and y axes are opposite
+	// the 3D object space axes: (0,0) is the upper left corner of the screen.
+	// They are in viewport coordinates, not screen coordinates.
+	// Integer (x, y) values correspond to
+	// the upper left corners of pixels.  If you want to cast rays
+	// through pixel centers, add 0.5 to x and y.        
+	RbxRay worldRay(float x, float y, float depth = 0.0f) const;
+	RbxRay worldRayLua(float x, float y, float depth);
+	RbxRay worldRayViewportLua(float x, float y, float depth);
+
+	// Taken from RbxCamera, a derivative of the G3D Camera.
+	// Returns the world space view frustum, which is a truncated pyramid describing
+	// the volume of space seen by this camera.
+	void frustum(const float farPlaneZ, RBX::Frustum& fr) const;
+
+	RBX::Frustum frustum() const;
+
+	const CoordinateFrame& coordinateFrame() const;
+
+	Vector2int16 getViewport() const {
+	STUB(0x7d000001);
+	return Vector2int16();
+}
+	void setViewport(Vector2int16 newViewport);
+
+	// Calculates the dot product of camera direction and point. Useful for 
+	// half space test or getting angle between the 2
+	float dot(const Vector3& point) const;
+
+	void beginCameraInterpolation(CoordinateFrame endPos, CoordinateFrame endFocus, float duration);
+
+	Vector4 projectPointToScreen(const Vector3& point) const;
+
+
+private:
+	typedef DescribedCreatable<Camera, Instance, sCamera, Reflection::ClassDescriptor::PERSISTENT_LOCAL> Super;
+
+	enum CameraInterpolation
+	{
+		CAM_INTERPOLATION_CONSTANT_TIME,
+		CAM_INTERPOLATION_CONSTANT_SPEED,
+		CAM_INTERPOLATION_NONE,
+	};
+
+	void updateFocus();
+
+	bool isEditMode() const;
+	bool characterZoom(float in);
+	bool nonCharacterZoom(float in);
+
+	void tryZoomExtents(const Extents& extents);
+
+	float cameraToFocusDistance() const {
+		return (cameraCoord.translation - cameraFocus.translation).magnitude();
+	}
+
+	void setHeadingElevationDistance(float heading, float elevation, float distance);
+
+	// Instance
+	/*override*/ bool askSetParent(const Instance* instance) const;
+	/*override*/ void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider) {
+		Super::onServiceProvider(oldProvider, newProvider);
+		onServiceProviderHeartbeatInstance(oldProvider, newProvider);		// hooks up heartbeat
+	}
+
+	void fixedSpeedInterpolateCamera(double elapsedTime);
+
+	void zoomOut(CoordinateFrame& cameraPos, CoordinateFrame& cameraFocus, float currentFocusToCameraDistance);
+
+	Matrix4 getProjectionPerspective() const;
+
+	void stopInterpolation();
+    void signalInterpolationDone();
+
+	// HeartbeatInstance
+	/*override*/ void onHeartbeat(const Heartbeat& event);
+
+	CameraInterpolation			camInterpolation;
+
+	CoordinateFrame				cameraCoord;				// Where is the camera
+	CoordinateFrame				cameraFocus;				// Looking at what?
+	CoordinateFrame				cameraCoordGoal;			// Where we want to be (used for camera transitions)
+	CoordinateFrame				cameraFocusGoal;			// Where we want to look (used for camera transitions)
+	CoordinateFrame				cameraCoordPrev;			// Where we used to be (used for camera interpolation)
+	CoordinateFrame				cameraFocusPrev;			// Where we used to look (used for camera interpolation)
+	float						interpolationDuration;		// Time in seconds to interpolate position and focus; < 0 for constant speed interpolation
+	mutable float				interpolationTime;			// Time in seconds that we have been doing the current interpolation
+
+
+	CameraType					cameraType;	
+	shared_ptr<Instance>		cameraSubject;				// Guaranteed to be a CameraSubject
+	float						unk1a8;						// 0x1a8 (STUDIO ctor 0x006ff1a0)
+	float						fieldOfView;
+	float						roll;
+
+
+	float						panSpeed;
+	float						tiltSpeed;
+
+	CameraPanMode				cameraPanMode;
+
+	// The image plane depth corresponding to a vertical field of 
+	// view, where the film size is 1x1.  
+	float						imagePlaneDepth;
+	bool						hasFocalObject;
+
+	ICameraOwner*				getCameraOwner();
+
+	std::vector< std::pair<CoordinateFrame,CoordinateFrame> >	cameraHistoryStack;
+	int	currentCameraHistoryPosition;
+	double lastHistoryPushTime;
+
+	public:	// 2013 has these too
+		void setCameraPanMode_reflected(RBX::Camera::CameraPanMode arg1);
+		bool zoom_2013(float arg1);
+	};
+
+}	// namespace RBX

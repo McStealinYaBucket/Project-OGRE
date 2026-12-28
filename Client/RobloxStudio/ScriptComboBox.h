@@ -1,0 +1,50 @@
+class ScriptComboBox;
+
+
+
+
+
+#pragma once
+
+
+#include <QComboBox>
+#include <QListWidgetItem>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

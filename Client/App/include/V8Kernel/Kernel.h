@@ -14,11 +14,15 @@
    Original file: Client/App/include/V8Kernel/Kernel.h (path inferred) */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
 #include "V8Kernel/IStage.h"
+#include "decomp.h"
 #include "G3D/Vector3.h"
 #include "Util/Profiling.h"
 #include "boost/scoped_ptr.hpp"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -104,6 +108,49 @@ namespace RBX {
 		boost::scoped_ptr<Profiling::CodeProfiler> profilingKernelConnectors;	// +44 ("Kernel Connectors")
 
 		friend class World;	// World::loadProfilers reads the two profilers
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		bool validateBody(Body* b);
+		void stepWorldFunnyPhysics(int worldStepId);
+		void stepFunnyPhysics(const Vector3& move);
+		void stepFunnyPhysicsBody(Body* b, const Vector3& move);
+		Point* searchForDuplicatePoint(Point* tempPoint);
+		Point* newPoint(class Body* _body, const Vector3& worldPos);
+		void report();
+		static void reportMemorySizes();
+		float connectorSpringEnergy() const;
+		float bodyPotentialEnergy()  const;
+		float bodyKineticEnergy()  const;
+		float totalEnergy()  const {
+			return connectorSpringEnergy() + bodyPotentialEnergy() + bodyKineticEnergy();
+			}
+		float totalKineticEnergy()  const {
+			return connectorSpringEnergy() + bodyKineticEnergy();
+			}
+		int numBodies() const			{return numFreeFallBodies() + numRealTimeBodies() + numJointBodies() + numContactBodies();}
+		int numBodiesMax() const		{return maxBodies;}
+		int numPoints()	const;
+		int numHumanoidConnectors() const;
+		int numRealTimeConnectors() const;
+		int numSecondPassConnectors() const;
+		int numBuoyancyConnectors() const;
+		int numContactConnectors() const;
+		inline int numIterations() const {return numLastIterations;}
+		inline int numMaxIterations() const {return numOfMaxIterations;}
+		inline float getSolverError() const {return error;}
+		inline float getMaxSolverError() const {return maxError;}
+		int fakeDeceptiveSolverIterations() const;
+		int fakeDeceptiveMatrixSize() const;
+		void setUsingPGSSolver(bool pgsOn) {
+	STUB(0x7d000090);
+}
+		bool getUsingPGSSolver() const {
+	STUB(0x7d00008f);
+	return bool();
+}
+		void dumpLog( bool enable ) {
+	STUB(0x7d00008e);
+}
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX

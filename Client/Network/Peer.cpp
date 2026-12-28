@@ -160,8 +160,8 @@ public:
 		bufferHealth = item->createChildItem("Send Buffer Health");
 	}
 
-	// FUNCTION: PLAYER 0x005ba060
-	// FUNCTION: STUDIO 0x0064bcc0
+	// STUB: PLAYER 0x005ba060
+	// STUB: STUDIO 0x0064bcc0
 	/*override*/ void update()
 	{
 		double dutyCycle = peer->rakDutyCycle.dutyCycle();
@@ -250,3 +250,33 @@ namespace RBX {
 }
 
 DECOMP_SIZE_ASSERT(RBX::Network::PacketReceiveJob, 0x230);
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "GetTime.h"
+#include "rbx/Log.h"
+#include "rbx/Debug.h"
+#include "V8DataModel/Stats.h"
+#include "util/ObscureValue.h"
+#include "util/standardout.h"
+
+#include "decomp.h"
+namespace RBX { namespace Network {
+void Peer::encryptDataPart(RakNet::BitStream& bitStream)
+{
+	STUB(0x7d00006d);
+}
+
+void Peer::decryptDataPart(RakNet::BitStream& inBitstream)
+{
+	STUB(0x7d00006c);
+}
+
+void Peer::setOutgoingKBPSLimit(int limit)
+{
+	if (limit<=0)
+		rakPeer->rawPeer()->SetPerConnectionOutgoingBandwidthLimit(0);
+	else
+		rakPeer->rawPeer()->SetPerConnectionOutgoingBandwidthLimit(1000 * G3D::iClamp(limit, 10, 10000));
+}
+}}
+// --- end of 2016 members ---

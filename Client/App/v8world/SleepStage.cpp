@@ -6,6 +6,8 @@
 #include "stdafx.h"
 
 #include "V8World/SleepStage.h"
+#include "FastLog.h"
+DYNAMIC_FASTFLAG(PGSWakeOtherAssemblyForJoints)
 #include "decomp.h"
 #include "V8World/SimulateStage.h"
 #include "V8World/Assembly.h"
@@ -36,8 +38,6 @@ namespace RBX {
 		, profilingSleep(new Profiling::CodeProfiler("Sleep"))
 	{
 	}
-
-
 
 
 
@@ -355,10 +355,10 @@ namespace RBX {
 
 
 
-
-
 	// stepJoints (batch222: :365 empty-scratch + per-j :372 gate;
 	// collect both-assemblies-unmoving joints, sleep them, clear).
+	// STUB: PLAYER 0x008e8360
+	// STUB: STUDIO 0x00a06590
 	void SleepStage::stepJoints()
 	{
 		Profiling::Mark mark(*profilingJointSleep, false);
@@ -445,6 +445,8 @@ namespace RBX {
 	}
 
 	// 2016 shape (external wake tickle; EA queued with the stepper).
+	// STUB: PLAYER 0x008e8300
+	// STUB: STUDIO 0x00a06530
 	void SleepStage::onExternalTickleAssembly(Assembly* assembly, bool recursive)
 	{
 		if (assembly->inPipeline()) {
@@ -460,8 +462,6 @@ namespace RBX {
 			}
 		}
 	}
-
-
 
 
 
@@ -667,10 +667,10 @@ namespace RBX {
 
 
 
-
-
 	// Single (batch257: stepping/touching IndexArrays + kernel + wake +
 	// signal; 2016 text).
+	// FUNCTION: PLAYER 0x008e8cc0
+	// FUNCTION: STUDIO 0x00a06ef0
 	void SleepStage::changeContactState(Contact* contact, Sim::EdgeState newState)
 	{
 		Sim::EdgeState currentState = contact->getEdgeState();
@@ -728,8 +728,6 @@ namespace RBX {
 
 
 
-
-
 	// Single (batch257: :743 currentState != newState; stepping-set
 	// erase (:751 num == 1) / insert (:756 ok); downstream vtbl+20/+16
 	// are onEdgeRemoving/onEdgeAdded (slot reconciliation, cf. IStage.h
@@ -737,6 +735,8 @@ namespace RBX {
 	// RUNTIME PROOF DEFERRED (standalone driver crashes pre-output --
 	// see section 159 log; proven with the World-integrated Sleep
 	// driver alongside the onEdge pair).
+	// STUB: PLAYER 0x008e7830
+	// STUB: STUDIO 0x00a05a60
 	void SleepStage::changeJointState(Joint* joint, Sim::EdgeState newState)
 	{
 		Sim::EdgeState currentState = joint->getEdgeState();
@@ -1016,3 +1016,332 @@ namespace RBX {
 
 
 }
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "V8Kernel/Constants.h"
+#include "rbx/Debug.h"
+#include "rbx/Profiler.h"
+#include "V8Kernel/Kernel.h"
+#include "decomp.h"
+namespace RBX {
+/*
+Wake up events:
+
+RECURSIVE
+	STEPPING -> TOUCHING (touch event)	*High Velocity
+	Explosion
+
+NON-RECURSIVE
+	STEPPING -> TOUCHING (touch event)	*Low Velocity
+	TOUCHING -> STEPPING
+	RotateJoint:				
+	Humanoid on Floor:			
+	Gyro applying different Force
+*/
+
+// Stock params:  size ==20, skip==8, tolerance = 0.1
+
+
+float SleepStage::highVelocityContact()		{return 1.0;}
+
+bool SleepStage::validateJoints()
+{
+	STUB(0x7d00001e);
+	return bool();
+}
+
+bool SleepStage::validate()
+{
+	for (AssemblySetIt aIt = awake.begin(); aIt != awake.end(); ++aIt) 
+	{
+		Assembly* assembly = *aIt;
+		RBXASSERT(assembly->getAssemblyState() == Sim::AWAKE);
+
+		const G3D::Array<Edge*>& edges = assembly->getAssemblyEdges();
+		for (int i = 0; i < edges.size(); ++i)
+		{
+			Edge* e = edges[i];
+			if (e->inOrDownstreamOfStage(this)) {
+				if (!edgeIsAwake(e)) {
+					return false;
+				}
+				RBXASSERT(edgeIsAwake(e));				
+			}
+		}
+	}
+	return true;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////
+//
+//
+// 240 Hz
+//
+// STUB: PLAYER 0x008e9d90
+// STUB: STUDIO 0x00a07fc0
+void SleepStage::stepSleepStage(int worldStepId, int _longStepId, bool _throttling)
+{
+	STUB(0x7d00001d);
+}
+
+//- void SleepStage::doContacts(ContactLists& contactLists)
+//- {
+//- STUB(0x7d00001c);
+//- }
+
+void SleepStage::stepAssembliesRecursiveWakePending()
+{
+    RBXPROFILER_SCOPE("Physics", "stepAssembliesRecursiveWakePending");
+
+	wakeAssemblies(recursiveWakePending, 8, Sim::RECURSIVE_WAKE_PENDING);
+}
+
+void SleepStage::stepAssembliesWakePending()
+{
+    RBXPROFILER_SCOPE("Physics", "stepAssembliesWakePending");
+
+	wakeAssemblies(wakePending, 0, Sim::WAKE_PENDING);
+}
+
+// STUB: PLAYER 0x008e9a40
+// STUB: STUDIO 0x00a07c70
+void SleepStage::wakeAssemblies(AssemblySet& wakeSet, int maxDepth, Sim::AssemblyState checkState)
+{
+	RBX::Profiling::Mark mark(*profilingWake, false);
+	RBXASSERT_IF_VALIDATING(validate());
+
+	std::deque<Assembly*> aDeque;
+
+	recursivePassId++;
+
+	for (AssemblySetIt it = wakeSet.begin(); it != wakeSet.end(); ++it) 
+	{
+		Assembly* a = *it;
+		RBXASSERT(a->getAssemblyState() == checkState);
+		RBXASSERT(a->getRecursiveDepth() == -1);
+		a->setRecursivePassId(recursivePassId);
+		a->setRecursiveDepth(0);
+		aDeque.push_back(a);
+	}
+
+	while (!aDeque.empty())
+	{
+		Assembly* a = aDeque.front();
+		aDeque.pop_front();
+		RBXASSERT(a->getRecursivePassId() == recursivePassId);
+		RBXASSERT(a->getRecursiveDepth() >= 0);
+		RBXASSERT(a->getRecursiveDepth() <= maxDepth);
+		traverse(a, aDeque, maxDepth);
+		a->setRecursiveDepth(-1);	// done - should never visit again because recursivePassId is == recursivePassId;
+	}
+
+	externalRecursiveWake = false;	// reset this;
+
+	RBXASSERT_IF_VALIDATING(validate());
+}
+
+bool SleepStage::atLeastOneAssemblyMoving(Assembly* a0, Assembly* a1)
+{
+	return (a0->getAssemblyIsMovingState() || a1->getAssemblyIsMovingState());
+}
+
+// STUB: PLAYER 0x008e9170
+// STUB: STUDIO 0x00a073a0
+void SleepStage::stepContacts(ContactList& contacts)
+{
+	STUB(0x7d00001b);
+}
+
+// STUB: PLAYER 0x008e8620
+// STUB: STUDIO 0x00a06850
+void SleepStage::stepAssembliesAwake()
+{
+	RBX::Profiling::Mark mark(*profilingWake, false);
+	RBXASSERT(toDeep.empty());
+	RBXASSERT(toSleepingChecking.empty());
+
+	for (AssemblySetIt it = awake.begin(); it != awake.end(); ++it) 
+	{
+		Assembly* assembly = *it;
+		RBXASSERT(assembly->getAssemblyState() == Sim::AWAKE);
+
+		bool notThrottlingThisAssembly = !(throttling && assembly->getCanThrottle());
+
+		if (notThrottlingThisAssembly && assembly->sampleAndNotMoving())
+		{
+			switch (computeStateFromNeighbors(assembly))
+			{
+			case Sim::AWAKE:					break;
+			case Sim::SLEEPING_CHECKING:		toSleepingChecking.push_back(assembly); break;
+			case Sim::SLEEPING_DEEPLY:			toDeep.push_back(assembly);	break;
+            default:
+                break;
+			}
+		}
+	}
+
+	changeAssemblyState(toDeep, Sim::SLEEPING_DEEPLY);
+	changeAssemblyState(toSleepingChecking, Sim::SLEEPING_CHECKING);
+
+	toDeep.resize(0);
+	toSleepingChecking.resize(0);
+}
+
+// STUB: PLAYER 0x008e8930
+// STUB: STUDIO 0x00a06b60
+void SleepStage::stepAssembliesSleepingChecking()
+{
+	RBX::Profiling::Mark mark(*profilingSleep, false);
+	RBXASSERT(toWake.empty());
+	RBXASSERT(toDeep.empty());
+
+	for (AssemblySetIt it = sleepingChecking.begin(); it != sleepingChecking.end(); ++it) 
+	{
+		Assembly* assembly = *it;
+		RBXASSERT(assembly->getAssemblyState() == Sim::SLEEPING_CHECKING);
+
+		switch (computeStateFromNeighbors(assembly))
+		{
+		case Sim::AWAKE:					toWake.push_back(assembly);	break;
+		case Sim::SLEEPING_DEEPLY:			toDeep.push_back(assembly);	break;
+		case Sim::SLEEPING_CHECKING:		break;
+        default:
+            break;
+		}
+	}
+
+	changeAssemblyState(toWake, Sim::WAKE_PENDING);
+	changeAssemblyState(toDeep, Sim::SLEEPING_DEEPLY);
+
+	toWake.resize(0);
+	toDeep.resize(0);
+}
+
+////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////
+
+
+// STUB: PLAYER 0x008e9820
+// STUB: STUDIO 0x00a07a50
+void SleepStage::traverse(Assembly* assembly, std::deque<Assembly*>& aDeque, int maxDepth)
+{
+	Sim::AssemblyState state = assembly->getAssemblyState();
+	int currentDepth = assembly->getRecursiveDepth();
+
+	if (state != Sim::ANCHORED) 
+	{
+		if (state != Sim::AWAKE) {
+			changeAssemblyState(assembly, Sim::AWAKE);
+		}
+
+		// edges that have both assemblies sleeping
+		const G3D::Array<Edge*>& edges = assembly->getAssemblyEdges();
+		for (int i = 0; i < edges.size(); ++i)
+		{
+			Edge* e = edges[i];
+			RBXASSERT(e->inPipeline());
+			if (e->inOrDownstreamOfStage(this)) 
+			{
+				wakeEdge(e);
+				if (isAffecting(e))	
+				{
+					Assembly* other = assembly->otherAssembly(e);
+					bool visited = (other->getRecursivePassId() == recursivePassId);
+					if (currentDepth <  maxDepth) 
+					{
+						bool pushThrough = externalRecursiveWake ? true : (other->getAssemblyState() != Sim::AWAKE);
+						
+						if (pushThrough && !visited)
+						{
+							RBXASSERT(other->getRecursiveDepth() == -1);
+							other->setRecursivePassId(recursivePassId);	// if not visited, visit at next depth level
+							other->setRecursiveDepth(currentDepth + 1);
+							aDeque.push_back(other);
+						}
+					}
+					// If not doing a recursive wake, then set the other assembly if this edge is a Joint to be awakened.
+					// This fixes PGS based models with joints that don't wake up due to the inherent stability of PGS.
+					else if (DFFlag::PGSWakeOtherAssemblyForJoints && 
+							 getKernel()->getUsingPGSSolver() &&
+							 e->getEdgeType() == Edge::JOINT && !visited)
+					{
+						RBXASSERT(other->getRecursiveDepth() == -1);
+						other->setRecursivePassId(recursivePassId);
+						other->setRecursiveDepth(other->getRecursiveDepth() + 1);
+						aDeque.push_back(other);
+					}
+					else 
+					{
+						if (other->getAssemblyState() == Sim::SLEEPING_DEEPLY) 
+						{		// on the fringe, start checking...
+							changeAssemblyState(other, Sim::SLEEPING_CHECKING);
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+/*
+						assembliesMoving						assembliesNotMoving
+						canCollide			!canCollide			canCollide			!canCollide
+wasTouching
+	inContact			CONTACTING			STEPPING			CONTACTING_SLEEPING	SLEEPING
+
+	outOfContact		STEPPING			STEPPING			SLEEPING			SLEEPING
+
+wasStepping (!touching)
+	inContact			CONTACTING			STEPPING			SLEEPING			SLEEPING
+	
+	outOfContact		STEPPING			STEPPING			SLEEPING			SLEEPING
+*/
+
+
+Sim::EdgeState SleepStage::computeContactState(bool assembliesMoving, bool inContact, bool canCollide, bool wasTouching)
+{
+	if (assembliesMoving) {
+		if (inContact && canCollide) {
+			return Sim::CONTACTING;
+		}
+		else {
+			return Sim::STEPPING;
+		}
+	}
+	else {
+		if (wasTouching && inContact && canCollide) {
+			return Sim::CONTACTING_SLEEPING;
+		}
+		else {
+			return Sim::SLEEPING;
+		}
+	}
+}
+
+bool SleepStage::edgeIsAwake(Edge* e)
+{
+	Sim::EdgeState state = e->getEdgeState();
+	return ((state == Sim::STEPPING) || (state == Sim::CONTACTING));
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////
+
+// STUB: PLAYER 0x008e6aa0
+// STUB: STUDIO 0x00a04da0
+Sim::AssemblyState SleepStage::computeStateFromNeighbors(Assembly* assembly)
+{
+	STUB(0x7d00001a);
+	return Sim::AssemblyState();
+}
+
+// STUB: PLAYER 0x008e6bd0
+// STUB: STUDIO 0x00a04ed0
+int SleepStage::getMetric(IWorldStage::MetricType metricType)
+{
+	STUB(0x7d000019);
+	return int();
+}
+}
+// --- end of 2016 members ---

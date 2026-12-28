@@ -57,7 +57,6 @@ namespace RBX
 	class Camera;
 	class ContentId;
 	class I3DLinearFunc;
-	class TextureProxyBase;
 	class ViewportBillboarder;
 
 	class AdornBillboarder : public Adorn
@@ -83,23 +82,8 @@ namespace RBX
 		// mac: 0x821F12 (7B, slot 0 = the Adorn +0x00 head override): xor
 		// eax, eax -- a constant null; the camera flows through the
 		// VP's update instead.
-		virtual Camera* getCamera() const;
+		virtual const Camera* getCamera() const;
 
-		// --- the Adorn prim-slot overrides (naming DELTA (1): the
-		// binary's own-named twins are below) ---
-		virtual Rect get2DExtents();
-		virtual void drawRectangle(const Rect& rect, float lineWidth,
-			const G3D::Color4& color)
-		{
-			// slot 12 twin (AB::outlineRect2d 0x820E0E, 954B): the real
-			// body is parked with the render arcs.
-			(void)rect; (void)lineWidth; (void)color;
-		}
-		virtual void fillRectangle(const Rect& rect, const G3D::Color4& color)
-		{
-			// slot 16 twin (AB::rect2d(rect,color) 0x820CB2, 84B): parked.
-			(void)rect; (void)color;
-		}
 		// mac: 0x822044 (145B): vp->isValid gates the drawFont2DImpl delegate;
 		// the binary delegates on the adorn member's slot 20, our Adorn
 		// declares no such slot, so the call routes through the AB's own
@@ -122,47 +106,23 @@ namespace RBX
 		// STUB: PLAYER 0x009d56c0
 		// STUB: STUDIO 0x00aa1f90
 		virtual void line2d(const G3D::Vector2& p0, const G3D::Vector2& p1,
-			const G3D::Color4& color) const
+			const G3D::Color4& color)
 		{
 			(void)p0; (void)p1; (void)color;
 		}
 
-		virtual void outlineRect2d(const G3D::Rect2D& rect, float lineWidth,
-			const G3D::Color4& color) const
+		virtual void outlineRect2d(const G3D::Rect2D& rect, float lineWidth, const G3D::Color4& color);
+		// STUB: STUDIO 0x00aa1fa0
+		virtual void outlineRect2d(const G3D::Rect2D& rect, float lineWidth, const G3D::Color4& color,
+			const G3D::Rect2D& clipRect)
 		{
-			// mac: 0x820E0E (954B): parked with the render arcs.
-			(void)rect; (void)lineWidth; (void)color;
 		}
-		virtual void outlineRect2d(const G3D::Rect2D& rect, float lineWidth,
-			const G3D::Color4& color, const G3D::Rect2D& clipRect) const
-		{
-			(void)rect; (void)lineWidth; (void)color; (void)clipRect;
-		}
-
-		virtual void rect2d(const G3D::Rect2D& rect, const G3D::Rect2D& clipRect,
-			const G3D::Color4& color) const
-		{
-			// mac: 0x8208AC (87B): parked with the render arcs.
-			(void)rect; (void)clipRect; (void)color;
-		}
-		virtual void rect2d(const G3D::Rect2D& rect, const G3D::Rect2D& clipRect,
-			const G3D::Vector2& p0, const G3D::Vector2& p1,
-			const G3D::Color4& color) const
-		{
-			// mac: 0x820904 (942B): parked with the render arcs.
-			(void)rect; (void)clipRect; (void)p0; (void)p1; (void)color;
-		}
-		virtual void rect2d(const G3D::Rect2D& rect, const G3D::Color4& color) const
-		{
-			// mac: 0x820CB2 (84B): parked with the render arcs.
-			(void)rect; (void)color;
-		}
-		virtual void rect2d(const G3D::Rect2D& rect, const G3D::Vector2& p0,
-			const G3D::Vector2& p1, const G3D::Color4& color) const
-		{
-			// mac: 0x820D06 (54B): parked with the render arcs.
-			(void)rect; (void)p0; (void)p1; (void)color;
-		}
+		virtual void rect2d(const G3D::Rect2D& rect, const G3D::Rect2D& clipRect, const G3D::Color4& color);
+		virtual void rect2d(const G3D::Rect2D& rect, const G3D::Rect2D& clipRect, const G3D::Vector2& texul,
+			const G3D::Vector2& texbr, const G3D::Color4& color);
+		virtual void rect2d(const G3D::Rect2D& rect, const G3D::Color4& color);
+		virtual void rect2d(const G3D::Rect2D& rect, const G3D::Vector2& texul, const G3D::Vector2& texbr,
+			const G3D::Color4& color);
 
 		// STUB: PLAYER 0x009d56e0
 		// STUB: STUDIO 0x00aa1fb0
@@ -170,8 +130,7 @@ namespace RBX
 			float fontSize, Text::Font font, const G3D::Vector2& scale) const
 		{
 			// mac: 0x822002 (66B): parked with the render arcs.
-			(void)text; (void)fontSize; (void)font; (void)scale;
-			return G3D::Vector2(0.0f, 0.0f);
+			return adorn->get2DStringBounds(text, fontSize, font, scale);
 		}
 
 		// STUB: PLAYER 0x009d5720
@@ -262,11 +221,7 @@ namespace RBX
 		// STUB: PLAYER 0x009d3b20
 		// STUB: STUDIO 0x00aa03f0
 		virtual void convexPolygon2d(const G3D::Vector2* points, int count,
-			const G3D::Color4& color, int b) const
-		{
-			// mac: 0x820D3C (209B): parked with the render arcs.
-			(void)points; (void)count; (void)color; (void)b;
-		}
+			const G3D::Color4& color, int b);
 		virtual void extrusion(I3DLinearFunc* f0, int i0, I3DLinearFunc* f1,
 			int i1, const G3D::Color4& color, bool b0, bool b1)
 		{
@@ -279,9 +234,9 @@ namespace RBX
 		// vtable+0x88; our Adorn declares no such slot -- stub (DELTAs (2)).
 		// STUB: PLAYER 0x009d5b10
 		// STUB: STUDIO 0x00aa23e0
-		virtual unsigned int getRenderCaps() const
+		virtual const RenderCaps* getRenderCaps() const
 		{
-			return 0;
+			return adorn->getRenderCaps();
 		}
 
 		// object members (binary order; the Adorn base ends at +0x1C):

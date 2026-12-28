@@ -13,6 +13,7 @@
    Instance is 0x60 (Diagnostics::Countable<Player> sits at 0x60 as an empty base). */
 
 #pragma once
+#include "V8Tree/Service.h"
 
 #include "Util/SystemAddress.h"
 #include "V8Tree/Instance.h"
@@ -25,8 +26,13 @@
 #include <list>
 #include "V8DataModel/Camera.h"
 #include "V8DataModel/ModelInstance.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
+// wave 25 fwd
+class DataModel; class Mouse; class Backpack; class SpawnLocation; class ModelInstance; class PartInstance; class Primitive; class Adorn; class ServiceProvider;
+
 	class ModelInstance;
 
 namespace Network {
@@ -239,6 +245,188 @@ namespace Network {
 		void setCameraMode(RBX::Camera::CameraMode value);
 	public:
 		void checkContextReadyToSpawnCharacter();
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void loadInsertPanel(DataModel* dataModel);
+		void fireWaitForDataReady();
+		static void LoadDataResultHelper(boost::weak_ptr<Player> weakPlayer, shared_ptr<const Reflection::ValueMap> result);
+		void loadDataResult(shared_ptr<const Reflection::ValueMap> result);
+		enum ChatFilterType {
+			CHAT_FILTER_WHITELIST,
+			CHAT_FILTER_BLACKLIST
+			};
+		void doFirstSpawnLocationCalculation(const ServiceProvider* serviceProvider, const std::string& preferedSpawnName);
+		void reportScriptSecurityError(const std::string& hash, const std::string& error, const std::string& stack);
+		void killPlayer();
+		shared_ptr<Mouse> getMouse() {
+	STUB(0x7d0000d7);
+	return shared_ptr<Mouse>();
+}
+		shared_ptr<const Reflection::ValueArray> loadList(std::string key);
+		void saveList(std::string key, shared_ptr<const Reflection::ValueArray> value);
+		shared_ptr<const RBX::Reflection::ValueMap> loadTable(std::string key);
+		void saveTable(std::string key, shared_ptr<const RBX::Reflection::ValueMap> value);
+		boost::shared_ptr<ModelInstance> getSharedCharacter() {
+	STUB(0x7d0000d6);
+	return boost::shared_ptr<ModelInstance>();
+}
+		ModelInstance* getCharacter() {return (ModelInstance*)character.get();}
+		const ModelInstance* getConstCharacter() const {return (const ModelInstance*)character.get();}
+		const SpawnLocation* getConstRespawnLocation() const {
+	STUB(0x7d0000d5);
+	return 0;
+}
+		SpawnLocation* getDangerousRespawnLocation() const {
+	STUB(0x7d0000d4);
+	return 0;
+}
+		void setRespawnLocation(SpawnLocation* value);
+		bool getAutoJumpEnabled() const {
+	STUB(0x7d0000d3);
+	return bool();
+}
+		void setAutoJumpEnabled(bool value);
+		const PartInstance* hasCharacterHead(CoordinateFrame& headPos) const;
+		void giveBuildTools();
+		void removeBuildTools();
+		void setAppearanceLoaded();
+		const Primitive* getConstCharacterRoot() const;
+		static void setAppearanceParent(weak_ptr<Player> player, weak_ptr<Instance> instance, bool equipped);
+		static void setGearParent(weak_ptr<Player> player, weak_ptr<Instance> instance, bool equipped);
+		void setGameSessionID(std::string value);
+		std::string getGameSessionID() {
+	STUB(0x7d0000d2);
+	return std::string();
+}
+		void setNameDisplayDistance(float value);
+		float getNameDisplayDistance() const		{
+	STUB(0x7d0000d1);
+	return float();
+}
+		void setHealthDisplayDistance(float value);
+		float getHealthDisplayDistance() const		{
+	STUB(0x7d0000d0);
+	return float();
+}
+		void setCameraMaxZoomDistance(float _cameraMaxZoomDistance);
+		float getCameraMaxZoomDistance() const		{
+	STUB(0x7d0000cf);
+	return float();
+}
+		void setCameraMinZoomDistance(float _cameraMinZoomDistance);
+		float getCameraMinZoomDistance() const		{
+	STUB(0x7d0000ce);
+	return float();
+}
+		void setDevEnableMouseLockOption(bool setting);
+		bool getDevEnableMouseLockOption() const		{
+	STUB(0x7d0000cd);
+	return bool();
+}
+		//- void setDevTouchCameraMode(StarterPlayerService::DeveloperTouchCameraMovementMode setting);
+//- StarterPlayerService::DeveloperTouchCameraMovementMode getDevTouchCameraMode() const		{
+//- STUB(0x7d0000cc);
+//- return StarterPlayerService::DeveloperTouchCameraMovementMode();
+//- }
+		//- void setDevComputerCameraMode(StarterPlayerService::DeveloperComputerCameraMovementMode setting);
+//- StarterPlayerService::DeveloperComputerCameraMovementMode getDevComputerCameraMode() const		{
+//- STUB(0x7d0000cb);
+//- return StarterPlayerService::DeveloperComputerCameraMovementMode();
+//- }
+		//- void setDevCameraOcclusionMode(StarterPlayerService::DeveloperCameraOcclusionMode setting);
+//- StarterPlayerService::DeveloperCameraOcclusionMode getDevCameraOcclusionMode() const		{
+//- STUB(0x7d0000ca);
+//- return StarterPlayerService::DeveloperCameraOcclusionMode();
+//- }
+		//- void setDevTouchMovementMode(StarterPlayerService::DeveloperTouchMovementMode setting);
+//- StarterPlayerService::DeveloperTouchMovementMode getDevTouchMovementMode() const		{
+//- STUB(0x7d0000c9);
+//- return StarterPlayerService::DeveloperTouchMovementMode();
+//- }
+		//- void setDevComputerMovementMode(StarterPlayerService::DeveloperComputerMovementMode setting);
+//- StarterPlayerService::DeveloperComputerMovementMode getDevComputerMovementMode() const		{
+//- STUB(0x7d0000c8);
+//- return StarterPlayerService::DeveloperComputerMovementMode();
+//- }
+		void updateSimulationRadius(float value);
+		float getSimulationRadius() const {return simulationRadius;}
+		float getMaxSimulationRadius() const {return maxSimulationRadius;}
+		CoordinateFrame getCloudEditCameraCoordinateFrame() const {
+	STUB(0x7d0000c7);
+	return CoordinateFrame();
+}
+		void setCloudEditCameraCoordinateFrame(const CoordinateFrame& cframe);
+		std::string getOsPlatform() const {return osPlatform;}
+		void rebuildBackpack();
+		void rebuildPlayerScripts();
+		void createPlayerGui();
+		Backpack* getPlayerBackpack();
+		const Backpack* getConstPlayerBackpack() const;
+		void luaJumpCharacter();
+		void luaMoveCharacter(Vector2 walkDirection, float maxWalkDelta);
+		void move(Vector3 walkVector, bool relativeToCamera);
+		void removeCharacterAppearance();
+		void loadCharacterAppearance(bool blockingCall);
+		static void onLocalPlayerNotIdle(RBX::ServiceProvider* serviceProvider);
+		void renderDPhysicsRegion(Adorn* adorn);
+		void renderStreamedRegion(Adorn* adorn);
+		void renderPartMovementPath(Adorn* adorn);
+		static bool physicsOutBandwidthExceeded(const RBX::Instance* context);
+		static double getNetworkBufferHealth(const RBX::Instance* context);
+		void addToLoadingInstances(int newInstances) {
+	STUB(0x7d0000c6);
+}
+		void removeFromLoadingInstances(int oldInstances) {
+	STUB(0x7d0000c5);
+}
+		int getLoadingInstances() {
+	STUB(0x7d0000c4);
+	return int();
+}
+		bool getAppearanceDidLoadNonConst() { return appearanceDidLoad; }
+		void setAppearanceDidLoad(bool value);
+		bool getCharacterAppearanceLoaded() const {
+	STUB(0x7d0000c3);
+	return bool();
+}
+		void setCharacterAppearanceLoaded(bool value);
+		void getFriendsOnline(int maxFriends, boost::function<void(shared_ptr<const Reflection::ValueArray>)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void loadChatInfo();
+		bool isChatInfoValid() const;
+		ChatFilterType getChatFilterType() const;
+		void setChatInfo(ChatFilterType filterType);
+		//- void handleTeleportInternalSignal(TeleportService::TeleportState teleportState, shared_ptr<const Reflection::ValueTable> teleportInfo, shared_ptr<Instance> customLoadingGUI);
+		//- void handleTeleportSignalBackend(TeleportService::TeleportState teleportState);
+		//- const RakNet::SystemAddress& getRemoteAddress() const;
+		const SystemAddress getRemoteAddressAsRbxAddress() const;
+		//- void setRemoteAddress(const RakNet::SystemAddress& address);
+		//- void onTeleport(TeleportService::TeleportState teleportState, int placeId, std::string instanceIdOrSpawnName);
+		//- void onTeleportInternal(TeleportService::TeleportState teleportState, shared_ptr<const Reflection::ValueTable> teleportInfo, shared_ptr<Instance> customLoadingGUI = shared_ptr<Instance>());
+		bool getTeleported() const {
+	STUB(0x7d0000c2);
+	return bool();
+}
+		bool getTeleportedIn() const {
+	STUB(0x7d0000c1);
+	return bool();
+}
+		void setTeleportedIn(bool value);
+		int getFollowUserId() const {
+	STUB(0x7d0000c0);
+	return int();
+}
+		void setFollowUserId(int followUserId) {
+	STUB(0x7d0000bf);
+}
+		void loadStarterGear();
+		void destroy();
+		//- void setupHumanoid(shared_ptr<Humanoid> humanoid);
+		void characterChildAdded(shared_ptr<Instance> child);
+		static void calculateNextSpawnLocationHelper(
+			weak_ptr<Player>& weakPlayer, const ServiceProvider* serviceProvider);
+		void calculateNextSpawnLocation(const ServiceProvider* serviceProvider);
+		//- SpawnData calculateSpawnLocation(const std::string& preferedSpawnName);
+		static void loadChatInfoInternal(weak_ptr<Player> weakPlayer);
+	// --- end of 2016 members ---
 	};
 
 } // namespace Network

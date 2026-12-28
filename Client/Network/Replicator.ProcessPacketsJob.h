@@ -6,6 +6,8 @@
 #include "Replicator.h"
 #include "V8DataModel/NetworkSettings.h"
 #include "decomp.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 namespace Network {
@@ -15,8 +17,8 @@ class Replicator::ProcessPacketsJob : public ReplicatorJob
 	rbx::atomic<int> isAwake;                          // 0x220 Replicator::disableProcessPackets 0x00581d30
 public:
 	// 2013: no dm member and no cyclic-executive setup (2016). Assert on line 23.
-	// FUNCTION: PLAYER 0x00598e00
-	// FUNCTION: STUDIO 0x0063bef0
+	// STUB: PLAYER 0x00598e00
+	// STUB: STUDIO 0x0063bef0
 	ProcessPacketsJob(Replicator& replicator)
 		: ReplicatorJob("Net ProcessPackets", replicator, DataIn)
 	{
@@ -57,6 +59,13 @@ private:
 		STUB(0x0059eab0);
 		return TaskScheduler::Stepped;
 	}
+
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void wake() { 
+			if (!isAwake.compare_and_swap(1, 0)) 
+			RBX::TaskScheduler::singleton().reschedule(shared_from_this());
+			}
+	// --- end of 2016 members ---
 };
 
 } // namespace Network

@@ -1,39 +1,28 @@
-/* App/v8datamodel/Mouse.cpp -- October 2013 STUB. TODO: full decompile. */
-
+/* Mouse.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 
 #include "V8DataModel/Mouse.h"
-
-namespace RBX {
-	const char* const sMouse = "Mouse";
-}
-
-using namespace RBX;
-
-REFLECTION_BEGIN();
-REFLECTION_END();
-
-// Class registrar (see Instance.cpp/Service.cpp note).
-namespace RBX {
-
-}
-
-#include "V8DataModel/GuiService.h"
-#include "V8DataModel/InputObject.h"
+#include "V8DataModel/Workspace.h"
 #include "V8DataModel/MouseCommand.h"
-#include "V8DataModel/UserInputService.h"
+#include "V8DataModel/PartInstance.h"
+#include "V8DataModel/Filters.h"
+#include "V8DataModel/GuiService.h"
+#include "v8datamodel/UserInputService.h"
+#include "Util/UIEvent.h"
 #include "V8Tree/Service.h"
 #include "decomp.h"
-// Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
-// the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8DataModel/PVInstance.h"
-#include "V8DataModel/PartInstance.h"
+#include "decomp.h"
+
+
+// Reflection descriptors, from the 2013 initializers
 namespace RBX {
 static Reflection::PropDescriptor<Mouse, G3D::CoordinateFrame> desc_Hit("Hit", "Data", &Mouse::getHit, NULL);
 static Reflection::PropDescriptor<Mouse, G3D::CoordinateFrame> dep_Hit("hit", "Data", &Mouse::getHit, NULL, Reflection::PropertyDescriptor::Attributes::deprecated(desc_Hit, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING));
 static Reflection::PropDescriptor<Mouse, G3D::CoordinateFrame> desc_Origin("Origin", "Data", &Mouse::getOrigin, NULL);
 static Reflection::PropDescriptor<Mouse, RBX::RbxRay> desc_UnitRay("UnitRay", "Data", &Mouse::getUnitRay, NULL);
-static Reflection::RefPropDescriptor<Mouse, RBX::PVInstance> desc_TargetFilter("TargetFilter", "Data", &Mouse::getTargetFilterUnsafe, &Mouse::setTargetFilter);
+//- static Reflection::RefPropDescriptor<Mouse, RBX::PVInstance> desc_TargetFilter("TargetFilter", "Data", &Mouse::getTargetFilterUnsafe, &Mouse::setTargetFilter);
 static Reflection::RefPropDescriptor<Mouse, RBX::PartInstance> desc_Target("Target", "Data", &Mouse::getTarget, NULL);
 static Reflection::RefPropDescriptor<Mouse, RBX::PartInstance> dep_Target("target", "Data", &Mouse::getTarget, NULL, Reflection::PropertyDescriptor::Attributes::deprecated(desc_Target, Reflection::PropertyDescriptor::UI));
 static Reflection::EnumPropDescriptor<Mouse, RBX::NormalId> desc_TargetSurface("TargetSurface", "Data", &Mouse::getTargetSurface, NULL);
@@ -42,88 +31,241 @@ static Reflection::PropDescriptor<Mouse, int> desc_Mouse_Y("Y", "Data", &Mouse::
 static Reflection::PropDescriptor<Mouse, int> desc_Mouse_ViewSizeX("ViewSizeX", "Data", &Mouse::getViewSizeX, NULL);
 static Reflection::PropDescriptor<Mouse, int> desc_Mouse_ViewSizeY("ViewSizeY", "Data", &Mouse::getViewSizeY, NULL);
 static Reflection::PropDescriptor<Mouse, RBX::TextureId> desc_Mouse_Icon("Icon", "Data", &Mouse::getIcon, &Mouse::setIcon);
-
-G3D::CoordinateFrame Mouse::getHit() const
-{
-	STUB(0x7f000060);
-	return G3D::CoordinateFrame();
 }
 
-G3D::CoordinateFrame Mouse::getOrigin() const
+namespace RBX {
+
+
+const char *const sMouse = "Mouse";
+
+
+
+Mouse::Mouse()
+	: workspace(NULL)
+	, command(NULL)
 {
-	STUB(0x7f000061);
-	return G3D::CoordinateFrame();
 }
 
+Mouse::~Mouse()
+{
+}
+
+// STUB: PLAYER 0x007ce1a0
+// STUB: STUDIO 0x008eac20
+CoordinateFrame Mouse::getHit() const
+{
+	checkActive();
+	CoordinateFrame cf(getOrigin());
+	if (lastEvent.eventType != UIEvent::NO_EVENT)
+	{		
+		FilterDescendents filter(getTargetFilter());
+		MouseCommand::getPartByLocalCharacter(getWorkspace(), lastEvent, &filter, cf.translation);
+	}
+	return cf;
+}
+// STUB: PLAYER 0x007cda00
+// STUB: STUDIO 0x008ea480
 RBX::RbxRay Mouse::getUnitRay() const
 {
-	STUB(0x7f000062);
-	return RBX::RbxRay();
+	checkActive();
+
+	RBX::RbxRay ray;
+	if (lastEvent.eventType != UIEvent::NO_EVENT)
+	{
+		ray = MouseCommand::getUnitMouseRay(lastEvent, getWorkspace());
+	}
+
+	return ray;
+}
+// STUB: PLAYER 0x007cd640
+// STUB: STUDIO 0x008ea0f0
+CoordinateFrame Mouse::getOrigin() const
+{
+	checkActive();
+	RBX::RbxRay ray;
+	if (lastEvent.eventType != UIEvent::NO_EVENT)
+	{
+		ray = MouseCommand::getUnitMouseRay(lastEvent, getWorkspace());
+	}
+	CoordinateFrame cf(ray.origin());
+	cf.lookAt(ray.origin()+ray.direction());	// TODO: I wish that Matrix3 had a "lookAt" function
+	return cf;
 }
 
-RBX::PVInstance* Mouse::getTargetFilterUnsafe() const
+shared_ptr<Instance> Mouse::getTargetFilter() const
 {
-	STUB(0x7f000063);
-	return NULL;
+	checkActive();
+
+	return targetFilter.lock();
+}
+// STUB: PLAYER 0x007ce410
+// STUB: STUDIO 0x008eae90
+void Mouse::setTargetFilter(Instance* value)
+{
+	setTargetFilterUnsafe(value);
 }
 
-void Mouse::setTargetFilter(RBX::PVInstance* value)
+// STUB: PLAYER 0x007ce2c0
+// STUB: STUDIO 0x008ead40
+void Mouse::setTargetFilterUnsafe(Instance* value)
 {
-	STUB(0x7e000046);
+	STUB(0x7d000040);
 }
 
-RBX::PartInstance* Mouse::getTarget() const
+// STUB: PLAYER 0x007cdf40
+// STUB: STUDIO 0x008ea9c0
+PartInstance* Mouse::getTarget() const
 {
-	STUB(0x7f000064);
-	return NULL;
+	checkActive();
+
+	FilterDescendents filter(getTargetFilter());
+	return (lastEvent.eventType != UIEvent::NO_EVENT) ?
+			MouseCommand::getPart(getWorkspace(), lastEvent, &filter) : NULL;
 }
 
-RBX::NormalId Mouse::getTargetSurface() const
+// STUB: PLAYER 0x007ce030
+// STUB: STUDIO 0x008eaab0
+NormalId Mouse::getTargetSurface() const
 {
-	STUB(0x7f000065);
-	return RBX::NormalId();
+	checkActive();
+
+	FilterDescendents filter(getTargetFilter());
+	Surface surface = (lastEvent.eventType != UIEvent::NO_EVENT) ?
+			MouseCommand::getSurface(getWorkspace(), lastEvent, &filter) : Surface();
+	return surface.getNormalId();
+}
+
+void Mouse::cacheInputObject(const UIEvent& uiEvent)
+{
+	STUB(0x7d0000ee);
+}
+
+// STUB: PLAYER 0x007ce430
+// STUB: STUDIO 0x008eaeb0
+void Mouse::update(const UIEvent& uiEvent)
+{
+	STUB(0x7d00003f);
+}
+
+void Mouse::setWorkspace(Workspace* workspace)
+{
+	if (workspace != this->workspace)
+	{
+		if (UserInputService* userInputService = ServiceProvider::find<UserInputService>(this->workspace))
+		{
+			userInputService->popMouseIcon(icon);
+		}
+	}
+
+	this->workspace = workspace;
+}
+
+// STUB: PLAYER 0x007cd840
+// STUB: STUDIO 0x008ea2f0
+TextureId Mouse::getIcon() const
+{
+	checkActive();
+
+	return icon;
+}
+// STUB: PLAYER 0x007cdc70
+// STUB: STUDIO 0x008ea6f0
+void Mouse::setIcon(const TextureId& value)
+{
+	if (icon != value)
+	{
+		if (UserInputService* userInputService = ServiceProvider::find<UserInputService>(workspace))
+		{
+			userInputService->popMouseIcon(icon);
+			if (!value.toString().empty())
+			{
+				userInputService->pushMouseIcon(value);
+			}
+		}
+
+		icon = value;
+		raisePropertyChanged(desc_Mouse_Icon);
+	}
 }
 
 // STUB: PLAYER 0x007cd980
 // STUB: STUDIO 0x008ea400
 int Mouse::getX() const
 {
-	STUB(0x8ea400);
-	return int();
-}
+	checkActive();
 
+    if (lastEvent.eventType != UIEvent::NO_EVENT)
+    {
+        return lastEvent.mousePosition.x;
+    }
+    
+    return -1;
+}
+// STUB: PLAYER 0x007cd890
+// STUB: STUDIO 0x008ea340
 int Mouse::getY() const
 {
-	STUB(0x7f000066);
-	return int();
+	checkActive();
+    
+    if (lastEvent.eventType != UIEvent::NO_EVENT)
+    {
+        return lastEvent.mousePosition.y;
+    }
+    
+    return -1;
 }
 
+// STUB: PLAYER 0x007cd8a0
+// STUB: STUDIO 0x008ea350
 int Mouse::getViewSizeX() const
 {
-	STUB(0x7f000067);
-	return int();
+	checkActive();
+
+	if (GuiService* guiService = RBX::ServiceProvider::find<GuiService>(workspace))
+	{
+		return guiService->getScreenResolution().x - guiService->getGlobalGuiInset().x;
+	}
+    
+    return 0;
 }
 
+// STUB: PLAYER 0x007cd8b0
+// STUB: STUDIO 0x008ea360
 int Mouse::getViewSizeY() const
 {
-	STUB(0x7f000068);
-	return int();
+	checkActive();
+
+	if (GuiService* guiService = RBX::ServiceProvider::find<GuiService>(workspace))
+	{
+		return guiService->getScreenResolution().y - guiService->getGlobalGuiInset().y;
+	}
+
+    return 0;
 }
 
-RBX::TextureId Mouse::getIcon() const
+// STUB: PLAYER 0x007b3180
+// STUB: STUDIO 0x008cf210
+void Mouse::checkActive() const {
+	if (!workspace) 
+	{
+		RBXASSERT(0);
+		throw std::runtime_error("This Mouse is no longer active");
+	}
+}
+
+Workspace* Mouse::getWorkspace() const
 {
-	STUB(0x7f000069);
-	return RBX::TextureId();
+	return workspace;
 }
 
-void Mouse::setIcon(RBX::TextureId value)
-{
-	STUB(0x7f00006a);
-}
-}
 
-// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
+} // namespace
+
+// Ours only (not in the 2016 file)
 namespace RBX {
-
-
+//- RBX::PVInstance* Mouse::getTargetFilterUnsafe() const
+//- {
+//- STUB(0x7f000063);
+//- return NULL;
+//- }
 }

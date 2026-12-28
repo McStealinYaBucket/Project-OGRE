@@ -17,13 +17,17 @@
    Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8world/Assembly.h (path inferred) */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
 #include "V8World/IPipelined.h"
+#include "decomp.h"
 #include "V8World/Enum.h"
 #include "Util/IndexedMesh.h"
 #include "G3D/Array.h"
 #include <boost/noncopyable.hpp>
 #include <boost/intrusive/list.hpp>
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -205,6 +209,63 @@ namespace RBX {
 		}
 
 
+
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void gatherPrimitiveExternalEdges(Primitive* p);
+		//- Clump* getAssemblyClump();
+		//- const Clump* getConstAssemblyClump() const;
+		void getAssemblyMotors(G3D::Array<Joint*>& motors, bool nonAnimatedOnly);
+		void getConstAssemblyMotors(G3D::Array<const Joint*>& motors, bool nonAnimatedOnly) const;
+		static Assembly* getPrimitiveAssemblyFast(Primitive* p);
+		const Assembly* otherConstAssembly(const Edge* edge) const;
+		Vector2 get2dPosition() const;
+		static bool computeIsGroundingPrimitive(const Primitive* p);
+		void notifyMovedFromInternalPhysics();
+		void setSimJob(SimJob* s) {simJob = s;}
+		bool sampleAndNotMoving();
+		bool preventNeighborSleep();
+		void setRecursivePassId(int value)		{
+	STUB(0x7d000019);
+}
+		int getRecursivePassId() const			{
+	STUB(0x7d000018);
+	return int();
+}
+		void setRecursiveDepth(int value)		{recursiveDepth= value;}
+		int getRecursiveDepth() const			{return recursiveDepth;}
+		bool getAssemblyIsMovingState() const {
+			return (Sim::isMovingAssemblyState(state));
+			}
+		float computeMaxRadius()				{
+	STUB(0x7d000017);
+	return float();
+}
+		float getLastComputedRadius() const		{
+	STUB(0x7d000016);
+	return float();
+}
+		float isComputedRadiusDirty() const		{
+	STUB(0x7d000015);
+	return float();
+}
+		unsigned char getNetworkHumanoidState() const		{
+	STUB(0x7d000014);
+	return unsigned char();
+}
+		void setNetworkHumanoidState(unsigned char value)	{
+	STUB(0x7d000013);
+}
+		const G3D::Array<Edge*>& getAssemblyEdges();
+		//- void setPhysics(const G3D::Array<CompactCFrame>& motorAngles, const PV& pv);
+		//- void getPhysics(G3D::Array<CompactCFrame>& motorAngles) const;
+		bool isAnimationControlled() const {
+	STUB(0x7d000012);
+	return bool();
+}
+		void setAnimationControlled(bool val) {
+	STUB(0x7d000011);
+}
+	// --- end of 2016 members ---
 }; // class Assembly
 
 } // namespace RBX

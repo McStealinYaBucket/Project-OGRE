@@ -1,39 +1,70 @@
-/* V8DataModel/BasicPartInstance.h — October 2013 (the concrete "Part").
-   Evidence: FactoryProduct<BasicPartInstance, FormFactorPart, sBasicPart>
-     (Creator EAs 0x2806F0+/0x487920+); 0.125 ReflectionMetadata.xml lists
-     "Part" ("A plastic building block", browsable) alongside "BasePart"
-     ("A structural class, not creatable" — sPart's class). sBasicPart =
-     "Part": the factory creator registered under it is what Instance.new(
-     "Part") and the file loaders resolve. "BasicPart"/"FormFactorPart" have
-     no metadata entries (C++-only names; PE hits are RTTI/symbol noise).
-     Legacy type setters: setLegacyPartTypeUi/Xml 0x27FBFC/0x27FB4E.
-   TODO: full decompile (legacy part-type surface).
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/BasicPartInstance.h */
+/* BasicPartInstance.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2009 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
-#include "V8DataModel/FormFactorPart.h"
+#include "V8DataModel/PartInstance.h"
 
 namespace RBX {
 
-	extern const char* const sBasicPart;
+extern const char* const sFormFactorPart;
 
-	class BasicPartInstance
-		: public DescribedCreatable<BasicPartInstance, FormFactorPart, sBasicPart>
-	{
-	public:
-		enum LegacyPartType
-		{
-			BALL_LEGACY_PART = 0,
-			BLOCK_LEGACY_PART = 1,
-			CYLINDER_LEGACY_PART = 2,
-		};
 
-		BasicPartInstance() {}
+class FormFactorPart 
+	: public DescribedNonCreatable<FormFactorPart, PartInstance, sFormFactorPart>
+{
+	typedef DescribedNonCreatable<FormFactorPart, PartInstance, sFormFactorPart> Super;
+public:
+	/*override*/ virtual FormFactor getFormFactor() const { return formFactor; }
 
-	public:
-		RBX::BasicPartInstance::LegacyPartType getLegacyPartType() const;
-		void setLegacyPartTypeUi(RBX::BasicPartInstance::LegacyPartType value);
+	void setFormFactorUi(FormFactor value);
+	void setFormFactorXml(FormFactor value);
+
+	FormFactorPart();
+	virtual ~FormFactorPart();
+
+	/* override */ void readProperty(const XmlElement* propertyElement, IReferenceBinder& binder);
+
+protected:
+	virtual void validateFormFactor(FormFactor& value) {}
+
+	FormFactor formFactor;			// 0x158
+
+	public:	// 2013 has these too
+		RBX::PartInstance::FormFactor getFormFactorRaw() const;
 	};
 
-} // namespace RBX
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+extern const char* const sBasicPart;
+
+class BasicPartInstance
+	: public DescribedCreatable<BasicPartInstance, FormFactorPart, sBasicPart>
+{
+private:
+	/*override*/ void validateFormFactor(FormFactor& value);
+
+public:
+	static const Reflection::EnumPropDescriptor<BasicPartInstance, LegacyPartType> prop_shapeXml;
+
+	BasicPartInstance();
+	virtual ~BasicPartInstance();
+
+	/*override*/ virtual bool hasThreeDimensionalSize();
+
+	void setLegacyPartTypeUi(LegacyPartType _type);	
+	void setLegacyPartTypeXml(LegacyPartType _type);
+
+	/*override*/ virtual PartType getPartType() const;
+		
+	LegacyPartType getLegacyPartType() const {return legacyPartType; }
+
+private:
+	LegacyPartType legacyPartType;	// 0x160
+};
+
+
+
+} // namespace

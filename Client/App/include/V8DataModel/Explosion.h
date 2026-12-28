@@ -1,43 +1,98 @@
-/* V8DataModel/Explosion.h -- October 2013 STUB (minimal shell).
-   Evidence: FactoryProduct<Explosion, Instance>;
-     sExplosion = "Explosion" (0.125 metadata class list).
-   TODO: full decompile.
-   Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8datamodel/Explosion.h */
+/* Explosion.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
+/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
-
 #include "V8Tree/Instance.h"
+#include "V8Tree/Service.h"
+
+#include "Util/SteppedInstance.h"
+#include "decomp.h"
+#include "V8DataModel/RunService.h"
+#include "Util/G3DCore.h"
+#include "GfxBase/IAdornable.h"
+#include "V8DataModel/Effect.h"
 
 namespace RBX {
+	
+	class Workspace;
+	class Primitive;
+	class PartInstance;
+    class MegaClusterInstance;
 
 	extern const char* const sExplosion;
-
-	class Explosion
-		: public DescribedCreatable<Explosion, Instance, sExplosion>
+	class Explosion : public DescribedCreatable<Explosion, Instance, sExplosion>
+					, public IAdornable // this is only here for G3D
+					, public IStepped
+					, public Diagnostics::Countable<Explosion>
+					, public Effect
 	{
+	public:	// bound by reflection (2016: private)
+		typedef DescribedCreatable<Explosion, Instance, sExplosion> Super;
+		Vector3 position;
+		float blastRadius;
+		float blastPressure;	// RBX Force / RBX^2 approximately
+		float destroyJointRadiusPercent;
+
+		float renderTime() const			{return 0.10f;}	// seconds
+
+		float killRadius() const;
+		float blastMaxObjectRadius() const;		// biggest object that can be blasted
+		float killMaxObjectRadius() const;		// biggest object that can be killed
+
+		void doKill();
+		void doBlast(MegaClusterInstance* terrain, const std::vector<shared_ptr<PartInstance> >& parts);
+		void signalBlast(const std::vector<shared_ptr<PartInstance> >& parts);
+
+		// Instance
+		/*override*/ bool askSetParent(const Instance* instance) const;
+		/*override*/ void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider) {
+			Super::onServiceProvider(oldProvider, newProvider);
+			onServiceProviderIStepped(oldProvider, newProvider);
+		}
+
+		// IAdornable
+		/*override*/ bool shouldRender3dAdorn() const {return true;}
+		/*override*/ void render3dAdorn(Adorn* adorn);
+
+		// IStepped
+		/*override*/ void onStepped(const Stepped& event);
+
 	public:
 		enum ExplosionType
 		{
-			NO_EFFECT = 0,
-			NO_DEBRIS = 1,
-			WITH_DEBRIS = 2,
+			NO_EFFECT,
+			NO_DEBRIS,
+			WITH_DEBRIS
 		};
 
-		Explosion() {}
-	public:
-		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		char unk_60[0x28];
-		G3D::Vector3 position;	// +0x88
-		float blastRadius;	// +0x94
-		float blastPressure;	// +0x98
-		RBX::Explosion::ExplosionType explosionType;	// +0x9c
-		rbx::signal<void (boost::shared_ptr<RBX::Instance>, float)> hitSignal;	// +0xa0
 
-	public:
-		float getBlastRadius() const;
-		void setBlastRadius(float value);
-		RBX::Explosion::ExplosionType getExplosionType() const;
-		void setExplosionType(RBX::Explosion::ExplosionType value);
+		ExplosionType getExplosionType() const {
+	STUB(0x7d000007);
+	return ExplosionType();
+}
+		void setExplosionType(ExplosionType value);
+
+		float visualRadius() const;
+		Explosion();
+		virtual ~Explosion();
+
+		rbx::signal<void(shared_ptr<Instance>, float)> hitSignal;
+
+		static Reflection::BoundProp<Vector3> propPosition;
+		static Reflection::BoundProp<float> propBlastPressure;
+
+		// C++ only - use for internal tools
+		void setVisualOnly() {
+			propBlastPressure.setValue(this, 0.0f);
+		}
+
+		void setBlastRadius(float _blastRadius);
+		float getBlastRadius() const		{return blastRadius;}
+		const Vector3& getPosition() const { return position; }
+
+		void setDestroyJoints(float _destroyJointRadiusPercent);
+		float getDestroyJoints() const		{return destroyJointRadiusPercent;}
+
 	};
 
-} // namespace RBX
+}	// namespace RBX

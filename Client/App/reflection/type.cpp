@@ -39,7 +39,7 @@ namespace RBX { namespace Reflection {
 	template<>
 	const Type& Type::getSingleton<shared_ptr<const ValueMap> >() { static TType<shared_ptr<const ValueMap> > type("Map"); return type; }
 	// FUNCTION: PLAYER 0x007a01d0
-	// STUB: STUDIO 0x0073eac0
+	// FUNCTION: STUDIO 0x0073eac0
 	template<>
 	shared_ptr<const ValueArray>& Variant::convert<shared_ptr<const ValueArray> >(void)
 	{
@@ -70,8 +70,8 @@ namespace RBX { namespace Reflection {
 			throw std::runtime_error("Unable to cast to Map");
 		return *v;
 	}
-	// FUNCTION: PLAYER 0x0079ff00
-	// FUNCTION: STUDIO 0x0073e720
+	// STUB: PLAYER 0x0079ff00
+	// STUB: STUDIO 0x0073e720
 	template<>
 	const Type& Type::getSingleton<void>()
 	{
@@ -101,7 +101,7 @@ namespace RBX { namespace Reflection {
 	}
 	static std::vector<const Type*>* allTypes;	// 0x00e0dd04, set by addToAllTypes
 	// FUNCTION: PLAYER 0x0079f930
-	// FUNCTION: STUDIO 0x0073e150
+	// STUB: STUDIO 0x0073e150
 	void Type::addToAllTypes()
 	{
 		static std::vector<const Type*> types;

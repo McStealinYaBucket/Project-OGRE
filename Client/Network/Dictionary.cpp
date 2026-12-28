@@ -6,6 +6,7 @@
 #include "V8Tree/Instance.h"
 #include "reflection/property.h"
 #include "decomp.h"
+#include "Util/BinaryString.h"
 #include <boost/functional/hash/hash.hpp>
 
 namespace RBX {
@@ -66,8 +67,8 @@ void ReceiverStringDictionary::learn(unsigned char id, const std::string& value)
 	}
 }
 
-// FUNCTION: PLAYER 0x005d84c0
-// FUNCTION: STUDIO 0x0066c440
+// STUB: PLAYER 0x005d84c0
+// STUB: STUDIO 0x0066c440
 bool ReceiverStringDictionary::get(unsigned char id, std::string& value)
 {
 	value = dictionary[id];
@@ -108,15 +109,15 @@ void SharedStringDictionary::serializeString(const ConstProperty& property, RakN
 	serializeString(value, bitStream);
 }
 
-// FUNCTION: PLAYER 0x005d8230
-// FUNCTION: STUDIO 0x0066c210
+// STUB: PLAYER 0x005d8230
+// STUB: STUDIO 0x0066c210
 void SharedStringDictionary::deserializeString(std::string& valueString, RakNet::BitStream& bitStream)
 {
 	ReceiverDictionary<std::string>::receive(bitStream, valueString);
 }
 
-// FUNCTION: PLAYER 0x005d8250
-// FUNCTION: STUDIO 0x0066c230
+// STUB: PLAYER 0x005d8250
+// STUB: STUDIO 0x0066c230
 void SharedStringDictionary::deserializeString(Property& property, RakNet::BitStream& bitStream)
 {
 	std::string value;
@@ -129,8 +130,8 @@ void SharedStringDictionary::deserializeString(Property& property, RakNet::BitSt
 	}
 }
 
-// FUNCTION: PLAYER 0x005d8c80
-// FUNCTION: STUDIO 0x0066cc60
+// STUB: PLAYER 0x005d8c80
+// STUB: STUDIO 0x0066cc60
 SharedStringProtectedDictionary::SharedStringProtectedDictionary(bool protection)
 	: ReceiverStringDictionary(protection)
 {
@@ -177,3 +178,39 @@ bool SharedStringProtectedDictionary::deserializeString(Property& property, RakN
 
 DECOMP_SIZE_ASSERT(RBX::Network::SharedStringDictionary, 0x1c10);
 DECOMP_SIZE_ASSERT(RBX::Network::SharedStringProtectedDictionary, 0x1c18);
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "stringcompressor.h"
+#include "streaming.h"
+#include "util/RobloxGoogleAnalytics.h"
+#include "decomp.h"
+namespace RBX { namespace Network {
+//- template<>
+//- bool SenderDictionary<std::string>::isDefaultValue(const std::string& value)
+//- {
+//- STUB(0x7d000064);
+//- }
+
+//- void SenderDictionary<const RBX::Name*>::send(RakNet::BitStream& stream, const RBX::Name* value)
+//- {
+//- STUB(0x7d000063);
+//- return 0;
+//- }
+
+//- template<>
+//- void ReceiverDictionary<std::string>::setDefault(std::string& value)
+//- {
+//- STUB(0x7d000062);
+//- }
+
+//- void SharedBinaryStringDictionary::serializeString(const BinaryString& stringValue, RakNet::BitStream &bitStream)
+//- {
+//- STUB(0x7d000061);
+//- }
+
+//- void SharedBinaryStringDictionary::deserializeString(BinaryString& valueString, RakNet::BitStream &bitStream)
+//- {
+//- STUB(0x7d000060);
+//- }
+}}
+// --- end of 2016 members ---

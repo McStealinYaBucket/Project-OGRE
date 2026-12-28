@@ -9,6 +9,8 @@
 #pragma once
 
 #include "G3D/Vector3.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
 
 namespace RBX {
 
@@ -58,6 +60,18 @@ namespace RBX {
 		static float impulseSolverSymStateForceBound();
 		// TODO (batch170 sweep): uiStepsPerSec, ... Each needs its own
 		// dump; do not stub.
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		static float LEGO_GRID_MASS();
+		static float LEGO_JOINT_K();
+		static float LEGO_DEFAULT_ELASTIC_K();
+		static float unitJointK();
+		static float getJointKMultiplier(const Vector3& clippedSortedSize, bool ball);
+		static int freeFallStepsPerWorldStep();
+		static int kernelStepsPerSec();
+		static int kernelStepsPerUiStep();
+		static int freeFallStepsPerSec();
+		static float getKmsMaxJointForce(float grid1, float grid2);
+	// --- end of 2016 members ---
 	};
 
 } // namespace RBX

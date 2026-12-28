@@ -209,3 +209,51 @@ namespace RBX {
 
 DECOMP_SIZE_ASSERT(RBX::Profiling::CodeProfiler, 0xc040);
 DECOMP_SIZE_ASSERT(RBX::Profiling::Mark, 0x30);
+
+// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
+#include "G3D/System.h"
+#include "rbx/Debug.h"
+
+#include "decomp.h"
+namespace RBX {
+//- void RBX::Profiling::init(bool enabled)
+//- {
+//- STUB(0x7d00005e);
+//- }
+
+//- Bucket::Bucket()
+//- {
+//- STUB(0x7d0001b4);
+//- }
+
+//- void CodeProfiler::unlog(double wallTimeElapsed)
+//- {
+//- STUB(0x7d00005c);
+//- }
+
+//- BucketProfile::BucketProfile(const int* bucketLimits, int size)
+//- {
+//- STUB(0x7d0001b3);
+//- }
+
+//- unsigned BucketProfile::findBucket(int v)
+//- {
+//- STUB(0x7d00005a);
+//- }
+
+//- void BucketProfile::clear()
+//- {
+//- STUB(0x7d000059);
+//- }
+
+//- void BucketProfile::addValue(int v)
+//- {
+//- STUB(0x7d000058);
+//- }
+
+//- void BucketProfile::removeValue(int v)
+//- {
+//- STUB(0x7d000057);
+//- }
+}
+// --- end of 2016 members ---

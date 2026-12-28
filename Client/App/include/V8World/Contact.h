@@ -11,10 +11,19 @@
    Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8world/Contact.h (path inferred) */
 
 #pragma once
+#include "V8Tree/Instance.h"
 
+#ifndef CONTACT_ARRAY_SIZE
+#define CONTACT_ARRAY_SIZE 40	// FixedArray<..., 40ul> in the iOS names
+#endif
+namespace RBX { class ContactConnector; class GeoPairConnector; class Ball; class Block; class Poly; }
 #include "V8World/Edge.h"
+#include "decomp.h"
 #include "V8Kernel/ContactConnector.h"
 #include "Util/FixedArray.h"
+#include "Util/G3DCore.h"
+#include "Util/NormalId.h"
+#include "Util/Math.h"
 
 namespace RBX {
 
@@ -37,6 +46,9 @@ namespace RBX {
 
 	class RBXBaseClass Contact : public Edge
 	{
+	public:
+		typedef bool (Contact::*ProximityTest)(float);
+
 	public:
 		Contact(Primitive* p0, Primitive* p1)
 			: Edge(p0, p1)
@@ -81,7 +93,7 @@ namespace RBX {
 		// stepper era), so slot numbers differ; by-name dispatch is
 		// unaffected (Edge.h precedent).
 		virtual int numConnectors() const { return 0; }
-		virtual GeoPairConnector* getConnector(int i) { (void)i; return NULL; }
+		virtual ContactConnector* getConnector(int i) { (void)i; return NULL; }
 		// mac: 0x55E1AC (51B, batch584: getKernel + Kernel::removeConnector
 		// + virtual-D0 free if non-null; NON-virtual, direct-called).
 		// Requires a staged contact (binary-identical AV on NULL
@@ -119,6 +131,32 @@ namespace RBX {
 		int steppingIndex;   // +36 (-1).
 		short numTouchCycles;  // 0x24, 16-bit (Contact ctor 0x008507e4 mov word; changeContactState cmp word)
 		ContactData* heapData;  // +44 (news on generateData; D2 frees).
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void putInKernel(Kernel* _kernel) {
+	STUB(0x7d00000f);
+}
+		Body* getBody(int i);
+		enum ContactType
+			{
+			Contact_Simple,
+			Contact_Cell,
+			Contact_Buoyancy,
+			};
+		bool computeIsAdjacentUi(float spaceAllowed);
+		bool computeIsCollidingUi(float overlapIgnored);
+		static bool isContact(Edge* e) {return (e->getEdgeType() == Edge::CONTACT);}
+		bool step(int uiStepId);
+		void invalidateContactCache();
+		ContactParams* getContactParams(void) {
+	STUB(0x7d00000e);
+	return 0;
+}
+		bool isInContact() {
+	STUB(0x7d00000d);
+	return bool();
+}
+		ContactType getContactType() const { return Contact_Simple; }
+	// --- end of 2016 members ---
 	};
 
 	// All five concrete contacts below are sized by their construction sites
@@ -143,7 +181,15 @@ namespace RBX {
 		GeoPairConnector* findGeoPairConnector(Body* b0, Body* b1,
 			GeoPairType pairType, int id0, int id1);
 		int numConnectors() const { return (int)connectors.size(); }
-		GeoPairConnector* getConnector(int i) { return connectors[i]; }
+		ContactConnector* getConnector(int i) { return connectors[i]; }
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		void clearConnectors( void );
+		bool stepContact();
+		void loadGeoPairEdgeEdgePlane( int edgeBody, int planeBody, int edge0, int edge1 );
+		bool getBestPlaneEdge(float overlapIgnored, bool& planeContact);
+		int computePlaneContact(void);
+		int intersectRectQuad(Vector2& planeRect, Vector2 (&otherQuad)[4]);
+	// --- end of 2016 members ---
 	};
 
 	// mac: 0x56BF20 (95B) / 0x56BD48 (95B): Contact(p0,p1) + ptr@+48 = NULL.
@@ -169,11 +215,16 @@ namespace RBX {
 		virtual int numConnectors() const { return connector48 != NULL; }
 		// FUNCTION: PLAYER 0x00850a40 FOLDED
 		// FUNCTION: STUDIO 0x009a8770 FOLDED
-		virtual GeoPairConnector* getConnector(int i) { (void)i; return connector48; }
+		virtual ContactConnector* getConnector(int i) { (void)i; return connector48; }
 		// mac: 0x55E228 (42B, batch584: deleteConnector(+48) + null).
 		virtual void deleteAllConnectors();
 	private:
 		GeoPairConnector* connector48;  // +48 (NULL).
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		Ball* ball(int i);
+		bool computeIsColliding(float overlapIgnored);
+		bool stepContact();
+	// --- end of 2016 members ---
 	};
 
 	class BallBlockContact : public Contact, public Allocator<BallBlockContact>
@@ -196,11 +247,24 @@ namespace RBX {
 		virtual int numConnectors() const { return connector48 != NULL; }
 		// FUNCTION: PLAYER 0x00850a40 FOLDED
 		// FUNCTION: STUDIO 0x009a8770 FOLDED
-		virtual GeoPairConnector* getConnector(int i) { (void)i; return connector48; }
+		virtual ContactConnector* getConnector(int i) { (void)i; return connector48; }
 		// mac: 0x55E4D0 (42B, batch584: identical twin of BallBall's).
 		virtual void deleteAllConnectors();
 	private:
 		GeoPairConnector* connector48;  // +48 (NULL).
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		Primitive* ballPrim();
+		Primitive* blockPrim();
+		Ball* ball();
+		Block* block();
+		bool computeIsColliding(
+			int& onBorder, 
+			Vector3int16& clip, 
+			Vector3& projectionInBlock, 
+			float overlapIgnored);
+		bool computeIsColliding(float overlapIgnored);
+		bool stepContact();
+	// --- end of 2016 members ---
 	};
 
 	// mac: 0x5611DA (127B): the binary chains Edge (skipping Contact C2), but its
@@ -231,7 +295,7 @@ namespace RBX {
 		// refactor-layout count (layout unmapped -- loud RBXASSERT +
 		// legacy fallthrough; flag BSS-false). Binary vtbl slots 13/14.
 		virtual int numConnectors() const;
-		virtual GeoPairConnector* getConnector(int i);
+		virtual ContactConnector* getConnector(int i);
 		// mac: 0x562BDA (32B, batch584: FFlag dispatch to Orig/FFlag arms
 		// below). Binary vtbl slot 9.
 		virtual void deleteAllConnectors();
@@ -256,60 +320,50 @@ namespace RBX {
 		// [18]=0, [30]=[31]=-1 (indices), [36]=this (back-pointer);
 		// rest unmapped solver state.
 		char* solverData;  // +48 (NULL until generateData).
+	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		typedef RBX::FixedArray<GeoPairConnector*, 8> ConnectorArray;
+		Block* block(int i);
+		void loadGeoPairEdgeEdge(
+			int b0, 
+			int b1, 
+			int edge0, 
+			int edge1);
+		void loadGeoPairPointPlane(
+			int pointBody, 
+			int planeBody, int pointID, 
+			NormalId pointFaceID, 
+			NormalId planeFaceID);
+		bool getBestPlaneEdge(float overlapIgnored, bool& planeContact);
+		int intersectRectQuad(Vector2& planeRect, Vector2 (&otherQuad)[4]);
+		bool computeIsColliding(float overlapIgnored, bool& planeContact);
+		bool computeIsColliding(float overlapIgnored);
+		bool stepContact();
+		static float pairHitRatio();
+		static float featureHitRatio();
+		inline static void boxProjection(const Vector3& normal0, const Matrix3& R1, const Vector3& extent1, float& projectedExtent) 
+			{
+			Vector3 temp = Math::vectorToObjectSpace(normal0, R1);
+			projectedExtent =		std::abs(	extent1[0] * temp[0]	)
+			+	std::abs(	extent1[1] * temp[1]	)
+			+	std::abs(	extent1[2] * temp[2]	);
+			}
+		inline static bool updateBestAxis(float proj0, float p0p1, float proj1, float& _overlap, float overlapIgnored) 
+			{
+			// no overlap along this axis - bail, not in contact
+			_overlap =  proj0 + proj1 - std::abs(p0p1);
+			return (_overlap > overlapIgnored);
+			}
+		bool geoFeaturesOverlap(
+			int pointBody,
+			int planeBody, 
+			int pointID, 
+			NormalId pointFaceID, 
+			NormalId planeFaceID);
+	// --- end of 2016 members ---
 	};
 
-	// mac: 0x558B6A (293B): Contact(p0,p1) + int@+208 = 0 (+ asserts
-	// rbx_static_cast<Ball*>(p0->getGeometry()) :17 and
-	// rbx_static_cast<Poly*>(p1->getGeometry()) :18 -- flag-gated, and the
-	// Ball/Poly geometry kinds are unmapped, so the asserts are documented,
-	// not ported).  Total 212B: 160B of solver data between Contact end
-	// (+48) and int208 are unmapped -- pad, never read in-tree.
-	// LOUD DELTA: binary derives BallPolyContact from PolyContact (vtable
-	// slots 13/14 = PolyContact::numConnectors/getConnector over the
-	// +48 FixedArray<PolyConnector*,40> + count at +208); PolyConnector
-	// is unmapped (geometry faces era), so this inherits the base 0/NULL
-	// defaults -- Poly era queues the intermediate base + overrides.
-	class BallPolyContact : public Contact, public Allocator<BallPolyContact>
-	{
-	public:
-		// STUB: PLAYER 0x00968390
-		// STUB: STUDIO 0x00a2ca20
-		BallPolyContact(Primitive* p0, Primitive* p1)
-			: Contact(p0, p1)
-			, int208(0)
-		{}
-		// Batch275: forwards to the base.
-		virtual void generateDataForMovingAssemblyStage()
-		{
-			Contact::generateDataForMovingAssemblyStage();
-		}
-	private:
-		char pad48[160];
-		int int208;    // +208 (0).
-	};
-
-	// mac: 0x58C194 (116B): Contact(p0,p1) + int@+208 = 0 + int@+212 = 0.
-	// Total 216B, same pad caveat as BallPoly (same Poly-era queue).
-	class PolyPolyContact : public Contact, public Allocator<PolyPolyContact>
-	{
-	public:
-		// STUB: PLAYER 0x00969bc0
-		// STUB: STUDIO 0x00a2e220
-		PolyPolyContact(Primitive* p0, Primitive* p1)
-			: Contact(p0, p1)
-			, int208(0)
-			, int212(0)
-		{}
-		// Batch275: forwards to the base.
-		virtual void generateDataForMovingAssemblyStage()
-		{
-			Contact::generateDataForMovingAssemblyStage();
-		}
-	private:
-		char pad48[160];
-		int int208;    // +208 (0).
-		int int212;    // +212 (0).
-	};
+	// BallPolyContact and PolyPolyContact derive from PolyContact, in headers of their own (V8World/PolyContact.h:
+	// its FixedArray<PolyConnector*,40> is the 160 bytes at +0x30 and the count at +0xd0).
 
 	// Each contact class's pool operator new, called by ContactManager::createContact (PLAYER 0x007b9120).
 

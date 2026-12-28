@@ -1,20 +1,40 @@
-/* Voxel/CellChangeListener.h -- October 2013.
-   The terrain-change callback interface ContactManager derives from: one vftable slot, no virtual
-   destructor (ContactManager vftable PLAYER 0x00b64cc4). No 2013 __FILE__ string names this header;
-   the path is the 2016 tree's. CellChangeInfo's 2013 layout is unproven, so it stays incomplete. */
-
+/* CellChangeListener.h -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
 #pragma once
+#include "Util/G3DCore.h"
+
+#include "Voxel/Cell.h"
 
 namespace RBX {
-	namespace Voxel {
 
-		struct CellChangeInfo;
+namespace Voxel {
 
-		class CellChangeListener
-		{
-		public:
-			virtual void terrainCellChanged(const CellChangeInfo& info) = 0;
-		};
+struct CellChangeInfo {
+	const Vector3int16 position;
 
-	} // namespace Voxel
-} // namespace RBX
+	Cell beforeCell;
+	Cell afterCell;
+	bool hadWaterBefore;
+	bool hasWaterAfter;
+	CellMaterial afterMaterial;
+
+	CellChangeInfo(const Vector3int16& position,
+		Cell beforeCell, Cell afterCell,
+		bool hadWaterBefore, bool hasWaterAfter,
+		CellMaterial afterMaterial)
+		: position(position)
+		, beforeCell(beforeCell)
+		, afterCell(afterCell)
+		, hadWaterBefore(hadWaterBefore)
+		, hasWaterAfter(hasWaterAfter)
+		, afterMaterial(afterMaterial)
+	{ }
+};
+
+// Callback interface for components that want to be notified when terrain
+// cells change
+class CellChangeListener {
+public:
+	virtual void terrainCellChanged(const CellChangeInfo& info) = 0;
+};
+
+} }
