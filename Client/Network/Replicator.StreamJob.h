@@ -6,13 +6,24 @@
 
 #include "Replicator.h"
 #include "Util/Extents.h"
+#include "Util/Vector3int32.h"
+#include "V8World/ContactManagerSpatialHash.h"
+#include <cstdlib>
 #include "V8DataModel/Workspace.h"
 #include <boost/unordered_set.hpp>
 #include <map>
 
 namespace RBX {
+// 2013's Util/StreamRegion.h, the parts StreamJob needs: App's copy of that header also wants the voxel headers,
+// which are not written yet.
 namespace StreamRegion {
-	// Minimal 2013 ID used by this StreamJob; the full Voxel/SpatialHash helpers stay out of this pass.
+	namespace Constants {
+		const int kMinNumPlayableRegion = 3 * 3 * 3;
+	}
+	namespace _PrivateConstants {
+		const Vector3int32 kRegionDimensionInStudsAsBitShifts(6, 6, 6);     // PLAYER 0x00d26918
+	}
+
 	class Id
 	{
 		Vector3int32 internalValue;
@@ -26,11 +37,48 @@ namespace StreamRegion {
 		Id operator+(const Id& other) const { return Id(internalValue + other.internalValue); }
 		bool operator==(const Id& other) const { return internalValue == other.internalValue; }
 		bool operator!=(const Id& other) const { return internalValue != other.internalValue; }
+
+		static int streamGridCellSizeInStuds()
+		{
+			return static_cast<int>(SpatialHashStatic::hashGridSize(CONTACTMANAGER_MAXLEVELS - 1));
+		}
+
+		static int getRegionLongestAxisDistance(Id r1, Id r2)
+		{
+			int xDistance = abs(r1.value().x - r2.value().x);
+			int yDistance = abs(r1.value().y - r2.value().y);
+			int zDistance = abs(r1.value().z - r2.value().z);
+			int result = xDistance;
+			if (yDistance > result)
+				result = yDistance;
+			if (zDistance > result)
+				result = zDistance;
+			return result;
+		}
 	};
 
 	std::size_t hash_value(const Id& key);
+
+	inline const Vector3int32& gridCellDimension()
+	{
+		static Vector3int32 v = Vector3int32(Id::streamGridCellSizeInStuds(), Id::streamGridCellSizeInStuds(), Id::streamGridCellSizeInStuds());
+		return v;
+	}
+
+	inline const Vector3int32& gridCellHalfDimension()
+	{
+		static Vector3int32 v = Vector3int32(Id::streamGridCellSizeInStuds() / 2, Id::streamGridCellSizeInStuds() / 2, Id::streamGridCellSizeInStuds() / 2);
+		return v;
+	}
+
+	inline Id regionContainingWorldPosition(const Vector3& worldPos)
+	{
+		Vector3int32 floorPos = Vector3int32::floor(worldPos);
+		return Id(floorPos >> _PrivateConstants::kRegionDimensionInStudsAsBitShifts);
+	}
 }
 
+RakNet::BitStream& operator<<(RakNet::BitStream& stream, const StreamRegion::Id& id);
 RakNet::BitStream& operator>>(RakNet::BitStream& stream, StreamRegion::Id& id);
 
 namespace Network {
@@ -56,6 +104,15 @@ private:
 	public:
 		StreamRegionIterator(Replicator& replicator);
 
+		bool resetCenter(const Vector3& worldPos, bool force);
+		void updateWorldExtents();
+		// The next region outward from the center; false once every region in range has been given.
+		bool getNextRegion(StreamRegion::Id& regionId);
+		// Fills sortedRegions with the next N regions by distance from the center.
+		void sortNextNRegions(unsigned int numRegions);
+		int getMaxRegionRadius() const { return clientMaxRegionRadius < serverMaxRegionRadius ? clientMaxRegionRadius : serverMaxRegionRadius; }
+		void setClientMaxRegionRadius(int value) { clientMaxRegionRadius = value; }
+
 		Extents possibleExtentsStreamed() const;
 		const Vector3& getCenterPosition() const { return centerPosition; }
 	};
@@ -73,6 +130,12 @@ private:
 	RBX::Timer<RBX::Time::Fast> networkHealthCheckTimer; // +0x2b0
 
 	bool setStreamCenter(const G3D::Vector3& worldPos, bool force);
+	void sendNRegions(unsigned int numRegions);                 // PLAYER 0x005d2760
+	bool collectPartsFromNextRegion(bool force, bool highPriority); // PLAYER 0x005d1aa0 (iOS name; parameter names unproven)
+	void clearPendingItems();                                   // PLAYER 0x005d0de0 (2016 name)
+
+	/*override*/ Time::Interval sleepTime(const Stats& stats);  // vtable+0x04
+	/*override*/ Error error(const Stats& stats);               // vtable+0x08
 
 public:
 	void setReady(bool isReady) { readyToWork = isReady; }

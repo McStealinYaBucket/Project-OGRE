@@ -52,8 +52,8 @@ namespace RBX
 
 	#pragma optimize ("", on )
 
-	// STUB: PLAYER 0x009b1a70
-	// STUB: STUDIO 0x00a68b40
+	// FUNCTION: PLAYER 0x009b1a70
+	// FUNCTION: STUDIO 0x00a68b40
 	void Debugable::dump(std::ostream& stream)
 	{
 		stream << typeid(*this).name();

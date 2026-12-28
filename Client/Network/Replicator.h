@@ -57,6 +57,7 @@ class ReplicatorJob : public DataModelJob
 protected:
 	shared_ptr<Replicator> replicator;                 // 0x218 ProcessPacketsJob::sleepTime 0x00598f20
 	ReplicatorJob(const char* name, Replicator& replicator, TaskType taskType);
+	static bool canSendPacket(shared_ptr<Replicator>& replicator, PacketPriority packetPriority); // iOS name, PLAYER 0x00585ae0
 };
 
 // RTTI: DescribedNonCreatable<Replicator, IdSerializer, sReplicator, 1 (INTERNAL_LOCAL)> (classDescriptor
@@ -70,6 +71,10 @@ class Replicator
 	, public Voxel::CellChangeListener
 {
 public:
+	class DeleteInstanceItem;
+	class EventInvocationItem;
+	class ChangePropertyItem;
+	class ReferencePropertyChangedItem;
 	class PingJob;
 	class PingBackItem;
 	class PingItem;
@@ -237,6 +242,9 @@ protected:
 	SharedStringDictionary& getSharedEventDictionary(const Reflection::EventDescriptor& descriptor);
 	void assignRef(Reflection::Property& property, RBX::Guid::Data id);     // iOS name, PLAYER 0x005929f0
 	static void RemoteCheatHelper(weak_ptr<DataModel> weakDataModel);
+	bool isReplicationContainer(const Instance* instance) const;            // 2016 name, PLAYER 0x0058d480
+	bool isInitialDataSent();                                               // 2016 name, PLAYER 0x00581b20
+	void serializeEventInvocation(const Reflection::EventInvocation& eventInvocation, RakNet::BitStream& outBitStream); // iOS name, PLAYER 0x005a3980
 	// 2013 writes the decompressed bytes into a caller-owned string.
 	static void decompressBitStream(RakNet::BitStream& inCompressedBitStream, std::string& outUncompressedData);
 public:

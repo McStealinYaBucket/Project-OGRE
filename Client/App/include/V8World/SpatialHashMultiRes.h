@@ -77,10 +77,10 @@ namespace RBX {
 		// (65536>>L).  Inline -- pure arithmetic.
 		static unsigned long numBuckets(int level) { return 0x10000 >> level; }  // signed shift: getHash 0x007925a0 sar
 		// cellMinSize 8: rodata-proved (the "\b" dword computeMinMax
-		// multiplies by).  maxLevelForAnchored: loaded but value not yet
-		// read from rodata -- 2 is contextual (anchored cap below the
-		// default 3), marked TODO-verify.
-		static const int cellMinSize = 8;
+		// multiplies by), defined out of line: 2013 loads it (0x00b5e904).
+		// maxLevelForAnchored: 2 is contextual (below the default 3), TODO-verify.
+		static const int cellMinSize;
+		static float hashGridSize(int level) { return (float)(cellMinSize << level); }
 		static const int maxLevelForAnchored = 2;
 		// mac: 0x5A3BCC (342B).  Cell range covering an extents at a level:
 		// assert level != -1 (:79); clamp the extents inside the million

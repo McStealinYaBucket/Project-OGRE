@@ -2,8 +2,10 @@
 
 #include "Replicator.StreamJob.h"
 #include "FastLog.h"
+#include "Util/standardout.h"
 #include "decomp.h"
 
+DYNAMIC_LOGGROUP(PartStreamingRequests)
 DYNAMIC_FASTINTVARIABLE(MaxStreamPacketsPerStep, 16)
 DYNAMIC_FASTINTVARIABLE(MaxServerStreamRegionRadius, 16)
 
@@ -20,8 +22,85 @@ Replicator::StreamJob::StreamRegionIterator::StreamRegionIterator(Replicator& re
 {
 }
 
+// STUB: PLAYER 0x005d0b30
+// STUB: STUDIO 0x0066f320
+bool Replicator::StreamJob::StreamRegionIterator::resetCenter(const Vector3& worldPos, bool force)
+{
+	StreamRegion::Id newCenterRegion = StreamRegion::regionContainingWorldPosition(worldPos);
+	if (centerRegion == newCenterRegion && !force)
+		return false;
+
+	Vector3 newCenterPos = (newCenterRegion.value() * StreamRegion::gridCellDimension() + StreamRegion::gridCellHalfDimension()).toVector3();
+	float distToCurCenterPos = (worldPos - centerPosition).squaredMagnitude();
+	float distToNewCenterPos = (worldPos - newCenterPos).squaredMagnitude();
+	if (force || fabsf(distToNewCenterPos - distToCurCenterPos) > 1024.0f)
+	{
+		centerPosition = newCenterPos;
+		currentRegion = centerRegion = newCenterRegion;
+		regionRadius = 0;
+		sortNextNRegions(StreamRegion::Constants::kMinNumPlayableRegion);
+
+		FASTLOG3F(DFLog::PartStreamingRequests, "centerPosition: (%f,%f,%f)", centerPosition.x, centerPosition.y, centerPosition.z);
+		FASTLOG3(DFLog::PartStreamingRequests, "worldMinRegion: (%d,%d,%d)", worldMinRegion.value().x, worldMinRegion.value().y, worldMinRegion.value().z);
+		FASTLOG3(DFLog::PartStreamingRequests, "worldMaxRegion: (%d,%d,%d)", worldMaxRegion.value().x, worldMaxRegion.value().y, worldMaxRegion.value().z);
+		FASTLOG3(DFLog::PartStreamingRequests, "centerRegion: (%d,%d,%d)", centerRegion.value().x, centerRegion.value().y, centerRegion.value().z);
+		return true;
+	}
+	return false;
+}
+
+// STUB: PLAYER 0x005ceb60
+// STUB: STUDIO 0x0066d960
+void Replicator::StreamJob::StreamRegionIterator::updateWorldExtents()
+{
+	if (workspace)
+	{
+		static Extents maxExtents = Extents(Vector3(-2e6, -2e6, -2e6), Vector3(2e6, 2e6, 2e6));
+		Extents worldExtents = workspace->computeExtentsWorldFast();
+		worldExtents = worldExtents.clampInsideOf(maxExtents);
+
+		int gridSize = StreamRegion::Id::streamGridCellSizeInStuds();
+		StreamRegion::Id newWorldMinRegion = StreamRegion::regionContainingWorldPosition(worldExtents.min() - Vector3(gridSize, gridSize, gridSize));
+		StreamRegion::Id newWorldMaxRegion = StreamRegion::regionContainingWorldPosition(worldExtents.max() + Vector3(gridSize, gridSize, gridSize));
+		if (worldMaxRegion != newWorldMaxRegion)
+		{
+			worldMaxRegion = newWorldMaxRegion;
+			regionRadius = 0;
+		}
+		if (worldMinRegion != newWorldMinRegion)
+		{
+			worldMinRegion = newWorldMinRegion;
+			regionRadius = 0;
+		}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		RBXASSERT(worldMinRegion != worldMaxRegion);
+	}
+	else
+		RBXASSERT(false);
+}
+
 // FUNCTION: PLAYER 0x005ceac0
-// FUNCTION: STUDIO 0x0066d8c0
+// STUB: STUDIO 0x0066d8c0
 Extents Replicator::StreamJob::StreamRegionIterator::possibleExtentsStreamed() const
 {
 	Vector3int32 min = (centerRegion + Vector3int32(-regionRadius, -regionRadius, -regionRadius)).value();
@@ -29,18 +108,244 @@ Extents Replicator::StreamJob::StreamRegionIterator::possibleExtentsStreamed() c
 	return Extents(Vector3(min.x, min.y, min.z), Vector3(max.x, max.y, max.z));
 }
 
-// STUB: PLAYER 0x005cff10
-// STUB: STUDIO 0x0066e9f0
-void Replicator::StreamJob::sendPackets(int maxPackets)
+// FUNCTION: PLAYER 0x005cefc0
+// STUB: STUDIO 0x0066dd60
+bool Replicator::StreamJob::StreamRegionIterator::getNextRegion(StreamRegion::Id& regionId)
 {
-	STUB(0x005cff10);
+
+
+	RBXASSERT(worldMinRegion != worldMaxRegion);
+	Vector3int32 current = currentRegion.value();
+	while (regionRadius <= getMaxRegionRadius())
+	{
+		Vector3int32 minRegion = (centerRegion + Vector3int32(-regionRadius, -regionRadius, -regionRadius)).value();
+		Vector3int32 maxRegion = (centerRegion + Vector3int32(regionRadius, regionRadius, regionRadius)).value();
+
+		// The shell is past the world on every side.
+		if (minRegion.x < worldMinRegion.value().x && minRegion.y < worldMinRegion.value().y && minRegion.z < worldMinRegion.value().z &&
+			maxRegion.x > worldMaxRegion.value().x && maxRegion.y > worldMaxRegion.value().y && maxRegion.z > worldMaxRegion.value().z)
+			return false;
+
+		Vector3int32 adjustedMinRegion = minRegion.max(worldMinRegion.value());
+		Vector3int32 adjustedMaxRegion = maxRegion.min(worldMaxRegion.value());
+
+		if (current.y > adjustedMaxRegion.y)
+		{
+			current.y = adjustedMinRegion.y;
+			++current.z;
+			if (current.z > adjustedMaxRegion.z)
+			{
+				current.z = adjustedMinRegion.z;
+				++current.x;
+				if (current.x > adjustedMaxRegion.x)
+				{
+					++regionRadius;
+					current = centerRegion.value() - Vector3int32(regionRadius, regionRadius, regionRadius);
+					current = current.max(worldMinRegion.value());
+					currentRegion = StreamRegion::Id(current);
+				}
+			}
+		}
+		else
+		{
+			// Inside the shell: given out at a smaller radius.
+			if (current.x > minRegion.x && current.x < maxRegion.x && current.y > minRegion.y && current.y < maxRegion.y &&
+				current.z > minRegion.z && current.z < maxRegion.z)
+			{
+				++current.y;
+				currentRegion = StreamRegion::Id(current);
+				continue;
+			}
+			regionId = StreamRegion::Id(current);
+			++current.y;
+			currentRegion = StreamRegion::Id(current);
+			return true;
+		}
+	}
+	return false;
 }
 
-// STUB: PLAYER 0x005d1310
+// FUNCTION: PLAYER 0x005d0650
+// STUB: STUDIO 0x0066eec0
+void Replicator::StreamJob::StreamRegionIterator::sortNextNRegions(unsigned int numRegions)
+{
+	sortedRegions.clear();
+	updateWorldExtents();
+	for (unsigned int i = 0; i < numRegions; ++i)
+	{
+		StreamRegion::Id regionId;
+		if (!getNextRegion(regionId))
+			break;
+		int distance = StreamRegion::Id::getRegionLongestAxisDistance(centerRegion, regionId);
+		sortedRegions.insert(std::pair<float, StreamRegion::Id>(distance, regionId));
+	}
+}
+
+// STUB: PLAYER 0x005cff10
+// STUB: STUDIO 0x0066e9f0
+__declspec(noinline) void Replicator::StreamJob::sendPackets(int maxPackets)
+{
+	STUB(0x005cff10);
+	RBX::Name::getNullName(); // stand-in cross-TU call (see receiveInstanceGcMessage)
+}
+
+// STUB: PLAYER 0x005d0de0
+__declspec(noinline) void Replicator::StreamJob::clearPendingItems()
+{
+	STUB(0x005d0de0);
+	RBX::Name::getNullName(); // stand-in cross-TU call (see receiveInstanceGcMessage)
+}
+
+// FUNCTION: PLAYER 0x005d1310
 // STUB: STUDIO 0x0066fb00
 void Replicator::StreamJob::updateClientQuota(int diff, short maxRegionRadius)
 {
-	STUB(0x005d1310);
+	numClientInstanceQuota += diff;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	RBXASSERT(numClientInstanceQuota>=0);
+	if (numClientInstanceQuota == 0)
+		clearPendingItems();
+	regionIterator.setClientMaxRegionRadius(maxRegionRadius);
+
+	FASTLOG2(DFLog::PartStreamingRequests, "Received new client instance quota: %d, max region radius: %d", numClientInstanceQuota, maxRegionRadius);
+	if (replicator->settings().printStreamInstanceQuota)
+		StandardOut::singleton()->printf(MESSAGE_INFO, "Received new client instance quota: %d, max region radius: %d", numClientInstanceQuota, maxRegionRadius);
+}
+
+// FUNCTION: PLAYER 0x005d12e0
+// STUB: STUDIO 0x0066fad0
+Time::Interval Replicator::StreamJob::sleepTime(const Stats& stats)
+{
+	return computeStandardSleepTime(stats, dataSendRate);
+}
+
+// STUB: PLAYER 0x005cf2d0
+// STUB: STUDIO 0x0066e070
+Replicator::StreamJob::Error Replicator::StreamJob::error(const Stats& stats)
+{
+	Error result;
+	if (replicator)
+	{
+		if (!canSendPacket(replicator, packetPriority))
+			return result;
+		result = computeStandardError(stats, dataSendRate);
+	}
+	return result;
+}
+
+// STUB: PLAYER 0x005d1aa0
+// STUB: STUDIO 0x00670290
+__declspec(noinline) bool Replicator::StreamJob::collectPartsFromNextRegion(bool force, bool highPriority)
+{
+	STUB(0x005d1aa0);
+	RBX::Name::getNullName(); // stand-in cross-TU call (see receiveInstanceGcMessage)
+	return false;
+}
+
+// FUNCTION: PLAYER 0x005d2760
+// STUB: STUDIO 0x00670f10
+void Replicator::StreamJob::sendNRegions(unsigned int numRegions)
+{
+	unsigned int collected = 0;
+	for (unsigned int i = 0; i < numRegions; ++i)
+		collected += collectPartsFromNextRegion(true, true);
+	if (collected > 0)
+	{
+		if (readyToWork)
+			sendPackets(-1);
+		m_unk0x2a4 = true;
+	}
 }
 
 // STUB: PLAYER 0x005d25f0
@@ -52,7 +357,7 @@ __declspec(noinline) void Replicator::StreamJob::receiveInstanceGcMessage(const 
 }
 
 // FUNCTION: PLAYER 0x005d2860
-// FUNCTION: STUDIO 0x00671010
+// STUB: STUDIO 0x00671010
 void Replicator::StreamJob::readRegionRemoval(RakNet::BitStream& bitStream)
 {
 	StreamRegion::Id regionId;
@@ -94,7 +399,7 @@ void Replicator::StreamJob::readRegionRemoval(RakNet::BitStream& bitStream)
 // 94.1%: our Guid::Data local runs Guid::Scope's default ctor (name = &Name::getNullName()); 2013's (and
 // iOS's) local is not initialized, so 2013's Scope has no initializing default ctor (App's Util/Guid.h).
 // FUNCTION: PLAYER 0x005d29f0
-// FUNCTION: STUDIO 0x006711a0
+// STUB: STUDIO 0x006711a0
 void Replicator::StreamJob::readInstanceRemoval(RakNet::BitStream& bitStream)
 {
 	Guid::Data id;
@@ -102,9 +407,458 @@ void Replicator::StreamJob::readInstanceRemoval(RakNet::BitStream& bitStream)
 	receiveInstanceGcMessage(id);
 }
 
+// FUNCTION: PLAYER 0x005d27b0
+// STUB: STUDIO 0x00670f60
+bool Replicator::StreamJob::setStreamCenter(const G3D::Vector3& worldPos, bool force)
+{
+	if (regionIterator.resetCenter(worldPos, force))
+	{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		RBXASSERT(numClientInstanceQuota >= 0);
+		sendNRegions(StreamRegion::Constants::kMinNumPlayableRegion);
+		return true;
+	}
+	return false;
+}
+
 } // namespace Network
 } // namespace RBX
 
 // Fast variables 2013 registers from this object (initializers from PLAYER 0x00a63380, STUDIO 0x00b102d0).
 #include "FastLog.h"
+#include "Util/standardout.h"
 LOGVARIABLE(NetworkStreaming, 0)

@@ -84,4 +84,8 @@ namespace RBX {
 		maxOut = Vector3int32::floor(clamped.max() * invCellSize);
 	}
 
+	// computeMinMax folds it (0x007926dc shifts an immediate); other files load it.
+	// GLOBAL: PLAYER 0x00b5e904
+	const int SpatialHashStatic::cellMinSize = 8;
+
 } // namespace RBX

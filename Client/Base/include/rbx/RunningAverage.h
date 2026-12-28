@@ -528,7 +528,7 @@ private:
 
 // Counts events per interval: the count so far, and the last full interval's. 0x18 bytes.
 // increment PLAYER 0x005d3360, STUDIO 0x00681860.
-template<class ValueType = int, Time::SampleMethod sampleMethod = Time::Fast>
+template<class ValueType = int, Time::SampleMethod sampleMethod = Time::Benchmark>
 class TotalCountTimeInterval
 {
 	Timer<sampleMethod> timer;
@@ -538,7 +538,7 @@ class TotalCountTimeInterval
 public:
 	TotalCountTimeInterval(double interval = 1.0) : interval(interval), valueLastInterval(0), valueCurrentInterval(0) {}
 
-	// STUB: PLAYER 0x005d3360
+	// FUNCTION: PLAYER 0x005d3360
 	// STUB: STUDIO 0x00681860
 	void increment(ValueType count = 1)
 	{

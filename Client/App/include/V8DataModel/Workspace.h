@@ -47,6 +47,7 @@ namespace RBX {
 		// Binary World slot: Workspace+312 (0x138), read by
 		// getWorldIfInWorkspace 0x512512 (creation site TODO-verify).
 		World* getWorld() { return world.get(); }
+		Extents computeExtentsWorldFast();	// iOS name, PLAYER 0x0070d610; not written yet
 
 		// mac: 0x512536: nearest enclosing Workspace (self counts), else NULL.
 		static Workspace* getWorkspaceIfInWorkspace(Instance* inst);

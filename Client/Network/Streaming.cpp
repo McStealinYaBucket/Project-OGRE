@@ -433,7 +433,7 @@ RakNet::BitStream& operator<<(RakNet::BitStream& stream, const RBX::ContentId& v
 	return stream;
 }
 
-// STUB: PLAYER 0x005a78b0
+// FUNCTION: PLAYER 0x005a78b0
 // STUB: STUDIO 0x00617530
 template<>
 RakNet::BitStream& operator>>(RakNet::BitStream& stream, RBX::ContentId& value)
@@ -778,7 +778,7 @@ void serialize<RBX::ContentId>(const ConstProperty& property, RakNet::BitStream&
 	RBX::operator<<(bitStream, property.getStringValue());
 }
 
-// STUB: PLAYER 0x005a8610
+// FUNCTION: PLAYER 0x005a8610
 // STUB: STUDIO 0x00618290
 template<>
 void deserialize<RBX::ContentId>(Property& property, RakNet::BitStream& bitStream)
@@ -955,7 +955,7 @@ void IdSerializer::serializeIdWithoutDictionary(RakNet::BitStream& stream, const
 		RBX::operator<<(stream, std::string());
 }
 
-// STUB: PLAYER 0x005a86f0
+// FUNCTION: PLAYER 0x005a86f0
 // STUB: STUDIO 0x00618370
 void IdSerializer::deserializeIdWithoutDictionary(RakNet::BitStream& stream, RBX::Guid::Data& id)
 {

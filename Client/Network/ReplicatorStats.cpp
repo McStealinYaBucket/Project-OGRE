@@ -38,6 +38,30 @@ void ReplicatorStats::incrementPacketsSent(PacketType type)
 	dataPacketSentTypes[type].increment();
 }
 
+#ifndef OGRE_TARGET_STUDIO
+// FUNCTION: PLAYER 0x005d34d0
+void ReplicatorStats::samplePacketsSent(PacketType type, int size)
+{
+	dataPacketSizeSentTypes[type].sample(size);
+}
+#endif
+
+// Not written yet; its asserts sit on different lines in the two targets (PLAYER 998/1006, STUDIO 1012/1020).
+// STUB: PLAYER 0x005a3980
+// STUB: STUDIO 0x006476a0
+void Replicator::serializeEventInvocation(const Reflection::EventInvocation& eventInvocation, RakNet::BitStream& outBitStream)
+{
+	STUB(0x005a3980);
+}
+
+// Not written yet.
+// STUB: PLAYER 0x00581b20
+bool Replicator::isInitialDataSent()
+{
+	STUB(0x00581b20);
+	return true;
+}
+
 } // namespace Network
 } // namespace RBX
 

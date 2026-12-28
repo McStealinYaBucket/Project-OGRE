@@ -20,7 +20,7 @@
 namespace RBX {
 	class Name;
 	namespace Reflection { class ConstProperty; class Property; }
-	RakNet::BitStream& operator>>(RakNet::BitStream& stream, std::string& value);
+	template<class T> RakNet::BitStream& operator>>(RakNet::BitStream& stream, T& value);	// Streaming.cpp specializes it
 	RakNet::BitStream& operator<<(RakNet::BitStream& stream, const std::string& value);
 
 namespace Network {
@@ -209,7 +209,7 @@ namespace Network {
 		void learn(unsigned char id, const std::string& value);
 		bool get(unsigned char id, std::string& value);
 
-		// STUB: PLAYER 0x005d8680
+		// FUNCTION: PLAYER 0x005d8680
 		// STUB: STUDIO 0x0066c600
 		template<class T>
 		bool receive(RakNet::BitStream& stream, T& value)

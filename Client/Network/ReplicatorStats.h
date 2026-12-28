@@ -36,6 +36,7 @@ enum PacketType
 struct ReplicatorStats
 {
 	void incrementPacketsSent(PacketType type);
+	void samplePacketsSent(PacketType type, int size); // PLAYER 0x005d34d0; STUDIO has no size arrays
 	ReplicatorStats();
 	~ReplicatorStats();
 

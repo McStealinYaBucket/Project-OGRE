@@ -1,0 +1,22 @@
+#pragma once
+
+// Network/Replicator.EventInvocationItem.h -- October 2013 (layout from write, PLAYER 0x005ea680).
+
+#include "Item.h"
+#include "Replicator.h"
+#include "reflection/Event.h"
+
+namespace RBX {
+namespace Network {
+
+class Replicator::EventInvocationItem : public PooledItem
+{
+	const Reflection::EventDescriptor& desc; // 0x20
+	const shared_ptr<Instance> instance;     // 0x24
+	const Reflection::EventArguments arguments; // 0x2c
+public:
+	/*implement*/ virtual bool write(RakNet::BitStream& bitStream);   // vtable+0x04
+};
+
+} // namespace Network
+} // namespace RBX

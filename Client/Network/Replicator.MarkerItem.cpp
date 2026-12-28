@@ -1,22 +1,35 @@
-// Network/Replicator.MarkerItem.cpp -- October 2013, partial: the ctor. write (PLAYER 0x005ecb50)
-// needs Replicator's members; not written yet. The ctor is 100% once the CSVs carry the ??_7 vftable row (private CSV run).
+// Network/Replicator.MarkerItem.cpp -- October 2013.
 
 #include "Replicator.MarkerItem.h"
+#include "Util.h"
+#include "Util/standardout.h"
+#include "FastLog.h"
 #include "decomp.h"
+
+DYNAMIC_LOGGROUP(NetworkJoin)
 
 namespace RBX {
 namespace Network {
 
-// STUB: PLAYER 0x005ecb50
+// FUNCTION: PLAYER 0x005ecb50
 // STUB: STUDIO 0x00684b80
 bool Replicator::MarkerItem::write(RakNet::BitStream& bitStream)
 {
-	STUB(0x005ecb50);
+	if (!replicator.isInitialDataSent())
+		return false;
+
+	writeItemType(bitStream, ItemTypeMarker);
+	RBX::operator<<(bitStream, id);
+	if (replicator.settings().printInstances)
+		StandardOut::singleton()->printf(MESSAGE_INFO, "Replication: Sending marker %d to %s", id, RakNetAddressToString(replicator.remotePlayerId).c_str());
+
+	replicator.onSentMarker(id);
+	FASTLOG1F(DFLog::NetworkJoin, "MarkerItem %ld sent", id);
 	return true;
 }
 
 // FUNCTION: PLAYER 0x005eccc0
-// FUNCTION: STUDIO 0x00684cf0
+// STUB: STUDIO 0x00684cf0
 Replicator::MarkerItem::MarkerItem(Replicator* replicator, long id)
 	: Item(*replicator), id(id)
 {

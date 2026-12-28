@@ -3498,5 +3498,11 @@ void RBX::Network::Replicator::assignRef(Reflection::Property& property, RBX::Gu
 	}
 }
 
+// FUNCTION: PLAYER 0x0058d480
+bool RBX::Network::Replicator::isReplicationContainer(const Instance* instance) const
+{
+	return replicationContainers.find(instance) != replicationContainers.end();
+}
+
 DECOMP_SIZE_ASSERT(RBX::Network::Replicator::ReplicationData, 0x10);
 DECOMP_SIZE_ASSERT(RBX::Network::Replicator::ClusterReplicationData, 0x34);

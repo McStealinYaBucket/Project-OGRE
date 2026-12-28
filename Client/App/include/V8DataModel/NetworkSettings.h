@@ -43,11 +43,13 @@ namespace RBX {
 		bool m_unk0x65;					// 0x65  false (one byte store each in the ctor)
 	public:
 		bool printInstances;			// 0x66  false (2016 name; ServerReplicator::processRequestCharacter 0x005723d0)
+		bool printStreamInstanceQuota;	// 0x67  false (2016 name; StreamJob::updateClientQuota 0x005d1310)
 	private:
-		bool m_unk0x67;					// 0x67  false (one byte store each in the ctor)
 		bool m_unk0x68;					// 0x68  false (one byte store each in the ctor)
 		bool m_unk0x69;					// 0x69  false (one byte store each in the ctor)
-		bool m_unk0x6a;					// 0x6a  false (one byte store each in the ctor)
+	public:
+		bool printEvents;				// 0x6a  false (2016 name; EventInvocationItem::write 0x005ea680)
+	private:
 		bool m_unk0x6b;					// 0x6b  false (one byte store each in the ctor)
 	public:
 		bool trackDataTypes;			// 0x6c  false (PingItem/PingBackItem stats gate)					// 0x6c  false (one byte store each in the ctor)

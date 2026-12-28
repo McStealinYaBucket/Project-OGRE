@@ -188,6 +188,20 @@ protected:
 
 public:
 	DescriptorSender();
+
+	// 2013's assert is on line 49 of this header; ours is lower.
+	// STUB: PLAYER 0x00573920
+	void send(RakNet::BitStream& stream, const T* value) const
+	{
+		typename std::map<const T*, int>::const_iterator iter = descToId.find(value);
+		RBXASSERT(iter != descToId.end());
+		unsigned int id;
+		if (iter != descToId.end())
+			id = iter->second;
+		else
+			id = 0xFFFFFFFF >> (32 - idBits);
+		stream.WriteBits((const unsigned char*)&id, idBits);
+	}
 };
 
 // The receiver's vector is zeroed inline by Replicator's ctor (0x005a5fc0); idBits is left unset.

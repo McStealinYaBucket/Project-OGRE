@@ -74,7 +74,7 @@ bool ServerReplicator::canReplicateProperty(const Reflection::ConstProperty& pro
 	return true;
 }
 
-// STUB: PLAYER 0x005719b0
+// FUNCTION: PLAYER 0x005719b0
 // STUB: STUDIO 0x00654140
 RakNet::PluginReceiveResult ServerReplicator::OnReceive(RakNet::Packet* packet)
 {
@@ -248,7 +248,7 @@ bool ServerReplicator::checkDistributedSendFast(const PartInstance* part)
 
 // The first marker went out: physics replication starts, and so does streaming.
 // FUNCTION: PLAYER 0x00572270
-// FUNCTION: STUDIO 0x006546b0
+// STUB: STUDIO 0x006546b0
 void ServerReplicator::onSentMarker(long id)
 {
 	createPhysicsSender(settings().getPhysicsSendMethod());
@@ -273,7 +273,7 @@ void ServerReplicator::installRemotePlayer(std::string preferedSpawnName)
 
 // noinline: 2013's readItem calls it out of line.
 // FUNCTION: PLAYER 0x00572390
-// FUNCTION: STUDIO 0x006547d0
+// STUB: STUDIO 0x006547d0
 __declspec(noinline) void ServerReplicator::readClientQuotaUpdate(RakNet::BitStream& bitStream)
 {
 	int diff;
@@ -317,7 +317,7 @@ void ServerReplicator::rebroadcastEvent(Reflection::EventInvocation& eventInvoca
 	eventInvocation.replicateEvent();
 }
 
-// STUB: PLAYER 0x00572ed0
+// FUNCTION: PLAYER 0x00572ed0
 // STUB: STUDIO 0x00654e60
 void ServerReplicator::readRequestCharacter(RakNet::BitStream& bitStream)
 {
@@ -404,7 +404,7 @@ void ServerReplicator::readPropAcknowledgement(RakNet::BitStream& bitStream)
 }
 
 // FUNCTION: PLAYER 0x0057b210
-// FUNCTION: STUDIO 0x00659ce0
+// STUB: STUDIO 0x00659ce0
 void ServerReplicator::readItem(RakNet::BitStream& inBitstream, Item::ItemType itemType)
 {
 	switch (itemType)
