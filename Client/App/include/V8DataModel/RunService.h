@@ -92,6 +92,8 @@ namespace RBX {
 		void stopTasks();
 
 		void raiseHeartbeat(double wallStep, const Time::Interval& stepBudget);
+		// Placeholder name: DataModel::physicsStep's callee, STUDIO 0x0079b760.
+		void raiseStepped(double gameStep);
 
 		// PhysicsJob::getDesiredConcurrencyCount 0x0072b760 returns 1024 when set (the 2016
 		// name; a settings class exposes it as "ParallelPhysics", initializer 0x00a81880).

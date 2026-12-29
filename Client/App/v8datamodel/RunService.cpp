@@ -212,6 +212,17 @@ namespace RBX {
 		totalGameTimeAtLastHeartbeat = totalGameTime;
 	}
 
+	// Advances the game time, copies it to 0x88 and fires both Stepped signals and the script one.
+	// STUB: STUDIO 0x0079b760
+	void RunService::raiseStepped(double gameStep)
+	{
+		totalGameTime += gameStep;
+		skippedTimeAccumulated = totalGameTime;
+		steppedSignal(Stepped(totalGameTime, gameStep, true));
+		renderSteppedSignal(Stepped(skippedTimeAccumulated, gameStep, true));
+		scriptSteppedSignal(skippedTimeAccumulated, gameStep);
+	}
+
 	// FUNCTION: PLAYER 0x0072db60
 	// FUNCTION: STUDIO 0x0079b7e0
 	void RunService::setRunState(RunState state)	// mac: 0x236DCE: set runState + fire runTransitionSignal.

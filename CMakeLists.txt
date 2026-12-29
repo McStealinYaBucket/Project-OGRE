@@ -217,7 +217,7 @@ file(GLOB OGRE_RAKNET_SOURCES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/Client/Ne
 # PLAYER links no libpng, so GImage_png.cpp is left out and shim/ resolves GImage.cpp's references.
 file(GLOB OGRE_G3D_CPP CONFIGURE_DEPENDS "${OGRE_G3D}/G3Dcpp/*.cpp")
 list(FILTER OGRE_G3D_CPP EXCLUDE REGEX "/GImage_png\\.cpp$")
-list(APPEND OGRE_G3D_CPP "${OGRE_G3D}/shim/png_absent.cpp")
+list(APPEND OGRE_G3D_CPP "${OGRE_G3D}/shim/png_absent.cpp" Client/Base/g3d/Log.cpp)
 file(GLOB OGRE_G3D_C CONFIGURE_DEPENDS "${OGRE_G3D}/zlib/*.c" "${OGRE_G3D}/zip/*.c" "${OGRE_G3D}/ijg/*.c")
 
 ogre_library(decomp_util SOURCES util/decomp.cpp FLAGS ${OGRE_APP_FLAGS})
@@ -230,7 +230,7 @@ ogre_library(Network SOURCES Client/Network/placeholder.cpp ${OGRE_RAKNET_SOURCE
 # RakNet's Roblox edits (patch 0002) use FastLog.h from the Log library.
 target_include_directories(Network PRIVATE "${PROJECT_SOURCE_DIR}/Client/Log/include")
 ogre_library(AppDraw SOURCES Client/Rendering/AppDraw/placeholder.cpp FLAGS ${OGRE_APPDRAW_FLAGS})
-ogre_library(GfxBase SOURCES Client/Rendering/GfxBase/placeholder.cpp FLAGS ${OGRE_GFXBASE_FLAGS})
+ogre_library(GfxBase SOURCES Client/Rendering/GfxBase/placeholder.cpp Client/ClientBase/CRenderSettings.cpp FLAGS ${OGRE_GFXBASE_FLAGS})
 ogre_library(GfxAdapters SOURCES Client/Rendering/GfxAdapters/placeholder.cpp FLAGS ${OGRE_GFXADAPTERS_FLAGS})
 ogre_library(RbxG3D SOURCES Client/Rendering/RbxG3D/placeholder.cpp FLAGS ${OGRE_RBXG3D_FLAGS})
 ogre_library(RbxOgre SOURCES Client/Rendering/RbxOgre/placeholder.cpp FLAGS ${OGRE_RBXOGRE_FLAGS})

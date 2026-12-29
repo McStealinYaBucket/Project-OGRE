@@ -1392,6 +1392,54 @@ bool RBX::Reflection::TypedPropertyDescriptor<G3D::Vector2int16>::hasStringValue
 	return true;
 }
 
+// STUB: PLAYER 0x006fffc0
+// STUB: STUDIO 0x00709250
+template<>
+std::string RBX::Reflection::TypedPropertyDescriptor<G3D::Vector2int16>::getStringValue(const DescribedBase* instance) const {
+	return RBX::StringConverter<G3D::Vector2int16>::convertToString(getValue(instance));
+}
+
+// STUB: PLAYER 0x00700000
+// STUB: STUDIO 0x00709290
+template<>
+bool RBX::Reflection::TypedPropertyDescriptor<G3D::Vector2int16>::setStringValue(DescribedBase* instance, const std::string& text) const {
+	G3D::Vector2int16 value;
+	if (RBX::StringConverter<G3D::Vector2int16>::convertToValue(text, value))
+	{
+		setValue(instance, value);
+		return true;
+	}
+	return false;
+}
+
+// STUB: PLAYER 0x00700050
+// STUB: STUDIO 0x007092e0
+template<>
+void RBX::Reflection::TypedPropertyDescriptor<G3D::Vector2int16>::readValue(DescribedBase* instance, const XmlElement* element, IReferenceBinder& binder) const
+{
+	if (!element->isXsiNil())
+	{
+		const XmlElement* xElement = element->findFirstChildByTag(*tag_X);
+		const XmlElement* yElement = element->findFirstChildByTag(*tag_Y);
+		int x, y;
+		xElement->getValue(x);
+		yElement->getValue(y);
+		setValue(instance, G3D::Vector2int16((G3D::int16)x, (G3D::int16)y));
+	}
+}
+
+// STUB: PLAYER 0x00704a00
+// STUB: STUDIO 0x0070e050
+template<>
+void RBX::Reflection::TypedPropertyDescriptor<G3D::Vector2int16>::writeValue(const DescribedBase* instance, XmlElement* element) const
+{
+	XmlElement* xElement = element->addChild(*tag_X);
+	XmlElement* yElement = element->addChild(*tag_Y);
+	G3D::Vector2int16 v = getValue(instance);
+	xElement->setValue((int)v.x);
+	yElement->setValue((int)v.y);
+}
+
 template<>
 RBX::UDim2& RBX::Reflection::Variant::convert<RBX::UDim2>(void)
 {

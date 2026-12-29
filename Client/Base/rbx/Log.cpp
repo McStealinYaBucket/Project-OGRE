@@ -1,6 +1,6 @@
 /* Base/rbx/Log.cpp -- October 2013 Log (PLAYER 0x009b0f50-0x009b1993): formatMem, formatTime,
    timeStamp, the ctor/dtor and both writeEntry overloads, written from the PLAYER bytes (2016
-   Base/util/Log.cpp for intent). setLogProvider and Log::provider are not placed yet. */
+   Base/util/Log.cpp for intent). Log::provider is still defined in App/v8tree/Unwritten.cpp. */
 
 #include "rbx/Log.h"
 #include "FastLog.h"
@@ -11,6 +11,13 @@
 #include "boost/date_time/gregorian/gregorian.hpp"
 
 namespace RBX {
+
+	// STUB: PLAYER 0x009b0f40
+	// STUB: STUDIO 0x00a68030
+	void Log::setLogProvider(ILogProvider* provider)
+	{
+		Log::provider = provider;
+	}
 
 	// FUNCTION: PLAYER 0x009b0f50
 	// FUNCTION: STUDIO 0x00a68040

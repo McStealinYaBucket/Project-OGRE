@@ -1,0 +1,121 @@
+public: class boost::shared_ptr<class std::vector<class boost::shared_ptr<class RBX::Instance>, class std::allocator<class boost::shared_ptr<class RBX::Instance>>> const> & __thiscall RBX::R <- LuaDragger.cpp.obj,Selection.cpp.obj,Workspace.cpp.obj
+public: class RBX::Region3 & __thiscall RBX::Reflection::Variant::convert<class RBX::Region3>(void) <- Workspace.cpp.obj
+public: class RBX::Region3int16 & __thiscall RBX::Reflection::Variant::convert<class RBX::Region3int16>(void) <- MegaCluster.cpp.obj
+public: class RBX::Lua::WeakFunctionRef & __thiscall RBX::Reflection::Variant::convert<class RBX::Lua::WeakFunctionRef>(void) <- GuiService.cpp.obj
+public: enum G3D::Vector3::Axis & __thiscall RBX::Reflection::Variant::convert<enum G3D::Vector3::Axis>(void) <- LuaDragger.cpp.obj
+public: enum RBX::GuiService::CenterDialogType & __thiscall RBX::Reflection::Variant::convert<enum RBX::GuiService::CenterDialogType>(void) <- GuiService.cpp.obj
+public: enum RBX::Network::Players::ChatOption & __thiscall RBX::Reflection::Variant::convert<enum RBX::Network::Players::ChatOption>(void) <- Players.cpp.obj
+public: enum RBX::StarterGuiService::CoreGuiType & __thiscall RBX::Reflection::Variant::convert<enum RBX::StarterGuiService::CoreGuiType>(void) <- PlayerGui.cpp.obj
+public: enum RBX::Network::Player::MembershipType & __thiscall RBX::Reflection::Variant::convert<enum RBX::Network::Player::MembershipType>(void) <- Player.cpp.obj
+public: enum RBX::NormalId & __thiscall RBX::Reflection::Variant::convert<enum RBX::NormalId>(void) <- PartInstance.cpp.obj
+public: enum RBX::Instance::SaveFilter & __thiscall RBX::Reflection::Variant::convert<enum RBX::Instance::SaveFilter>(void) <- DataModel.cpp.obj
+public: enum RBX::SoundType & __thiscall RBX::Reflection::Variant::convert<enum RBX::SoundType>(void) <- SoundService.cpp.obj
+public: enum RBX::GuiService::SpecialKey & __thiscall RBX::Reflection::Variant::convert<enum RBX::GuiService::SpecialKey>(void) <- GuiService.cpp.obj
+public: static class RBX::Reflection::Type const & __cdecl RBX::Reflection::Type::getSingleton<enum RBX::Network::FilterResult>(void) <- NetworkFilter.cpp.obj
+public: __thiscall RBX::Voxel::ChunkMap<struct RBX::TerrainPartitionMega::ChunkData>::ChunkMap<struct RBX::TerrainPartitionMega::ChunkData>(void) <- TerrainPartition.cpp.obj
+public: __thiscall RBX::Voxel::ChunkMap<class RBX::Voxel::Grid::Chunk>::ChunkMap<class RBX::Voxel::Grid::Chunk>(void) <- Grid.cpp.obj
+private: __thiscall RBX::Reflection::EnumDesc<enum RBX::Network::FilterResult>::EnumDesc<enum RBX::Network::FilterResult>(void) <- NetworkFilter.cpp.obj
+public: __thiscall RBX::ArcHandles::ArcHandles(void) <- ArcHandles.cpp.obj,FactoryRegistration.cpp.obj,Unwritten.cpp.obj
+public: __thiscall RBX::BuoyancyConnector::BuoyancyConnector(class RBX::Body *, class RBX::Body *, class G3D::Vector3 const &) <- Buoyancy.cpp.obj
+public: __thiscall CRenderSettingsItem::CRenderSettingsItem(void) <- CRenderSettings.cpp.obj,FactoryRegistration.cpp.obj,PluginManager.cpp.obj,Plugin
+public: __thiscall CSHA1::CSHA1(void) <- ReliabilityLayer.cpp.obj
+public: __thiscall RBX::CellEdgeEdgePair::CellEdgeEdgePair(class RBX::Primitive *, class RBX::Primitive *, class RBX::ContactParams const &, class RBX::PolyCellContact *, bool) <- PolyCellContact.cpp.obj
+public: __thiscall RBX::DecalTool::DecalTool(class RBX::Workspace *, class RBX::Decal *, enum RBX::InsertMode) <- Workspace.cpp.obj
+public: __thiscall RBX::LuaSourceContainer::LuaSourceContainer(void) <- Unwritten.cpp.obj
+public: __thiscall RBX::Network::PhysicsReceiver::PhysicsReceiver(class RBX::Network::Replicator *, bool) <- InterpolatingPhysicsReceiver.cpp.obj
+public: __thiscall RBX::Network::PhysicsSender::PhysicsSender(class RBX::Network::Replicator &) <- ErrorCompPhysicsSender.cpp.obj,ErrorCompPhysicsSender2.cpp.obj,RoundRobinPhysics
+public: __thiscall RBX::StudioToolMouseCommand::StudioToolMouseCommand(class RBX::Workspace *, class boost::shared_ptr<class RBX::StudioTool>) <- StudioTool.cpp.obj
+public: virtual __thiscall CSHA1::~CSHA1(void) <- ReliabilityLayer.cpp.obj
+public: virtual __thiscall RBX::ModuleScript::PerVMState::~PerVMState(void) <- Unwritten.cpp.obj
+public: virtual __thiscall RBX::TerrainRegion::~TerrainRegion(void) <- Unwritten.cpp.obj
+class RakNet::BitStream & __cdecl RBX::operator>>(class RakNet::BitStream &, class RBX::StreamRegion::Id &) <- Replicator.StreamJob.cpp.obj
+public: struct RakNet::Packet * __thiscall RakNet::TCPInterface::AllocatePacket(unsigned int) <- PluginInterface2.cpp.obj
+public: void __thiscall RakNet::TCPInterface::DeallocatePacket(struct RakNet::Packet *) <- PluginInterface2.cpp.obj
+public: void __thiscall CSHA1::Final(void) <- ReliabilityLayer.cpp.obj
+public: unsigned char * __thiscall CSHA1::GetHash(void) const <- ReliabilityLayer.cpp.obj
+bool FFlag::RemoveInterpolationReciever <- InterpolatingPhysicsReceiver.cpp.obj
+public: void __thiscall CSHA1::Reset(void) <- ReliabilityLayer.cpp.obj
+public: void __thiscall RakNet::PacketizedTCP::Send(char const *, unsigned int, struct RakNet::SystemAddress const &, bool) <- PluginInterface2.cpp.obj
+public: bool __thiscall RakNet::PacketizedTCP::SendList(char const **, int const *, int, struct RakNet::SystemAddress const &, bool) <- PluginInterface2.cpp.obj
+public: void __thiscall CSHA1::Update(unsigned char *, unsigned int) <- ReliabilityLayer.cpp.obj
+public: struct RBX::Network::Replicator::ReplicationData & __thiscall RBX::Network::Replicator::addReplicationData(class boost::shared_ptr<class RBX::Instance>, bool, bool) <- Replicator.StreamJob.cpp.obj
+public: void __thiscall RBX::Network::Replicator::addToPendingItemsList(class boost::shared_ptr<class RBX::Instance>) <- Replicator.StreamJob.cpp.obj
+class RBX::ClientFuzzySecurityToken RBX::Tokens::apiToken <- Humanoid.cpp.obj,HumanoidState.cpp.obj
+public: virtual bool __thiscall RBX::TerrainRegion::askSetParent(class RBX::Instance const *) const <- Unwritten.cpp.obj
+public: static class G3D::Color3 const *const RBX::DrawAdorn::axisColors <- AdvRotateTool.cpp.obj
+protected: static bool __cdecl RBX::Network::ReplicatorJob::canSendPacket(class boost::shared_ptr<class RBX::Network::Replicator> &, enum PacketPriority) <- Replicator.StreamJob.cpp.obj
+public: static void __cdecl RBX::DrawAdorn::circularGridAtCoord(class RBX::Adorn *, class G3D::CoordinateFrame const &, class G3D::Vector3 const &, class G3D::Vector3 const &, enum RBX::Norm <- AdvRotateTool.cpp.obj
+public: bool __thiscall RBX::BallBlockContact::computeIsColliding(int &, class G3D::Vector3int16 &, class G3D::Vector3 &, float) <- Contact.cpp.obj
+public: bool __thiscall RBX::BlockBlockContact::computeIsColliding(float, bool &) <- Contact.cpp.obj
+public: static bool __cdecl RBX::StringConverter<class RBX::SystemAddress>::convertToValue(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, c <- EnumDescs.cpp.obj
+public: static class G3D::Color3 const RBX::DrawAdorn::cornflowerblue <- AdvMoveTool.cpp.obj,AdvRotateTool.cpp.obj,AxisMoveTool.cpp.obj
+public: static void __cdecl RBX::DrawAdorn::cylinder(class RBX::Adorn *, class G3D::CoordinateFrame const &, int, float, float, class G3D::Color4 const &, bool) <- Feature.cpp.obj,Humanoid.cpp.obj,HumanoidState.cpp.obj
+public: void __thiscall RBX::Voxel::ChunkMap<struct RBX::TerrainPartitionMega::ChunkData>::erase(class RBX::SpatialRegion::Id const &) <- TerrainPartition.cpp.obj
+public: void __thiscall RBX::Voxel::ChunkMap<class RBX::Voxel::Grid::Chunk>::erase(class RBX::SpatialRegion::Id const &) <- Grid.cpp.obj
+public: struct RBX::TerrainPartitionMega::ChunkData const * __thiscall RBX::Voxel::ChunkMap<struct RBX::TerrainPartitionMega::ChunkData>::find(class RBX::SpatialRegion::Id const &) const <- TerrainPartition.cpp.obj
+public: class RBX::Voxel::Grid::Chunk * __thiscall RBX::Voxel::ChunkMap<class RBX::Voxel::Grid::Chunk>::find(class RBX::SpatialRegion::Id const &) <- Grid.cpp.obj
+public: class RBX::Voxel::Grid::Chunk const * __thiscall RBX::Voxel::ChunkMap<class RBX::Voxel::Grid::Chunk>::find(class RBX::SpatialRegion::Id const &) const <- Grid.cpp.obj
+public: static class boost::shared_ptr<class RBX::Network::Player> __cdecl RBX::Network::Players::findAncestorPlayer(class RBX::Instance const *) <- NullTool.cpp.obj
+public: virtual void __thiscall RBX::ModuleScript::fireSourceChanged(void) <- Unwritten.cpp.obj
+public: class std::vector<class RBX::SpatialRegion::Id, class std::allocator<class RBX::SpatialRegion::Id>> __thiscall RBX::Voxel::ChunkMap<class RBX::Voxel::Grid::Chunk>::getChunks(void) co <- Grid.cpp.obj
+public: virtual int __thiscall RBX::Reflection::TypedPropertyDescriptor<class RBX::Region3int16>::getDataSize(class RBX::Reflection::DescribedBase const *) const <- MegaCluster.cpp.obj
+public: virtual class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> __thiscall RBX::Network::Replicator::getMetric(class std::basic_string<char, struct s <- ClientReplicator.cpp.obj,Replicator.cpp.obj
+public: static class RBX::Reflection::PropertyDescriptor const & __cdecl RBX::Surface::getParamAStatic(enum RBX::NormalId) <- PartInstance.cpp.obj
+public: static class RBX::Reflection::PropertyDescriptor const & __cdecl RBX::Surface::getParamBStatic(enum RBX::NormalId) <- PartInstance.cpp.obj
+public: virtual class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const & __thiscall RBX::Motor::getParentName(void) <- JointInstance.cpp.obj
+public: virtual class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const & __thiscall RBX::Motor::getPartName(void) <- JointInstance.cpp.obj
+public: virtual class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> __thiscall RBX::Reflection::TypedPropertyDescriptor<class RBX::Region3int16>::getStri <- MegaCluster.cpp.obj
+public: static class RBX::Reflection::PropertyDescriptor const & __cdecl RBX::Surface::getSurfaceInputStatic(enum RBX::NormalId) <- PartInstance.cpp.obj
+public: static class RBX::Reflection::PropertyDescriptor const & __cdecl RBX::Surface::getSurfaceTypeStatic(enum RBX::NormalId) <- PartInstance.cpp.obj
+public: static void __cdecl RBX::DrawAdorn::handles2d(class G3D::Vector3 const &, class G3D::CoordinateFrame const &, class RBX::Camera const &, class RBX::Adorn *, enum RBX::HandleType, cla <- AdvMoveTool.cpp.obj,AdvRotateTool.cpp.obj,AxisMoveTool.cpp.obj,MoveResizeJoinToo
+public: static void __cdecl RBX::DrawAdorn::handles3d(class G3D::Vector3 const &, class G3D::CoordinateFrame const &, class RBX::Adorn *, enum RBX::HandleType, class G3D::Vector3 const &, cl <- AdvMoveTool.cpp.obj,AdvRotateTool.cpp.obj,AxisMoveTool.cpp.obj,MoveResizeJoinToo
+public: virtual bool __thiscall RBX::Reflection::TypedPropertyDescriptor<class RBX::Region3int16>::hasStringValue(void) const <- MegaCluster.cpp.obj
+unsigned int __cdecl RBX::StreamRegion::hash_value(class RBX::StreamRegion::Id const &) <- Replicator.GCJob.cpp.obj,Replicator.StreamJob.cpp.obj
+public: struct RBX::TerrainPartitionMega::ChunkData & __thiscall RBX::Voxel::ChunkMap<struct RBX::TerrainPartitionMega::ChunkData>::insert(class RBX::SpatialRegion::Id const &) <- TerrainPartition.cpp.obj
+public: class RBX::Voxel::Grid::Chunk & __thiscall RBX::Voxel::ChunkMap<class RBX::Voxel::Grid::Chunk>::insert(class RBX::SpatialRegion::Id const &) <- Grid.cpp.obj
+bool __cdecl RBX::SystemUtil::isCPU64Bit(void) <- DebugSettings.cpp.obj
+public: static void __cdecl RBX::DrawAdorn::lineSegmentRelativeToCoord(class RBX::Adorn *, class G3D::CoordinateFrame const &, class G3D::Vector3 const &, class G3D::Vector3 const &, class G <- JointInstance.cpp.obj
+protected: virtual void __thiscall RBX::FilteredSelection<class RBX::Instance>::onAncestorChanged(struct RBX::AncestorChanged const &) <- AdvMoveTool.cpp.obj,AdvRunDragger.cpp.obj,ToolsArrow.cpp.obj
+protected: virtual void __thiscall RBX::FilteredSelection<class RBX::PVInstance>::onAncestorChanged(struct RBX::AncestorChanged const &) <- AdvMoveTool.cpp.obj,AxisMoveTool.cpp.obj
+protected: virtual void __thiscall RBX::FilteredSelection<class RBX::PartInstance>::onAncestorChanged(struct RBX::AncestorChanged const &) <- Humanoid.cpp.obj
+protected: virtual void __thiscall RBX::ModuleScript::onScriptIdChanged(void) <- Unwritten.cpp.obj
+class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> __cdecl RBX::SystemUtil::osVer(void) <- DebugSettings.cpp.obj
+public: static void __cdecl RBX::DrawAdorn::outlineBox(class RBX::Adorn *, class G3D::AABox const &, class G3D::Color4 const &) <- AdvRotateTool.cpp.obj,Replicator.GCJob.cpp.obj
+public: static void __cdecl RBX::DrawAdorn::partInfoText2D(class G3D::Vector3 const &, class G3D::CoordinateFrame const &, class RBX::Camera const &, class RBX::Adorn *, class std::basic_str <- AdvMoveTool.cpp.obj,AdvRotateTool.cpp.obj
+public: static void __cdecl RBX::DrawAdorn::partSurface(class RBX::Part const &, int, class RBX::Adorn *, class G3D::Color4 const &, float) <- FaceInstance.cpp.obj
+public: static void __cdecl RBX::DrawAdorn::polygonRelativeToCoord(class RBX::Adorn *, class G3D::CoordinateFrame const &, class std::vector<class G3D::Vector3, class std::allocator<class G3 <- JointInstance.cpp.obj
+protected: virtual void __thiscall RBX::LuaSourceContainer::processRemoteEvent(class RBX::Reflection::EventDescriptor const &, class std::vector<class RBX::Reflection::Variant, class std::al <- Unwritten.cpp.obj
+public: static class RBX::Reflection::PropDescriptor<class RBX::ModuleScript, class RBX::ProtectedString> const RBX::ModuleScript::prop_Source <- ChangeHistory.cpp.obj
+private: virtual void __thiscall RBX::Reflection::TypedPropertyDescriptor<class RBX::Region3int16>::readValue(class RBX::Reflection::DescribedBase *, class XmlElement const *, class RBX::IRe <- MegaCluster.cpp.obj
+void __cdecl RBX::registerNetworkStreamingProp(void) <- DataModel.cpp.obj
+public: static class RBX::Reflection::ClassRegistrar<class RBX::Accessory> RBX::Reflection::ClassRegistrar<class RBX::Accessory>::registrar <- Accoutrement.cpp.obj
+public: static class RBX::Reflection::ClassRegistrar<class RBX::ButtonBindingWidget> RBX::Reflection::ClassRegistrar<class RBX::ButtonBindingWidget>::registrar <- UserController.cpp.obj
+public: static class RBX::Reflection::ClassRegistrar<class RBX::Network::ClientReplicator> RBX::Reflection::ClassRegistrar<class RBX::Network::ClientReplicator>::registrar <- ClientReplicator.cpp.obj
+public: static class RBX::Reflection::ClassRegistrar<class RBX::Network::Marker> RBX::Reflection::ClassRegistrar<class RBX::Network::Marker>::registrar <- Marker.cpp.obj
+public: static class RBX::Reflection::ClassRegistrar<class RBX::ModuleScript> RBX::Reflection::ClassRegistrar<class RBX::ModuleScript>::registrar <- Unwritten.cpp.obj
+public: static class RBX::Reflection::EnumRegistrar<enum RBX::Network::FilterResult> RBX::Reflection::EnumRegistrar<enum RBX::Network::FilterResult>::registrar <- NetworkFilter.cpp.obj
+public: void __thiscall RBX::GuiObject::render2dImpl(class RBX::Adorn *, class G3D::Color4 const &) <- GuiObject.cpp.obj
+char const *const sRenderSettings <- CRenderSettings.cpp.obj,FactoryRegistration.cpp.obj,PluginManager.cpp.obj,Plugin
+public: void __thiscall RBX::Network::Replicator::sendDisconnectionSignal(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>, bool) <- ClientReplicator.cpp.obj
+public: class boost::shared_ptr<class RBX::Instance> __thiscall RBX::Network::Replicator::sendMarker(void) <- ClientReplicator.cpp.obj
+public: virtual void __thiscall RBX::CRenderSettings::setAutoQualityLevel(int) <- CRenderSettings.cpp.obj
+public: void __thiscall RBX::ManualJointHelper::setSelectedPrimitives(class std::vector<class boost::shared_ptr<class RBX::Instance>, class std::allocator<class boost::shared_ptr<class RBX:: <- Workspace.cpp.obj
+public: virtual bool __thiscall RBX::Reflection::TypedPropertyDescriptor<class RBX::Region3int16>::setStringValue(class RBX::Reflection::DescribedBase *, class std::basic_string<char, struct <- MegaCluster.cpp.obj
+public: unsigned int __thiscall RBX::Voxel::ChunkMap<class RBX::Voxel::Grid::Chunk>::size(void) const <- Grid.cpp.obj
+public: static void __cdecl RBX::DrawAdorn::star(class RBX::Adorn *, class G3D::Vector3 const &, float, class G3D::Color4 const &, class G3D::Color4 const &, class G3D::Color4 const &) <- AdvRotateTool.cpp.obj
+public: virtual void __thiscall RBX::Network::Replicator::terrainCellChanged(struct RBX::Voxel::CellChangeInfo const &) <- ClientReplicator.cpp.obj,Replicator.cpp.obj
+class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> __cdecl RBX::trim_trailing_slashes(class std::basic_string<char, struct std::char_traits<char>, class <- InsertService.cpp.obj
+private: virtual void __thiscall RBX::Reflection::TypedPropertyDescriptor<class RBX::Region3int16>::writeValue(class RBX::Reflection::DescribedBase const *, class XmlElement *) const <- MegaCluster.cpp.obj
+_LZ4_compressHC_limitedOutput <- SerializerBinary.cpp.obj
+_LZ4_compress_limitedOutput <- SerializerBinary.cpp.obj
+_LZ4_decompress_safe <- SerializerBinary.cpp.obj
+_PdhAddCounterA@16 <- ProcessPerfCounter.cpp.obj
+_PdhCloseQuery@4 <- ProcessPerfCounter.cpp.obj
+_PdhCollectQueryData@4 <- ProcessPerfCounter.cpp.obj
+_PdhEnumObjectItemsA@36 <- ProcessPerfCounter.cpp.obj
+_PdhGetFormattedCounterValue@16 <- ProcessPerfCounter.cpp.obj
+_PdhMakeCounterPathA@16 <- ProcessPerfCounter.cpp.obj
+_PdhOpenQueryA@12 <- ProcessPerfCounter.cpp.obj
+__imp__VMProtectBeginMutation@4 <- DataModel.cpp.obj,Replicator.PingBackItem.cpp.obj,Replicator.cpp.obj
+__imp__VMProtectEnd@0 <- DataModel.cpp.obj,Replicator.PingBackItem.cpp.obj,Replicator.cpp.obj
+120 undefined; 2 live stubs

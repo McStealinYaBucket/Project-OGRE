@@ -12,6 +12,19 @@ namespace RBX { namespace Limits {
 
 	int Counter::countLimit = 0;
 	bool Counter::globallyEnforcedLimit = false;
+	bool Counter::globallyEnforcedLimitExceeded = false;
+
+	// STUB: PLAYER 0x009b90a0
+	// STUB: STUDIO 0x00a6afd0
+	void Counter::add(Countable* theValue)
+	{
+		if (globallyEnforcedLimit && countLimit > 0 && count > countLimit)
+		{
+			globallyEnforcedLimitExceeded = true;
+			throw std::runtime_error("Count exceeded");
+		}
+		RbxInterlockedIncrement(&count);
+	}
 
 	namespace {
 		rbx::thread_specific_shared_ptr<Counter>& currentValue()

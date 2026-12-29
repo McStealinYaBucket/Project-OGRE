@@ -98,7 +98,7 @@
 #include "Util/ProtectedString.h"
 #include "rbx/Log.h"
 #include "rbx/RbxDbgInfo.h"
-
+#include "V8Kernel/Constants.h"
 #include <boost/lexical_cast.hpp>
 
 #include <sstream>
@@ -1858,36 +1858,36 @@ RBXASSERT(dataModel->onlyJobsLeftForThisArbiterAreGenericJobs());
 		guiBuilder.saveCustomStats();
 	}
 
+	// One physics tick (PhysicsJob). Not written yet from the original: the PhysicsInstructions::setThrottles
+	// call, and updatePhysicsInstructions' GameMode argument and bool result (it skips the step when false).
+	// STUB: PLAYER 0x00642850
+	// STUB: STUDIO 0x007600d0
+	void DataModel::physicsStep(float uiDt, double dt, double dutyDt, int allotedConcurrency)
+	{
+		if (!isInitialized)
+		{
+			RBXASSERT(0);
+			return;
+		}
 
+		bool longStep = !throttleAt30Fps || (physicsStepID % 2 == 0);
 
+		Profiling::Mark mark(*workspace->profileDataModelStep, true, true);
+		{
+			Profiling::Mark mark(*workspace->profileWorkspaceAssemble, true, false);
+			workspace->assemble();
+		}
+		{
+			Profiling::Mark mark(*workspace->profileWorkspaceStep, true, true);
+			workspace->physicsStep(longStep, uiDt, allotedConcurrency);
+		}
+		if (longStep)
+			runService->raiseStepped(Constants::uiDt());
 
+		++physicsStepID;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		RBXASSERT(isInitialized);
+	}
 
 
 

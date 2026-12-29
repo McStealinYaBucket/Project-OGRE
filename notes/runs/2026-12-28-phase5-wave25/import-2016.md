@@ -66,3 +66,15 @@ The repository owner approved committing adapted 2016 code on 2026-12-28; CLAUDE
 Accuracy fell because the import adds many partly matching functions. PLAYER lost 2,746 entries that matched before and
 gained 3,506; STUDIO lost 2,897 and gained 5,383. PLAYER's first link of the day scored 57.45% in its second round,
 against 55.90% for this one at the same point; the difference has not been explained.
+
+## After the FindDialog fix (2026-12-28, 21:00)
+
+- Studio builds and starts, gets past the static initializers, then stopped with 0xc0000409 at the end of `MainLogManager`'s
+  constructor. Not an overrun: `G3D::Log::Log` was a generated `ogre_stub_*`, a `void()` body bound to a `__thiscall`
+  function with two stack arguments, so it returned without popping them and the /GS check read the wrong slot.
+  Any live stub for a member function with stack arguments does this.
+- Written from the bytes since: G3D Log and its hook setters (`Base/g3d/Log.cpp`), utf8_encode/decode, getVideoMemory,
+  Log::setLogProvider, Limits::Counter::add, CRenderSettings' ctor, the four Vector2int16 descriptor bodies, and a partial
+  DataModel::physicsStep.
+- `tools/recon/undef.py build-studio` lists what /FORCE:UNRESOLVED hides; the output is `studio-undefined.txt` here. Calls to those
+  jump to address 0. `tools/recon/crash.sh` runs our Studio and `sym.py` names an address from the map.

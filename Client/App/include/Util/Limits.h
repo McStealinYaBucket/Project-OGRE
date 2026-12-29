@@ -29,13 +29,14 @@ namespace RBX { namespace Limits {
 
 		static int countLimit;	// BSS-zero: canAdd short-circuits true
 		static bool globallyEnforcedLimit;
+		static bool globallyEnforcedLimitExceeded;
 
 		static int canAdd(int n);	// int: newInstance 0x0087af41 tests eax, canAdd 0x009b9680 returns mov eax,1
 		static int getCurrentCount();
 		static boost::shared_ptr<Counter> current();
 
 		// PLAYER 0x009b90a0 / STUDIO 0x00a6afd0: throws "Count exceeded" over the
-		// limit, then RbxInterlockedIncrement(&count). Not in this tree yet.
+		// limit, then RbxInterlockedIncrement(&count).
 		void add(Countable* theValue);
 
 		// Makes a counter the thread's current one for its lifetime (DataModelJob::step
