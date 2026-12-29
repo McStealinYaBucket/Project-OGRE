@@ -16,11 +16,25 @@
 #include "v8datamodel/UserInputService.h"
 #include "Network/Players.h"
 
+LOGGROUP(MouseCommandLifetime)
 FASTFLAGVARIABLE(UseFixedRightMouseClickBehaviour, true)
 
 namespace RBX {
 
 const char* const sNewNullTool = "NewNullTool";
+
+// STUB: STUDIO 0x009f9c20
+NullTool::NullTool(Workspace* workspace)
+	: Named<MouseCommand, sNullTool>(workspace)
+{
+	FASTLOG1(FLog::MouseCommandLifetime, "NullTool created: %p", this);
+}
+
+// STUB: STUDIO 0x009f9a70
+NullTool::~NullTool()
+{
+	FASTLOG1(FLog::MouseCommandLifetime, "NullTool destroyed: %p", this);
+}
 
 NewNullTool::NewNullTool(Workspace* workspace) 
 	: Named<MouseCommand, sNewNullTool>(workspace)

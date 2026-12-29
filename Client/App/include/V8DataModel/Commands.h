@@ -30,6 +30,9 @@
 #include "Tool/HammerTool.h"
 #include "Tool/MoveResizeJoinTool.h"
 #include "V8DataModel/ToolsSurface.h"
+#include "V8DataModel/ToolsPart.h"
+#include "V8DataModel/ToolsModel.h"
+#include "Tool/NullTool.h"
 #include "Util/G3DCore.h"
 #include "Util/NormalId.h"
 
@@ -64,7 +67,9 @@ namespace RBX {
 	{
 	public:
 		CameraPanLeftCommand(Workspace* workspace) : CameraVerb("CameraPanLeft", workspace) {}
+		/*override*/ bool isChecked() const;						// vtable+0x0c
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+		virtual shared_ptr<MouseCommand> newMouseCommand();		// vtable+0x1c
 	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
 		bool isEnabled() const;
 	// --- end of 2016 members ---
@@ -606,12 +611,6 @@ namespace RBX {
 	
 	
 	
-	class AnchorTool { public: static const Name& name() { return Name::declare<sAnchorTool>(); } };
-	class LockTool { public: static const Name& name() { return Name::declare<sLockTool>(); } };
-	class FillTool { public: static const Name& name() { return Name::declare<sFillTool>(); } };
-	class MaterialTool { public: static const Name& name() { return Name::declare<sMaterialTool>(); } };
-	class DropperTool { public: static const Name& name() { return Name::declare<sDropperTool>(); } };
-	class NullTool { public: static const Name& name() { return Name::declare<sNullTool>(); } };
 	
 
 	
@@ -628,7 +627,9 @@ namespace RBX {
 		bool toggle;	// 0x1c (2016 name)
 	public:
 		TToolVerb(DataModel* dataModel, bool toggle = true);
+		/*override*/ bool isChecked() const;						// vtable+0x0c
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
+		virtual shared_ptr<MouseCommand> newMouseCommand();		// vtable+0x1c
 	};
 
 	template<class Tool, class Base>
@@ -639,10 +640,31 @@ namespace RBX {
 	}
 
 	template<class Tool, class Base>
+	bool TToolVerb<Tool, Base>::isChecked() const
+	{
+		MouseCommand* command = this->dataModel->getWorkspace()->getCurrentMouseCommand();
+		return command && typeid(*command) == typeid(Tool);
+	}
+
+	// Every tool's doIt folds into one (STUDIO 0x009d3bc0): choosing the active tool again puts it down
+	template<class Tool, class Base>
 	void TToolVerb<Tool, Base>::doIt(IDataState* dataState)
 	{
-		static int unfold;
-		g_foldingDummyVariable = (int)&unfold;
+		if (isChecked() && toggle)
+		{
+			if (MouseCommand::isAdvArrowToolEnabled())
+				this->dataModel->getWorkspace()->setDefaultMouseCommand();
+			else
+				this->dataModel->getWorkspace()->setNullMouseCommand();
+		}
+		else
+			this->dataModel->getWorkspace()->setMouseCommand(newMouseCommand());
+	}
+
+	template<class Tool, class Base>
+	shared_ptr<MouseCommand> TToolVerb<Tool, Base>::newMouseCommand()
+	{
+		return Creatable<MouseCommand>::create<Tool>(this->dataModel->getWorkspace());
 	}
 
 } // namespace RBX

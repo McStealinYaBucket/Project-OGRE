@@ -55,4 +55,20 @@ namespace RBX {
 
 	};
 
+	// The plain one, for places without Lua clicks (STUDIO vtable 0x00c63a0c)
+	extern const char* const sNullTool;
+	class NullTool : public Named<MouseCommand, sNullTool>
+	{
+	private:
+		/*override*/ shared_ptr<MouseCommand> onMouseUp(const UIEvent& uiEvent) {
+			releaseCapture();
+			return shared_from(this);
+		}
+		/*override*/ const std::string getCursorName() const {return "ArrowFarCursor";}
+		/*override*/ shared_ptr<MouseCommand> isSticky() const {return Creatable<MouseCommand>::create<NullTool>(workspace);}
+	public:
+		NullTool(Workspace* workspace);
+		~NullTool();
+	};
+
 } // namespace RBX

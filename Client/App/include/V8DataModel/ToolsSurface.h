@@ -24,15 +24,16 @@ namespace RBX {
 		/*override*/ shared_ptr<MouseCommand> onMouseDown(const UIEvent& uiEvent);
 		/*override*/ void render3dAdorn(Adorn* adorn);
 
-		int surfaceId;
-		std::string name;
-
 	protected:
 		virtual void doAction(Surface* surface) = 0;
 		/*override*/ void onMouseHover(const UIEvent& uiEvent);
 
 		shared_ptr<PartInstance> partInstance;
-		Surface surface;
+		Surface surface;		// 0x48
+
+	private:
+		int surfaceId;			// 0x50
+		std::string name;		// 0x54, what the undo step is called
 
 	public:
 		SurfaceTool(Workspace* workspace);
@@ -138,7 +139,7 @@ namespace RBX {
 	public:
 		static bool isStickyVerb;
 		HingeTool(Workspace* workspace) : Named<SurfaceTool, sHingeTool>(workspace) {}
-		/*override*/ shared_ptr<MouseCommand> isSticky() const;
+		/*override*/ shared_ptr<MouseCommand> isSticky() const {return Creatable<MouseCommand>::create<HingeTool>(workspace);}
 	};
 
 	extern const char* const sRightMotorTool;
@@ -150,7 +151,7 @@ namespace RBX {
 	public:
 		static bool isStickyVerb;
 		RightMotorTool(Workspace* workspace) : Named<SurfaceTool, sRightMotorTool>(workspace) {}
-		/*override*/ shared_ptr<MouseCommand> isSticky() const;
+		/*override*/ shared_ptr<MouseCommand> isSticky() const {return Creatable<MouseCommand>::create<RightMotorTool>(workspace);}
 	};
 
 	extern const char* const sLeftMotorTool;

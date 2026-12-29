@@ -4,6 +4,7 @@
 #include "stdafx.h"
 
 #include "V8DataModel/CommonVerbs.h"
+#include "V8DataModel/Workspace.h"
 #include "V8DataModel/DataModel.h"
 
 namespace RBX {
