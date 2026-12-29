@@ -101,3 +101,14 @@ against 55.90% for this one at the same point; the difference has not been expla
 - New Place: the game, Workspace and core GUI build; opening stops at 57%. Missing: terrain primitive set-up, `Surface` property descriptors, rendering.
 - PLAYER was linked at 07:12, before the last PartInstance/Workspace/collector edits; its next build picks them up.
 - Next: ChangeHistory asked for `ModuleScript` (2016), which registered a class after the lock and broke at 57%; removed, compiled, not linked or run. build-studio/RobloxStudioBeta.exe is a half-written link: rebuild first.
+
+## Dec 29, afternoon: Studio runs with a live view
+
+- **Rendering** goes through the original 2013 `OgreMain.dll` (Ogre 1.8). `RbxSceneUpdater` is an interim: one Ogre entity per part, where 2013 builds FastClusters. No textures, decals, text, sky or terrain drawing yet.
+- **Input**: `UserInput` job -> `DataModel::processUiEvent` -> `Workspace::process`. GUI layers are skipped; no cursor wrap or mouse lock.
+- **Mouse ray**: 2013 passes the window size in: `Camera::worldRay(x, y, viewport)`, STUDIO 0x006f7e20, called by 0x007cb310. The Camera keeps no viewport.
+- **Picking**: `ContactManager::getHit` tests every primitive. 2013 walks the spatial hash (`getFastHit`, STUDIO 0x008d13f0) and cuts terrain cells, so terrain can't be clicked yet.
+- **Deadlock to remember**: `LegacyLock` is re-entrant only for the same lock type. The Explorer held Write while refreshing the toolbar, whose `actionState` takes Read, and the UI thread waited forever. Release Write first.
+- **Properties**: the rows come from `PropertyItem::createItem`. Sound ids have no typed row yet, and numbers have a spin box but no slider.
+- **Wheel**: a positive delta posts event 8 (forward), STUDIO 0x004f7560.
+- **Blocked**: Studio's start script crashes in the Lua VM, so core scripts are off (`s_runCoreScripts = false`) and plugins wait on it.
