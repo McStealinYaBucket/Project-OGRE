@@ -1739,10 +1739,6 @@ RobloxIDEDoc::DebuggerData RobloxIDEDoc::getDebuggerData(RBX::Scripting::ScriptD
 
 bool RobloxIDEDoc::isEditMode(const RBX::Instance* context)
 {
-	// serverIsPresent can return 'true' as soon as query for 'NetworkServer' service happens
-	// so explictly checking if we've actually launched Studio in server mode?
-	if (RobloxApplicationManager::instance().hasLocalServer())
-		return false;
 	return !RBX::Network::Players::clientIsPresent(context) && !RBX::Network::Players::findConstLocalPlayer(context);
 }
 

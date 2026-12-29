@@ -1219,7 +1219,7 @@ void StartServerVerb::doIt(RBX::IDataState*)
 		.arg(m_pDataModel->getUniverseId());
 
 	if (RobloxIDEDoc::isEditMode(m_pDataModel) || RobloxIDEDoc::getIsCloudEditSession())
-		RobloxApplicationManager::instance().createNewStudioInstance(script, fileSaveLocation, true, false, NewInstanceMode_Server);
+		RobloxApplicationManager::instance().createNewStudioInstance(script, fileSaveLocation, true, false);
 }
 
 
@@ -1238,7 +1238,7 @@ void StartPlayerVerb::doIt(RBX::IDataState*)
 		.arg(m_pDataModel->getUniverseId());
 	
 	if (RobloxIDEDoc::getIsCloudEditSession() || (!RBX::Network::Players::clientIsPresent(m_pDataModel) && !RBX::Network::Players::findConstLocalPlayer(m_pDataModel)))
-		RobloxApplicationManager::instance().createNewStudioInstance(script,QString::null,true,true,NewInstanceMode_Player);
+		RobloxApplicationManager::instance().createNewStudioInstance(script,QString::null,true,true);
 }
 
 

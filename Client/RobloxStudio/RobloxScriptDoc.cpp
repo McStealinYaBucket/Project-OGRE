@@ -745,7 +745,6 @@ void RobloxScriptDoc::applyEditChanges()
 
 		m_script.setScriptText(currentText.toStdString());
 
-		m_pMainWindow->m_editScriptActions.increment();
 	}
 }
 

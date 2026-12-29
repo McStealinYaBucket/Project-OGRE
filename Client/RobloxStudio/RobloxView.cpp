@@ -512,7 +512,6 @@ shared_ptr<const RBX::Instances> RobloxView::handleDropOperation(const QString& 
             {
                 QString assetID = urlSplit.last();
 				RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_ACTION, "Insert", assetID.toStdString().c_str());
-				RobloxMainWindow::get(m_pQtWrapperWidget)->m_inserts.increment();
             }
         }
 

@@ -35,7 +35,6 @@
 #include "rbx/BaldPtr.h"
 #include "tool/DragTypes.h"
 #include "Roblox.h"
-#include "StudioAnalytics.h"
 #include "util/Http.h"
 
 // Roblox Studio Headers
@@ -114,9 +113,6 @@ public:
 	void updateRecentFile(const QString& fileName);
 	QStringList getRecentFiles();
 	QString					m_LastDirectory;
-private:
-	StudioAnalytics studioAnalytics;
-
 public:
 
 	static const int MAX_DOC_WINDOWS = 10; // the app will only remember the first opened doc windows in window menu.
@@ -133,8 +129,6 @@ public:
 	STUB(0x7d000001);
 }
     void setGridMode(RBX::DRAG::DraggerGridMode gridMode);
-
-	StudioAnalytics* getStudioAnalytics() { return &studioAnalytics; }
 
 	static RobloxMainWindow* get(QObject* context);
 
@@ -381,8 +375,6 @@ private:
 	bool					m_isRibbon; // whether we're in ribbon bar mode or classic
     bool                    m_fileOpenHandled;
 	bool                    m_IgnoreCloudEditDisconnect;
-	QWebView*               m_cookieConstraintChecker;
-	QEventLoop*             m_cookieConstraintCheckDone;
 
 	std::queue<InsertObjectItem> m_insertObjectItems;
 
@@ -390,8 +382,6 @@ private:
 	friend class RbxWorkspace;
 	friend class ShutdownClientVerb;
 	friend class RobloxBrowser;
-public:
-	PersistentVariable m_editScriptActions, m_mouseActions, m_inserts;
 private Q_SLOTS:
 	void openObjectBrowser();	// 2013 QMetaObject
 private Q_SLOTS:

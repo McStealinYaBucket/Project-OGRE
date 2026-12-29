@@ -62,7 +62,7 @@ public:
 
 class ScriptTraversalThread : public QThread
 {
-	Q_OBJECT
+	// no Q_OBJECT: 2013 has no QMetaObject for it
 
 public:
 	ScriptTraversalThread(ScriptTextEditor * parent, RobloxScriptDoc * document);

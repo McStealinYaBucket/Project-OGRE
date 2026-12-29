@@ -56,7 +56,7 @@ class EntityProperties;
 
 class WorkspaceAnnouncementTooltip : public QFrame
 {
-	Q_OBJECT
+	// no Q_OBJECT: 2013 has no QMetaObject for it
 public:
 	WorkspaceAnnouncementTooltip(QWidget* parent);
 

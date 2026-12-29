@@ -132,7 +132,7 @@ protected:
 
 class RobloxTreeWidgetItem: public QObject, public QTreeWidgetItem, public InstanceUpdateHandler
 {
-    Q_OBJECT
+    // no Q_OBJECT: 2013 has no QMetaObject for it
 public:
 	RobloxTreeWidgetItem(int index, RobloxTreeWidget *pTreeWidget, boost::shared_ptr<RBX::Instance> pInstance);	
 	RobloxTreeWidgetItem(int index, RobloxTreeWidgetItem *pParentWidgetItem, boost::shared_ptr<RBX::Instance> pInstance);

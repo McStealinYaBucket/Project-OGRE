@@ -14,15 +14,6 @@
 
 class QString;
 class QStringList;
-class ChildProcessHandler;
-class QLocalServer;
-
-enum NewInstanceMode
-{
-	NewInstanceMode_Detached = 0,
-	NewInstanceMode_Server,
-	NewInstanceMode_Player
-};
 
 class RobloxApplicationManager
 {
@@ -35,22 +26,13 @@ public:
         const QString&  script = QString::null, 
         const QString&  fileLocation = QString::null,
         bool            isTestMode = false,
-        bool            isAvatarMode = false,
-		NewInstanceMode mode = NewInstanceMode_Detached);
+        bool            isAvatarMode = false);
 	
 	// Increment/decrement counters for application types
 	void registerApplication();
-	void unregisterApplication();
 
 	int getApplicationCount();
 
-	// manages child process
-	bool hasChildProcesses();
-	void cleanupChildProcesses(int timeout = 3000);
-
-	void startLocalServer();
-	bool hasLocalServer();
-	
 private:
 	struct SharedData
 	{
@@ -66,33 +48,6 @@ private:
         bool            isTestMode,
         bool            isAvatarMode );
 
-	// Updates shared memory
-	void modifyApplicationCount(int delta);
-	
 	QSharedMemory sharedMemory;
-	ChildProcessHandler* childProcessHandler;
 };
-
-class ChildProcessHandler;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

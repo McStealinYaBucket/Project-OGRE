@@ -276,6 +276,8 @@ int main(int argc, char *argv[])
 
 #endif
 
+		RobloxApplicationManager::instance().registerApplication();	// STUDIO 0x0042321b
+
 		RobloxMainWindow rbxMainWin(argMap);
 
 #ifdef ENABLE_APPLE_CRASH_REPORTER

@@ -107,8 +107,6 @@
 #include "AuthenticationHelper.h"
 #include "RobloxIDEDoc.h"
 #include "RobloxInputConfigDialog.h"
-#include "RobloxKeyboardConfig.h"
-#include "RobloxMouseConfig.h"
 #include "RobloxStudioVerbs.h"
 #include "RobloxScriptDoc.h"
 #include "ShortcutHelpDialog.h"
@@ -216,11 +214,6 @@ RobloxMainWindow::RobloxMainWindow(const QMap<QString, QString> argMap)
 , m_fileOpenHandled(false)
 , m_BuildMode(BM_ADVANCED)
 , m_IgnoreCloudEditDisconnect(false)
-, m_editScriptActions("EditScript", &studioAnalytics)
-, m_mouseActions("ManipulatePart", &studioAnalytics)
-, m_inserts("Inserts", &studioAnalytics)
-, m_cookieConstraintChecker(NULL)
-, m_cookieConstraintCheckDone(NULL)
 {
 	try
 	{
@@ -265,29 +258,12 @@ RobloxMainWindow::RobloxMainWindow(const QMap<QString, QString> argMap)
 		setupLogging();
         RBX::Log::current()->writeEntry(RBX::Log::Information,"RobloxMainWindow::RobloxMainWindow - start");
 
-		AuthenticationHelper::Instance().authenticateUserAsync(urlArg, ticketArg);
-
         //set up ui using the .ui file
         setupUi(this);
 
         //initializing textOutputWidget early to catch any output in globalInit
         m_pTextOutput = new RobloxTextOutputWidget(dockWidgetContents_2);
 		
-		RBX::Http robloxRequest(AuthenticationHelper::getLoggedInUserUrl().toStdString());
-		RBX::Http externalRequest("http://www.google.com");
-
-		QSettings retentionData("Roblox", "Retention");
-
-		static const char* const kRetentionInstallDateKey = "InstallDate";
-		static const char* const kRetentionLastRunDateKey = "LastRunDate";
-		QString dateString = QDate::currentDate().toString("yyyyMMdd");
-		QString installDate = retentionData.value(kRetentionInstallDateKey, "").toString();
-
-		if (installDate.isEmpty())
-		{
-			StudioUtilities::setIsFirstTimeOpeningStudio(true);
-		}
-
 		// Init our engine - can only use ClientAppSettings AFTER this!!!
 		Roblox::globalInit(urlArg, ticketArg);
 
@@ -308,72 +284,15 @@ RobloxMainWindow::RobloxMainWindow(const QMap<QString, QString> argMap)
 		}
 
 		
-		// init google analytics
-		std::string googleAnalyticsAccountPropId = "UA-43420590-3";
-		if (m_BuildMode == BM_BASIC)
-		{
-			// Set the account property id to either the Build Mode production account or the test account
-			// by checking the baseURL for the company domain "roblox.com".
-			QString baseURL(RobloxSettings().getBaseURL());
-			if (baseURL.endsWith("roblox.com", Qt::CaseInsensitive))
-				googleAnalyticsAccountPropId = "UA-43420590-4"; // Production
-			else
-				googleAnalyticsAccountPropId = "UA-43420590-5"; // Test
-		}
-
-		RBX::RobloxGoogleAnalytics::init(googleAnalyticsAccountPropId, 5, "studio");
-
-		if(StudioUtilities::isFirstTimeOpeningStudio())
-		{
-			installDate = dateString;
-			retentionData.setValue(kRetentionInstallDateKey, dateString);
-			RBX::RobloxGoogleAnalytics::trackEvent("Retention-Install",
-				dateString.toStdString().c_str(), "none", 1);
-		}
-
-		QString lastRun = retentionData.value(kRetentionLastRunDateKey, "").toString();
-		if (lastRun != dateString)
-		{
-			retentionData.setValue(kRetentionLastRunDateKey, dateString);
-			RBX::RobloxGoogleAnalytics::trackEvent("Retention-Run",
-				installDate.toStdString().c_str(), dateString.toStdString().c_str(), 1);
-		}
-
-		// Send tracking information about the application.
-		if (FFlag::GoogleAnalyticsTrackingEnabled)
-		{
-			QString label = m_BuildMode == BM_BASIC ? "Basic" : "IDE";
-
-			// Extract everything from scriptArg before ".ashx"
-			int httpIndex = scriptArg.indexOf("http");
-			int ashxIndex = scriptArg.indexOf(".ashx");
-			if(httpIndex != -1 && ashxIndex > httpIndex)
-				label += " " + scriptArg.mid(httpIndex, ashxIndex - httpIndex + 5);
-
-			RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_STUDIO, "Start", label.toStdString().c_str());
-			RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_STUDIO, "Version", RobloxSettings::getVersionString().toStdString().c_str());
-		}
-
-		QtConcurrent::run(this, &RobloxMainWindow::checkInternetConnectionSendCounter, robloxRequest, externalRequest);
-
-		
-
-		
-
 		//check for crash
 		RobloxSettings settings;
-		if (settings.contains("appClosed") && !settings.value("appClosed").toBool())
+		if (RobloxApplicationManager::instance().getApplicationCount() == 1 && settings.contains("appClosed") && !settings.value("appClosed").toBool())
 		{
 			sendCounterEvent("QTStudioCrashRecorded");
-			if (FFlag::GoogleAnalyticsTrackingEnabled)
-			{
-				RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_ERROR, "Crash");
-			}
 		}
 		settings.setValue("appClosed", false);
 
 
-		if (FFlag::StudioCheckForUpgradeEnabled)
 		{
 			RobloxSettings settings;
 			if(settings.value("studioVersion").toString() != RobloxSettings::getVersionString())
@@ -444,23 +363,6 @@ RobloxMainWindow::RobloxMainWindow(const QMap<QString, QString> argMap)
             boost::bind(&RobloxMainWindow::onPropertyChanged,this,_1));
         onPropertyChanged(NULL);
 
-        if (RobloxSettings::getBaseURL().contains("robloxlabs", Qt::CaseInsensitive))
-		{
-			m_cookieConstraintChecker = new QWebView(NULL);
-			m_cookieConstraintCheckDone = new QEventLoop(this);
-			m_cookieConstraintChecker->setAttribute(Qt::WA_DeleteOnClose);
-			m_cookieConstraintChecker->page()->setNetworkAccessManager(&RobloxNetworkAccessManager::Instance());
-			connect(m_cookieConstraintChecker->page(), SIGNAL(loadStarted()), m_cookieConstraintChecker, SLOT(hide()));
-			connect(m_cookieConstraintChecker, SIGNAL(loadFinished(bool)), this, SLOT(cookieConstraintCheckerLoadFinished(bool)));
-			connect(m_cookieConstraintChecker, SIGNAL(destroyed(QObject*)), m_cookieConstraintCheckDone, SLOT(quit()));
-			m_cookieConstraintChecker->load(RobloxSettings::getBaseURL());
-			m_cookieConstraintCheckDone->exec();
-			m_cookieConstraintCheckDone->deleteLater();
-			m_cookieConstraintCheckDone = NULL;
-			// if the window is destroyed from close we want to null it out here.
-			m_cookieConstraintChecker = NULL;
-		}
-        
 #ifdef _WIN32
         if ( showEventArg.isEmpty() ) 
             show();
@@ -539,9 +441,6 @@ RobloxMainWindow::RobloxMainWindow(const QMap<QString, QString> argMap)
 
         setupActionCounters();
 
-        RobloxKeyboardConfig::singleton().storeDefaults(*this);
-        RobloxKeyboardConfig::singleton().loadKeyboardConfig(*this);
-        RobloxMouseConfig::singleton().loadMouseConfig();
 
 		m_IsInitialized = true;
 	}
@@ -722,8 +621,6 @@ void RobloxMainWindow::handleCommandLineOptions()
 
 	if (openedPlace && isRibbonStyle() && StudioUtilities::isTestMode() && !StudioUtilities::isAvatarMode() && StudioUtilities::containsGameServerScript(scriptArg))
 	{
-		// start local server, so we can cleanup processes started by 'server'
-		RobloxApplicationManager::instance().startLocalServer();
 		// this is required to update client server related actions
 		UpdateUIManager::Instance().updateToolBars();
 
@@ -1655,9 +1552,6 @@ void RobloxMainWindow::closeEvent(QCloseEvent* evt)
 
     hide();
 
-	studioAnalytics.savePersistentVariables();
-	studioAnalytics.reportPersistentVariables();
-
     QMainWindow::closeEvent(evt);
 }
 
@@ -2543,6 +2437,12 @@ void RobloxMainWindow::onPropertyChanged(const RBX::Reflection::PropertyDescript
     }
 }
 
+// The 2013 QMetaObject has this slot without arguments.
+void RobloxMainWindow::openObjectBrowser()
+{
+	openObjectBrowser(true);
+}
+
 void RobloxMainWindow::setupActionCounters()
 {
     if (!FFlag::GoogleAnalyticsTrackingEnabled)
@@ -2741,7 +2641,6 @@ void RobloxMainWindow::keepAliveAnalyticsSession()
 
 void RobloxMainWindow::cleanupPlayersAndServers()
 {
-	RobloxApplicationManager::instance().cleanupChildProcesses();
 	cleanupServersAndPlayersAction->setEnabled(false);
 }
 

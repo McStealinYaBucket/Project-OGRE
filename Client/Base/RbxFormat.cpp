@@ -38,6 +38,13 @@ namespace RBX {
 		return result;
 	}
 
+	// Not placed in the Windows builds yet (iOS 1029 names it).
+	std::string trim_trailing_slashes(const std::string& path)
+	{
+		size_t end = path.find_last_not_of('/');
+		return end == std::string::npos ? std::string() : path.substr(0, end + 1);
+	}
+
 	std::string vformat(const char *fmt, va_list argPtr) {
 
 		if (!fmt)

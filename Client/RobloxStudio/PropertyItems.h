@@ -107,7 +107,7 @@ protected:
 
 class BrickColorPropertyItem: public QObject, public PropertyItem
 {
-	Q_OBJECT
+	// no Q_OBJECT: 2013 has no QMetaObject for it
 private:
 	PopupLaunchEditor * m_pPopupLaunchEditor;
 
@@ -134,7 +134,7 @@ private Q_SLOTS:
 
 class ColorPropertyItem: public QObject, public PropertyItem
 {
-	Q_OBJECT
+	// no Q_OBJECT: 2013 has no QMetaObject for it
 private:
 	PopupLaunchEditor *m_pPopupLaunchEditor;
 	QLineEdit         *m_pProxyLineEdit;
@@ -179,7 +179,7 @@ class DoubleSpinBoxWidget;
 
 class DoublePropertyItem: public QObject, public PropertyItem
 {
-	Q_OBJECT
+	// no Q_OBJECT: 2013 has no QMetaObject for it
 
 public:
 
