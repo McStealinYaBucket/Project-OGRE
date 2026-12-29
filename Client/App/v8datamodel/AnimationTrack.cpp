@@ -10,6 +10,12 @@
 #include "decomp.h"
 #include "decomp.h"
 
+// Descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::EventDesc<AnimationTrack, void(std::string)> event_KeyframeReached(&AnimationTrack::keyframeReachedSignal, "KeyframeReached", "keyframeName", Security::None);
+static Reflection::EventDesc<AnimationTrack, void()> event_Stopped(&AnimationTrack::stoppedSignal, "Stopped", Security::None);
+}
+
 
 // Reflection descriptors, from the 2013 initializers
 namespace RBX {

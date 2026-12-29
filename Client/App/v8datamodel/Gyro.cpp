@@ -25,28 +25,41 @@ LOGGROUP(ISteppedLifetime)
 #include "V8DataModel/RocketPropulsion.h"
 #include "decomp.h"
 #include "decomp.h"
+
+// Descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::BoundProp<Vector3> prop_RocketTargetOffset("TargetOffset", "Goals", &Rocket::targetOffset);
+static Reflection::BoundProp<float> prop_RocketTargetRadius("TargetRadius", "Goals", &Rocket::targetRadius);
+static Reflection::BoundProp<float> prop_RocketMaxThrust("MaxThrust", "Goals", &Rocket::maxThrust);
+static Reflection::BoundProp<float> prop_RocketThrustP("ThrustP", "Goals", &Rocket::kThrustP);
+static Reflection::BoundProp<float> prop_RocketThrustD("ThrustD", "Goals", &Rocket::kThrustD);
+static Reflection::BoundProp<float> prop_RocketTurnP("TurnP", "Goals", &Rocket::kTurnP);
+static Reflection::BoundProp<float> prop_RocketTurnD("TurnD", "Goals", &Rocket::kTurnD);
+static Reflection::BoundProp<Vector3> prop_RocketMaxTorque("MaxTorque", "Goals", &Rocket::maxTorque);
+static Reflection::BoundProp<float> prop_RocketCartoonFactor("CartoonFactor", "Goals", &Rocket::cartoonFactor);
+}
 namespace RBX {
 static Reflection::BoundProp<float> prop_kP("P", "Goals", &BodyGyro::kP);
 static Reflection::BoundProp<float> prop_kD("D", "Goals", &BodyGyro::kD);
-//- static Reflection::BoundProp<G3D::Vector3> prop_maxTorqueDeprecated("maxTorque", "Goals", &BodyGyro::getMaxTorque);
-//- static Reflection::BoundProp<G3D::CoordinateFrame> prop_cframeDeprecated("cframe", "Goals", &BodyGyro::getCFrame);
-//- static Reflection::BoundProp<G3D::Vector3> prop_ForceDeprecated("force", "Goals", &BodyForce::getBodyForce);
-//- static Reflection::BoundProp<G3D::Vector3> prop_forceDeprecated("force", "Goals", &BodyThrust::getForce);
-//- static Reflection::BoundProp<G3D::Vector3> prop_locationDeprecated("location", "Goals", &BodyThrust::getLocation);
+static Reflection::BoundProp<G3D::Vector3> prop_maxTorqueDeprecated("maxTorque", "Goals", &BodyGyro::maxTorque);
+static Reflection::BoundProp<G3D::CoordinateFrame> prop_cframeDeprecated("cframe", "Goals", &BodyGyro::cframe);
+static Reflection::BoundProp<G3D::Vector3> prop_ForceDeprecated("force", "Goals", &BodyForce::bodyForceValue);
+static Reflection::BoundProp<G3D::Vector3> prop_forceDeprecated("force", "Goals", &BodyThrust::bodyThrustValue);
+static Reflection::BoundProp<G3D::Vector3> prop_locationDeprecated("location", "Goals", &BodyThrust::location);
 static Reflection::BoundProp<float> prop_kP_2("P", "Goals", &BodyPosition::kP);
 static Reflection::BoundProp<float> prop_kD_2("D", "Goals", &BodyPosition::kD);
-//- static Reflection::BoundProp<G3D::Vector3> prop_maxForceDeprecated("maxForce", "Goals", &BodyPosition::getMaxForce);
-//- static Reflection::BoundProp<G3D::Vector3> prop_positionDeprecated("position", "Goals", &BodyPosition::getPosition, &BodyPosition::setPosition);
-//- static Reflection::BoundFuncDesc<BodyPosition, G3D::Vector3()> func_getLastForceOld(&BodyPosition::lastForce, "lastForce", Security::None);
+static Reflection::BoundProp<G3D::Vector3> prop_maxForceDeprecated("maxForce", "Goals", &BodyPosition::maxForce);
+static Reflection::BoundProp<G3D::Vector3> prop_positionDeprecated("position", "Goals", &BodyPosition::position);
+static Reflection::BoundFuncDesc<BodyPosition, G3D::Vector3()> func_getLastForceOld(&BodyPosition::getLastForce, "lastForce", Security::None);
 static Reflection::BoundFuncDesc<BodyPosition, G3D::Vector3()> func_getLastForce(&BodyPosition::getLastForce, "GetLastForce", Security::None);
 static Reflection::BoundProp<float> prop_kP_3("P", "Goals", &BodyVelocity::kP);
-//- static Reflection::BoundProp<G3D::Vector3> prop_maxForceDeprecated_2("maxForce", "Goals", &BodyVelocity::getMaxForce);
-//- static Reflection::BoundProp<G3D::Vector3> prop_velocityDeprecated("velocity", "Goals", &BodyVelocity::getVelocity);
-//- static Reflection::BoundFuncDesc<BodyVelocity, G3D::Vector3()> func_getLastForceVOld(&BodyVelocity::lastForce, "lastForce", Security::None);
+static Reflection::BoundProp<G3D::Vector3> prop_maxForceDeprecated_2("maxForce", "Goals", &BodyVelocity::maxForce);
+static Reflection::BoundProp<G3D::Vector3> prop_velocityDeprecated("velocity", "Goals", &BodyVelocity::velocity);
+static Reflection::BoundFuncDesc<BodyVelocity, G3D::Vector3()> func_getLastForceVOld(&BodyVelocity::getLastForce, "lastForce", Security::None);
 static Reflection::BoundFuncDesc<BodyVelocity, G3D::Vector3()> func_getLastForceV(&BodyVelocity::getLastForce, "GetLastForce", Security::None);
 static Reflection::BoundProp<float> prop_kP_4("P", "Goals", &BodyAngularVelocity::kP);
-//- static Reflection::BoundProp<G3D::Vector3> prop_maxTorqueDeprecated_2("maxTorque", "Goals", &BodyAngularVelocity::getMaxTorque);
-//- static Reflection::BoundProp<G3D::Vector3> prop_angularvelocityDeprecated("angularvelocity", "Goals", &BodyAngularVelocity::getAngularVelocity);
+static Reflection::BoundProp<G3D::Vector3> prop_maxTorqueDeprecated_2("maxTorque", "Goals", &BodyAngularVelocity::maxTorque);
+static Reflection::BoundProp<G3D::Vector3> prop_angularvelocityDeprecated("angularvelocity", "Goals", &BodyAngularVelocity::angularvelocity);
 static Reflection::RefPropDescriptor<Rocket, RBX::PartInstance> prop_Target("Target", "Goals", &Rocket::getTargetDangerous, &Rocket::setTarget);
 static Reflection::BoundFuncDesc<Rocket, void()> func_Fire(&Rocket::fire, "Fire", Security::None);
 static Reflection::BoundFuncDesc<Rocket, void()> func_fire(&Rocket::fire_2013, "fire", Security::None, Reflection::Descriptor::Attributes::deprecated(func_Fire));

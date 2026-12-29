@@ -50,6 +50,37 @@ LOGGROUP(ISteppedLifetime)
 #include "V8Tree/Instance.h"
 #include "decomp.h"
 namespace RBX {
+namespace Reflection {
+template<> EnumDesc<Humanoid::Status>::EnumDesc();
+template<> Humanoid::Status& Variant::convert<Humanoid::Status>(void);
+}
+static Reflection::PropDescriptor<Humanoid, float> prop_MaxHealth("MaxHealth", "Game", &Humanoid::getMaxHealth, &Humanoid::setMaxHealth);
+static Reflection::PropDescriptor<Humanoid, float> prop_maxHealth("maxHealth", "Game", &Humanoid::getMaxHealth, &Humanoid::setMaxHealth, Reflection::PropertyDescriptor::Attributes::deprecated(prop_MaxHealth, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING));
+static Reflection::PropDescriptor<Humanoid, float> prop_WalkSpeed("WalkSpeed", "Game", &Humanoid::getWalkSpeed, &Humanoid::setWalkSpeed);
+static Reflection::RefPropDescriptor<Humanoid, PartInstance> prop_WalkToPart("WalkToPart", "Control", &Humanoid::getWalkToPart, &Humanoid::setWalkToPart);
+static Reflection::PropDescriptor<Humanoid, Vector3> prop_WalkToPoint("WalkToPoint", "Control", &Humanoid::getWalkToPoint, &Humanoid::setWalkToPoint);
+static Reflection::PropDescriptor<Humanoid, Vector3> prop_TargetPoint("TargetPoint", "Control", &Humanoid::getTargetPoint, &Humanoid::setTargetPoint);
+static Reflection::PropDescriptor<Humanoid, bool> prop_PlatformStand("PlatformStand", "Control", &Humanoid::getPlatformStanding, &Humanoid::setPlatformStanding);
+static Reflection::PropDescriptor<Humanoid, Vector3> prop_WalkDirection("WalkDirection", "Control", &Humanoid::getWalkDirection, &Humanoid::setWalkDirection);
+static Reflection::PropDescriptor<Humanoid, float> prop_WalkAngleError("WalkAngleError", "Control", &Humanoid::getWalkAngleError, &Humanoid::setWalkAngleError);
+static Reflection::PropDescriptor<Humanoid, bool> prop_Strafe("Strafe", "Control", &Humanoid::getStrafe, &Humanoid::setStrafe);
+static Reflection::BoundFuncDesc<Humanoid, void(float)> func_TakeDamage(&Humanoid::takeDamage, "TakeDamage", "amount", Security::None);
+static Reflection::BoundFuncDesc<Humanoid, void(float)> func_takeDamage(&Humanoid::takeDamage, "takeDamage", "amount", Security::None, Reflection::Descriptor::Attributes::deprecated(func_TakeDamage));
+static Reflection::BoundFuncDesc<Humanoid, void(bool)> func_SetClickToWalkEnabled(&Humanoid::setClickToWalkEnabled, "SetClickToWalkEnabled", "enabled", Security::RobloxScript);
+static Reflection::EventDesc<Humanoid, void()> event_Died(&Humanoid::diedSignal, "Died", Security::None);
+static Reflection::BoundFuncDesc<Humanoid, bool(Humanoid::Status)> func_AddStatus(&Humanoid::addStatus, "AddStatus", "status", Security::None);
+static Reflection::BoundFuncDesc<Humanoid, bool(Humanoid::Status)> func_RemoveStatus(&Humanoid::removeStatus, "RemoveStatus", "status", Security::None);
+static Reflection::BoundFuncDesc<Humanoid, bool(Humanoid::Status)> func_HasStatus(&Humanoid::hasStatus, "HasStatus", "status", Security::None);
+static Reflection::BoundFuncDesc<Humanoid, bool(std::string)> func_AddCustomStatus(&Humanoid::addCustomStatus, "AddCustomStatus", "status", Security::None);
+static Reflection::BoundFuncDesc<Humanoid, bool(std::string)> func_RemoveCustomStatus(&Humanoid::removeCustomStatus, "RemoveCustomStatus", "status", Security::None);
+static Reflection::BoundFuncDesc<Humanoid, bool(std::string)> func_HasCustomStatus(&Humanoid::hasCustomStatus, "HasCustomStatus", "status", Security::None);
+static Reflection::BoundFuncDesc<Humanoid, void(shared_ptr<Instance>)> func_EquipTool(&Humanoid::equipToolInstance, "EquipTool", "tool", Security::None);
+static Reflection::BoundFuncDesc<Humanoid, void()> func_UnequipTools(&Humanoid::unequipTools, "UnequipTools", Security::None);
+static Reflection::BoundFuncDesc<Humanoid, shared_ptr<const Reflection::ValueArray>()> func_GetStatuses(&Humanoid::getStatuses, "GetStatuses", Security::None);
+// The class declares both with the instance type Status before the enum of that name exists; 2013 has the enum
+static Reflection::EventDesc<Humanoid, void(Humanoid::Status)> event_StatusAdded((rbx::signal<void(Humanoid::Status)> Humanoid::*)&Humanoid::statusAddedSignal, "StatusAdded", "status", Security::None);
+static Reflection::EventDesc<Humanoid, void(Humanoid::Status)> event_StatusRemoved((rbx::signal<void(Humanoid::Status)> Humanoid::*)&Humanoid::statusRemovedSignal, "StatusRemoved", "status", Security::None);
+static Reflection::BoundFuncDesc<Humanoid, shared_ptr<Instance>(shared_ptr<Instance>)> func_loadAnimation2(&Humanoid::loadAnimation, "loadAnimation", "animation", Security::None, Reflection::Descriptor::Attributes::deprecated());
 static Reflection::EventDesc<Humanoid, void (float)> event_Running(&Humanoid::runningSignal, "Running", "speed", Security::None);
 static Reflection::EventDesc<Humanoid, void (float)> event_Climbing(&Humanoid::climbingSignal, "Climbing", "speed", Security::None);
 static Reflection::EventDesc<Humanoid, void (bool)> event_Jumping(&Humanoid::jumpingSignal, "Jumping", "active", Security::None);
@@ -62,8 +93,6 @@ static Reflection::EventDesc<Humanoid, void (bool)> event_Seated(&Humanoid::seat
 static Reflection::EventDesc<Humanoid, void (bool)> event_PlatformStanding(&Humanoid::platformStandingSignal, "PlatformStanding", "active", Security::None);
 static Reflection::EventDesc<Humanoid, void (float)> event_Swimming(&Humanoid::swimmingSignal, "Swimming", "speed", Security::None);
 static Reflection::EventDesc<Humanoid, void (float)> event_HealthChanged(&Humanoid::healthChangedSignal, "HealthChanged", "health", Security::None);
-//- static Reflection::EventDesc<Humanoid, void (RBX::Humanoid::Status)> event_StatusAdded(&Humanoid::statusAddedSignal, "StatusAdded", "status", Security::None);
-//- static Reflection::EventDesc<Humanoid, void (RBX::Humanoid::Status)> event_StatusRemoved(&Humanoid::statusRemovedSignal, "StatusRemoved", "status", Security::None);
 static Reflection::EventDesc<Humanoid, void (std::string)> event_CustomStatusAdded(&Humanoid::customStatusAddedSignal, "CustomStatusAdded", "status", Security::None);
 static Reflection::EventDesc<Humanoid, void (std::string)> event_CustomStatusRemoved(&Humanoid::customStatusRemovedSignal, "CustomStatusRemoved", "status", Security::None);
 static Reflection::RemoteEventDesc<Humanoid, void (boost::shared_ptr<RBX::Instance>)> desc_serverEquipTool(&Humanoid::serverEquipToolSignal, "ServerEquipTool", "tool", Security::Roblox, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);

@@ -13,6 +13,12 @@
 #include "V8DataModel/Humanoid.h"
 #include "V8DataModel/TeleportService.h"
 
+// Descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::EventDesc<GuiService, void()> event_EscapeKeyPressed(&GuiService::escapeKeyPressed, "EscapeKeyPressed", Security::RobloxScript);
+static Reflection::EventDesc<GuiService, void()> event_BrowserWindowClosed(&GuiService::urlWindowClosed, "BrowserWindowClosed", Security::RobloxScript);
+}
+
 DECOMP_SIZE_ASSERT(RBX::GuiService, 0xc0);
 
 // Registered at PLAYER 0x00a6a460 / 0x00a6a480, after the dynamic initializers above them in the 2013 .obj.

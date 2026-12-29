@@ -26,6 +26,11 @@ LOGGROUP(TouchedSignal)
 #include "V8DataModel/ContentFilter.h"
 #include "decomp.h"
 #include "decomp.h"
+
+// Descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::EventDesc<Tool, void()> event_Unequipped(&Tool::unequippedSignal, "Unequipped", Security::None);
+}
 // Reflection descriptors, from the 2013 initializers
 namespace RBX {
 static Reflection::PropDescriptor<Tool, G3D::CoordinateFrame> prop_Grip("Grip", "Appearance", &Tool::getGrip, &Tool::setGrip);

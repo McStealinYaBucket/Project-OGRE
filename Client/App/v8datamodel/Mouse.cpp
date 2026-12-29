@@ -16,6 +16,21 @@
 #include "V8DataModel/PVInstance.h"
 #include "decomp.h"
 
+// Descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::EventDesc<Mouse, void()> event_Move(&Mouse::moveSignal, "Move", Security::None);
+static Reflection::EventDesc<Mouse, void()> event_Button1Down(&Mouse::button1DownSignal, "Button1Down", Security::None);
+static Reflection::EventDesc<Mouse, void()> event_Button2Down(&Mouse::button2DownSignal, "Button2Down", Security::None);
+static Reflection::EventDesc<Mouse, void()> event_Button1Up(&Mouse::button1UpSignal, "Button1Up", Security::None);
+static Reflection::EventDesc<Mouse, void()> event_Button2Up(&Mouse::button2UpSignal, "Button2Up", Security::None);
+static Reflection::EventDesc<Mouse, void()> event_WheelForward(&Mouse::wheelForwardSignal, "WheelForward", Security::None);
+static Reflection::EventDesc<Mouse, void()> event_WheelBackward(&Mouse::wheelBackwardSignal, "WheelBackward", Security::None);
+static Reflection::EventDesc<Mouse, void(std::string)> event_KeyDown(&Mouse::keyDownSignal, "KeyDown", "key", Security::None);
+static Reflection::EventDesc<Mouse, void(std::string)> event_keyDownOld(&Mouse::keyDownSignal, "keyDown", "key", Security::None, Reflection::Descriptor::Attributes::deprecated(event_KeyDown));
+static Reflection::EventDesc<Mouse, void(std::string)> event_KeyUp(&Mouse::keyUpSignal, "KeyUp", "key", Security::None);
+static Reflection::RefPropDescriptor<Mouse, Instance> prop_TargetFilterRef("TargetFilter", "Data", &Mouse::getTargetFilterUnsafe, &Mouse::setTargetFilter);
+}
+
 
 // Reflection descriptors, from the 2013 initializers
 namespace RBX {

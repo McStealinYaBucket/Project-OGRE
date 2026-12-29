@@ -37,6 +37,12 @@ LOGGROUP(UserInputProfile)
 #include "V8Tree/Instance.h"
 #include "decomp.h"
 
+// Descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::EventDesc<Camera, void()> event_InterpolationFinished(&Camera::interpolationFinishedSignal, "InterpolationFinished", Security::None);
+static Reflection::EventDesc<Camera, void(bool)> event_FirstPersonTransition(&Camera::firstPersonTransitionSignal, "FirstPersonTransition", "entering", Security::RobloxPlace);
+}
+
 
 // Reflection descriptors, from the 2013 initializers
 namespace RBX {

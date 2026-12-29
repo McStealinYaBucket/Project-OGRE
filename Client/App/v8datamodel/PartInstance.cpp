@@ -62,6 +62,14 @@
 #include "V8Tree/Instance.h"
 #include "decomp.h"
 
+// Descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::EventDesc<PartInstance, void(shared_ptr<Instance>), rbx::signal<void(shared_ptr<Instance>)>, rbx::signal<void(shared_ptr<Instance>)>* (PartInstance::*)(bool)> event_LocalSimulationTouched(&PartInstance::getOrCreateLocalSimulationTouchedSignal, "LocalSimulationTouched", "part", Security::None);
+static Reflection::EventDesc<PartInstance, void(shared_ptr<Instance>), rbx::signal<void(shared_ptr<Instance>)>, rbx::signal<void(shared_ptr<Instance>)>* (PartInstance::*)(bool)> event_StoppedTouching(&PartInstance::getOrCreateDeprecatedStoppedTouchingSignal, "StoppedTouching", "otherPart", Security::None);
+static Reflection::EventDesc<PartInstance, void(), rbx::signal<void()>, rbx::signal<void()>* (PartInstance::*)(bool)> event_OutfitChanged(&PartInstance::getOrCreateOutfitChangedSignal, "OutfitChanged", Security::None);
+static Reflection::BoundFuncDesc<PartInstance, float()> func_GetMass(&PartInstance::getMass_2013, "GetMass", Security::None);
+}
+
 
 // Reflection descriptors, from the 2013 initializers
 namespace RBX {

@@ -15,6 +15,13 @@
 #include "decomp.h"
 #include "decomp.h"
 
+// Descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::BoundFuncDesc<VirtualUser, void(Vector2, CoordinateFrame)> func_ClickButton1(&VirtualUser::clickButton1, "ClickButton1", "position", "camera", CoordinateFrame(), Security::LocalUser);
+static Reflection::BoundFuncDesc<VirtualUser, void(Vector2, CoordinateFrame)> func_ClickButton2(&VirtualUser::clickButton2, "ClickButton2", "position", "camera", CoordinateFrame(), Security::LocalUser);
+static Reflection::BoundFuncDesc<VirtualUser, void(Vector2, CoordinateFrame)> func_MoveMouse(&VirtualUser::moveMouse, "MoveMouse", "position", "camera", CoordinateFrame(), Security::LocalUser);
+}
+
 
 // Reflection descriptors, from the 2013 initializers
 namespace RBX {

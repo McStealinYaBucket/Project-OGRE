@@ -4,6 +4,11 @@
 #include "V8DataModel/PartInstance.h"
 #include "V8DataModel/DataModel.h"
 #include "decomp.h"
+
+// Descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::EventDesc<Selection, void()> event_SelectionChanged(&Selection::luaSelectionChanged, "SelectionChanged", Security::None);
+}
 namespace RBX { const char* const sSelection = "Selection"; }
 using namespace RBX;
 REFLECTION_BEGIN(); REFLECTION_END();

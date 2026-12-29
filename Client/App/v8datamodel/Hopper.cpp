@@ -29,6 +29,12 @@
 #include "V8DataModel/StarterPackService.h"
 #include "decomp.h"
 
+// Descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::EventDesc<HopperBin, void()> event_Deselected(&HopperBin::deselectedSignal, "Deselected", Security::None);
+static Reflection::RemoteEventDesc<HopperBin, void()> event_ReplicatedSelected(&HopperBin::replicatedSelectedSignal, "ReplicatedSelected", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
+}
+
 
 // Reflection descriptors, from the 2013 initializers
 namespace RBX {

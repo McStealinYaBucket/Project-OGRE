@@ -38,6 +38,11 @@ LOGGROUP(MegaClusterInit)
 #include "decomp.h"
 #include "decomp.h"
 #include "FastLog.h"
+
+// Descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::BoundFuncDesc<MegaClusterInstance, Vector3(int, int, int)> func_CellCornerToWorld(&MegaClusterInstance::cellCornerToWorldScript, "CellCornerToWorld", "x", "y", "z", Security::None);
+}
 FASTFLAGVARIABLE(TerrainCrashWhenCellListenerBehavesBadly, true)
 LOGVARIABLE(TerrainCellListener, 0)
 

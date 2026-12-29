@@ -14,6 +14,12 @@
 #include "decomp.h"
 #include "decomp.h"
 #include "FastLog.h"
+
+// Descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::BoundFuncDesc<HttpService, Reflection::Variant(std::string)> func_JSONDecode(&HttpService::decodeJSON, "JSONDecode", "input", Security::None);
+static Reflection::BoundFuncDesc<HttpService, std::string(Reflection::Variant)> func_JSONEncode(&HttpService::encodeJSON, "JSONEncode", "input", Security::None);
+}
 DYNAMIC_FASTINTVARIABLE(UserHttpRequestsPerMinuteLimit, 500)
 DYNAMIC_FASTFLAGVARIABLE(UserHttpAPIEnabled, false)
 DYNAMIC_FASTINTVARIABLE(UserHttpAccessUserId0, -1)

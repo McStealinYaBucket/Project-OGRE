@@ -32,6 +32,13 @@
 #include "V8Tree/Instance.h"
 #include "decomp.h"
 
+// Descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::EventDesc<SkateboardPlatform, void(SkateboardPlatform::MoveState, SkateboardPlatform::MoveState)> event_MoveStateChanged(&SkateboardPlatform::moveStateChangedSignal, "MoveStateChanged", "newState", "oldState", Security::None);
+static Reflection::EventDesc<SkateboardPlatform, void(shared_ptr<Instance>, shared_ptr<Instance>)> event_equipped(&SkateboardPlatform::equippedSignal, "equipped", "humanoid", "skateboardController", Security::None);
+static Reflection::EventDesc<SkateboardPlatform, void(shared_ptr<Instance>)> event_unequipped(&SkateboardPlatform::unequippedSignal, "unequipped", "humanoid", Security::None);
+}
+
 
 // Reflection descriptors, from the 2013 initializers
 namespace RBX {
