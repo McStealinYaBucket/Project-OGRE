@@ -22,6 +22,7 @@ class QGroupBox;
 class QLabel;
 class QGridLayout;
 
+// STUDIO 2013: five slots, in this order (called at 0x4db4da, 0x4dcd3c, 0x4dcf11, 0x4dcd01, 0x4dcdef).
 class IFindListener
 {
 public:
@@ -32,14 +33,11 @@ public:
      */
     virtual bool find(bool loop,const QRegExp& regExp,QTextDocument::FindFlags flags) = 0;
 
-	virtual void moveNext(bool forward) = 0;
     /**
      * Replaces the text for the current item.
      */
     virtual void replace(const QString& text,const QRegExp& regExp,QTextDocument::FindFlags flags) = 0;
 
-	virtual void replaceNext(const QRegExp& rx, const QString& text) = 0;
-	virtual void replaceAll(const QRegExp& rx, const QString& text) = 0;
 
     /**
      * Get the text at the current cursor location.
@@ -57,11 +55,6 @@ public:
      * Move the current item to the beginning.
      */
     virtual void goToStart(QTextDocument::FindFlags flags) = 0;
-
-	/**
-	 * Go to line
-	 */
-	virtual void moveCursorToLine(int line) = 0;
 };
 
 class BasicFindDialog : public QDialog 
@@ -109,7 +102,7 @@ protected:
 	QCheckBox		*m_pRegExCheckBox;
 };
 
-class FindAllDialog;
+
 
 
 
@@ -172,7 +165,6 @@ private:
 	QPushButton		*m_pReplaceAllButton;
 };
 
-class EmbeddedFindReplaceWidget;
 
 
 
@@ -225,7 +217,6 @@ class EmbeddedFindReplaceWidget;
 
 
 
-class GoToLineDialog;
 
 
 
@@ -255,6 +246,9 @@ class GoToLineDialog;
 
 
 
+
+
+// 0xc bytes in STUDIO (static at 0xfa9408): the two dialogs and the search string.
 class FindReplaceProvider
 {	
 public:
@@ -262,9 +256,6 @@ public:
 
 	FindDialog* getFindDialog() { RBXASSERT(m_pFindDialog); return m_pFindDialog; }
 	ReplaceDialog* getReplaceDialog() { RBXASSERT(m_pReplaceDialog); return m_pReplaceDialog; }
-	FindAllDialog* getFindAllDialog() { RBXASSERT(m_pFindAllDialog); return m_pFindAllDialog; }
-	GoToLineDialog* getGotoLineDialog() { RBXASSERT(m_pGotoLineDialog); return m_pGotoLineDialog; }
-	EmbeddedFindReplaceWidget* getEmbeddedFindDialog() { RBXASSERT(m_pEmbeddedFindReplaceWidget); return m_pEmbeddedFindReplaceWidget; }
 
 	void setFindListener(IFindListener* listener);
 	bool isFindNextEnabled();
@@ -280,8 +271,5 @@ private:
 
 	FindDialog*					m_pFindDialog;
 	ReplaceDialog*				m_pReplaceDialog;
-	FindAllDialog*				m_pFindAllDialog;
-	GoToLineDialog*				m_pGotoLineDialog;
-	EmbeddedFindReplaceWidget*	m_pEmbeddedFindReplaceWidget;
 	QString						m_searchStr;
 };

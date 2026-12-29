@@ -30,8 +30,6 @@
 #include "RobloxDocManager.h"
 #include "RobloxScriptDoc.h"
 
-FASTFLAG(StudioEmbeddedFindDialogEnabled)
-
 BasicFindDialog::BasicFindDialog(QWidget *parent) 
 : QDialog(parent,Qt::WindowTitleHint | Qt::WindowSystemMenuHint)
 , m_pFindListener(0)
@@ -44,9 +42,9 @@ BasicFindDialog::BasicFindDialog(QWidget *parent)
 , m_pWholeCheckBox(0)
 , m_pRegExCheckBox(0)
 {
-    setWindowFlags(Qt::WindowStaysOnTopHint | windowFlags());
 }
 
+// STUB: STUDIO 0x004db110
 BasicFindDialog::~BasicFindDialog()
 {
 	m_pFindListener = NULL;
@@ -57,6 +55,7 @@ void BasicFindDialog::setFindListener(IFindListener* listener)
     m_pFindListener = listener;
 }
 
+// STUB: STUDIO 0x004db130
 void BasicFindDialog::setFocus()
 {
 	QDialog::setFocus();
@@ -71,6 +70,7 @@ void BasicFindDialog::setFocus()
 	}
 }
 
+// STUB: STUDIO 0x004db1f0
 void BasicFindDialog::setVisible(bool visible)
 {
 	QDialog::setVisible(visible);
@@ -93,6 +93,7 @@ bool BasicFindDialog::isFindNextEnabled()
 	return (m_pFindEdit->text().size() > 0);
 }
 
+// STUB: STUDIO 0x004db2a0
 void BasicFindDialog::textToFindChanged() 
 {
 	bool bEnable = m_pFindEdit->text().size() > 0;
@@ -102,6 +103,7 @@ void BasicFindDialog::textToFindChanged()
     UpdateUIManager::Instance().getMainWindow().findPreviousAction->setEnabled(bEnable);
 }
 
+// STUB: STUDIO 0x004db320
 bool BasicFindDialog::getSearchParameters(bool forward,QRegExp& outRegExp,QTextDocument::FindFlags& outflags)
 {
     QString toSearch = m_pFindEdit->text();
@@ -132,6 +134,7 @@ bool BasicFindDialog::getSearchParameters(bool forward,QRegExp& outRegExp,QTextD
     return true;
 }
 
+// STUB: STUDIO 0x004db460
 bool BasicFindDialog::find(bool forward,bool loop) 
 {
     QRegExp regExp;
@@ -146,6 +149,7 @@ bool BasicFindDialog::find(bool forward,bool loop)
         return false;
 }
 
+// STUB: STUDIO 0x004db530
 void BasicFindDialog::keyPressEvent(QKeyEvent* evt)
 {
     QAction* previous = UpdateUIManager::Instance().getMainWindow().findPreviousAction;
@@ -167,147 +171,14 @@ void BasicFindDialog::keyPressEvent(QKeyEvent* evt)
 	QDialog::keyPressEvent(evt);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// STUB: STUDIO 0x004db5a0
 FindDialog::FindDialog(QWidget *parent) 
 : BasicFindDialog(parent)
 {
 	initDialog();
 }
 
+// STUB: STUDIO 0x004db630
 void FindDialog::initDialog()
 {
 	QLabel *findLabel = new QLabel("Find what: ");
@@ -368,12 +239,14 @@ void FindDialog::initDialog()
     connect(m_pCloseButton, SIGNAL(clicked()), this, SLOT(close()));
 }
 
+// STUB: STUDIO 0x004dc000
 ReplaceDialog::ReplaceDialog(QWidget *parent)
 : BasicFindDialog(parent)
 {
 	initDialog();
 }
 
+// STUB: STUDIO 0x004dc0d0
 void ReplaceDialog::initDialog()
 {
 	QLabel *findLabel = new QLabel("Find what: ");
@@ -447,6 +320,7 @@ void ReplaceDialog::initDialog()
     connect(m_pReplaceAllButton, SIGNAL(clicked()), this, SLOT(replaceAll()));
 }
 
+// STUB: STUDIO 0x004dcca0
 void ReplaceDialog::replace() 
 {
 	if ( !m_pFindListener )
@@ -464,6 +338,7 @@ void ReplaceDialog::replace()
     find(true,true);
 }
 
+// STUB: STUDIO 0x004dcd80
 void ReplaceDialog::replaceAll() 
 {
 	if ( !m_pFindListener )
@@ -481,6 +356,7 @@ void ReplaceDialog::replaceAll()
         m_pFindListener->replace(m_pReplaceEdit->text(),regExp,flags);
 }
 
+// STUB: STUDIO 0x004dce80
 void ReplaceDialog::textToFindChanged() 
 {
 	bool bEnable = m_pFindEdit->text().size() > 0;
@@ -490,6 +366,7 @@ void ReplaceDialog::textToFindChanged()
 	m_pReplaceAllButton->setEnabled(bEnable);
 }
 
+// STUB: STUDIO 0x004dcee0
 bool ReplaceDialog::isSelectionValid()
 {
 	QString selectedText = m_pFindListener->getSelectedText();
@@ -513,41 +390,45 @@ bool ReplaceDialog::isSelectionValid()
 	return false;
 }
 
+// STUB: STUDIO 0x004dd030
 FindReplaceProvider& FindReplaceProvider::instance()
 {
 	static FindReplaceProvider inst;
 	return inst;
 }
 
+// STUB: STUDIO 0x004dd0a0
 FindReplaceProvider::FindReplaceProvider()
-	: m_pEmbeddedFindReplaceWidget(NULL)
-	, m_pFindDialog(NULL)
-	, m_pReplaceDialog(NULL)
-	, m_pFindAllDialog(NULL)
-	, m_pGotoLineDialog(NULL)
 {
-	STUB(0x7d00001c);
+	m_pFindDialog = new FindDialog(&UpdateUIManager::Instance().getMainWindow());
+	m_pFindDialog->hide();
+
+	m_pReplaceDialog = new ReplaceDialog(&UpdateUIManager::Instance().getMainWindow());
+	m_pReplaceDialog->hide();
 }
 
 FindReplaceProvider::~FindReplaceProvider()
 {
 	m_pFindDialog = NULL;       // Will be deleted by parent i.e. main window
 	m_pReplaceDialog = NULL;    // Will be deleted by parent i.e. main window
-	m_pFindAllDialog = NULL;
-	m_pGotoLineDialog = NULL;
-	m_pEmbeddedFindReplaceWidget = NULL;
 }
 
+// Inlined at both 2013 callers (STUDIO 0x4ae8da, 0x4ae9af).
 void FindReplaceProvider::setFindListener(IFindListener* listener)
 {
-	STUB(0x7d00001b);
+	if ( m_pFindDialog )
+		m_pFindDialog->setFindListener(listener);
+	if ( m_pReplaceDialog )
+		m_pReplaceDialog->setFindListener(listener);
 }
 
+// STUB: STUDIO 0x004dd180
 bool FindReplaceProvider::isFindNextEnabled()
 {
 	return (m_pFindDialog->isFindNextEnabled() || m_pReplaceDialog->isFindNextEnabled());
 }
 
+// STUB: STUDIO 0x004dd1e0
 void FindReplaceProvider::find(bool forward)
 {
 	if(m_pReplaceDialog->isVisible())
@@ -555,371 +436,3 @@ void FindReplaceProvider::find(bool forward)
 	else
 		m_pFindDialog->find(forward,true);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

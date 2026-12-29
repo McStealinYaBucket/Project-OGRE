@@ -230,10 +230,7 @@ protected:
     virtual bool hasSelection();
     virtual void goToStart(QTextDocument::FindFlags flags);
 
-	virtual void moveNext(bool foward);
 
-	virtual void replaceNext(const QRegExp& rx, const QString& text);
-	virtual void replaceAll(const QRegExp& rx, const QString& text);
 
 	void homeEvent(QKeyEvent* e);
 	void endEvent(QKeyEvent* e);
