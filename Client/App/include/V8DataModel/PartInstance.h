@@ -517,7 +517,7 @@ public:
 	
 
 	float getTransparencyXml() const		{return partFw()->transparency;}
-	float getTransparencyUi() const			{return (1.0f - ((1.0f - partFw()->alphaModifier) * (1.0f - getTransparencyXml()))); }
+	float getTransparencyUi() const			{return (1.0f - (partFw()->alphaModifier * (1.0f - getTransparencyXml())));	/* 2013 stores the opaque share, 2016 its opposite */ }
 	bool getIsTransparent() const			{return getTransparencyUi() > 0.1f;}
 	virtual void setTransparency(float value);
 	void setLocalTransparencyModifier(float value);

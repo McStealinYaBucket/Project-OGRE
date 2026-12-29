@@ -600,13 +600,13 @@ Vector3 PartInstance::uiToXmlSize(const Vector3& uiSize) const
 void PartInstance::onCameraNear(float distance)
 {
 	if (distance < cameraTransparentDistance()) {
-		setLocalTransparencyModifier(1.0);
+		setLocalTransparencyModifier(0.0);
 	}
 	else if (distance < cameraTranslucentDistance()) {
 		setLocalTransparencyModifier(0.5);
 	}
 	else {
-		setLocalTransparencyModifier(0.0);
+		setLocalTransparencyModifier(1.0);
 	}
 }
 // STUB: PLAYER 0x007228d0
