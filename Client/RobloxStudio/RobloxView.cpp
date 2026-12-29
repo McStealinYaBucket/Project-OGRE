@@ -550,11 +550,11 @@ void RobloxView::handleMouseCursorChange()
 		setCursorImage(m_pUserInput->getCurrentCursorId());
 }
 
-// STUB: STUDIO 0x004f7560
+// FUNCTION: STUDIO 0x004f7560
 void RobloxView::handleScrollWheel(float delta, int x, int y)
 {
 	if (m_pUserInput)
-		m_pUserInput->PostUserInputMessage(delta > 0 ? 9 : 8, MAKEXYLPARAM(x, y), (unsigned int)delta);
+		m_pUserInput->PostUserInputMessage(delta > 0 ? 8 : 9, MAKEXYLPARAM(x, y), (unsigned int)delta);
 }
 
 // STUB: STUDIO 0x004f75d0
