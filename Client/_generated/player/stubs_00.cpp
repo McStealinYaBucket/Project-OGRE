@@ -19,46 +19,6 @@ extern "C" void ogre_stub_00629910()
 }
 #pragma comment(linker, "/alternatename:?format_string@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBDZZ=_ogre_stub_00629910")
 
-// public: void __thiscall RBX::DataModel::physicsStep(float, double, double, int)
-// STUB: PLAYER 0x00642850
-extern "C" void ogre_stub_00642850()
-{
-	STUB(0x00642850);
-}
-#pragma comment(linker, "/alternatename:?physicsStep@DataModel@RBX@@QAEXMNNH@Z=_ogre_stub_00642850")
-
-// public: virtual class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> __thiscall RBX::Reflection::TypedPropertyDescriptor<class G3D::Vector2int16>::getStringValue(class RBX::Reflection::DescribedBase const *) const
-// STUB: PLAYER 0x006fffc0
-extern "C" void ogre_stub_006fffc0()
-{
-	STUB(0x006fffc0);
-}
-#pragma comment(linker, "/alternatename:?getStringValue@?$TypedPropertyDescriptor@VVector2int16@G3D@@@Reflection@RBX@@UBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBVDescribedBase@23@@Z=_ogre_stub_006fffc0")
-
-// public: virtual bool __thiscall RBX::Reflection::TypedPropertyDescriptor<class G3D::Vector2int16>::setStringValue(class RBX::Reflection::DescribedBase *, class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &) const
-// STUB: PLAYER 0x00700000
-extern "C" void ogre_stub_00700000()
-{
-	STUB(0x00700000);
-}
-#pragma comment(linker, "/alternatename:?setStringValue@?$TypedPropertyDescriptor@VVector2int16@G3D@@@Reflection@RBX@@UBE_NPAVDescribedBase@23@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z=_ogre_stub_00700000")
-
-// private: virtual void __thiscall RBX::Reflection::TypedPropertyDescriptor<class G3D::Vector2int16>::readValue(class RBX::Reflection::DescribedBase *, class XmlElement const *, class RBX::IReferenceBinder &) const
-// STUB: PLAYER 0x00700050
-extern "C" void ogre_stub_00700050()
-{
-	STUB(0x00700050);
-}
-#pragma comment(linker, "/alternatename:?readValue@?$TypedPropertyDescriptor@VVector2int16@G3D@@@Reflection@RBX@@EBEXPAVDescribedBase@23@PBVXmlElement@@AAVIReferenceBinder@3@@Z=_ogre_stub_00700050")
-
-// private: virtual void __thiscall RBX::Reflection::TypedPropertyDescriptor<class G3D::Vector2int16>::writeValue(class RBX::Reflection::DescribedBase const *, class XmlElement *) const
-// STUB: PLAYER 0x00704a00
-extern "C" void ogre_stub_00704a00()
-{
-	STUB(0x00704a00);
-}
-#pragma comment(linker, "/alternatename:?writeValue@?$TypedPropertyDescriptor@VVector2int16@G3D@@@Reflection@RBX@@EBEXPBVDescribedBase@23@PAVXmlElement@@@Z=_ogre_stub_00704a00")
-
 // class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> __cdecl RBX::rot13(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>)
 // STUB: PLAYER 0x0074fcc0
 extern "C" void ogre_stub_0074fcc0()
@@ -83,54 +43,6 @@ extern "C" void ogre_stub_007e33f0()
 }
 #pragma comment(linker, "/alternatename:?publicInsertRaw@RootInstance@RBX@@QAEXABV?$vector@V?$shared_ptr@VInstance@RBX@@@boost@@V?$allocator@V?$shared_ptr@VInstance@RBX@@@boost@@@std@@@std@@PAVInstance@2@AAV?$vector@V?$weak_ptr@VPartInstance@RBX@@@boost@@V?$allocator@V?$weak_ptr@VPartInstance@RBX@@@boost@@@std@@@4@_N3@Z=_ogre_stub_007e33f0")
 
-// public: static void __cdecl RBX::Log::setLogProvider(class RBX::ILogProvider *)
-// STUB: PLAYER 0x009b0f40
-extern "C" void ogre_stub_009b0f40()
-{
-	STUB(0x009b0f40);
-}
-#pragma comment(linker, "/alternatename:?setLogProvider@Log@RBX@@SAXPAVILogProvider@2@@Z=_ogre_stub_009b0f40")
-
-// unsigned int __cdecl RBX::SystemUtil::getVideoMemory(void)
-// STUB: PLAYER 0x009b59b0
-extern "C" void ogre_stub_009b59b0()
-{
-	STUB(0x009b59b0);
-}
-#pragma comment(linker, "/alternatename:?getVideoMemory@SystemUtil@RBX@@YAIXZ=_ogre_stub_009b59b0")
-
-// class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> __cdecl RBX::utf8_encode(class std::basic_string<wchar_t, struct std::char_traits<wchar_t>, class std::allocator<wchar_t>> const &)
-// STUB: PLAYER 0x009b8060
-extern "C" void ogre_stub_009b8060()
-{
-	STUB(0x009b8060);
-}
-#pragma comment(linker, "/alternatename:?utf8_encode@RBX@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@3@@Z=_ogre_stub_009b8060")
-
-// class std::basic_string<wchar_t, struct std::char_traits<wchar_t>, class std::allocator<wchar_t>> __cdecl RBX::utf8_decode(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
-// STUB: PLAYER 0x009b8100
-extern "C" void ogre_stub_009b8100()
-{
-	STUB(0x009b8100);
-}
-#pragma comment(linker, "/alternatename:?utf8_decode@RBX@@YA?AV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@3@@Z=_ogre_stub_009b8100")
-
-// public: void __thiscall RBX::Limits::Counter::add(class RBX::Limits::Countable *)
-// STUB: PLAYER 0x009b90a0
-extern "C" void ogre_stub_009b90a0()
-{
-	STUB(0x009b90a0);
-}
-#pragma comment(linker, "/alternatename:?add@Counter@Limits@RBX@@QAEXPAVCountable@23@@Z=_ogre_stub_009b90a0")
-
-// public: __thiscall RBX::CRenderSettings::CRenderSettings(void)
-// STUB: PLAYER 0x009c5ce0
-extern "C" void ogre_stub_009c5ce0()
-{
-	STUB(0x009c5ce0);
-}
-#pragma comment(linker, "/alternatename:??0CRenderSettings@RBX@@QAE@XZ=_ogre_stub_009c5ce0")
-
 // public: struct RBX::CRenderSettings::RESOLUTIONENTRY const & __thiscall RBX::CRenderSettings::getResolutionPreset(enum RBX::CRenderSettings::ResolutionPreset)
 // STUB: PLAYER 0x009c5e10
 extern "C" void ogre_stub_009c5e10()
@@ -147,50 +59,3 @@ extern "C" void ogre_stub_009c7ac0()
 }
 #pragma comment(linker, "/alternatename:?ResumeAutoAdjustment@FrameRateManager@RBX@@QAEXXZ=_ogre_stub_009c7ac0")
 
-// public: __thiscall G3D::Log::Log(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, int)
-// STUB: PLAYER 0x009d5b70
-extern "C" void ogre_stub_009d5b70()
-{
-	STUB(0x009d5b70);
-}
-#pragma comment(linker, "/alternatename:??0Log@G3D@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z=_ogre_stub_009d5b70")
-
-// public: static class G3D::Log * __cdecl G3D::Log::common(void)
-// STUB: PLAYER 0x009d5c60
-extern "C" void ogre_stub_009d5c60()
-{
-	STUB(0x009d5c60);
-}
-#pragma comment(linker, "/alternatename:?common@Log@G3D@@SAPAV12@XZ=_ogre_stub_009d5c60")
-
-// public: static class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> __cdecl G3D::Log::getCommonLogFilename(void)
-// STUB: PLAYER 0x009d5d10
-extern "C" void ogre_stub_009d5d10()
-{
-	STUB(0x009d5d10);
-}
-#pragma comment(linker, "/alternatename:?getCommonLogFilename@Log@G3D@@SA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ=_ogre_stub_009d5d10")
-
-// public: void __thiscall G3D::Log::println(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
-// STUB: PLAYER 0x009d5da0
-extern "C" void ogre_stub_009d5da0()
-{
-	STUB(0x009d5da0);
-}
-#pragma comment(linker, "/alternatename:?println@Log@G3D@@QAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z=_ogre_stub_009d5da0")
-
-// void __cdecl G3D::setAssertionHook(bool (__cdecl *)(char const *, class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, char const *, int, bool))
-// STUB: PLAYER 0x009d63b0
-extern "C" void ogre_stub_009d63b0()
-{
-	STUB(0x009d63b0);
-}
-#pragma comment(linker, "/alternatename:?setAssertionHook@G3D@@YAXP6A_NPBDABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0H_N@Z@Z=_ogre_stub_009d63b0")
-
-// void __cdecl G3D::setFailureHook(bool (__cdecl *)(char const *, class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, char const *, int, bool))
-// STUB: PLAYER 0x009d63c0
-extern "C" void ogre_stub_009d63c0()
-{
-	STUB(0x009d63c0);
-}
-#pragma comment(linker, "/alternatename:?setFailureHook@G3D@@YAXP6A_NPBDABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0H_N@Z@Z=_ogre_stub_009d63c0")

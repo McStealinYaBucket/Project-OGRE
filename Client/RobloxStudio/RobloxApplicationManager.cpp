@@ -40,7 +40,7 @@ bool RobloxApplicationManager::createNewStudioInstance(const QString& script, co
 	return QProcess::startDetached(QCoreApplication::applicationFilePath(), args);
 }
 
-// STUB: STUDIO 0x00443c90
+// FUNCTION: STUDIO 0x00443c90
 int RobloxApplicationManager::getApplicationCount()
 {
 	SharedData data;

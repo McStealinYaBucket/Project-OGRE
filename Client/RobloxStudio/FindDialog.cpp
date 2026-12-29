@@ -44,7 +44,7 @@ BasicFindDialog::BasicFindDialog(QWidget *parent)
 {
 }
 
-// STUB: STUDIO 0x004db110
+// FUNCTION: STUDIO 0x004db110
 BasicFindDialog::~BasicFindDialog()
 {
 	m_pFindListener = NULL;
@@ -103,7 +103,7 @@ void BasicFindDialog::textToFindChanged()
     UpdateUIManager::Instance().getMainWindow().findPreviousAction->setEnabled(bEnable);
 }
 
-// STUB: STUDIO 0x004db320
+// FUNCTION: STUDIO 0x004db320
 bool BasicFindDialog::getSearchParameters(bool forward,QRegExp& outRegExp,QTextDocument::FindFlags& outflags)
 {
     QString toSearch = m_pFindEdit->text();
@@ -134,7 +134,7 @@ bool BasicFindDialog::getSearchParameters(bool forward,QRegExp& outRegExp,QTextD
     return true;
 }
 
-// STUB: STUDIO 0x004db460
+// FUNCTION: STUDIO 0x004db460
 bool BasicFindDialog::find(bool forward,bool loop) 
 {
     QRegExp regExp;
@@ -320,7 +320,7 @@ void ReplaceDialog::initDialog()
     connect(m_pReplaceAllButton, SIGNAL(clicked()), this, SLOT(replaceAll()));
 }
 
-// STUB: STUDIO 0x004dcca0
+// FUNCTION: STUDIO 0x004dcca0
 void ReplaceDialog::replace() 
 {
 	if ( !m_pFindListener )
@@ -338,7 +338,7 @@ void ReplaceDialog::replace()
     find(true,true);
 }
 
-// STUB: STUDIO 0x004dcd80
+// FUNCTION: STUDIO 0x004dcd80
 void ReplaceDialog::replaceAll() 
 {
 	if ( !m_pFindListener )
@@ -356,7 +356,7 @@ void ReplaceDialog::replaceAll()
         m_pFindListener->replace(m_pReplaceEdit->text(),regExp,flags);
 }
 
-// STUB: STUDIO 0x004dce80
+// FUNCTION: STUDIO 0x004dce80
 void ReplaceDialog::textToFindChanged() 
 {
 	bool bEnable = m_pFindEdit->text().size() > 0;
@@ -422,13 +422,13 @@ void FindReplaceProvider::setFindListener(IFindListener* listener)
 		m_pReplaceDialog->setFindListener(listener);
 }
 
-// STUB: STUDIO 0x004dd180
+// FUNCTION: STUDIO 0x004dd180
 bool FindReplaceProvider::isFindNextEnabled()
 {
 	return (m_pFindDialog->isFindNextEnabled() || m_pReplaceDialog->isFindNextEnabled());
 }
 
-// STUB: STUDIO 0x004dd1e0
+// FUNCTION: STUDIO 0x004dd1e0
 void FindReplaceProvider::find(bool forward)
 {
 	if(m_pReplaceDialog->isVisible())

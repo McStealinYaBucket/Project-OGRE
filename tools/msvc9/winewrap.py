@@ -3,7 +3,7 @@
 Run: python3 -P tools/msvc9/winewrap.py <tool> [args...]   (tool = cl, link, lib, rc, mt, ml, ...)
 Normally invoked through the shell wrappers tools/msvc9/{cl,link,lib,rc,mt,ml}.
 
-- WINEPREFIX = toolchain/wineprefix, where drive O: is the repo root (the repo path has a space).
+- WINEPREFIX = $OGRE_WINEPREFIX or toolchain/wineprefix, where drive O: is the repo root (the repo path has a space).
 - INCLUDE / LIB point into toolchain/msvc9 (VC, ATL/MFC, Windows SDK v6.0A); WINEPATH adds VC/bin
   and SDK/bin. WINEDEBUG=-all.
 - Absolute Unix paths in arguments ("/home/x/a.cpp", "/Fo/home/x/a.obj", "/OUT:/home/x/a.exe",
@@ -50,7 +50,7 @@ EXE = {"cl": "VC/bin/cl.exe", "link": "VC/bin/link.exe", "lib": "VC/bin/lib.exe"
 WINESERVER = (os.environ.get("OGRE_WINESERVER") or shutil.which("wineserver")
               or "/usr/lib/x86_64-linux-gnu/wine/wineserver")
 PREFIX = re.compile(r"^(@|[-/][A-Za-z]+:?)?(/.+)$")
-DRIVE_C = os.path.join(TC, "wineprefix", "drive_c")
+DRIVE_C = os.path.join(os.environ.get("OGRE_WINEPREFIX") or os.path.join(TC, "wineprefix"), "drive_c")
 # The 2013 build machines: checkout (assert strings) and boost include directory, per target.
 CHECKOUT = {"PLAYER": "407e17641b466b38", "STUDIO": "fa0a2141fe3d2f4d"}
 BOOST_WIN = {"PLAYER": r"C:\Users\build\build_SM-UTIL14\build_SM-UTIL14\Contrib2\boost_1_53_0\include",
@@ -166,7 +166,7 @@ def main(argv):
     tool = argv[0]
     env = dict(os.environ)
     env.update(
-        WINEPREFIX=os.path.join(TC, "wineprefix"), WINEDEBUG="-all",
+        WINEPREFIX=os.environ.get("OGRE_WINEPREFIX") or os.path.join(TC, "wineprefix"), WINEDEBUG="-all",
         INCLUDE=";".join(WIN_TC + s for s in (r"\VC\include", r"\VC\atlmfc\include", r"\SDK\Include")),
         LIB=";".join(WIN_TC + s for s in (r"\VC\lib", r"\VC\atlmfc\lib", r"\SDK\Lib")),
         WINEPATH=WIN_TC + r"\VC\bin;" + WIN_TC + r"\SDK\bin",

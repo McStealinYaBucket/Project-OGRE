@@ -78,3 +78,13 @@ against 55.90% for this one at the same point; the difference has not been expla
   DataModel::physicsStep.
 - `tools/recon/undef.py build-studio` lists what /FORCE:UNRESOLVED hides; the output is `studio-undefined.txt` here. Calls to those
   jump to address 0. `tools/recon/crash.sh` runs our Studio and `sym.py` names an address from the map.
+
+## The main window opens (2026-12-29, 01:09)
+
+- The quick build (`tools/recon/devstudio.py`: shell without /GL, no LTCG, folding or PDB, run only, never scored) reaches
+  "RobloxMainWindow::RobloxMainWindow - end" and shows the menus and toolbars. No place is open and the start page is blank.
+- What it took after the log fix: Qt's `qtmain.lib` WinMain instead of our placeholder, the 2013 main window constructor without the
+  2016 analytics, and the dropped `m_pFillColorToolButton = new ColorPickerToolButton(this)`.
+- `tools/recon/safestubs.py` gives 199 unwritten callees a body that does nothing but pop its arguments. They are not decompiled code.
+- A function written by hand keeps scoring against its old `ogre_stub_*` until that stub leaves `Client/_generated/*/stubs_00.cpp`.
+- Do not run the two targets' builds at once: a link hung for 1.5 hours with both sharing one Wine prefix.

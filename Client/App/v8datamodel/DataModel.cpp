@@ -3306,7 +3306,7 @@ void DataModel::save_reflected(RBX::ContentId arg1)
 	STUB(0x7f000017);
 }
 
-// STUB: PLAYER 0x0040b950
+// FUNCTION: PLAYER 0x0040b950
 // STUB: STUDIO 0x004118d0
 void DataModel::serverSave_reflected()
 {

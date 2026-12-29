@@ -2587,6 +2587,7 @@ void RobloxMainWindow::shutDownCloudEditServer()
 void RobloxMainWindow::setupCustomToolButton()
 {	
 	
+	m_pFillColorToolButton = new ColorPickerToolButton(this);
 	m_pFillColorToolButton->setObjectName("actionFillColor");
 	m_pFillColorToolButton->setDefaultAction(actionFillColor);
 	connect(m_pFillColorToolButton, SIGNAL(changed(const QString &)), this, SLOT(onCustomToolButton(const QString &)));
