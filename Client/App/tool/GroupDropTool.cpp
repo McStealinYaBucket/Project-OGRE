@@ -13,13 +13,9 @@
 #include "v8datamodel/changehistory.h"
 #include "SelectState.h"
 
-
 namespace RBX {
-
 const char* const sGroupDropTool = "GroupDropTool";
-
 // ToDo - should the parts all be shared pointers as part of a multiplayer dragging redo?
-
 GroupDropTool::GroupDropTool(	PartInstance* mousePart,
 								const PartArray& partArray,
 								Workspace* workspace,
@@ -27,7 +23,6 @@ GroupDropTool::GroupDropTool(	PartInstance* mousePart,
 	: Named<GroupDragTool, sGroupDropTool>(mousePart,Vector3(),partArray,workspace)
 {
 	capture();
-		
 	dragging = true;
 	megaDragger->startDragging();
 	if (!suppressAlign)
@@ -35,9 +30,7 @@ GroupDropTool::GroupDropTool(	PartInstance* mousePart,
 	else
 		megaDragger->cleanParts();
 	lastHit = mousePart->getLocation().translation;
-
 }
-
 // STUB: STUDIO 0x00a57980
 /*override*/ shared_ptr<MouseCommand> GroupDropTool::onMouseDown(const UIEvent& uiEvent)
 {

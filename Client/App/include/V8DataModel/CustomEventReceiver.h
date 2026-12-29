@@ -57,7 +57,6 @@ public:
 
 	// needs to be forward declared because it depends on CustomEvent
 	/*override*/// virtual void onAncestorChanged(const AncestorChanged& event);
-
 	// should only be used for serialization
 	Instance* const getSource() const {
 		return (Instance*) sourceEvent.lock().get();

@@ -72,7 +72,7 @@ namespace StudioUtilities
 
     
 
-	void insertModel(boost::shared_ptr<RBX::DataModel> pDataModel, QString fileName, bool insertInto);
+	void insertModel(QString fileName, bool insertInto, boost::shared_ptr<RBX::DataModel> pDataModel);
 
 	/**
 	 * Inserts a script instance under the currently selected instance

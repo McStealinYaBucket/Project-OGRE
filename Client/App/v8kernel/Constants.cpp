@@ -7,13 +7,11 @@
 #include "decomp.h"
 
 namespace RBX {
-
 	// mac: 0x52701A (33B).
 	int Constants::worldStepsPerUiStep()
 	{
 		return 4 * (false == false) + 4;
 	}
-
 	// mac: 0x527202 (123B, batch250).
 	float Constants::getElasticMultiplier(float elasticity)
 	{

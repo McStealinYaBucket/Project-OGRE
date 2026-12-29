@@ -196,6 +196,12 @@ DECOMP_SIZE_ASSERT(RBX::DebugSettings, 0x7c);
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "rbx/rbxtime.h"
+#include "Util/Http.h"
+#include "Util/Name.h"
+#include "Util/Profiling.h"
+#include "script/LuaMemory.h"
+#include "V8DataModel/DataModel.h"
+#include "Network/Player.h"
 namespace RBX {
 static Reflection::PropDescriptor<DebugSettings, std::string> prop_RobloxVersion("RobloxVersion", "Profile", &DebugSettings::getRobloxVersion, NULL);
 static Reflection::PropDescriptor<DebugSettings, std::string> prop_RobloxProductName("RobloxProductName", "Profile", &DebugSettings::getRobloxProductName, NULL);
@@ -302,24 +308,25 @@ int DebugSettings::osPlatformId() const
 // STUB: STUDIO 0x00773ad0
 std::string DebugSettings::osPlatform() const
 {
-	STUB(0x773ad0);
-	return std::string();
+	return "Win32";
 }
 
 // STUB: PLAYER 0x00658fe0
 // STUB: STUDIO 0x00773a60
 std::string DebugSettings::osVer() const
 {
-	STUB(0x773a60);
-	return SystemUtil::osVer();
+	OSVERSIONINFO osvi = {0};
+	osvi.dwOSVersionInfoSize = sizeof(osvi);
+	GetVersionEx(&osvi);
+	return RBX::format("%d.%d.%d.%d", osvi.dwMajorVersion, osvi.dwMinorVersion, osvi.dwBuildNumber, osvi.dwPlatformId);
 }
 
 // STUB: PLAYER 0x00659080
 // STUB: STUDIO 0x00773b00
 bool DebugSettings::osIs64Bit() const
 {
-	STUB(0x773b00);
-	return SystemUtil::isCPU64Bit();
+	BOOL isWow64 = FALSE;
+	return IsWow64Process(GetCurrentProcess(), &isWow64) && isWow64;
 }
 
 // STUB: PLAYER 0x006590b0
@@ -378,16 +385,14 @@ std::string DebugSettings::resolution() const
 // STUB: STUDIO 0x00773610
 int DebugSettings::nameDatabaseSize() const
 {
-	STUB(0x773610);
-	return (int) RBX::Name::size();
+	return Name::size();
 }
 
 // STUB: PLAYER 0x00658bc0
 // STUB: STUDIO 0x00773620
 int DebugSettings::nameDatabaseBytes() const
 {
-	STUB(0x773620);
-	return (int) RBX::Name::approximateMemoryUsage();
+	return Name::approximateMemoryUsage();
 }
 
 // STUB: PLAYER 0x00659740
@@ -473,7 +478,6 @@ int DebugSettings::GetPageFaultsPerSecond() const
 // STUB: STUDIO 0x007742a0
 int DebugSettings::instanceCount() const
 {
-	STUB(0x7742a0);
 	return Diagnostics::Countable<Instance>::getCount();
 }
 
@@ -481,7 +485,6 @@ int DebugSettings::instanceCount() const
 // STUB: STUDIO 0x00774330
 int DebugSettings::getPlayerCount() const
 {
-	STUB(0x774330);
 	return Diagnostics::Countable<Network::Player>::getCount();
 }
 
@@ -489,7 +492,6 @@ int DebugSettings::getPlayerCount() const
 // STUB: STUDIO 0x00774320
 int DebugSettings::getDataModelCount() const
 {
-	STUB(0x774320);
 	return Diagnostics::Countable<DataModel>::getCount();
 }
 
@@ -497,7 +499,6 @@ int DebugSettings::getDataModelCount() const
 // STUB: STUDIO 0x007742b0
 int DebugSettings::jobCount() const
 {
-	STUB(0x7742b0);
 	return Diagnostics::Countable<TaskScheduler::Job>::getCount();
 }
 
@@ -505,32 +506,28 @@ int DebugSettings::jobCount() const
 // STUB: STUDIO 0x00773840
 int DebugSettings::getCdnSuccessCount() const
 {
-	STUB(0x773840);
-	return int();
+	return Http::cdnSuccessCount;
 }
 
 // STUB: PLAYER 0x00658de0
 // STUB: STUDIO 0x00773850
 int DebugSettings::getCdnFailureCount() const
 {
-	STUB(0x773850);
-	return int();
+	return Http::cdnFailureCount;
 }
 
 // STUB: PLAYER 0x00658df0
 // STUB: STUDIO 0x00773860
 int DebugSettings::getAlternateCdnSuccessCount() const
 {
-	STUB(0x773860);
-	return int();
+	return Http::alternateCdnSuccessCount;
 }
 
 // STUB: PLAYER 0x00658e00
 // STUB: STUDIO 0x00773870
 int DebugSettings::getAlternateCdnFailureCount() const
 {
-	STUB(0x773870);
-	return int();
+	return Http::alternateCdnFailureCount;
 }
 
 // STUB: PLAYER 0x0065fb20
@@ -545,40 +542,41 @@ int DebugSettings::getBlockMeshMapCount() const
 // STUB: STUDIO 0x007738a0
 double DebugSettings::getLastCdnFailureTimeSpan() const
 {
-	STUB(0x7738a0);
-	return double();
+	return Http::lastCdnFailureTimeSpan;
 }
 
 // STUB: PLAYER 0x00658e10
 // STUB: STUDIO 0x00773880
 int DebugSettings::getRobloxSuccessCount() const
 {
-	STUB(0x773880);
-	return int();
+	return Http::robloxSuccessCount;
 }
 
 // STUB: PLAYER 0x00658e20
 // STUB: STUDIO 0x00773890
 int DebugSettings::getRobloxFalureCount() const
 {
-	STUB(0x773890);
-	return int();
+	return Http::robloxFailureCount;
 }
 
 // STUB: PLAYER 0x0065aa60
 // STUB: STUDIO 0x00775450
 double DebugSettings::getRobloxResponce() const
 {
-	STUB(0x775450);
-	return double();
+	if (!Http::getRobloxResponceLock())
+		return 0.0;
+	RBX::mutex::scoped_lock lock(*Http::getRobloxResponceLock());
+	return Http::robloxResponce.getStats().average;
 }
 
 // STUB: PLAYER 0x0065aab0
 // STUB: STUDIO 0x007754a0
 double DebugSettings::getCdnRespoce() const
 {
-	STUB(0x7754a0);
-	return double();
+	if (!Http::getCdnResponceLock())
+		return 0.0;
+	RBX::mutex::scoped_lock lock(*Http::getCdnResponceLock());
+	return Http::cdnResponce.getStats().average;
 }
 
 // STUB: PLAYER 0x0065e830
@@ -598,7 +596,11 @@ RBX::DebugSettings::ErrorReporting DebugSettings::getErrorReporting() const
 // STUB: STUDIO 0x007738f0
 void DebugSettings::setErrorReporting(RBX::DebugSettings::ErrorReporting value)
 {
-	STUB(0x7738f0);
+	if (m_unk0x74 != value)
+	{
+		m_unk0x74 = value;
+		raisePropertyChanged(prop_errorReporting);
+	}
 }
 
 void DebugSettings::noOpt()
@@ -610,14 +612,13 @@ void DebugSettings::noOpt()
 // STUB: STUDIO 0x00773570
 void DebugSettings::setBlockingRemove(bool arg1)
 {
-	STUB(0x773570);
+	m_unk0x78 = arg1;
 }
 
 // STUB: PLAYER 0x00658e40
 // STUB: STUDIO 0x007738b0
 bool DebugSettings::getIsProfilingEnabled() const
 {
-	STUB(0x7738b0);
 	return Profiling::isEnabled();
 }
 
@@ -662,15 +663,14 @@ void DebugSettings::setTickCountPreciseOverride(RBX::Time::SampleMethod value)
 // STUB: STUDIO 0x00773690
 int DebugSettings::getLuaRamLimit() const
 {
-	STUB(0x773690);
-	return int();
+	return LuaAllocator::heapLimit;
 }
 
 // STUB: PLAYER 0x00658c40
 // STUB: STUDIO 0x007736a0
 void DebugSettings::setLuaRamLimit(int value)
 {
-	STUB(0x7736a0);
+	LuaAllocator::heapLimit = value;
 }
 }
 

@@ -77,7 +77,6 @@ public:
 			return RBX::Time::Interval::max();
 		}
 	}
-
 	virtual Job::Error error(const Stats& stats)
 	{
 		switch (m_state)
@@ -247,16 +246,13 @@ void RobloxScriptReview::update()
 			}
 		}
 	}
-
 	setUpdatesEnabled(true);	
-
 	if (m_pUpdateItemsJob)
 	{
 		m_pUpdateItemsJob->isGridInvalid = false;
 		m_pUpdateItemsJob->updated.Set();	
 	}
 }
-
 void RobloxScriptReview::requestUpdate()
 {
 	if (m_pUpdateItemsJob)
@@ -264,12 +260,10 @@ void RobloxScriptReview::requestUpdate()
 	else
 		QApplication::postEvent(this, new RobloxCustomEvent(SCRIPT_REVIEW_UPDATE));
 }
-
 bool RobloxScriptReview::event(QEvent * evt)
 {
 	if (evt->type() != SCRIPT_REVIEW_UPDATE)
 		return QTreeWidget::event(evt);
-
     if ( isEnabled() )
 	{
 	    update();
@@ -279,10 +273,8 @@ bool RobloxScriptReview::event(QEvent * evt)
 		// if widget is not enabled, make sure we again post the event so it can be evaulated whenever the widget is enabled
 		QApplication::postEvent(this, new RobloxCustomEvent(SCRIPT_REVIEW_UPDATE));
 	}
-
 	return true;
 }
-
 void RobloxScriptReview::createUpdateItemsJob(boost::shared_ptr<RBX::DataModel> dataModel)
 {
 	RBXASSERT(!m_pUpdateItemsJob);

@@ -93,8 +93,6 @@ void Replicator::StreamJob::StreamRegionIterator::updateWorldExtents()
 
 
 
-
-
 		RBXASSERT(worldMinRegion != worldMaxRegion);
 	}
 	else

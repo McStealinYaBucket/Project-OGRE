@@ -1127,8 +1127,6 @@ bool Camera::tiltRadians(float tilt)
 
 
 
-
-
 // STUB: PLAYER 0x006b54c0
 // STUB: STUDIO 0x006f8c40
 void Camera::panRadians(float angle)

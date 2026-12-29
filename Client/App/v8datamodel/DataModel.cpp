@@ -476,7 +476,7 @@ namespace RBX {
 	/* mac: 0x2D83C4 — asserts "runService" (DataModel.cpp:1485), reads gameTime at runService+116 */
 	double DataModel::getGameTime() const
 	{
-		RBXASSERT(runService.get() != NULL);		// "runService"
+		RBXASSERT(runService);		// "runService"
 		return runService->gameTime();
 	}
 
@@ -1375,25 +1375,21 @@ namespace RBX {
 	DataModel::GenericJob::Error DataModel::GenericJob::error(const Stats& stats)
 	{
 		Error result;
-
 		const int size = tasks.size();
 		if (size)
 		{
 			// Estimate the total error to be headTime * n / 2
 			result.error = tasks.head_waittime().seconds() * (1 + size) / 2.0;
-
 			// These tasks are "urgent" because they are often used
 			// with LegacyLock to marshal tasks with the UI or Web Service requests
 			result.urgent = size > 0;
 		}
 		return result;
 	}
-
 	TaskScheduler::StepResult DataModel::GenericJob::stepDataModelJob(const Stats& stats)
 	{
 		(void)stats;
 		FASTLOG3(FLog::TaskSchedulerRun, "GenericJob::Step dataModel(%d) type(%d) taskCount(%d)", dataModel.lock().get(), taskType, tasks.size());
-
 		switch (taskType)
 		{
 		case Write:
@@ -1405,7 +1401,6 @@ namespace RBX {
 					return TaskScheduler::Done;
 				// TODO: clean up, non-scoped write request?
 				DataModel::scoped_write_request request(dm.get());
-
 				// need to call processTasks here because of the scoped write request
 				processTasks();
 			}
@@ -1418,7 +1413,6 @@ namespace RBX {
 		}
 		return TaskScheduler::Stepped;
 	}
-
 	void DataModel::GenericJob::processTasks()
 	{
 		FASTLOG(FLog::DataModelJobs, "Process tasks start");
@@ -1429,10 +1423,7 @@ namespace RBX {
 		{
 			step(task);
 			count++;
-
 			// NOTE (2013): no isCyclicExecutive early-continue (2016-only).
-
-
 			if (TaskScheduler::priorityMethod != TaskScheduler::FIFO)
 				break;
 			else if (tasks.head_waittime().seconds() < 0.2)
@@ -1443,11 +1434,9 @@ namespace RBX {
 		}
 		FASTLOG(FLog::DataModelJobs, "Process tasks finish");
 	}
-
 	//////////////////////////////////////////////////////////////////////////////////
 	// Contents (clearContents 0x2CF1D0)
 	//////////////////////////////////////////////////////////////////////////////////
-
 	// One 0x2CF1D0 "find + log + removeAllChildren" block. The binary logs the
 	// service subtree size (1 for self + countDescendantsOfType over children =
 	// countDescendantsOfType<Instance> on the service) then removes all children.
@@ -1466,7 +1455,6 @@ namespace RBX {
 			service->removeAllChildren();
 		}
 	}
-
 	// Same for a cached member service (starterPack +2952, starterGui +2960,
 	// coreGuiService +2920).
 	static void clearMemberService(Instance* service, const char* logFormat)
@@ -1481,7 +1469,6 @@ namespace RBX {
 		}
 		service->removeAllChildren();
 	}
-
 	/* mac: 0x2CF1D0 — evidence: F:\2013Decompile\exports\decomp\Refl_DataModel.cpp.txt
 	   (C:\tmp\clearcontents.txt work extract).
 	   Shape: ScriptContext flag (byte +247 = 1, identity TODO) -> workspace block
@@ -1506,7 +1493,6 @@ namespace RBX {
 		ScriptContext* scriptContext = find<ScriptContext>();
 		if (scriptContext != NULL)
 			scriptContext->contentClearing = true;
-
 		if (workspace)
 		{
 			if (Instance* terrain = workspace->getTerrain())
@@ -1535,18 +1521,14 @@ namespace RBX {
 			workspace->removeAllChildren();
 			workspace->setCurrentCamera(NULL);
 		}
-
 		// aClearingStarte ×2, aClearingCoregu.
 		clearMemberService(starterPack.get(), "Clearing starter pack");
 		clearMemberService(starterGui.get(), "Clearing starter gui");
 		clearMemberService(coreGuiService.get(), "Clearing core gui");
-
 		// aClearingTeamsD.
 		clearFoundService<Teams>(this, "Clearing teams");
-
 		if (SpawnerService* spawner = find<SpawnerService>())
 			spawner->ClearContents();
-
 		if (ChangeHistoryService* history = find<ChangeHistoryService>())
 		{
 			// aClearingChange: waypoint-list length (list at +29/+116 — layout
@@ -1555,7 +1537,6 @@ namespace RBX {
 				FLog::FastLog(FLog::CloseDataModel, "Clearing change history", 0);
 			history->clearWaypoints();
 		}
-
 		// aClearingLighti, aClearingJoints, aClearingTestse, aClearingServer,
 		// aClearingReplic, aClearingServer_0.
 		clearFoundService<Lighting>(this, "Clearing lighting");
@@ -1564,7 +1545,6 @@ namespace RBX {
 		clearFoundService<ServerScriptService>(this, "Clearing server scripts");
 		clearFoundService<ReplicatedStorage>(this, "Clearing replicated storage");
 		clearFoundService<ServerStorage>(this, "Clearing server storage");
-
 		if (scriptContext != NULL)
 		{
 			// aClosingScriptC.
@@ -1578,11 +1558,9 @@ namespace RBX {
 			// unidentified; body pending.
 		}
 	}
-
 	//////////////////////////////////////////////////////////////////////////////////
 	// HTTP (EAs from Refl_DataModel.cpp.txt; structure mirrors 2016, 2013 asserts kept)
 	//////////////////////////////////////////////////////////////////////////////////
-
 	/* mac: 0x2D735A — matches 2016 HttpHelper exactly */
 	void DataModel::HttpHelper(std::string* response, std::exception* exception, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
 	{
@@ -1591,7 +1569,6 @@ namespace RBX {
 		else
 			errorFunction(exception->what());
 	}
-
 	/* mac: 0x2D7778 — Http(url).get(response, false) */
 	std::string DataModel::doHttpGet(const std::string& url)
 	{
@@ -1599,13 +1576,11 @@ namespace RBX {
 		RBX::Http(url).get(response, false);
 		return response;
 	}
-
 	/* mac: 0x2D7470 — Http(url).get(bind(&HttpHelper, resume, error)) */
 	void DataModel::doHttpGet(const std::string& url, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
 	{
 		RBX::Http(url).get(boost::bind(&DataModel::HttpHelper, _1, _2, resumeFunction, errorFunction));
 	}
-
 	/* mac: 0x2D79B8 — compress flag is size > 0x100 (same value as 2016's > 256);
 	   2013 has NO contentType param (2-string form) */
 	std::string DataModel::doHttpPost(const std::string& url, const std::string& data)
@@ -1615,20 +1590,17 @@ namespace RBX {
 		RBX::Http(url).post(stream, data.size() > 0x100, response, false);
 		return response;
 	}
-
 	/* mac: 0x2D7CCE — Http(url).post(data, size > 0x100, bind(&HttpHelper), false) */
 	void DataModel::doHttpPost(const std::string& url, const std::string& data, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
 	{
 		RBX::Http(url).post(data, data.size() > 0x100,
 			boost::bind(&DataModel::HttpHelper, _1, _2, resumeFunction, errorFunction), false);
 	}
-
 	shared_ptr<DataModel::GenericJob> DataModel::tryGetGenericJob(DataModelJob::TaskType taskType)
 	{
 		RBX::mutex::scoped_lock lock(genericJobsLock);
 		return genericJobs[taskType];
 	}
-
 	void DataModel::submitTask(Task task, DataModelJob::TaskType taskType)
 	{
 		if (shared_ptr<GenericJob> job = tryGetGenericJob(taskType))
@@ -1637,7 +1609,6 @@ namespace RBX {
 			TaskScheduler::singleton().reschedule(job);
 		}
 	}
-
 	/* mac: 0x2D380A — TODO(decompile): verify body */
 	// STUB: PLAYER 0x0063a120
 	// STUB: STUDIO 0x00758d40
@@ -1647,7 +1618,6 @@ namespace RBX {
 		TaskScheduler::singleton().getJobsInfo(jobs);
 		std::vector<boost::shared_ptr<const TaskScheduler::Job> >::iterator itr =
 			jobs.begin();
-
 		while (itr != jobs.end()) {
 			if ((*itr)->getArbiter().get() == this) {
 				bool anyMatch = false;
@@ -1665,13 +1635,10 @@ namespace RBX {
 		}
 		return true;
 	}
-
 	//////////////////////////////////////////////////////////////////////////////////
 // Shutdown (closeDataModel 0x2D4060 / doCloseDataModel 0x2D3952)
 //////////////////////////////////////////////////////////////////////////////////
-
 bool DataModel::BlockingDataModelShutdown = false;
-
 /* mac: 0x2D4060 — evidence: Refl_DataModel.cpp.txt (aClosedatamodel/aFinishedWaitin).
    (shared_ptr<DataModel>, bool): bool path takes LegacyLock(Write), logs
    "Finished waitin...", runs doCloseDataModel, unlocks; else direct. */
@@ -1693,11 +1660,6 @@ void DataModel::closeDataModel(shared_ptr<DataModel> dataModel, bool useLegacyLo
 		doCloseDataModel(dataModel);
 	}
 }
-
-
-
-
-
 // mac: 0x2D3952 FW loop helper: FWValue<bool>::set(fw+21, false, child+68) per direct
 // child (dict write-through; null-dict => plain b21 = 0 store).
 struct ClearChildFWFlag
@@ -1708,7 +1670,6 @@ struct ClearChildFWFlag
 			instance->fw()->b21 = 0;
 	}
 };
-
 /* mac: 0x2D3952 — evidence: Refl_DataModel.cpp.txt (C:\\tmp\\doclosedm.txt work extract).
    17 log points (VA-evidenced: aDoclosedatamod, aRaisingClose, aRemovingAllPla,
    aClearingConten, aVisitingChildr, aRemovingAllChi, aResettingPlaye,
@@ -1734,9 +1695,7 @@ void DataModel::doCloseDataModel(shared_ptr<DataModel> dataModel)
 {
 	if (FLog::CloseDataModel)
 		FLog::FastLog(FLog::CloseDataModel, "doCloseDataModel", 0);
-
 	Security::Impersonator impersonator(Security::LocalGUI_);
-
 	if (dataModel)
 	{
 		if (ChangeHistoryService* history = dataModel->find<ChangeHistoryService>())
@@ -1744,16 +1703,12 @@ void DataModel::doCloseDataModel(shared_ptr<DataModel> dataModel)
 			history->setEnabled(false);
 		}
 	}
-
 	if (FLog::CloseDataModel)
 		FLog::FastLog(FLog::CloseDataModel, "Raising close", 0);
 	dataModel->ServiceProvider::closingSignal();
 	dataModel->ServiceProvider::closingLateSignal();
-
 	RBXASSERT(dataModel->isInitialized);
-
 dataModel->isInitialized = false;
-
 	if (FLog::CloseDataModel)
 		FLog::FastLog(FLog::CloseDataModel, "Removing all players", 0);
 	if (dataModel)
@@ -1761,22 +1716,15 @@ dataModel->isInitialized = false;
 		if (Network::Players* players = dataModel->find<Network::Players>())
 			players->removeAllChildren();
 	}
-
 	if (FLog::CloseDataModel)
 		FLog::FastLog(FLog::CloseDataModel, "Clearing contents", 0);
-
 dataModel->clearContents(false);
-
 	if (FLog::CloseDataModel)
 		FLog::FastLog(FLog::CloseDataModel, "Visiting children", 0);
-
 dataModel->visitChildren(ClearChildFWFlag());
-
 	if (FLog::CloseDataModel)
 		FLog::FastLog(FLog::CloseDataModel, "Removing all children", 0);
-
 dataModel->removeAllChildren();
-
 	if (FLog::CloseDataModel)
 		FLog::FastLog(FLog::CloseDataModel, "Resetting player hud", 0);
 dataModel->playerHud.reset();
@@ -1801,14 +1749,10 @@ dataModel->workspace.reset();
 	if (FLog::CloseDataModel)
 		FLog::FastLog(FLog::CloseDataModel, "Resetting gui root2", 0);
 	dataModel->guiRoot2.reset();
-
 	if (FLog::CloseDataModel)
 		FLog::FastLog(FLog::CloseDataModel, "Clearing services", 0);
-
 dataModel->clearServices();
-
 RBXASSERT(dataModel->onlyJobsLeftForThisArbiterAreGenericJobs());
-
 	if (FLog::CloseDataModel)
 		FLog::FastLog(FLog::CloseDataModel, "Removing generic jobs", 0);
 	// Binary gates on (BlockingDataModelShutdown && DebugSettings+112); the
@@ -1827,21 +1771,17 @@ RBXASSERT(dataModel->onlyJobsLeftForThisArbiterAreGenericJobs());
 		}
 		it->reset();
 	}
-
 	if (FLog::CloseDataModel)
 		FLog::FastLog(FLog::CloseDataModel, "Close datamodel", 0);
 }
-
 	//////////////////////////////////////////////////////////////////////////////////
 	// Stats (delegates 0x2D16A8/0x2D16D2/0x2D16F4 -> GuiBuilder at +3488)
 	//////////////////////////////////////////////////////////////////////////////////
-
 	/* mac: 0x2D16A8 — tail-calls GuiBuilder::addCustomStat(this+3488, name, text). */
 	void DataModel::addCustomStat(std::string name, std::string value)
 	{
 		guiBuilder.addCustomStat(name, value);
 	}
-
 	/* mac: 0x2D16D2 — tail-calls GuiBuilder::removeCustomStat(this+3488, name). */
 	// FUNCTION: PLAYER 0x0062d840
 	// FUNCTION: STUDIO 0x0074dab0
@@ -1849,7 +1789,6 @@ RBXASSERT(dataModel->onlyJobsLeftForThisArbiterAreGenericJobs());
 	{
 		guiBuilder.removeCustomStat(name);
 	}
-
 	/* mac: 0x2D16F4 — tail-calls GuiBuilder::saveCustomStats(this+3488). */
 	// FUNCTION: PLAYER 0x0062d890
 	// FUNCTION: STUDIO 0x0074db00
@@ -1857,7 +1796,6 @@ RBXASSERT(dataModel->onlyJobsLeftForThisArbiterAreGenericJobs());
 	{
 		guiBuilder.saveCustomStats();
 	}
-
 	// One physics tick (PhysicsJob). Not written yet from the original: the PhysicsInstructions::setThrottles
 	// call, and updatePhysicsInstructions' GameMode argument and bool result (it skips the step when false).
 	// STUB: PLAYER 0x00642850
@@ -1886,8 +1824,70 @@ RBXASSERT(dataModel->onlyJobsLeftForThisArbiterAreGenericJobs());
 
 		++physicsStepID;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 		RBXASSERT(isInitialized);
 	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -3266,7 +3266,7 @@ static Reflection::BoundFuncDesc<DataModel, void()> writeStatSettingsFunction(&D
 // STUB: STUDIO 0x004d5760
 void DataModel::loadPlugins_reflected()
 {
-	STUB(0x4d5760);
+	loaderFunc(this);
 }
 
 boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> DataModel::fetchAsset(RBX::ContentId arg1)

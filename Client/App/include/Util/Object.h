@@ -85,7 +85,7 @@ namespace RBX
 	// 2013 (absent from 2016): every Instance carries an RBX::Object subobject at +0x18,
 	// reached through AbstractFactoryProduct<Instance> -> Creatable<Instance> -> Object
 	// (RTTI of Instance vftable 0x00b2a6ec). Its vftable 0x00b29f08 is {destructor,
-	// pure getClassName() const}; FactoryProduct and NonFactoryProduct override
+	// pure getClassName() const} once AbstractFactoryProduct adds the second slot; FactoryProduct and NonFactoryProduct override
 	// getClassName (iOS 10-29: __ZThn32_NK3RBX17NonFactoryProduct...12getClassNameEv in
 	// the AbstractFactoryProduct group of ServiceProvider's vtable). Not novtable: ~Instance stores it (0x0061d684).
 	// SIZE 0x4
@@ -93,7 +93,6 @@ namespace RBX
 	{
 	public:
 		virtual ~Object() {}								// vtable+0x00
-		virtual const RBX::Name& getClassName() const = 0;	// vtable+0x04
 	};
 	template<class Class>
 	class RBXBaseClass Creatable : public Object
@@ -213,6 +212,8 @@ namespace RBX
 	{
 	protected:
 		AbstractFactoryProduct() {}
+	public:
+		virtual const RBX::Name& getClassName() const = 0;	// vtable+0x04
 	};
 	template <class Class, class BaseClass, const char* const& sClassName, class FactoryClass>
 	class FactoryProduct : public BaseClass {

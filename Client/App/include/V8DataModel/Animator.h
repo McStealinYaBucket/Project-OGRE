@@ -19,11 +19,11 @@ namespace RBX {
 	extern const char *const sAnimator;
 
 	class Animator
-		: public DescribedCreatable<Animator, Instance, sAnimator>
+		: public DescribedNonCreatable<Animator, Instance, sAnimator>
 		, public IStepped
 	{
 	private:
-		typedef DescribedCreatable<Animator, Instance, sAnimator> Super;
+		typedef DescribedNonCreatable<Animator, Instance, sAnimator> Super;
 
 		RBX::Time serverLockTimer;
 

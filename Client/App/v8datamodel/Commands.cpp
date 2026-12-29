@@ -1079,74 +1079,82 @@ namespace RBX {
 	// STUB: STUDIO 0x00780c30
 	void CameraPanLeftCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x00856600);
+		FASTLOG(FLog::Verbs, "Gui:CameraPanLeft");
+		getCamera()->panUnits(-1);
+		CameraVerb::doIt(dataState);
 	}
 
 	// STUB: PLAYER 0x00856650
 	// STUB: STUDIO 0x00780c80
 	void CameraPanRightCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x00856650);
+		FASTLOG(FLog::Verbs, "Gui:CameraPanRight");
+		getCamera()->panUnits(1);
+		CameraVerb::doIt(dataState);
 	}
 
 	// STUB: PLAYER 0x008566a0
 	// STUB: STUDIO 0x00780cd0
 	bool CameraTiltUpCommand::isEnabled() const
 	{
-		STUB(0x008566a0);
-		return true;
+		return getCamera()->canTilt(-1);
 	}
 
 	// STUB: PLAYER 0x008566c0
 	// STUB: STUDIO 0x00780cf0
 	void CameraTiltUpCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x008566c0);
+		FASTLOG(FLog::Verbs, "Gui:CameraTiltUp");
+		if (getCamera()->tiltUnits(-1))
+			CameraVerb::doIt(dataState);
 	}
 
 	// STUB: PLAYER 0x00856710
 	// STUB: STUDIO 0x00780d40
 	bool CameraTiltDownCommand::isEnabled() const
 	{
-		STUB(0x00856710);
-		return true;
+		return getCamera()->canTilt(1);
 	}
 
 	// STUB: PLAYER 0x00856730
 	// STUB: STUDIO 0x00780d60
 	void CameraTiltDownCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x00856730);
+		FASTLOG(FLog::Verbs, "Gui:CameraTildDown");
+		if (getCamera()->tiltUnits(1))
+			CameraVerb::doIt(dataState);
 	}
 
 	// STUB: PLAYER 0x00856780
 	// STUB: STUDIO 0x00780db0
 	bool CameraZoomInCommand::isEnabled() const
 	{
-		STUB(0x00856780);
-		return true;
+		return getCamera()->canZoom(true);
 	}
 
 	// STUB: PLAYER 0x008567a0
 	// STUB: STUDIO 0x00780dd0
 	void CameraZoomInCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x008567a0);
+		FASTLOG(FLog::Verbs, "Gui:CameraZoomIn");
+		if (getCamera()->zoom(1.0f))
+			CameraVerb::doIt(dataState);
 	}
 
 	// STUB: PLAYER 0x00856800
 	// STUB: STUDIO 0x00780e30
 	bool CameraZoomOutCommand::isEnabled() const
 	{
-		STUB(0x00856800);
-		return true;
+		return getCamera()->canZoom(false);
 	}
 
 	// STUB: PLAYER 0x00856820
 	// STUB: STUDIO 0x00780e50
 	void CameraZoomOutCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x00856820);
+		FASTLOG(FLog::Verbs, "Gui:CameraZoomOut");
+		if (getCamera()->zoom(-1.0f))
+			CameraVerb::doIt(dataState);
 	}
 
 	// FUNCTION: PLAYER 0x00856880
@@ -1300,6 +1308,33 @@ namespace RBX {
 	{
 	}
 
+	// STUB: STUDIO 0x007815e0
+	static bool isInSelection(const shared_ptr<Instance>& selected, Instance* instance)
+	{
+		return selected.get() == instance || instance->isDescendantOf(selected.get());
+	}
+
+	// STUB: STUDIO 0x00782940
+	static bool isInScope(Selection* selection, Instance* instance)
+	{
+		return std::find_if(selection->begin(), selection->end(), boost::bind(&isInSelection, _1, instance)) != selection->end();
+	}
+
+	// STUB: STUDIO 0x00781be0
+	static void addInstanceToRoot(XmlElement* root, shared_ptr<Instance> instance, const boost::function<bool(Instance*)>& isInScope, CreatorRole creatorRole)
+	{
+		if (XmlElement* element = instance->writeXml(isInScope, creatorRole))
+			root->addChild(element);
+	}
+
+	// Writes every selected instance under root. References to what is outside the selection are dropped.
+	// STUB: STUDIO 0x007835c0
+	void AddSelectionToRoot(XmlElement* root, Selection* selection, CreatorRole creatorRole)
+	{
+		const boost::function<bool(Instance*)> scope = boost::bind(&isInScope, selection, _1);
+		std::for_each(selection->begin(), selection->end(), boost::bind(&addInstanceToRoot, root, _1, scope, creatorRole));
+	}
+
 	// FUNCTION: PLAYER 0x008574b0
 	// FUNCTION: STUDIO 0x00781af0
 	EditSelectionVerb::~EditSelectionVerb()
@@ -1445,7 +1480,7 @@ namespace RBX {
 	UngroupSelectionVerb::UngroupSelectionVerb(DataModel* dataModel)
 		: EditSelectionVerb("UngroupSelectionVerb", dataModel)
 	{
-		STUB(0x00859730);
+		ServiceProvider::create<FilteredSelection<Instance> >(dataModel);
 	}
 
 	// STUB: PLAYER 0x008597a0
@@ -1459,7 +1494,7 @@ namespace RBX {
 	SelectChildrenVerb::SelectChildrenVerb(DataModel* dataModel)
 		: EditSelectionVerb("SelectChildrenVerb", dataModel)
 	{
-		STUB(0x00859aa0);
+		ServiceProvider::create<FilteredSelection<Instance> >(dataModel);
 	}
 
 	// STUB: PLAYER 0x00859b10
@@ -1515,7 +1550,7 @@ namespace RBX {
 	CameraCenterCommand::CameraCenterCommand(Workspace* workspace)
 		: CameraVerb("CameraCenter", workspace)
 	{
-		STUB(0x0085b2a0);
+		ServiceProvider::create<FilteredSelection<PVInstance> >(workspace);
 	}
 
 	// STUB: PLAYER 0x0085b310
@@ -1523,7 +1558,7 @@ namespace RBX {
 	CameraZoomExtentsCommand::CameraZoomExtentsCommand(Workspace* workspace)
 		: CameraVerb("CameraZoomExtents", workspace)
 	{
-		STUB(0x0085b310);
+		ServiceProvider::create<FilteredSelection<PVInstance> >(workspace);
 	}
 
 	// STUB: PLAYER 0x0085b9a0

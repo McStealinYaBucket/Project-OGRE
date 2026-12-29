@@ -42,10 +42,8 @@ public:
 		return voxelCoordOffsetToIndexOffset(
 				SpatialRegion::voxelCoordinateRelativeToEnclosingRegion(coord));
 	}
-
 	Chunk();
     ~Chunk();
-
 	// Initialization method. Safe to call multiple times. This object owns
 	// a significant amount of memory, so a separate init method was made to
 	// allow explicit control over when that memory is allocated.

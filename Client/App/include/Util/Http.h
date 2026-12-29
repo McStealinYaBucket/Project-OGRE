@@ -81,6 +81,7 @@ private:
 	// mac: 0x1FB406 Http::get(std::string&, bool) increments this on success via
 	// RBX::RbxInterlockedIncrement (0x1E6086-era static in .bss).
 	// get() statistics, PLAYER 0x00de3e58-0x00de3e74 (2016 names; 2013 calls RbxInterlockedIncrement).
+public:	// DebugSettings reports and resets them
 	static long cdnSuccessCount;			// 0x00de3e58 (non-empty alternateUrl)
 	static long cdnFailureCount;			// 0x00de3e5c
 	static long alternateCdnSuccessCount;	// 0x00de3e60
@@ -91,6 +92,7 @@ private:
 	// Response-time windows sampled by get() under the matching lock (2016 names and types).
 	static WindowAverage<double, double> robloxResponce;
 	static WindowAverage<double, double> cdnResponce;
+private:
 
 	// Instance layout (from ctors 0x253430 / 0x71335C and dispose 0x1E6086):
 	//   +0  API instanceApi (ctor copies Http::defaultApi)

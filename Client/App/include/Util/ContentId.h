@@ -84,5 +84,6 @@ namespace RBX
 	// vtable+0xC4 slot (ImageLabel::setImage(TextureId) 0x3F6A4A), and no
 	// out-of-line TextureId ctors exist in the symbol table.
 	typedef ContentId TextureId;
+	typedef ContentId MeshId;
 
 }// namespace

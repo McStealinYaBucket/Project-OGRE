@@ -38,55 +38,40 @@
 #include <string>
 #include <stdexcept>
 #include "Network/Players.h"
-
 // Global FMOD shim helpers (defined in util/FmodShim.cpp).
 void checkResult(FMOD_RESULT result);
 void checkResultNoThrow(FMOD_RESULT result);
 bool convert(const G3D::Vector3& vector, FMOD_VECTOR& result);
-
 /* SoundService's log group (channel read directly by closeFmod, and by
    openFmod when it lands).  The landed convention declares+defines the
    group in the .cpp that consumes it (cf. ScriptContext.cpp, ThreadRef.cpp).
-   DELTA: the binary's REGISTERED group-name string was not resolved in
-   dbq24 ("FMOD" kept for consistency with CloseFmod/OpenFmod channel id
    FLog::FMOD[0]); registration name only matters to runtime log filters. */
 LOGGROUP(FMOD);
 LOGVARIABLE(FMOD, 1);
-
 namespace RBX {
 namespace Soundscape {
 const char* const sSoundChannel = "Sound";
 } // namespace Soundscape
 } // namespace RBX
-
 namespace RBX {
-
 namespace Soundscape {
-
 bool SoundService::soundDisabled = false;
-
 FMOD::Sound* Sound::get(const Instance* instance)
 {
 	if (cachedSound != NULL)
 		return cachedSound;
-
 	ContentProvider* cp = ServiceProvider::create<ContentProvider>(instance);
 	shared_ptr<const std::string> content = cp ? cp->requestContentString(soundId, 1.0f) : shared_ptr<const std::string>();
-
 	if (content.get() != NULL && !content->empty())
 	{
 		bool flag = (GameSettings::singleton().highQualitySound == false);  // +109 == 0
-		// FMOD_CREATESOUNDEXINFO (binary: v11[0]=124, v11[1]=strlen)
-		// Mode bits: 32 (default) or 64 (high quality); 2048 (2D) or 2064 (3D).
 		int mode = flag ? 32 : 64;
 		int mode2 = is3D ? 2064 : 2048;
-
 		FMOD_RESULT r = system->createSound(content->c_str(), (FMOD_MODE)(mode | mode2), NULL, &cachedSound);
 		checkResult(r);
 	}
 	return cachedSound;
 }
-
 void Sound::release()
 {
 	if (cachedSound != NULL)
@@ -95,11 +80,9 @@ void Sound::release()
 		cachedSound = NULL;
 	}
 }
-
 shared_ptr<Sound> SoundService::loadSound(SoundId id, bool is3D)
 {
 	LoadedSounds& loaded = is3D ? loaded3DSounds : loadedSounds;
-
 	LoadedSounds::iterator it = loaded.find(id);
 	if (it == loaded.end())
 	{
@@ -108,10 +91,8 @@ shared_ptr<Sound> SoundService::loadSound(SoundId id, bool is3D)
 		sound->useCounter = 0;
 		sound->soundId = id;
 		sound->is3D = is3D;
-
 		shared_ptr<Sound> sp(sound);
 		loaded[id] = sp;
-
 		return sp;
 	}
 	else
@@ -119,35 +100,25 @@ shared_ptr<Sound> SoundService::loadSound(SoundId id, bool is3D)
 		return it->second;
 	}
 }
-
 } // namespace Soundscape
-
 } // namespace RBX
-
 using namespace RBX;
-
 namespace RBX {
-
 template<>
 std::string StringConverter<Soundscape::SoundId>::convertToString(const Soundscape::SoundId& value)
 {
 	return value.toString();
 }
-
 template<>
 bool StringConverter<Soundscape::SoundId>::convertToValue(const std::string& text, Soundscape::SoundId& value)
 {
 	value = Soundscape::SoundId(ContentId(text));
 	return true;
 }
-
 } // namespace RBX
-
 REFLECTION_BEGIN();
-
 namespace RBX {
 namespace Reflection {
-
 template<>
 EnumDesc<SoundType>::EnumDesc()
 	: EnumDescriptor("SoundType", typeid(SoundType))
@@ -168,32 +139,27 @@ EnumDesc<SoundType>::EnumDesc()
 	addPair(SWOOSH_SOUND, "Swoosh");
 	addPair(VICTORY_SOUND, "Victory");
 }
-
 template<>
 int TypedPropertyDescriptor<Soundscape::SoundId>::getDataSize(const DescribedBase* instance) const
 {
 	return sizeof(Soundscape::SoundId) + getValue(instance).toString().size();
 }
-
 template<>
 bool TypedPropertyDescriptor<Soundscape::SoundId>::hasStringValue() const
 {
 	return true;
 }
-
 template<>
 std::string TypedPropertyDescriptor<Soundscape::SoundId>::getStringValue(const DescribedBase* instance) const
 {
 	return getValue(instance).toString();
 }
-
 template<>
 bool TypedPropertyDescriptor<Soundscape::SoundId>::setStringValue(DescribedBase* instance, const std::string& text) const
 {
 	setValue(instance, Soundscape::SoundId(ContentId(text)));
 	return true;
 }
-
 template<>
 void TypedPropertyDescriptor<Soundscape::SoundId>::readValue(DescribedBase* instance, const XmlElement* element, IReferenceBinder& binder) const
 {
@@ -204,21 +170,16 @@ void TypedPropertyDescriptor<Soundscape::SoundId>::readValue(DescribedBase* inst
 			setValue(instance, Soundscape::SoundId(ContentId(value)));
 	}
 }
-
 template<>
 void TypedPropertyDescriptor<Soundscape::SoundId>::writeValue(const DescribedBase* instance, XmlElement* element) const
 {
 	element->setValue(getValue(instance).toString());
 }
-
 } // namespace Reflection
 } // namespace RBX
-
 RBX_REGISTER_ENUM(RBX::SoundType);
-
 namespace RBX {
 namespace Soundscape {
-
 template<class Class, typename V>
 class MethodProp : public Reflection::TypedPropertyDescriptor<V>
 {
@@ -252,32 +213,23 @@ public:
 	{
 	}
 };
-
 static MethodProp<SoundChannel, SoundId> sound_desc_SoundId("SoundId", category_Data, &SoundChannel::getSoundId, &SoundChannel::setSoundId);
 static MethodProp<SoundChannel, float> sound_desc_Volume("Volume", category_Data, &SoundChannel::getVolume, &SoundChannel::setVolume);
 static MethodProp<SoundChannel, float> sound_desc_Pitch("Pitch", category_Data, &SoundChannel::getPitch, &SoundChannel::setPitch);
 static MethodProp<SoundChannel, int> sound_desc_PlayCount("PlayCount", category_Data, &SoundChannel::getPlayCount, &SoundChannel::setPlayCount, Reflection::PropertyDescriptor::REPLICATE_ONLY);
 static MethodProp<SoundChannel, bool> sound_desc_Looped("Looped", category_Behavior, &SoundChannel::getLooped, &SoundChannel::setLooped);
-
 } // namespace Soundscape
 } // namespace RBX
-
 REFLECTION_END();
-
 namespace RBX {
-
 namespace Network {
-
 const Instance* Players::findConstLocalPlayer(const Instance* context)
 {
 	(void)context;
 	return NULL;	// DELTA: stub
 }
-
 } // namespace Network
-
 namespace Soundscape {
-
 static FMOD_RESULT channelCallback(FMOD_CHANNEL* channel, FMOD_CHANNEL_CALLBACKTYPE type, void* commanddata1, void* commanddata2)
 {
 	(void)channel;
@@ -286,11 +238,7 @@ static FMOD_RESULT channelCallback(FMOD_CHANNEL* channel, FMOD_CHANNEL_CALLBACKT
 	(void)commanddata2;
 	return FMOD_OK;
 }
-
 static float soundPreloadPriority = 1.0f;	// DELTA: binary global off_EAE4D0
-
-/* ---------------------------------------------------------------- SoundService */
-
 SoundService::SoundService()
 	: flagDelta0x5C(true),
 	  system(),
@@ -307,13 +255,11 @@ SoundService::SoundService()
 {
 	setName("Soundscape");
 }
-
 SoundService::~SoundService()
 {
-	// ~SoundService asserts (binary lines 260-264) follow:
-	RBXASSERT(stockSounds.size() == 0);
-	RBXASSERT(loadedSounds.size() == 0);
-	RBXASSERT(loaded3DSounds.size() == 0);
+	RBXASSERT(stockSounds.size()==0);
+	RBXASSERT(loadedSounds.size()==0);
+	RBXASSERT(loaded3DSounds.size()==0);
 	RBXASSERT(!system);
 	RBXASSERT(!soundJob);
 }
@@ -787,185 +733,8 @@ SoundChannel::~SoundChannel()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	// ~SoundChannel asserts (binary lines 737-738) follow:
-	RBXASSERT(fmod_channel == NULL);
+	RBXASSERT(fmod_channel==NULL);
 	RBXASSERT(!sound);
 
 	connection.disconnect();
@@ -1394,37 +1163,14 @@ void SoundChannel::playSound(const Instance* instance)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	// playSound(Instance const*) asserts !sound (binary line 1190):
 	if (flags & 4)
 		return;
-
 	SoundService* service = ServiceProvider::create<SoundService>(instance);
 	if (service != NULL && service->muted)
 		return;
-
 	if (!isHeardLocally(instance))
 		return;
-
 	if (flags & 2)
 	{
 		if (isPlaying())
@@ -1433,16 +1179,13 @@ void SoundChannel::playSound(const Instance* instance)
 			return;
 		}
 	}
-
 	if (service == NULL)
 		return;
-
 	if (service->initialized == 0)
 	{
 		flags |= 4;
 		return;
 	}
-
 	releaseChannel();
 	RBXASSERT(!sound);
 

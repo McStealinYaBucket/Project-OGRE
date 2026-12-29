@@ -13,7 +13,7 @@ namespace RBX { namespace Scripting {
 	extern const char* const sDebuggerBreakpoint;
 
 	class DebuggerBreakpoint
-		: public DescribedCreatable<DebuggerBreakpoint, Instance, sDebuggerBreakpoint>
+		: public DescribedCreatable<DebuggerBreakpoint, Instance, sDebuggerBreakpoint, Reflection::ClassDescriptor::PERSISTENT_HIDDEN, (Security::Permissions)2>
 	{
 	public:
 		DebuggerBreakpoint() {}

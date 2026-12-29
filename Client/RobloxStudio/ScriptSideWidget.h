@@ -12,7 +12,7 @@
 #include <QStyle>
 
 // Roblox Headers
-#include "reflection/Property.h"
+#include "reflection/property.h"
 
 class ScriptTextEditor;
 

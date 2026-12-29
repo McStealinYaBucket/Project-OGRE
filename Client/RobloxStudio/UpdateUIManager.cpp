@@ -1,14 +1,10 @@
-/* RobloxStudio/UpdateUIManager.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
 /**
  * UpdateUIManager.cpp
  * Copyright (c) 2013 ROBLOX Corp. All rights reserved.
  */
-
 #include "stdafx.h"
 #include "decomp.h"
 #include "UpdateUIManager.h"
-
-// Qt Headers
 #include <QAction>
 #include <QBitArray>
 #include <QDateTime>
@@ -19,16 +15,12 @@
 #include <QProgressBar>
 #include <QWidgetAction>
 #include <QRadioButton>
-
-// Roblox Headers
 #include "rbx/Log.h"
 #include "rbx/TaskScheduler.h"
 #include "v8datamodel/DataModel.h"
 #include "v8datamodel/DebugSettings.h"
 #include "v8datamodel/MouseCommand.h"
 #include "v8datamodel/GameBasicSettings.h"
-
-// Roblox Studio Headers
 #include "AuthoringSettings.h"
 #include "Roblox.h"
 #include "RobloxContextualHelp.h"
@@ -52,7 +44,6 @@
 #include "AuthoringSettings.h"
 #include "ScriptAnalysisWidget.h"
 #include "RobloxTeamCreateWidget.h"
-
 QString UpdateUIManager::defaultCommands = 
     "fileOpenAction fileNewAction fileExitAction aboutRobloxAction actionStartPage actionFullScreen "
     "onlineHelpAction objectBrowserAction instanceDumpAction settingsAction openPluginsFolderAction "
@@ -60,19 +51,14 @@ QString UpdateUIManager::defaultCommands =
 	"customizeQuickAccessAction viewCommandBarAction fileOpenRecentSavesAction ";
 static QString kActionsThatBypassOnMenuShowStatusUpdates = 
 	"publishGameAction";
-// Added following actions if we want to support theme modification at runtime
-// Office2007Blue Office2007Black Office2007Silver Office2007Aqua Windows7Scenic Office2010Blue Office2010Silver Office2010Black Office2013White Office2013Gray
 bool UpdateUIManager::m_longProcessInProgress = false;
-
 FASTFLAG(StudioShowTutorialsByDefault)
 FASTFLAG(StudioSeparateActionByActivationMethod)
-
 UpdateUIManager& UpdateUIManager::Instance()
 {
 	static UpdateUIManager instance;
 	return instance;
 }
-
 UpdateUIManager::UpdateUIManager()
 : m_pRobloxMainWindow(NULL)
 , m_PauseStatusBar(0)
@@ -81,11 +67,9 @@ UpdateUIManager::UpdateUIManager()
 , m_BusyState(0)
 {
 }
-
 UpdateUIManager::~UpdateUIManager()
 {
 }
-
 void UpdateUIManager::saveDocksGeometry()
 {
 	RobloxSettings settings;
@@ -97,7 +81,6 @@ void UpdateUIManager::saveDocksGeometry()
             settings.setValue(dock->objectName() + "/Geometry", dock->widget()->saveGeometry());
 	}
 }
-
 void UpdateUIManager::loadDocksGeometry()
 {
 	RobloxSettings settings;
@@ -108,105 +91,78 @@ void UpdateUIManager::loadDocksGeometry()
 		QByteArray state = settings.value(dock->objectName() + "/Geometry").toByteArray();
 		if(!state.isEmpty() && dock->widget())
 			dock->widget()->restoreGeometry(state);
-
-        // force the layout to be updated to fix issues initializing detached on a second monitor
         dock->layout()->update();
 	}
 }
-
 QWidget* UpdateUIManager::getExplorerWidget()
 {
 	return m_ViewWidgets[eDW_OBJECT_EXPLORER];
 }
-
 QStackedWidget* UpdateUIManager::getChatWidgetStack()
 {
 	if (m_ChatWidgetStack.isNull())
 	{
-		// we need to call this function in Main Thread only!
 		RBXASSERT(QThread::currentThread() == qApp->thread());
-
 		QDockWidget* dockWidget = new QDockWidget(tr("Chat"), m_pRobloxMainWindow);
 		dockWidget->setObjectName("chatDockWidget");
-
 		dockWidget->toggleViewAction()->setIcon(QIcon(":/RibbonBar/images/RibbonIcons/View/Chat.png"));
 		dockWidget->toggleViewAction()->setText(tr("Chat"));
 		dockWidget->toggleViewAction()->setStatusTip(tr("Chat"));
 		dockWidget->toggleViewAction()->setToolTip(tr("View Chat Window"));
-
-		// add a stack widget with an empty widget (to be shown show during play solo/non cloudedit mode)
 		m_ChatWidgetStack = new QStackedWidget(dockWidget);
 		m_ChatWidgetStack->addWidget(new QWidget);
-
 		dockWidget->setWidget(m_ChatWidgetStack);
 		configureDockWidget(dockWidget);
 	}
-
 	return m_ChatWidgetStack;
 }
-
 void UpdateUIManager::initDocks()
 {
-	// TODO : convert this initialization stuff to a factory
-
 	m_DockData[eDW_DIAGNOSTICS] = SDockData(
 		UpdateUIManager::getAction("viewDiagnosticsAction"),
 		false );        
-
 	m_DockData[eDW_TASK_SCHEDULER] = SDockData(
 		UpdateUIManager::getAction("viewTaskSchedulerAction"),
 		false );        
-
 	m_DockData[eDW_TOOLBOX] = SDockData(
 		UpdateUIManager::getAction("viewToolboxAction"),
 		true  );
-
 	m_DockData[eDW_TUTORIALS] = SDockData(
 		UpdateUIManager::getAction("viewTutorialsAction"),
 		false,
 		QSize(350, 300));
-
 	m_DockData[eDW_BASIC_OBJECTS] = SDockData(
 		UpdateUIManager::getAction("viewBasicObjectsAction"),
 		false );
-
 	m_DockData[eDW_SCRIPT_REVIEW] = SDockData(
 		UpdateUIManager::getAction("viewScriptPerformanceAction"),
 		false );
-
 	m_DockData[eDW_OBJECT_EXPLORER] = SDockData(
 		UpdateUIManager::getAction("viewObjectExplorerAction"),
 		true,
 		QSize(200, 300));
-
 	m_DockData[eDW_PROPERTIES] = SDockData(
 		UpdateUIManager::getAction("viewPropertiesAction"),
 		false,
 		QSize(200, 300));
-
 	m_DockData[eDW_OUTPUT] = SDockData(
 		UpdateUIManager::getAction("viewOutputWindowAction"),
 		false);
-
     m_DockData[eDW_CONTEXTUAL_HELP] = SDockData(
         UpdateUIManager::getAction("viewContextualHelpAction"),
         false);
 	m_DockData[eDW_FIND] = SDockData(
 		UpdateUIManager::getAction("viewFindResultsWindowAction"),
 		false);
-    
 	m_DockData[eDW_GAME_EXPLORER] = SDockData(
 		UpdateUIManager::getAction("gameExplorerAction"),
 		false);
-    
 	m_DockData[eDW_SCRIPT_ANALYSIS] = SDockData(
 		UpdateUIManager::getAction("viewScriptAnalysisAction"),
 		false);
-
 	m_DockData[eDW_TEAM_CREATE] = SDockData(
 		UpdateUIManager::getAction("viewTeamCreateAction"),
 		false);
-    
 	m_DockWidgets[eDW_DIAGNOSTICS]      = m_pRobloxMainWindow->diagnosticsDockWidget;
 	m_DockWidgets[eDW_TASK_SCHEDULER]   = m_pRobloxMainWindow->taskSchedulerDockWidget;
 	m_DockWidgets[eDW_TOOLBOX]          = m_pRobloxMainWindow->toolBoxDockWidget;
@@ -221,23 +177,17 @@ void UpdateUIManager::initDocks()
    	m_DockWidgets[eDW_GAME_EXPLORER]    = m_pRobloxMainWindow->gameExplorerDockWidget;
 	m_DockWidgets[eDW_SCRIPT_ANALYSIS]  = m_pRobloxMainWindow->scriptAnalysisDockWidget;
 	m_DockWidgets[eDW_TEAM_CREATE]      = m_pRobloxMainWindow->teamCreateDockWidget;
-	
 	m_ViewWidgets[eDW_DIAGNOSTICS]      = new RobloxDiagnosticsView();
 	m_ViewWidgets[eDW_TASK_SCHEDULER]   = new RobloxTaskScheduler();
 	m_ViewWidgets[eDW_TOOLBOX]          = new RobloxToolBox();
 	m_ViewWidgets[eDW_BASIC_OBJECTS]    = new InsertObjectWidget(m_pRobloxMainWindow->basicObjectsDockWidget);
 	m_ViewWidgets[eDW_SCRIPT_REVIEW]    = new RobloxScriptReview();
-
 	m_ViewWidgets[eDW_OBJECT_EXPLORER]  = &m_pRobloxMainWindow->treeWidgetStack();
-
 	m_ViewWidgets[eDW_PROPERTIES]       = new RobloxPropertyWidget(m_pRobloxMainWindow->propertyBrowser);
 	m_ViewWidgets[eDW_OUTPUT]			= m_pRobloxMainWindow->getOutputWidget();
-
 	for ( int i = 0 ; i < eDW_MAX ; ++i )
 	{
 		EDockWindowID id = (EDockWindowID)i;
-
-		// Unfortunately we need to remove all the dockwidgets and re-add.  If we don't we end up with a bug (DE5372)
 		m_pRobloxMainWindow->removeDockWidget(m_DockWidgets[id]);
 		if (id == eDW_BASIC_OBJECTS ||
 			id == eDW_DIAGNOSTICS || 
@@ -262,69 +212,46 @@ void UpdateUIManager::initDocks()
 		{
 			m_pRobloxMainWindow->addDockWidget(Qt::BottomDockWidgetArea, m_DockWidgets[id]);
 		}
-	
-		// make sure all the proper data and widgets were created
 		RBXASSERT(m_DockData.contains(id));
 		RBXASSERT(m_DockWidgets.contains(id));
 		RBXASSERT(!m_DockWidgets[id]->objectName().isEmpty());
 		RBXASSERT(m_ViewWidgets.contains(id));
 		RBXASSERT(!m_DockData[id].UpdateAction->objectName().isEmpty());
-
-		// hook up views to docks
 		if (m_ViewWidgets.contains(id))
 			if (m_ViewWidgets[id]) m_DockWidgets[id]->setWidget(m_ViewWidgets[id]);
-
 		m_actionDockMap.insert(m_DockData[id].UpdateAction->objectName(), id); 
-
-		// make sure we disconnect the original SLOT
 		QObject::disconnect(m_DockWidgets[id]->toggleViewAction(), SIGNAL(triggered(bool)), m_DockWidgets[id], SLOT(_q_toggleView(bool)));
-		// now connect toggleViewAction of dock widget with UpdateAction
 		QObject::connect(m_DockWidgets[id]->toggleViewAction(), SIGNAL(triggered(bool)), m_DockData[id].UpdateAction, SLOT(trigger()));
-
-		// Used to handle close event, etc.
 		m_DockWidgets[id]->installEventFilter(this);
 	}
 }
-
 void UpdateUIManager::init(RobloxMainWindow *pMainWindow)
 {
 	if (!pMainWindow)
 		return;
-
 	m_pRobloxMainWindow = pMainWindow;
-
 #ifdef _WIN32
 	if (!pMainWindow->isRibbonStyle()) // This fails for ribbon for some reason
 		qApp->setStyleSheet("QScrollBar { scrollbar-contextmenu: 0}");//remove scrollbar contextmenu from our application (this doesn't work for QWebView related scrollbars)
 #endif
-	
 	initDocks();
 	setupStatusBar();
 	setupSlots();
-
-	// Init our axisWidgets and 3d grid
 	pMainWindow->toggleAxisWidgetAction->setChecked(get3DAxisEnabled());
 	pMainWindow->toggle3DGridAction->setChecked(get3DGridEnabled());
-
     m_isRunning 		   = true;
-
 #if WINVER >= 0x601
-    // initialize Vista/Win7 task bar interface
-
     m_isTaskBarInitialized 		= false;
     m_isIndeterminateProgress 	= false;
     m_taskbar 					= NULL;
-
     HRESULT hr = ::CoCreateInstance(
         CLSID_TaskbarList,
         0,
         CLSCTX_INPROC_SERVER,
         IID_PPV_ARGS(&m_taskbar) );
-
     if ( hr == S_OK )
     {
         hr = m_taskbar->HrInit();
-
         if ( hr == S_OK )
         {
             m_isTaskBarInitialized = true;
@@ -336,41 +263,30 @@ void UpdateUIManager::init(RobloxMainWindow *pMainWindow)
         }
     }
 #endif
-
-	//update status bar
 	QTimer::singleShot(0, this, SLOT(updateStatusBar()));
 }
-
 void UpdateUIManager::setupStatusBar()
 {		
-	//don't create border for the permanent widgets
 	QStatusBar *pStatusBar = m_pRobloxMainWindow->statusBar();
 	if (!pStatusBar)
 		return;
-
 	pStatusBar->setStyleSheet("QStatusBar::item { border: none; } ");
-
-	//create labels to show different messages
 	m_pTaskSchedulerSBLabel = new QLabel;
 	m_pTimeSBLabel          = new QLabel;
 	m_pCPUSBLabel           = new QLabel;
 	m_pRAMSBLabel           = new QLabel;
 	m_pFPSSBLabel           = new QLabel;
-
 	m_pTaskSchedulerSBLabel->setMargin(5);
 	m_pTimeSBLabel->setMargin(5);
 	m_pCPUSBLabel->setMargin(5);
 	m_pRAMSBLabel->setMargin(5);
 	m_pFPSSBLabel->setMargin(5);
-
-	//add labels to statusbar
 	pStatusBar->addPermanentWidget(m_pTaskSchedulerSBLabel);
 	pStatusBar->addPermanentWidget(m_pTimeSBLabel);
 	pStatusBar->addPermanentWidget(m_pFPSSBLabel);
 	pStatusBar->addPermanentWidget(m_pCPUSBLabel);
 	pStatusBar->addPermanentWidget(m_pRAMSBLabel);
 }
-
 void UpdateUIManager::setMenubarEnabled(bool state)
 {
 	QList<QMenu *> childMenus = m_pRobloxMainWindow->findChildren<QMenu *>();
@@ -382,75 +298,55 @@ void UpdateUIManager::setMenubarEnabled(bool state)
 			disconnect(childMenus.at(jj), SIGNAL(aboutToShow()), this, SLOT(onMenuShow()));
 	}
 }
-
 void UpdateUIManager::setupSlots()
 {
 	QList<QMenu *> childMenus = m_pRobloxMainWindow->findChildren<QMenu *>();
 	for ( int j = 0; j < childMenus.size() ; ++j )
 		connect(childMenus.at(j),SIGNAL(aboutToShow()),this,SLOT(onMenuShow()));        
-
 	connect(&m_pRobloxMainWindow->fillColorToolButton(),SIGNAL(frameShown()), this,SLOT(onMenuShow()));
 	connect(&m_pRobloxMainWindow->materialToolButton(),SIGNAL(frameShown()), this,SLOT(onMenuShow()));
 }
-
 QString UpdateUIManager::getDockGeometryKeyName(EDockWindowID dockId) const
 {
 	return m_DockWidgets[dockId]->objectName() + "_geometry";
 }
-
 void UpdateUIManager::setDockVisibility(EDockWindowID dockId, bool visible)
 {
     if (m_ViewWidgets.contains(dockId))
 		if (m_ViewWidgets[dockId]) m_ViewWidgets[dockId]->setVisible(visible);
-
 	m_DockWidgets[dockId]->setVisible(visible);
 }
-
 /**
- * Sets up the view menu with the dock widget actions.
- * 
- * @param insertBefore  location to add the actions in the menu
  */
 void UpdateUIManager::setupDockWidgetsViewMenu(QAction& insertBefore)
 {
-	// Connect all dock widgets to their appropriate actions and add to the view menu
 	for ( int i = 0 ; i < eDW_MAX ; ++i )
 	{        
 		EDockWindowID id = (EDockWindowID)i;
 		QAction& action = *m_DockData[id].UpdateAction;
-
-		// TODO : show view icons in menu
 		action.setIconVisibleInMenu(false);   
-		
 		m_pRobloxMainWindow->viewToolsToolBar->addAction(&action);
 		m_pRobloxMainWindow->menuView->insertAction(&insertBefore,&action);
 	}
 }
-
 void UpdateUIManager::shutDown()
 {
 	m_isRunning = false;
-
 #if WINVER >= 0x601
-    // delete Vista/Win7 task bar interface
     if ( m_isTaskBarInitialized )
         m_taskbar->Release();
 #endif
 }
-
 void UpdateUIManager::onMenuShow()
 {
 	IRobloxDoc *pDoc = RobloxDocManager::Instance().getCurrentDoc();
 	if (!pDoc)
 		return;
-
 	const QObject *pSender = sender();
 	if (!pSender)
 		return;
-
 	bool isTreeWidgetConextMenu = (pSender->parent() == m_pRobloxMainWindow->treeWidgetStack().currentWidget());
 	IRobloxDoc* playDoc = RobloxDocManager::Instance().getPlayDoc(); 
-
 	if (pSender->inherits("QMenu"))
 	{
 		QList<QAction*> menuActions = ((const QMenu *)pSender)->actions();
@@ -459,17 +355,13 @@ void UpdateUIManager::onMenuShow()
 		for (int i = 0; i < menuActions.size(); ++i) 
 		{
 			pAction = menuActions.at(i);
-
 			if (!pAction)
 				continue;
-
 			QString objectName = pAction->objectName();
 			if (objectName.isEmpty())
 				continue;
-
 			if (kActionsThatBypassOnMenuShowStatusUpdates.contains(objectName))
 				continue;
-
 			if (defaultCommands.contains(objectName))
 			{
 				pAction->setEnabled(true);
@@ -486,33 +378,26 @@ void UpdateUIManager::onMenuShow()
 			}
 		}
 	}
-
 	if ( isTreeWidgetConextMenu )
 		pDoc->handleAction("actionCustomContextMenuShow");
 }
-
 void UpdateUIManager::onMenuHide()
 {
 	IRobloxDoc *pDoc = RobloxDocManager::Instance().getCurrentDoc();
 	if (!pDoc)
 		return;
-
 	const QObject *pSender = sender();
 	if(!pSender)
 		return;
-
 	if(!pSender->inherits("QMenu"))
 		return;
-
 	if (pSender->parent() == m_pRobloxMainWindow->treeWidgetStack().currentWidget())
 		pDoc->handleAction("actionCustomContextMenuHide");
 }
-
 void UpdateUIManager::setDefaultApplicationState()
 {
 	QList<QAction*> allActions = m_pRobloxMainWindow->findChildren<QAction *>();
 	QAction *pAction = NULL;
-
 	for (int i = 0; i < allActions.size(); ++i) 
 	{
 		pAction = allActions.at(i);
@@ -521,49 +406,39 @@ void UpdateUIManager::setDefaultApplicationState()
 			|| pAction->objectName() == "executeScriptAction"
 			|| getDockActionNames().contains(pAction->objectName())) // docks are always enabled
 			continue;
-
 		pAction->setEnabled(false);
 		pAction->setChecked(false);
 	}
 }
-
 void UpdateUIManager::updateToolBars()
 {
     onToolBarsUpdate();
 }
-
 void UpdateUIManager::onToolBarsUpdate()
 {
     updateToolbarTask();
 }
-
 void UpdateUIManager::updateToolbarTask()
 {
-	// update actions with shortcut, these need to be updated in both ribbon and menu
 	updateAction(*m_pRobloxMainWindow->deleteSelectedAction);
 	updateAction(*m_pRobloxMainWindow->selectAllAction);
 	updateAction(*m_pRobloxMainWindow->screenShotAction);
     updateAction(*m_pRobloxMainWindow->pasteAction);
     updateAction(*m_pRobloxMainWindow->pasteIntoAction);
-
 	updateAction(*m_pRobloxMainWindow->playSoloAction);
 	updateAction(*m_pRobloxMainWindow->startServerAction);
 	updateAction(*m_pRobloxMainWindow->startPlayerAction);
-
     updateAction(*m_pRobloxMainWindow->findAction);
 	updateAction(*m_pRobloxMainWindow->replaceAction);
 	updateAction(*m_pRobloxMainWindow->findNextAction);
     updateAction(*m_pRobloxMainWindow->findPreviousAction);
 	updateAction(*m_pRobloxMainWindow->goToLineAction);
-    
     updateAction(*m_pRobloxMainWindow->simulationPlayAction);
     updateAction(*m_pRobloxMainWindow->simulationRunAction);
     updateAction(*m_pRobloxMainWindow->simulationResetAction);
     updateAction(*m_pRobloxMainWindow->simulationStopAction);
-	
     updateAction(*m_pRobloxMainWindow->rotateSelectionAction);
 	updateAction(*m_pRobloxMainWindow->zoomExtentsAction);
-    
 	if (!m_pRobloxMainWindow->isRibbonStyle())
 	{
 		updateActions(m_pRobloxMainWindow->editCameraToolBar->actions());
@@ -575,141 +450,94 @@ void UpdateUIManager::updateToolbarTask()
 		updateActions(m_pRobloxMainWindow->standardToolBar->actions());
 	}
 }
-
 void UpdateUIManager::updateActions(const QList<QAction*>& actions)
 {
 	for (int i = 0; i < actions.size(); ++i) 
 	{
 		QAction* action = actions.at(i);
 		updateAction(*action);
-
-		if ( action->inherits("QWidgetAction") )
-		{
+		if ( action->inherits("QWidgetAction") ) {
             QWidgetAction* widgetAction = static_cast<QWidgetAction*>(action);
 			QWidget* pDefaultWidget = widgetAction->defaultWidget();
 			if ( !pDefaultWidget )
                 continue;
-
-			if ( pDefaultWidget->inherits("QToolButton") )
-            {
+			if ( pDefaultWidget->inherits("QToolButton") ) {
                 QToolButton* button = static_cast<QToolButton*>(pDefaultWidget);
 				updateAction(*button->defaultAction());
             }
-            else if ( pDefaultWidget->inherits("QRadioButton") )
-            {
+            else if ( pDefaultWidget->inherits("QRadioButton") ) {
                 QRadioButton* button = static_cast<QRadioButton*>(pDefaultWidget);
-				// Block all signals: Temporary Hack to fix Ribbon Bar slow down caused by the Radio buttons.
 				bool oldState = pDefaultWidget->blockSignals(true);
                 const QString buttonName = button->objectName();
                 QAction* action = m_pRobloxMainWindow->findChild<QAction*>(buttonName);
-
-				if (action)
-				{
+				if (action) {
 					updateAction(*action);
-					
 				}
-
-				// Unblock all signals: Temporary hack to fix Ribbon Bar slow down caused by Radio buttons.
 				pDefaultWidget->blockSignals(oldState);
             }
 		}
 	}
 }
-
-void UpdateUIManager::updateAction(QAction& action)
-{
+void UpdateUIManager::updateAction(QAction& action) {
 	if (action.objectName().isEmpty() )
 		return;
-
 	bool checkedState = action.isChecked();
     bool enabledState = action.isEnabled();
-
-	// These commands should always be enabled
-	if ( UpdateUIManager::defaultCommands.contains(action.objectName()) )
-	{
+	if ( UpdateUIManager::defaultCommands.contains(action.objectName()) ) {
 		modifyActionState(action,true,checkedState);
 	}
-	else 
-	{
+	else {
 		IRobloxDoc* pDoc = RobloxDocManager::Instance().getCurrentDoc();
-		if ( !pDoc )
-        {
-            // No current doc, disabled, but keep current checkedstate
+		if ( !pDoc ) {
 			modifyActionState(action, false, checkedState);
         }
-		else if (pDoc->actionState(action.objectName(), enabledState, checkedState)) 
-        {
-            // pass on to current doc
+		else if (pDoc->actionState(action.objectName(), enabledState, checkedState)) {
 			modifyActionState(action, enabledState, checkedState);
         }
 	}
 }
-
-void UpdateUIManager::modifyActionState(QAction& action,bool enabledState,bool checkedState)
-{
-	// force disabled if we're in a busy state
+void UpdateUIManager::modifyActionState(QAction& action,bool enabledState,bool checkedState) {
     if ( UpdateUIManager::Instance().isBusy() )
         enabledState = false;
-
 	m_pRobloxMainWindow->updateInternalWidgetsState(&action, enabledState, checkedState);
-	
-    // don't spam if we're already configured properly
     if ( action.isEnabled() == enabledState && 
-        (!action.isCheckable() || action.isChecked() == checkedState) )
-    {
+        (!action.isCheckable() || action.isChecked() == checkedState) ) {
         return;
     }
-
-    if  (QThread::currentThread() == thread())
-    {
+    if  (QThread::currentThread() == thread()) {
         action.setEnabled(enabledState);
         action.setChecked(checkedState);
     }
-    else
-    {
+    else {
         QMetaObject::invokeMethod(&action,"setEnabled",Qt::QueuedConnection,Q_ARG(bool,enabledState));
         QMetaObject::invokeMethod(&action,"setChecked",Qt::QueuedConnection,Q_ARG(bool,checkedState));
     }
 }
-
-void UpdateUIManager::modifyButtonGroupState(QButtonGroup &pButtonGroup)
-{
+void UpdateUIManager::modifyButtonGroupState(QButtonGroup &pButtonGroup) {
 	bool checkedState = false;
     bool enabledState = false;
-
 	IRobloxDoc* pDoc = RobloxDocManager::Instance().getCurrentDoc();
 	if (pDoc)
 		pDoc->actionState(pButtonGroup.objectName(), enabledState, checkedState);
-	
 	QList<QAbstractButton *> buttons = pButtonGroup.buttons();
-
-    for (int ii=0; ii < buttons.count(); ++ii)
-    {
+    for (int ii=0; ii < buttons.count(); ++ii) {
         buttons.at(ii)->setEnabled(enabledState);
-        if (buttons.at(ii)->isCheckable())
-        {
-            if  (QThread::currentThread() == thread())
-            {
+        if (buttons.at(ii)->isCheckable()) {
+            if  (QThread::currentThread() == thread()) {
                 buttons.at(ii)->setChecked(checkedState);
             }
-            else
-            {
+            else {
                 QMetaObject::invokeMethod(buttons.at(ii),"setChecked",Qt::QueuedConnection,Q_ARG(bool,checkedState));
             }
         }
     }
 }
-
-bool UpdateUIManager::toggleDockView(const QString& actionName)
-{
+bool UpdateUIManager::toggleDockView(const QString& actionName) {
 	QMap<QString, EDockWindowID>::iterator iter = m_actionDockMap.find(actionName);
 	if (iter == m_actionDockMap.end())
 		return false;
-
 	EDockWindowID id = iter.value();
-
-	if ( m_DockWidgets[id]->widget() != m_ViewWidgets[id] )
-	{
+	if ( m_DockWidgets[id]->widget() != m_ViewWidgets[id] ) {
 		RBXASSERT(0);
 		if (m_ViewWidgets[id]) m_DockWidgets[id]->setWidget(m_ViewWidgets[id]);
 	}
@@ -717,148 +545,88 @@ bool UpdateUIManager::toggleDockView(const QString& actionName)
 	bool wasSetChecked = m_DockData[id].UpdateAction->isChecked(); 
 	setDockVisibility(id, wasSetChecked);
 	bool visibility2 = m_DockWidgets[id]->isVisible();
-
-
 	if (wasSetChecked)
 		m_DockWidgets[id]->raise();
-
 	if (visibility1 == visibility2)
 		return false;
-
 	return true;
 }
-
 /**
- * Stops status bar updates.
- *  Increments pause state.  Paused if pause state > 0.
  */
-void UpdateUIManager::pauseStatusBarUpdate()
-{
+void UpdateUIManager::pauseStatusBarUpdate() {
 	++m_PauseStatusBar;
 }
-
 #if WINVER >= 0x601
 /**
- * Synchronizes the task bar progress with the progress bar progress.
  */
-void UpdateUIManager::configureTaskBar(QProgressBar* progressBar)
-{
+void UpdateUIManager::configureTaskBar(QProgressBar* progressBar) {
     if ( !m_isTaskBarInitialized )
         return;
-
     m_taskProgressBar = progressBar;
-
-    if ( !progressBar )
-    {
+    if ( !progressBar ) {
         m_taskbar->SetProgressState(m_pRobloxMainWindow->winId(),TBPF_NOPROGRESS);
         return;
     }
-
     int min = progressBar->minimum();
     int max = progressBar->maximum();
-
     if ( min == max )   // indeterminate
     {
         m_isIndeterminateProgress = true;
         m_taskbar->SetProgressState(m_pRobloxMainWindow->winId(),TBPF_INDETERMINATE);
     }
-    else
-    {
+    else {
         m_isIndeterminateProgress = false;
         m_taskbar->SetProgressState(m_pRobloxMainWindow->winId(),TBPF_NORMAL);
-
         m_totalProgress = max - min;    // convert to 0 to max
         m_taskbar->SetProgressValue(m_pRobloxMainWindow->winId(),0,m_totalProgress);
     }
 }
 #endif // WINVER
-
 /**
- * Change the cursor to the wait cursor and shut off some operations while busy.
- *  Only marked unbusy if busy state is 0.  Each setBusy(true) must be followed by a
- *  setBusy(false) so the busy state will reach 0.
  */
-void UpdateUIManager::setBusy(bool busy, bool useWaitCursor)
-{
+void UpdateUIManager::setBusy(bool busy, bool useWaitCursor) {
     m_BusyState += busy ? 1 : -1;
-
     m_pRobloxMainWindow->setUpdatesEnabled(false);
-
-    if ( m_BusyState == 1 && busy )
-    {
-        // only go into busy state 1 for the first time.
-        // if we go to 2+ then back to 1, we don't want to redo this code
-
+    if ( m_BusyState == 1 && busy ) {
         if (useWaitCursor)
             QApplication::setOverrideCursor(Qt::WaitCursor);
-
         pauseStatusBarUpdate();
-
-        //save currently focused widget
         m_BusyFocusWidget = QApplication::focusWidget();
-
-        // disable any menu updates
 		UpdateUIManager::Instance().setMenubarEnabled(false);
-
-        // disable widgets
         m_pRobloxMainWindow->enableScriptCommandInput(false);
         m_pRobloxMainWindow->centralWidget()->setEnabled(false);
-
-        // disable all actions
         m_BusyEnabledActions.clear();
         QList<QAction*> actions = m_pRobloxMainWindow->findChildren<QAction*>();
         QList<QAction*>::iterator iter = actions.begin();
-        while ( iter != actions.end() )
-        {
+        while ( iter != actions.end() ) {
             QAction* action = *iter;
-
-			// only worry about actions with names
-            if ( !action->objectName().isEmpty() )
-            {
+            if ( !action->objectName().isEmpty() ) {
                 m_BusyEnabledActions[action] = action->isEnabled();
                 action->setEnabled(false);
             }
-
             ++iter;
         }
-
-        // disable the dock widgets
-        for ( int i = 0 ; i < eDW_MAX ; ++i )
-	    {
+        for ( int i = 0 ; i < eDW_MAX ; ++i ) {
 		    const EDockWindowID id = (EDockWindowID)i;
             m_DockWidgets[id]->setEnabled(false);
         }
-
 #if WINVER >= 0x601
-        // change task bar overlay icon to a busy icon
-        if ( m_isTaskBarInitialized )
-        {
+        if ( m_isTaskBarInitialized ) {
             QIcon icon = m_pRobloxMainWindow->style()->standardIcon(QStyle::SP_MessageBoxWarning);
-
             HICON overlay_icon = icon.isNull() ? NULL : icon.pixmap(48).toWinHICON();
             m_taskbar->SetOverlayIcon(m_pRobloxMainWindow->winId(),overlay_icon,L"Busy");
-
             if ( overlay_icon )
                 ::DestroyIcon(overlay_icon);
         }
 #endif
     }
-    else if ( m_BusyState == 0 )
-    {
+    else if ( m_BusyState == 0 ) {
         if (useWaitCursor)
             QApplication::restoreOverrideCursor();
-        
         resumeStatusBarUpdate();
-
-        // enable menu updates
 		UpdateUIManager::Instance().setMenubarEnabled(true);
-
-        // enable widgets
         m_pRobloxMainWindow->enableScriptCommandInput(true);
         m_pRobloxMainWindow->centralWidget()->setEnabled(true);
-        
-        // restore focus if we can, otherwise set to main window
-        //  this fixes some focus issues on mac
         m_pRobloxMainWindow->centralWidget()->setFocus();
         if ( !m_BusyFocusWidget.isNull() )
             m_BusyFocusWidget->setFocus();
@@ -867,99 +635,61 @@ void UpdateUIManager::setBusy(bool busy, bool useWaitCursor)
         else
             m_pRobloxMainWindow->setFocus();
         m_BusyFocusWidget = NULL;
-        
-        // enable all main actions
         QList<QAction*> actions = m_BusyEnabledActions.keys();
         QList<QAction*>::iterator iter = actions.begin();
-        while ( iter != actions.end() )
-        {
+        while ( iter != actions.end() ) {
             QAction* action = *iter;
             action->setEnabled(m_BusyEnabledActions[action]);
             ++iter;
         }
         m_BusyEnabledActions.clear();
-
-        // enable the dock widgets
-        for ( int i = 0 ; i < eDW_MAX ; ++i )
-	    {
+        for ( int i = 0 ; i < eDW_MAX ; ++i ) {
 		    const EDockWindowID id = (EDockWindowID)i;
             m_DockWidgets[id]->setEnabled(true);
         }
-
 #if WINVER >= 0x601
-        // restore task bar overlay icon
         if ( m_isTaskBarInitialized )
             m_taskbar->SetOverlayIcon(m_pRobloxMainWindow->winId(),NULL,L"");
 #endif
     }
-
     m_pRobloxMainWindow->setUpdatesEnabled(true);
 }
-
 /**
- * Resumes the status bar updates.
- *  The pause state is decremented.  Only at 0 will the status bar be updated.
  */
-void UpdateUIManager::resumeStatusBarUpdate()
-{
+void UpdateUIManager::resumeStatusBarUpdate() {
 	--m_PauseStatusBar;
 	if (m_isRunning && !m_PauseStatusBar)
 		QTimer::singleShot(200, this, SLOT(updateStatusBar()));
 }
-
 /**
- * Creates a new progress bar and adds it to the status bar.
- *  If min == max then the progress bar is set to indeterminate.
- *  Synchronizes the task bar progress.
- *
- * @param   message     text message displayed in a label to the left
- * @param   min         minimum progress bar value (start)
- * @param   max         maximum progress bar value (end)
  */
-QProgressBar* UpdateUIManager::showProgress(const QString& message,int min,int max)
-{
+QProgressBar* UpdateUIManager::showProgress(const QString& message,int min,int max) {
     QStatusBar* statusBar = m_pRobloxMainWindow->statusBar();
-
-    // configure progress bar widget
     QProgressBar* progressBar = new QProgressBar(statusBar);
 	progressBar->setTextVisible(true);
     progressBar->setMinimum(min);
     progressBar->setMaximum(max);
     progressBar->setValue(min);
-
-    // configure static label
     QLabel* label = new QLabel(message,progressBar); 
-
     statusBar->setUpdatesEnabled(false);
     statusBar->clearMessage();
     statusBar->addWidget(label,0);
     statusBar->addWidget(progressBar,1);
     statusBar->setUpdatesEnabled(true);
-
-    // set up indeterminate if necessary
     if ( min == max )
         progressBar->setValue(-1);
-    
     m_ProgressBars.append(progressBar);
     m_ProgressLabels.append(label);
-
-    // make sure they get rendered at least once
     progressBar->show();
     label->show();
-
 #if WINVER >= 0x601
-    // sync task bar progress with progress bar
     configureTaskBar(progressBar);
 #endif
-
     return progressBar;
 }
-
 /**
- * Deletes the progress bar.
  */
-void UpdateUIManager::hideProgress(QProgressBar* progressBar)
-{
+void UpdateUIManager::hideProgress(QProgressBar* progressBar) {
     RBXASSERT(m_ProgressBars.contains(progressBar));
     int index = m_ProgressBars.indexOf(progressBar);
     if ( index != -1 )
@@ -1053,7 +783,6 @@ void UpdateUIManager::waitForLongProcess(
     {
         setBusy(true);
         QProgressBar* progressBar = showProgress(message);
-
         // if still not done, then start the event loop
         if ( !done )
         {
@@ -1061,13 +790,11 @@ void UpdateUIManager::waitForLongProcess(
             if ( !done )
                 eventLoop.exec();
         }
-
         hideProgress(progressBar);
         setBusy(false);
     }
 	m_longProcessInProgress = false;
 }
-
 /**
  * Thread main for a progress function.
  *  Unblocks the main thread when done.

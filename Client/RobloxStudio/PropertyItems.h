@@ -41,12 +41,11 @@ public:
 	//factory method
 	static PropertyItem* createItem(const RBX::Reflection::PropertyDescriptor* pPropertyDescriptor);
 
-	virtual Qt::TextElideMode getTextElideMode() const { return Qt::ElideRight; }
+	Qt::TextElideMode getTextElideMode() const { return Qt::ElideRight; }
 
 	//for editing of values, will be called from "PropertyItemDelegate" (default implementation)
 	virtual QWidget* createEditor(QWidget*, const QStyleOptionViewItem&) { return NULL; }
 	virtual void     setModelData(QWidget*)  {}
-	virtual void     setModelDataSafe(QWidget*)  {}
 	virtual void     setEditorData(QWidget*) {}
 	virtual bool     editorEvent(QEvent*)      { return false; }
 
@@ -69,11 +68,14 @@ public:
 	virtual RBX::Reflection::Variant getVariantValue();	
 
 	// returns weather the hook handled the edit launch
-	virtual bool customLaunchEditorHook(QMouseEvent* event) { return false; }
 
-	virtual void buttonClicked(const QString& buttonName = QString()) {}
+	virtual void buttonClicked() {}
 	//add functions with different arguments as and when required
-	virtual void onEvent(const QObject *pSender, const QString &arg) {}
+	virtual void onEvent(const QObject *pSender, const QString &arg) {}	// vtable+0x58, the last 2013 slot
+
+	// 2016 only
+	virtual void     setModelDataSafe(QWidget*)  {}
+	virtual bool customLaunchEditorHook(QMouseEvent* event) { return false; }
 
 	// for hiding Properties dynamically
 	virtual bool currentlyHidden(const InstanceList &instances);
@@ -125,7 +127,7 @@ public:
 	void updatePropertyValueQColor(QColor selectedColor);
 	
 	bool customLaunchEditorHook(QMouseEvent* event);
-	void buttonClicked(const QString& buttonName = QString());
+	void buttonClicked();
 
 private Q_SLOTS:
 	void updatePropertyValue(int selectedColor);
@@ -152,7 +154,7 @@ public:
 
 	void setEditorData(QWidget *editor);
 	bool customLaunchEditorHook(QMouseEvent* event);
-	void buttonClicked(const QString& buttonName = QString());
+	void buttonClicked();
 	void setModelData(QWidget *editor);	
 	void setModelDataSafe(QWidget *editor);	
 

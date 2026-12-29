@@ -16,7 +16,8 @@
 #include "RobloxDocManager.h"
 
 RobloxBasicDoc::RobloxBasicDoc()
-    : m_bActive(false)
+	: m_bInitialized(false)
+	, m_bActive(false)
 {
 }
 

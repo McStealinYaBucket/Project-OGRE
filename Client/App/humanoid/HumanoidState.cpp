@@ -90,7 +90,6 @@ StateType getState(StateType oldState, EventType eventType)
 	RBXASSERT(STATE_TABLE[0][eventType+1] == eventType);
     return getStateFast(oldState, eventType);
 }
-///////////////////////////////////////////////////////////////////////////////////////////////////////////// ///////////////////////////////////////////////////////////////////////////////////5//////////////////////// ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 #if CHARACTER_FORCE_DEBUG
 void DebugRay::Draw(Adorn* adorn)
 {
@@ -101,7 +100,6 @@ void DebugRay::Draw(Adorn* adorn)
 	}
 }	
 #endif
-///////////////////////////////////////////////////////////////////////////////////////////////////////////// ///////////////////////////////////////////////////////////////////////////////////5//////////////////////// ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 HumanoidState::HumanoidState(Humanoid* humanoid, StateType priorState) 
 	: humanoid(humanoid)
 	, timer(0.0f)
@@ -155,32 +153,26 @@ HumanoidState::~HumanoidState()
 }
 float HumanoidState::runningKMoveP()
 {
-	// units: 1/sec        force = kMoveP * mass * velocity
 	return 1250.0f;
 }
-float HumanoidState::runningKMovePForPGS()
-{
+float HumanoidState::runningKMovePForPGS() {
 	return 150.0f;		
 }
-float HumanoidState::steepSlopeAngle() const
-{ 
+float HumanoidState::steepSlopeAngle() const {
 	if (humanoid)
 		return cos(humanoid->getMaxSlopeAngle() * Math::pif() / 180.0f);
 	return 0.5f; 
 }
 // STUB: PLAYER 0x008c0f40
 // STUB: STUDIO 0x009f6050
-void HumanoidState::fireEvents()
-{
-	if (priorState != getStateType())
-	{
+void HumanoidState::fireEvents() {
+	if (priorState != getStateType()) {
 		fireEvent(priorState, false);
 		fireEvent(getStateType(), true);
 	}
 	priorState = getStateType();
 }
-const Assembly* HumanoidState::getAssemblyConst() const
-{
+const Assembly* HumanoidState::getAssemblyConst() const {
 	if (humanoid) {
 		if (const Primitive* torsoPrim = humanoid->getTorsoPrimitiveSlow()) {
 			return torsoPrim->getConstAssembly();
@@ -188,8 +180,7 @@ const Assembly* HumanoidState::getAssemblyConst() const
 	}
 	return NULL;
 }
-Assembly* HumanoidState::getAssembly()
-{
+Assembly* HumanoidState::getAssembly() {
 	if (humanoid) {
 		if (Primitive* torsoPrim = humanoid->getTorsoPrimitiveFast()) {
 			return torsoPrim->getAssembly();
@@ -197,39 +188,31 @@ Assembly* HumanoidState::getAssembly()
 	}
 	return NULL;
 }
-void HumanoidState::stateToAssembly()
-{
+void HumanoidState::stateToAssembly() {
 	if (Assembly* a = getAssembly()) {
 		StateType currentType = getStateType();
 		a->setNetworkHumanoidState(static_cast<unsigned char>(currentType));
 	}
 }
-StateType HumanoidState::stateFromAssembly()
-{
-	if (Assembly* a = getAssembly())
-	{
+StateType HumanoidState::stateFromAssembly() {
+	if (Assembly* a = getAssembly()) {
 		unsigned char assemblyHumanoidState = a->getNetworkHumanoidState();
 		return static_cast<StateType>(assemblyHumanoidState);
 	}
-	else
-	{
+	else {
 		return DEAD;		// Hack - using the assemblies to transmit state information to prevent broadcast
 	}
 }
-// ASSERT the humanoid is always in the world
 // FUNCTION: PLAYER 0x008bf360
 // FUNCTION: STUDIO 0x009f4540
-const Humanoid* HumanoidState::getHumanoidConst() const
-{
+const Humanoid* HumanoidState::getHumanoidConst() const {
 	RBXASSERT(humanoid);
 	return humanoid;
 }
 // FUNCTION: PLAYER 0x008bf650
 // FUNCTION: STUDIO 0x009f4770
-void HumanoidState::setCanThrottleState(bool canThrottle)
-{
-	if (humanoid)
-	{
+void HumanoidState::setCanThrottleState(bool canThrottle) {
+	if (humanoid) {
 		if (humanoid->getHeadSlow())		{humanoid->getHeadSlow()->getPartPrimitive()->setCanThrottle(canThrottle);}
 		if (humanoid->getTorsoSlow())		{humanoid->getTorsoSlow()->getPartPrimitive()->setCanThrottle(canThrottle);}
 		if (humanoid->getRightArmSlow())	{humanoid->getRightArmSlow()->getPartPrimitive()->setCanThrottle(canThrottle);}
@@ -238,8 +221,7 @@ void HumanoidState::setCanThrottleState(bool canThrottle)
 		if (humanoid->getLeftLegSlow())		{humanoid->getLeftLegSlow()->getPartPrimitive()->setCanThrottle(canThrottle);}
 	}
 }
-bool HumanoidState::usesEvent(EventType e) const
-{
+bool HumanoidState::usesEvent(EventType e) const {
 	StateType myState = getStateType();
 	return (getState(myState, e) != xx);
 }
@@ -258,9 +240,7 @@ void HumanoidState::onComputeForce() {
 }
 // STUB: PLAYER 0x008c2a60
 // STUB: STUDIO 0x009f7b70
-void HumanoidState::render3dAdorn(Adorn* adorn)
-{
-//	if (shouldRender && (humanoid == Humanoid::getLocalHumanoidFromContext(humanoid))) if (shouldRender && Network::Players::backendProcessing(humanoid))
+void HumanoidState::render3dAdorn(Adorn* adorn) {
 	if (shouldRender || FFlag::DebugHumanoidRendering) {
 		static int frameCount = 0;
 		Humanoid *humanoid = getHumanoid();
@@ -283,15 +263,13 @@ void HumanoidState::render3dAdorn(Adorn* adorn)
 		    maxContactVel = lastContactVel;
 		}
 		frameCount = (++frameCount) % 1024;
-		// debug rays
 #if CHARACTER_FORCE_DEBUG
 		for(size_t i = 0; i < debugRayList.size(); ++i) {
     		debugRayList[i].Draw(adorn);
 		}
 		debugRayList.clear();
 #endif
-		if (humanoid->getHeadSlow()) 
-		{
+		if (humanoid->getHeadSlow()) {
 			adorn->drawFont2D(
 			    getName().toString(),
 			    Vector2(16, yBase),
@@ -335,22 +313,16 @@ void HumanoidState::render3dAdorn(Adorn* adorn)
 		}
 	}
 }
-float HumanoidState::getFloorFrictionProperty(Primitive* floorPrim) const
-{
+float HumanoidState::getFloorFrictionProperty(Primitive* floorPrim) const {
 	STUB(0x7d00004a);
 	return float();
 }
-Primitive* HumanoidState::getFloorPrimitive()
-{
-	if (floorPart.get())
-    {
+Primitive* HumanoidState::getFloorPrimitive() {
+	if (floorPart.get()) {
 		Primitive* answer = floorPart->getPartPrimitive();
-		if (answer->getWorld())
-		{
-			if (Assembly* humanoidAssembly = getAssembly())
-			{
-				if (humanoidAssembly != answer->getAssembly())
-				{
+		if (answer->getWorld()) {
+			if (Assembly* humanoidAssembly = getAssembly()) {
+				if (humanoidAssembly != answer->getAssembly()) {
 					return answer;
 				}
 			}
@@ -358,17 +330,12 @@ Primitive* HumanoidState::getFloorPrimitive()
 	}
 	return NULL;
 }
-const Primitive* HumanoidState::getFloorPrimitiveConst() const
-{
-	if (floorPart.get())
-    {
+const Primitive* HumanoidState::getFloorPrimitiveConst() const {
+	if (floorPart.get()) {
 		Primitive* answer = floorPart->getPartPrimitive();
-		if (answer->getWorld())
-		{
-			if (const Assembly* humanoidAssembly = getAssemblyConst())
-			{
-				if (humanoidAssembly != answer->getAssembly())
-				{
+		if (answer->getWorld()) {
+			if (const Assembly* humanoidAssembly = getAssemblyConst()) {
+				if (humanoidAssembly != answer->getAssembly()) {
 					return answer;
 				}
 			}
@@ -376,14 +343,12 @@ const Primitive* HumanoidState::getFloorPrimitiveConst() const
 	}
 	return NULL;
 }
-HumanoidState* HumanoidState::defaultState(Humanoid* humanoid)
-{
+HumanoidState* HumanoidState::defaultState(Humanoid* humanoid) {
 	return new Running(humanoid, RUNNING_NO_PHYS);		// will fire an event
 }
 // STUB: PLAYER 0x008c32f0
 // STUB: STUDIO 0x009f8400
-void HumanoidState::preStepSimulatorSide(float dt)
-{
+void HumanoidState::preStepSimulatorSide(float dt) {
 	preStepFloor();
 	timer -= dt;
 	noTouchTimer += dt;
@@ -399,8 +364,7 @@ void HumanoidState::preStepSimulatorSide(float dt)
 			ladderCheck--;
 		}
 	}
-	if (!facingLadder && humanoid->getAutoJump() && enableAutoJump()) 
-	{
+	if (!facingLadder && humanoid->getAutoJump() && enableAutoJump()) {
 		Velocity desiredWalkVelocity = 	getHumanoid()->calcDesiredWalkVelocity();
 		if (!desiredWalkVelocity.linear.isZero())
 			doAutoJump(); 
@@ -408,8 +372,7 @@ void HumanoidState::preStepSimulatorSide(float dt)
 }
 // STUB: PLAYER 0x008bfbb0
 // STUB: STUDIO 0x009f4cd0
-void HumanoidState::preStepCollide()
-{
+void HumanoidState::preStepCollide() {
 	setLegsCanCollide(legsShouldCollide());	
 	setArmsCanCollide(armsShouldCollide());	
 	setHeadCanCollide(headShouldCollide());
@@ -417,8 +380,7 @@ void HumanoidState::preStepCollide()
 }
 // STUB: PLAYER 0x008c1a50
 // STUB: STUDIO 0x009f6b60
-void HumanoidState::preStepFloor()
-{
+void HumanoidState::preStepFloor() {
 	shared_ptr<PartInstance> oldFloor = floorPart;
 	floorPart.reset();
 	floorTouchInWorld = unitializedFloorTouch();
@@ -428,44 +390,29 @@ void HumanoidState::preStepFloor()
 		findFloor(oldFloor);
 	if (oldFloor == floorPart)
 		return;
-	// changed floor part
 	Primitive* floorPrimitive = getFloorPrimitive();
 	if (!floorPrimitive)
 		return;
-	// wake up the part we are on, because we are not doing collisions but instead floating with a force
 	humanoid->getWorld()->ticklePrimitive(floorPrimitive, false);
 }
-// State is master
 // STUB: PLAYER 0x008c3da0
 // STUB: STUDIO 0x009f8eb0
-void HumanoidState::simulate(shared_ptr<HumanoidState>& state, float dt)
-{
+void HumanoidState::simulate(shared_ptr<HumanoidState>& state, float dt) {
 	RBXASSERT(state.get());
-
 	if (state->getStateType() != state->stateFromAssembly()) {	
 		state->stateToAssembly();
 	}
-
 	if (state->getAssembly()) {
 		state->getAssembly()->wakeUp();			// no longer prevent sleep, instead constantly wake up
 	}
-
 	state->preStepSimulatorSide(dt);
-
 	doSimulatorStateTable(state, dt);
-
 	state->onSimulatorStepImpl(dt);						// only for simulating humanoids
 	state->onStepImpl();			
 	RBXASSERT(!state->getAssembly() || state->getStateType() == state->stateFromAssembly());
-
 	state->humanoid->setActivatePhysics(false, Vector3::zero());
-	
-	
 }
-
-bool isValidSubscriptionHumanoidState(shared_ptr<HumanoidState>& state)
-{
-	// We will be able to include JUMPING once we fix Humanoid Momentum.
+bool isValidSubscriptionHumanoidState(shared_ptr<HumanoidState>& state) {
 	if (state->getStateType() == GETTING_UP ||		state->getStateType() == LANDED ||			state->getStateType() == RUNNING ||
 		state->getStateType() == RUNNING_SLAVE ||	state->getStateType() == RUNNING_NO_PHYS ||	state->getStateType() == STRAFING_NO_PHYS ||
 		state->getStateType() == PLATFORM_STANDING)
@@ -473,167 +420,103 @@ bool isValidSubscriptionHumanoidState(shared_ptr<HumanoidState>& state)
 	else
 		return false;
 }
-
-
-bool checkFloorSubscribable(Primitive* floorPrim, Humanoid* humanoid)
-{
-	if (floorPrim)
-	{
+bool checkFloorSubscribable(Primitive* floorPrim, Humanoid* humanoid) {
+	if (floorPrim) {
 		float humanoidMass = humanoid->getTorsoBodyFast()->getBranchMass();
 		float floorMass = floorPrim->getAssembly()->getAssemblyPrimitive()->getBody()->getBranchMass();
-		if (PartInstance* floorPart = PartInstance::fromPrimitive(floorPrim))
-		{
-			if (Humanoid::constHumanoidFromDescendant(floorPart))
-			{
-				// NO HUMANOID FLOORS PLEASE
+		if (PartInstance* floorPart = PartInstance::fromPrimitive(floorPrim)) {
+			if (Humanoid::constHumanoidFromDescendant(floorPart)) {
 				return false;
 			}
 		}
-
-
-		if (humanoidMass * 2 < floorMass)
-		{
-
+		if (humanoidMass * 2 < floorMass) {
 			return true;
 		}
 	}
 	return false;
 }
-
-void HumanoidState::updateHumanoidFloorStatus(shared_ptr<HumanoidState>& state)
-{
+void HumanoidState::updateHumanoidFloorStatus(shared_ptr<HumanoidState>& state) {
 	STUB(0x7d000049);
 }
-
-bool HumanoidState::hasFloorChanged(shared_ptr<HumanoidState>& state, Primitive* lastFloorPrim)
-{
+bool HumanoidState::hasFloorChanged(shared_ptr<HumanoidState>& state, Primitive* lastFloorPrim) {
 	Primitive* currentFloor = state->getFloorPrimitive();
-	// Handles the part if it was deleted.
-	if (lastFloorPrim && lastFloorPrim->getWorld() == NULL)
-	{
+	if (lastFloorPrim && lastFloorPrim->getWorld() == NULL) {
 		state->humanoid->setLastFloor(NULL);
 		state->humanoid->setRootFloorPart(NULL);
 		return true;
 	}
-	
-	if (currentFloor && lastFloorPrim && lastFloorPrim->getAssembly())
-	{
-		// lastFloorPrim should always be the Assembly root.
-		// If there is mismatch, we should disconnect, because the floor HAS changed.
+	if (currentFloor && lastFloorPrim && lastFloorPrim->getAssembly()) {
 		return ((lastFloorPrim != currentFloor->getAssembly()->getAssemblyPrimitive()) || 
 			(lastFloorPrim->getAssembly() != currentFloor->getAssembly()));
 	}
 	return false;
 }
-
-
-// Assembly is master for state, state is slave
 // STUB: PLAYER 0x008c3f70
 // STUB: STUDIO 0x009f9080
 void HumanoidState::noSimulate(shared_ptr<HumanoidState>& state)			// for non-simulating humanoids, match states
 {
 	RBXASSERT(state.get());
-
 	StateType newType = state->stateFromAssembly();
-
 	if (state->getAssembly()) {
 		state->getAssembly()->wakeUp();
 	}
-
 	state->preStepSlaveSide();
-
 	doSlaveStateTable(state, newType);
-
 	state->onStepImpl();
 }
-
-
-
-
 // STUB: PLAYER 0x008c3bb0
 // STUB: STUDIO 0x009f8cc0
-void HumanoidState::changeState(shared_ptr<HumanoidState>& state, StateType newType)
-{
+void HumanoidState::changeState(shared_ptr<HumanoidState>& state, StateType newType) {
 	StateType oldType = state->getStateType();
-
-	if (newType != oldType)
-	{
+	if (newType != oldType) {
 		FASTLOG2(FLog::UserInputProfile, "Changing humanoid state, old: %u, new: %u", oldType, newType);
 		Humanoid* humanoid = state->getHumanoid();
 		humanoid->setPreviousStateType(oldType);
-
 		state.reset();		// force delete before create - not sure if reset destroys first before creating second?
-
 		state.reset(create(newType, oldType, humanoid));
 	}
 }
-
-
 // STUB: PLAYER 0x008c3c20
 // STUB: STUDIO 0x009f8d30
-void HumanoidState::doSimulatorStateTable(shared_ptr<HumanoidState>& state, float dt)
-{
+void HumanoidState::doSimulatorStateTable(shared_ptr<HumanoidState>& state, float dt) {
     bool isBadNvReg = false;
     bool isBadType = false;
-
 	const StateType oldType = state->getStateType();
-
 	if (oldType != state->luaState && state->luaState != xx) {
 		changeState(state, state->luaState);
 		state->preStepSimulatorSide(dt);		// new state - do it again here
 		return;
 	}
-
     Humanoid* humanoid = state->getHumanoid();
-
     volatile StateType oldTypeSecurityBackup = oldType; // ebx/esi/edi are nonvolatile, but exploiters change them anyways.
-	for (int i = 0; i < NUM_EVENT_TYPES; ++i)
-	{
+	for (int i = 0; i < NUM_EVENT_TYPES; ++i) {
 		EventType e = static_cast<EventType>(i);
         volatile EventType eBackup = e;
-
 		StateType newType = getState(oldType, e);						// hack - should be in state table
         volatile StateType newTypeBackup = newType;
-
 		RBXASSERT(newType != RUNNING_SLAVE);							// only should come to slave side, never out of state table
-
-        if ((newType != xx) && (newType != oldType) && (humanoid->getStateTransitionEnabled(newType)))
-		{
+        if ((newType != xx) && (newType != oldType) && (humanoid->getStateTransitionEnabled(newType))) {
 			if (state->computeEvent(e))						// only compute when necessary
 			{
 				changeState(state, newType);
-
 				state->preStepSimulatorSide(dt);		// new state - do it again here
-
                 isBadType = isBadType || (state->getStateType() != newType); // exploit: wrong object returned
-
 				break;
 			}
 		}
         isBadNvReg = isBadNvReg || (e != eBackup || newType != newTypeBackup) // exploit: nv reg changed
             || (newType != getStateFast(oldType, e));   // exploit: invalid table jump
 	}
-    if (oldType != oldTypeSecurityBackup)
-    {
-
-
+    if (oldType != oldTypeSecurityBackup) {
     }
-    if (isBadType)
-    {
-
+    if (isBadType) {
     }
-    if (isBadNvReg)
-    {
-
-
-
+    if (isBadNvReg) {
     }
 }
-
 // STUB: PLAYER 0x008c3cd0
 // STUB: STUDIO 0x009f8de0
-void HumanoidState::doSlaveStateTable(shared_ptr<HumanoidState>& state, StateType newType)
-{
+void HumanoidState::doSlaveStateTable(shared_ptr<HumanoidState>& state, StateType newType) {
 	if (state->computeEvent(NO_HEALTH) || state->computeEvent(NO_NECK)) {
 		newType = HUMAN::DEAD;
 	}
@@ -647,28 +530,19 @@ void HumanoidState::doSlaveStateTable(shared_ptr<HumanoidState>& state, StateTyp
 		newType = HUMAN::RUNNING_SLAVE;			// ouch - force the server side to go to running mode so we get accurate physics
 	else if (state->getStateType() == RUNNING && state->computeEvent(TOUCHED_HARD))
 		newType = HUMAN::RAGDOLL;   // Get into ragdoll fast even before the owner says so
-	
 	if (newType != state->getStateType()) {
 		bool keepRunningSlave = ((state->getStateType() == RUNNING_SLAVE) && (newType == RUNNING_NO_PHYS));
-
 		if (!keepRunningSlave) {
 			changeState(state, newType);
 			state->preStepSlaveSide();
 		}
 	}
 }
-
 // STUB: PLAYER 0x008c33f0
 // STUB: STUDIO 0x009f8500
-bool HumanoidState::computeEvent(EventType eventType) 
-{
-    // This code is heavily targeted by exploiters, and vmprotect won't obfuscate it.
-    // To make it more difficult, junk code will be added randomly each week.
-    // VS2012 will write code in file-order.  This means changing/remapping enums will
-    // only change the jump table.
+bool HumanoidState::computeEvent(EventType eventType) {
     bool returnValue;
-	switch (eventType) 
-	{
+	switch (eventType) {
 	case HAS_BUOYANCY:			RBX_JUNK; returnValue = computeHasBuoyancy(); break;
 	case NO_BUOYANCY:			RBX_JUNK; returnValue = !computeHasBuoyancy(); break;
 	case NO_HEALTH:				RBX_JUNK; returnValue = (humanoid->getHealth() <= 0.0f); break;
@@ -692,8 +566,7 @@ bool HumanoidState::computeEvent(EventType eventType)
 	case TOUCHED_HARD:			RBX_JUNK; returnValue = computeTouchedHard(); break;
 	case ACTIVATE_PHYSICS:		RBX_JUNK; returnValue = computeActivatePhysics(); break;
 	case TIMER_UP:				RBX_JUNK; returnValue = (timer <= 0.0f); break;
-	case NO_TOUCH_ONE_SECOND:
-		{
+	case NO_TOUCH_ONE_SECOND: {
             RBX_JUNK;
 			computeTouched();			// updates the timer;
 			computeNearlyTouched();
@@ -702,8 +575,7 @@ bool HumanoidState::computeEvent(EventType eventType)
         break;
 	case FINISHED:		RBX_JUNK; returnValue = finished; break;
     case HAS_GYRO:		RBX_JUNK; returnValue = computeHasGyro(); break;
-	default:
-		{
+	default: {
 			returnValue = false;
 		}
         break;
@@ -711,28 +583,17 @@ bool HumanoidState::computeEvent(EventType eventType)
     RBX_JUNK;
     return returnValue;
 }
-
 // STUB: STUDIO 0x009f8c70
-HumanoidState* HumanoidState::create(StateType newType, StateType oldType, Humanoid* humanoid)
-{ 
+HumanoidState* HumanoidState::create(StateType newType, StateType oldType, Humanoid* humanoid) {
 	HumanoidState* answer = createNew(newType, oldType, humanoid);
-
 	answer->stateToAssembly();
-
 	return answer;
 }
-	
-
-
-
 // STUB: PLAYER 0x008c3640
 // STUB: STUDIO 0x009f8750
-HumanoidState* HumanoidState::createNew(StateType newType, StateType oldType, Humanoid* humanoid)
-{
+HumanoidState* HumanoidState::createNew(StateType newType, StateType oldType, Humanoid* humanoid) {
 	RBXASSERT(humanoid);
-
-	switch (newType) 
-	{
+	switch (newType) {
 	case FALLING_DWN:		return new FallingDown(humanoid, oldType);
 	case GETTING_UP:		return new GettingUp(humanoid, oldType);
 	case JUMPING:			return new Jumping(humanoid, oldType);
@@ -750,26 +611,19 @@ HumanoidState* HumanoidState::createNew(StateType newType, StateType oldType, Hu
 	case SWIMMING:			return new Swimming(humanoid, oldType);
 	case DEAD:				return new Dead(humanoid, oldType);
 	case PHYSICS:			return new Physics(humanoid, oldType);
-	default:
-		{
+	default: {
 			RBXASSERT(0);
 			return new Running(humanoid, oldType);
 		}
 	}
 }
-
-
 // STUB: PLAYER 0x008c0a50
 // STUB: STUDIO 0x009f5b60
-void HumanoidState::fireEvent(StateType stateType, bool entering)
-{
+void HumanoidState::fireEvent(StateType stateType, bool entering) {
 	RBXASSERT(humanoid);
-
-	switch (stateType) 
-	{
+	switch (stateType) {
 	case RUNNING:			
-	case RUNNING_NO_PHYS:	
-		{
+	case RUNNING_NO_PHYS: {
 			humanoid->runningSignal(getRelativeMovementVelocity().xz().length());
 		}
 		break;
@@ -788,26 +642,19 @@ void HumanoidState::fireEvent(StateType stateType, bool entering)
 	case PLATFORM_STANDING:	humanoid->platformStandingSignal(entering);	break;
 	case DEAD:				humanoid->diedSignal();						break;
 	case SWIMMING:			humanoid->swimmingSignal(0.0f);				break;
-
-	default:
-		{
+	default: {
 			RBXASSERT(0);
 		}
 	}
 }
-
-void HumanoidState::setLuaState(StateType state)
-{
+void HumanoidState::setLuaState(StateType state) {
 	luaState = state;
     void (HumanoidState::* thisFunction)(HUMAN::StateType) = &HumanoidState::setLuaState;
     checkRbxCaller<kCallCheckCodeOnly, callCheckSetApiFlag<kChangeStateApiOffset> >(
         reinterpret_cast<void*>((void*&)(thisFunction)));
 }
-
-const char *HumanoidState::getStateNameByType(StateType state) 
-{
-	switch (state) 
-	{
+const char *HumanoidState::getStateNameByType(StateType state) {
+	switch (state) {
 	case RUNNING_NO_PHYS:	return RunningNoPhysics::name().c_str();	break;		
 	case RUNNING:			return Running::name().c_str();				break;
 	case CLIMBING:			return Climbing::name().c_str();			break;
@@ -824,78 +671,53 @@ const char *HumanoidState::getStateNameByType(StateType state)
 	case DEAD:				return Dead::name().c_str();				break;
 	case SWIMMING:			return Swimming::name().c_str();			break;
 	case PHYSICS:			return Physics::name().c_str();				break;
-
-	default:
-		{
+	default: {
 			RBXASSERT(0);
 		}
 	}
 	return NULL;
 }
-
-float HumanoidState::computeTilt() const
-{
-	if (Body* torsoBody = humanoid->getTorsoBodyFast()) 
-	{
+float HumanoidState::computeTilt() const {
+	if (Body* torsoBody = humanoid->getTorsoBodyFast()) {
 		Vector3 answer = torsoBody->getCoordinateFrame().vectorToObjectSpace(Vector3::unitY());
 		return answer.y;
 	}
-	else 
-	{
-		//RBXASSERT(0);
+	else {
 		return 1.0f;
 	}
 }
-
 // STUB: PLAYER 0x008bf730
 // STUB: STUDIO 0x009f4850
-float HumanoidState::computeFloorTilt() const
-{
-	if (getFloorPrimitiveConst()) 
-	{
+float HumanoidState::computeFloorTilt() const {
+	if (getFloorPrimitiveConst()) {
 		float tilt = getFloorTouchNormal().dot(Vector3::unitY());
 		return tilt;
 	}
-	else 
-	{
-		{
-
+	else { {
 			return 0.0f;
 		}
 	}
 }
-
-bool HumanoidState::computeTipped() const
-{
+bool HumanoidState::computeTipped() const {
 	float tiltThreshhold = 0.7f;
-
-	if (computeTilt() < tiltThreshhold && !getOutOfWater()) 
-	{
+	if (computeTilt() < tiltThreshhold && !getOutOfWater()) {
 		return true;
 	}
-	else 
-	{
+	else {
 		return false;						// old FallCutoff();
 	}
 }	
-
-
 // STUB: PLAYER 0x008bf7a0
 // STUB: STUDIO 0x009f48c0
-bool HumanoidState::computeJumped() const
-{
-	if ((computeFloorTilt() > steepSlopeAngle() || (getStateType() != RUNNING && getStateType() != RUNNING_NO_PHYS)) && humanoid->getJump() && humanoid->getJumpPower() > 0.0f) 
-	{
+bool HumanoidState::computeJumped() const {
+	if ((computeFloorTilt() > steepSlopeAngle() || (getStateType() != RUNNING && getStateType() != RUNNING_NO_PHYS)) && humanoid->getJump() && humanoid->getJumpPower() > 0.0f) {
 		return true;
 	} 
-	else 
-	{
+	else {
 		return false;			
 	}
 }	
-
-bool HumanoidState::computeUpright() const
-{
+bool HumanoidState::computeUpright() const {
 	if (computeTilt() > 0.90f) {			//if (yAxis.y > (1.0 + 2.0 * Balancing::fallCutoff()) / 3.0) 
 		return true;
 	}
@@ -903,22 +725,18 @@ bool HumanoidState::computeUpright() const
 		return false;
 	}
 }
-
 // STUB: PLAYER 0x008c1db0
 // STUB: STUDIO 0x009f6ec0
-bool HumanoidState::computeHasGyro() const
-{
+bool HumanoidState::computeHasGyro() const {
 	const ModelInstance* character = Humanoid::getConstCharacterFromHumanoid(humanoid);
 	RBXASSERT(character);
 	const BodyMover* bodyMover = character->findConstFirstDescendantOfType<BodyMover>();
 	return (bodyMover != NULL);
 }
-
 bool HumanoidState::computeHasBuoyancy()
 {
 	return ( torsoHasBuoyancy );
 }
-
 // STUB: PLAYER 0x008bf7e0
 // STUB: STUDIO 0x009f4900
 bool HumanoidState::computeTouchedByMySimulation()
@@ -963,8 +781,6 @@ static bool intersectsOutsideOfCharacter(Primitive* check, const Instance* chara
     }
     return false;
 }
-
-
 // STUB: PLAYER 0x008bf920
 // STUB: STUDIO 0x009f4a40
 bool HumanoidState::computeTouched() 	// only torso, head
@@ -973,15 +789,12 @@ bool HumanoidState::computeTouched() 	// only torso, head
 
     Instance* character = humanoid->getParent();
 
-
 	PartInstance* foundTorso = humanoid->getVisibleTorsoSlow();
-
     if (foundTorso) {
         if (intersectsOutsideOfCharacter(foundTorso->getPartPrimitive(), character)) {
             noTouchTimer = 0.0f;
             return true;
         }
-
         if (PartInstance* foundHead = humanoid->getHeadSlow()) {
             if (intersectsOutsideOfCharacter(foundHead->getPartPrimitive(), character)) {
                 noTouchTimer = 0.0f;
@@ -1094,6 +907,77 @@ void HumanoidState::findFloor(shared_ptr<PartInstance>& oldFloor)
 	}
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Filters body parts during hit tests with floor
 // STUB: PLAYER 0x008bf4a0
 // STUB: STUDIO 0x009f4680
@@ -1102,16 +986,13 @@ HitTestFilter::Result HumanoidState::filterResult(const Primitive* testMe) const
 	RBXASSERT(testMe);
 
 	HitTestFilter::Result newResult = HitTestFilter::INCLUDE_PRIM;
-
 	if (	(!testMe->getCanCollide())
 		||	(filteringAssembly && (filteringAssembly == testMe->getConstAssembly())))
 	{
 		newResult = HitTestFilter::IGNORE_PRIM;
 	}
-
 	return newResult;
 }
-
 void HumanoidState::AverageFloorRayCast(shared_ptr<PartInstance> &floorPart, Vector3& floorPartHitLocation, Vector3& floorPartHitNormal, 
 										PartMaterial& floorPartHitMaterial, Vector3& hitLocationAccumulator, int& hitLocationCount, const bool UpdateFloorPart, 
 										const Vector3& offset, const float maxDistance,	Assembly* humanoidAssembly, const CoordinateFrame& torsoC)
@@ -1121,7 +1002,6 @@ void HumanoidState::AverageFloorRayCast(shared_ptr<PartInstance> &floorPart, Vec
 	Vector3 floorHitLocation;
 	Vector3 floorHitNormal;
 	Vector3 pointOnTorso = torsoC.pointToWorldSpace(offset);				
-
 	RbxRay tryRay = RbxRay::fromOriginAndDirection(pointOnTorso, -Vector3::unitY());
 	if ((floor = tryFloor(tryRay, floorHitLocation, floorHitNormal, maxDistance, humanoidAssembly, floorHitMaterial)))
 	{
@@ -1136,20 +1016,15 @@ void HumanoidState::AverageFloorRayCast(shared_ptr<PartInstance> &floorPart, Vec
 		}
 	}
 }
-
-
 shared_ptr<PartInstance> HumanoidState::tryFloor(const RbxRay& ray, Vector3& hitLocation, Vector3& hitNormal, float maxDistance, Assembly* humanoidAssembly, PartMaterial& recentFloorMaterial)
 {
 	RBXASSERT(humanoid->getWorld());
-
 	RBXASSERT(humanoidAssembly);
 	filteringAssembly = humanoidAssembly;
 	Primitive* floorPrim = NULL;
-
 	RBXASSERT(ray.direction().isUnit());
 	RbxRay worldRay = RbxRay::fromOriginAndDirection(ray.origin(), ray.direction());
 	worldRay.direction() *= maxDistance;
-
 	floorPrim =  humanoid->getWorld()->getContactManager()->getHit(worldRay,
 							NULL,
 							this,
@@ -1158,14 +1033,12 @@ shared_ptr<PartInstance> HumanoidState::tryFloor(const RbxRay& ray, Vector3& hit
 							true,
 							hitNormal,
 							recentFloorMaterial);
-
 	shared_ptr<PartInstance> answer;
 	if (floorPrim && (floorPrim->getAssembly() != humanoidAssembly)) {
 		answer = shared_from<PartInstance>(PartInstance::fromPrimitive(floorPrim));
 	}
 	return answer;
 }
-
 // This works even when throttling and the velocity is not in synch with the character velocity
 // STUB: PLAYER 0x008bfc40
 // STUB: STUDIO 0x009f4d60
@@ -1179,124 +1052,84 @@ const Velocity HumanoidState::getFloorPointVelocity()
 		if (p->getWorld())
 		{
 			RBXASSERT(floorTouchInWorld != unitializedFloorTouch());
-
 			World* world = humanoid->getWorld();
-
-			Velocity throttledV;
-			{
+			Velocity throttledV; {
 				throttledV = p->getPV()->velocityAtPoint(floorTouchInWorld);		// this velocity could be inaccurate
 				float throttle = world->getEnvironmentSpeed();
-
 				throttledV.linear *= throttle;
 				throttledV.rotational *= throttle;
 			}
-
 			return throttledV;
 		}
 	}
 	return Velocity::zero();
 }
-
 // STUB: PLAYER 0x008c0430
 // STUB: STUDIO 0x009f5550
-Vector3 HumanoidState::getRelativeMovementVelocity()
-{
+Vector3 HumanoidState::getRelativeMovementVelocity() {
 	RBX::Primitive *torso = humanoid->getTorsoPrimitiveSlow();
-	if (torso)
-	{
-		
-
+	if (torso) {
 		Vector3 walkVelocity = torso->getBody()->getVelocity().linear;
 		Vector3 floorVelocity;
 		floorVelocity = getFloorPointVelocity().linear;
 		return (walkVelocity - floorVelocity);
 	}
-	else
-	{
+	else {
 		return Vector3::zero();
 	}
 }
-
 // STUB: PLAYER 0x008c0ed0
 // STUB: STUDIO 0x009f5fe0
-void HumanoidState::fireMovementSignal(rbx::signal<void(float)>& movementSignal, float movementVelocity)
-{
+void HumanoidState::fireMovementSignal(rbx::signal<void(float)>& movementSignal, float movementVelocity) {
 	if (humanoid->getTorsoPrimitiveSlow() &&
-		!movementSignal.empty()) 
-	{
-		{
+		!movementSignal.empty()) { {
 			float clampedVelocity = (movementVelocity < minMoveVelocity()) ? 0.0f : movementVelocity;
-
 			float low = lastMovementVelocity * 0.95f;
 			float high = lastMovementVelocity * 1.05f;
-			if ((clampedVelocity < low) || (clampedVelocity > high))
-			{
+			if ((clampedVelocity < low) || (clampedVelocity > high)) {
 				movementSignal(clampedVelocity);
 				lastMovementVelocity = clampedVelocity;
 			}
 		}
 	}
 }
-
-float HumanoidState::getCharacterHipHeight() const
-{
+float HumanoidState::getCharacterHipHeight() const {
 	float height = 0.0f;
-
 	if (Primitive* p = humanoid->getTorsoPrimitiveSlow())
 		height += 0.5f * p->getSize().y;
-
 	if (Primitive* p = PartInstance::getPrimitive(humanoid->getLeftLegSlow())) {
 		height += p->getSize().y;
 	}
 	else if ((p = PartInstance::getPrimitive(humanoid->getRightLegSlow()))) {
 		height += p->getSize().y;
 	}
-
-	
-
 	return height;
 }
-
 // STUB: PLAYER 0x008bfa10
 // STUB: STUDIO 0x009f4b30
-float HumanoidState::getDesiredAltitude() const
-{
+float HumanoidState::getDesiredAltitude() const {
 	float desiredAltitude = getFloorHumanoidLocationInWorld().y;
-
 	return desiredAltitude + getCharacterHipHeight();
 }
-
-// Some constants
-// Nyquist rate = 6 samples per stud, use slightly more so we're not integer stud aligned
 float sampleSpacing() {return 1.0f / 7.0f;}
-float lowLadderSearch(HumanoidState *pHumanoidState)	
-{
-	{
+float lowLadderSearch(HumanoidState *pHumanoidState) { {
 		return 2.7;			// tweaked - not, should take leg length into account!
 	}
 }
-
 float searchDepth(Humanoid *pHumanoid) {
-    if (pHumanoid && pHumanoid->getUseR15())
-	{
+    if (pHumanoid && pHumanoid->getUseR15()) {
 		return 1.2f;
 	} 
-	else 
-	{
+	else {
 		return 0.7f;
 	}
 }								// studs from the middle of leg to the max depth to search for a rung or step
 float ladderSearchDistance(Humanoid *pHumanoid) {return searchDepth(pHumanoid) * 1.5f; }	//  1.5x search depth
-
-
 // STUB: PLAYER 0x008c1e20
 // STUB: STUDIO 0x009f6f30
-bool HumanoidState::findPrimitiveInLadderZone(Adorn* adorn)
-{
-    
+bool HumanoidState::findPrimitiveInLadderZone(Adorn* adorn) {
 	Body* torsoBody = humanoid->getTorsoPrimitiveSlow()->getBody();
 	RBXASSERT(torsoBody);
-
 	const CoordinateFrame& cf = torsoBody->getCoordinateFrame();
 	GeometryService *geom = ServiceProvider::find<GeometryService>(humanoid);
 	RBXASSERT(geom);

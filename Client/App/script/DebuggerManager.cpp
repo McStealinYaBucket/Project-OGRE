@@ -70,7 +70,8 @@ boost::shared_ptr<RBX::Instance> DebuggerManager::addDebugger_Reflection(boost::
 // STUB: STUDIO 0x006dd280
 void DebuggerManager::enableDebugging()
 {
-	STUB(0x6dd280);
+	debuggingEnabled = true;
+	raisePropertyChanged(prop_Enabled);
 }
 
 // STUB: STUDIO 0x004964b0

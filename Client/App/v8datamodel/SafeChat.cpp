@@ -38,11 +38,9 @@ namespace RBX {
 	{
 		loadChatTree();
 	}
-
 	SafeChat::~SafeChat()
 	{
 	}
-
 	// mac: 0x46F1DE (batch285: asset file -> XmlParser/TextXmlParser -> ROOT
 	// node labeled ROOT -> recursive load).
 	// STUB: PLAYER 0x007e4960
@@ -57,7 +55,6 @@ namespace RBX {
 		chatRoot->label = "ROOT";
 		loadChildren(chatRoot.get(), root.get());
 	}
-
 	// mac: 0x46EF64 (batch285: utterance-tag walk; value trimmed; new child
 	// per node; recurse).
 	// STUB: PLAYER 0x007e47b0
@@ -79,13 +76,29 @@ namespace RBX {
 		}
 	}
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	// mac: 0x46F558 (batch285: :101 chatRoot + :102 sc-gate asserts; <2 codes
 	// -> root label; atoi descent with bounds-break to ""; node label).
 	// STUB: PLAYER 0x007e4590
 	// STUB: STUDIO 0x008a7a10
 	std::string SafeChat::getMessage(std::vector<std::string> code)
 	{
-		RBXASSERT(chatRoot.get() != NULL);  // :101 "chatRoot"
+		RBXASSERT(chatRoot);  // :101 "chatRoot"
 		RBXASSERT(code[0] == "sc");  // :102 'code[0] == "sc"'
 		ChatOption* cur = chatRoot.get();
 		if (code.size() < 2)

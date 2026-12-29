@@ -19,7 +19,6 @@
 #include "StudioUtilities.h"
 
 static const char* DocDockWidgetSetting = "DocDockWidget/";
-
 DocDockWidget::DocDockWidget(
     RobloxMainWindow&   mainWindow,
     DocDockManager&     docManager,
@@ -134,7 +133,6 @@ void DocDockWidget::setTitle(const QString& displayName,const QString& fileName)
     setWindowTitle(title);
     setObjectName(title);
 }
-
 /**
  * Callback for user clicking on the attach button.
  *  Attaches doc to the tab widget.
@@ -143,7 +141,6 @@ void DocDockWidget::onAttachDoc()
 {
     RobloxDocManager::Instance().attachDoc(m_Doc);
 }
-
 /**
  * Requests doc close so that it will be saved properly.
  */

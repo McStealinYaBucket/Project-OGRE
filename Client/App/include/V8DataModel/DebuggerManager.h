@@ -13,10 +13,10 @@ namespace RBX { namespace Scripting {
 	extern const char* const sDebuggerManager;
 
 	class DebuggerManager
-		: public DescribedNonCreatable<DebuggerManager, Instance, sDebuggerManager>
+		: public DescribedNonCreatable<DebuggerManager, Instance, sDebuggerManager, Reflection::ClassDescriptor::INTERNAL_LOCAL, (Security::Permissions)2>
 	{
 	public:
-		DebuggerManager() {}
+		DebuggerManager() : debuggingEnabled(false) {}
 		static boost::shared_ptr<DebuggerManager> singleton();
 
 	public:
@@ -26,6 +26,8 @@ namespace RBX { namespace Scripting {
 		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getDebuggers_Reflection();
 	public:
 		void verifyAddChild(const Instance* newChild) const;
+	private:
+		bool debuggingEnabled;	// 0x60
 	};
 
 }} // namespace RBX::Scripting

@@ -10,7 +10,7 @@
 #include <QFont>
 
 // Roblox Headers
-#include "reflection/Property.h"
+#include "reflection/property.h"
 
 namespace RBX
 {

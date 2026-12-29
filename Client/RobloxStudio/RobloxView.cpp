@@ -324,25 +324,43 @@ public:
 
 static RBX::ViewBase* createGameWindow(QOgreWidget *pQtWrapperWindow);
 
-boost::shared_ptr<RBX::ViewBase> RobloxView::createGameView(QOgreWidget *pQtWrapperWindow)
+// Partial: the render request, render and wrap mouse jobs the constructor starts last (from 0x004f65bb) are not
+// written, so nothing draws yet.
+// STUB: STUDIO 0x004f6320
+RobloxView::RobloxView(QOgreWidget *pQtWrapperWidget, boost::shared_ptr<RBX::Game> game)
+	: m_pDataModel(game->getDataModel())
+	, m_pMarshaller(NULL)
+	, m_pQtWrapperWidget(pQtWrapperWidget)
+	, m_bIgnoreCursorChange(false)
+	, m_rightClickContextAllowed(true)
+	, m_rightClickMenuPending(false)
+	, m_mouseCursorHidden(false)
+	, m_Width(0)
+	, m_Height(0)
+	, m_hoverOverLastTime(RBX::Time::nowFast())
+	, m_hoverOverAccum(0)
+	, m_DataModelHashNeeded(true)
+	, m_updateViewStepId(0)
 {
-	return boost::shared_ptr<RBX::ViewBase>(createGameWindow(pQtWrapperWindow));
-}
+	RBX::Log::current()->writeEntry(RBX::Log::Information, "		RobloxView::RobloxView - start");
 
-RobloxView::RobloxView(QOgreWidget *pQtWrapperWidget, boost::shared_ptr<RBX::Game> game, boost::shared_ptr<RBX::ViewBase> view, bool vr)
-: m_pViewBase(view)
-, m_pDataModel(game->getDataModel())
-, m_pQtWrapperWidget(pQtWrapperWidget)
-, m_bIgnoreCursorChange(false)
-, m_hoverOverAccum(0)
-, m_hoverOverLastTime(RBX::Time::nowFast())
-, m_rightClickContextAllowed(true)
-, m_rightClickMenuPending(false)
-, m_DataModelHashNeeded(true)
-, m_mouseCursorHidden(false)
-, m_updateViewStepId(0)
-{
-	STUB(0x7d00007c);
+	RBX::Log::current()->writeEntry(RBX::Log::Information, "			CreateGameWindow");
+	m_pViewBase.reset(createGameWindow(m_pQtWrapperWidget));
+
+	RBX::Log::current()->writeEntry(RBX::Log::Information, "			UserInput");
+	m_pUserInput.reset(new UserInput(this, game->getDataModel()));
+
+	RBX::Log::current()->writeEntry(RBX::Log::Information, "			Marshaller");
+	m_pMarshaller = RBX::FunctionMarshaller::GetWindow();
+
+	RBX::Log::current()->writeEntry(RBX::Log::Information, "			ProfilingSection");
+	m_profilingSection.reset(new RBX::Profiling::CodeProfiler("Render"));
+
+	m_pQtWrapperWidget->setRobloxView(this);
+	setBounds(m_pQtWrapperWidget->width(), m_pQtWrapperWidget->height());
+
+	RBX::Log::current()->writeEntry(RBX::Log::Information, "			BindToWorkspace");
+	bindToWorkspace();
 }
 											 
 RobloxView::~RobloxView(void)

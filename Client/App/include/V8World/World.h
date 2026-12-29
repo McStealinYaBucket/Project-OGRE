@@ -47,9 +47,6 @@ namespace RBX {
 
 
 
-
-
-
 	class EThrottle
 	{
 	public:
@@ -70,7 +67,6 @@ namespace RBX {
 		void setThrottleIndex(int index) { throttleIndex = index; }
 	// --- end of 2016 members ---
 	};
-
 	// SIZE 0xb8
 	class World
 	{
@@ -80,7 +76,6 @@ namespace RBX {
 		rbx::signal<void(Joint*)> autoDestroySignal;				// 0x04
 		rbx::signal<void(std::pair<Primitive*, Primitive*>)> primitiveCollideSignal;	// 0x08
 		rbx::signal<void(Primitive*)> m_unk0x0c;					// 0x0c
-
 		// 12 bytes as written by the Primitive.cpp producers; destroyed as a POD array (0x007b4980).
 		struct TouchInfo
 		{
@@ -94,7 +89,6 @@ namespace RBX {
 		typedef enum { Touch, Untouch } Type;
 	// --- end of 2016 members ---
 		};
-
 	private:
 		int frmThrottle;											// 0x10
 		EThrottle eThrottle;										// 0x14
@@ -119,12 +113,8 @@ namespace RBX {
 		ContactManager* contactManager;								// 0xac
 		SendPhysics* sendPhysics;									// 0xb0
 		CleanStage* cleanStage;										// 0xb4
-
 		void loadProfilers(std::vector<Profiling::CodeProfiler*>& worldProfilers) const;
 		void removeFromBreakable(Joint* joint);
-
-
-
 	public:
 		// Evidence for the members above (PLAYER):
 		//   ctor 0x0074ae30: signals 0x00-0x0c, frmThrottle = 1, EThrottle inline, the five arrays,
@@ -149,7 +139,6 @@ namespace RBX {
 		void destroyContact(Contact* contact);
 		World();
 		~World();
-
 		void assertNotInStep() { RBXASSERT(!inStepCode); }
 		SendPhysics* getSendPhysics();
 		ContactManager* getContactManager() { return contactManager; }

@@ -341,13 +341,6 @@ void RootInstance::insertToTree(const Instances& instances, Instance* requestedP
 
 
 
-
-
-
-
-
-
-
 void RootInstance::insertRemoteCharacterView(const Instances& instances, PartArray& partArray, const Vector3* positionHint, PromptMode promptMode, bool suppressMove)
 {
 	RBXASSERT(instances.size() > 0);
@@ -386,8 +379,6 @@ void RootInstance::insertCharacterView(const Instances& instances, PartArray& pa
 	// Move to the character insert point
 	moveToCharacterInsertPoint(partArray);
 }
-
-
 // STUB: PLAYER 0x007e3a20
 // STUB: STUDIO 0x00789660
 void RootInstance::insertIdeView(const Instances& instances, PartArray& partArray, PromptMode promptMode, bool suppressMove)
@@ -427,6 +418,18 @@ void RootInstance::insertIdeView(const Instances& instances, PartArray& partArra
 		}
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

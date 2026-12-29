@@ -33,7 +33,7 @@ namespace RBX {
 
 	typedef rbx::signal<void(shared_ptr<Instance>)> TouchedSignal;
 
-	class OnDemandPVInstance : public OnDemandInstance
+	class OnDemandPVInstance : public OnDemandInstance, public Allocator<OnDemandPVInstance>
 	{
 	public:
 		OnDemandPVInstance()
@@ -43,6 +43,9 @@ namespace RBX {
 		{
 			delete legacyOffset;
 		}
+
+		void* operator new(size_t sz) { return Allocator<OnDemandPVInstance>::operator new(sz); }
+		void operator delete(void* p) { Allocator<OnDemandPVInstance>::operator delete(p); }
 
 		// +20 (heap 48B; eager-new path unmapped — see header note).
 		G3D::CoordinateFrame* legacyOffset;

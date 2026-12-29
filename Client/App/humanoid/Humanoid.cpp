@@ -1,5 +1,3 @@
-/* Humanoid.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
-/* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 #include "Humanoid/Humanoid.h"
 #include "Humanoid/HumanoidState.h"
@@ -51,7 +49,6 @@ LOGGROUP(ISteppedLifetime)
 #include "V8DataModel/Status.h"
 #include "V8Tree/Instance.h"
 #include "decomp.h"
-// Reflection descriptors, from the 2013 initializers
 namespace RBX {
 static Reflection::EventDesc<Humanoid, void (float)> event_Running(&Humanoid::runningSignal, "Running", "speed", Security::None);
 static Reflection::EventDesc<Humanoid, void (float)> event_Climbing(&Humanoid::climbingSignal, "Climbing", "speed", Security::None);
@@ -76,7 +73,6 @@ LOGGROUP(UserInputProfile)
 LOGGROUP(DistanceMetricP1)
 DYNAMIC_FASTFLAG(UseR15Character)
 namespace RBX {
-	// TODO: Create template version of normalIdToMatrix3 to avoid the switch statement
 static CoordinateFrame rightShoulderP(	normalIdToMatrix3(NORM_X), Vector3(1, 0.5, 0));
 static CoordinateFrame leftShoulderP(	normalIdToMatrix3(NORM_X_NEG), Vector3(-1, 0.5, 0));
 static CoordinateFrame rightHipP(		normalIdToMatrix3(NORM_X), Vector3(1, -1, 0));
@@ -92,7 +88,6 @@ static float defaultDisplayDistance(100.0f);
 const char* const sHumanoid = "Humanoid";
 const float epsilonDisplacement = 0.000001f;
 const double epsilonDisplacementSqr = epsilonDisplacement * epsilonDisplacement;
-// UI SCRIPTING REPLICATE_ONLY These now fire client and server side, to allow for local animation keep these in sync with the Animator object. this is proxy interface to the Animator that is contained in Humanoid.
 namespace Reflection {
 //- template<> - EnumDesc<HUMAN::StateType>::EnumDesc() - :EnumDescriptor("HumanoidStateType") - { - STUB(0x7d000190); - }
 template<>
@@ -154,13 +149,10 @@ static const std::string& getAppendageString(size_t appendage, bool R15)
     else
     {
         RBXASSERT(!"Unknown appendage type");
-
         static std::string dummy;
         return dummy;
     }
 }
-
-// The members and their values are the constructor's stores, STUDIO 0x00823c60.
 // STUB: STUDIO 0x00823c60
 Humanoid::Humanoid()
 	: DescribedCreatable<Humanoid, Instance, sHumanoid>()
@@ -197,11 +189,9 @@ Humanoid::Humanoid()
 {
 	setName("Humanoid");
 }
-
 // STUB: PLAYER 0x006db720
 // STUB: STUDIO 0x0081e250
-Humanoid::~Humanoid()
-{
+Humanoid::~Humanoid() {
 	RBXASSERT(!currentState.get());
 	RBXASSERT(world==NULL);
 	FASTLOG1(FLog::ISteppedLifetime, "Humanoid destroyed - %p", this);
@@ -289,6 +279,56 @@ void Humanoid::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* 
 }
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // STUB: PLAYER 0x006d5fe0
 // STUB: STUDIO 0x0081af00
 bool Humanoid::getDead() const
@@ -350,13 +390,10 @@ void Humanoid::setHealthUi(float value)
 	STUB(0x7d0001d9);
 }
 
-
 void Humanoid::setMaxHealth(float value)
 {
 	STUB(0x7d0001d8);
 }
-
-
 void Humanoid::takeDamage(float value)		// honors explosions, forceFields, etc.
 {
 	RBX::PartInstance* tempTorso = getTorsoSlow();
@@ -366,13 +403,11 @@ void Humanoid::takeDamage(float value)		// honors explosions, forceFields, etc.
 		}
 	}
 }
-
 const Humanoid* Humanoid::getConstLocalHumanoidFromContext(const Instance* context)
 {
 	STUB(0x7d0001d7);
 	return 0;
 }
-
 Humanoid* Humanoid::getLocalHumanoidFromContext(Instance* context)
 {
 	if (ModelInstance* character = Network::Players::findLocalCharacter(context)) {
@@ -382,20 +417,16 @@ Humanoid* Humanoid::getLocalHumanoidFromContext(Instance* context)
 		return NULL;
 	}
 }
-
 PartInstance* Humanoid::getLocalHeadFromContext(Instance* context)
 {
 	ModelInstance* character = Network::Players::findLocalCharacter(context);
 	return getHeadFromCharacter(character);
 }
-
 const PartInstance* Humanoid::getConstLocalHeadFromContext(const Instance* context)
 {
 	STUB(0x7d0001d6);
 	return 0;
 }
-
-
 // FUNCTION: PLAYER 0x006de2a0
 // FUNCTION: STUDIO 0x00820aa0
 const PartInstance* Humanoid::getConstHeadFromCharacter(const ModelInstance* character)
@@ -404,13 +435,10 @@ const PartInstance* Humanoid::getConstHeadFromCharacter(const ModelInstance* cha
 				? Instance::fastDynamicCast<PartInstance>(character->findConstFirstChildByName("Head"))
 				: NULL;
 }
-
 PartInstance* Humanoid::getHeadFromCharacter(ModelInstance* character)
 {
 	return const_cast<PartInstance*>(getConstHeadFromCharacter(character));
 }
-
-
 Weld* Humanoid::getGrip(Instance* character)
 {
 	if (Humanoid* humanoid = modelIsCharacter(character))
@@ -422,7 +450,6 @@ Weld* Humanoid::getGrip(Instance* character)
 	}
 	return NULL;
 }
-
 shared_ptr<JointInstance> newJoint(bool animated)
 {
 	if (animated) {
@@ -435,22 +462,18 @@ shared_ptr<JointInstance> newJoint(bool animated)
 		return s;
 	}
 }
-
 void Humanoid::setRigType(HumanoidRigType type)
 {
 	STUB(0x7d0001d5);
 }
-
 static void createJoint(const std::string& jointName, Attachment& parentAttachment, Attachment& partForJointAttachment)
 {
 	STUB(0x7d0001d4);
 }
-
 void Humanoid::buildJointsFromAttachments(PartInstance* part, std::vector<PartInstance*>& characterParts)
 {
 	STUB(0x7d0001d3);
 }
-
 // Server side
 void Humanoid::buildJoints(RBX::DataModel* dm)
 {
@@ -459,7 +482,6 @@ void Humanoid::buildJoints(RBX::DataModel* dm)
 		Instance::propArchivable.setValue(status.get(), false);
 		status->setParent(this);
 	}
-
 	ModelInstance* character = getCharacterFromHumanoid(this);
 	RBXASSERT(character);
 	if (character)
@@ -1274,26 +1296,21 @@ void Humanoid::onAncestorChanged(const AncestorChanged& event)
 			onLocalHumanoidEnteringWorkspace();
 		}
 	}
-
     {
         fireHumanoidChanged(event.oldParent);
         fireHumanoidChanged(event.newParent);
     }
 }
-
 // STUB: PLAYER 0x006e2d80
 // STUB: STUDIO 0x008253a0
 void Humanoid::onLocalHumanoidEnteringWorkspace()
 {
 	// called when Humanoid enters workspace
 	Workspace* workspace = ServiceProvider::find<Workspace>(this);
-
 	RBXASSERT(workspace);
-
 	Humanoid *me = Humanoid::getLocalHumanoidFromContext(this);
 	if (this == me)
 	{
-		// 1.  Update camera subject
 		Camera::CameraType type = workspace->getCamera()->getCameraType();
 		if (type == Camera::CUSTOM_CAMERA || 
 			type == Camera::FOLLOW_CAMERA ||
@@ -1302,18 +1319,14 @@ void Humanoid::onLocalHumanoidEnteringWorkspace()
 		{
 			if (workspace->getCamera()->getCameraSubject() != this)	workspace->getCamera()->setCameraSubject(this);
 		}
-		
 		ownedByLocalPlayer = true;
 	}
 }
-
-
 void Humanoid::updateLocalSimulating()
 {
 	PartInstance* torso = this->getTorsoSlow();
 	Assembly* assembly = torso ? torso->getPartPrimitive()->getAssembly() : NULL;
 	bool movingAssembly = assembly ? !assembly->computeIsGrounded() : false;
-
 	if (!assembly) {
 		localSimulating = false;
 	}
@@ -1321,15 +1334,11 @@ void Humanoid::updateLocalSimulating()
 		localSimulating = !torso->computeNetworkOwnerIsSomeoneElse();
 	}
 }
-
 void Humanoid::onCFrameChangedFromReflection()
 {
 	if (currentState.get())
 		currentState->onCFrameChangedFromReflection();
 }
-
-
-// All humanoids client/server do this
 // STUB: PLAYER 0x006e3f10
 // STUB: STUDIO 0x008264b0
 void Humanoid::onStepped(const Stepped& event)
@@ -1338,61 +1347,39 @@ void Humanoid::onStepped(const Stepped& event)
     {
         return; // if this isn't a humanoid controlled by a player, only step every other step (aka long step)
     }
-
 	if (waitingForTorso() && !CheckTorso())
     {
 		return;   // sign, still waiting for torso
     }
-
     RBXPROFILER_SCOPE("Physics", "Humanoid::onStepped");
-
-	// 1. All Humanoids - update local walk mode variables
-	if (event.longStep)
-	{
+	if (event.longStep) {
 		stepWalkMode(event.gameStep);
 	}
-
 	updateLocalSimulating();
-
-	// 2. All Humanoids - nothing to do with local - simulate those in spatial region, otherwise "no-simulate" them
 	if (localSimulating || ownedByLocalPlayer) {
 		RBXASSERT(world);
 		RBXASSERT(currentState.get());
-		if (Instance::fastDynamicCast<ModelInstance>(getParent()))
-		{
+		if (Instance::fastDynamicCast<ModelInstance>(getParent())) {
 			G3D::Vector3 temp;
-			// The following RBXASSERT is just a way to get around the system to build this line on DEBUG build
-			// The expression will always evaluate to true as we are comapring temp == temp
-			// The return value of getTorsoFast()->getCoordinateFrame().translation is not bool & is Vector3.
 			RBXASSERT(getTorsoFast() ? ((temp = getTorsoFast()->getCoordinateFrame().translation) == temp) : true);
-
-			if (!ownedByLocalPlayer && !false)
-			{
-				if (event.longStep)
-				{
+			if (!ownedByLocalPlayer && !false) {
+				if (event.longStep) {
 					HUMAN::HumanoidState::simulate(currentState, Constants::longUiStepDt());		// may change state
 				}
 			}
-			else
-			{
+			else {
 				HUMAN::HumanoidState::simulate(currentState, event.gameStep);		// may change state
 			}
-
 			RBXASSERT(getTorsoFast() ? ((temp - getTorsoFast()->getCoordinateFrame().translation).length() < 10.0f) : true);
 		}
-
 		updateHadHealth();
-
 	}
-	else
-	{
-		if (world)
-		{
+	else {
+		if (world) {
 			RBXASSERT(currentState.get());
 			HUMAN::HumanoidState::noSimulate(currentState);							// may change currentState
 		}
 	}
-
 	if (world) 
 	{
 		RBXASSERT(currentState.get());
@@ -1729,6 +1716,71 @@ void Humanoid::setStateTransitionEnabled(HUMAN::StateType state, bool enabled)
 {
 	STUB(0x7d00023b);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // STUB: PLAYER 0x006df5c0
 // STUB: STUDIO 0x00821d70

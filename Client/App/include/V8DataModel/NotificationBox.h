@@ -7,6 +7,7 @@
 #pragma once
 
 #include "V8DataModel/GuiObject.h"
+#include "Util/HeartbeatInstance.h"
 
 namespace RBX {
 
@@ -14,11 +15,13 @@ namespace RBX {
 
 	class NotificationBox
 		: public DescribedCreatable<NotificationBox, GuiObject, sNotificationBox>
+		, public HeartbeatInstance
 	{
 	public:
 		NotificationBox();
+		/*override*/ void onHeartbeat(const Heartbeat& event);
 	private:
-		char unk_21c[0x18];	// 2013 size 0x234 (create<NotificationBox>, PLAYER 0x421ca0, STUDIO 0x4d1aa0); fields not decompiled
+		char unk_224[0x10];	// 2013 size 0x234 (create<NotificationBox>, PLAYER 0x421ca0, STUDIO 0x4d1aa0); fields not decompiled
 	};
 
 } // namespace RBX

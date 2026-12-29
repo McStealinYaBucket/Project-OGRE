@@ -1,7 +1,7 @@
 
 #pragma once
 
-#include "reflection/Property.h"
+#include "reflection/property.h"
 #include "reflection/Function.h"
 #include "reflection/YieldFunction.h"
 #include "Reflection/Event.h"

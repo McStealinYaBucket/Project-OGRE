@@ -17,7 +17,6 @@
 
 // Roblox Studio headers
 #include "RobloxNetworkAccessManager.h"
-
 RobloxNetworkReply::RobloxNetworkReply(QNetworkReply* pReply, bool followRedirections)
 	: m_pReply(pReply)
 	, m_childReply(NULL)

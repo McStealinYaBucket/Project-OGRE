@@ -10,11 +10,9 @@
 
 
 namespace RBX {
-
 IEquipable::IEquipable()
 {
 }
-
 IEquipable::~IEquipable()
 {
 	RBXASSERT(!weld);

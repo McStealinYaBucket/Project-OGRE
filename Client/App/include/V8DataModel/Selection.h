@@ -85,6 +85,14 @@ namespace RBX {
 				for (Instances::const_iterator it = instances->begin(); it != instances->end(); ++it)
 					addToSelection(it->get());
 		}
+		// STUB: STUDIO 0x0042acd0
+		template<class Iterator>
+		void setSelection(Iterator begin, Iterator end)
+		{
+			clearSelection();
+			for (; begin != end; ++begin)
+				addToSelection(begin->get());
+		}
 		void removeFromSelection(Instance* instance);
 		void removeFromSelection(const shared_ptr<Instance>& instance) { removeFromSelection(instance.get()); }
 

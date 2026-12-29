@@ -106,6 +106,20 @@
 #endif
 #include "ManageEmulationDeviceDialog.h"
 #include "FastLog.h"
+#include "V8DataModel/Commands.h"
+#include "V8DataModel/Selection.h"
+#include "Util/SoundService.h"
+#include "v8xml/SerializerV2.h"
+#include "v8xml/TextXmlParser.h"
+#include "v8xml/TextXmlWriter.h"
+#include <QDir>
+#include <QFileInfo>
+#include <QMap>
+#include <QTimer>
+#include <fstream>
+#include <sstream>
+FASTFLAG(StudioPublishSaveSeparation)
+FASTFLAGVARIABLE(StudioUseBinaryFormatForPlay, false)
 LOGGROUP(Verbs)
 
 FASTFLAG(PrefetchResourcesEnabled)
@@ -351,9 +365,27 @@ CopyVerb::CopyVerb(RBX::DataModel* dataModel)
 : EditSelectionVerb("Copy", dataModel)
 {}
 
+// STUB: STUDIO 0x004634a0
 void CopyVerb::doIt(RBX::IDataState*)
 {
-	STUB(0x7d000062);
+	QClipboard* pClipboard = QApplication::clipboard();
+	pClipboard->clear();
+
+	RBX::Selection* pSelection = RBX::ServiceProvider::create<RBX::Selection>(dataModel);
+	XmlElement* pRoot = SerializerV2::newRootElement();
+	if (!pSelection || !pRoot)
+		return;
+
+	RBX::AddSelectionToRoot(pRoot, pSelection, RBX::EngineCreator);
+
+	std::ostringstream stream;
+	TextXmlWriter machine(stream);
+	machine.serialize(pRoot);
+	delete pRoot;
+
+	QMimeData* pMimeData = new QMimeData;
+	pMimeData->setData(sRobloxMimeType, stream.str().c_str());
+	pClipboard->setMimeData(pMimeData);
 }
 
 PasteVerb::PasteVerb(RBX::DataModel* dataModel, bool pasteInto)
@@ -390,69 +422,68 @@ bool PasteVerb::isPasteInfoAvailable() const
 	return false;
 }
 
+// STUB: STUDIO 0x00463950
 void PasteVerb::doIt(RBX::IDataState* dataState)
 {
-	shared_ptr<RBX::Instances> itemsToPaste(new Instances);
-	createInstancesFromClipboard(itemsToPaste);
+	if (RBX::Network::Players::isNetworkClient(m_pDataModel))
+		return;
 
-	if (itemsToPaste->empty())
+	RBX::Instances itemsToPaste;
+	createInstancesFromClipboard(itemsToPaste);
+	if (itemsToPaste.empty())
 		return;
 
 	insertInstancesIntoParent(itemsToPaste);
-
-	// Save Undo/Redo state
-	{
-		DataModel::LegacyLock lock(m_pDataModel, DataModelJob::Write);
-		RBX::ChangeHistoryService::requestWaypoint(getName().c_str(), m_pDataModel);
-	}
-
+	RBX::ChangeHistoryService::requestWaypoint(getName().c_str(), m_pDataModel);
 	dataState->setDirty(true);
 }
 
-void PasteVerb::createInstancesFromClipboard(shared_ptr<RBX::Instances> itemsToPaste)
+// STUB: STUDIO 0x00463a20
+void PasteVerb::createInstancesFromClipboard(RBX::Instances& itemsToPaste)
 {
-	STUB(0x7d000061);
+	QClipboard* pClipboard = QApplication::clipboard();
+	const QMimeData* pMimeData = pClipboard->mimeData();
+	if (!pMimeData || !pMimeData->hasFormat(sRobloxMimeType))
+		return;
+
+	QString data(pMimeData->data(sRobloxMimeType));
+	try
+	{
+		std::istringstream stream(data.toStdString());
+		TextXmlParser machine(stream.rdbuf());
+		std::auto_ptr<XmlElement> root(machine.parse());
+
+		SerializerV2 serializer;
+		serializer.loadInstancesFromText(root.get(), itemsToPaste);
+	}
+	catch (std::exception&)
+	{
+		pClipboard->clear();
+	}
 }
 
-void PasteVerb::insertInstancesIntoParent(shared_ptr<RBX::Instances> itemsToPaste)
+// STUB: STUDIO 0x00463c10
+void PasteVerb::insertInstancesIntoParent(RBX::Instances& itemsToPaste)
 {
 	RBX::Selection* pSelection = RBX::ServiceProvider::create<RBX::Selection>(m_pDataModel);
 	if (!pSelection)
 		return;
 
-	shared_ptr<RBX::Instance> sel = pSelection->front();
-	RBX::Instance* pParentInstance;
-
-	bool isDecal = false;
-
-	isDecal = itemsToPaste->size() == 1 && RBX::Instance::fastSharedDynamicCast<RBX::Decal>(*itemsToPaste->begin());
-
-	if (pSelection->size()!=1 || (isDecal && !m_bPasteInto))
-		pParentInstance = m_pDataModel->getWorkspace();
-	else
-		pParentInstance = m_bPasteInto || !sel->getParent() || !sel->getParent()->getParent() ? sel.get() : sel->getParent();
-
+	RBX::Instance* pParentInstance = (m_bPasteInto && pSelection->size() == 1)
+		? pSelection->front().get()
+		: m_pDataModel->getWorkspace();
 	if (!pParentInstance)
 		return;
 
-	//insert items into appropriate parent
-	RBX::InsertMode insertMode = m_bPasteInto ? RBX::INSERT_TO_TREE : RBX::INSERT_TO_3D_VIEW;
-	if (isDecal)
-		insertMode = RBX::INSERT_TO_TREE;
-
-	m_pDataModel->getWorkspace()->insertPasteInstances(*itemsToPaste, pParentInstance, insertMode, RBX::SUPPRESS_PROMPTS);
-	pSelection->setSelection(itemsToPaste);
+	m_pDataModel->getWorkspace()->insertPasteInstances(
+		itemsToPaste,
+		pParentInstance,
+		m_bPasteInto ? RBX::INSERT_TO_TREE : RBX::INSERT_TO_3D_VIEW,
+		RBX::SUPPRESS_PROMPTS);
+	pSelection->setSelection(itemsToPaste.begin(), itemsToPaste.end());
 }
 
-void PasteVerb::createInstancesFromClipboardDep(RBX::Instances& itemsToPaste)
-{
-	STUB(0x7d000060);
-}
 
-void PasteVerb::insertInstancesIntoParentDep(RBX::Instances& itemsToPaste)
-{
-	STUB(0x7d00005f);
-}
 
 
 
@@ -576,6 +607,15 @@ std::string RedoVerb::getText() const
 	return std::string("Redo " + name);
 }
 
+// Documents/ROBLOX, made if it is missing.
+// STUB: STUDIO 0x0045e230
+static QString getDefaultSavePath()
+{
+	const QString documents = QDesktopServices::storageLocation(QDesktopServices::DocumentsLocation);
+	QDir(documents).mkdir("ROBLOX");
+	return documents + "/ROBLOX";
+}
+
 InsertModelVerb::InsertModelVerb(RBX::VerbContainer* pVerbContainer, bool insertInto)
 : Verb(pVerbContainer, insertInto ? "InsertIntoFromFileVerb" :"InsertModelVerb")
 , m_pDataModel(dynamic_cast<RBX::DataModel*>(pVerbContainer))
@@ -587,9 +627,30 @@ void InsertModelVerb::doIt(RBX::IDataState*)
 	insertModel();
 }
 
+// STUB: STUDIO 0x00464400
 void InsertModelVerb::insertModel()
 {
-	STUB(0x7d00005e);
+	RobloxSettings settings;
+	QString lastDirectory = settings.value("rbxm_last_directory").toString();
+	if (lastDirectory.isEmpty())
+		lastDirectory = getDefaultSavePath();
+
+	const QString title = m_bInsertInto ? QObject::tr("Open file to Insert") : QObject::tr("Open Roblox Model");
+	const QString filters = m_bInsertInto
+		? QObject::tr("Roblox Model Files (*.rbxm);;Scripts (*.rbxs *.lua *.txt)")
+		: QObject::tr("Roblox Model Files (*.rbxm)");
+
+	const QString fileName = QFileDialog::getOpenFileName(
+		&UpdateUIManager::Instance().getMainWindow(), title, lastDirectory, filters);
+	if (fileName.isEmpty())
+		return;
+
+	if (fileName.endsWith("rbxm", Qt::CaseInsensitive))
+		StudioUtilities::insertModel(fileName, m_bInsertInto, RBX::shared_from(m_pDataModel));
+	else
+		StudioUtilities::insertScript(RBX::shared_from(m_pDataModel), fileName);
+
+	settings.setValue("rbxm_last_directory", QFileInfo(fileName).absolutePath());
 }
 
 SelectionSaveToFileVerb::SelectionSaveToFileVerb(RBX::VerbContainer* pVerbContainer)
@@ -602,9 +663,70 @@ void SelectionSaveToFileVerb::doIt(RBX::IDataState*)
 	saveToFile();
 }
 
+// STUB: STUDIO 0x004648f0
 void SelectionSaveToFileVerb::saveToFile()
 {
-	STUB(0x7d00005d);
+	RobloxSettings settings;
+	QString lastDirectory = settings.value("rbxm_last_directory").toString();
+	if (lastDirectory.isEmpty())
+		lastDirectory = getDefaultSavePath();
+
+	QString filters("Roblox Model Files (*.rbxm)");
+
+	RBX::Selection* pSelection = RBX::ServiceProvider::create<RBX::Selection>(m_pDataModel);
+	const bool isScript = pSelection && pSelection->size() == 1
+		&& RBX::Instance::fastDynamicCast<RBX::Script>(pSelection->front().get());
+	if (isScript)
+	{
+		lastDirectory.append("/");
+		lastDirectory.append(pSelection->front()->getName().c_str());
+		if (pSelection->front()->numChildren() == 0)
+		{
+			filters = "Roblox Files (*.lua *.rbxm)";
+			lastDirectory.append(".lua");
+		}
+		else
+		{
+			filters = "Roblox Files (*.rbxm *.lua)";
+			lastDirectory.append(".rbxm");
+		}
+	}
+
+	const QString fileName = QFileDialog::getSaveFileName(
+		&UpdateUIManager::Instance().getMainWindow(), "Save As", lastDirectory, filters);
+	if (fileName.isEmpty())
+		return;
+
+	if (fileName.endsWith(".rbxm", Qt::CaseInsensitive))
+	{
+		std::ofstream stream;
+		stream.open(fileName.toAscii(), std::ios_base::out | std::ios_base::binary);
+
+		RBX::DataModel::LegacyLock lock(m_pDataModel, RBX::DataModelJob::Write);
+		TextXmlWriter machine(stream);
+		std::auto_ptr<XmlElement> root(writeSelection());
+		UpdateUIManager::Instance().waitForLongProcess(
+			"Saving",
+			boost::bind(&TextXmlWriter::serialize, &machine, root.get()));
+	}
+	else
+	{
+		QString code;
+		{
+			RBX::DataModel::LegacyLock lock(m_pDataModel, RBX::DataModelJob::Write);
+			if (shared_ptr<RBX::Script> script = RBX::Instance::fastSharedDynamicCast<RBX::Script>(pSelection->front()))
+				code = script->getEmbeddedCodeSafe().getStringForImmediateUse().c_str();	// 2013 also reads linked code through ContentProvider
+		}
+
+		QFile file(fileName);
+		if (!code.isEmpty() && file.open(QIODevice::WriteOnly | QIODevice::Text))
+		{
+			QTextStream stream(&file);
+			stream << code;
+		}
+	}
+
+	settings.setValue("rbxm_last_directory", QFileInfo(fileName).absolutePath());
 }
 
 bool SelectionSaveToFileVerb::isEnabled() const
@@ -613,12 +735,14 @@ bool SelectionSaveToFileVerb::isEnabled() const
 	return (pSelection && (pSelection->size() > 0));
 }
 
+// STUB: STUDIO 0x00465270
 std::auto_ptr<XmlElement> SelectionSaveToFileVerb::writeSelection()
 {
-	STUB(0x7d00005c);
-	return std::auto_ptr<XmlElement>();
+	std::auto_ptr<XmlElement> root(SerializerV2::newRootElement());
+	RBX::DataModel::LegacyLock lock(m_pDataModel, RBX::DataModelJob::Write);
+	RBX::AddSelectionToRoot(root.get(), RBX::ServiceProvider::create<RBX::Selection>(m_pDataModel->getWorkspace()), RBX::EngineCreator);
+	return root;
 }
-
 PublishToRobloxAsVerb::PublishToRobloxAsVerb(RBX::VerbContainer* pVerbContainer, RobloxMainWindow* mainWnd)
 : Verb(pVerbContainer, "PublishToRobloxAsVerb")
 , m_pDataModel(dynamic_cast<RBX::DataModel*>(pVerbContainer))
@@ -626,27 +750,22 @@ PublishToRobloxAsVerb::PublishToRobloxAsVerb(RBX::VerbContainer* pVerbContainer,
 , m_dlg(NULL)
 {
 }
-
 PublishToRobloxAsVerb::~PublishToRobloxAsVerb()
 {
 	if (m_dlg)
         delete m_dlg;
 }
-
 bool PublishToRobloxAsVerb::isEnabled() const
 {
 	return true;
 }
-
 void PublishToRobloxAsVerb::initDialog()
 {
 	static QMutex mutex;
-
 	mutex.lock();
 	try
 	{
-		QString initialUrl = QString("%1/IDE/publishas").arg(RobloxSettings::getBaseURL());
-
+		QString initialUrl = QString("%1/IDE/Upload.aspx").arg(RobloxSettings::getBaseURL());
 		if (!m_dlg)
         {
 			m_dlg = new WebDialog(m_pMainWindow, initialUrl, m_pDataModel);
@@ -661,31 +780,37 @@ void PublishToRobloxAsVerb::initDialog()
 	}
 	mutex.unlock();
 }
-
+// STUB: STUDIO 0x004655f0
 void PublishToRobloxAsVerb::doIt(RBX::IDataState*)
 {
 	// autosave before we publish just in case
-    RobloxDocManager::Instance().getPlayDoc()->autoSave(true);
+	RobloxDocManager::Instance().getPlayDoc()->autoSave(true);
 
-	RobloxMainWindow::sendCounterEvent("QTStudio_IntendPublish");
+	RobloxMainWindow::sendCounterEvent("QTStudio_IntendPublish", true);
 
-	if (!StudioUtilities::checkNetworkAndUserAuthentication())
+	if (!StudioUtilities::isConnectedToNetwork())
+	{
+		QMessageBox::information(
+			m_pMainWindow,
+			QObject::tr("Publish to Roblox"),
+			QObject::tr("Feature not available in offline mode.\nPlease check internet connection and restart Roblox."),
+			QMessageBox::Ok, QMessageBox::Ok);
 		return;
+	}
 
 	RBX::DataModel::LegacyLock lock(m_pDataModel, RBX::DataModelJob::Write);
-
 	if (FFlag::PrefetchResourcesEnabled)
+	{
 		initDialog();
+	}
 	else
 	{
-		// "http://www.roblox.com/IDE/Upload.aspx"
-		QString initialUrl = QString("%1/IDE/Upload.aspx").arg(RobloxSettings::getBaseURL());
-
+		const QString initialUrl = QString("%1/IDE/Upload.aspx").arg(RobloxSettings::getBaseURL());
 		if (!m_dlg)
-        {
+		{
 			m_dlg = new WebDialog(m_pMainWindow, initialUrl, m_pDataModel);
-            m_dlg->setMinimumSize( FInt::StudioWebDialogMinimumWidth, FInt::StudioWebDialogMinimumHeight);
-        }
+			m_dlg->setMinimumSize(FInt::StudioWebDialogMinimumWidth, FInt::StudioWebDialogMinimumHeight);
+		}
 		else
 			m_dlg->load(initialUrl);
 	}
@@ -694,48 +819,41 @@ void PublishToRobloxAsVerb::doIt(RBX::IDataState*)
 	m_dlg->raise();
 	m_dlg->activateWindow();
 }
-
 QDialog* PublishToRobloxAsVerb::getPublishDialog()
 { 
 	return qobject_cast<QDialog*>(m_dlg); 
 }
-
 ///////////////////////////////////////////////////////////////////////////////////////////////////////
 // Bind fn for Publish Selection to Roblox
 static void AnimationResponse(std::string* response, std::exception*, shared_ptr<RBX::Animation> animation)
 {
 	STUB(0x7d00005b);
 }
-
+// STUB: STUDIO 0x004659f0
 static void SaveDecalAssetId(shared_ptr<RBX::Decal> decal, std::string assetId)
 {
-	STUB(0x7d00005a);
+	decal->setTexture(RBX::TextureId(assetId));
 }
-
+// STUB: STUDIO 0x00465a90
 static void SaveMeshMeshId(shared_ptr<RBX::SpecialShape> mesh, std::string assetId)
 {
-	STUB(0x7d000059);
+	mesh->setMeshId(RBX::MeshId(assetId));
 }
-
+// STUB: STUDIO 0x00465b50
 static void SaveMeshTextureId(shared_ptr<RBX::SpecialShape> mesh, std::string assetId)
 {
-	STUB(0x7d000058);
+	mesh->setTextureId(RBX::TextureId(assetId));
 }
-
 static void PostSaveHelper(boost::function<void(std::string)> saveFunction, std::string assetId)
 {
 	saveFunction(assetId);
 }
-
 static void PostFromContentProvider(RBX::AsyncHttpQueue::RequestResult result, std::istream* stream,
 									int type, std::string name, weak_ptr<RBX::DataModel> weakDataModel, boost::function<void(std::string)> saveFunction)
 {
 	STUB(0x7d000057);
 }
-
-
 /////////////////////////////////////////////////////////////////////////////////////////////////////
-
 PublishSelectionToRobloxVerb::PublishSelectionToRobloxVerb(RBX::VerbContainer* pVerbContainer, RobloxMainWindow* mainWnd)
 : Verb(pVerbContainer, "PublishSelectionToRobloxVerb")
 , m_pDataModel(dynamic_cast<RBX::DataModel*>(pVerbContainer))
@@ -743,533 +861,94 @@ PublishSelectionToRobloxVerb::PublishSelectionToRobloxVerb(RBX::VerbContainer* p
 , m_dlg(NULL)
 {
 }
-
 PublishSelectionToRobloxVerb::~PublishSelectionToRobloxVerb()
 {
     if (m_dlg)
 		delete m_dlg;
 }
-
 bool PublishSelectionToRobloxVerb::isEnabled() const
 {
 	RBX::Selection* pSelection = RBX::ServiceProvider::create<RBX::Selection>(m_pDataModel);
 	return (pSelection && (pSelection->size() > 0));
 }
-
 void PublishSelectionToRobloxVerb::doIt(RBX::IDataState*)
 {
 	STUB(0x7d000056);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 PlaySoloVerb::PlaySoloVerb(RBX::VerbContainer* pVerbContainer)
 : Verb(pVerbContainer, "PlaySoloVerb")
 , m_pDataModel(dynamic_cast<RBX::DataModel*>(pVerbContainer))
 {
 }
-
+// STUB: STUDIO 0x00467070
 void PlaySoloVerb::doIt(RBX::IDataState*)
 {
-	// These should instead come from the Settings infra, once it is ready to go to the temp location
-	QString fileSaveLocation = QString("%1/visit.rbxl").arg(RobloxSettings::getTempLocation());
+	const QString fileSaveLocation = QString("%1/visit.rbxl").arg(RobloxSettings::getTempLocation());
+
 	QString errorMessage;
+	if (!StudioSerializerHelper::saveAs(fileSaveLocation, "Play Solo", false, FFlag::StudioUseBinaryFormatForPlay, m_pDataModel, errorMessage))
+	{
+		QMessageBox::critical(&UpdateUIManager::Instance().getMainWindow(), "Play Solo - Save Failure", errorMessage);
+		return;
+	}
 
-	// Remove debug data file, before starting new process
-	if (FFlag::LuaDebugger)
-		QFile::remove(StudioUtilities::getDebugInfoFile(fileSaveLocation));
-
-    if ( !StudioSerializerHelper::saveAs(fileSaveLocation,"Play Solo",false,true,m_pDataModel,errorMessage,true) )
-    {
-        QMessageBox::critical(
-            &UpdateUIManager::Instance().getMainWindow(),
-            "Play Solo - Save Failure",
-            errorMessage );
-        return;
-    }
-
-	// loadfile('http://www.roblox.com/game/visit.ashx')()
-	QString script;
-	script = QString("loadfile(\"%1/game/visit.ashx?IsPlaySolo=1&placeId=%2&universeId=%3\")()\n")
-		.arg(RobloxSettings::getBaseURL())
-		.arg(m_pDataModel->getPlaceID())
-		.arg(m_pDataModel->getUniverseId());
+	const QString script = QString("loadfile(\"%1/game/visit.ashx\")()\n").arg(RobloxSettings::getBaseURL());
 	RobloxApplicationManager::instance().createNewStudioInstance(script, fileSaveLocation, true, true);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 StartServerVerb::StartServerVerb(RBX::VerbContainer* pVerbContainer)
 : Verb(pVerbContainer, "StartServerVerb")
 , m_pDataModel(dynamic_cast<RBX::DataModel*>(pVerbContainer))
 {
 }
-
+// STUB: STUDIO 0x00467310
 void StartServerVerb::doIt(RBX::IDataState*)
 {
-	// These should instead come from the Settings infra, once it is ready to go to the temp location
-	QString fileSaveLocation = QString("%1/server.rbxl").arg(RobloxSettings::getTempLocation());
+	const QString fileSaveLocation = QString("%1/server.rbxl").arg(RobloxSettings::getTempLocation());
+
 	QString errorMessage;
+	if (!StudioSerializerHelper::saveAs(fileSaveLocation, "Start Server", false, FFlag::StudioUseBinaryFormatForPlay, m_pDataModel, errorMessage))
+	{
+		QMessageBox::critical(&UpdateUIManager::Instance().getMainWindow(), "Start Server Failure", errorMessage);
+		return;
+	}
 
-    if ( !StudioSerializerHelper::saveAs(fileSaveLocation,"Start Server",false,true,m_pDataModel,errorMessage,true) )
-    {
-        QMessageBox::critical(
-            &UpdateUIManager::Instance().getMainWindow(),
-            "Start Server Failure",
-            errorMessage );
-        return;
-    }
-
-	// loadfile('http://www.roblox.com/game/gameserver.ashx')(<placeid>, 53640)
-	QString script;
-	script = QString(
-		"loadfile(\"%1/game/gameserver.ashx\")("
-		"%2, 53640, nil, nil, nil, "
-		"\"%1\", nil, nil, nil, nil, "
-		"nil, nil, nil, nil, nil, "
-		"nil, nil, %3)\n")
-		.arg(::trim_trailing_slashes(RobloxSettings::getBaseURL().toStdString()).c_str())
-		.arg(m_pDataModel->getPlaceID())
-		.arg(m_pDataModel->getUniverseId());
-
-	if (RobloxIDEDoc::isEditMode(m_pDataModel) || RobloxIDEDoc::getIsCloudEditSession())
-		RobloxApplicationManager::instance().createNewStudioInstance(script, fileSaveLocation, true, false);
+	const QString script = QString("loadfile(\"%1/game/gameserver.ashx\")(0, 53640)\n").arg(RobloxSettings::getBaseURL());
+	RobloxApplicationManager::instance().createNewStudioInstance(script, fileSaveLocation, true, false);
 }
-
-
 StartPlayerVerb::StartPlayerVerb(RBX::VerbContainer* pVerbContainer)
 : Verb(pVerbContainer, "StartPlayerVerb")
 , m_pDataModel(dynamic_cast<RBX::DataModel*>(pVerbContainer))
 {
 }
-
+// STUB: STUDIO 0x004675b0
 void StartPlayerVerb::doIt(RBX::IDataState*)
 {
-    // loadfile('http://www.roblox.com//game/join.ashx?UserID=0&serverPort=53640')()
-	QString script;
-	script = QString("loadfile(\"%1/game/join.ashx?UserID=0&serverPort=53640&universeId=%2\")()\n")
-		.arg(RobloxSettings::getBaseURL())
-		.arg(m_pDataModel->getUniverseId());
-	
-	if (RobloxIDEDoc::getIsCloudEditSession() || (!RBX::Network::Players::clientIsPresent(m_pDataModel) && !RBX::Network::Players::findConstLocalPlayer(m_pDataModel)))
-		RobloxApplicationManager::instance().createNewStudioInstance(script,QString::null,true,true);
+	const QString script = QString("loadfile(\"%1/game/join.ashx?UserID=0&serverPort=53640\")()\n").arg(RobloxSettings::getBaseURL());
+	RobloxApplicationManager::instance().createNewStudioInstance(script, QString::null, true, true);
 }
-
-
 ToggleFullscreenVerb::ToggleFullscreenVerb(RBX::VerbContainer* container) :
 Verb(container, "ToggleFullScreen")
 {
 }
-
 void ToggleFullscreenVerb::doIt(RBX::IDataState*)
 {
 	QAction& action = UpdateUIManager::Instance().getMainWindow().fullScreenAction();
 	bool checkedState = action.isChecked();
-
 	QMetaObject::invokeMethod(
         &action,
         "setChecked",
         Qt::QueuedConnection,
         Q_ARG(bool,!checkedState) );
 }
-
 bool ToggleFullscreenVerb::isEnabled() const
 {
 	return true;
 }
-
 ShutdownClientVerb::ShutdownClientVerb(RBX::VerbContainer* container, IRobloxDoc *pDoc)
 : Verb(container, "ShutdownClient")
 , m_pIDEDoc(pDoc)
 {
 }
-
 void ShutdownClientVerb::doIt(RBX::IDataState*)
 {
 	RobloxMainWindow *pMainWindow = &UpdateUIManager::Instance().getMainWindow();
@@ -1281,13 +960,11 @@ void ShutdownClientVerb::doIt(RBX::IDataState*)
             Qt::QueuedConnection );
 	}
 }
-
 ShutdownClientAndSaveVerb::ShutdownClientAndSaveVerb(RBX::VerbContainer* container, IRobloxDoc *pDoc)
     : Verb(container,"ShutdownClientAndSave"),
       m_pIDEDoc(pDoc)
 {
 }
-
 void ShutdownClientAndSaveVerb::doIt(RBX::IDataState*)
 {
 	RobloxMainWindow* pMainWindow = &UpdateUIManager::Instance().getMainWindow();
@@ -1299,13 +976,11 @@ void ShutdownClientAndSaveVerb::doIt(RBX::IDataState*)
             Qt::QueuedConnection );
 	}
 }
-
 LeaveGameVerb::LeaveGameVerb(RBX::VerbContainer* container, IRobloxDoc *pDoc)
 : Verb(container, "Exit")
 , m_pIDEDoc(pDoc)
 {
 }
-
 void LeaveGameVerb::doIt(RBX::IDataState*)
 {
 	if ( RobloxDocManager::Instance().getPlayDoc() )
@@ -1314,8 +989,6 @@ void LeaveGameVerb::doIt(RBX::IDataState*)
 		QMetaObject::invokeMethod(&mainWindow,"closePlayDoc",Qt::QueuedConnection);
 	}
 }
-
-
 ToggleAxisWidgetVerb::ToggleAxisWidgetVerb(RBX::DataModel* dataModel)
 : RBX::Verb(dataModel,"ToggleAxisWidget")
 , m_pDataModel(dataModel)
@@ -1324,7 +997,6 @@ ToggleAxisWidgetVerb::ToggleAxisWidgetVerb(RBX::DataModel* dataModel)
 	if (pWorkspace)
 		pWorkspace->setShowAxisWidget(UpdateUIManager::Instance().get3DAxisEnabled());
 }
-
 void ToggleAxisWidgetVerb::doIt(RBX::IDataState*)
 {
 	RBX::Workspace* pWorkspace = m_pDataModel->getWorkspace();
@@ -1335,7 +1007,6 @@ void ToggleAxisWidgetVerb::doIt(RBX::IDataState*)
 		UpdateUIManager::Instance().set3DAxisEnabled(newValue);
 	}
 }
-
 bool ToggleAxisWidgetVerb::isChecked() const
 {
 	RBX::Workspace* pWorkspace = m_pDataModel->getWorkspace();
@@ -1343,7 +1014,6 @@ bool ToggleAxisWidgetVerb::isChecked() const
 		return pWorkspace->getShowAxisWidget();
 	return false;
 }
-
 Toggle3DGridVerb::Toggle3DGridVerb(RBX::DataModel* dataModel)
 : RBX::Verb(dataModel,"Toggle3DGrid")
 , m_pDataModel(dataModel)
@@ -1352,7 +1022,6 @@ Toggle3DGridVerb::Toggle3DGridVerb(RBX::DataModel* dataModel)
 	if(workspace)
 		workspace->setShow3DGrid(UpdateUIManager::Instance().get3DGridEnabled());
 }
-
 void Toggle3DGridVerb::doIt(RBX::IDataState*)
 {
 	RBX::Workspace* pWorkspace = m_pDataModel->getWorkspace();
@@ -1363,13 +1032,11 @@ void Toggle3DGridVerb::doIt(RBX::IDataState*)
 		UpdateUIManager::Instance().set3DGridEnabled(newValue);
 	}
 }
-
 bool Toggle3DGridVerb::isEnabled() const
 {
 	RBX::Network::Player* pLocalPlayer = RBX::Network::Players::findLocalPlayer(m_pDataModel);
-	return RobloxIDEDoc::getIsCloudEditSession() || (pLocalPlayer == NULL);
+	return (pLocalPlayer == NULL);
 }
-
 bool Toggle3DGridVerb::isChecked() const
 {
 	if (isEnabled())
@@ -1380,81 +1047,20 @@ bool Toggle3DGridVerb::isChecked() const
 	}
 	return false;
 }
-
 ToggleCollisionCheckVerb::ToggleCollisionCheckVerb(RBX::DataModel* dataModel)
 : RBX::Verb(dataModel,"ToggleCollisionCheckVerb")
 {
 	RobloxSettings settings;
 	RBX::AdvArrowTool::advCollisionCheckMode = settings.value(sCollisionToggleModeSetting, true).toBool();
 }
-
 void ToggleCollisionCheckVerb::doIt(RBX::IDataState* dataState)
 {
 	RBX::AdvArrowTool::advCollisionCheckMode = !RBX::AdvArrowTool::advCollisionCheckMode;
-
 	RobloxSettings settings;
 	settings.setValue(sCollisionToggleModeSetting,RBX::AdvArrowTool::advCollisionCheckMode);
 }
-
 bool ToggleCollisionCheckVerb::isChecked() const
 { return RBX::AdvArrowTool::advCollisionCheckMode; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ScreenshotVerb::ScreenshotVerb(RBX::DataModel* dataModel)
 : RBX::Verb(dataModel,"Screenshot")
 , m_spDataModel(shared_from(dataModel))
@@ -1462,7 +1068,6 @@ ScreenshotVerb::ScreenshotVerb(RBX::DataModel* dataModel)
 	reconnectScreenshotSignal();
 	m_spDataModel->screenshotUploadSignal.connect(boost::bind(&ScreenshotVerb::onUploadSignal, this, _1));
 }
-
 void ScreenshotVerb::doIt(RBX::IDataState* dataState)
 {
 	if (m_spDataModel)
@@ -1471,15 +1076,12 @@ void ScreenshotVerb::doIt(RBX::IDataState* dataState)
 								  RBX::DataModelJob::Write );
 	}
 }
-
 bool ScreenshotVerb::isEnabled() const
 {	return !StudioUtilities::isScreenShotUploading(); }
-
 void ScreenshotVerb::onScreenshotFinished(const std::string &fileName)
 {
     if (!m_spDataModel)
         return;
-
 	RBXASSERT(!fileName.empty());
 
 	showMessage(m_spDataModel, "Screenshot saved");
@@ -1603,9 +1205,16 @@ bool RecordToggleVerb::isChecked() const
 bool RecordToggleVerb::isSelected() const
 {	return isRecording(); }
 
+// STUB: STUDIO 0x00469310
 void RecordToggleVerb::startRecording()
 {
-	STUB(0x7d0001ae);
+	RBX::Soundscape::SoundService* pSoundService = RBX::ServiceProvider::create<RBX::Soundscape::SoundService>(m_pDataModel);
+	RBXASSERT(pSoundService);
+
+	m_pVideoControl->startRecording(pSoundService);
+	StudioUtilities::setVideoFileName(m_pVideoControl->getFileName());
+	RBX::GameSettings::singleton().videoRecordingSignal(true);
+	m_bIsBusy = false;
 }
 
 void RecordToggleVerb::stopRecording(bool showUploadDialog)
@@ -1628,6 +1237,7 @@ void RecordToggleVerb::stopRecording(bool showUploadDialog)
 bool RecordToggleVerb::isRecording() const
 { return m_pVideoControl->isVideoRecording(); }
 
+// STUB: STUDIO 0x00469460
 void RecordToggleVerb::doIt(RBX::IDataState*)
 {
 	if (m_bIsBusy)
@@ -1637,15 +1247,20 @@ void RecordToggleVerb::doIt(RBX::IDataState*)
 	if (m_pVideoControl->isVideoRecording())
 	{
 		m_job = boost::bind(&RecordToggleVerb::stopRecording, this, true);
-		m_jobWait.Set();
-		m_jobDone.Wait();
 	}
 	else
 	{
-        m_job = boost::bind(&RecordToggleVerb::startRecording, this);
-        m_jobWait.Set();
-        m_jobDone.Wait();
-    }
+		if (CRenderSettingsItem::singleton().getGraphicsMode() != RBX::CRenderSettings::AutoGraphicsMode
+			&& CRenderSettingsItem::singleton().getGraphicsMode() != RBX::CRenderSettings::Direct3D9)
+		{
+			QTimer::singleShot(0, this, SLOT(recordingNotSupported()));
+			return;
+		}
+		m_job = boost::bind(&RecordToggleVerb::startRecording, this);
+	}
+
+	m_jobWait.Set();
+	m_jobDone.Wait();
 }
 
 void RecordToggleVerb::uploadVideo()
@@ -1725,23 +1340,109 @@ void PublishToRobloxVerb::onEventPublishingFinished()
 	m_bIsPublishInProcess = false;
 }
 
-void PublishToRobloxVerb::doIt(RBX::IDataState* dataState )
+// Partial: the log in check 2013 makes first (AuthenticationHelper, 10 s) and its failure message are not written.
+// STUB: STUDIO 0x00469990
+void PublishToRobloxVerb::doIt(RBX::IDataState* dataState)
 {
-	STUB(0x7d00012c);
+	RobloxDocManager::Instance().getPlayDoc()->autoSave(true);
+
+	RBX::Visit* pVisit = RBX::ServiceProvider::find<RBX::Visit>(m_pDataModel);
+	if (!pVisit || pVisit->getUploadUrl().empty())
+		throw RBX::runtime_error("Cannot publish without a visit script!");
+
+	publishingMutex.lock();
+	if (m_bIsPublishInProcess)
+	{
+		publishingMutex.unlock();
+		return;
+	}
+	m_bIsPublishInProcess = true;
+	publishingMutex.unlock();
+
+	bool isError;
+	QString errorTitle;
+	QString errorText;
+	UpdateUIManager::Instance().waitForLongProcess(
+		"Publishing",
+		boost::bind(&PublishToRobloxVerb::save, this, RBX::ContentId(pVisit->getUploadUrl()), &isError, &errorTitle, &errorText));
+
+	if (isError)
+	{
+		QMessageBox::critical(m_pMainWindow, errorTitle, errorText);
+		throw RBX::runtime_error(qPrintable(QString(errorText)));
+	}
+
+	if (FFlag::StudioPublishSaveSeparation && !RobloxDocManager::Instance().getPlayDoc()->isLocalDoc())
+		m_pDataModel->setDirty(false);
 }
 
 bool PublishToRobloxVerb::isEnabled() const
 {
-	return RobloxIDEDoc::getIsCloudEditSession() ||
-		(!m_bIsPublishInProcess && m_pDataModel && RBX::ServiceProvider::find<RBX::Visit>(m_pDataModel) && RBX::DataModel::canSave(m_pDataModel));
+	return (!m_bIsPublishInProcess && m_pDataModel && RBX::ServiceProvider::find<RBX::Visit>(m_pDataModel) && RBX::DataModel::canSave(m_pDataModel));
 }
 
+// The web site answers a refused upload with {title:...,error:...}; both reach the caller's message box.
+// STUB: STUDIO 0x00469d60
 void PublishToRobloxVerb::save(RBX::ContentId contentID,bool* outError,QString* outErrorTitle,QString* outErrorText)
 {
-	STUB(0x7d00012b);
+	RBXASSERT(outError);
+	RBXASSERT(outErrorTitle);
+	RBXASSERT(outErrorText);
+
+	*outError = true;
+	*outErrorTitle = "Failed to Publish";
+	*outErrorText = "Failed to publish place!";
+
+	try
+	{
+		m_pDataModel->save(contentID);
+		*outError = false;
+	}
+	catch (RBX::DataModel::SerializationException& e)
+	{
+		m_bIsPublishInProcess = false;
+
+		QString message(e.what());
+		if (!message.startsWith("{") && !message.endsWith("}"))
+			throw;
+
+		if (message.startsWith("{"))
+			message = message.right(message.length() - 1);
+		if (message.endsWith("}"))
+			message = message.left(message.length() - 1);
+		message = message.replace('"', "");
+
+		QMap<QString, QString> values;
+		const QStringList pairs = message.split(",");
+		for (int i = 0; i < pairs.size(); ++i)
+		{
+			const QStringList pair = pairs[i].split(":");
+			if (pair.size() == 2)
+				values[pair[0]] = pair[1];
+		}
+
+		if (!values.contains("error") || !values.contains("title"))
+			throw;
+
+		*outErrorTitle = values["title"];
+		*outErrorText = values["error"];
+	}
+	catch (...)
+	{
+		m_bIsPublishInProcess = false;
+		throw;
+	}
 }
 
+// STUB: STUDIO 0x00469550
 void RecordToggleVerb::recordingNotSupported()
 {
-	STUB(0x7e000003);
+	QtUtilities::RBXMessageBox messageBox;
+	messageBox.setText("Video recording doesn't support OpenGL mode yet,\nplease visit http://www.roblox.com/drivers for more information.");
+	messageBox.setStandardButtons(QMessageBox::Ok);
+	messageBox.setDefaultButton(QMessageBox::Ok);
+	messageBox.exec();
+
+	m_bIsBusy = false;
+	UpdateUIManager::Instance().updateToolBars();
 }

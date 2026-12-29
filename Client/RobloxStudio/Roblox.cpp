@@ -237,12 +237,21 @@ void Roblox::onMessageOut(const RBX::StandardOutMessage& message)
 void Roblox::Teleport(const std::string& url, const std::string& ticket, const std::string& script)
 {
     // Teleporting in Studio is disabled.
-	RobloxIDEDoc* pPlayDoc = RobloxDocManager::Instance().getPlayDoc();
-	if(!pPlayDoc)
-		return;
-
-	pPlayDoc->teleportToURL(script.c_str(), true);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void Roblox::doTeleport(const std::string& url, const std::string& ticket, const std::string& script)
 {

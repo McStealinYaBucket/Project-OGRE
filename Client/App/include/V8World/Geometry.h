@@ -30,32 +30,24 @@ namespace RBX {
                         GEOMETRY_MEGACLUSTER,
                         GEOMETRY_SMOOTHCLUSTER,
 						GEOMETRY_TRI_MESH	} GeometryType;
-
 		typedef enum {	COLLIDE_BALL=1, 
 						COLLIDE_BLOCK, 
 						COLLIDE_POLY,
 						COLLIDE_BULLET } CollideType;
-
 		Geometry()
 		{}
-
 		virtual ~Geometry() 
 		{}
-		
 		virtual GeometryType getGeometryType() const = 0;
-
 		virtual CollideType getCollideType() const = 0;
-
 		///////////////////////////////////////////
 		// Size and Extents
 		//
-
 		// Grid Size
 		virtual void setSize(const G3D::Vector3& _size)	{
 			size = _size;
 		}
 		const G3D::Vector3& getSize() const	{return size;}
-
 		// Parameters
 		virtual void setGeometryParameter(const std::string& parameter, int value) {
 			RBXASSERT(0);			// stock geometry does not handle parameters.

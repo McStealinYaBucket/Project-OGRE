@@ -25,11 +25,6 @@ namespace RBX {
 
 
 
-
-
-
-
-
 	class RBXBaseClass IMoving
 	{
 	public:

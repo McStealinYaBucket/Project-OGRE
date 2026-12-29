@@ -17,9 +17,7 @@
 namespace RBX {
 
 const char* const sPartDropTool = "PartDropTool";
-
 // ToDo - should the parts all be shared pointers as part of a multiplayer dragging redo?
-
 PartDropTool::PartDropTool(	PartInstance* mousePart,
 							const Vector3& hitLocal,
 							Workspace* workspace,
@@ -34,7 +32,6 @@ PartDropTool::PartDropTool(	PartInstance* mousePart,
 							megaDragger->getMousePart(), 
 							hitLocal );
 }
-
 // STUB: STUDIO 0x00a57450
 /*override*/ shared_ptr<MouseCommand> PartDropTool::onMouseDown(const UIEvent& uiEvent)
 {
@@ -47,7 +44,6 @@ PartDropTool::PartDropTool(	PartInstance* mousePart,
 //	releaseCapture();
 //	return NULL;
 //}
-
 // STUB: STUDIO 0x00a57350
 void PartDropTool::onMouseDelta(const UIEvent& uiEvent)
 {

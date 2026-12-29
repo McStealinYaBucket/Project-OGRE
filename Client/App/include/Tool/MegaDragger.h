@@ -48,7 +48,6 @@ namespace RBX {
 
 
 		~MegaDragger();
-
 		//- void setToSelection(const Workspace* workspace);
 		// Drag cycle - start, continue (before every move), finish
 		void startDragging();

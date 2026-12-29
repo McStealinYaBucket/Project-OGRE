@@ -127,10 +127,8 @@ private Q_SLOTS:
     void onClipboardModified();
 	
 private:
-	void createInstancesFromClipboard(shared_ptr<RBX::Instances> items);
-	void insertInstancesIntoParent(shared_ptr<RBX::Instances> items);
-	void createInstancesFromClipboardDep(RBX::Instances& itemsToPaste);
-	void insertInstancesIntoParentDep(RBX::Instances& itemsToPaste);
+	void createInstancesFromClipboard(RBX::Instances& itemsToPaste);
+	void insertInstancesIntoParent(RBX::Instances& itemsToPaste);
 	
 	bool isPasteInfoAvailable() const;
 

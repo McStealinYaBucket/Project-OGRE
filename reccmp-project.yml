@@ -33,6 +33,7 @@ targets:
       - reccmp/player-libdata.csv
       - reccmp/player-bodies.csv
       - reccmp/player-similar.csv
+      - reccmp/player-revote.csv
   STUDIO:
     filename: RobloxStudioBeta.exe
     source-root:
@@ -58,3 +59,4 @@ targets:
       - reccmp/studio-libdata.csv
       - reccmp/studio-bodies.csv
       - reccmp/studio-similar.csv
+      - reccmp/studio-revote.csv

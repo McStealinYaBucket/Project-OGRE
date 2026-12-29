@@ -119,8 +119,7 @@ int ExtrudedPartInstance::getResizeIncrement() const
 Faces ExtrudedPartInstance::getResizeHandleMask() const
 {
 	const Vector3& size = getConstPartPrimitive()->getSize();
-	if(size.x == MinExtrudedDimensionSize && size.y == MinExtrudedDimensionSize && size.z == MinExtrudedDimensionSize)
-	{
+	if(size.x == MinExtrudedDimensionSize && size.y == MinExtrudedDimensionSize && size.z == MinExtrudedDimensionSize) {
 		return Faces(NORM_ALL_MASK);
 	}
 	else{

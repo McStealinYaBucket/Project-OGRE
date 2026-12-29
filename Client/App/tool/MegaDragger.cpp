@@ -58,6 +58,11 @@ void MegaDragger::startDragging()
 //	if (mousePartAlive()) { shared_ptr<PartInstance> mp(mousePart.lock()); rootInstance->setCameraIgnoreParts(mp.get()); }
 	joined = false;
 }
+
+
+
+
+
 // STUB: PLAYER 0x0096a6d0
 // STUB: STUDIO 0x009b6770
 void MegaDragger::continueDragging()
@@ -79,28 +84,21 @@ void MegaDragger::finishDragging()
 	}
 	
 	DragUtilities::stopDragging(dragParts);
-
 	if (DragUtilities::anyPartAlive(dragParts)) 
 	{
 		rootInstance->setInsertPoint(DragUtilities::computeExtents(dragParts).topCenter());
 	}
-
 	joined = true;
 }
-
-
 Vector3 MegaDragger::hitObjectOrPlane(const UIEvent& uiEvent)
 {
 	return DragUtilities::hitObjectOrPlane(dragParts, MouseCommand::getUnitMouseRay(uiEvent, rootInstance), contactManager);
 }
-
-
 // STUB: PLAYER 0x0096a970
 // STUB: STUDIO 0x009b6b40
 void MegaDragger::alignAndCleanParts()
 {
 	RBXASSERT(!joined);
-
 	if (mousePartAlive()) {
 		shared_ptr<PartInstance> mp = mousePart.lock();
 		if (mp && !mp->aligned()) {
@@ -111,13 +109,11 @@ void MegaDragger::alignAndCleanParts()
 	}
 	DragUtilities::clean(dragParts);
 }
-
 void MegaDragger::cleanParts()
 {
 	RBXASSERT(!joined);
 	DragUtilities::clean(dragParts);
 }
-
 // STUB: PLAYER 0x0096a730
 // STUB: STUDIO 0x009b6840
 Vector3 MegaDragger::safeMoveYDrop(const Vector3& tryDrag)
@@ -125,8 +121,6 @@ Vector3 MegaDragger::safeMoveYDrop(const Vector3& tryDrag)
 	RBXASSERT(!joined);	
 	return DragUtilities::safeMoveYDrop(dragParts, tryDrag, contactManager);
 }
-
-
 // STUB: PLAYER 0x0096a8a0
 // STUB: STUDIO 0x009b69b0
 void MegaDragger::getPartsForDrag(G3D::Array<Primitive*>& primitives)
@@ -135,8 +129,6 @@ void MegaDragger::getPartsForDrag(G3D::Array<Primitive*>& primitives)
 	DragUtilities::partsToPrimitives(dragParts, primitives);
 	RBXASSERT(primitives.size() > 0);
 }
-
-
 // STUB: PLAYER 0x0096ab20
 // STUB: STUDIO 0x009b6cf0
 Vector3 MegaDragger::safeMoveNoDrop(const Vector3& tryDrag)				// Moves down until collision - if necessary, moves up
@@ -147,7 +139,6 @@ Vector3 MegaDragger::safeMoveNoDrop(const Vector3& tryDrag)				// Moves down unt
 	RBXASSERT(!contactManager.intersectingOthers(primitives, Tolerance::maxOverlapOrGap()));
 	return answer;
 }
-
 Vector3 MegaDragger::safeMoveAlongLine(const Vector3& tryDrag,
                                        bool snapToWorld)
 {
@@ -163,99 +154,66 @@ Vector3 MegaDragger::safeMoveAlongLine(const Vector3& tryDrag,
 		return Vector3::zero();
 	}
 }
-
-Vector3 MegaDragger::safeMoveAlongLine2(const Vector3& tryDrag, bool& out_isCollided)
-{		
-	// apply drag vector, return directly if there's no intersection
+Vector3 MegaDragger::safeMoveAlongLine2(const Vector3& tryDrag, bool& out_isCollided) {
 	if (moveSafePlaceAlongLine(tryDrag))
 		return tryDrag;
-	
-	// we are having an intersection, move back
 	Vector3 drag(tryDrag);
 	drag *= -1.0f;
 	out_isCollided = true;
 	moveSafePlaceAlongLine(drag);
-
 	return Vector3::zero();
 }
-
 // FUNCTION: PLAYER 0x0096b1f0
 // FUNCTION: STUDIO 0x009b73c0
 bool MegaDragger::moveAlongLine(const Vector3& tryDrag)
 {	return moveSafePlaceAlongLine(tryDrag); }
-
 // FUNCTION: PLAYER 0x0096ad50
 // FUNCTION: STUDIO 0x009b6f20
-Vector3 MegaDragger::safeRotateAlongLine(const Vector3& tryDrag)
-{
+Vector3 MegaDragger::safeRotateAlongLine(const Vector3& tryDrag) {
 	G3D::Array<Primitive*> primitives;
 	getPartsForDrag(primitives);
 	if (primitives.size() > 0) {
 		Vector3 axis = Math::safeDirection(tryDrag);
 		float amount = tryDrag.magnitude();
-
 		Matrix3 rotation = Matrix3::fromAxisAngleFast(axis, amount);
 		Dragger::safeRotate(primitives, rotation, contactManager);
-
-//		RBXASSERT(!contactManager.intersectingOthers(primitives, Tolerance::maxOverlapOrGap()));
 		return tryDrag;
 	}
 	else {
 		return Vector3::zero();
 	}
 }
-
-Vector3 MegaDragger::safeRotateAlongLine2(const Vector3& tryDrag, const float &angle)
-{
-	if (angle > 0.0)
-	{
+Vector3 MegaDragger::safeRotateAlongLine2(const Vector3& tryDrag, const float &angle) {
+	if (angle > 0.0) {
 		G3D::Array<Primitive*> primitives;	
 		DragUtilities::partsToPrimitives(dragParts, primitives);
-
-		if (primitives.size() > 0) 
-		{
+		if (primitives.size() > 0) {
 			Vector3 axis = Math::safeDirection(tryDrag);
-
             Matrix3 rotMatrix = Matrix3::fromAxisAngleFast(axis, angle);
-            
-            if (primitives.size() == 1 && AdvMoveTool::advLocalRotationMode)
-            {
+            if (primitives.size() == 1 && AdvMoveTool::advLocalRotationMode) {
                 PartInstance* part = PartInstance::fromPrimitive(primitives[0]);
-                if (part)
-                {			
+                if (part) {
                     CoordinateFrame temp = part->getCoordinateFrame();
                     temp.rotation = temp.rotation * rotMatrix;
                     part->setCoordinateFrame(temp);
                 }
             }
-            else
-            {
+            else {
                 Dragger::safeRotate2(primitives, rotMatrix, contactManager);
             }
-
 			return tryDrag;
 		}
 	}
-	
 	return Vector3::zero();	
 }
-
-
-Vector3 MegaDragger::safeMoveToMinimumHeight(float height)
-{
+Vector3 MegaDragger::safeMoveToMinimumHeight(float height) {
 	Vector3 center = DragUtilities::computeExtents(dragParts).center();
-
-	if (height > center.y)
-	{
+	if (height > center.y) {
 		return safeMoveAlongLine(Vector3(0, height - center.y, 0));
 	}
 	return Vector3::zero();
 }
-
-
-
-void MegaDragger::removeParts()
-{
+void MegaDragger::removeParts() {
 	for(size_t i = 0; i<dragParts.size(); i++){
 		if(shared_ptr<PartInstance> part = dragParts[i].lock()){
 			part->setParent(NULL);	
@@ -263,11 +221,9 @@ void MegaDragger::removeParts()
 	}
 	joined = true;
 }
-
 // STUB: PLAYER 0x0096ae80
 // STUB: STUDIO 0x009b7050
-bool MegaDragger::safeRotate(const Matrix3& rotMatrix)
-{
+bool MegaDragger::safeRotate(const Matrix3& rotMatrix) {
 	RBXASSERT(!joined);
 	G3D::Array<Primitive*> primitives;
 	DragUtilities::partsToPrimitives(dragParts, primitives);

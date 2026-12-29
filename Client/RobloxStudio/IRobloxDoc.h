@@ -60,10 +60,7 @@ public:
 
 	virtual QString fileName() const = 0;
 	virtual QString displayName() const = 0;
-	virtual QString windowTitle() const = 0;
 	virtual QString keyName() const = 0;
-    virtual const QIcon& titleIcon() const = 0;
-    virtual const QString& titleTooltip() const = 0;
 	
 	virtual QWidget* getViewer() = 0;
 	
@@ -77,7 +74,7 @@ public:
 	virtual void activate() = 0;
 	virtual void deActivate() = 0;
 
-	virtual void updateUI(bool state) = 0;
+	virtual bool isInitialized() = 0;	// vtable+0x38
 
 	virtual void addExternalHandler(IExternalHandler* extHandler) = 0;
 	virtual void removeExternalHandler(const QString &handlerId) = 0;

@@ -34,25 +34,21 @@ namespace RBX
 		thread->timed_join(relTime);
 	}
 	BaseThreadPool::~BaseThreadPool()
-	{
-		{
+	{ {
 			boost::unique_lock<boost::mutex> lock(poolData->mut);
 			poolData->done = true;
 			poolData->cond.notify_all();
 		}
-		switch(shutdownPolicy)
-		{
+		switch(shutdownPolicy) {
 		case WaitForRunningTasks:
 			std::for_each(pool.begin(), pool.end(), boost::bind(&join, _1));
 			break;
-		case WaitForRunningTasksWithTimeout:
-		{
+		case WaitForRunningTasksWithTimeout: {
 			boost::posix_time::milliseconds timeout(100);
 			std::for_each(pool.begin(), pool.end(), boost::bind(&timed_join, _1, timeout));
 			break;
 		}
-		case LockAndKill:
-		{
+		case LockAndKill: {
 			RBXASSERT(pool.size() == poolLocks.size());
 			boost::posix_time::milliseconds timeout(50);
 			for(unsigned i = 0; i<pool.size(); ++i){

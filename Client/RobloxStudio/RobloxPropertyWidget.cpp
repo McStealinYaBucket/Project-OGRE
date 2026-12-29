@@ -145,13 +145,11 @@ public:
 	{
 		if (!editor)
 			return;
-
 		//set value from editor
 		PropertyItem *pItem = m_pTreeWidget->propertyItemFromIndex(index);
 		if (pItem)
 			pItem->setModelData(editor);
 	}
-
 	bool editorEvent(QEvent * evt, QAbstractItemModel*, const QStyleOptionViewItem&, const QModelIndex & index )
 	{
 		if (index.column() == 1)
@@ -161,16 +159,12 @@ public:
 			if (pItem)
 				return pItem->editorEvent(evt);
 		}
-
 		return false;
 	}
-
 	void updateEditorGeometry(QWidget *editor, const QStyleOptionViewItem &option, const QModelIndex &) const
 	{	editor->setGeometry(option.rect); }	
-
 	QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const
 	{	return QStyledItemDelegate::sizeHint(option, index) + QSize(3, 4); }
-
 	void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const
 	{
 		QStyleOptionViewItemV4 opt = option;
@@ -180,7 +174,6 @@ public:
 			opt.textElideMode = pItem->getTextElideMode();
 			hasError = pItem->hasError();
 		}
-	
 		QStyledItemDelegate::paint(painter, opt, index);
 		opt.palette.setCurrentColorGroup(QPalette::Active);
 		QColor color = static_cast<QRgb>(QApplication::style()->styleHint(QStyle::SH_Table_GridLineColor, &opt));
@@ -191,14 +184,12 @@ public:
 				painter->setPen(QPen(QColor("red")));				
 				painter->drawRect(opt.rect.adjusted(2, 2, -2, -2));
 			}
-
 			painter->setPen(QPen(color));
 			painter->drawLine(opt.rect.right(), opt.rect.y(), opt.rect.right(), opt.rect.bottom());			
         }
 		painter->restore();
 	}
 };
-
 //--------------------------------------------------------------------------------------------
 // PropertyItemUpdateJob -- for updating properties of selected items
 //--------------------------------------------------------------------------------------------
@@ -206,20 +197,15 @@ class PropertyItemUpdateJob : public RBX::DataModelJob
 {	
 public:
 	typedef enum { SentUpdateMessage, Updating, Waiting } UpdateState;
-
 private:
 	PropertyTreeWidget    *m_pPropertyWidget;	
 	volatile bool          m_bIsGridInvalid;
 	volatile UpdateState   m_state;
 	double                 m_waitingPhaseStep;
 	double                 m_timeSinceLastRender;
-
 public:
-	
 	RBX::CEvent update;		// Set when the UI thread may update
 	RBX::CEvent updated;	// Set when the UI thread has updated
-
-	
 	PropertyItemUpdateJob(PropertyTreeWidget *pPropertyWidget, shared_ptr<RBX::DataModel> dataModel)
 	: RBX::DataModelJob("PropGrid", RBX::DataModelJob::Read, false, dataModel, RBX::Time::Interval(0))
 	, m_pPropertyWidget(pPropertyWidget)
@@ -228,8 +214,6 @@ public:
 	, update(false)
 	, updated(false)
 	{}
-
-	
 	void requestUpdate()
 	{		
 		if (!m_bIsGridInvalid)
@@ -238,12 +222,9 @@ public:
 			RBX::TaskScheduler::singleton().reschedule(shared_from_this());	
 		}
 	}
-
 	void setState(PropertyItemUpdateJob::UpdateState state)
 	{ m_state = state; }
-
 	bool isGridInvalid() { return m_bIsGridInvalid; }
-
 	virtual RBX::Time::Interval sleepTime(const Stats&)
 	{
 		switch (m_state)
@@ -256,15 +237,12 @@ public:
 				else
 					return RBX::Time::Interval::max();
 			}
-
 		case Updating:
 			return RBX::Time::Interval::zero();
-
 		case SentUpdateMessage:
 			return RBX::Time::Interval::max();
 		}
 	}
-
 	virtual Job::Error error(const Stats& stats)
 	{
 		switch (m_state)
@@ -277,7 +255,6 @@ public:
 				result.error = m_waitingPhaseStep;
 				return result;
 			}
-
 		case Updating:
 			{
 				Job::Error result;
@@ -286,7 +263,6 @@ public:
 				result.urgent = true;
 				return result;
 			}
-
 		case SentUpdateMessage:
 			RBXASSERT(false);
 			return Job::Error();

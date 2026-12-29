@@ -22,7 +22,7 @@ namespace RBX {
 
 	extern const char *const sButton;
 	class Button 
-		: public DescribedNonCreatable<Button, Instance, sButton>
+		: public DescribedCreatable<Button, Instance, sButton>
 	{
 		void *id;
 		IStudioPluginHost *host;
@@ -45,7 +45,7 @@ namespace RBX {
 
 	extern const char *const sToolbar;
 	class Toolbar 
-		: public DescribedNonCreatable<Toolbar, Instance, sToolbar>
+		: public DescribedCreatable<Toolbar, Instance, sToolbar>
 	{
 		IStudioPluginHost *host;
 		void *id;
@@ -75,7 +75,7 @@ namespace RBX {
 
 	extern const char *const sPlugin;
 	class Plugin
-		: public DescribedNonCreatable<Plugin, Instance, sPlugin>
+		: public DescribedCreatable<Plugin, Instance, sPlugin>
 	{
 	private:
 		PluginManager *pluginManager;

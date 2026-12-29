@@ -408,10 +408,252 @@ Surface MegaClusterInstance::getSurface(const RbxRay& gridRay, int& surfaceId)
 		return Surface();
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 template<class Stream> void writeCountValue(Stream& s, unsigned count)
 {
 	RBXASSERT(count <= 0xffff);
-
 	if(count < 255)
 	{
 		s << ((unsigned char)count);
@@ -423,55 +665,38 @@ template<class Stream> void writeCountValue(Stream& s, unsigned count)
 		s << (unsigned char)(count & 0xff);
 	}
 }
-
-template<class Stream> unsigned readCountValue(Stream& s)
-{
+template<class Stream> unsigned readCountValue(Stream& s) {
 	unsigned char count;
 	s >> count;
-
-	if(count < 255)
-	{
+	if(count < 255) {
 		return count;
 	}
-	else
-	{
+	else {
 		unsigned char hi, lo;
 		s >> hi;
 		s >> lo;
 		return (hi << 8) | lo;
 	}
 }
-
-template <class Stream> void writeInt16(Stream& s, short value)
-{
+template <class Stream> void writeInt16(Stream& s, short value) {
     unsigned char v0 = value;
     unsigned char v1 = value >> 8;
-
     s << v0;
     s << v1;
 }
-
-template <class Stream> short readInt16(Stream& s)
-{
+template <class Stream> short readInt16(Stream& s) {
     unsigned char v0, v1;
     s >> v0;
     s >> v1;
-
     return v0 | (v1 << 8);
 }
-
-template <class Stream> void MegaClusterInstance::decodeChunkDataFromStreamV1_Deprecated(const Vector3int16& chunkPos, Stream& encodedData)
-{
+template <class Stream> void MegaClusterInstance::decodeChunkDataFromStreamV1_Deprecated(const Vector3int16& chunkPos, Stream& encodedData) {
 	Vector3int16 cellInChunkIndex = Vector3int16( 0, 0, 0 );
-	while( cellInChunkIndex.y < Voxel::kY_CHUNK_SIZE )
-	{
+	while( cellInChunkIndex.y < Voxel::kY_CHUNK_SIZE ) {
 		unsigned char value;
 		unsigned count;
-
 		encodedData >> value;
-
 		count = readCountValue(encodedData);
-
 		RBXASSERT(count > 0);
 
 		for( unsigned i = 0; i < count; ++i )

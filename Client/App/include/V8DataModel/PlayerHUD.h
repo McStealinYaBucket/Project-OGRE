@@ -9,6 +9,7 @@
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "Gui/RelativePanel.h"
 #include "V8Tree/Service.h"
 
 namespace RBX {
@@ -16,13 +17,11 @@ namespace RBX {
 	extern const char* const sPlayerHUD;
 
 	class PlayerHUD
-		: public DescribedCreatable<PlayerHUD, Instance, sPlayerHUD>
-		, public Service
+		: public DescribedNonCreatable<PlayerHUD, RelativePanel, sPlayerHUD>
 	{
 	public:
 		PlayerHUD();
-	private:
-		char unk_64[0x34];	// 2013 size 0x98 (create<PlayerHUD>, PLAYER 0x635b30, STUDIO 0x755f10); fields not decompiled
+		//	// 2013 size 0x98 (create<PlayerHUD>, PLAYER 0x635b30, STUDIO 0x755f10); fields not decompiled
 	};
 
 } // namespace RBX

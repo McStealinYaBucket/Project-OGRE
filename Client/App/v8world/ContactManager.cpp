@@ -527,12 +527,6 @@ namespace RBX {
 
 
 
-
-
-
-
-
-
 	// STUB: PLAYER 0x007b9120
 	// STUB: STUDIO 0x008d5ac0
 	Contact* ContactManager::createContact(Primitive* p0, Primitive* p1)

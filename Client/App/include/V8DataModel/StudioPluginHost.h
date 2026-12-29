@@ -28,12 +28,14 @@ namespace RBX {
 		virtual void *createToolbar(const std::string& name) = 0;
 		virtual void *createButton(void *tbId, const std::string& text, const std::string& tooltip, const std::string& iconFilePath) = 0;
 		virtual void setButtonActive(void *bId, bool active) = 0;
+		virtual void hideToolbars(const std::vector<void*> &toolbars, bool hide) = 0;
+		virtual void deleteToolbars(const std::vector<void*> &toolbars) = 0;	// the last of the 6 slots 2013 has (vftable STUDIO 0x00d1a8ec)
+
+		// 2016 only
 		virtual void setButtonIcon_deprecated(void *buttonId, const std::string& iconFilePath) = 0;
 		virtual void setButtonIcon(void* butonId, const std::string& iconImage) = 0;
 		virtual void buttonIconFailedToLoad(void* buttonId) = 0;
-		virtual void hideToolbars(const std::vector<void*> &toolbars, bool hide) = 0;
 		virtual void disableToolbars(const std::vector<void*> &toolbars, bool hide) = 0;
-		virtual void deleteToolbars(const std::vector<void*> &toolbars) = 0;
 
         virtual void setSetting(int assetId, const std::string& key, const RBX::Reflection::Variant& value) = 0;
 		virtual void getSetting(int assetId, const std::string& key, RBX::Reflection::Variant* result) = 0;

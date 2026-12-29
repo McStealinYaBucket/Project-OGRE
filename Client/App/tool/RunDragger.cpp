@@ -104,7 +104,6 @@ void RunDragger::snapInfoFromSnapPart()
 		snapInfo.snap = p->getPartPrimitive();
 	}
 	else {
-		// snap part deleted while dragging probably multiplayer...
 		snapInfo.snap = NULL;
 	}
 }
@@ -120,13 +119,11 @@ void RunDragger::snapPartFromSnapInfo()
 		snapPart.reset();
 	}
 }
-
 // STUB: PLAYER 0x0099cda0
 // STUB: STUDIO 0x00a3ba00
 void RunDragger::initLocal(	Workspace*				_workspace,
 						    weak_ptr<PartInstance>	_dragPart,	
-						    const Vector3&			_dragPointLocal)
-{
+						    const Vector3&			_dragPointLocal) {
 	RBXASSERT(!_dragPart.expired());
 	RBXASSERT(PartInstance::nonNullInWorkspace(_dragPart.lock()));
 	workspace = _workspace;
@@ -144,13 +141,11 @@ void RunDragger::initLocal(	Workspace*				_workspace,
 
 	RBXASSERT(Workspace::getWorldIfInWorkspace(dragPart.lock().get()) == workspace->getWorld());
 }
-
 // STUB: PLAYER 0x0099d090
 // STUB: STUDIO 0x00a3bcf0
 void RunDragger::init(	Workspace*				_workspace,
 						weak_ptr<PartInstance>	_dragPart,	
-						const Vector3&			_dragPointWorld)
-{
+						const Vector3&			_dragPointWorld) {
 	RBXASSERT(!_dragPart.expired());
 	RBXASSERT(PartInstance::nonNullInWorkspace(_dragPart.lock()));
 	workspace = _workspace;
@@ -168,13 +163,11 @@ void RunDragger::init(	Workspace*				_workspace,
 
 	RBXASSERT(Workspace::getWorldIfInWorkspace(dragPart.lock().get()) == workspace->getWorld());
 }
-
 /*
 	Jumping to a new part because of a collision - 
 	Go through all surfaces pointing towards the user, pick the one
 	with a snapHitWorld farthest from the user
 */
-
 // STUB: PLAYER 0x0099bee0
 // STUB: STUDIO 0x00a3ab40
 RunDragger::SnapInfo RunDragger::createSnapSurface(Primitive* snap, G3D::Array<size_t> *ignore)
@@ -250,7 +243,6 @@ bool RunDragger::moveDragPart()
 
     CoordinateFrame originalDragCoord(dragOriginalRotation,drag->getCoordinateFrame().translation);
     drag->setCoordinateFrame(originalDragCoord);
-
 	// Drag object rotation matrix in world
 	Matrix3 dragInWorld = drag->getCoordinateFrame().rotation;
 	RBXASSERT(Math::isOrthonormal(dragInWorld));
@@ -361,12 +353,10 @@ bool RunDragger::snapDragPart()
 		return false;
 	}
 }
-
 // STUB: PLAYER 0x0099c2f0
 // STUB: STUDIO 0x00a3af50
 bool RunDragger::notTried(Primitive* check, const G3D::Array<Primitive*>& tried)
 {
-
 	RBXASSERT(check != drag);
 	return (check && (tried.find(check) == tried.end()));
 }
@@ -507,14 +497,11 @@ void RunDragger::findNoSnapPosition(const CoordinateFrame& original)
 {
     dragPart.lock()->setCoordinateFrame(original);
     snapInfo.mySurfaceId = (size_t)-1;
-
     // If we haven't hit anything but the ground plane then raycast
     // on the plane and try to move the part to it using safeMovYDrop
     // which will search up if the part collides with another part.
-    
     PartByLocalCharacter filter(workspace);
     Vector3 hitWorld;
-
     PartInstance* foundPart = MouseCommand::getMousePart(mouseRay,
                                                          *workspace->getWorld()->getContactManager(),
                                                          drag,
@@ -537,7 +524,6 @@ void RunDragger::findNoSnapPosition(const CoordinateFrame& original)
         }
     }
 }
-
 // Note: will NOT update dragOriginalRotation
 // STUB: PLAYER 0x0099b6c0
 // STUB: STUDIO 0x00a3a330
@@ -622,6 +608,8 @@ void RunDragger::findSafeY()
 
 //		std::vector<PVInstance*> temp;
 //		temp.push_back(part);
+
+
 
 		Vector3 moved = Dragger::safeMoveNoDrop(temp, Vector3::zero(), *workspace->getWorld()->getContactManager());
 		RBXASSERT(moved.x == 0.0);

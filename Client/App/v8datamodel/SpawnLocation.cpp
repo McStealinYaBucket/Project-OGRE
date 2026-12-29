@@ -1,5 +1,3 @@
-/* SpawnLocation.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
-/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 #include "V8DataModel/SpawnLocation.h"
 #include "V8DataModel/Teams.h"
@@ -16,7 +14,6 @@ LOGGROUP(TouchedSignal)
 #include "Util/BrickColor.h"
 #include "V8DataModel/SpawnerService.h"
 #include "decomp.h"
-// Reflection descriptors, from the 2013 initializers
 namespace RBX {
 static Reflection::BoundProp<int> prop_SpawnForcefieldDuration("Duration", "Forcefield", &SpawnLocation::forcefieldDuration);
 static Reflection::BoundProp<bool> prop_Neutral("Neutral", "Teams", &SpawnLocation::neutral);
@@ -89,71 +86,54 @@ void SpawnLocation::onAncestorChanged(const AncestorChanged& event)
 void SpawnLocation::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
 {
 	Super::onServiceProvider(oldProvider, newProvider);
-	// either entering or leaving the world
 	if (newProvider)
 	{
 		SpawnerService *ss = ServiceProvider::create<SpawnerService>(newProvider);
 		RBXASSERT(ss);
-
-		// entering
 		if (isDescendantOf(RBX::ServiceProvider::find<RBX::Workspace>(newProvider)) )
 		{
 			ss->RegisterSpawner(this);
 		}
 	}
-
 	if (oldProvider)
 	{
-		// leaving
-
 		SpawnerService *ss = ServiceProvider::find<SpawnerService>(oldProvider);
 		RBXASSERT(ss);
 		ss->UnregisterSpawner(this);
 	}
-
 	updateSpawnerTouched();
 }
-
 void SpawnLocation::setEnabled(bool value)
 {
 	STUB(0x7d000140);
 }
-
 const char *const sSpawnerService = "SpawnerService";
-
 // FUNCTION: PLAYER 0x007a3940
 // FUNCTION: STUDIO 0x008b8e90
 SpawnerService::SpawnerService()
 {
 	setName(sSpawnerService);
 	Instance::propArchivable.setValue(this, false); // archivable(false) in cstor def. doesn't work for this.
-	
 }
 SpawnerService::~SpawnerService() 
 {
-
 }
-
 void SpawnerService::RegisterSpawner(SpawnLocation *s)
 {
 	spawners.push_back(s);
 }
-
 void SpawnerService::UnregisterSpawner(SpawnLocation *s)
 {
 	spawners.remove(s);
 }
-
 void SpawnerService::ClearContents()
 {
 	spawners.clear();
 }
-
 SpawnLocation* SpawnerService::GetSpawnLocation(Network::Player *p, std::string preferedSpawnName)
 {
 	std::vector<SpawnLocation *> possibleLocations;
 	std::list<SpawnLocation *>::iterator iter;
-
 	if (SpawnLocation* spawn = p->getDangerousRespawnLocation())
 	{
 		if  (preferedSpawnName.empty() && (spawn->neutral || p->getTeamColor() == spawn->getTeamColor()))
@@ -165,17 +145,14 @@ SpawnLocation* SpawnerService::GetSpawnLocation(Network::Player *p, std::string 
 			}
 		}
 	}
-
 	for(iter = spawners.begin(); iter != spawners.end(); iter++)
 	{
 		if ((*iter)->getEnabled()) 
 		{
 			if ((*iter)->neutral) {
-				// this spawn point is neutral, anyone can use it
 				possibleLocations.push_back(*iter);
 			} 
 			else {
-				// this is a team colored spawn point, only members of that team can use it
 				if (!p->getNeutral() && (p->getTeamColor() == (*iter)->getTeamColor()))
 				{
 					possibleLocations.push_back(*iter);
@@ -183,7 +160,6 @@ SpawnLocation* SpawnerService::GetSpawnLocation(Network::Player *p, std::string 
 			}
 		}
 	}
-
 	if (possibleLocations.empty()) 
 	{
 		return NULL;
@@ -191,47 +167,33 @@ SpawnLocation* SpawnerService::GetSpawnLocation(Network::Player *p, std::string 
 	else
 	{
 		SpawnLocation *sl = NULL;
-
-		if (!preferedSpawnName.empty())
-		{
-			for (size_t i = 0;i < possibleLocations.size();i ++) 
-			{
-				if (possibleLocations[i]->getName() == preferedSpawnName)
-				{
+		if (!preferedSpawnName.empty()) {
+			for (size_t i = 0;i < possibleLocations.size();i ++) {
+				if (possibleLocations[i]->getName() == preferedSpawnName) {
 					sl = possibleLocations[i];
 					break;
 				}						
 			}
 		}
-
-		if (sl == NULL) 
-		{
+		if (sl == NULL) {
 			sl = possibleLocations[rand() % possibleLocations.size()];
 		}
-
 		return sl;
 	}
 }
-
-bool SpawnerService::SpawnPlayer(shared_ptr<ModelInstance> model, Network::Player *p, std::string preferedSpawnName)
-{
+bool SpawnerService::SpawnPlayer(shared_ptr<ModelInstance> model, Network::Player *p, std::string preferedSpawnName) {
 	Workspace* workspace = ServiceProvider::find<Workspace>(this);
 	if (!workspace)		// should only be called when Player is in Datamodel
 		throw std::runtime_error("SpawnPlayer couroldn't get the workspace");
-
-	if (SpawnLocation* sl = GetSpawnLocation(p, preferedSpawnName))
-	{
+	if (SpawnLocation* sl = GetSpawnLocation(p, preferedSpawnName)) {
 		SpawnPlayer(workspace, model, sl->getCoordinateFrame(), sl->forcefieldDuration);
 		return true;
 	}
-
 	return false;
 }
-
 // STUB: PLAYER 0x007a36f0
 // STUB: STUDIO 0x008b8c40
-void SpawnerService::SpawnPlayer(Workspace* workspace, shared_ptr<ModelInstance> model, CoordinateFrame location, int forceFieldDuration)
-{
+void SpawnerService::SpawnPlayer(Workspace* workspace, shared_ptr<ModelInstance> model, CoordinateFrame location, int forceFieldDuration) {
 	RBXASSERT(workspace);
 	if (!workspace)		// should only be called when Player is in Datamodel
 		return;

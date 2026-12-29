@@ -426,6 +426,54 @@ namespace RBX {
 		getContent(id, priority, boost::bind(&parseXml, id, _1, _2, callback), jobType);
 	}
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	// mac: 0x60B760: callback getContent.  Data items dispatch with the payload;
 	// filename-only items refetch through the generic dispatch; Failed
 	// answers with the empty string; Waiting stays silent.
@@ -435,10 +483,8 @@ namespace RBX {
 	{
 		ContentId activeId(id);
 		RBXASSERT(this!=NULL);		// line 490
-
 		CachedContent item;
 		AsyncHttpQueue::RequestResult requestResult = privateLoadContent(activeId, AsyncHttpRequest, priority, &item, &callback, jobType);
-
 		if (requestResult == AsyncHttpQueue::Succeeded)
 		{
 			if (item.data)
@@ -455,13 +501,9 @@ namespace RBX {
 			AsyncHttpQueue::dispatchCallback(callback, this, AsyncHttpQueue::Failed, boost::shared_ptr<const std::string>(new std::string("")), jobType);
 		}
 	}
-
-	// mac: 0x60C0C4: full-async fetch that also reports the local file.  A miss
-	// downgrades to Failed only for banned urls; otherwise Waiting.
 	// STUB: PLAYER 0x006667c0
 	// STUB: STUDIO 0x00790d00
-	void ContentProvider::requestContentFile(const ContentId& id, float priority, AsyncHttpQueue::RequestResult& result, std::string& fileName)
-	{
+	void ContentProvider::requestContentFile(const ContentId& id, float priority, AsyncHttpQueue::RequestResult& result, std::string& fileName) {
 		RBXASSERT(this!=NULL);		// line 512
 
 		ContentId activeId(id);
@@ -491,45 +533,6 @@ namespace RBX {
 		}
 	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	// mac: 0x60C356: blocking string load: request, then sync-load once on miss.
 	// Shared_ptr return proven by the loadfile sret ABI (batch640; 2016 agrees).
 	// FUNCTION: PLAYER 0x006672c0
@@ -537,19 +540,16 @@ namespace RBX {
 	boost::shared_ptr<const std::string> ContentProvider::getContentString(ContentId id)
 	{
 		APPLOG("ContentProvider::getContentString");
-
 		boost::shared_ptr<const std::string> result = requestContentString(id, PRIORITY_SCRIPT);
 		if (!result)
 		{
 			CachedContent item;
 			if (!blockingLoadContent(id, &item))
 				throw RBX::runtime_error("Unable to load %s", id.c_str());
-
 			result = requestContentString(id, PRIORITY_SCRIPT);
 			if (!result)
 				throw RBX::runtime_error("Unable to retrieve cache of %s", id.c_str());
 		}
-
 		RBXASSERT(result);		// line 553
 		return result;
 	}
@@ -996,7 +996,7 @@ void ContentProvider::setCacheSize_reflected(int arg1)
 // STUB: STUDIO 0x00790970
 void ContentProvider::preloadContent(RBX::ContentId arg1)
 {
-	STUB(0x790970);
+	privateLoadContent(arg1, AsyncHttpRequest, 2147483648.0f, NULL, NULL, AsyncHttpQueue::AsyncInline);
 }
 
 // STUB: PLAYER 0x00660210

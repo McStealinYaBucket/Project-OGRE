@@ -191,7 +191,7 @@ namespace RBX {
 		{
 			// mac: 0x546CF8: "!holder || !lhs.holder || holder == lhs.holder"
 			// (FeatherweightDict.h:65).
-			RBXASSERT(!holder || !lhs.holder || holder.get() == lhs.holder.get());
+			RBXASSERT(!holder || !lhs.holder || holder == lhs.holder);
 			if (this == &lhs)
 			{
 				if (FLog::FWUpdate)
@@ -595,7 +595,7 @@ namespace RBX {
 		{
 			++updateCounter;
 			FWBase* base = ref->fwPtr.get();
-			RBXASSERT(base != NULL);  // "ref->fwPtr.get() != NULL" (:279)
+			RBXASSERT(ref->fwPtr.get() != NULL);  // "ref->fwPtr.get() != NULL" (:279)
 			DumbPtr<T> key(static_cast<T*>(base));
 			typename Set::iterator it = dictSet.find(key);
 			if (it != dictSet.end())

@@ -1,6 +1,4 @@
-
 #pragma once
-
 #include "reflection/type.h"
 #include "reflection/member.h"
 #include "security/SecurityContext.h"
@@ -11,41 +9,22 @@
 #include "boost/static_assert.hpp"
 #include "boost/shared_ptr.hpp"
 #include <algorithm>
-
 #include "rbx/Countable.h"
 #include "rbx/signal.h"
 #include "reflection/type.h"
-
 namespace RBX
 {
     class SystemAddress;
-
 	namespace Reflection
 	{
 		/*
-			TODO: Review all this code
-
-			This is an event system inspired by boost's signal library.
-
-			It allows clients to connect slots to a signal both in a typed way, but also
-			using a generic argument list. This makes it possible to interface the signals
-			with Lua and other runtime interfaces
-
-
 		*/
 		typedef std::vector< Variant > EventArguments;
-
-
 		template<class GenericSlot>	class TGenericSlotWrapper;
-		
-		// A GenericSlot is a slot that takes "EventArguments" instead of typed function arguments
-		// Thus, it can slot to any signal.
-		// This wrapper defines an interface to such a slot
 		class RBXInterface GenericSlotWrapper 
 			: boost::noncopyable
 			, public RBX::Diagnostics::Countable< GenericSlotWrapper >
 		{
-			// TODO: make members private/protected as much as possible 
 		public:
 			virtual ~GenericSlotWrapper() {}
 			virtual void execute(const EventArguments& arguments) = 0;
@@ -73,7 +52,6 @@ namespace RBX
 				args[2] = arg3;
 				execute(args);
 			}
-			
 			template<class Arg1, class Arg2, class Arg3, class Arg4>
 			void execute4(const Arg1& arg1, const Arg2& arg2, const Arg3& arg3, const Arg4& arg4)
 			{
@@ -84,7 +62,6 @@ namespace RBX
 				args[3] = arg4;
 				execute(args);
 			}
-            
             template<class Arg1, class Arg2, class Arg3, class Arg4, class Arg5>
 			void execute5(const Arg1& arg1, const Arg2& arg2, const Arg3& arg3, const Arg4& arg4, const Arg5& arg5)
 			{
@@ -96,7 +73,6 @@ namespace RBX
                 args[4] = arg5;
 				execute(args);
 			}
-
 			template<class Arg1, class Arg2, class Arg3, class Arg4, class Arg5, class Arg6>
 			void execute6(const Arg1& arg1, const Arg2& arg2, const Arg3& arg3, const Arg4& arg4, const Arg5& arg5, const Arg6& arg6)
 			{
@@ -109,7 +85,6 @@ namespace RBX
 				args[5] = arg6;
 				execute(args);
 			}
-
 			template<class Arg1, class Arg2, class Arg3, class Arg4, class Arg5, class Arg6, class Arg7>
 			void execute7(const Arg1& arg1, const Arg2& arg2, const Arg3& arg3, const Arg4& arg4, const Arg5& arg5, const Arg6& arg6, const Arg7& arg7)
 			{
@@ -129,7 +104,6 @@ namespace RBX
 				return shared_ptr<GenericSlotWrapper>(new TGenericSlotWrapper<GenericSlot>(slot));
 			}
 		};
-
 		template<class GenericSlot>
 		class TGenericSlotWrapper 
 				: public GenericSlotWrapper
@@ -154,28 +128,16 @@ namespace RBX
 				}
 			} 
 		};
-
-		//Forward declare EventDescriptor
 		class EventDescriptor;
-		// The base class of any object that fires Events
-		// In 2013 the vftable 0x00b2a060 has 3 slots (dtor, processRemoteEvent 0x0066edf0,
-		// raiseEventInvocation); 2016's useSubmitTaskForLuaListeners did not exist yet.
-		// It is DescribedBase's first base subobject (DescribedBase ctor 0x0061c2c0).
 		// SIZE 0x4
 		class EventSource
 		{
 		public:
 			virtual ~EventSource() {}
-
-            // This is used for processing of remote events
             virtual void processRemoteEvent(const EventDescriptor& descriptor, const EventArguments& args, const SystemAddress& source);
-
-			// This is used to replicate events:
 			virtual void raiseEventInvocation(const EventDescriptor& descriptor, const EventArguments& args, const SystemAddress* target = NULL);
 		};
-
 		/*
-			Describes a signal of a SignalSource/DescribedBase
 		*/
 		class Event;
 		class RBXBaseClass EventDescriptor : public MemberDescriptor
@@ -193,8 +155,7 @@ namespace RBX
 			bool isPublic() const { return isScriptable(); }
 			virtual bool isBroadcast() const { return false; }
 			virtual void fireEvent(DescribedBase* source, const EventArguments& args) const = 0;
-			virtual void sendEvent(DescribedBase* source, const EventArguments& args) const
-			{
+			virtual void sendEvent(DescribedBase* source, const EventArguments& args) const {
 				RBXASSERT(false);	// Should only be called on RemoteEventDesc
 			}
 			bool operator==(const EventDescriptor& other) const {
@@ -292,6 +253,45 @@ namespace RBX
 			}
 			inline void fireEvent(DescribedBase* source, const EventArguments& args) const
 			{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 				RBX_SIGNALS_ASSERT(args.size() == 0);
 				EventClass* e = static_cast<EventClass*>(source);
 				return this->getSignal(e)();
@@ -745,12 +745,12 @@ namespace RBX
 
 		};
 
-		template<int arity, class EventClass, typename Signature, typename SignalType, typename SignalGetter>
+		template<int arity, class EventClass, typename Signature, typename SignalType>
 		class RemoteEventDescImpl;
 		
-		template<class EventClass, typename Signature, typename SignalType, typename SignalGetter>
-		class RemoteEventDescImpl<0,EventClass,Signature,SignalType,SignalGetter> : public EventDesc<EventClass, Signature, SignalType, SignalGetter>
-		{
+		template<class EventClass, typename Signature, typename SignalType>
+		class RemoteEventDescImpl<0,EventClass,Signature,SignalType> : public EventDesc<EventClass, Signature, SignalType, SignalType EventClass::*>
+		{	typedef SignalType EventClass::* SignalGetter;
 		protected:
 			RemoteEventDescImpl(SignalGetter sig, const char* name, Security::Permissions security, Descriptor::Attributes attributes)
 				: EventDesc<EventClass,Signature, SignalType, SignalGetter>(sig, name, security, attributes)
@@ -770,9 +770,9 @@ namespace RBX
 			}
 		};
 
-		template<class EventClass, typename Signature, typename SignalType, typename SignalGetter>
-		class RemoteEventDescImpl<1,EventClass,Signature,SignalType,SignalGetter> : public EventDesc<EventClass, Signature, SignalType, SignalGetter>
-		{
+		template<class EventClass, typename Signature, typename SignalType>
+		class RemoteEventDescImpl<1,EventClass,Signature,SignalType> : public EventDesc<EventClass, Signature, SignalType, SignalType EventClass::*>
+		{	typedef SignalType EventClass::* SignalGetter;
 		protected:
 			RemoteEventDescImpl(SignalGetter sig, const char* name, const char* arg1name, Security::Permissions security, Descriptor::Attributes attributes)
 				:EventDesc<EventClass,Signature, SignalType, SignalGetter>(sig, name, arg1name, security, attributes) 
@@ -795,9 +795,9 @@ namespace RBX
 			
 		};
 
-		template<class EventClass, typename Signature, typename SignalType, typename SignalGetter>
-		class RemoteEventDescImpl<2,EventClass,Signature,SignalType,SignalGetter> : public EventDesc<EventClass, Signature, SignalType, SignalGetter>
-		{
+		template<class EventClass, typename Signature, typename SignalType>
+		class RemoteEventDescImpl<2,EventClass,Signature,SignalType> : public EventDesc<EventClass, Signature, SignalType, SignalType EventClass::*>
+		{	typedef SignalType EventClass::* SignalGetter;
 		protected:
 			RemoteEventDescImpl(SignalGetter sig, const char* name, const char* arg1name, const char* arg2name, Security::Permissions security, Descriptor::Attributes attributes)
 				:EventDesc<EventClass,Signature, SignalType, SignalGetter>(sig, name, arg1name, arg2name, security, attributes) 
@@ -821,9 +821,9 @@ namespace RBX
 			
 		};
 		
-		template<class EventClass, typename Signature, typename SignalType, typename SignalGetter>
-		class RemoteEventDescImpl<3,EventClass,Signature,SignalType,SignalGetter> : public EventDesc<EventClass, Signature, SignalType, SignalGetter>
-		{
+		template<class EventClass, typename Signature, typename SignalType>
+		class RemoteEventDescImpl<3,EventClass,Signature,SignalType> : public EventDesc<EventClass, Signature, SignalType, SignalType EventClass::*>
+		{	typedef SignalType EventClass::* SignalGetter;
 		protected:
 			RemoteEventDescImpl(SignalGetter sig, const char* name, const char* arg1name, const char* arg2name, const char* arg3name, Security::Permissions security, Descriptor::Attributes attributes)
 				:EventDesc<EventClass,Signature, SignalType, SignalGetter>(sig, name, arg1name, arg2name, arg3name, security, attributes) 
@@ -847,9 +847,9 @@ namespace RBX
 			}			
 		};
 
-		template<class EventClass, typename Signature, typename SignalType, typename SignalGetter>
-		class RemoteEventDescImpl<4,EventClass,Signature,SignalType,SignalGetter> : public EventDesc<EventClass, Signature, SignalType, SignalGetter>
-		{
+		template<class EventClass, typename Signature, typename SignalType>
+		class RemoteEventDescImpl<4,EventClass,Signature,SignalType> : public EventDesc<EventClass, Signature, SignalType, SignalType EventClass::*>
+		{	typedef SignalType EventClass::* SignalGetter;
 		protected:
 			RemoteEventDescImpl(SignalType EventClass::*sig, const char* name, const char* arg1name, const char* arg2name, const char* arg3name, const char* arg4name, Security::Permissions security, Descriptor::Attributes attributes)
 				:EventDesc<EventClass,Signature, SignalType, SignalGetter>(sig, name, arg1name, arg2name, arg3name, arg4name, security, attributes) 
@@ -882,9 +882,9 @@ namespace RBX
 			}			
 		};
 
-		template<class EventClass, typename Signature, typename SignalType, typename SignalGetter>
-		class RemoteEventDescImpl<5,EventClass,Signature,SignalType,SignalGetter> : public EventDesc<EventClass, Signature, SignalType, SignalGetter>
-		{
+		template<class EventClass, typename Signature, typename SignalType>
+		class RemoteEventDescImpl<5,EventClass,Signature,SignalType> : public EventDesc<EventClass, Signature, SignalType, SignalType EventClass::*>
+		{	typedef SignalType EventClass::* SignalGetter;
 		protected:
 			RemoteEventDescImpl(SignalType EventClass::*sig, const char* name, const char* arg1name, const char* arg2name, const char* arg3name, const char* arg4name, const char* arg5name, Security::Permissions security, Descriptor::Attributes attributes)
 				:EventDesc<EventClass,Signature, SignalType, SignalGetter>(sig, name, arg1name, arg2name, arg3name, arg4name, arg5name, security, attributes) 
@@ -920,9 +920,9 @@ namespace RBX
 			}			
 		};
 
-		template<class EventClass, typename Signature, typename SignalType, typename SignalGetter>
-		class RemoteEventDescImpl<6,EventClass,Signature,SignalType,SignalGetter> : public EventDesc<EventClass, Signature, SignalType, SignalGetter>
-		{
+		template<class EventClass, typename Signature, typename SignalType>
+		class RemoteEventDescImpl<6,EventClass,Signature,SignalType> : public EventDesc<EventClass, Signature, SignalType, SignalType EventClass::*>
+		{	typedef SignalType EventClass::* SignalGetter;
 		protected:
 			RemoteEventDescImpl(SignalType EventClass::*sig, const char* name, const char* arg1name, const char* arg2name, const char* arg3name, const char* arg4name, const char* arg5name, const char* arg6name, Security::Permissions security, Descriptor::Attributes attributes)
 				:EventDesc<EventClass,Signature, SignalType, SignalGetter>(sig, name, arg1name, arg2name, arg3name, arg4name, arg5name, arg6name, security, attributes) 
@@ -961,9 +961,9 @@ namespace RBX
 			}			
 		};
 
-		template<class EventClass, typename Signature, typename SignalType, typename SignalGetter>
-		class RemoteEventDescImpl<7,EventClass,Signature,SignalType,SignalGetter> : public EventDesc<EventClass, Signature, SignalType, SignalGetter>
-		{
+		template<class EventClass, typename Signature, typename SignalType>
+		class RemoteEventDescImpl<7,EventClass,Signature,SignalType> : public EventDesc<EventClass, Signature, SignalType, SignalType EventClass::*>
+		{	typedef SignalType EventClass::* SignalGetter;
 		protected:
 			RemoteEventDescImpl(SignalType EventClass::*sig, const char* name, const char* arg1name, const char* arg2name, const char* arg3name, const char* arg4name, const char* arg5name, const char* arg6name, const char* arg7name, Security::Permissions security, Descriptor::Attributes attributes)
 				:EventDesc<EventClass,Signature, SignalType, SignalGetter>(sig, name, arg1name, arg2name, arg3name, arg4name, arg5name, arg6name, arg7name, security, attributes) 
@@ -1033,7 +1033,7 @@ namespace RBX
 			typename SignalType = rbx::remote_signal<Signature> // Optional specialization of the signal type
 			// (2013 RTTI: no signal getter parameter)
 		>
-		class RemoteEventDesc : public RemoteEventDescImpl<boost::function_traits<Signature>::arity, EventClass, Signature, SignalType, SignalType EventClass::*>
+		class RemoteEventDesc : public RemoteEventDescImpl<boost::function_traits<Signature>::arity, EventClass, Signature, SignalType>
 			, public RemoteEventCommon
 		{	typedef SignalType EventClass::* SignalGetter;
 		protected:
@@ -1041,56 +1041,56 @@ namespace RBX
 			const RemoteEventCommon::Functionality flags;
 		public:
 			RemoteEventDesc(SignalGetter sig, const char* name, Security::Permissions security, RemoteEventCommon::Attributes attributes, RemoteEventCommon::Behavior behavior)
-				:RemoteEventDescImpl<0,EventClass,Signature,SignalType,SignalGetter>(sig, name, security, attributes)
+				:RemoteEventDescImpl<0,EventClass,Signature,SignalType>(sig, name, security, attributes)
 				,flags(attributes.flags)
 				,behavior(behavior)
 			{
 				BOOST_STATIC_ASSERT(boost::function_traits<Signature>::arity == 0);
 			}
 			RemoteEventDesc(SignalGetter sig, const char* name, const char* arg1name, Security::Permissions security, RemoteEventCommon::Attributes attributes, RemoteEventCommon::Behavior behavior)
-				:RemoteEventDescImpl<1,EventClass,Signature,SignalType,SignalGetter>(sig, name, arg1name, security, attributes) 
+				:RemoteEventDescImpl<1,EventClass,Signature,SignalType>(sig, name, arg1name, security, attributes) 
 				,flags(attributes.flags)
 				,behavior(behavior)
 			{
 				BOOST_STATIC_ASSERT(boost::function_traits<Signature>::arity == 1);
 			}
 			RemoteEventDesc(SignalGetter sig, const char* name, const char* arg1name, const char* arg2name, Security::Permissions security, RemoteEventCommon::Attributes attributes, RemoteEventCommon::Behavior behavior)
-				:RemoteEventDescImpl<2,EventClass,Signature,SignalType,SignalGetter>(sig, name, arg1name, arg2name, security, attributes)
+				:RemoteEventDescImpl<2,EventClass,Signature,SignalType>(sig, name, arg1name, arg2name, security, attributes)
 				,flags(attributes.flags)
 				,behavior(behavior)
 			{
 				BOOST_STATIC_ASSERT(boost::function_traits<Signature>::arity == 2);
 			}
 			RemoteEventDesc(SignalGetter sig, const char* name, const char* arg1name, const char* arg2name, const char* arg3name, Security::Permissions security, RemoteEventCommon::Attributes attributes, RemoteEventCommon::Behavior behavior)
-				:RemoteEventDescImpl<3,EventClass,Signature,SignalType,SignalGetter>(sig, name, arg1name, arg2name, arg3name, security, attributes)
+				:RemoteEventDescImpl<3,EventClass,Signature,SignalType>(sig, name, arg1name, arg2name, arg3name, security, attributes)
 				,flags(attributes.flags)
 				,behavior(behavior)
 			{
 				BOOST_STATIC_ASSERT(boost::function_traits<Signature>::arity == 3);
 			}
 			RemoteEventDesc(SignalGetter sig, const char* name, const char* arg1name, const char* arg2name, const char* arg3name, const char* arg4name, Security::Permissions security, RemoteEventCommon::Attributes attributes, RemoteEventCommon::Behavior behavior)
-				:RemoteEventDescImpl<4,EventClass,Signature,SignalType,SignalGetter>(sig, name, arg1name, arg2name, arg3name, arg4name, security, attributes)
+				:RemoteEventDescImpl<4,EventClass,Signature,SignalType>(sig, name, arg1name, arg2name, arg3name, arg4name, security, attributes)
 				,flags(attributes.flags)
 				,behavior(behavior)
 			{
 				BOOST_STATIC_ASSERT(boost::function_traits<Signature>::arity == 4);
 			}
 			RemoteEventDesc(SignalGetter sig, const char* name, const char* arg1name, const char* arg2name, const char* arg3name, const char* arg4name ,const char* arg5name, Security::Permissions security, RemoteEventCommon::Attributes attributes, RemoteEventCommon::Behavior behavior)
-				:RemoteEventDescImpl<5,EventClass,Signature,SignalType,SignalGetter>(sig, name, arg1name, arg2name, arg3name, arg4name, arg5name, security, attributes)
+				:RemoteEventDescImpl<5,EventClass,Signature,SignalType>(sig, name, arg1name, arg2name, arg3name, arg4name, arg5name, security, attributes)
 				,flags(attributes.flags)
 				,behavior(behavior)
 			{
 				BOOST_STATIC_ASSERT(boost::function_traits<Signature>::arity == 5);
 			}
 			RemoteEventDesc(SignalGetter sig, const char* name, const char* arg1name, const char* arg2name, const char* arg3name, const char* arg4name, const char* arg5name, const char* arg6name, Security::Permissions security, RemoteEventCommon::Attributes attributes, RemoteEventCommon::Behavior behavior)
-				:RemoteEventDescImpl<6,EventClass,Signature,SignalType,SignalGetter>(sig, name, arg1name, arg2name, arg3name, arg4name, arg5name, arg6name, security, attributes)
+				:RemoteEventDescImpl<6,EventClass,Signature,SignalType>(sig, name, arg1name, arg2name, arg3name, arg4name, arg5name, arg6name, security, attributes)
 				,flags(attributes.flags)
 				,behavior(behavior)
 			{
 				BOOST_STATIC_ASSERT(boost::function_traits<Signature>::arity == 6);
 			}
 			RemoteEventDesc(SignalGetter sig, const char* name, const char* arg1name, const char* arg2name, const char* arg3name, const char* arg4name, const char* arg5name, const char* arg6name, const char* arg7name, Security::Permissions security, RemoteEventCommon::Attributes attributes, RemoteEventCommon::Behavior behavior)
-				:RemoteEventDescImpl<7,EventClass,Signature,SignalType,SignalGetter>(sig, name, arg1name, arg2name, arg3name, arg4name, arg5name, arg6name, arg7name, security, attributes)
+				:RemoteEventDescImpl<7,EventClass,Signature,SignalType>(sig, name, arg1name, arg2name, arg3name, arg4name, arg5name, arg6name, arg7name, security, attributes)
 				,flags(attributes.flags)
 				,behavior(behavior)
 			{

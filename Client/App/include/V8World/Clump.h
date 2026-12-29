@@ -23,7 +23,8 @@ namespace RBX {
 	class Joint;
 
 	class Clump
-		: public IndexedMesh
+		: public boost::noncopyable
+		, public IndexedMesh
 	{
 	public:
 		// mac: 0x55D1BA (batch269: base C2 + vtable -- compiler does both).

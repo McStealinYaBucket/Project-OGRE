@@ -1,8 +1,6 @@
 /* BallCellContact.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
-/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 #include "decomp.h"
-
 #include "V8World/BallCellContact.h"
 #include "V8Kernel/PolyConnectors.h"
 #include "V8World/Ball.h"
@@ -11,11 +9,8 @@
 #include "V8World/Primitive.h"
 #include "V8World/MegaClusterPoly.h"
 #include "V8DataModel/MegaCluster.h"
-
 namespace RBX {
 using namespace Voxel;
-
-
 // STUB: PLAYER 0x00967920
 // STUB: STUDIO 0x00a2c0b0
 BallCellContact::BallCellContact(Primitive* p0, Primitive* p1, const Vector3int16& cell)
@@ -74,6 +69,7 @@ void BallCellContact::findClosestFeatures(ConnectorArray& newConnectors)
     Vector3 ballInCell = getPrimitive(0)->getCoordinateFrame().pointToObjectSpace(getPrimitive(1)->getCoordinateFrame().translation);
     float radius = ball()->getRadius();
 
+
     float planeToCenter;
     const POLY::Face* face = getFarthestPlane(planeToCenter, ballInCell);
     if (!face) 
@@ -81,7 +77,6 @@ void BallCellContact::findClosestFeatures(ConnectorArray& newConnectors)
 	    RBXASSERT(0);
 	    return;
     }
-
     if (radius < planeToCenter) 
     {
 	    ;	// bail out - we found a separating plane
@@ -128,7 +123,6 @@ void BallCellContact::findClosestFeatures(ConnectorArray& newConnectors)
 	    }
     }
 }
-
 // STUB: PLAYER 0x00966600
 // STUB: STUDIO 0x00a2ac50
 const POLY::Face* BallCellContact::getFarthestPlane(float& planeToCenter, const Vector3& ballInCell)
@@ -147,11 +141,9 @@ const POLY::Face* BallCellContact::getFarthestPlane(float& planeToCenter, const 
 	RBXASSERT(answer);
 	return answer;
 }
-
 // STUB: PLAYER 0x00966750
 // STUB: STUDIO 0x00a2ada0
-const POLY::Edge* BallCellContact::getClosestEdge(const POLY::Face* face, float& edgeToCenter, const Vector3& ballInMC)
-{
+const POLY::Edge* BallCellContact::getClosestEdge(const POLY::Face* face, float& edgeToCenter, const Vector3& ballInMC) {
 	edgeToCenter = FLT_MAX;
 	POLY::Edge* answer = NULL;
 	for (size_t i = 0; i < face->numEdges(); ++i) {
@@ -199,11 +191,9 @@ const POLY::Vertex* BallCellContact::getClosestVertex(const POLY::Edge* edge, fl
 	RBXASSERT(answer);
 	return answer;
 }
-
 // STUB: PLAYER 0x00967390
 // STUB: STUDIO 0x00a2bb20
-BallPlaneConnector* BallCellContact::newBallPlaneConnector(const POLY::Face* face)
-{
+BallPlaneConnector* BallCellContact::newBallPlaneConnector(const POLY::Face* face) {
     RBXASSERT(getContactData());
     if(getContactData())
     {
@@ -218,11 +208,9 @@ BallPlaneConnector* BallCellContact::newBallPlaneConnector(const POLY::Face* fac
     else
         return NULL;
 }
-
 // STUB: PLAYER 0x009674b0
 // STUB: STUDIO 0x00a2bc40
-BallEdgeConnector* BallCellContact::newBallEdgeConnector(const POLY::Edge* edge)
-{
+BallEdgeConnector* BallCellContact::newBallEdgeConnector(const POLY::Edge* edge) {
     RBXASSERT(getContactData());
     if(getContactData())
     {
@@ -237,8 +225,6 @@ BallEdgeConnector* BallCellContact::newBallEdgeConnector(const POLY::Edge* edge)
     else
         return NULL;
 }
-
-
 
 // STUB: PLAYER 0x00967620
 // STUB: STUDIO 0x00a2bdb0

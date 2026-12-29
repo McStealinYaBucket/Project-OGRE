@@ -47,6 +47,14 @@
 #include "QtUtilities.h"
 #include "RobloxMainWindow.h"
 #include "UpdateUIManager.h"
+#include "V8DataModel/Selection.h"
+#include "v8xml/SerializerV2.h"
+#include "v8xml/TextXmlParser.h"
+#include "security/SecurityContext.h"
+#include <QMessageBox>
+#include <algorithm>
+#include <fstream>
+#include <sstream>
 #include "MobileDevelopmentDeployer.h"
 #include "RobloxUser.h"
 #include "RobloxDocManager.h"
@@ -187,10 +195,60 @@ namespace StudioUtilities
 	STUB(0x7d000119);
 }
 
+	// STUB: STUDIO 0x004871f0
 	void executeURLScript(boost::shared_ptr<RBX::DataModel> pDataModel, std::string urlScript)
 	{
-	STUB(0x7d000118);
-}
+		if (!pDataModel)
+			return;
+
+		RBX::Security::Impersonator impersonate(RBX::Security::CmdLine_);
+		std::ostringstream unused;	// 2013 makes it and never writes to it
+
+		if (!RBX::ContentProvider::isUrl(urlScript))
+			return;
+
+		std::string code;
+		try
+		{
+			try
+			{
+				RBX::DataModel::LegacyLock lock(pDataModel, RBX::DataModelJob::Write);
+				std::auto_ptr<std::istream> stream(
+					RBX::ServiceProvider::create<RBX::ContentProvider>(pDataModel.get())->getContent(RBX::ContentId(urlScript.c_str())));
+				std::stringstream buffer;
+				buffer << stream->rdbuf();
+				code = buffer.str();
+			}
+			catch (std::exception& e)
+			{
+				RBX::StandardOut::singleton()->printf(RBX::MESSAGE_ERROR, "ContentProvider while executing url script failed because %s", e.what());
+			}
+
+			try
+			{
+				code = RBX::ContentProvider::verifyScriptSignature(code.c_str(), true);
+			}
+			catch (std::exception& e)
+			{
+				RBX::StandardOut::singleton()->printf(RBX::MESSAGE_ERROR, "Script signature verification failed -- %s", e.what());
+				return;
+			}
+
+			RBX::DataModel::LegacyLock lock(pDataModel, RBX::DataModelJob::Write);
+			if (pDataModel->isClosed())
+				return;
+
+			shared_ptr<RBX::ScriptContext> context = RBX::shared_from(RBX::ServiceProvider::create<RBX::ScriptContext>(pDataModel.get()));
+			if (context)
+				context->executeInNewThread(RBX::Security::CmdLine_, RBX::ProtectedString::fromTrustedSource(code), "Start Game");
+		}
+		catch (std::exception& e)
+		{
+			const std::string script(code);
+			const std::string message = RBX::format("executeURLScript() failed because %s.  %s", e.what(), script.substr(0, 64).c_str());
+			RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, message.c_str());
+		}
+	}
 
 	void reportCloudEditJoinEvent(const char* label)
 	{
@@ -276,10 +334,65 @@ namespace StudioUtilities
 
 
 
-	void insertModel(boost::shared_ptr<RBX::DataModel> pDataModel, QString fileName, bool insertInto)
+	// STUB: STUDIO 0x004877b0
+	void insertModel(QString fileName, bool insertInto, boost::shared_ptr<RBX::DataModel> pDataModel)
 	{
-	STUB(0x7d000112);
-}
+		if (fileName.isEmpty())
+			return;
+
+		if (!pDataModel)
+			throw std::runtime_error("Can't insert at this time");
+
+		std::ifstream stream(fileName.toAscii(), std::ios_base::in | std::ios_base::binary);
+
+		RBX::Instances instances;
+		try
+		{
+			TextXmlParser machine(stream.rdbuf());
+			std::auto_ptr<XmlElement> root(machine.parse());
+			SerializerV2 serializer;
+			serializer.loadInstancesFromText(root.get(), instances);
+
+			{
+				RBX::DataModel::LegacyLock lock(pDataModel, RBX::DataModelJob::Write);
+				if (RBX::Network::Players::isNetworkClient(pDataModel.get()))
+					return;
+			}
+
+			RBX::PromptMode promptMode = RBX::SUPPRESS_PROMPTS;
+			if (!insertInto && instances.size() == 1 && dynamic_cast<RBX::Tool*>(instances[0].get()))
+			{
+				if (QMessageBox::question(
+						&UpdateUIManager::Instance().getMainWindow(),
+						"Insert Model",
+						"Put this tool into the starter pack (otherwise drop into the 3d view)?",
+						QMessageBox::Yes | QMessageBox::No) == QMessageBox::Yes)
+					promptMode = RBX::PUT_TOOL_IN_STARTERPACK;
+			}
+
+			RBX::DataModel::LegacyLock lock(pDataModel, RBX::DataModelJob::Write);
+			shared_ptr<RBX::Workspace> spWorkspace = RBX::shared_from(pDataModel ? pDataModel->getWorkspace() : NULL);
+			if (!spWorkspace)
+				throw std::runtime_error("Can't insert at this time");
+
+			RBX::Selection* pSelection = RBX::ServiceProvider::create<RBX::Selection>(spWorkspace.get());
+			RBX::Instance* pRequestedParent = (insertInto && pSelection->size() == 1) ? pSelection->front().get() : spWorkspace.get();
+			spWorkspace->insertInstances(
+				instances,
+				pRequestedParent,
+				insertInto ? RBX::INSERT_TO_TREE : RBX::INSERT_TO_3D_VIEW,
+				promptMode);
+
+			shared_ptr<RBX::RunService> spRunService = RBX::shared_from(RBX::ServiceProvider::create<RBX::RunService>(pDataModel.get()));
+			if (spRunService->getRunState() == RBX::RS_STOPPED)
+				pSelection->setSelection(instances.begin(), instances.end());
+		}
+		catch (...)
+		{
+			std::for_each(instances.begin(), instances.end(), boost::bind(&RBX::Instance::setParent, _1, (RBX::Instance*)NULL));
+			throw;
+		}
+	}
 
 	void insertScript(boost::shared_ptr<RBX::DataModel> pDataModel, const QString &fileName)
 	{
@@ -314,11 +427,21 @@ namespace StudioUtilities
 			pSelection->setSelection(pScriptInstance.get());
 	}
 
+	// The breakpoint file of a place: named by a hash of the place's path, in the user's debugger directory.
+	// STUB: STUDIO 0x00488070
 	QString getDebugInfoFile(const QString& fileName, const QString& debuggerFileExt)
 	{
-	STUB(0x7d000111);
-	return QString();
-}
+		QString debugFile;
+		if (!fileName.isEmpty())
+		{
+			static QString debuggerDir(RBX::FileSystem::getUserDirectory(true, RBX::DirAppData, "debugger").c_str());
+			const unsigned int hash = RBX::Hash::hash(QFileInfo(fileName).absoluteFilePath().toStdString());
+			debugFile = debuggerDir;
+			debugFile.append(QString::number(hash, 10));
+			debugFile.append(".rdbg");
+		}
+		return debugFile;
+	}
 
 	bool checkNetworkAndUserAuthentication(bool openStartPage)
 	{

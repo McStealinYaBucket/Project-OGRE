@@ -6,17 +6,23 @@
 
 #pragma once
 
-#include "V8Tree/Instance.h"
+#include "V8DataModel/Item.h"
 
 namespace RBX {
 
-	extern const char* const sWidget;
-
+	// 2013 RTTI: a plain GuiItem without a class descriptor of its own (BackpackItem's NonFactoryProduct base).
+	// SIZE 0x78
 	class Widget
-		: public DescribedNonCreatable<Widget, Instance, sWidget>
+		: public GuiItem
 	{
 	public:
 		Widget() {}
+
+		/*override*/ virtual GuiResponse process(const GuiEvent& event);	// STUDIO 0x009c69e0
+	private:
+		GuiResponse processMouse(const GuiEvent& event);	// STUDIO 0x009c6790
+
+		int m_unk0x74;	// BackpackItem's GuiDrawImage starts at 0x78 (STUDIO 0x007aea25)
 	public:
 		G3D::Color4 getFontColor();
 	};

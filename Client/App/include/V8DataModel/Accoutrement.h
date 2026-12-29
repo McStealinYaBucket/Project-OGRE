@@ -33,6 +33,7 @@ namespace RBX {
 		, public IEquipable					// TODO - move stuff here that's common with Tool
 		, public IAdornable
 		, public CameraSubject
+		, public Selectable
 	{		
 		typedef DescribedCreatable<Accoutrement, Instance, sAccoutrement> Super;
 

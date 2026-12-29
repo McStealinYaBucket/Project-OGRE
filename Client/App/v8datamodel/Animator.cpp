@@ -51,7 +51,7 @@ const char* const sAnimator = "Animator";
 // FRONTEND AND BACKEND
 
 Animator::Animator() 
-: DescribedCreatable<Animator, Instance, sAnimator>()
+: DescribedNonCreatable<Animator, Instance, sAnimator>()
 {
 	setName(sAnimator);
 
@@ -66,7 +66,7 @@ Animator::Animator()
 // STUB: PLAYER 0x008c6a00
 // STUB: STUDIO 0x0099c7c0
 Animator::Animator(Instance* replicatingContainer)
-: DescribedCreatable<Animator, Instance, sAnimator>()
+: DescribedNonCreatable<Animator, Instance, sAnimator>()
 {
     shared_ptr<Instance> container = shared_from(replicatingContainer);
 

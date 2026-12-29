@@ -10,14 +10,12 @@ namespace Reflection {
 	// FUNCTION: PLAYER 0x00793b60
 	// FUNCTION: STUDIO 0x00847020
 	template<>
-	const Type& Type::getSingleton<RBX::Region3int16>()
-	{
+	const Type& Type::getSingleton<RBX::Region3int16>() {
 		static TType<RBX::Region3int16> type("Region3int16");
 		return type;
 	}
 } // namespace Reflection
 } // namespace RBX
-// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
 #include "Voxel/Grid.h"
 #include "rbx/Debug.h"
 #include "Util/G3DCore.h"
@@ -52,10 +50,8 @@ void Grid::fillLocalAreaInfo(const Vector3int16& globalCoord,
 		RBXASSERT(false);
 		return;
 	}
-	
 	const Chunk& mainChunk = *mainChunkPtr;
 	const Vector3int16 relativeCoord = SpatialRegion::voxelCoordinateRelativeToEnclosingRegion(globalCoord);
-
 	if (relativeCoord.isBetweenInclusive(Vector3int16::one(),
 			SpatialRegion::getMaxVoxelOffsetInsideRegion() - Vector3int16::one())) {
 		unsigned int index = Chunk::voxelCoordToArrayIndex(globalCoord);
@@ -75,7 +71,6 @@ void Grid::fillLocalAreaInfo(const Vector3int16& globalCoord,
 			mainChunk.getConstData()[index +
 			Chunk::voxelCoordOffsetToIndexOffset(relevantNeighbors.diagonalUpNeighbor)];
 	} else {
-
 		info->aboveNeighbor = getVoxelLikelyThisChunk(mainChunkId, mainChunk,
 			globalCoord + relevantNeighbors.aboveNeighbor);
 		info->primaryNeighbor = getVoxelLikelyThisChunk(mainChunkId, mainChunk,
@@ -88,67 +83,46 @@ void Grid::fillLocalAreaInfo(const Vector3int16& globalCoord,
 			globalCoord + relevantNeighbors.diagonalUpNeighbor);
 	}
 }
-
 // STUB: PLAYER 0x007933c0
 // STUB: STUDIO 0x0089d570
-void Grid::setCell(const Vector3int16& location, Cell newCell, CellMaterial inputMaterial)
-{
+void Grid::setCell(const Vector3int16& location, Cell newCell, CellMaterial inputMaterial) {
     if (!Voxel::getTerrainExtentsInCells().contains(location))
         return;
-
 	const SpatialRegion::Id chunkId = SpatialRegion::regionContainingVoxel(location);
 	const unsigned int arrayIndex = Chunk::voxelCoordToArrayIndex(location);
-
 	Cell prevCell = Constants::kUniqueEmptyCellRepresentation;
 	CellMaterial prevMaterial = CELL_MATERIAL_Water;
-
 	Chunk* existingChunk = chunkMap.find(chunkId);
-    
     if (existingChunk) {
 		prevCell = existingChunk->getConstData()[arrayIndex];
 		prevMaterial = readMaterial(&(existingChunk->getConstMaterial()[0]),
 			arrayIndex, prevCell);
 	}
-
 	CellMaterial newMaterial = inputMaterial == CELL_MATERIAL_Unspecified ?
 		prevMaterial : inputMaterial;
-
 	bool changed = prevCell != newCell || prevMaterial != newMaterial;
-
 	if (changed) {
-		// find or create Chunk
 		Chunk* updatingChunk = existingChunk;
-        
-        if (!updatingChunk)
-        {
+        if (!updatingChunk) {
             updatingChunk = &chunkMap.insert(chunkId);
             updatingChunk->init(this);
         }
-
 		bool hadWaterBefore = Water::cellHasWater(updatingChunk, prevCell, location);
-		
 		updatingChunk->getData()[arrayIndex] = newCell;
 		writeMaterial(&(updatingChunk->getMaterial()[0]), arrayIndex, newMaterial);
-
 		bool hasWaterAfter = Water::cellHasWater(updatingChunk, newCell, location);
-
 		int nonEmptyDelta = prevCell.isEmpty() - newCell.isEmpty();
-
 		updatingChunk->updateCountOfNonEmptyCells(nonEmptyDelta);
 		countOfNonEmptyCells += nonEmptyDelta;
-
 		if (updatingChunk->hasNoUsefulData()) {
 			chunkMap.erase(chunkId);
 		}
-
 		CellChangeInfo info(location, prevCell, newCell, hadWaterBefore, hasWaterAfter, newMaterial);
-
         for (unsigned int i = 0; i < cellChangeListeners.size(); ++i) {
             cellChangeListeners[i]->terrainCellChanged(info);
         }
 	}
 }
-
 // STUB: PLAYER 0x00793030
 // STUB: STUDIO 0x0089d1e0
 Grid::Region Grid::getRegion(

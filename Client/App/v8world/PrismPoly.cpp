@@ -35,8 +35,7 @@ void PrismPoly::setGeometryParameter(const std::string& parameter, int value)
 }
 // STUB: PLAYER 0x008fd200
 // STUB: STUDIO 0x00a11180
-int PrismPoly::getGeometryParameter(const std::string& parameter) const
-{
+int PrismPoly::getGeometryParameter(const std::string& parameter) const {
 	if (parameter == "NumSides") {
 		return numSides;
 	}
@@ -135,6 +134,8 @@ CoordinateFrame PrismPoly::getSurfaceCoordInBody( const size_t surfaceId ) const
 
 	return aCS;
 }
+
+
 
 // STUB: PLAYER 0x008fd8a0
 // STUB: STUDIO 0x00a11800

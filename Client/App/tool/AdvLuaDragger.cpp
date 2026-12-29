@@ -127,10 +127,8 @@ void AdvLuaDragger::mouseMove(RbxRay mouseRay)
 void AdvLuaDragger::mouseUp()
 {
 	if (dragPhase == DRAGGING) {
-		if(shared_ptr<PartInstance> safeMousePart = mousePart.lock())
-		{
-			if(Workspace::getWorkspaceIfInWorkspace(safeMousePart.get()))
-			{
+		if(shared_ptr<PartInstance> safeMousePart = mousePart.lock()) {
+			if(Workspace::getWorkspaceIfInWorkspace(safeMousePart.get())) {
 				G3D::Array<Primitive*> primitives;
 				DragUtilities::partsToPrimitives(dragParts, primitives);
 				RBXASSERT(primitives.size() > 0);
@@ -156,7 +154,6 @@ void AdvLuaDragger::mouseUp()
 
 	RBXASSERT(jointsIMade.size() == 0);
 }
-
 // FUNCTION: PLAYER 0x00951e00
 // FUNCTION: STUDIO 0x00980090
 void AdvLuaDragger::tryStartDragging(const RbxRay& unitMouseRay)
@@ -169,7 +166,6 @@ void AdvLuaDragger::tryStartDragging(const RbxRay& unitMouseRay)
 			Vector3 rayToSameDistance = unitMouseRay.direction() * distanceToPart;
 			float movementInWorld = (rayToPart - rayToSameDistance).magnitude();
 			float breakFreeDis = breakFreeDistance();
-
 			if (movementInWorld > breakFreeDis) {	
 				Vector3 hitPointOnBackground;
 				if (getSnapHitPoint(safeMousePart.get(), unitMouseRay, hitPointOnBackground)) 
@@ -182,11 +178,9 @@ void AdvLuaDragger::tryStartDragging(const RbxRay& unitMouseRay)
 		}
 	}
 }
-
 // STUB: PLAYER 0x00951ab0
 // STUB: STUDIO 0x0097fd40
-void AdvLuaDragger::startDragging()
-{
+void AdvLuaDragger::startDragging() {
 	if(shared_ptr<PartInstance> safeMousePart = mousePart.lock()){
 		RBXASSERT(Workspace::getWorkspaceIfInWorkspace(safeMousePart.get()));
 
@@ -248,6 +242,65 @@ void AdvLuaDragger::axisRotate(Vector3::Axis axis)
 		break;
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // STUB: PLAYER 0x009517e0
 // STUB: STUDIO 0x0097fa70
@@ -318,6 +371,41 @@ void AdvLuaDragger::toggleRunDraggerJointCreateMode( void )
 		}
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // STUB: PLAYER 0x00951990
 // STUB: STUDIO 0x0097fc20

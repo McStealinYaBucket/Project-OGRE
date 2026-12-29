@@ -579,6 +579,13 @@ public:
 		void removeStat(std::string arg1);
 		void saveStats();
 	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
+		// Thrown by save when the web site refuses the upload (RTTI STUDIO 0x00f40908).
+		class SerializationException : public std::runtime_error
+		{
+		public:
+			SerializationException(const std::string& message) : std::runtime_error(message) {}
+		};
+
 		enum RequestShutdownResult
 			{
 			CLOSE_NOT_HANDLED		= 0,

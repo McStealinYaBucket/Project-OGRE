@@ -1,5 +1,4 @@
 /* AdvRunDragger.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
-/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 #include "decomp.h"
 #include "Tool/AdvRunDragger.h"
@@ -49,7 +48,6 @@ void AdvRunDragger::SnapInfo::updateSurfaceFromHit()
 }
 void AdvRunDragger::SnapInfo::updateHitFromSurface(const RbxRay& mouseRay)
 {
-	//Extents snapExtents(snap->getExtentsLocal());
 	const CoordinateFrame& snapCoord = snap->getCoordinateFrame();
 	RbxRay rayInSnap = snapCoord.toObjectSpace(mouseRay);
     if( snap->getGeometry()->isTerrain() )
@@ -83,7 +81,6 @@ void AdvRunDragger::SnapInfo::updateHitFromSurface(const RbxRay& mouseRay)
 	    static Plane lastPlane = plane;
     }
 }
-
 float AdvRunDragger::SnapInfo::hitOutsideExtents()
 {
 	Extents snapExtents(snap->getExtentsLocal());
@@ -92,7 +89,6 @@ float AdvRunDragger::SnapInfo::hitOutsideExtents()
 	Vector3 clipInSnap = snapExtents.clip(hitInSnap);
 	return (hitInSnap - clipInSnap).magnitude();
 }
-
 AdvRunDragger::AdvRunDragger()
 	: isAdornable(false)
 	, workspace(NULL)
@@ -104,13 +100,11 @@ AdvRunDragger::AdvRunDragger()
 	, primaryPart(NULL)
 	, handleMultipleParts(false)
 {}
-
 AdvRunDragger::~AdvRunDragger()
 {
 	if( workspace && isAdornable)
 		workspace->getAdornableCollector()->onRenderableDescendantRemoving(this);
 }
-
 // STUB: PLAYER 0x009a03a0
 // STUB: STUDIO 0x00a3f050
 void AdvRunDragger::snapInfoFromSnapPart()
@@ -124,7 +118,6 @@ void AdvRunDragger::snapInfoFromSnapPart()
 #endif
 	RBXASSERT(dragPart.lock()->getPartPrimitive() == drag);
 	RBXASSERT(handleMultipleParts || PartInstance::nonNullInWorkspace(dragPart.lock()));
-
 	shared_ptr<PartInstance> p(snapPart.lock());
 	if (PartInstance::nonNullInWorkspace(p)) {
 #ifdef _DEBUG
@@ -137,7 +130,6 @@ void AdvRunDragger::snapInfoFromSnapPart()
 		snapInfo.snap = NULL;
 	}
 }
-
 // STUB: PLAYER 0x009a2890
 // STUB: STUDIO 0x00a41540
 void AdvRunDragger::snapPartFromSnapInfo()
@@ -150,7 +142,6 @@ void AdvRunDragger::snapPartFromSnapInfo()
 		snapPart.reset();
 	}
 }
-
 // STUB: PLAYER 0x009a21d0
 // STUB: STUDIO 0x00a40e80
 void AdvRunDragger::initLocal(	Workspace*				_workspace,
@@ -162,9 +153,7 @@ void AdvRunDragger::initLocal(	Workspace*				_workspace,
 	RBXASSERT(PartInstance::nonNullInWorkspace(_dragPart.lock()));
 	workspace = _workspace;
 	dragPart = _dragPart;
-
 	handleMultipleParts = dragMultiPartsAsSinglePart && (_dragParts.size() > 1);
-
 	// set up the drag parts container
 #ifdef _DEBUG
 	World* world = workspace->getWorld();
@@ -174,13 +163,11 @@ void AdvRunDragger::initLocal(	Workspace*				_workspace,
 	{
 		weak_ptr<PartInstance> partFromGroup = _dragParts[i];
 		Primitive* dragPrim = NULL;
-
 		RBXASSERT(!partFromGroup.expired());
 #ifdef _DEBUG
 		RBXASSERT(Workspace::getWorldIfInWorkspace(partFromGroup.lock().get()) == world);
 #endif
 		RBXASSERT(PartInstance::nonNullInWorkspace(partFromGroup.lock()));
-
 		shared_ptr<PartInstance> p(partFromGroup.lock());
 		if (PartInstance::nonNullInWorkspace(p))
 		{
@@ -191,14 +178,11 @@ void AdvRunDragger::initLocal(	Workspace*				_workspace,
 			dragParts.push_back(dragPrim);
 		}
 	}
-
 	primaryPart = NULL;
 	if (handleMultipleParts)
 	{
 		Vector3 hitPointWorld(dragPart.lock()->getCoordinateFrame().pointToWorldSpace(_dragPointLocal));
-
 		savePrimsForMultiDrag();
-
 		ServiceClient< FilteredSelection<Instance> > instanceSelection(workspace);
 		std::vector<Instance*> selection = instanceSelection->items();
 		if (selection.size() == 1)
@@ -207,13 +191,10 @@ void AdvRunDragger::initLocal(	Workspace*				_workspace,
 			if (mInstance)
 				primaryPart = mInstance->getPrimaryPartSetByUser();
 		}
-
 		if (!primaryPart)
 			primaryPart = dragPart.lock().get();
-
 		CoordinateFrame primaryPartLocation = primaryPart->getCoordinateFrame();
 		Extents ext = Dragger::computeExtentsRelative(savedPrimsForMultiDrag, primaryPartLocation);
-		
 		Vector3 center = Math::toGrid(primaryPartLocation.pointToWorldSpace(ext.center()), 0.001f);
 		Vector3 size = Math::toGrid(ext.size(), 0.001f);
 		// create temporary part
@@ -225,29 +206,21 @@ void AdvRunDragger::initLocal(	Workspace*				_workspace,
 		tempPart->setPartSizeXml(size);
 		// set temporary part as drag part
 		dragPart = tempPart;
-
 		// get drag point in temp part cordinate frame
 		dragPointLocal = dragPart.lock()->getCoordinateFrame().pointToObjectSpace(hitPointWorld);
 	}
-
 	shared_ptr<PartInstance> dp(dragPart.lock());
-
 	drag = dp->getPartPrimitive();
 	if (!handleMultipleParts)
 		dragPointLocal = _dragPointLocal;
 	dragOriginalRotation = drag->getCoordinateFrame().rotation;
 	drag->setVelocity(Velocity::zero());
 	snapInfo = SnapInfo();
-
 	//turnUpright(dp.get());
-
 	RBXASSERT(handleMultipleParts || (Workspace::getWorldIfInWorkspace(dragPart.lock().get()) == workspace->getWorld()));
-
-	// Add the run dragger instance to the collection of adornable objects.
 	workspace->getAdornableCollector()->onRenderableDescendantAdded(this);
 	isAdornable = true;
 }
-
 void AdvRunDragger::init(	Workspace*				_workspace,
 						weak_ptr<PartInstance>	_dragPart,	
 						const Vector3&			_dragPointWorld)
@@ -256,39 +229,25 @@ void AdvRunDragger::init(	Workspace*				_workspace,
 	RBXASSERT(PartInstance::nonNullInWorkspace(_dragPart.lock()));
 	workspace = _workspace;
 	dragPart = _dragPart;
-
 	shared_ptr<PartInstance> dp(dragPart.lock());
-
 	drag = dp->getPartPrimitive();
 	dragPointLocal = drag->getCoordinateFrame().pointToObjectSpace(_dragPointWorld);
 	drag->setVelocity(Velocity::zero());
 	snapInfo = SnapInfo();
-
-	//turnUpright(dp.get());
-
 	RBXASSERT(Workspace::getWorldIfInWorkspace(dragPart.lock().get()) == workspace->getWorld());
 }
-
 /*
-	Jumping to a new part because of a collision - 
-	Go through all surfaces pointing towards the user, pick the one
-	with a snapHitWorld farthest from the user
 */
 // STUB: PLAYER 0x0099f7c0
 // STUB: STUDIO 0x00a3e470
 AdvRunDragger::SnapInfo AdvRunDragger::createSnapSurface(Primitive* snap, G3D::Array<size_t> *ignore)
 {
 	RBXASSERT(snap);
-
 	SnapInfo answer;
 	answer.snap = snap;
-
-	//Extents snapExtents(snap->getExtentsLocal());
 	const CoordinateFrame& snapCoord = snap->getCoordinateFrame();	
 	RbxRay rayInSnap = snapCoord.toObjectSpace(mouseRay);
-
     bool found = false;
-
     if( snap->getGeometry()->isTerrain() )
     {
         Vector3 snapHitPoint;
@@ -304,11 +263,8 @@ AdvRunDragger::SnapInfo AdvRunDragger::createSnapSurface(Primitive* snap, G3D::A
     else
     {
 	    float bestDistance = 0.0;
-
-	    // Angled surface snapping test...
 	    int numSurf = snap->getGeometry()->getNumSurfaces();
 	    for (int i = 0; i < numSurf; ++i) {
-		    //NormalId n = static_cast<NormalId>(i);
 		    size_t nS = static_cast<size_t>(i);
 		    if (!ignore || (ignore->find(nS) == ignore->end())) {
 			    Plane plane = snap->getGeometry()->getPlaneFromSurface(nS);
@@ -328,43 +284,26 @@ AdvRunDragger::SnapInfo AdvRunDragger::createSnapSurface(Primitive* snap, G3D::A
 		    }
         }
     }
-
 	return found ? answer : SnapInfo();
 }
-	
 // STUB: PLAYER 0x009a0b20
 // STUB: STUDIO 0x00a3f7d0
 bool AdvRunDragger::moveDragPart()
 {
     if( !snapInfo.snap || !drag || (!snapInfo.snap->getConstGeometry()->isTerrain() && (snapInfo.mySurfaceId == (size_t)-1)))
 		return false;
-
-	// Snap object rotation matrix in world
 	const Matrix3& snapRotation = snapInfo.snap->getCoordinateFrame().rotation;
-
-	// Face normal for the target face we are attempting to snap to
     CoordinateFrame snapSurfaceCoords = getSnapSurfaceCoord();
-
 	Vector3 snapNormalWorld = snapSurfaceCoords.vectorToWorldSpace(Vector3::unitZ());
-
-	// Drag object rotation matrix in world
-
-	//CoordinateFrame cf1(drag->getCoordinateFrame());
 	tempOriginalCF = drag->getCoordinateFrame();
-
-    // TODO - fix rotation to original when hitting "R" and "T"
 	CoordinateFrame originalDragCoord(dragOriginalRotation,drag->getCoordinateFrame().translation);
 	drag->setCoordinateFrame(originalDragCoord);
-
 	Matrix3 dragInWorld = drag->getCoordinateFrame().rotation;
 	RBXASSERT(Math::isOrthonormal(dragInWorld));
 	RBXASSERT(Math::isOrthonormal(snapRotation));
-	
 	bool draggingOnSlope = false;
-	// The face from the drag object that we want to align with the snap face and its normal
 	if (snapInfo.snap && snapInfo.snap->getGeometryType() == Geometry::GEOMETRY_SMOOTHCLUSTER)
 	{
-		// do not change surface if we've a minimal change in alignment
 		float ang = fabs(Math::angle(-snapNormalWorld, originalDragCoord.vectorToWorldSpace(Vector3::unitZ())) - Math::piHalff());
 		if (ang < 0.002 || (fabs(Math::piHalff() - ang) < 0.002))
 		{
@@ -380,31 +319,19 @@ bool AdvRunDragger::moveDragPart()
 	{
 		myDragSurfaceId = drag->getGeometry()->getMostAlignedSurface(-snapNormalWorld, dragInWorld);
 	}
-
 	CoordinateFrame dragSurfaceCoords = drag->getCoordinateFrame() * drag->getGeometry()->getSurfaceCoordInBody(myDragSurfaceId);
 	Vector3 dragNormalWorld = dragSurfaceCoords.vectorToWorldSpace(Vector3::unitZ());
-
-	// Compute the rotation to apply to the drag object so that dragNormal = -snapNormal
-	// First transform both normals to the drag body's coordinate system
 	Vector3 dragNormalInDrag = drag->getCoordinateFrame().vectorToObjectSpace(dragNormalWorld);
 	Vector3 snapNormalInDrag = drag->getCoordinateFrame().vectorToObjectSpace(snapNormalWorld);
 	Matrix3 dragRotationToGoal = Math::fromVectorToVectorRotation(dragNormalInDrag, -snapNormalInDrag);
-
-	// Update the drag surface rotation
 	CoordinateFrame dragCoord(dragInWorld * dragRotationToGoal, drag->getCoordinateFrame().translation);
 	drag->setCoordinateFrame(dragCoord);
-
 	if (!draggingOnSlope)
 	{
 		dragSurfaceCoords = dragCoord * drag->getGeometry()->getSurfaceCoordInBody(myDragSurfaceId);
-
-		// dragRotationToGoal gets the surfaces of interest to have their normals aligned.  
-		// Now find dragRotationToGoal2 that is the minimal rotation about the common normals that aligns any of their 
-		// x or y axes.
 		Vector3 snapFaceInWorldY = snapSurfaceCoords.vectorToWorldSpace(Vector3::unitY());
 		Vector3 dragFaceInWorldY = dragSurfaceCoords.vectorToWorldSpace(Vector3::unitY());
 		Vector3 rotAxisInDrag = dragCoord.vectorToObjectSpace(dragFaceInWorldY.cross(snapFaceInWorldY));
-
 		Matrix3 dragRotationToGoal2 = Matrix3::identity();
 		if( rotAxisInDrag.magnitude() > 1e-3 )
 		{
@@ -417,22 +344,15 @@ bool AdvRunDragger::moveDragPart()
 				rotAngle = rotAngle - 4.0f * quarterPi;
 			if( fabs(rotAngle) < 1e-3 ) 
 				rotAngle = 0.0f;
-
 			dragRotationToGoal2 = Math::fromRotationAxisAndAngle(rotAxisInDrag, rotAngle);
 		}
-
-
 		Math::orthonormalizeIfNecessary(dragRotationToGoal2);
-
 		dragCoord.rotation *= dragRotationToGoal2;
 		drag->setCoordinateFrame(dragCoord);
 	}
-
-	// Now for the translation part
 	Vector3 dragHitWorld = dragCoord.pointToWorldSpace(dragPointLocal);
 	RbxRay throughDragHit = RbxRay::fromOriginAndDirection(dragHitWorld, mouseRay.direction());
 	RbxRay rayInDrag = dragCoord.toObjectSpace(throughDragHit);
-
 	Plane plane = drag->getGeometry()->getPlaneFromSurface(myDragSurfaceId);
 #if _DEBUG
     bool hitPlane = 
@@ -440,46 +360,25 @@ bool AdvRunDragger::moveDragPart()
 	Math::intersectLinePlane(	Line::fromPointAndDirection(rayInDrag.origin(), rayInDrag.direction()),
 												plane, 
 												dragHitLocal);
-
 	RBXASSERT_IF_VALIDATING(hitPlane);
-
-	// clamp the place where we think the ray hits the drag part - for 
-	// steep obtuse angles, keep this local hit point within 100x the size of the drag part
-	//
 	Vector3 clampedHitLocal = dragHitLocal;
 	Vector3 oppositeHitWorld = dragCoord.pointToWorldSpace(clampedHitLocal);
 	Vector3 hitToCenter = dragCoord.translation - oppositeHitWorld;
     dragCoord.translation = snapInfo.hitWorld + hitToCenter;
-
-	// Apply rotation and translation to snap part
 	dragPart.lock()->setCoordinateFrame(dragCoord);
-
-	// if we are dragging on slope then supress grid settings
 	bool result = snapDragPart(draggingOnSlope);
-
 	if (snapInfo.snap && snapInfo.snap->getGeometryType() == Geometry::GEOMETRY_SMOOTHCLUSTER)
 	{	
 		pushDragPart(snapNormalWorld);
 	}
-
 	return result;
 }
-
 bool AdvRunDragger::snapDragPart(bool supressGridSettings)
 {
-	// These are coordinate systems for the specified surfaces.  The CSs are expressed in terms of the bodies, not world.
-	// The surface centroid is the origin and the frame is aligned with the surface normal (for z).  The y axis of
-	// this frame is the projection of either the body's y or z axis, depending on which one has a more predominant projection.
-
-	// Face normal for the target face we are attempting to snap to
     CoordinateFrame snapSurfaceCoords = getSnapSurfaceCoord();
 	CoordinateFrame dragSurfaceCoords = drag->getCoordinateFrame() * drag->getGeometry()->getSurfaceCoordInBody(myDragSurfaceId);
-
-	//Vector3 snapOriginWorld = snapSurfaceCoords.translation;
 	Vector3 dragOriginWorld = dragSurfaceCoords.translation;
 	Vector3 dragOriginInSnapFaceCoord = snapSurfaceCoords.pointToObjectSpace(dragOriginWorld);
-
-	// set this vector based on the grid mode setting
 	Vector3 snapDragOriginInSnapFaceCoord = Math::iRoundVector3(dragOriginInSnapFaceCoord);
 	if( AdvArrowTool::advGridMode == DRAG::OFF || supressGridSettings)
 		snapDragOriginInSnapFaceCoord = dragOriginInSnapFaceCoord;
@@ -488,17 +387,13 @@ bool AdvRunDragger::snapDragPart(bool supressGridSettings)
 		snapDragOriginInSnapFaceCoord = Math::iRoundVector3(dragOriginInSnapFaceCoord * 5.0f);
 		snapDragOriginInSnapFaceCoord *= 0.2f;
 	}
-
 	Vector3 snapDragOriginInWorld = snapSurfaceCoords.pointToWorldSpace(snapDragOriginInSnapFaceCoord);
 	Vector3 moveDrag = snapDragOriginInWorld - dragOriginWorld;
 	CoordinateFrame newDragCoord = drag->getCoordinateFrame();
 	newDragCoord.translation += moveDrag;
-
     dragPart.lock()->setCoordinateFrame(newDragCoord);
 	if (handleMultipleParts)
 		DragUtilities::move(weakDragParts, tempOriginalCF, newDragCoord);
-
-	// update the snap surface origin if necessary
 	dragSurfaceCoords = drag->getCoordinateFrame() * drag->getGeometry()->getSurfaceCoordInBody(myDragSurfaceId);
 	if( (dragSurfaceCoords.translation - snapGridOrigin).magnitude() > 2.0f * drag->getGeometry()->getRadius() )
 		snapGridOriginNeedsUpdating = true;
@@ -507,7 +402,6 @@ bool AdvRunDragger::snapDragPart(bool supressGridSettings)
 		snapGridOrigin = dragSurfaceCoords.translation;
 		snapGridOriginNeedsUpdating = false;
 	}
-
 	if (snapDragOriginInSnapFaceCoord != snapInfo.lastDragSnap)
 	{
 		snapInfo.lastDragSnap = snapDragOriginInSnapFaceCoord;
@@ -518,37 +412,28 @@ bool AdvRunDragger::snapDragPart(bool supressGridSettings)
 		return false;
 	}
 }
-
 bool AdvRunDragger::pushDragPart(const Vector3& snapNormal)
 {
 	if (!colliding())
 		return true;
-	
 	CoordinateFrame original = drag->getCoordinateFrame();
-
 	int steps = 10;
 	float maxDistance = 0.5f;
-
 	for (int i = 0; i < steps; ++i)
 	{
 		CoordinateFrame cf = original;
 		cf.translation += ((i + 1) / float(steps) * maxDistance) * snapNormal;
-
 		drag->setCoordinateFrame(cf);
-
 		if (!colliding())
 			return true;
 	}
-
 	drag->setCoordinateFrame(original);
 	return false;
 }
-
 // STUB: PLAYER 0x0099fbf0
 // STUB: STUDIO 0x00a3e8a0
 bool AdvRunDragger::notTried(Primitive* check, const G3D::Array<Primitive*>& tried)
 {
-
 	RBXASSERT(check != drag);
 	return (check && (tried.find(check) == tried.end()));
 }

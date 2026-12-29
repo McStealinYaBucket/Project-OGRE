@@ -57,3 +57,12 @@ void ScriptInformationProvider::setAccessKey(std::string arg1)
 	STUB(0x8a3ae0);
 }
 }
+
+#include "decomp.h"
+namespace RBX {
+	// Reached through the HeartbeatInstance vftable (2013 RTTI: base at +0x60).
+	void ScriptInformationProvider::onHeartbeat(const Heartbeat& event)
+	{
+		STUB(0x7d0001f0);
+	}
+}

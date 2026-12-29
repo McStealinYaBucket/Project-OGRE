@@ -15,7 +15,7 @@
 #include <QSyntaxHighlighter>
 
 // Roblox Headers
-#include "reflection/Property.h"
+#include "reflection/property.h"
 
 class QTextDocument;
 class QStringList;

@@ -1,5 +1,3 @@
-/* Remote.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
-/* Copyright 2011 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 #include "V8DataModel/Remote.h"
 #include "Network/Players.h"
@@ -18,7 +16,6 @@
 #include "FastLog.h"
 DYNAMIC_FASTFLAGVARIABLE(RemoteCrashOnUnhandledException, true)
 DYNAMIC_FASTINTVARIABLE(RemoteDelayedQueueLimit, 256)
-// Reflection descriptors, from the 2013 initializers
 namespace RBX {
 static Reflection::BoundFuncDesc<RemoteEvent, void(boost::shared_ptr<const RBX::Reflection::Tuple>)> func_FireServer(&RemoteEvent::fireServer, "FireServer", "arguments", Security::None);
 static Reflection::BoundFuncDesc<RemoteEvent, void(boost::shared_ptr<RBX::Instance>, boost::shared_ptr<const RBX::Reflection::Tuple>)> func_FireClient(&RemoteEvent::fireClient, "FireClient", "player", "arguments", Security::None);
@@ -96,34 +93,27 @@ void RemoteFunction::invokeServer(shared_ptr<const Reflection::Tuple> arguments,
         {
             throw std::runtime_error("InvokeServer can only be called from the client");
         }
-        else if (Network::Players::clientIsPresent(this))
-        {
+        else if (Network::Players::clientIsPresent(this)) {
             Instance* player = Network::Players::findLocalPlayer(this);
             int id = createRemoteInvocation(weak_ptr<Instance>(), resumeFunction, errorFunction);
-            // send a remote event
             Reflection::EventArguments args(3);
             args[0] = id;
             args[1] = shared_from(player);
             args[2] = arguments;
             raiseEventInvocation(event_RemoteOnInvokeServer, args, NULL);
         }
-        else
-        {
-            // play solo; fire the event locally to simulate client-server replication
+        else {
             Instance* player = Network::Players::findLocalPlayer(this);
             localInvokeServer(shared_from(player), arguments, resumeFunction, errorFunction);
         }
     }
     // STUB: PLAYER 0x0094bfc0
 // STUB: STUDIO 0x0097a380
-void RemoteFunction::invokeClient(shared_ptr<Instance> player, shared_ptr<const Reflection::Tuple> arguments, boost::function<void(shared_ptr<const Reflection::Tuple>)> resumeFunction, boost::function<void(std::string)> errorFunction)
-    {
-        if (Network::Players::clientIsPresent(this))
-        {
+void RemoteFunction::invokeClient(shared_ptr<Instance> player, shared_ptr<const Reflection::Tuple> arguments, boost::function<void(shared_ptr<const Reflection::Tuple>)> resumeFunction, boost::function<void(std::string)> errorFunction) {
+        if (Network::Players::clientIsPresent(this)) {
             throw std::runtime_error("InvokeClient can only be called from the server");
         }
-        else if (Network::Players::serverIsPresent(this))
-        {
+        else if (Network::Players::serverIsPresent(this)) {
             Network::Player* p = Instance::fastDynamicCast<Network::Player>(player.get());
             if (!p)
                 throw std::runtime_error("InvokeClient: player argument must be a Player object");
@@ -132,55 +122,43 @@ void RemoteFunction::invokeClient(shared_ptr<Instance> player, shared_ptr<const 
             Reflection::EventArguments args(2);
             args[0] = id;
             args[1] = arguments;
-            raiseEventInvocation(event_RemoteOnInvokeClient, args, &target);
-			{
+            raiseEventInvocation(event_RemoteOnInvokeClient, args, &target); {
 				static boost::once_flag flag = BOOST_ONCE_INIT;
 				boost::call_once(flag, boost::bind(&sendRemoteFunctionStatsOnServer, "invokeClient"));
 			}
         }
-        else
-        {
-            // play solo; fire the event locally to simulate client-server replication
+        else {
             localInvokeClient(arguments, resumeFunction, errorFunction);
         }
     }
-    void RemoteFunction::onServerInvokeChanged(const ServerInvokeCallback& oldValue)
-    {
-        if (Network::Players::clientIsPresent(this))
-        {
+    void RemoteFunction::onServerInvokeChanged(const ServerInvokeCallback& oldValue) {
+        if (Network::Players::clientIsPresent(this)) {
             onServerInvoke.clear();
             throw std::runtime_error("OnServerInvoke can only be implemented on the server");
         }
         processDelayedInvocations();
     }
-    void RemoteFunction::onClientInvokeChanged(const ClientInvokeCallback& oldValue)
-    {
-        if (Network::Players::serverIsPresent(this))
-        {
+    void RemoteFunction::onClientInvokeChanged(const ClientInvokeCallback& oldValue) {
+        if (Network::Players::serverIsPresent(this)) {
             onClientInvoke.clear();
             throw std::runtime_error("OnClientInvoke can only be implemented on the client");
         }
         processDelayedInvocations();
     }
-    void RemoteFunction::processDelayedInvocations()
-	{
+    void RemoteFunction::processDelayedInvocations() {
         delayedInvocations.process();
 	}
-	bool RemoteFunction::askSetParent( const Instance* instance ) const
-	{
+	bool RemoteFunction::askSetParent( const Instance* instance ) const {
 		return true;
 	}
-    void RemoteFunction::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
-    {
+    void RemoteFunction::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider) {
         Instance::onServiceProvider(oldProvider, newProvider);
         playerRemovingConnection.disconnect();
-        if (Network::Players* players = ServiceProvider::find<Network::Players>(newProvider))
-        {
+        if (Network::Players* players = ServiceProvider::find<Network::Players>(newProvider)) {
             playerRemovingConnection = players->playerRemovingSignal.connect(boost::bind(&RemoteFunction::onPlayerRemoving, this, _1));
         }
     }
-    bool RemoteFunction::consumeRemoteInvocation(int id, RemoteInvocation& result)
-    {
+    bool RemoteFunction::consumeRemoteInvocation(int id, RemoteInvocation& result) {
         std::map<int, RemoteInvocation>::iterator it = remoteInvocations.find(id);
         if (it == remoteInvocations.end())
             return false;
@@ -188,13 +166,10 @@ void RemoteFunction::invokeClient(shared_ptr<Instance> player, shared_ptr<const 
         remoteInvocations.erase(it);
         return true;
     }
-    int RemoteFunction::createRemoteInvocation(const weak_ptr<Instance>& player, const boost::function<void(shared_ptr<const Reflection::Tuple>)>& resumeFunction, const boost::function<void(std::string)>& errorFunction)
-    {
-        // Generate (hopefully, unique) invocation id in [1..INT_MAX]
+    int RemoteFunction::createRemoteInvocation(const weak_ptr<Instance>& player, const boost::function<void(shared_ptr<const Reflection::Tuple>)>& resumeFunction, const boost::function<void(std::string)>& errorFunction) {
         if (lastRemoteInvocationId == INT_MAX)
             lastRemoteInvocationId = 0;
         int id = ++lastRemoteInvocationId;
-        // Insert an invocation continuation
         RBXASSERT(remoteInvocations.count(id) == 0);
         RemoteInvocation invocation = {player, resumeFunction, errorFunction};
         remoteInvocations[id] = invocation;
@@ -298,6 +273,7 @@ void RemoteFunction::invokeClient(shared_ptr<Instance> player, shared_ptr<const 
     {
         RemoteInvocation invocation;
 
+
         if (consumeRemoteInvocation(id, invocation))
         {
             invocation.resumeFunction(arguments);
@@ -307,13 +283,11 @@ void RemoteFunction::invokeClient(shared_ptr<Instance> player, shared_ptr<const 
             RBXASSERT(false);
         }
     }
-
     // STUB: PLAYER 0x00942da0
     // STUB: STUDIO 0x009712b0
     void RemoteFunction::localError(int id, std::string error)
     {
         RemoteInvocation invocation;
-
         if (consumeRemoteInvocation(id, invocation))
         {
             invocation.errorFunction(error);

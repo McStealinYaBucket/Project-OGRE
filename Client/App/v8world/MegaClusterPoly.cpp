@@ -1,7 +1,5 @@
-/* MegaClusterPoly.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
 #include "stdafx.h"
 #include "decomp.h"
-
 #include "V8World/MegaClusterPoly.h"
 #include "Util/Math.h"
 #include "FastLog.h"
@@ -10,51 +8,36 @@
 #include "V8World/TerrainPartition.h"
 #include "Voxel/Grid.h"
 #include "Voxel/AreaCopy.h"
-
 #include <boost/math/special_functions/fpclassify.hpp>
-
 //- #include "BulletCollision/NarrowPhaseCollision/btRaycastCallback.h"
-
-
 namespace RBX {
 using namespace Voxel;
-
 MegaClusterPoly::MegaClusterPoly(Primitive* p)
     : myPrim(p)
 {
 	STUB(0x7d000030);
 }
-
 MegaClusterPoly::~MegaClusterPoly(void)
 {
 	STUB(0x7d00002f);
 }
-
 // STUB: PLAYER 0x009097b0
 // STUB: STUDIO 0x00a04100
 void MegaClusterPoly::buildMesh()
 {
 	Vector3 key = getSize();    
-
 	aMegaClusterMesh =	MegaClusterMeshPool::getToken(key);
-
 	mesh = 	aMegaClusterMesh->getMesh();
 }
-
-bool MegaClusterPoly::hitTest(const RbxRay& rayInMe, Vector3& localHitPoint, Vector3& surfaceNormal, float searchRayMax, bool treatCellsAsBlocks, bool ignoreWater)
-{
+bool MegaClusterPoly::hitTest(const RbxRay& rayInMe, Vector3& localHitPoint, Vector3& surfaceNormal, float searchRayMax, bool treatCellsAsBlocks, bool ignoreWater) {
     int dummySurf = -1;
     CoordinateFrame surfaceCf;
     return hitTestMC(rayInMe, localHitPoint, surfaceNormal, dummySurf, surfaceCf, searchRayMax, treatCellsAsBlocks, ignoreWater);
 }
-
-bool MegaClusterPoly::hitTestTerrain(const RbxRay& rayInMe, Vector3& localHitPoint, int& surfId, CoordinateFrame& surfCf)
-{
+bool MegaClusterPoly::hitTestTerrain(const RbxRay& rayInMe, Vector3& localHitPoint, int& surfId, CoordinateFrame& surfCf) {
 	Vector3 unusedSurfaceNormal;
-
 	return hitTestMC(rayInMe, localHitPoint, unusedSurfaceNormal, surfId, surfCf);
 }
-
 const Grid::Region getRegionForCellLocation(const Grid* store,
 		const Vector3int16& location, Grid::Region* previousRegion=NULL) {
 	if (previousRegion && previousRegion->contains(location)) {
@@ -65,15 +48,9 @@ const Grid::Region getRegionForCellLocation(const Grid* store,
 		return store->getRegion(extents.getMinPos(), extents.getMaxPos());
 	}
 }
-
-bool MegaClusterPoly::hitTestMC(const RbxRay& rayInMe, Vector3& localHitPoint, Vector3& surfaceNormal, int& surfId, CoordinateFrame& surfaceCf, float searchRayMax, bool treatCellsAsBlocks, bool ignoreWater)
-{
-	// we assume rayInMe is a unit ray, which means when time passed > searchRayMax, then the distance the ray has traveled will also be > searchRayMax
+bool MegaClusterPoly::hitTestMC(const RbxRay& rayInMe, Vector3& localHitPoint, Vector3& surfaceNormal, int& surfId, CoordinateFrame& surfaceCf, float searchRayMax, bool treatCellsAsBlocks, bool ignoreWater) {
 	if (searchRayMax > MC_SEARCH_RAY_MAX) searchRayMax = MC_SEARCH_RAY_MAX;
-
-	for (int index = 0; index < 3; ++index)
-    {
-		// DE2702 fix: degenerate ray origins overflow our time-step calculations and cause infinite loops; just early-exit if values are unreasonable
+	for (int index = 0; index < 3; ++index) {
 		RBXASSERT(boost::math::isfinite(rayInMe.origin()[index]));
 		RBXASSERT(boost::math::isfinite(rayInMe.direction()[index]));
 

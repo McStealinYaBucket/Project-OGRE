@@ -157,7 +157,7 @@ namespace RBX {
 		return (Instance::fastDynamicCast<GuiBase2d>(instance) == NULL);
 	}
 
-    void BillboardGui::onStepped(const Stepped& uiEvent)
+    void BillboardGui::onHeartbeat(const Heartbeat& event)
     {
 	STUB(0x7d00007b);
 }

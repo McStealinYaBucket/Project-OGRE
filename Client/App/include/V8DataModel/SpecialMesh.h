@@ -44,7 +44,7 @@ namespace RBX
 		MeshType getMeshType() const	{return meshType;}
 		void setMeshType(MeshType value);
 		
-		//- /*** Override ***/ void setMeshId(const MeshId& value);
+		/*** Override ***/ void setMeshId(const MeshId& value);
 		/*** Override ***/ void setTextureId(const TextureId& value);
 
 	};

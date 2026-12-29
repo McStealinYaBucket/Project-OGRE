@@ -33,7 +33,7 @@ namespace RBX {
 	};
 
 	class PVInstance
-		: public DescribedNonCreatable<PVInstance, Instance, sPVInstance, Reflection::ClassDescriptor::PERSISTENT>
+		: public Reflection::Described<PVInstance, sPVInstance, Instance, Reflection::ClassDescriptor::PERSISTENT>
 		// Functionality 27 per the 0x4687C8 classDescriptor reference
 		// (Described<..., Instance, 27, Permissions 0>).
 		, public IHasPrimaryPart  // +0x60 (vbptr +0x64), RTTI above

@@ -127,14 +127,15 @@ namespace RBX {
 
 	extern const char *const sManualSurfaceJointInstance;
 	class ManualSurfaceJointInstance
-		: public DescribedNonCreatable<ManualSurfaceJointInstance, JointInstance, sManualSurfaceJointInstance>
+		: public DescribedCreatable<ManualSurfaceJointInstance, JointInstance, sManualSurfaceJointInstance>
 	{
 	private:
-		typedef DescribedNonCreatable<ManualSurfaceJointInstance, JointInstance, sManualSurfaceJointInstance> Super;
+		typedef DescribedCreatable<ManualSurfaceJointInstance, JointInstance, sManualSurfaceJointInstance> Super;
 	protected:
 		/*override*/ void render3dAdorn(Adorn* adorn);
 
 	public:
+		ManualSurfaceJointInstance();
 		ManualSurfaceJointInstance(Joint* joint);
 		int getSurface0(void) const;
 		int getSurface1(void) const;
@@ -275,7 +276,7 @@ namespace RBX {
 		/*implement*/ const std::string& getParentName();
 		/*implement*/ const std::string& getPartName();
 		/*implement*/ void applyPose(const CachedPose& cframe);
-        /*implement*/ virtual void setIsAnimatedJoint(bool val);
+        /*implement*/ void setIsAnimatedJoint(bool val);
 	};
 
 	extern const char *const sMotor6D;

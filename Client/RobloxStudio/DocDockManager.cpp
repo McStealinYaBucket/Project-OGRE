@@ -22,7 +22,6 @@ DocDockManager::DocDockManager(RobloxMainWindow& mainWindow)
       m_MainWindow(mainWindow)
 {
 }
-
 DocDockManager::~DocDockManager()
 {
     RBXASSERT(m_Docs.isEmpty());

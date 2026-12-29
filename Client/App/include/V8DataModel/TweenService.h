@@ -16,7 +16,6 @@ namespace RBX
 		: public DescribedNonCreatable<TweenService, Instance, sTweenService>
 		, public Service
 		, public HeartbeatInstance
-		, public IStepped
 	{
 	private:
 		typedef DescribedNonCreatable<TweenService, Instance, sTweenService> Super;
@@ -42,6 +41,6 @@ namespace RBX
 		void update(const double step);
 
 		// IStepped
-		virtual void onStepped(const Stepped& event);
+		void onStepped(const Stepped& event);
 	};
 }

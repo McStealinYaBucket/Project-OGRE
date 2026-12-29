@@ -28,7 +28,6 @@ FunctionMarshaller::FunctionMarshaller(DWORD threadID)
 {
 	this->threadID = threadID;
 }
-
 FunctionMarshaller::~FunctionMarshaller()
 {
 	RBXASSERT(threadID == GetCurrentThreadId());

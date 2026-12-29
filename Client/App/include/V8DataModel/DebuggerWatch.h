@@ -13,7 +13,7 @@ namespace RBX { namespace Scripting {
 	extern const char* const sDebuggerWatch;
 
 	class DebuggerWatch
-		: public DescribedCreatable<DebuggerWatch, Instance, sDebuggerWatch>
+		: public DescribedCreatable<DebuggerWatch, Instance, sDebuggerWatch, Reflection::ClassDescriptor::PERSISTENT, (Security::Permissions)2>
 	{
 	public:
 		DebuggerWatch() {}

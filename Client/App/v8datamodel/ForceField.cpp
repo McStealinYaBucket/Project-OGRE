@@ -1,5 +1,3 @@
-/* ForceField.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
-/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 #include "V8DataModel/ForceField.h"
 #include "V8DataModel/Workspace.h"
@@ -7,7 +5,6 @@
 #include "Gui/Adorn.h"
 #include "AppDraw/Draw.h"
 #include "decomp.h"
-// Reflection descriptors, from the 2013 initializers
 namespace RBX {
 }
 FASTFLAG(RenderNewParticles2Enable);
@@ -15,28 +12,22 @@ namespace RBX {
 const char* const sForceField = "ForceField";
 // STUB: PLAYER 0x0075d910
 // STUB: STUDIO 0x0089c270
-ForceField::ForceField() : cycle(0)
-{
+ForceField::ForceField() : cycle(0) {
 	setName("ForceField");
-	if( !false )
-	{
+	if( !false ) {
 		invertCycle = cycles()/2;
 	}
-	else
-	{
+	else {
 		startTime = Time::now<Time::Fast>();
 	}	
 }
 // FUNCTION: PLAYER 0x0075db60
 // FUNCTION: STUDIO 0x0089c4c0
-bool ForceField::askSetParent(const Instance* instance) const
-{
+bool ForceField::askSetParent(const Instance* instance) const {
 	return (!Instance::fastDynamicCast<Workspace>(instance));
 }
-bool containsForceField(Instance* instance)
-{
-	for (size_t i = 0; i < instance->numChildren(); ++i)
-	{
+bool containsForceField(Instance* instance) {
+	for (size_t i = 0; i < instance->numChildren(); ++i) {
 		Instance* child = instance->getChild(i);
 		if (Instance::fastDynamicCast<ForceField>(child)) {
 			return true;
@@ -44,8 +35,7 @@ bool containsForceField(Instance* instance)
 	}
 	return false;
 }
-bool ancestorContainsForceField(Instance* instance)
-{
+bool ancestorContainsForceField(Instance* instance) {
 	RBXASSERT(instance);
 	if (containsForceField(instance)) {
 		return true;
@@ -88,17 +78,13 @@ void renderForceField(shared_ptr<RBX::Instance> descendant, Adorn* adorn, int cy
 	}
 }
 
-
 // STUB: PLAYER 0x0075dc50
 // STUB: STUDIO 0x0089c5b0
 void ForceField::render3dAdorn(Adorn* adorn) 
 {
-    
-
 	Instance* parent = this->getParent();
 	if(!torso.get())
 		torso = shared_from(Instance::fastDynamicCast<PartInstance>(this->getParent()->findFirstChildByName2("Torso",true).get()));
-
 	RBXASSERT(!Instance::fastDynamicCast<Workspace>(parent));
 
 	if (!parent->fastDynamicCast<Workspace>() && torso.get())		// Second Hack

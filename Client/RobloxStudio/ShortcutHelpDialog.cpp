@@ -38,19 +38,16 @@ ShortcutHelpDialog::ShortcutHelpDialog(RobloxMainWindow& MainWindow)
 
     initialize();
     populate();
-
     // restore window state
     QSettings settings;
     restoreGeometry(settings.value(windowTitle() + "/Geometry").toByteArray());
 }
-
 ShortcutHelpDialog::~ShortcutHelpDialog()
 {
     // save window state
     QSettings settings;
     settings.setValue(windowTitle() + "/Geometry",saveGeometry());
 }
-
 /**
  * Set up controls.
  */

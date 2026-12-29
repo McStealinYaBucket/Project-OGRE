@@ -99,7 +99,6 @@ public:
     QString fileName() const;
     QString displayName() const { return m_displayName; }
     QString keyName() const     { return m_keyName; }
-	virtual const QIcon& titleIcon() const;
 			
 	bool save();
 	bool saveAs(const QString &fileName);
@@ -116,7 +115,6 @@ public:
 
 	void activate();
 
-	virtual void updateUI(bool state);
 		
 	virtual bool doHandleAction(const QString& actionID, bool isChecked);
 	bool actionState(const QString &actionID, bool &enableState, bool &checkedState);

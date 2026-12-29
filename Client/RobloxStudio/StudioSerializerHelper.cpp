@@ -33,17 +33,85 @@ FASTFLAG(StudioCSGAssets)
 
 QMutex StudioSerializerHelper::m_Mutex;
 
+static void reportSaveError(const QString& fileName, const QString& errorMessage)
+{
+	const QString message = QObject::tr("Error saving file '%1' - %2").arg(fileName).arg(errorMessage);
+	RBX::StandardOut::singleton()->printf(RBX::MESSAGE_ERROR, qPrintable(message));
+}
+
+// The binary and synchronous paths finish before this returns; the asynchronous one hands the XML to a thread.
+// STUB: STUDIO 0x00481d50
 bool StudioSerializerHelper::saveAs(
     const QString&  fileName,
     const QString&  label,
     bool            asynchronous,
     bool            useBinaryFormat,
     RBX::DataModel* pDataModel,
-    QString&        outErrorMessage,
-    bool            publishAssets)
+    QString&        outErrorMessage)
 {
-	STUB(0x7d00009b);
-	return bool();
+	outErrorMessage.clear();
+
+	if (fileName.isEmpty())
+	{
+		outErrorMessage = "Invalid filename for saving.";
+		reportSaveError(fileName, outErrorMessage);
+		return false;
+	}
+
+	QString outputFileName = fileName;
+	if (!outputFileName.endsWith(".rbxl", Qt::CaseInsensitive) && !outputFileName.endsWith(".rbxlx", Qt::CaseInsensitive))
+		outputFileName.append(".rbxl");
+
+	QFileInfo fileInfo(outputFileName);
+	if (fileInfo.exists() && !fileInfo.isWritable())
+	{
+		outErrorMessage = tr(
+			"Failed to write to file '%1'.\n\n"
+			"Make sure this file is not set to read-only.").arg(outputFileName);
+		reportSaveError(fileName, outErrorMessage);
+		return false;
+	}
+
+	bool result = false;
+	if (useBinaryFormat)
+	{
+		UpdateUIManager::Instance().waitForLongProcess(
+			label,
+			boost::bind(&StudioSerializerHelper::serializeBinary, outputFileName, pDataModel, &result, &outErrorMessage));
+	}
+	else
+	{
+		XmlElement* xml = SerializerV2::newRootElement();
+
+		if (!asynchronous)
+			UpdateUIManager::Instance().setBusy(true);
+
+		UpdateUIManager::Instance().waitForLongProcess(
+			label,
+			boost::bind(&StudioSerializerHelper::generateXML, pDataModel, xml));
+
+		if (asynchronous)
+		{
+			// serializeXMLAsynchronous deletes the XML
+			delete new boost::thread(boost::bind(&StudioSerializerHelper::serializeXMLAsynchronous, outputFileName, xml));
+			result = true;
+		}
+		else
+		{
+			UpdateUIManager::Instance().waitForLongProcess(
+				label,
+				boost::bind(&StudioSerializerHelper::serializeXML, outputFileName, xml, &result, &outErrorMessage));
+			UpdateUIManager::Instance().setBusy(false);
+		}
+	}
+
+	if (FFlag::LuaDebugger && result)
+		saveDebuggerData(StudioUtilities::getDebugInfoFile(fileName));
+
+	if (!result)
+		reportSaveError(fileName, outErrorMessage);
+
+	return result;
 }
 
 /**

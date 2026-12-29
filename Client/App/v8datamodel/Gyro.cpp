@@ -1,4 +1,3 @@
-/* Gyro.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
 #include "stdafx.h"
 #include "V8DataModel/BodyMover.h"
 #include "v8datamodel/Partinstance.h"
@@ -26,7 +25,6 @@ LOGGROUP(ISteppedLifetime)
 #include "V8DataModel/RocketPropulsion.h"
 #include "decomp.h"
 #include "decomp.h"
-// Reflection descriptors, from the 2013 initializers
 namespace RBX {
 static Reflection::BoundProp<float> prop_kP("P", "Goals", &BodyGyro::kP);
 static Reflection::BoundProp<float> prop_kD("D", "Goals", &BodyGyro::kD);
@@ -86,18 +84,14 @@ BodyMover::~BodyMover()
 	RBXASSERT(world==NULL);
 	RBXASSERT(!part.lock());
 }
-
 void BodyMover::putInKernel(Kernel* _kernel)
 {
 	KernelJoint::putInKernel(_kernel);
 }
-
-
 void BodyMover::removeFromKernel()
 {
 	KernelJoint::removeFromKernel();
 }
-
 // STUB: PLAYER 0x00923180
 // STUB: STUDIO 0x0094b560
 void BodyMover::computeForce(bool throttling)
@@ -105,44 +99,32 @@ void BodyMover::computeForce(bool throttling)
 	RBXASSERT(world);
 	RBXASSERT(part.lock());
 	RBXASSERT(part.lock()->getPartPrimitive()->getBody());
-//	RBXASSERT(part.lock()->getPrimitive()->getAssembly()->inKernel());
-
 	Vector3 force;
 	Vector3 torque;
 	Body* root;
 	computeForce(throttling, root, force, torque);
-
-	//RBXASSERT(root->inKernel());
 	root->accumulateForceAtBranchCofm(force);
 	root->accumulateTorque(torque);
 }
-
 // STUB: PLAYER 0x009214a0
 // STUB: STUDIO 0x00949780
 void BodyMover::computeForce(bool throttling, Body* &root, Vector3& force, Vector3& torque)
 {
     shared_ptr<PartInstance> pi = part.lock();
-
 	RBXASSERT(force == Vector3::zero());
 	if ( !pi || !(pi->getPartPrimitive()) ||
 		 !(pi->getPartPrimitive()->getBody()) )
 		return;
-
 	Body* body = pi->getPartPrimitive()->getBody();
-
 	root = body->getRoot();
-
 	computeForceImpl(throttling, body, root, force, torque);
 }
-
 bool different5percent(const Vector3& v0, const Vector3& v1)
 {
 	RBXASSERT(Math::fuzzyEq(Vector3(1,1,1), Vector3(1.04,1,1), 0.05f));
 	RBXASSERT(!Math::fuzzyEq(Vector3(1,1,1), Vector3(1.2,1,1), 0.05f));
-
 	return (!Math::fuzzyEq(v0, v1, 0.05f));	
 }
-
 // STUB: PLAYER 0x00921700
 // STUB: STUDIO 0x009499e0
 void BodyMover::stepWorld()
@@ -151,7 +133,6 @@ void BodyMover::stepWorld()
 	Vector3 torque;
 	Body* root;
 	computeForce(false, root, force, torque);
-
 	if (different5percent(force, lastWakeForce) || different5percent(torque, lastWakeTorque))
 	{
 		lastWakeForce = force;
@@ -162,7 +143,6 @@ void BodyMover::stepWorld()
 			world->ticklePrimitive(part.lock()->getPartPrimitive(), false);
 	}
 }
-
 // STUB: PLAYER 0x00921860
 // STUB: STUDIO 0x00949b40
 Body* BodyMover::getEngineBody() 
@@ -175,10 +155,6 @@ Body* BodyMover::getEngineBody()
 		return NULL;
 	}
 }
-
-
-
-
 // FUNCTION: PLAYER 0x00920ab0
 // FUNCTION: STUDIO 0x00948cb0
 bool BodyMover::duplicateBodyMoverExists(Primitive* p0, Primitive* p1)
@@ -190,28 +166,21 @@ bool BodyMover::duplicateBodyMoverExists(Primitive* p0, Primitive* p1)
 		joint = Primitive::getJoint(p0, p1, pairId);
 		if (joint && (typeid(*joint) == typeid(*this)))
 		{
-			//RBXASSERT(0);	// show to DB, then delete
 			return true;
 		}
 		pairId++;
 	}
 	while (joint);
-
 	return false;
 }
-
 // STUB: PLAYER 0x00926390
 // STUB: STUDIO 0x0094e720
 void BodyMover::onAncestorChanged(const AncestorChanged& event)
 {
 	Super::onAncestorChanged(event);		// Note - moved this to first
-
 	PartInstance* partInstance = NULL;
 	World* newWorld = NULL;
-
-	// 1. Update Part
 	if (event.child==this) {
-		// Immediate parent of the BodyMover changed
 		partInstance = Instance::fastDynamicCast<PartInstance>(event.newParent);
 		if (partInstance != NULL) {     // getEngineBody() need part during removeJoint()
 			part = shared_from<PartInstance>(partInstance);
@@ -219,14 +188,12 @@ void BodyMover::onAncestorChanged(const AncestorChanged& event)
 		}
 	} else
 		newWorld = part.lock() ? Workspace::getWorldIfInWorkspace(this) : NULL;
-
 	if (world == newWorld && world != NULL)
 	{
 		if (this->inPipeline()) {
 			world->removeJoint(this);
 		}
 	}
-
 	if (world != NULL && newWorld == NULL) {
 		RBXASSERT(world != NULL); 
 		if (this->inPipeline()) {
@@ -237,9 +204,7 @@ void BodyMover::onAncestorChanged(const AncestorChanged& event)
 		this->setPrimitive(0, NULL);
 		this->setPrimitive(1, NULL);
 	}
-
 	world = newWorld;
-
 	if (newWorld != NULL)
 	{
 		RBXASSERT(!this->inPipeline());
@@ -254,19 +219,13 @@ void BodyMover::onAncestorChanged(const AncestorChanged& event)
 				world->ticklePrimitive(p0, false);
 		}
 	}
-
 	if (event.child==this && partInstance == NULL)			// immediate parent changed to NULL
 		part = shared_from<PartInstance>(partInstance);  
 }
-
 bool BodyMover::askSetParent(const Instance* instance) const
 {
 	return Instance::fastDynamicCast<PartInstance>(instance)!=0;
 }
-
-
-
-
 // STUB: PLAYER 0x00926e00
 // STUB: STUDIO 0x0094f200
 Rocket::Rocket()
@@ -286,14 +245,12 @@ Rocket::Rocket()
 {
 	FASTLOG1(FLog::ISteppedLifetime, "Rocket created - %p", this);
 }
-
 // STUB: PLAYER 0x009242a0
 // STUB: STUDIO 0x0094c680
 Rocket::~Rocket()
 {
 	FASTLOG1(FLog::ISteppedLifetime, "Rocket destroyed - %p", this);
 }
-
 void Rocket::onStepped(const Stepped& event)
 {
 	if (world && part.lock() && active && !firedEvent)
@@ -308,24 +265,20 @@ void Rocket::onStepped(const Stepped& event)
 		}
 	}
 }
-
 void Rocket::fire()
 {
 }
-
 // STUB: PLAYER 0x00921980
 // STUB: STUDIO 0x00949c60
 void Rocket::abort()
 {
 }
-
 // STUB: PLAYER 0x00923e40
 // STUB: STUDIO 0x0094c220
 void Rocket::setTarget(PartInstance* value)
 {
 	STUB(0x7d000083);
 }
-
 // STUB: PLAYER 0x009233f0
 // STUB: STUDIO 0x0094b7d0
 void Rocket::computeForceImpl(	bool throttling, 
@@ -335,22 +288,15 @@ void Rocket::computeForceImpl(	bool throttling,
 								Vector3& torque)
 {
 	RBXASSERT(world);
-
 	if (!active) {
 		return;
 	}
-
-	// First determine where we want to go:
 	Vector3 targetPos = target ? target->getCoordinateFrame().pointToWorldSpace(targetOffset) : targetOffset;
 	Vector3 targetDeltaP = targetPos - body->getCoordinateFrame().translation;
 	Vector3 targetDir = targetDeltaP.fastDirection();
-
     if( world && world->getUsingPGSSolver() )
     {
-        // Apply thrust in the direction opposite to other forces
 		force = -root->getBranchForce();
-
-        // Compute the left-over available thrust
         float s = targetDir.dot( force );
         float t = maxThrust * maxThrust - force.dot(force) + s * s;
         if( t > 0.0f )
@@ -361,30 +307,17 @@ void Rocket::computeForceImpl(	bool throttling,
         {
             t = 0.0f;
         }
-
-        // Apply thrust in the direction of the target
         force += t * targetDir;
-
-        // Clamp the user set maxSpeed to reasonable values
         float clampedMaxSpeed = std::min( 10000.0f, std::max( maxSpeed, 1.0f ) );
-
-        // Compute drag constant so that the limit velocity is equal to maxSpeed
         float dragK = maxThrust / ( clampedMaxSpeed * clampedMaxSpeed );
-
-        // Drag force is proportional to the square of the velocity
         Vector3 vel = root->getVelocity().linear;
         force -= ( dragK * vel.magnitude() ) * vel;
-
 		force = force.clamp(G3D::Vector3(-maxThrust, -maxThrust, -maxThrust), G3D::Vector3(maxThrust, maxThrust, maxThrust));
     }
     else
     {
-	    // P control system
 	    const Vector3 pAccel = kThrustP * targetDeltaP;
-
 	    force = root->getBranchMass() * pAccel;
-
-	    // Honor the maxSpeed property
 	    double speed2 = root->getVelocity().linear.squaredMagnitude();
 	    if (speed2>maxSpeed*maxSpeed)
 	    {
@@ -392,83 +325,50 @@ void Rocket::computeForceImpl(	bool throttling,
 		    float component = force.dot(rocketDirection);
 		    if (component>0)
 		    {
-			    // crop the component of force along the rocket's direction of travel
 			    force -= rocketDirection * component;
-			    // Apply a braking impulse
 			    force -= root->getBranchMass() * (root->getVelocity().linear - maxSpeed * rocketDirection) / Constants::kernelDt();
 		    }
 	    }
-
-	    // D control system	
 	    force -= kThrustD * root->getBranchMass() * root->getVelocity().linear;
-
-	    // Overcome current forces on the part:
 		force -= root->getBranchForce();
-
 	    Math::fixDenorm(force);
-
 	    force = force.clamp(G3D::Vector3(-maxThrust, -maxThrust, -maxThrust), G3D::Vector3(maxThrust, maxThrust, maxThrust));
     }
-
-	///////////////////////////////////////////////////////////////////////////
-	// Now turn the rocket to point in the direction of thrust
-
-	// TODO: Can this be done better?
 	Vector3 forceDirection = (force.squaredLength() > 1e-6f) ? force.fastDirection() : Vector3::zero();
-
 	Vector3 dir = cartoonFactor * targetDir + (1.0f - cartoonFactor) * forceDirection;
-
 	torque = computeTorque(body, root, dir.fastDirection());
 }
-
-
-// This is called frequently during simulation, so try to keep it fast!!!!
 Vector3 Rocket::computeTorque(Body* body, Body* root, const G3D::Vector3& targetDir)
 {
 	G3D::Vector3 localZAxis = body->getCoordinateFrame().vectorToObjectSpace(targetDir);
-
 	const Vector3 oldTorqueWorld = root->getBranchTorque();
-
     float newKP = kTurnP;
     if( world && world->getUsingPGSSolver() )
     {
         newKP = kTurnP * PGSSolverSpringConstantScale;
     }
-
-	// P control system
 	const float desiredTorqueX = newKP * root->getBranchIBodyV3().x * localZAxis.y;
 	const float desiredTorqueY = - newKP * root->getBranchIBodyV3().y * localZAxis.x;
-
 	Vector3 torqueBody = body->getCoordinateFrame().vectorToObjectSpace(oldTorqueWorld);
-
 	if (fabs(desiredTorqueX - torqueBody.x) < (maxTorque.x * root->getBranchIBodyV3().x))
 		torqueBody.x = desiredTorqueX;
 	else
 		torqueBody.x += desiredTorqueX;
-
 	if (fabs(desiredTorqueY - torqueBody.y) < (maxTorque.y * root->getBranchIBodyV3().y))
 		torqueBody.y = desiredTorqueY;
 	else
 		torqueBody.y += desiredTorqueY;
-
     float newKD = kTurnD;
     if( world && world->getUsingPGSSolver() )
     {
         newKD = kTurnD * PGSSolverSpringConstantScale;
     }
-
-	// D control system
 	const Vector3 angVelBody = body->getCoordinateFrame().vectorToObjectSpace(body->getVelocity().rotational);
 	torqueBody.x -= newKD * root->getBranchIBodyV3().x * angVelBody.x;
 	torqueBody.y -= newKD * root->getBranchIBodyV3().y * angVelBody.y;
-
 	const Vector3 desiredTorqueWorld = body->getCoordinateFrame().vectorToWorldSpace(torqueBody);
-
 	return desiredTorqueWorld - oldTorqueWorld;
 }
-
-
-
 // FUNCTION: PLAYER 0x00926fb0
 // FUNCTION: STUDIO 0x0094f3b0
 BodyGyro::BodyGyro(void)
@@ -478,12 +378,10 @@ BodyGyro::BodyGyro(void)
 	,maxTorque(4e5f, 0, 4e5f)
 {
 }
-
 BodyGyro::~BodyGyro()
 {
 	STUB(0x7d000207);
 }
-
 void BodyGyro::stepWorld()
 {
     if (!world->getUsingPGSSolver() || !FFlag::PGSUsesConstraintBasedBodyMovers)
@@ -491,22 +389,18 @@ void BodyGyro::stepWorld()
         BodyMover::stepWorld();
     }
 }
-
 void BodyGyro::putInKernel(Kernel* _kernel)
 {
 	STUB(0x7d000206);
 }
-
 void BodyGyro::removeFromKernel()
 {
 	STUB(0x7d000205);
 }
-
 void BodyGyro::update()
 {
 	STUB(0x7d000204);
 }
-
 // STUB: PLAYER 0x00923b00
 // STUB: STUDIO 0x0094bee0
 void BodyGyro::computeForceImpl(	bool throttling, 
@@ -517,147 +411,82 @@ void BodyGyro::computeForceImpl(	bool throttling,
 {
 	STUB(0x7d000082);
 }
-
 static void correctPDValuesForTimeStep( float &p, float &d )
 {
     float discriminant = 4.0f * p - d * d;
     if( discriminant >= 0.0f )
     {
         float w = 0.5f * sqrtf( discriminant );
-
-        // Clamp the frequency to maximum we can handle
         static float thresholdAngularStep = 3.14159f/6.0f;
-        if( w * Constants::worldDt() > thresholdAngularStep )
-        {
+        if( w * Constants::worldDt() > thresholdAngularStep ) {
             float s = thresholdAngularStep / ( w * Constants::worldDt() );
             d = d * s;
             p = p * ( s * s );
         }
     }
-    else
-    {
-        // Here is the theory behind this condition:
-        // If x0 and v0 are initial position and velocity then the solution to the over-damped spring equation is:
-        // v(t) = ( v0-w1*x0 ) * w0 * exp( w0*t ) / D + ( x0*w0-v0 ) * w1 * exp( w1*t ) / D
-        // where 
-        // w0 = ( -d + sqrt(d^2-4p) ) / 2
-        // w1 = ( -d - sqrt(d^2-4p) ) / 2
-        // D^2 = d^2-4p
-        // Taking the Taylor series expansion of this around 0, we have:
-        // v(t) = v0( 1 - d*t + 0.5*(d^2 - p)*t^2 +... ) + x0( -p*t + 0.5*d*p*t^2 +... )
-        // So our integration step is precisely the first degree terms.
-        // For this to be stable, we need the higher degree terms to be smaller than the first degree term:
-        // d >> 0.5*(d^2-p)*t
-        // p >> 0.5*d*p*t
-        // or:
-        // 1 >> 0.5*(d-p/d)*t
-        // 1 >> 0.5*d*t
-        // But since d*t > (d-p/d)*t we only need:
-        // 1 >> 0.5*d*t
-        //
-        // We rescale p and d in such a way to preserve the the property of being over-damped: d->s*d, p->s^2*p
-
-        // Clamp the step to the maximum we can handle
+    else {
         static float threshold = 0.8f;
         float w = 0.5f * d;
-        if( w > threshold / Constants::worldDt() )
-        {
+        if( w > threshold / Constants::worldDt() ) {
             float s = threshold / ( w * Constants::worldDt() );
             d = d * s;
             p = p * ( s * s );
         }
     }
 }
-
-// This is called frequently during simulation, so try to keep it fast!!!!
-Vector3 BodyGyro::computeBalanceTorque(Body* body, Body* root)
-{
+Vector3 BodyGyro::computeBalanceTorque(Body* body, Body* root) {
 	STUB(0x7d000202);
 	return Vector3();
 }
-
-Vector3 BodyGyro::computeOrientationTorque(Body* body, Body* root)
-{
+Vector3 BodyGyro::computeOrientationTorque(Body* body, Body* root) {
 	STUB(0x7d000201);
 	return Vector3();
 }
-
-void BodyGyro::setMaxTorque(Vector3 value)
-{
-	if (value != maxTorque)
-	{
+void BodyGyro::setMaxTorque(Vector3 value) {
+	if (value != maxTorque) {
 		maxTorque = value;
-
 		if (DFFlag::PGSWakePrimitivesWithBodyMoverPropertyChanges && world && world->getUsingPGSSolver())
 			world->ticklePrimitive(part.lock()->getPartPrimitive(), true);
-
 	}
 }
-
-void BodyGyro::setCFrame(CoordinateFrame value)
-{
-	if (value != cframe)
-	{
+void BodyGyro::setCFrame(CoordinateFrame value) {
+	if (value != cframe) {
 		cframe = value;
-
 		if (DFFlag::PGSWakePrimitivesWithBodyMoverPropertyChanges && world && world->getUsingPGSSolver())
 			world->ticklePrimitive(part.lock()->getPartPrimitive(), true);
 	}
 }
-
-void BodyGyro::onPDChanged(const Reflection::PropertyDescriptor&)
-{
+void BodyGyro::onPDChanged(const Reflection::PropertyDescriptor&) {
 	if (DFFlag::PGSWakePrimitivesWithBodyMoverPropertyChanges && world && world->getUsingPGSSolver())
 		world->ticklePrimitive(part.lock()->getPartPrimitive(), true);
 }
-
-
 // STUB: PLAYER 0x00927130
 // STUB: STUDIO 0x0094f510
-// Query for debugging:
-// TODO: Can we fix Reflection to allow const member functions???
-
-
 BodyPosition::BodyPosition(void)
 	:DescribedCreatable<BodyPosition, BodyMover, sBodyPosition>(sBodyPosition)
 	,kP(1e4f)
 	,kD(1250.0f)
 	,maxForce(4000.0f, 4000.0f, 4000.0f)
 	,position(Vector3(0, 50.0f, 0))
-	,firedEvent(false)
-{
+	,firedEvent(false) {
 }
-
-BodyPosition::~BodyPosition()
-{
+BodyPosition::~BodyPosition() {
 	STUB(0x7d0001ff);
 }
-
-void BodyPosition::stepWorld()
-{
-    if (!world->getUsingPGSSolver() || !FFlag::PGSUsesConstraintBasedBodyMovers)
-    {
+void BodyPosition::stepWorld() {
+    if (!world->getUsingPGSSolver() || !FFlag::PGSUsesConstraintBasedBodyMovers) {
         BodyMover::stepWorld();
     }
 }
-
-void BodyPosition::putInKernel(Kernel* _kernel)
-{
+void BodyPosition::putInKernel(Kernel* _kernel) {
 	STUB(0x7d0001fe);
 }
-
-
-void BodyPosition::removeFromKernel()
-{
+void BodyPosition::removeFromKernel() {
 	STUB(0x7d0001fd);
 }
-
-void BodyPosition::update()
-{
+void BodyPosition::update() {
 	STUB(0x7d0001fc);
 }
-
-// This is called frequently during simulation, so try to keep it fast!!!!
 // STUB: PLAYER 0x009227a0
 // STUB: STUDIO 0x0094aa80
 void BodyPosition::computeForceImpl(
@@ -665,8 +494,7 @@ void BodyPosition::computeForceImpl(
 									Body* body, 
 									Body* root, 
 									Vector3& force, 
-									Vector3& torque)
-{
+									Vector3& torque) {
 	RBXASSERT(world);
 	RBXASSERT(part.lock());
 

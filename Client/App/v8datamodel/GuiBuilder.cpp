@@ -821,7 +821,7 @@ namespace RBX {
 	// STUB: STUDIO 0x008a88f0
 	Verb* GuiBuilder::getVerb(const std::string& name)
 	{
-		RBXASSERT(workspace != NULL);  // GuiBuilder.cpp:116 "workspace"
+		RBXASSERT(workspace);  // GuiBuilder.cpp:116 "workspace"
 		return workspace->getVerb(name);
 	}
 

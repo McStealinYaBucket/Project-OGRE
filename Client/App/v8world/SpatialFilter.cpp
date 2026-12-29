@@ -59,6 +59,13 @@ namespace RBX {
 		}
 	}
 
+
+
+
+
+
+
+
 	// mac: 0x5A23E0 (batch297: direct phase comparisons -- 2013 has no
 	// sendingPhase/simulatingPhase out-of-lines; :86/:90/:94 +
 	// :106/:110/:114 downstream asserts).
@@ -80,27 +87,21 @@ namespace RBX {
 					getMechToAssemblyStage()->onFixedAssemblyRemoving(mi.a);
 				}
 			}
-			else
-			{
+			else {
 				RBXASSERT(mi.a->downstreamOfStage(this));  // :90
 				getMechToAssemblyStage()->onNoSimulateAssemblyRootRemoving(mi.a);
 			}
 		}
-		else
-		{
+		else {
 			RBXASSERT(mi.a->downstreamOfStage(this));  // :86
 			getMechToAssemblyStage()->onSimulateAssemblyRootRemoving(mi.a);
 		}
-		if (mi.to == Assembly::NoSim_Send)
-		{
+		if (mi.to == Assembly::NoSim_Send) {
 			getWorld()->getSendPhysics()->onMovingAssemblyRootAdded(mi.a);
 		}
-		if (mi.to > Assembly::NoSim_Send)
-		{
-			if (mi.to - Assembly::NoSim_Send > 1)
-			{
-				if (mi.to == Assembly::Fixed)
-				{
+		if (mi.to > Assembly::NoSim_Send) {
+			if (mi.to - Assembly::NoSim_Send > 1) {
+				if (mi.to == Assembly::Fixed) {
 					getMechToAssemblyStage()->onFixedAssemblyAdded(mi.a);
 					RBXASSERT(mi.a->downstreamOfStage(this));  // :114
 				}
@@ -285,7 +286,6 @@ namespace RBX {
 	}
 
 
-
 	// mac: 0x5A2FF8 (batch297: :295/:296 asserts + putInPipeline +
 	// changePhase(NOT_ASSIGNED -> Fixed)).
 	// FUNCTION: PLAYER 0x008e4c80
@@ -298,6 +298,21 @@ namespace RBX {
 		MoveInstructions mi(a, Assembly::NOT_ASSIGNED, Assembly::Fixed);
 		changePhase(mi);
 	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	// changePhase/moveInto era STUB (2016 body needs the SendPhysics +
 	// Simulate dispatch, unported). Reached only when a PIPELINED

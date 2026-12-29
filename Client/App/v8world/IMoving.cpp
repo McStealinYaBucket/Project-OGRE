@@ -10,13 +10,11 @@ LOGGROUP(GfxClustersFull)
 namespace RBX {
 	IMoving::IMoving()
 		: iMovingManager(NULL)
-		, stepsToSleep(0)
-	{
+		, stepsToSleep(0) {
 	}
 	// STUB: PLAYER 0x00822e00
 	// STUB: STUDIO 0x00916d20
-	void IMoving::makeMoving()
-	{
+	void IMoving::makeMoving() {
 		RBXASSERT(stepsToSleep > 0);  // IMoving.cpp:18
 		onSleepingChanged(false);
 		if (iMovingManager != NULL)

@@ -182,20 +182,16 @@ PolyCellPair* CellFaceFacePair::allocateClone()
 {
 	return new CellFaceFacePair(*this);
 }
-
-
 // Find best face - i.e. face with the greatest distance (least penetration)
 // STUB: PLAYER 0x00964490
 // STUB: STUDIO 0x00a286a0
 float CellFaceFacePair::test()
 {
 	CoordinateFrame otherInMe = primitive[0]->getCoordinateFrame().toObjectSpace(primitive[1]->getCoordinateFrame());
-
 	// do this only once
 	//FixedArray<Vector3, 8> verticesInObject;
 	FixedArray<Vector3, CONTACT_ARRAY_SIZE> verticesInObject;
 	computeVertices(verticesInObject, otherInMe);
-
 	// do current first - could be > 0.0
 	const Vertex* closeVertex = NULL;
 	float biggestDistance = closestVertex(mainFace, verticesInObject, closeVertex);
@@ -203,7 +199,6 @@ float CellFaceFacePair::test()
 		otherFace = NULL;
 		return biggestDistance;			// separating plane - blow out
 	}
-
     const Mesh* faceMesh = swapPrims ? poly0()->getMesh() : myPCContact->getCellMesh();
 	for (size_t i = 0; i < faceMesh->numFaces(); ++i) {
 		const POLY::Face* face = faceMesh->getFace(i);
@@ -221,12 +216,9 @@ float CellFaceFacePair::test()
 			}
 		}
 	}
-
 	otherFace = findOtherFace(closeVertex);
-
 	return biggestDistance;
 }
-
 //void CellFaceFacePair::computeVertices(FixedArray<Vector3, 8>& verticesInObject, const CoordinateFrame& otherInMe)
 // STUB: PLAYER 0x00963c60
 // STUB: STUDIO 0x00a27f00
@@ -288,22 +280,17 @@ const POLY::Face* CellFaceFacePair::findOtherFace(const Vertex* closeVertex)
 /*
 
 	1) 	sFrom inside?	Do Vert Inside;
-
 	2) 
-
 					sTo
 					ABOVE			BELOW				INSIDE
 	sFrom
 	ABOVE			----			maybe				maybe
 									edge/sideFace		edge/sideFace
-
 	BELOW			maybe			maybe up to 2		edgeFace
 					edge/sideFace	edge/2 sideFace		for sure
-
 	INSIDE			maybe			edgeFace			---
 					edge/sideFace	for Sure
 */
-
 // STUB: PLAYER 0x00963510
 // STUB: STUDIO 0x00a289e0
 bool CellFaceFacePair::pairIsValid()
@@ -312,12 +299,10 @@ bool CellFaceFacePair::pairIsValid()
 	// created for a -y facing terrain cell face that is interior (that is, not exposed for actual contact).
 	MegaClusterInstance* terrain0 = NULL;
 	MegaClusterInstance* terrain1 = NULL;
-
 	primitive[0]->getGeometryType() == Geometry::GEOMETRY_MEGACLUSTER ? 
 		terrain0 = rbx_static_cast<MegaClusterInstance*>(primitive[0]->getOwner()) :
 		terrain1 = rbx_static_cast<MegaClusterInstance*>(primitive[1]->getOwner());
-
-	RBXASSERT(primitive[0]->getGeometryType() == Geometry::GEOMETRY_MEGACLUSTER || primitive[1]->getGeometryType() == Geometry::GEOMETRY_MEGACLUSTER);
+	RBXASSERT(terrain0 || terrain1);
 
 	const POLY::Face* theFace = terrain0 ? mainFace : otherFace;
     Vector3int16 cellLoc = myPCContact->getGridFeature().toVector3int16();
@@ -634,6 +619,21 @@ void CellEdgeEdgePair::computeMinMax(const Plane& planeInMesh, const Mesh* mesh,
 		max = std::max(max, projection);
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // STUB: PLAYER 0x00965e60

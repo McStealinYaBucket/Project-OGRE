@@ -20,7 +20,7 @@ namespace RBX {
 // STUB: STUDIO 0x0088de20
 void CacheableContentProvider::ErrorTask(const std::string& id)
 {
-	STUB(0x88de20);
+	STUB(0x0088de20);
 }
 
 

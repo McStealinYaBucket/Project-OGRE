@@ -19,13 +19,13 @@ class MegaClusterInstance;
 
 extern const char* const sChangeHistoryService;
 class ChangeHistoryService 
-	: public DescribedCreatable<ChangeHistoryService, Instance, sChangeHistoryService, Reflection::ClassDescriptor::INTERNAL>
+	: public DescribedCreatable<ChangeHistoryService, Instance, sChangeHistoryService>
 	, public Service
 	, public Voxel::CellChangeListener
 	/*- , public Voxel2::GridListener */
 {
 private:
-	typedef DescribedCreatable<ChangeHistoryService, Instance, sChangeHistoryService, Reflection::ClassDescriptor::INTERNAL> Super;
+	typedef DescribedCreatable<ChangeHistoryService, Instance, sChangeHistoryService> Super;
 	DataModel* dataModel;
 
 	class Item;

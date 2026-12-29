@@ -34,8 +34,7 @@ class StudioSerializerHelper : public QObject
             bool            asynchronous,
             bool            useBinaryFormat,
             RBX::DataModel* pDataModel,
-            QString&        outErrorMessage,
-            bool            publishAssets);
+            QString&        outErrorMessage);
 
 		static bool saveDebuggerData(const QString& debuggerFileName);
 

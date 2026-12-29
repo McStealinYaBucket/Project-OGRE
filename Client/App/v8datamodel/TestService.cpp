@@ -144,7 +144,6 @@ void TestService::doCommand(std::string name)
 // STUB: STUDIO 0x009042e0
 bool TestService::isCommandEnabled(std::string name)
 {
-	STUB(0x9042e0);
 	return getVerb(name)->isEnabled();
 }
 
@@ -152,7 +151,6 @@ bool TestService::isCommandEnabled(std::string name)
 // STUB: STUDIO 0x00904350
 bool TestService::isCommandChecked(std::string name)
 {
-	STUB(0x904350);
 	return getVerb(name)->isChecked();
 }
 }

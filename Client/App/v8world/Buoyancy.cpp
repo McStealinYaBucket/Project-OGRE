@@ -1,9 +1,6 @@
-/* Buoyancy.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
 #include "stdafx.h"
 #include "decomp.h"
-
 #include "v8World/Buoyancy.h"
-
 #include "Util/Math.h"
 #include "Voxel/Util.h"
 #include "V8DataModel/MegaCluster.h"
@@ -15,21 +12,14 @@
 #include "V8World/Primitive.h"
 #include "V8World/World.h"
 #include "v8world/Assembly.h"
-
 #include "voxel/Grid.h"
 //- #include "voxel2/Grid.h"
-
 namespace RBX
 {
 	using namespace Voxel;
-	///////////////////////////////////////////////////////////////////////////////////////
-	///////////////////////////////////////////////////////////////////////////////////////
-
 	float BuoyancyContact::waterViscosity = 0.02;			// This is exposed as prop_WaterViscosity in PhysicsSettings.cpp
 	const float BuoyancyContact::waterDensity = 1.00f;
-
-	void BuoyancyContact::removeAllConnectorsFromKernel()
-	{
+	void BuoyancyContact::removeAllConnectorsFromKernel() {
 		Kernel* kernel = NULL;
 		for (size_t i = 0; i < connectors.size(); ++i) {
 			if (connectors[i]->isInKernel()) {
@@ -38,9 +28,7 @@ namespace RBX
 			}
 		}
 	}
-
-	void BuoyancyContact::putAllConnectorsInKernel()
-	{
+	void BuoyancyContact::putAllConnectorsInKernel() {
 		Kernel* kernel = getKernel();;
 		for (size_t i = 0; i < connectors.size(); ++i) {
 			if (!connectors[i]->isInKernel()) {
@@ -48,30 +36,23 @@ namespace RBX
 			}
 		}
 	}
-
 	// STUB: PLAYER 0x00961100
 	// STUB: STUDIO 0x00a254d0
-	void BuoyancyContact::deleteConnectors()
-	{
+	void BuoyancyContact::deleteConnectors() {
 		removeAllConnectorsFromKernel();
 		for (size_t i = 0; i < connectors.size(); ++i) {
 			RBXASSERT(!connectors[i]->isInKernel());
 			delete connectors[i];
 		}
 		connectors.fastClear();
-		
 		floaterPrim->onBuoyancyChanged( false );
 	}
-
 	// FUNCTION: PLAYER 0x00961230
 	// FUNCTION: STUDIO 0x00a25600
-	void BuoyancyContact::deleteAllConnectors()
-	{
+	void BuoyancyContact::deleteAllConnectors() {
 		deleteConnectors();
 	}
-
-	Geometry::GeometryType BuoyancyContact::determineGeometricType( Primitive *primitive )
-	{
+	Geometry::GeometryType BuoyancyContact::determineGeometricType( Primitive *primitive ) {
 		if (RBX::PartInstance::fromPrimitive(primitive)->getPartType() == CYLINDER_PART)
 			return Geometry::GEOMETRY_CYLINDER;
 		if (primitive->getCollideType() == Geometry::COLLIDE_BALL)
@@ -82,30 +63,23 @@ namespace RBX
 			return Geometry::GEOMETRY_CORNERWEDGE;
 		return Geometry::GEOMETRY_BLOCK;
 	}
-
-	void BuoyancyContact::updateBuoyancyFloatingForce()
-	{
+	void BuoyancyContact::updateBuoyancyFloatingForce() {
 	STUB(0x7d00002d);
 }
-
 	BuoyancyContact::BuoyancyContact( Primitive* p0, Primitive* p1 ) :
 		floaterPrim(p1),
 		Contact(p0, p1),
 		radius(floaterPrim->getRadius()),
 		fullSurfaceArea(0.0f),
         voxelGrid(NULL),
-        smoothGrid(NULL)
-	{
+        smoothGrid(NULL) {
 		updateBuoyancyFloatingForce();
 		MegaClusterInstance* mci = boost::polymorphic_downcast<MegaClusterInstance*>(p0->getOwner());
-
 		voxelGrid = mci->getVoxelGrid();
 	}
-
 	// STUB: PLAYER 0x00961240
 	// STUB: STUDIO 0x00a25610
-	BuoyancyContact::~BuoyancyContact()
-	{
+	BuoyancyContact::~BuoyancyContact() {
 		deleteConnectors();
 		RBXASSERT(connectors.size() == 0);
 		floaterPrim->onBuoyancyChanged( false );
@@ -343,6 +317,8 @@ namespace RBX
 	{
 		Geometry::GeometryType geoType = BuoyancyContact::determineGeometricType(p1);
 		BuoyancyContact* contact = NULL;
+
+
 		
 		switch( geoType )
 		{
@@ -366,13 +342,10 @@ namespace RBX
 		}
 
 		contact->initializeCrossSections();
-
 		return contact;
 	}
-
 	//////////////////////////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////////////////////////////////////////////////////////////////
-
 	// STUB: PLAYER 0x0095fce0
 	// STUB: STUDIO 0x00a24090
 	void BuoyancyBallContact::initializeCrossSections()
@@ -380,10 +353,8 @@ namespace RBX
 		radius = floaterPrim->getSize().x / 2.0f;
 		// Partial submerged cross section will be interpolated as submerged volume
 		crossSectionArea = Math::pif() * radius * radius;
-
 		fullSurfaceArea = 4.0f * crossSectionArea;
 	}
-
 	// STUB: PLAYER 0x0095fd20
 	// STUB: STUDIO 0x00a240d0
 	void BuoyancyBallContact::getSurfaceAreaInDirection(const Vector3& relativeVelocity, float& crossArea, float& tangentArea)
@@ -391,14 +362,12 @@ namespace RBX
 		crossArea = crossSectionArea;
 		tangentArea = 2.0f * crossSectionArea;
 	}
-
 	// STUB: PLAYER 0x00960d00
 	// STUB: STUDIO 0x00a25070
 	Vector3 BuoyancyBallContact::getCrossSections(int, const Vector3&)
 	{
 		return Vector3(crossSectionArea, crossSectionArea, crossSectionArea) / 8.0f;
 	}
-
 	// STUB: PLAYER 0x0095fd50
 	// STUB: STUDIO 0x00a24100
 	bool BuoyancyBallContact::computeIsColliding( float overlapIgnored )
@@ -406,32 +375,27 @@ namespace RBX
 		Vector3 center = floaterPrim->getPV()->position.translation;
 		if (worldPosUnderWater(center))
 			return true;
-
 		Extents extents = floaterPrim->getExtentsLocal();
 		for (int faceId = NORM_X; faceId <= NORM_Z_NEG; ++faceId)
 			if (worldPosUnderWater(center + extents.faceCenter(static_cast<NormalId>(faceId))))
 				return true;
 		return false;
 	}
-
 	// STUB: PLAYER 0x009618a0
 	// STUB: STUDIO 0x00a25c70
 	void BuoyancyBallContact::createConnectors()
 	{
 		connectors.push_back(new BuoyancyConnector(getBody(0), getBody(1), Vector3::zero()));
 	}
-
 	// STUB: PLAYER 0x00961930
 	// STUB: STUDIO 0x00a25d00
 	void BuoyancyBallContact::updateWaterBand()
 	{
 		RBXASSERT(connectors.size() == 1);  // Ball has only one connector	
-
 		float floatDistance, sinkDistance, waterLevel;
 		Vector3 center = floaterPrim->getPV()->position.translation;
 		Vector3 bottom = center + Vector3(0.0f, -radius, 0.0f);
 		Vector3 top = center + Vector3(0.0f, radius, 0.0f);
-	
 		if (hasDistanceSubmergedUnderWater(bottom, waterLevel, top)) {
 			floatDistance = waterLevel - bottom.y;
 			RBXASSERT(floatDistance >= -1e-5);
@@ -463,10 +427,8 @@ namespace RBX
 				sinkDistance = 4.0f - floatDistance;
 			}
 		}
-
 		connectors[0]->setWaterBand(floatDistance, sinkDistance);
 	}
-
 	// override to interpolate over volume accurately
 	//    integration over water depth yields volume fraction as (2 + 3k - k^3)/4 where k is normalized water depth over [-1, 1]
 	// STUB: PLAYER 0x00961e10
@@ -485,7 +447,6 @@ namespace RBX
 			connectors[0]->setSubMergeRatio( normalizedDepth * normalizedDepth * (3 - 2 * normalizedDepth) );
 		}
 	}
-
 	// FUNCTION: PLAYER 0x0095ff20
 	// FUNCTION: STUDIO 0x00a242c0
 	RBX::Vector3 BuoyancyBallContact::getWaterVelocity( int )
@@ -494,7 +455,6 @@ namespace RBX
 		Vector3 velocity = cellVelocity( center );
 		if (velocity != Vector3::zero())
 			return velocity;
-
 		// Check center of 6 faces of the bounding box
 		Extents extents = floaterPrim->getExtentsLocal();
 		for (int faceId = NORM_X; faceId <= NORM_Z_NEG; ++faceId) {
@@ -504,10 +464,8 @@ namespace RBX
 		}
 		return velocity;
 	}
-
 	//////////////////////////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////////////////////////////////////////////////////////////////
-
 	// STUB: PLAYER 0x009600e0
 	// STUB: STUDIO 0x00a24480
 	void BuoyancyBoxContact::initializeCrossSections()
@@ -523,10 +481,8 @@ namespace RBX
 		tangentSurfaceAreas.x = 2.0f * ( crossSectionSurfaceAreas.y + crossSectionSurfaceAreas.z );
 		tangentSurfaceAreas.y = 2.0f * ( crossSectionSurfaceAreas.x + crossSectionSurfaceAreas.z );
 		tangentSurfaceAreas.z = 2.0f * ( crossSectionSurfaceAreas.x + crossSectionSurfaceAreas.y );
-
 		fullSurfaceArea = crossSectionSurfaceAreas.sum() * 2.0f;
 	}
-
 	// STUB: PLAYER 0x00960d40
 	// STUB: STUDIO 0x00a250b0
 	Vector3 BuoyancyBoxContact::getCrossSections(int i, const Vector3& velocity)
@@ -537,7 +493,6 @@ namespace RBX
 		//           1 - positive axis direction points outwards
 		// index.x : 0,0,0,0,1,1,1,1
 		// index.y : 0,0,1,1,0,0,1,1
-		// index.z : 0,1,0,1,0,1,0,1
 		Vector3 crossAreas[2];
 		crossAreas[0] = crossSectionSurfaceAreas / 4.0f;
 		crossAreas[1] = Vector3::zero();
@@ -546,7 +501,6 @@ namespace RBX
 					    crossAreas[sign.y ^ index.y].y,
 					    crossAreas[sign.z ^ index.z].z );
 	}
-
 	// STUB: PLAYER 0x00960190
 	// STUB: STUDIO 0x00a24530
 	void BuoyancyBoxContact::getSurfaceAreaInDirection(const Vector3& relativeVelocityDir, float& crossArea, float& tangentArea)

@@ -1,8 +1,5 @@
-/* ToolsArrow.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
-/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 #include "decomp.h"
-
 #include "Tool/ToolsArrow.h"
 #include "Tool/DragTool.h"
 #include "Tool/AdvDragTool.h"
@@ -24,59 +21,43 @@ LOGGROUP(MouseCommandLifetime)
 #include "V8DataModel/ToolsSurface.h"
 #include "v8datamodel/changehistory.h"
 #include "v8datamodel/UserInputService.h"
-
 FASTFLAGVARIABLE(StudioDE6194FixEnabled, false)
-
 DYNAMIC_FASTFLAGVARIABLE(RestoreTransparencyOnToolChange, false)
-
 namespace RBX {
-
 const char* const sBoxSelectCommand	= "BoxSelect";
 const char* const sAdvArrowTool  	= "AdvArrow";
-
 bool ArrowToolBase::showDraggerGrid = false;
-
 DRAG::DraggerGridMode AdvArrowToolBase::advGridMode = DRAG::ONE_STUD;
 bool AdvArrowToolBase::advManualJointMode = true;
 DRAG::ManualJointType AdvArrowToolBase::advManualJointType = DRAG::STRONG_MANUAL_JOINT;
 bool AdvArrowToolBase::advManipInProgress = false;
-
 bool AdvArrowToolBase::advCollisionCheckMode = true;
-
 bool AdvArrowToolBase::advLocalTranslationMode = false;
 bool AdvArrowToolBase::advLocalRotationMode = true;
-    
 bool AdvArrowToolBase::advCreateJointsMode = true;
 AdvArrowToolBase::PartsTransparencyCollection AdvArrowToolBase::originalPartsTransparency;
-
 // FUNCTION: PLAYER 0x00988080
 // FUNCTION: STUDIO 0x00a52440
 void ArrowToolBase::onMouseHover(const UIEvent& uiEvent)
 {
 	onMouseIdle(uiEvent);
 }
-
 // STUB: PLAYER 0x008d5f90
 // STUB: STUDIO 0x007019d0
 void ArrowToolBase::onMouseIdle(const UIEvent& uiEvent)
 {
 	overInstance = getUnlockedPart(uiEvent);
-
-	// capture state of the alt key, we need it when rendering the adornments
 	if(UserInputService* userInputService = ServiceProvider::find<UserInputService>(workspace))
 		altKeyDown = userInputService->isAltDown();
 }
-
 // STUB: PLAYER 0x008d45b0
 // STUB: STUDIO 0x006ff8c0
 const std::string ArrowToolBase::getCursorName() const
 {
 	return overInstance ? "DragCursor" : "ArrowCursor";
 }
-
 Decal* ArrowToolBase::findDecal(PartInstance* p, const UIEvent& uiEvent)
 {
-	// try to grab decal if there is one and this part is selected already
 	int surfId;
 	Surface s = getSurface(workspace, uiEvent, NULL, p, surfId);
 	if (s.getPartInstance())
@@ -86,8 +67,7 @@ Decal* ArrowToolBase::findDecal(PartInstance* p, const UIEvent& uiEvent)
 			Instances::const_iterator end = p->getChildren()->end();
 			for (Instances::const_iterator iter = p->getChildren()->begin(); iter != end; ++iter)
 			{
-				if (Decal* d = Instance::fastDynamicCast<Decal>(iter->get()))
-				{
+				if (Decal* d = Instance::fastDynamicCast<Decal>(iter->get())) {
 					if (d->getFace() == s.getNormalId()) // the decal is on the selected face
 					{
 						return d;
@@ -98,12 +78,10 @@ Decal* ArrowToolBase::findDecal(PartInstance* p, const UIEvent& uiEvent)
 	}
 	return NULL;
 }
-
 // STUB: PLAYER 0x008d62c0
 // STUB: STUDIO 0x00701f30
-shared_ptr<MouseCommand> ArrowToolBase::onMouseDown(const UIEvent& uiEvent)
-{
-	RBXASSERT((uiEvent.eventType == UIEvent::MOUSE_LEFT_BUTTON_DOWN));
+shared_ptr<MouseCommand> ArrowToolBase::onMouseDown(const UIEvent& uiEvent) {
+	RBXASSERT(uiEvent.eventType == UIEvent::MOUSE_LEFT_BUTTON_DOWN);
 	Vector3 hitWorld;
 
 	PartInstance* frontPart = getUnlockedPart(uiEvent, hitWorld);
@@ -156,16 +134,14 @@ shared_ptr<MouseCommand> ArrowToolBase::onMouseDown(const UIEvent& uiEvent)
 		shared_ptr<MouseCommand> boxSelect = Creatable<MouseCommand>::create<BoxSelectCommand>(workspace);
 		return boxSelect->onMouseDown(uiEvent);
 	}
-
 	return shared_ptr<MouseCommand>();
 }
-
 // STUB: PLAYER 0x008d6080
 // STUB: STUDIO 0x00701ac0
 shared_ptr<MouseCommand> ArrowToolBase::onPeekKeyDown(const UIEvent& uiEvent)
 {
 #ifdef STUDIO_CAMERA_CONTROL_SHORTCUTS
-	RBXASSERT((uiEvent.eventType == UIEvent::KEY_DOWN));
+	RBXASSERT(uiEvent.eventType == UIEvent::KEY_DOWN);
 	switch(uiEvent.key)
 	{
 	case SDLK_f: // we want to zoom in on any selected object
@@ -336,7 +312,7 @@ shared_ptr<MouseCommand> AdvArrowToolBase::onKeyDown(const UIEvent& uiEvent)
 // STUB: STUDIO 0x007022d0
 shared_ptr<MouseCommand> AdvArrowToolBase::onMouseDown(const UIEvent& uiEvent)
 {
-    RBXASSERT((uiEvent.eventType == UIEvent::MOUSE_LEFT_BUTTON_DOWN));
+    RBXASSERT(uiEvent.eventType == UIEvent::MOUSE_LEFT_BUTTON_DOWN);
 	Vector3 hitWorld;
 
 	PartInstance* frontPart = getUnlockedPart(uiEvent, hitWorld);

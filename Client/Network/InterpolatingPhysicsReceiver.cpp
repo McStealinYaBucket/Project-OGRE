@@ -22,12 +22,9 @@
 #include "V8World/World.h"
 #include "V8World/Primitive.h"
 #include "V8World/Assembly.h"
-
 using namespace RBX;
 using namespace RBX::Network;
-
 FASTFLAG(RemoveInterpolationReciever)
-
 class InterpolatingPhysicsReceiver::Job : public ReplicatorJob
 {
 	weak_ptr<InterpolatingPhysicsReceiver> receiver;
@@ -40,7 +37,6 @@ public:
 	{
 	STUB(0x7d00000f);
 }
-
 private:
 	virtual Time::Interval sleepTime(const Stats& stats)
 	{
@@ -50,7 +46,6 @@ private:
 	{
 		return computeStandardError(stats, receiveRate);
 	}
-
 	virtual TaskScheduler::StepResult stepDataModelJob(const Stats& stats) 
 	{
 		if(shared_ptr<InterpolatingPhysicsReceiver> safeReceiver = receiver.lock()){
@@ -60,9 +55,7 @@ private:
 		return TaskScheduler::Done;
 	}
 };
-
 static double lerpValue = 0.05;
-
 InterpolatingPhysicsReceiver::InterpolatingPhysicsReceiver(Replicator* replicator, bool isServer)
 : PhysicsReceiver(replicator, isServer) 
 , outOfOrderMechanisms(lerpValue)
@@ -72,18 +65,15 @@ InterpolatingPhysicsReceiver::InterpolatingPhysicsReceiver(Replicator* replicato
 		RBXASSERT(false); // nobody should be creating this
 	}
 }
-
 void InterpolatingPhysicsReceiver::start(shared_ptr<PhysicsReceiver> physicsReceiver)
 {
 	shared_ptr<InterpolatingPhysicsReceiver> interpolatingPhysicsReceiver = boost::dynamic_pointer_cast<InterpolatingPhysicsReceiver>(physicsReceiver);
 	if(interpolatingPhysicsReceiver.get() != this) 
 		RBXCRASH();
-
 	tryToCreateJob(interpolatingPhysicsReceiver);
 	if(!job)
 		serviceProviderConnection = replicator->ancestryChangedSignal.connect(boost::bind(&InterpolatingPhysicsReceiver::onAncestryChanged, this, interpolatingPhysicsReceiver));
 }
-
 void InterpolatingPhysicsReceiver::tryToCreateJob(shared_ptr<InterpolatingPhysicsReceiver> interpolatingPhysicsReceiver)
 {
 	RBXASSERT(interpolatingPhysicsReceiver.get() == this);

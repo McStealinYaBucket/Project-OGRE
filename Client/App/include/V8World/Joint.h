@@ -10,26 +10,20 @@
    JointType enum (13, matches 2016 order; base asserts "0" Joint.h:106).
    Hooks: StepJointsStageHook +0x20 / MovingAssemblyStageHook +0x28 (boost::intrusive, zeroed by the ctor).
    Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8world/Joint.h (path inferred) */
-
 #pragma once
 #include "V8Tree/Instance.h"
-
 #include "G3D/CoordinateFrame.h"
 #include "decomp.h"
 #include "Util/NormalId.h"
 #include "Util/SpanningEdge.h"
 #include "V8World/Edge.h"
-
 #include <boost/intrusive/list.hpp>
 #include "Util/G3DCore.h"
 #include "Util/SurfaceType.h"
-
 namespace RBX {
-
 	class Primitive;
 	class StepJointsStage;
 	class MovingAssemblyStage;
-
 	// Joint ctor PLAYER 0x008215c0 zeroes both; removeJoint 0x008ef110 asserts "!j->StepJointsStageHook::is_linked()".
 	typedef boost::intrusive::list_base_hook< boost::intrusive::tag<StepJointsStage> > StepJointsStageHook;
 	typedef boost::intrusive::list_base_hook< boost::intrusive::tag<MovingAssemblyStage> > MovingAssemblyStageHook;
@@ -43,7 +37,6 @@ namespace RBX {
 	// --- end of 2016 members ---
 };	// 2013: empty, no vftable; JointInstance derives it at +0x78 (ctor 0x007fccd0)
 	class Link;
-
 	class Joint : public Edge, public SpanningEdge, public StepJointsStageHook, public MovingAssemblyStageHook
 	{
 	public:
@@ -67,7 +60,6 @@ namespace RBX {
 		Joint(Primitive* p0, Primitive* p1,
 			const G3D::CoordinateFrame& c0, const G3D::CoordinateFrame& c1);
 		virtual ~Joint();
-
 		// mac: 0x57822E / 0x5781A0.
 		IJointOwner* getJointOwner() const;	// out of line (World::destroyAutoJoints 0x00749340 calls 0x00501530)
 		void setJointOwner(IJointOwner* owner);
@@ -83,7 +75,6 @@ namespace RBX {
 		// 2016 shape (inlined at every use in 2013 -- no standalone EA):
 		// poor-man's Joint check behind Primitive::insertEdge's routing.
 		static bool isJoint(const Edge* e) { return e->getEdgeType() == Edge::JOINT; }
-
 		// clang-format off
 		// Predicate family (2016 header-inline shapes; binary names confirmed
 		// via EdgeBuffer assert strings :149/:150/:81. DELTA: type ranges from
@@ -110,8 +101,6 @@ namespace RBX {
 		// +0x20 isBroken: Joint itself never breaks; World::doBreakJoints dispatches this slot.
 		// +0x24 joinsFace: PLAYER 0x00927840 (`xor al,al; ret 8`, folded). +0x28 isAligned: 0x006be550, folded.
 		// +0x2c align: asserts "0" at Joint.h:111 and returns an identity frame (ret 0xc).
-		// The 2013 assert strings (both targets) pin getJointType to line 106 and align to
-		// line 111, so these six are packed onto lines 106-111.
 		// STUB: PLAYER 0x008210d0
 		// STUB: STUDIO 0x009147a0
 		virtual JointType getJointType() const { RBXASSERT(0); return NO_JOINT; }

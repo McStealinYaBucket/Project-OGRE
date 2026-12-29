@@ -19,8 +19,7 @@ const char* const sTweenService = "TweenService";
 
 // STUB: PLAYER 0x00956cd0
 // STUB: STUDIO 0x00993dd0
-TweenService::TweenService() :
-	IStepped()
+TweenService::TweenService()
 {
 	setName(sTweenService);
 }
@@ -46,14 +45,13 @@ void TweenService::addTweenCallback(boost::function<void(GuiObject::TweenStatus)
 
 	Super::onServiceProvider(oldProvider, newProvider);
 	
-    if(newProvider && RBX::Network::Players::serverIsPresent(newProvider))
-	{
-		onServiceProviderHeartbeatInstance(oldProvider, newProvider);
-	}
-	else
-	{
-		onServiceProviderIStepped(oldProvider, newProvider);
-	}
+	onServiceProviderHeartbeatInstance(oldProvider, newProvider);	// 2013 RTTI: no IStepped base
+
+
+
+
+
+
 }
 
 void TweenService::onStepped(const Stepped& event)

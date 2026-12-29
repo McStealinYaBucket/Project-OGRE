@@ -58,11 +58,11 @@ namespace RBX {
 	// 2026-11-13), so the default stays until the fold issue is solved.
 	// SIZE 0x1f0
 	class Lighting
-		: public DescribedCreatable<Lighting, Instance, sLighting>
+		: public DescribedCreatable<Lighting, Instance, sLighting, Reflection::ClassDescriptor::PERSISTENT_HIDDEN>
 		, public Service
 	{
 	private:
-		typedef DescribedCreatable<Lighting, Instance, sLighting> Super;
+		typedef DescribedCreatable<Lighting, Instance, sLighting, Reflection::ClassDescriptor::PERSISTENT_HIDDEN> Super;
 
 		SkyParameters2013 skyParameters;			// 0x68  ctor 0x00707bf1
 		bool hasSky;								// 0x160

@@ -88,17 +88,11 @@ public:
 	static Reflection::PropDescriptor<Workspace, bool> prop_ExpSolverEnabled_Replicate;
 	static Reflection::PropDescriptor<Workspace, bool> prop_FilteringEnabled;
 	static Reflection::PropDescriptor<Workspace, bool> prop_allowThirdPartySales;
-	
 	bool getExperimentalSolverEnabled() const { return experimentalSolverEnabled; }
 	void setExperimentalSolverEnabled(bool value);
 	bool experimentalSolverIsEnabled();  // getter for script accessibility
 	bool getExpSolverEnabled_Replicate() const { return expSolverEnabled_Replicate; }
 	void setExpSolverEnabled_Replicate(bool value);
-
-	
-	
-	
-	
 	static float gridSizeModifier;
 	float getFallenPartDestroyHeight() const;
 	void setFallenPartDestroyHeight(float value);

@@ -34,7 +34,6 @@ namespace RBX {
 			{}
 
 			const Vector3& getOffset() const {return offset;}
-
 			int getId() const {return id;}
 			void addEdge(Edge* value) {
 				RBXASSERT(std::find(edges.begin(), edges.end(), value) == edges.end());

@@ -397,7 +397,6 @@ static Reflection::BoundFuncDesc<Script, std::string()> func_GetHash(&Script::ge
 // STUB: STUDIO 0x0077a110
 std::string Script::getHash()
 {
-	STUB(0x77a110);
-	return requestHash();
+	return scriptId.isNull() ? embeddedSource.hash : std::string();
 }
 }

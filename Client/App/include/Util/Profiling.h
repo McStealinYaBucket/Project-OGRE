@@ -58,7 +58,7 @@ namespace RBX {
 		// VTABLE: PLAYER 0x00b526d4
 		// VTABLE: STUDIO 0x00c0be58
 		// SIZE 0xc040
-		class Profiler
+		class Profiler : public boost::noncopyable
 		{
 		protected:
 			const Time::Interval bucketTimeSpan;	// 0x08

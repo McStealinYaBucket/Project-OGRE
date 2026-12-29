@@ -10,21 +10,16 @@
 
 #include "stdafx.h"
 #include "decomp.h"
-
 #include "Reflection/Object.h"
 #include "Reflection/Event.h"
-
 #include <algorithm>
-
 namespace RBX { namespace Reflection {
-
 	// OGRE vc9: the prior tree used two identical C++11 lambdas; VC9 has none. The 2016 source names
 	// this static comparator compare2.
 	static bool compare2(const ClassDescriptor* a, const ClassDescriptor* b)
 	{
 		return a->name < b->name;
 	}
-
 	//////////////////////////////////////////////////////////////////////////////////
 	// ClassDescriptor (0x1577DE ctor evidence — see ClassDescriptor_ctor.txt)
 	// Layout: { Descriptor(16), containers +16/+104/+192/+280/+368 (stride 88),
@@ -50,15 +45,13 @@ namespace RBX { namespace Reflection {
 		// register in the base's derivedClasses (binary does a lower_bound insert, 0x1577DE)
 		ClassDescriptors& derived = base.derivedClasses;
 		ClassDescriptors::iterator iter = std::lower_bound(derived.begin(), derived.end(), this, compare2);
-		RBXASSERT(iter == derived.end() || *iter != this);
+		RBXASSERT(iter == base.derivedClasses.end() || *iter != this);
 		derived.insert(iter, this);
-
 		// register in the global allClasses() (sorted by name, call_once-guarded in the binary)
 		ClassDescriptors& all = allClasses();
 		ClassDescriptors::iterator allIter = std::lower_bound(all.begin(), all.end(), this, compare2);
 		all.insert(allIter, this);
 	}
-
 	// FUNCTION: PLAYER 0x006182e0
 	// FUNCTION: STUDIO 0x007061d0
 	ClassDescriptor::ClassDescriptor()	// root ctor 0x1575D6
@@ -75,15 +68,12 @@ namespace RBX { namespace Reflection {
 		,bIsScriptable(true)
 	{
 	}
-
 	/* rootDescriptor() is inline in Object.h (static local root) — matches binary 0x184430 */
-
 	ClassDescriptor::ClassDescriptors& ClassDescriptor::allClasses()	// 0x157514
 	{
 		static ClassDescriptors s;
 		return s;
 	}
-
 	bool ClassDescriptor::isBaseOf(const ClassDescriptor& child) const
 	{
 		for (const ClassDescriptor* c = &child; c; c = c->base) {
@@ -92,7 +82,6 @@ namespace RBX { namespace Reflection {
 		}
 		return false;
 	}
-
 	bool ClassDescriptor::isA(const ClassDescriptor& test) const	// 0x157C0E
 	{
 		for (const ClassDescriptor* c = this; c; c = c->base) {
@@ -101,7 +90,6 @@ namespace RBX { namespace Reflection {
 		}
 		return false;
 	}
-
 	bool ClassDescriptor::isBaseOf(const char* childName) const
 	{
 		// TODO(decompile): name-based lookup path (allEnumsNameLookup-style map in the binary)
@@ -111,7 +99,6 @@ namespace RBX { namespace Reflection {
 		}
 		return false;
 	}
-
 	bool ClassDescriptor::isA(const char* testName) const
 	{
 		for (ClassDescriptors::const_iterator iter = allClasses().begin(); iter != allClasses().end(); ++iter) {
@@ -120,27 +107,21 @@ namespace RBX { namespace Reflection {
 		}
 		return false;
 	}
-
 	// FUNCTION: PLAYER 0x00614c30
 	// FUNCTION: STUDIO 0x00703540
 	bool ClassDescriptor::operator==(const ClassDescriptor& other) const	// 0x157BEA
 	{
 		return this == &other;
 	}
-
 	bool ClassDescriptor::operator!=(const ClassDescriptor& other) const	// 0x157BFC
 	{
 		return this != &other;
 	}
-
 	// Descriptor registration lock flag. TODO: verify 2013 default (false carried
 	// from 2016; DescribedBase ctor evidence mentions lockedDown=1 — reconcile).
 	bool Descriptor::lockedDown = false;
-
 	void (*MemberDescriptor::memberHidingHook)(MemberDescriptor*, MemberDescriptor*) = 0;
-
 	int ClassDescriptor::count = 0;
-
 	bool MemberDescriptor::isMemberOf(const ClassDescriptor& classDescriptor) const
 	{
 		const ClassDescriptor* d = &classDescriptor;
@@ -151,10 +132,8 @@ namespace RBX { namespace Reflection {
 			d = d->getBase();
 		}
 		while (*d != ClassDescriptor::rootDescriptor());
-
 		return false;
 	}
-
 	bool MemberDescriptor::isMemberOf(const DescribedBase* instance) const
 	{
 		RBXASSERT(instance != NULL);

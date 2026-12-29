@@ -101,8 +101,7 @@ const POLY::Face* BallPolyContact::getFarthestPlane(float& planeToCenter, const 
 }
 // STUB: PLAYER 0x00967e70
 // STUB: STUDIO 0x00a2c630
-const POLY::Edge* BallPolyContact::getClosestEdge(const POLY::Face* face, float& edgeToCenter, const Vector3& ballInPoly)
-{
+const POLY::Edge* BallPolyContact::getClosestEdge(const POLY::Face* face, float& edgeToCenter, const Vector3& ballInPoly) {
 	edgeToCenter = FLT_MAX;
 	POLY::Edge* answer = NULL;
 	for (size_t i = 0; i < face->numEdges(); ++i) {

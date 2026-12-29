@@ -222,8 +222,7 @@ namespace RBX {
 	}
 	// STUB: PLAYER 0x007546b0
 	// STUB: STUDIO 0x008939e0
-	Edge* EdgeList::getNext(const Primitive* p, Edge* e) const
-	{
+	Edge* EdgeList::getNext(const Primitive* p, Edge* e) const {
 		RBXASSERT(e);
 		RBXASSERT(e->links(p));
 		int idx = e->getIndex(p) + 1;
@@ -457,7 +456,7 @@ namespace RBX {
 		if (sizeMultiplier != value)
 		{
 			// Primitive.cpp:134 "0" -- refuse while owned.
-			RBXASSERT(myOwner == NULL);
+			RBXASSERT(0);
 			if (myOwner == NULL)
 			{
 				sizeMultiplier = value;
@@ -554,21 +553,18 @@ namespace RBX {
 	{
 		return getFaceInObject(normalId).toWorldSpace(body->getCoordinateFrame());
 	}
-
 	// FUNCTION: PLAYER 0x00754790
 	// FUNCTION: STUDIO 0x00893ac0
 	Edge* Primitive::getContact(int i)
 	{
 		return contacts.getEdge(i);
 	}
-
 	SurfaceType Primitive::getSurfaceType(NormalId normalId) const
 	{
 		if (normalId >= 0 && normalId < 6)
 			return surfaces[normalId];
 		return NO_SURFACE;
 	}
-
 	// mac: 0x591E02 -- the body's world CoordinateFrame with its translation
 	// pushed back by half the grid size along the rotated axes.  The 3x3 is
 	// copied verbatim (G3D::Matrix3 copy ctor 0x759B0C) and each output
@@ -585,12 +581,6 @@ namespace RBX {
 			- cf.rotation.column(2) * half.z;
 		return result;
 	}
-
-
-
-
-
-
 	// STUB: PLAYER 0x00753cb0
 	// STUB: STUDIO 0x00893060
 	int Primitive::getGeometryType() const
@@ -620,7 +610,7 @@ namespace RBX {
 	// STUB: STUDIO 0x00894ae0
 	Extents Primitive::computeFuzzyExtents()
 	{
-		RBXASSERT(!Math::isNanInfVector3(getCoordinateFrame().translation));
+		RBXASSERT(!Math::isNanInfVector3(getBody()->getPos()));
 		Extents result = Extents::fromCenterCorner(
 			getCoordinateFrame().translation, getSize() * 0.5f);
 		G3D::Vector3 pad(0.01f, 0.01f, 0.01f);

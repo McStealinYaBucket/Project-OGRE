@@ -14,7 +14,7 @@ namespace RBX {
 	// STUB: STUDIO 0x009bf480
 	void MultiJoint::putInKernel(Kernel* kernel)
 	{
-		STUB(0x007b8eb0);
+		IPipelined::putInKernel(kernel);
 	}
 
 

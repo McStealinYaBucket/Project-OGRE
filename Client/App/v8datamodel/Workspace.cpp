@@ -80,8 +80,6 @@ static Reflection::BoundFuncDesc<Workspace, int()> func_GetNumAwakeParts(&Worksp
 
 
 
-
-
 namespace RBX {
 namespace Reflection {
 }
@@ -318,6 +316,22 @@ void Workspace::setDistributedGameTimeNoTransmit(double value)
 	distributedGameTime = value;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool Workspace::forceDrawConnectors() const
 {
 	RBXASSERT(currentCommand.get() != NULL);
@@ -467,23 +481,6 @@ Camera* Workspace::getCurrentCameraDangerous() const
 {
 	return currentCamera.get();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -885,60 +882,6 @@ void Workspace::handleFallenParts()
 {
 	STUB(0x7d000066);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

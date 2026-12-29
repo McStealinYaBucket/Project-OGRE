@@ -19,15 +19,12 @@ typedef std::map<QString, IExternalHandler*> HandlersMap;
 class RobloxBasicDoc: public IRobloxDoc
 {
 public:
-    virtual const QIcon& titleIcon() const { return m_emptyIcon; }
-    virtual const QString& titleTooltip() const { return m_titleToolTip; }
-	virtual QString windowTitle() const { return displayName(); }
-
 	virtual void addExternalHandler(IExternalHandler* extHandler);
 	virtual void removeExternalHandler(const QString &handlerId);
 	virtual IExternalHandler* getExternalHandler(const QString &handlerId);
 
-	virtual void updateUI(bool state) {}
+	virtual bool isInitialized() { return m_bInitialized; }
+	virtual bool isActive() { return m_bActive; }	// vtable+0x5c
 
 	virtual bool handleDrop(const QString &fileName) { return true; }
 	virtual bool doHandleAction(const QString& actionID, bool isChecked) { return false; }
@@ -42,9 +39,8 @@ protected:
 	virtual ~RobloxBasicDoc();
 
 	HandlersMap     m_handlersMap;
-	bool            m_bActive;
-    QIcon           m_emptyIcon;
-    QString         m_titleToolTip;
+	bool            m_bInitialized;	// 0x10
+	bool            m_bActive;		// 0x11
 
 private:
 	virtual bool doClose() = 0;

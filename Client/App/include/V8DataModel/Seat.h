@@ -5,14 +5,11 @@
 #include "Util/G3DCore.h"
 #include "V8Tree/Instance.h"
 #include "V8Tree/Service.h"
-
 #include "V8DataModel/BasicPartInstance.h"
 #include "V8DataModel/ActionStation.h"
 #include "Network/Players.h"
-
 DYNAMIC_FASTFLAG(FixAnchoredSeatingPosition)
 DYNAMIC_FASTFLAG(FixSeatingWhileSitting)
-
 namespace RBX {
 class Humanoid;
 class Weld;
@@ -59,7 +56,12 @@ class SeatImpl : public ActionStation<Base>
 			Assembly* torsoAssembly = torso->getAssembly();
 			if (!torsoAssembly)
 				return;
-			RBXASSERT(torsoAssembly != this->getPartPrimitive()->getAssembly());
+
+
+
+
+
+			RBXASSERT(torso->getAssembly() != this->getPartPrimitive()->getAssembly());
 			Primitive* root = torsoAssembly->getAssemblyPrimitive();
 			float seatOffset = this->getPartSizeXml().y*0.5f;
 			float torsoOffset = root->getSize().y*0.5f;

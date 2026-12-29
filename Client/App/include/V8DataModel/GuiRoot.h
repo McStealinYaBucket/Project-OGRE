@@ -9,6 +9,7 @@
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "V8DataModel/Item.h"
 #include "V8Tree/Service.h"
 
 namespace RBX {
@@ -16,13 +17,11 @@ namespace RBX {
 	extern const char* const sGuiRoot;
 
 	class GuiRoot
-		: public DescribedCreatable<GuiRoot, Instance, sGuiRoot>
-		, public Service
+		: public Reflection::Described<GuiRoot, sGuiRoot, GuiItem, Reflection::ClassDescriptor::INTERNAL_LOCAL, (Security::Permissions)2>
 	{
 	public:
 		GuiRoot();
-	private:
-		char unk_64[0x10];	// 2013 size 0x74 (create<GuiRoot>, PLAYER 0x635ab0, STUDIO 0x755e90); fields not decompiled
+		//	// 2013 size 0x74 (create<GuiRoot>, PLAYER 0x635ab0, STUDIO 0x755e90); fields not decompiled
 	};
 
 } // namespace RBX

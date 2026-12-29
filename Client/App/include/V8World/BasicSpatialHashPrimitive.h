@@ -16,17 +16,15 @@
 
 namespace RBX {
 
-	struct BasicSpatialHashPrimitive
+	class BasicSpatialHashPrimitive
 	{
+	public:
 		ExtentsInt32 spatialExtents;
 		int spatialNodeLevel;
 
 		BasicSpatialHashPrimitive()
 			: spatialNodeLevel(-1)
 		{}
-
-
-
 
 
 

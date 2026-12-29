@@ -1,7 +1,6 @@
 /* Tool.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
 /* Copyright 2003-2007 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
-
 #include "V8DataModel/Tool.h"
 #include "V8DataModel/Backpack.h"
 #include "V8DataModel/PartInstance.h"
@@ -27,8 +26,6 @@ LOGGROUP(TouchedSignal)
 #include "V8DataModel/ContentFilter.h"
 #include "decomp.h"
 #include "decomp.h"
-
-
 // Reflection descriptors, from the 2013 initializers
 namespace RBX {
 static Reflection::PropDescriptor<Tool, G3D::CoordinateFrame> prop_Grip("Grip", "Appearance", &Tool::getGrip, &Tool::setGrip);
@@ -39,26 +36,14 @@ static Reflection::PropDescriptor<Tool, G3D::Vector3> prop_GripRight("GripRight"
 static Reflection::PropDescriptor<Tool, std::string> prop_ToolTip("ToolTip", "Appearance", &Tool::getToolTip, &Tool::setToolTip);
 static Reflection::PropDescriptor<Tool, bool> prop_CanDrop("CanBeDropped", "Behavior", &Tool::isDroppable, &Tool::setDroppable);
 }
-
 LOGGROUP(UserInputProfile)
-
 FASTFLAG(StudioDE6194FixEnabled)
-
 namespace RBX {
-
 using namespace RBX::Network;
-
 const char* const sTool = "Tool";
-
-    
-
-
 // Backend events
-
-
 Tool::special_equipped_signal::special_equipped_signal() :
 	Super(), currentlyEquipped(false), lastArg() {}
-
 // FUNCTION: PLAYER 0x006cbe30
 // FUNCTION: STUDIO 0x007aa610
 void Tool::special_equipped_signal::operator()(shared_ptr<Instance> instance)
@@ -68,26 +53,21 @@ void Tool::special_equipped_signal::operator()(shared_ptr<Instance> instance)
 	// unequipped() methods instead.
 	throw std::runtime_error("Don't use Event.fireEvent for equipped signal!");
 }
-
 void Tool::special_equipped_signal::equipped(shared_ptr<Instance> instance)
 {
 	currentlyEquipped = true;
 	lastArg = instance;
 	Super::operator()(instance);
 }
-
 void Tool::special_equipped_signal::unequipped()
 {
 	currentlyEquipped = false;
 	lastArg.reset();
 }
-
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 //
 // FRONTEND AND BACKEND
-
 Tool::Tool() 
 : DescribedCreatable<Tool, BackpackItem, sTool>()
 , backendToolState(NOTHING)
@@ -103,7 +83,6 @@ Tool::Tool()
 {
 	Instance::setName(sTool);
 }
-
 // STUB: PLAYER 0x006ce760
 // STUB: STUDIO 0x007ad790
 Tool::~Tool()
@@ -160,10 +139,8 @@ const PartInstance* Tool::getHandleConst() const
 CoordinateFrame Tool::getLocation() 
 {
 	const PartInstance* handle = getHandleConst();
-
 	return handle ? handle->getCoordinateFrame() : CoordinateFrame();
 }
-
 // Must be called externally - changes tool parent
 void Tool::dropAll(Network::Player* player)
 {
@@ -179,7 +156,6 @@ void Tool::dropAll(Network::Player* player)
 		}
 	}
 }
-
 void Tool::moveAllToolsToBackpack(Network::Player* player)
 {
 	if (player)
@@ -193,15 +169,12 @@ void Tool::moveAllToolsToBackpack(Network::Player* player)
 		}
 	}
 }
-
 shared_ptr<Mouse> Tool::createMouse()
 {
 	shared_ptr<Mouse> mouse = Creatable<Instance>::create<Mouse>();
 	mouse->setWorkspace(NULL);
 	return mouse;
 }
-
-
 /*
 						watch_touch	
 	ACTIVATED				
@@ -212,7 +185,6 @@ shared_ptr<Mouse> Tool::createMouse()
 	HAS_HANDLE				x	
 	NOTHING
 */
-
 void Tool::setBackendToolState(int value)
 {
 	if (value != backendToolState)
@@ -224,7 +196,6 @@ void Tool::setBackendToolState(int value)
 				mouse = createMouse();
 			}
             currentMouse = mouse;
-
 			equippedSignal.equipped(mouse);
 		}
 		if ((backendToolState >= EQUIPPED) && (value < EQUIPPED))
@@ -240,19 +211,15 @@ void Tool::setBackendToolState(int value)
 		backendToolState = static_cast<ToolState>(value);
 	}
 }
-
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 //
 // BACKEND
-
 // STUB: PLAYER 0x006d1210
 // STUB: STUDIO 0x007b0480
 void Tool::connectTouchEvent()
 {
 	PartInstance* handle = getHandle();
-
 	if (handle)
 	{
 		handleTouched = handle->onDemandWrite()->touchedSignal.connect(boost::bind(&Tool::onEvent_HandleTouched, shared_from(this), _1));
@@ -266,13 +233,11 @@ void Tool::connectTouchEvent()
 		handleTouched.disconnect();		// just to be safe
 	}
 }
-
 // STUB: PLAYER 0x006d01d0
 // STUB: STUDIO 0x007af430
 void Tool::rebuildBackendState()
 {
 	ToolState desiredState = computeDesiredState();
-
 	const ServiceProvider* serviceProvider = ServiceProvider::findServiceProvider(this);
 	RBXASSERT(serviceProvider);
 	
@@ -333,7 +298,6 @@ Tool::ToolState Tool::computeDesiredState(Instance* testParent)
 	return EQUIPPED;
 }
 
-
 // STUB: PLAYER 0x006d1620
 // STUB: STUDIO 0x007b0890
 void Tool::setDesiredState(ToolState desiredState, const ServiceProvider* serviceProvider)
@@ -342,7 +306,6 @@ void Tool::setDesiredState(ToolState desiredState, const ServiceProvider* servic
 	int numToolsInCharacter;
 #endif
 	RBXASSERT((numToolsInCharacter = getNumToolsInCharacter()) || 1);
-
 	// short cut
 	if (desiredState == EQUIPPED && backendToolState ==  NOTHING)
 		fromNothingToEquipped(Network::Players::backendProcessing(serviceProvider));
@@ -365,9 +328,7 @@ void Tool::setDesiredState(ToolState desiredState, const ServiceProvider* servic
 				case HAS_HANDLE:			upTo_InWorkspace();	break;
 				case NOTHING:				upTo_HasHandle();	break;
 				}
-
 				currentState = static_cast<ToolState>(currentState + 1);
-
 			} while (desiredState > currentState);
 		}
 		else if (desiredState < currentState)
@@ -383,39 +344,28 @@ void Tool::setDesiredState(ToolState desiredState, const ServiceProvider* servic
 				case HAS_HANDLE:			downFrom_HasHandle();	break;
 				case NOTHING:				RBXASSERT(0);	break;
 				}
-
 				currentState = static_cast<ToolState>(currentState - 1);
-
 			} while (desiredState < currentState);
 		}
-		
 		setBackendToolState(currentState);
 	}
-
 	RBXASSERT(numToolsInCharacter == getNumToolsInCharacter());
 }
-
 void Tool::fromNothingToEquipped(bool isBackend)
 {
 	// No need to call upTo_HasHandle, because we don't need handle touch events when the tool is equipped
 	RBXASSERT(!handleTouched.connected());
-
 	setBackendToolState(EQUIPPED);
-
-	if (isBackend)
-	{
+	if (isBackend) {
 		upTo_InWorkspace();
 		upTo_InCharacter();
 		upTo_HasTorso();
 	}
-
 	upTo_Equipped();
 }
-
 // STUB: PLAYER 0x006d1520
 // STUB: STUDIO 0x007b0790
-void Tool::fromEquippedToNothing()
-{
+void Tool::fromEquippedToNothing() {
 	RBXASSERT(!handleTouched.connected());
 
 	downFrom_Equipped(false);	// specify false here to indicate we don't need handle touch events
@@ -439,18 +389,15 @@ void Tool::downFrom_HasHandle()
 	FASTLOG2(FLog::TouchedSignal, "Disconnecting handle in downFrom_HasHandle. Tool: %p, connection: %p", this, &handleTouched);
 	handleTouched.disconnect();
 }
-
 // STUB: PLAYER 0x006cebc0
 // STUB: STUDIO 0x007adc50
 void Tool::upTo_InWorkspace()
 {
 	RBXASSERT(ServiceProvider::findServiceProvider(this));
 }
-
 void Tool::downFrom_InWorkspace()
 {
 }
-
 void Tool::upTo_InCharacter()
 {
 	RBXASSERT(Humanoid::modelIsCharacter(getParent()));
@@ -472,7 +419,6 @@ void Tool::downFrom_InCharacter()
 	characterChildAdded.disconnect();
 	characterChildRemoved.disconnect();
 }
-
 // STUB: STUDIO 0x007afbe0
 void Tool::upTo_HasTorso()
 {
@@ -797,6 +743,45 @@ void Tool::deactivate()
 	STUB(0x7d000058);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Local Event - must be from outside
 // STUB: PLAYER 0x006cff50
 // STUB: STUDIO 0x007af1b0
@@ -824,11 +809,9 @@ void Tool::onLocalClicked()
 	// Confirm I'm not starting with a bad parent/child relationship - i.e., >1 tool in a character
 	RBXASSERT(this->getNumToolsInCharacter() < 2);
 }
-
 // STUB: PLAYER 0x006d0050
 // STUB: STUDIO 0x007af2b0
-void Tool::onLocalOtherClicked()
-{
+void Tool::onLocalOtherClicked() {
 	RBXASSERT(Network::Players::frontendProcessing(this));
 
 	if (Player* player = Players::findLocalPlayer(this))
@@ -876,9 +859,7 @@ void Tool::setGrip(const CoordinateFrame& value)
 		cleanUpZeroColumn(grip.rotation);		// MEGA HACK!!!
 
 		Math::orthonormalizeIfNecessary(grip.rotation);
-
 		raisePropertyChanged(prop_Grip);
-
 		if (weld != NULL)
 		{
 			// all this does not occur client side

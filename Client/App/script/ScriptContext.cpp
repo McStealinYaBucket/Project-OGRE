@@ -294,9 +294,6 @@ std::string LuaProfiler::getResumePosition(lua_State* L, int level)
 
 
 
-
-
-
 // mac: 0x1A8172 ctor (batch773 asm 1A8172-8415). Assert "instance == NULL"
 // @B2DC75 -- binary ScriptContext.cpp line 321 (0x141; full ReleaseAssert
 // text read @B2DC86, batch774). Sequence: instance = this (1A81F8);

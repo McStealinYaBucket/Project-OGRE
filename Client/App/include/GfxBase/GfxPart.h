@@ -7,7 +7,7 @@
 #include "V8Tree/Instance.h"
 #include "v8world/BasicSpatialHashPrimitive.h"
 #include "rbx/signal.h"
-#include "reflection/Property.h"
+#include "reflection/property.h"
 
 namespace RBX { 
 	class PartInstance;

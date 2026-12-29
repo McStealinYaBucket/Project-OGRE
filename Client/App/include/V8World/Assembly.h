@@ -163,7 +163,6 @@ namespace RBX {
 		// Flag-arm accessors for highVelocityNewTouch (+120 test/refill).
 		bool needsMaxRadiusRecompute() const { return flag120; }
 		void storeMaxRadius(float value) { maxRadius = value; flag120 = false; }
-
 		// mac: 0x555572 (151B): the assembly on the far side of edge e
 		// (a0 != a1 assert Assembly.cpp:262; returns whichever end isn't this).
 		Assembly* otherAssembly(Edge* e);
@@ -171,7 +170,6 @@ namespace RBX {
 		// cross-checks the primitive walk. Link-covered; runs with
 		// staged assemblies -- loose prims have no uppers).
 		static bool isAssemblyRootPrimitive(const Primitive* prim);
-
 		// EdgeBuffer gateway (batch235/242: const member per the
 		// vtbl+24-adjacent call in pushKinematicOk).
 		bool computeIsGrounded() const;
@@ -180,7 +178,6 @@ namespace RBX {
 		// getPrimitiveAssembly; NULL-guarded, never reached unbuilt).
 		Primitive* getAssemblyPrimitive();
 		const Primitive* getConstAssemblyPrimitive() const;
-
 		// 2016 shape (header templates there too -- no standalone EA;
 		// rides getAssemblyPrimitive + isAssemblyRootPrimitive).
 		template<class Func>
@@ -198,7 +195,6 @@ namespace RBX {
 				}
 			}
 		}
-
 	public:
 		// Assembly.h:203 "p" in 2013.
 		template<class Func>

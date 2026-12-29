@@ -1,5 +1,3 @@
-/* AdvRotateTool.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
-/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 #include "Tool/AdvRotateTool.h"
 #include "Tool/Dragger.h"
@@ -19,7 +17,6 @@ void AdvRotateTool::render2d(Adorn* adorn)
     bool            isLocal;
     if ( !getExtentsAndLocation(extents,coordFrame,isLocal) )
         return;
-    // isLocal ? HANDLE_FLAG_LOCAL_SPACE : HANDLE_FLAG_NONE,
 	if (!dragging)
     {
 		RBX::DrawAdorn::handles2d(extents.size(),
@@ -70,16 +67,13 @@ void AdvRotateTool::render2d(Adorn* adorn)
             boxesPerStud );
     }
 }
-void AdvRotateTool::render3dAdorn(Adorn* adorn)
-{	
+void AdvRotateTool::render3dAdorn(Adorn* adorn) {
     renderHoverOver(adorn);
 	Extents         extents;
     CoordinateFrame coordFrame;
     bool            isLocal;
-    if ( getExtentsAndLocation(extents,coordFrame,isLocal) )
-    {
-        if ( !isLocal )
-        {
+    if ( getExtentsAndLocation(extents,coordFrame,isLocal) ) {
+        if ( !isLocal ) {
             adorn->setObjectToWorldMatrix(Vector3::zero());
             DrawAdorn::star(
                 adorn,
@@ -104,8 +98,7 @@ void AdvRotateTool::render3dAdorn(Adorn* adorn)
 			mOverHandleNormalId);
     }
 }
-int AdvRotateTool::getNormalMask() const
-{
+int AdvRotateTool::getNormalMask() const {
     if ( dragging )
         return normalIdToMask(dragNormalId);
     else
@@ -113,8 +106,7 @@ int AdvRotateTool::getNormalMask() const
 }
 // STUB: PLAYER 0x009879d0
 // STUB: STUDIO 0x00a51d90
-bool AdvRotateTool::getOverHandle(const UIEvent& uiEvent, Vector3& hitPointWorld, NormalId& normalId) const
-{
+bool AdvRotateTool::getOverHandle(const UIEvent& uiEvent, Vector3& hitPointWorld, NormalId& normalId) const {
 	RBXASSERT(!captured());
 
 	Extents         extents;

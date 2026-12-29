@@ -125,7 +125,6 @@ void RobloxTaskScheduler::updateValues()
 			boost::shared_ptr<RBX::TaskScheduler::Arbiter> pArbiter(pJob->getArbiter());
 			if (!pArbiter)
 				continue;
-
 			pArbiterItem = getOrCreateArbiterItem(pArbiter);
 			RBXASSERT(pArbiterItem);
 			

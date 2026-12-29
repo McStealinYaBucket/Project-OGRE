@@ -27,7 +27,7 @@
 // Roblox Headers
 #include "rbx/BaldPtr.h"
 #include "rbx/signal.h"
-#include "reflection/Property.h"
+#include "reflection/property.h"
 
 //- #include "script/ScriptAnalyzer.h"
 

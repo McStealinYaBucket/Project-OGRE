@@ -69,6 +69,236 @@ namespace RBX {
 		Body();
 		virtual ~Body();
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 		static Body* getWorldBody() { return worldBody; }
 		// 2016 shapes (first-party; KernelData::insertBody asserts).
 		SimBody* getSimBody() { return simBody; }
@@ -78,7 +308,7 @@ namespace RBX {
 		// observable through this getter (friend pattern would sprawl:
 		// Connector, Primitive, Assembly, Sleep all read it).
 		bool getCanThrottle() const { return canThrottle; }
-		SimBody* getRootSimBody() { return root->getSimBody(); }  Body* calcRoot() { return getRoot<Body>(); }  using IndexedTree::getRoot; Body* getRoot() { return root; }
+		SimBody* getRootSimBody() { return root->getSimBody(); }  Body* calcRoot() { return getRoot<Body>(); }  using IndexedTree::getRoot; Body* getRoot() { return root; }  const Body* getRoot() const { return root; }
 		const SimBody* getConstRootSimBody() const { return getRoot<Body>()->getConstSimBody(); }
 		// 2016 shapes (parallel-accumulate forwarding; binary EAs queued
 		// except accumulateForceAtBranchCofm 0x5F7460, defined below).
@@ -101,7 +331,7 @@ namespace RBX {
 		// STUB: STUDIO 0x00948dc0
 		void accumulateForceAtBranchCofm(const G3D::Vector3& force)
 		{
-			RBXASSERT(getRoot<Body>() == this);  // Body.h:334
+			RBXASSERT(getRoot() == this);  // Body.h:334
 			if (SimBody* s = getRootSimBody())
 				s->accumulateForceCofm(force);
 		}
@@ -126,12 +356,19 @@ namespace RBX {
 				s->resetImpulseAccumulators();
 		}
 		const G3D::Vector3& getBranchForce() const {
-			RBXASSERT(getRoot<Body>() == this);
+
+
+
+
+
+
+			RBXASSERT(getRoot() == this);
 			const SimBody* s = getConstRootSimBody();
 			return s != NULL ? s->getForce() : G3D::Vector3::zero();
 		}
 		const G3D::Vector3& getBranchTorque() const {
-			RBXASSERT(getRoot<Body>() == this);
+
+			RBXASSERT(getRoot() == this);
 			const SimBody* s = getConstRootSimBody();
 			return s != NULL ? s->getTorque() : G3D::Vector3::zero();
 		}

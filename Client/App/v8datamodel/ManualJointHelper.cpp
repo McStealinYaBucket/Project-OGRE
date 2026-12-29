@@ -128,22 +128,13 @@ void ManualJointHelper::findPermissibleJointSurfacePairs(void)
 
 
 
-
-
-
-
-
-
-
 void ManualJointHelper::createTerrainJointSurfacePair(Primitive& p0, Primitive& p1, Vector3int16& cellIndex)
 {
 	PartInstance* part0 = PartInstance::fromPrimitive(&p0);
 	RBXASSERT(part0->getParent());
 	PartInstance* part1 = PartInstance::fromPrimitive(&p1);
 	RBXASSERT(part1->getParent());
-
 	ConstraintSurfacePair* aPair = NULL;
-
 	RBXASSERT( p1.getConstGeometry()->getGeometryType() != RBX::Geometry::GEOMETRY_MEGACLUSTER );
 	size_t fix = -1;
 	// need to check if p1 is about to be joined to a no_join cell!
@@ -167,21 +158,10 @@ void ManualJointHelper::createTerrainJointSurfacePair(Primitive& p0, Primitive& 
 		pair->setCellIndex(cellIndex);
 		aPair = pair;
 	}
-
 	jointSurfacePairs.push_back(aPair);
-
 	aPair->p0AncestorChangedConnection = part0->ancestryChangedSignal.connect(boost::bind(&ManualJointHelper::onPartAncestryChanged, this, _1, _2));
 	aPair->p1AncestorChangedConnection = part1->ancestryChangedSignal.connect(boost::bind(&ManualJointHelper::onPartAncestryChanged, this, _1, _2));
 }
-
-
-
-
-
-
-
-
-
 void ManualJointHelper::createSmoothTerrainJointSurfacePair(Primitive& p0, Primitive& p1)
 {
 	PartInstance* part0 = PartInstance::fromPrimitive(&p0);
@@ -228,6 +208,10 @@ void ManualJointHelper::createJointSurfacePair(Primitive& p0, size_t& face0Id, P
         aPair = new DisallowedJointSurfacePair(p0, face0Id, p1, face1Id);
     else
     {
+
+
+
+
         RBXASSERT( p1.getConstGeometry()->getGeometryType() != RBX::Geometry::GEOMETRY_MEGACLUSTER );
         if( p0.getConstGeometry()->getGeometryType() == RBX::Geometry::GEOMETRY_MEGACLUSTER )
             aPair = new TerrainManualJointSurfacePair(p0, face0Id, p1, face1Id);

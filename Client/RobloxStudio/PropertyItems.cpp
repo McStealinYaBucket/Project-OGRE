@@ -632,7 +632,7 @@ bool BrickColorPropertyItem::customLaunchEditorHook(QMouseEvent* event)
 	return true;
 }
 
-void BrickColorPropertyItem::buttonClicked(const QString& buttonName)
+void BrickColorPropertyItem::buttonClicked()
 {
 	RBX::BrickColor color = m_variantValue.get<RBX::BrickColor>();
 
@@ -780,7 +780,7 @@ bool ColorPropertyItem::customLaunchEditorHook(QMouseEvent* event)
 	return false;
 }
 
-void ColorPropertyItem::buttonClicked(const QString& buttonName)
+void ColorPropertyItem::buttonClicked()
 {
     // restore the custom colors the user has set
     QSettings settings;

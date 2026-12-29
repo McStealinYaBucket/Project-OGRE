@@ -34,7 +34,7 @@ namespace RBX {
 
 	// mac: 0x4687C8 shape: fresh FWPVInstance through the Instance(name, fw) path.
 	// (Direct Described base init — PVInstance is only an indirect base.)
-	typedef DescribedNonCreatable<PVInstance, Instance, sPVInstance, Reflection::ClassDescriptor::PERSISTENT> PVSuper;
+	typedef Reflection::Described<PVInstance, sPVInstance, Instance, Reflection::ClassDescriptor::PERSISTENT> PVSuper;
 
 	PVInstance::PVInstance()
 		: PVSuper((const char*)NULL, FWBase::init<FWPVInstance>((FWPVInstance*)NULL))

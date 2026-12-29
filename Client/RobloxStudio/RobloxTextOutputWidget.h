@@ -18,7 +18,7 @@
 // Roblox Headers
 #include "rbx/signal.h"
 #include "util/standardout.h"
-#include "reflection/Property.h"
+#include "reflection/property.h"
 
 class QMenu;
 class QAction;

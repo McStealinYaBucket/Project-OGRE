@@ -35,6 +35,7 @@ namespace RBX {
 		, public IEquipable					// TODO - move stuff here that's common with Accoutrement
 		, public IAdornable
 		, public IHasLocation
+		, public Selectable
 	{
 	public:
 

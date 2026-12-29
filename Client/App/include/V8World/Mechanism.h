@@ -1,6 +1,6 @@
 /* V8World/Mechanism.h -- October 2013 (mechanism shell).
    Evidence: Mechanism C2 0x57DDB4 (96B): IPipelined base (vptr + +4 = 0),
-     IndexedMesh member at +8; getPrimitiveMechanism 0x57E0BA (50B) +
+     IndexedMesh base at +8 (RTTI STUDIO 0x00c3aa88/0x00c3aa98); getPrimitiveMechanism 0x57E0BA (50B) +
      getConstPrimitiveMechanism 0x57E0EC (50B, symmetric): Assembly lookup
      then one computedUpper hop with -8 owner adjust, NULL-safe.
    DELTAS: +4 int identity TODO; the secondary +8 vtable (off_EEE840)
@@ -25,8 +25,9 @@ namespace RBX {
 
 	class Mechanism
 		: public IPipelined
+		, public boost::noncopyable
+		, public IndexedMesh	// 0x08
 	{
-		IndexedMesh mesh;  // +8 (binary-exact: the -8 walks assume this).
 	public:
 		Mechanism();
 
@@ -61,11 +62,8 @@ namespace RBX {
 		// runs with staged mechanisms).
 		Assembly* getRootAssembly();
 
-		IndexedMesh* getMesh() { return &mesh; }
-		const IndexedMesh* getMesh() const { return &mesh; }
-		// 2016 shape (cleanMechanism asserts the mechanism mesh is
-		// unparented).
-		IndexedMesh* getIndexedMeshParent() { return getMesh()->getIndexedMeshParent(); }
+		IndexedMesh* getMesh() { return this; }
+		const IndexedMesh* getMesh() const { return this; }
 	public:
 		bool isComplexMovingMechanism(const Assembly* a);
 	};

@@ -546,7 +546,13 @@ int Players::getMaxPlayers() const
 // STUB: STUDIO 0x005b7d10
 void Players::setMaxPlayers(int value)
 {
-	STUB(0x5b7d10);
+	if (value < 0)
+		value = 1;
+	if (m_unk0x1b0 != value)
+	{
+		m_unk0x1b0 = value;
+		raisePropertyChanged(propPlayerMaxCount);
+	}
 }
 
 RBX::Instance* Players::getLocalPlayerDangerous() const
@@ -719,16 +725,14 @@ void Players::setChatOption(RBX::Network::Players::ChatOption arg1)
 // STUB: STUDIO 0x005b7ab0
 bool Players::getClassicChat() const
 {
-	STUB(0x5b7ab0);
-	return bool();
+	return m_unk0x1bc == 0 || m_unk0x1bc == 2;
 }
 
 // STUB: PLAYER 0x00559050
 // STUB: STUDIO 0x005b7ad0
 bool Players::getBubbleChat() const
 {
-	STUB(0x5b7ad0);
-	return bool();
+	return m_unk0x1bc == 1 || m_unk0x1bc == 2;
 }
 }}
 

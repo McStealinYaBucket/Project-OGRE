@@ -174,8 +174,7 @@ void LuaDragger::tryStartDragging(const RbxRay& unitMouseRay)
 }
 // STUB: PLAYER 0x0094eda0
 // STUB: STUDIO 0x0097d090
-void LuaDragger::startDragging()
-{
+void LuaDragger::startDragging() {
 	if(shared_ptr<PartInstance> safeMousePart = mousePart.lock()){
 		RBXASSERT(Workspace::getWorkspaceIfInWorkspace(safeMousePart.get()));
 
@@ -191,7 +190,6 @@ void LuaDragger::startDragging()
 		DragUtilities::clean(dragParts);
 
 		dragPhase = DRAGGING;
-
 		if (dragParts.size() == 1) {
 			runDragger.reset(new RunDragger());	
 			runDragger->initLocal(	Workspace::findWorkspace(safeMousePart.get()),
@@ -200,7 +198,6 @@ void LuaDragger::startDragging()
 		}
 	}
 }
-
 // STUB: PLAYER 0x0094f050
 // STUB: STUDIO 0x0097d340
 void LuaDragger::doDrag(const RbxRay& unitMouseRay)
@@ -246,7 +243,6 @@ bool LuaDragger::getSnapHitPoint(PartInstance* part, const RbxRay& unitMouseRay,
         hitPoint = DragUtilities::hitObjectOrPlane(	dragParts, 
 						unitMouseRay, 
 						getContactManager(part)		);
-
 		hitPoint = DragUtilities::toGrid(hitPoint);
 		return true;
 	}
@@ -254,7 +250,6 @@ bool LuaDragger::getSnapHitPoint(PartInstance* part, const RbxRay& unitMouseRay,
 		return false;
 	}
 }
-
 // STUB: PLAYER 0x0094f790
 // STUB: STUDIO 0x0097da20
 void LuaDragger::axisRotate(Vector3::Axis axis)
@@ -275,11 +270,9 @@ void LuaDragger::axisRotate(Vector3::Axis axis)
 		break;
 	}
 }
-
 // STUB: PLAYER 0x0094f5e0
 // STUB: STUDIO 0x0097d870
-void LuaDragger::rotateOnSnapFace(Vector3::Axis axis, const Matrix3& rotMatrix)
-{
+void LuaDragger::rotateOnSnapFace(Vector3::Axis axis, const Matrix3& rotMatrix) {
 	if (dragPhase == DRAGGING){
 		if(shared_ptr<PartInstance> safeMousePart = mousePart.lock()){
 			if(Workspace::getWorkspaceIfInWorkspace(safeMousePart.get())){

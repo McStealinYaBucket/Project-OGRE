@@ -128,6 +128,7 @@ DECOMP_SIZE_ASSERT(RBX::NetworkSettings, 0x120);
 
 #include "V8DataModel/Workspace.h"
 #include "decomp.h"
+#include "V8DataModel/Workspace.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
@@ -158,7 +159,12 @@ float NetworkSettings::getDataSendRate() const
 // STUB: STUDIO 0x006080e0
 void NetworkSettings::setDataSendRate(float value)
 {
-	STUB(0x6080e0);
+	value = std::max(5.0f, std::min(value, 120.0f));
+	if (m_unk0x104 != value)
+	{
+		m_unk0x104 = value;
+		raisePropertyChanged(prop_DataSendRate);
+	}
 }
 
 // FUNCTION: PLAYER 0x005b59a0
@@ -172,7 +178,12 @@ float NetworkSettings::getDataGCRate() const
 // STUB: STUDIO 0x00608150
 void NetworkSettings::setDataGCRate(float value)
 {
-	STUB(0x608150);
+	value = std::max(2.0f, std::min(value, 60.0f));
+	if (m_unk0x10c != value)
+	{
+		m_unk0x10c = value;
+		raisePropertyChanged(prop_DataGCRate);
+	}
 }
 
 // FUNCTION: PLAYER 0x005b59b0
@@ -186,14 +197,24 @@ float NetworkSettings::getPhysicsSendRate() const
 // STUB: STUDIO 0x006081c0
 void NetworkSettings::setPhysicsSendRate(float value)
 {
-	STUB(0x6081c0);
+	value = std::max(5.0f, std::min(value, 120.0f));
+	if (m_unk0x108 != value)
+	{
+		m_unk0x108 = value;
+		raisePropertyChanged(prop_PhysicsSendRate);
+	}
 }
 
 // STUB: PLAYER 0x005b5fb0
 // STUB: STUDIO 0x00608230
 void NetworkSettings::setReceiveRate(double value)
 {
-	STUB(0x608230);
+	value = std::max(5.0, std::min(value, 120.0));
+	if (receiveRate != value)
+	{
+		receiveRate = value;
+		raisePropertyChanged(prop_ReceiveRate);
+	}
 }
 
 // STUB: PLAYER 0x005b5970
@@ -237,7 +258,11 @@ RBX::NetworkSettings::PhysicsReceiveMethod NetworkSettings::dummyGetPhysicsRecei
 // STUB: STUDIO 0x00607d70
 void NetworkSettings::dummySetPhysicsReceiveMethod(RBX::NetworkSettings::PhysicsReceiveMethod value)
 {
-	STUB(0x607d70);
+	if (m_unk0xd0 != value)
+	{
+		m_unk0xd0 = value;
+		raisePropertyChanged(prop_PhysicsReceive);
+	}
 }
 
 // FUNCTION: PLAYER 0x005b5950
@@ -251,14 +276,23 @@ PacketPriority NetworkSettings::getPhysicsSendPriority() const
 // STUB: STUDIO 0x00607d10
 void NetworkSettings::setPhysicsSendPriority(PacketPriority value)
 {
-	STUB(0x607d10);
+	if (m_unk0xd4 != value)
+	{
+		m_unk0xd4 = value;
+		raisePropertyChanged(prop_PhysicsSendPriority);
+	}
 }
 
 // STUB: PLAYER 0x005b5da0
 // STUB: STUDIO 0x00608020
 void NetworkSettings::setPhysicsMtuAdjust(int value)
 {
-	STUB(0x608020);
+	value = std::max(-1000, std::min(value, 0));
+	if (physicsMtuAdjust != value)
+	{
+		physicsMtuAdjust = value;
+		raisePropertyChanged(prop_PhysicsMtuAdjust);
+	}
 }
 
 // FUNCTION: PLAYER 0x00580430
@@ -272,7 +306,12 @@ int NetworkSettings::getDataMtuAdjust() const
 // STUB: STUDIO 0x00608080
 void NetworkSettings::setReplicationMtuAdjust(int value)
 {
-	STUB(0x608080);
+	value = std::max(-1000, std::min(value, 0));
+	if (replicationMtuAdjust != value)
+	{
+		replicationMtuAdjust = value;
+		raisePropertyChanged(prop_ReplicationMtuAdjust);
+	}
 }
 
 // STUB: PLAYER 0x005b5a30
@@ -293,7 +332,13 @@ int NetworkSettings::getExtraMemoryUsedInMB() const
 // STUB: STUDIO 0x00607dc0
 void NetworkSettings::setExtraMemoryUsedInMB(int value)
 {
-	STUB(0x607dc0);
+	if (value < 0)
+		value = 0;
+	if (m_unk0x118 != value)
+	{
+		m_unk0x118 = value;
+		raisePropertyChanged(prop_extraMemoryUsed);
+	}
 }
 
 // STUB: PLAYER 0x005b5ae0
@@ -316,15 +361,18 @@ float NetworkSettings::getFreeMemoryPoolMBytes() const
 // STUB: STUDIO 0x00607e80
 bool NetworkSettings::getRenderStreamedRegions() const
 {
-	STUB(0x607e80);
-	return bool();
+	return Workspace::showStreamedRegions;
 }
 
 // STUB: PLAYER 0x005b5b40
 // STUB: STUDIO 0x00607e50
 void NetworkSettings::setRenderStreamedRegions(bool value)
 {
-	STUB(0x607e50);
+	if (Workspace::showStreamedRegions != value)
+	{
+		Workspace::showStreamedRegions = value;
+		raisePropertyChanged(prop_RenderRegions);
+	}
 }
 }
 

@@ -1,6 +1,7 @@
 /* BillboardGui.h -- October 2013. The March 2016 class; 2013 bytes decide what stays (wave 25). */
 #pragma once
 #include "Util/G3DCore.h"
+#include "Util/HeartbeatInstance.h"
 #include "V8Tree/Instance.h"
 #include "V8Tree/Service.h"
 
@@ -22,7 +23,7 @@ namespace RBX {
 	//Ugh: this component is also a "PartAdornment", but we can't easily derive from both Adornment and GuiBase2d, resolve later.
 	class BillboardGui
         : public DescribedCreatable<BillboardGui, GuiLayerCollector, sAdornmentGui>
-        , public IStepped
+        , public HeartbeatInstance
 	{
 	private:
 		typedef DescribedCreatable<BillboardGui, GuiLayerCollector, sAdornmentGui> Super;
@@ -100,7 +101,7 @@ namespace RBX {
 		/*override*/ void onAncestorChanged(const AncestorChanged& uiEvent);
 		/*override*/ void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider) {
 			Super::onServiceProvider(oldProvider, newProvider);
-            onServiceProviderIStepped(oldProvider, newProvider);
+            onServiceProviderHeartbeatInstance(oldProvider, newProvider);
 		}
 
 		////////////////////////////////////////////////////////////////////////////////////
@@ -118,7 +119,7 @@ namespace RBX {
 		//- /*override*/ GuiResponse process(const UIEvent& uiEvent);
 		
         // IStepped
-		virtual void onStepped(const Stepped& uiEvent);
+		virtual void onHeartbeat(const Heartbeat& event);
 
         void calcAdornPlacement(Instance* part, CoordinateFrame& cframe, Vector3& size) const;
 

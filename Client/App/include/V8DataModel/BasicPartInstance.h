@@ -58,6 +58,7 @@ public:
 	void setLegacyPartTypeXml(LegacyPartType _type);
 
 	/*override*/ virtual PartType getPartType() const;
+	/*override*/ virtual bool partNeeds3dAdorn() const;
 		
 	LegacyPartType getLegacyPartType() const {return legacyPartType; }
 

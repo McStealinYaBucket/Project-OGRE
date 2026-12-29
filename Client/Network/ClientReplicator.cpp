@@ -458,165 +458,133 @@ public:
 		return true;
 	}
 };
-
 ClientReplicator::ClientReplicator(RakNet::SystemAddress systemAddress, Client* client, RakNet::SystemAddress clientAddress, NetworkSettings* networkSettings)
 : Super( systemAddress, client->rakPeer, networkSettings, /*ClusterDebounce*/true)
 {
 	STUB(0x7d0000f4);
 }
-
 ClientReplicator::~ClientReplicator()
 {
     sendDisconnectionSignal("", false);
 }
-
 Player* ClientReplicator::findTargetPlayer() const
 {
 	return players ? players->getLocalPlayer() : 0;
 }
-
 bool ClientReplicator::isLegalSendInstance(const Instance* instance)
 {
 	STUB(0x7d0000cf);
 	return bool();
 }
-
 bool ClientReplicator::isLegalSendProperty(Instance* instance, const Reflection::PropertyDescriptor& desc)
 {
 	STUB(0x7d0000ce);
 	return bool();
 }
-
 bool ClientReplicator::isLegalSendEvent(Instance* instance, const Reflection::EventDescriptor& desc)
 {
 	STUB(0x7d0000cd);
 	return bool();
 }
-
 bool ClientReplicator::canSendItems()
 { 
 	return receivedGlobals; 
 }
-
 bool ClientReplicator::isCloudEdit() const
 {
 	STUB(0x7d0000cc);
 	return bool();
 }
-
 class ClientReplicator::RequestCharacterItem : public Item
 {
 public:
     RequestCharacterItem(Replicator* replicator):Item(*replicator)
     {}
-
     /*implement*/ bool write(RakNet::BitStream& bitStream)
     {
 	STUB(0x7d0000cb);
 	return bool();
 }
 };
-
 RakNet::PluginReceiveResult ClientReplicator::OnReceive(RakNet::Packet *packet)
 {
 	STUB(0x7d0000ca);
 	return RakNet::PluginReceiveResult();
 }
-
 void ClientReplicator::processPacket(Packet *packet)
 {
 	STUB(0x7d0000c9);
 }
-
 void ClientReplicator::receiveCluster(RakNet::BitStream& inBitstream, Instance* instance, bool usingOneQuarterIterator)
 {
 	STUB(0x7d0000f3);
 }
-
 void ClientReplicator::terrainCellChanged(const Voxel::CellChangeInfo& info)
 {
 	STUB(0x7d0000f2);
 }
-
 //- void ClientReplicator::onTerrainRegionChanged(const Voxel2::Region& region)
 //- {
 //- STUB(0x7d0000f1);
 //- }
-
 bool ClientReplicator::wantReplicate(const Instance* source) const
 {
 	STUB(0x7d0000f0);
 	return bool();
 }
-
 void ClientReplicator::postProcessPacket()
 {
 	STUB(0x7d0000ef);
 }
-
 //- shared_ptr<DeserializedItem> ClientReplicator::deserializeItem(RakNet::BitStream& inBitstream, RBX::Network::Item::ItemType itemType)
 //- {
 //- STUB(0x7d0000ee);
 //- }
-
 void ClientReplicator::readItem(RakNet::BitStream& inBitstream, RBX::Network::Item::ItemType itemType)
 {
 	STUB(0x7d0000ed);
 }
-
 void ClientReplicator::processTag(int tag)
 {
 	STUB(0x7d0000ec);
 }
-
 void ClientReplicator::readTag(RakNet::BitStream& inBitstream)
 {
 	STUB(0x7d0000eb);
 }
-
 void ClientReplicator::readTagItem(DeserializedTagItem* item)
 {
 	STUB(0x7d0000ea);
 }
-
 shared_ptr<Reflection::ValueTable> ClientReplicator::readStats(RakNet::BitStream& inBitstream)
 {
 	STUB(0x7d0000e9);
 	return shared_ptr<Reflection::ValueTable>();
 }
-
 void ClientReplicator::readRockyItem(RakNet::BitStream& inBitstream, uint8_t& idx, RBX::Security::NetPmcChallenge& key)
 {
 	STUB(0x7d0000e8);
 }
-
 //- void ClientReplicator::doNetPmcCheck(shared_ptr<ClientReplicator> rep, uint8_t idx, RBX::Security::NetPmcChallenge challenge)
 //- {
 //- STUB(0x7d0000e7);
 //- }
-
 void ClientReplicator::processRockyItem(RakNet::BitStream& inBitstream)
 {
 	STUB(0x7d00011c);
 }
-
-
 void ClientReplicator::markerReceived()
 {
 }
-
 shared_ptr<Instance> ClientReplicator::sendMarker()
 {
 	shared_ptr<Instance> superMarker = Super::sendMarker();
-
 	if (Marker* marker = Instance::fastDynamicCast<Marker>(superMarker.get()))
 	{
 		marker->receivedSignal.connect(boost::bind(&ClientReplicator::markerReceived, this));
 	}
-
 	return superMarker;
 }
-
 void ClientReplicator::processStreamDataRegionId(Replicator::StreamJob::RegionIteratorSuccessor successorBitMask, StreamRegion::Id id)
 {
 	if (successorBitMask == Replicator::StreamJob::ITER_INCX)
@@ -635,49 +603,39 @@ void ClientReplicator::processStreamDataRegionId(Replicator::StreamJob::RegionIt
 	{
 		RBXASSERT(false);
 	}
-
 	lastReadStreamId = id;
-
 	if (gcJob)
 		gcJob->insertRegion(id);
 }
-
 void ClientReplicator::readStreamDataItem(DeserializedStreamDataItem* item)
 {
 	STUB(0x7d00011b);
 }
-
 void ClientReplicator::readStreamData(RakNet::BitStream& bitStream)
 {
 	STUB(0x7d00011a);
 }
-
 bool ClientReplicator::checkDistributedReceive(PartInstance* part)
 {
 	bool clientIsOwner = (part->getNetworkOwner() == RakNetToRbxAddress(clientAddress));
     return !clientIsOwner;
 }
-
 bool ClientReplicator::checkDistributedSend(const PartInstance* part)
 {
     return true;
 }
-
 // assumes part is root
 bool ClientReplicator::checkDistributedSendFast(const PartInstance* part)
 {
     return true;
 }
-
 class ClientReplicator::ClientCapacityUpdateItem : public Item
 {
 	int numInstanceDiff;
     short maxRegionRadius;
-
 public:
 	ClientCapacityUpdateItem(Replicator* replicator, int _numInstanceDiff, short _maxRegionRadius):Item(*replicator), numInstanceDiff(_numInstanceDiff), maxRegionRadius(_maxRegionRadius)
 	{}
-
 	/*implement*/ bool write(RakNet::BitStream& bitStream)
 	{
 		writeItemType(bitStream, ItemTypeUpdateClientQuota);
@@ -686,24 +644,18 @@ public:
 		return true;
 	}
 };
-
-
-
 void ClientReplicator::requestCharacter()
 {
 	requestCharacterImpl();
 }
-
 void ClientReplicator::requestCharacterImpl()
 {
 	pendingItems.push_back(new RequestCharacterItem(this));
-				
 	// we signal game loading to the client/lua here... we should formalize these client start up functions and move this with it at some point
 	if(DataModel* dataModel = DataModel::get(this))
 	{
 		dataModel->gameLoaded();
 	}
-
 	if (Player* targetPlayer = findTargetPlayer())
 		playerCharacterAddedConnection = targetPlayer->characterAddedSignal.connect(boost::bind(&ClientReplicator::onPlayerCharacterAdded, this));
 	else
@@ -712,24 +664,20 @@ void ClientReplicator::requestCharacterImpl()
 		processAllPacketsPerStep = false;
 	}
 }
-
 void ClientReplicator::requestServerStats(bool request)
 {
 	STUB(0x7d000119);
 }
-
 bool ClientReplicator::hasEnoughMemoryToReceiveInstances()
 {
 	STUB(0x7d000118);
 	return bool();
 }
-
 bool ClientReplicator::needGC()
 {
 	STUB(0x7d000117);
 	return bool();
 }
-
 bool ClientReplicator::canUpdateClientCapacity() 
 {
     double nowTime = Time::nowFastSec();
@@ -743,82 +691,66 @@ bool ClientReplicator::canUpdateClientCapacity()
         return false;
     }
 }
-
 void ClientReplicator::updateMemoryStats()
 {
 	STUB(0x7d000116);
 }
-
 void ClientReplicator::updateClientCapacity()
 {
 	STUB(0x7d000115);
 }
-
 void ClientReplicator::onPlayerCharacterAdded()
 {
 	// we are only interested in first time this happen to signify the player has successfully joined the game
 	playerCharacterAddedConnection.disconnect();
-
 	processAllPacketsPerStep = false;
 }
-
 void ClientReplicator::dataOutStep()
 {
 	STUB(0x7d000114);
 }
-
 bool ClientReplicator::processChangedParentPropertyForStreaming(const Guid::Data& parentId, Reflection::Property prop)
 {
 	STUB(0x7d000113);
 	return bool();
 }
-
 void ClientReplicator::readChangedProperty(RakNet::BitStream& bitStream, Reflection::Property prop)
 {
 	STUB(0x7d000112);
 }
-
 //- void ClientReplicator::readChangedPropertyItem(DeserializedChangePropertyItem* item, Reflection::Property prop)
 //- {
 //- STUB(0x7d000111);
 //- }
-
 void ClientReplicator::writePropAcknowledgementIfNeeded(const Instance* instance, const Reflection::PropertyDescriptor& desc, RakNet::BitStream& outBitStream)
 {
 	STUB(0x7d000110);
 }
-
 bool ClientReplicator::isLimitedByOutgoingBandwidthLimit() const {
 	if (const RakNet::RakNetStatistics* rakStats = getRakNetStats()) {
 		return rakStats->isLimitedByOutgoingBandwidthLimit;
 	}
 	return true;
 }
-
 void ClientReplicator::writeChangedProperty(const Instance* instance, const Reflection::PropertyDescriptor& desc, RakNet::BitStream& outBitStream)
 {
 	// Write the ItemTypePropAcknowledgement message before sending the property
 	writePropAcknowledgementIfNeeded(instance, desc, outBitStream);
-
 	Super::writeChangedProperty(instance, desc, outBitStream);
 }
-
 void ClientReplicator::writeChangedRefProperty(const Instance* instance,
 	const Reflection::RefPropertyDescriptor& desc, const Guid::Data& newRefGuid,
 	RakNet::BitStream& outBitStream)
 {
 	// Write the ItemTypePropAcknowledgement message before sending the property
 	writePropAcknowledgementIfNeeded(instance, desc, outBitStream);
-
 	Super::writeChangedRefProperty(instance, desc, newRefGuid, outBitStream);
 }
-
 FilterResult ClientReplicator::filterChangedProperty(Instance* instance, const Reflection::PropertyDescriptor& desc)
 {
 	STUB(0x7d00010f);
 	return FilterResult();
 }
-
 FilterResult ClientReplicator::filterReceivedParent(Instance* instance, Instance* parent)
 {
 	FilterResult result = Super::filterReceivedParent(instance, parent);
@@ -833,27 +765,22 @@ FilterResult ClientReplicator::filterReceivedParent(Instance* instance, Instance
 	}
 	return result;
 }
-
 void ClientReplicator::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
 {
 	STUB(0x7d00010e);
 }
-
 void ClientReplicator::onHashReady()
 {
 	STUB(0x7d00010d);
 }
-
 void ClientReplicator::onMccReady()
 {
 	STUB(0x7d00010c);
 }
-
 bool ClientReplicator::canUseProtocolVersion(int protocolVersion) const {
 	STUB(0x7d00010b);
 	return bool();
 }
-
 void ClientReplicator::deserializeSFFlags(RakNet::BitStream& inBitStream)
 {
     unsigned short numOfSFFlags;
@@ -871,13 +798,10 @@ void ClientReplicator::deserializeSFFlags(RakNet::BitStream& inBitStream)
         FLog::SetValueFromServer(stdName, stdValue);
     }
 }
-
 void ClientReplicator::streamOutPartHelper(const Guid::Data& data,
 		PartInstance* part, shared_ptr<Instance> descendant) {
-
 	if (shared_ptr<JointInstance> jointInstance =
 			Instance::fastSharedDynamicCast<JointInstance>(descendant)) {
-
 		const Reflection::RefPropertyDescriptor* refPropDescriptor = NULL;
 		if (jointInstance->getPart0() == part) {
 			refPropDescriptor = &JointInstance::prop_Part0;
@@ -886,7 +810,6 @@ void ClientReplicator::streamOutPartHelper(const Guid::Data& data,
 		} else {
 			return;
 		}
-
 		// HACK: re-use the "removingInstance" functionality to suppress
 		// replication of events and property changes while we set the joint's
 		// part reference (to the streamed out part) to NULL.
@@ -894,11 +817,9 @@ void ClientReplicator::streamOutPartHelper(const Guid::Data& data,
 			RBX::ScopedAssign<Instance*> assign(removingInstance, jointInstance.get());
 			refPropDescriptor->setRefValue(jointInstance.get(), NULL);
 		}
-
 		addPendingRef(refPropDescriptor, jointInstance, data);
 	}
 }
-
 void ClientReplicator::streamOutAutoJointHelper(std::vector<shared_ptr<PartInstance> > pendingRemovalParts, shared_ptr<Instance> instance)
 {
     if (shared_ptr<JointInstance> jointInstance =

@@ -183,16 +183,42 @@ SpatialHash<PrimitiveT, ContactT, ManagerT, MaxLevels>::newNode(
 	return node;
 }
 
-// mac: 0x56A6B6 (160B): assert node->level == prim level (:220); fill
-// prim/cell/hash.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// mac: 0x56A6B6 (160B): assert node->level == p level (:220); fill
+// p/cell/hash.
 // STUB: PLAYER 0x007b3d90
 // STUB: STUDIO 0x008cfe10
 template<class PrimitiveT, class ContactT, class ManagerT, int MaxLevels>
 void SpatialHash<PrimitiveT, ContactT, ManagerT, MaxLevels>::insertNodeToPrimitive(
-	SpatialNode* node, PrimitiveT* prim, const Vector3int32& cell, int hash)
+	SpatialNode* node, PrimitiveT* p, const Vector3int32& cell, int hash)
 {
-	RBXASSERT(node->level == prim->getSpatialNodeLevel());  // :220
-	node->prim = prim;
+	RBXASSERT(node->level == p->getSpatialNodeLevel());  // :220
+	node->prim = p;
 	node->cell = cell;
 	node->hash = hash;
 }
@@ -226,28 +252,28 @@ SpatialHash<PrimitiveT, ContactT, ManagerT, MaxLevels>::createTreeNode(
 }
 
 // mac: 0x568E38 (455B): assert not-inserted (:585); level = computeLevel;
-// stash min/max/level on the prim; changeMinMax(add all cells);
+// stash min/max/level on the p; changeMinMax(add all cells);
 // assert level stuck (:599).
 // STUB: PLAYER 0x007bbad0
 // STUB: STUDIO 0x008d8470
 template<class PrimitiveT, class ContactT, class ManagerT, int MaxLevels>
 void SpatialHash<PrimitiveT, ContactT, ManagerT, MaxLevels>::primitiveAdded(
-	PrimitiveT* prim, bool createContacts)
+	PrimitiveT* p, bool createContacts)
 {
 	// :585 "p->getSpatialNodeLevel() == -1".
-	RBXASSERT(prim->getSpatialNodeLevel() == -1);
-	Extents safe = SpatialHashStatic::safeExtents(prim->getFastFuzzyExtents());
-	int level = computeLevel(prim, safe);
+	RBXASSERT(p->getSpatialNodeLevel() == -1);
+	Extents safe = SpatialHashStatic::safeExtents(p->getFastFuzzyExtents());
+	int level = computeLevel(p, safe);
 	Vector3int32 minCell, maxCell;
 	SpatialHashStatic::computeMinMax(level, safe, minCell, maxCell);
-	prim->setSpatialCells(minCell, maxCell, level);
+	p->setSpatialCells(minCell, maxCell, level);
 	// changeMinMax takes ExtentsInt32 ranges; the two adjacent Vector3int32
 	// temps ARE that layout (24B), exactly as the binary reinterprets its
 	// stack pair -- so build the real object instead of punning.
 	ExtentsInt32 cells(minCell, maxCell);
-	changeMinMax(prim, &cells, NULL, &cells, createContacts);
+	changeMinMax(p, &cells, NULL, &cells, createContacts);
 	// :599 "p->getSpatialNodeLevel() == level".
-	RBXASSERT(prim->getSpatialNodeLevel() == level);
+	RBXASSERT(p->getSpatialNodeLevel() == level);
 }
 
 // mac: 0x567C88 (192B): skip MEGACLUSTER (type 10); primitiveAdded; notify the
@@ -808,32 +834,6 @@ void SpatialHash<PrimitiveT, ContactT, ManagerT, MaxLevels>::primitiveExtentsCha
 	}
 	checkAndReleaseContacts(prim);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

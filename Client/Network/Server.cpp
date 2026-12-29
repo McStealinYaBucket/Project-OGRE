@@ -214,7 +214,7 @@ int Server::getPort() const
 // STUB: STUDIO 0x0060f560
 void Server::setIsPlayerAuthenticationRequired(bool arg1)
 {
-	STUB(0x60f560);
+	m_unk0xadc = arg1;
 }
 }}
 

@@ -13,8 +13,8 @@ namespace RBX {
 
 	class CacheableContentProvider
 		: public DescribedNonCreatable<CacheableContentProvider, Instance, sCacheableContentProvider, Reflection::ClassDescriptor::RUNTIME_LOCAL>
-		, public HeartbeatInstance
 		, public Service
+		, public HeartbeatInstance
 	{
 	public:
 		CacheableContentProvider();

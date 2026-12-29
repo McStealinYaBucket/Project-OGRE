@@ -50,7 +50,7 @@
 #include "rbx/RunningAverage.h"
 #include "Util/Http.h"
 #include "V8DataModel/DebugSettings.h"
-#include "reflection/Property.h"
+#include "reflection/property.h"
 #include "rbx/TaskScheduler.h"
 
 #include <boost/thread/thread.hpp>

@@ -8,6 +8,7 @@
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "Util/HeartbeatInstance.h"
 #include "V8Tree/Service.h"
 
 #include <boost/function.hpp>
@@ -20,6 +21,7 @@ namespace RBX {
 	class ScriptInformationProvider
 		: public DescribedNonCreatable<ScriptInformationProvider, Instance, sScriptInformationProvider>
 		, public Service
+		, public HeartbeatInstance
 	{
 	public:
 		ScriptInformationProvider();
@@ -39,8 +41,9 @@ namespace RBX {
 			bool flagTwo,
 			const boost::function<void(RequestResult, const std::string&, bool, bool, bool)>& onFinish,
 			bool memberFlag) {}
+		/*override*/ void onHeartbeat(const Heartbeat& event);
 	private:
-		char unk_64[0x80];	// 2013 size 0xe4 (create<ScriptInformationProvider>, PLAYER 0x5602e0, STUDIO 0x5c0e10); fields not decompiled
+		char unk_6c[0x78];	// 2013 size 0xe4 (create<ScriptInformationProvider>, PLAYER 0x5602e0, STUDIO 0x5c0e10); fields not decompiled
 
 	public:
 		void setAssetUrl_reflected(std::string arg1);

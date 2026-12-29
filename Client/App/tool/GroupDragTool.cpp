@@ -1,8 +1,5 @@
-/* GroupDragTool.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
-/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 #include "decomp.h"
-
 #include "Tool/GroupDragTool.h"
 #include "Tool/MegaDragger.h"
 #include "Tool/Dragger.h"
@@ -13,11 +10,8 @@ LOGGROUP(MouseCommandLifetime)
 #include "V8DataModel/Workspace.h"
 #include "Util/UIEvent.h"
 #include "v8datamodel/changehistory.h"
-
 namespace RBX {
-
 const char* const sGroupDragTool = "GroupDragTool";
-
 // STUB: STUDIO 0x00a61030
 GroupDragTool::GroupDragTool(	PartInstance* mousePart,
 								const Vector3& hitPointWorld,
@@ -33,7 +27,6 @@ GroupDragTool::GroupDragTool(	PartInstance* mousePart,
 										workspace));
 }
 
-
 // STUB: STUDIO 0x00a61620
 shared_ptr<MouseCommand> GroupDragTool::onMouseDown(const UIEvent& uiEvent)
 {
@@ -41,7 +34,6 @@ shared_ptr<MouseCommand> GroupDragTool::onMouseDown(const UIEvent& uiEvent)
 	capture();
 	return shared_from(this);
 }
-
 // STUB: STUDIO 0x00a61170
 void GroupDragTool::onMouseMove(const UIEvent& uiEvent)
 {
@@ -58,7 +50,6 @@ void GroupDragTool::onMouseMove(const UIEvent& uiEvent)
 
 	onMouseIdle(uiEvent);
 }
-
 
 // STUB: STUDIO 0x00a61250
 void GroupDragTool::onMouseIdle(const UIEvent& uiEvent)
@@ -81,9 +72,7 @@ void GroupDragTool::onMouseIdle(const UIEvent& uiEvent)
 		Vector3 hitSnapped = DragUtilities::toGrid(hit);
 
 		Vector3 delta = DragUtilities::toGrid(hitSnapped - lastHit);
-
 		lastHit = hitSnapped;
-		
 		if (delta != Vector3::zero())
 		{
 			megaDragger->safeMoveYDrop(delta);
@@ -91,7 +80,6 @@ void GroupDragTool::onMouseIdle(const UIEvent& uiEvent)
 		}
 	}
 }
-
 // STUB: STUDIO 0x00a61470
 shared_ptr<MouseCommand> GroupDragTool::onMouseUp(const UIEvent& uiEvent)
 {
@@ -105,7 +93,6 @@ shared_ptr<MouseCommand> GroupDragTool::onMouseUp(const UIEvent& uiEvent)
 	releaseCapture();
 	return shared_ptr<MouseCommand>();
 }
-
 
 // STUB: STUDIO 0x00a616f0
 shared_ptr<MouseCommand> GroupDragTool::onKeyDown(const UIEvent& uiEvent)
@@ -133,7 +120,6 @@ shared_ptr<MouseCommand> GroupDragTool::onKeyDown(const UIEvent& uiEvent)
 		return shared_ptr<MouseCommand>();
 	}
 }
-
 
 // STUB: STUDIO 0x00a61520
 GroupDragTool::~GroupDragTool()

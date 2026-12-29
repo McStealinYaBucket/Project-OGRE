@@ -169,7 +169,7 @@ public:
     RobloxPluginHost* getPluginHost() const 	{ return m_pPluginHost; }
 	void setPluginHost(RobloxPluginHost* val) 	{ m_pPluginHost = val; }
 
-	eBuildMode getBuildMode() const 			{ return m_BuildMode; }
+	static eBuildMode getBuildMode() 			{ return m_BuildMode; }
 	bool isRibbonStyle() const 					{ return m_isRibbon; }
 
 	QAction* getActionByName(const QString& actionName);
@@ -365,7 +365,7 @@ private:
     QTime					m_lastAnalyticKeepAliveTime;
 	QTime					m_lastAnalyticTrackedTime;
 
-    eBuildMode              m_BuildMode;
+    static eBuildMode       m_BuildMode;
 
 	WebDialog*				m_pPublishedProjectsWebDialog;	
 

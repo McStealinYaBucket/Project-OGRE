@@ -1,4 +1,5 @@
-/* RobloxStudio/RobloxIDEDoc.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
+/* RobloxStudio/RobloxIDEDoc.cpp -- October 2013. Written from the STUDIO bodies 0x004c5980-0x004cfc50: one Game,
+   one view and one explorer per document. Class layout in RobloxIDEDoc.h. */
 /**
  * RobloxIDEDoc.cpp
  * Copyright (c) 2013 ROBLOX Corp. All Rights Reserved.
@@ -17,15 +18,9 @@
 #include <QDialogButtonBox>
 #include <QPushButton>
 #include <QFileDialog>
-#include <QDomDocument>
-#include <QDomElement>
-
-// 3rd Party Headers
-#include "boost/iostreams/copy.hpp"
 
 // Roblox Headers
 #include "v8world/World.h"
-//- #include "v8datamodel/PartOperation.h"
 #include "v8datamodel/Game.h"
 #include "v8datamodel/DataModel.h"
 #include "v8datamodel/Workspace.h"
@@ -37,9 +32,7 @@
 #include "v8datamodel/GameBasicSettings.h"
 #include "v8datamodel/Lighting.h"
 #include "v8datamodel/Light.h"
-//- #include "V8DataModel/NonReplicatedCSGDictionaryService.h"
 #include "v8datamodel/ServerScriptService.h"
-//- #include "v8datamodel/StarterPlayerService.h"
 #include "v8datamodel/ServerStorage.h"
 #include "v8datamodel/ReplicatedStorage.h"
 #include "v8datamodel/Visit.h"
@@ -54,25 +47,17 @@
 #include "V8DataModel/Script.h"
 #include "network/Players.h"
 #include "util/ProtectedString.h"
-//- #include "util/Statistics.h"
 #include "util/Profiling.h"
-#include "util/MD5Hasher.h"
 #include "Util/RobloxGoogleAnalytics.h"
 #include "util/ScopedAssign.h"
-#include "Util/LuaWebService.h"
 #include "Util/Hash.h"
 #include "GfxBase/FrameRateManager.h"
 #include "GfxBase/ViewBase.h"
 #include "GfxBase/IAdornableCollector.h"
 #include "RenderSettingsItem.h"
 #include "Tool/ToolsArrow.h"
-#include "V8Xml/WebParser.h"
 #include "v8datamodel/BasicPartInstance.h"
-//- #include "v8datamodel/HttpRbxApiService.h"
 #include "v8datamodel/MegaCluster.h"
-//- #include "StringConv.h"
-
-//- #include "script/ScriptAnalyzer.h"
 
 // Roblox Studio Headers
 #include "RobloxView.h"
@@ -84,11 +69,9 @@
 #include "RobloxSettings.h"
 #include "StudioUtilities.h"
 #include "RobloxDiagnosticsView.h"
-#include "RobloxGameExplorer.h"
 #include "RobloxScriptReview.h"
 #include "CommonInsertWidget.h"
 #include "RobloxToolBox.h"
-#include "RobloxTutorials.h"
 #include "RobloxDocManager.h"
 #include "WebDialog.h"
 #include "IExternalHandler.h"
@@ -105,106 +88,93 @@
 #include "RobloxUser.h"
 #include "DebuggerWidgets.h"
 #include "RobloxApplicationManager.h"
-#include "ScriptAnalysisWidget.h"
-#include "StudioDeviceEmulator.h"
-#include "KeepSavedChangesDialog.h"
 #include "AuthenticationHelper.h"
 #include "RobloxTextOutputWidget.h"
-#include "RobloxChatWidget.h"
-#include "PlayersDataManager.h"
-#include "RobloxTeamCreateWidget.h"
 #include "FastLog.h"
-#include "LogManagerExterns.h"
-#include "V8DataModel/DebuggerBreakpoint.h"
-#include "V8DataModel/ScriptDebugger.h"
+#include "rbx/Log.h"
+#include "V8DataModel/OverlayDataModel.h"
+#include "v8xml/SerializerV2.h"
+#include "V8DataModel/ChangeHistory.h"
+#include "V8DataModel/RunService.h"
+#include "security/SecurityContext.h"
+
+#include <fstream>
+#include <sstream>
+#include <QProgressBar>
+#include <QVBoxLayout>
+#include <QUrl>
+
 FASTFLAG(LuaDebugger)
-FASTFLAG(PrefetchResourcesEnabled)
-LOGGROUP(AutoSave)
+FASTFLAG(IsChangeHistoryRunAware)
 
-//- #include "RobloxServicesTools.h"
+// Defaults are the .bss values at 0x00fa5015-0x00fa501b.
+FASTFLAGVARIABLE(PrefetchResourcesEnabled, false)
+FASTFLAGVARIABLE(QtFindInExplorer, false)
+FASTFLAGVARIABLE(StudioUseBinaryFormatForSave, false)
+FASTFLAGVARIABLE(StudioPublishSaveSeparation, false)
+FASTFLAGVARIABLE(CreateServerScriptServiceInStudio, false)
+FASTFLAGVARIABLE(CreateServerStorageInStudio, false)
+FASTFLAGVARIABLE(CreateReplicatedStorageInStudio, false)
 
-using namespace RBX;
-using namespace boost;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Q_DECLARE_METATYPE(boost::function<void(std::string)>);
-
-static const char* DraggerGridModeSetting = "DraggerGridMode";
-static const char* GridSizeSetting        = "GridSize";
-static const char* StatsVerb            = "Stats";
-static const char* RenderStatsVerb      = "RenderStats";
-static const char* PhysicsStatsVerb     = "PhysicsStats";
-static const char* NetworkStatsVerb     = "NetworkStats";
-static const char* SummaryStatsVerb     = "SummaryStats";
-static const char* CustomStatsVerb      = "CustomStats";
-static const char* kMaterialPropertiesConvertDialogDisabled = "MaterialPropertiesConvertDialogDisabled";
-static const char* kMaterialPropertiesConvertByDefault = "MaterialPropertiesConvertByDefault";
-
-static const char* PlaySoloDebugFileExt = "_NPS"; // extension to be added to rdbg file for New Play Solo mode
-
-static const char* kPublishedPlacePrefix = "Published as ";
-static const char* kCloudEditPlacePrefix = "Team Create: ";
-static const char* kNewPlaceWindowTitle  = "Untitled";
+static const char* GridModeSetting     = "GridMode";
+static const char* StatsVerb           = "Stats";
+static const char* RenderStatsVerb     = "RenderStats";
+static const char* PhysicsStatsVerb    = "PhysicsStats";
+static const char* NetworkStatsVerb    = "NetworkStats";
+static const char* SummaryStatsVerb    = "SummaryStats";
+static const char* CustomStatsVerb     = "CustomStats";
+static const char* LastIDEDocOpen      = "LastIDEDocOpen";
 
 #define RBX_MANUAL_JOINT_CREATION_KEY "RbxManualJointCreationMode"
 
 int RobloxIDEDoc::sIDEDocCount = 1;
 
-RobloxIDEDoc::RobloxIDEDoc(RobloxMainWindow* pMainWindow)
+// STUB: STUDIO 0x004c5a00
+QString RobloxIDEDoc::saveFileFilters()
 {
-	STUB(0x7d00012a);
+	return FFlag::StudioUseBinaryFormatForSave
+		? "Roblox Place Files (*.rbxl);;Roblox XML Place Files (*.rbxlx)"
+		: "Roblox Place Files (*.rbxl)";
 }
 
+// STUB: STUDIO 0x004c5a30
+RobloxIDEDoc::RobloxIDEDoc(RobloxMainWindow* pMainWindow)
+	: m_pUndoVerb(NULL)
+	, m_pRedoVerb(NULL)
+	, m_WrapperWidget(NULL)
+	, m_pQOgreWidget(NULL)
+	, m_pDiagViewWidget(NULL)
+	, m_pTreeWidget(NULL)
+	, m_pMainWindow(NULL)
+	, m_fileName("")
+	, m_displayName(QString("Place%1").arg(sIDEDocCount, 0, 10, QLatin1Char(' ')))
+	, m_titlePrefix("")
+	, m_initializationScript("")
+	, m_bIsLocalDocument(true)
+	, m_IsAutoSaveLoad(false)
+	, m_RequiresSave(false)
+	, m_TestModeEnabled(true)
+{
+	m_pRobloxView.reset();
+	m_pRecordToggle = NULL;
+
+	InitializeDefaultsFromSettings();
+}
+
+// STUB: STUDIO 0x004c5c50
 RobloxIDEDoc::~RobloxIDEDoc()
 {
-    clearPlayModifiedScriptList();
 }
 
+// STUB: STUDIO 0x004c5e00
 void RobloxIDEDoc::applyScriptChanges()
 {
-	// Get all scripts and apply changes
 	const tScriptDocs& openScriptDocs = RobloxDocManager::Instance().getOpenScriptDocs();
-	tScriptDocs::const_iterator iter = openScriptDocs.begin();
-	for (; iter != openScriptDocs.end() ; ++iter)
+	for (tScriptDocs::const_iterator iter = openScriptDocs.begin(); iter != openScriptDocs.end(); ++iter)
 		(*iter)->applyEditChanges();
 }
 
+// STUB: STUDIO 0x004c5e40
 void RobloxIDEDoc::InitializeDefaultsFromSettings()
 {
 	RobloxSettings settings;
@@ -219,567 +189,653 @@ void RobloxIDEDoc::InitializeDefaultsFromSettings()
     RBX::Draw::showHoverOver(AuthoringSettings::singleton().getShowHoverOver());
 }
 
-// services that don't necessarily exist in a game, but a user may want to put into their game, so we show them in studio
+// Services a place need not have, made so that Studio shows them.
+// STUB: STUDIO 0x004c5ec0
 void RobloxIDEDoc::createOptionalDMServices()
 {
-	STUB(0x7d0000ca);
+	if (FFlag::CreateServerScriptServiceInStudio)
+		RBX::ServiceProvider::create<RBX::ServerScriptService>(m_pGame->getDataModel().get());
+
+	if (FFlag::CreateServerStorageInStudio)
+		RBX::ServiceProvider::create<RBX::ServerStorage>(m_pGame->getDataModel().get());
+
+	if (FFlag::CreateReplicatedStorageInStudio)
+		RBX::ServiceProvider::create<RBX::ReplicatedStorage>(m_pGame->getDataModel().get());
+
+	m_pGame->getDataModel()->activateExperimentalFeatures();
 }
 
-void RobloxIDEDoc::displayWorkspaceMessage()
-{
-	// Physical Properties Specific display of dialog.
-	
-
-	
-}
-
+// The base plate and camera of a place that no file was opened for.
+// STUB: STUDIO 0x004c6070
 void RobloxIDEDoc::initializeNewPlace()
 {
-	STUB(0x7d0000c9);
+	shared_ptr<RBX::Instance> instance = RBX::Creatable<RBX::Instance>::createByName(*RBX::Name::lookup("Part"), RBX::EngineCreator);
+	RBXASSERT(instance);
+	instance->setName("BasePlate");
+
+	RBX::PartInstance* part = static_cast<RBX::PartInstance*>(instance.get());
+	part->setPartSizeUi(G3D::Vector3(512.0f, 1.2f, 512.0f));
+	part->setAnchored(true);
+	part->setPartLocked(true);
+	part->setColor(RBX::BrickColor(199));
+	part->setTranslationUi(G3D::Vector3(0.0f, -0.61f, 0.0f));
+
+	RBX::DataModel::LegacyLock lock(m_pGame->getDataModel().get(), RBX::DataModelJob::Write);
+
+	RBX::Instances instances;
+	instances.push_back(instance);
+	m_pGame->getDataModel()->getWorkspace()->insertInstances(instances, NULL, RBX::INSERT_TO_TREE, RBX::SUPPRESS_PROMPTS);
+
+	createOptionalDMServices();
+
+	const RBX::Extents extents(G3D::Vector3(-15.0f, -15.0f, -15.0f), G3D::Vector3(15.0f, 15.0f, 15.0f));
+	RBX::Camera* camera = m_pGame->getDataModel()->getWorkspace()->getCamera();
+	camera->zoomExtents(extents, RBX::Camera::ZOOM_IN_OR_OUT);
+
+	const G3D::CoordinateFrame frame = camera->getCameraCoordinateFrame();
+	camera->setCameraFocus(G3D::CoordinateFrame(frame.translation + frame.lookVector() * 2.0f));
+
+	RBX::ServiceProvider::create<RBX::ChangeHistoryService>(m_pGame->getDataModel().get())->resetBaseWaypoint();
 }
 
-void RobloxIDEDoc::initializeDataModeHash()
+// STUB: STUDIO 0x004c65e0
+bool RobloxIDEDoc::open(RobloxMainWindow* pMainWindow, const QString& fileName)
 {
-	if (m_initialDataModelHash.isEmpty() && getDataModel())
+	QMutexLocker locker(&m_IOMutex);
+	QProgressBar* progressBar = NULL;
+
+	try
 	{
-		RBX::DataModel::LegacyLock lock(getDataModel(), RBX::DataModelJob::Read);
-		m_initialDataModelHash = StudioSerializerHelper::getDataModelHash(getDataModel());
-	}
-}
+		RBX::Log::current()->writeEntry(RBX::Log::Information, "RobloxIDEDoc::open - start");
 
-void RobloxIDEDoc::initializeRobloxView()
-{
-	STUB(0x7d0000c8);
-}
+		UpdateUIManager::Instance().setBusy(true);
+		progressBar = UpdateUIManager::Instance().showProgress("Opening Place", 0, 7);
 
-bool RobloxIDEDoc::open(RobloxMainWindow *pMainWindow, const QString &fileName)
-{
-    m_pMainWindow = pMainWindow;
-    return openFile(fileName, false);
-}
+		m_pMainWindow = pMainWindow;
 
-bool RobloxIDEDoc::openFile(const QString& fileName, bool asNew)
-{
-	STUB(0x7d0000c7);
-	return bool();
-}
+		const QString baseURL = RobloxSettings::getBaseURL() + "/";
+		m_pGame.reset(new RBX::UnsecuredStudioGame(NULL, baseURL.toStdString().c_str(), false));
 
-static void doCloudEditFetch(const QString& scriptArg, int placeId, shared_ptr<EntityProperties> config,
-	bool* abort, QDialog* dialog)
-{
-	STUB(0x7d0000c6);
-}
+		RBX::Security::Impersonator impersonate(RBX::Security::LocalGUI_);
 
-static boost::optional<int> parseUrlParameter(QString parameterName, QString url)
-{
-	QRegExp matcher(QString("%1=(\\d+)").arg(parameterName));
-	matcher.setCaseSensitivity(Qt::CaseInsensitive);
-	if (matcher.indexIn(url) != -1)
-	{
-		return matcher.cap(1).toInt();
-	}
-	return boost::optional<int>();
-}
+		RBX::Log::current()->writeEntry(RBX::Log::Information, "\tLocking DataModel");
+		RBX::OverlayDataModel::DualLegacyLock lock(m_pGame->getOverlayDataModel(), m_pGame->getDataModel(), RBX::DataModelJob::Write);
 
-shared_ptr<EntityProperties> RobloxIDEDoc::cloudEditDetectionAndPlaceLaunch()
-{
-	STUB(0x7d0000c5);
-	return shared_ptr<EntityProperties>();
-}
+		createOptionalDMServices();
 
-bool RobloxIDEDoc::openStream(const QString& fileName, std::istream* stream, bool asNew)
-{
-	STUB(0x7d000129);
-	return bool();
-}
+		if (progressBar)
+			UpdateUIManager::Instance().updateProgress(progressBar, 1);
 
-//- void RobloxIDEDoc::handleFileAction(FW::WatchID watchid, const FW::String& dir, const FW::String& filename, FW::Action action)
-//- {
-//- STUB(0x7d000161);
-//- }
+		createActionIDVerbMap();
+		m_pGame->getDataModel()->setName(displayName().toStdString());
 
-void RobloxIDEDoc::exportSelection(std::string filePath, ExporterSaveType exportType)
-{
-	RBX::ViewBase* pView = (&m_CurrentGame->m_View->getViewBase());
+		m_WrapperWidget = new QWidget(NULL, 0);
 
-	QString fileName = filePath.c_str();
-
-	if (fileName.isEmpty())
-		fileName = QFileDialog::getSaveFileName(&UpdateUIManager::Instance().getMainWindow(), tr("Export Place"), "", "Object Model (*.obj)");
-
-	if (!fileName.isEmpty())
-	{
-		QFileInfo fileInfo(fileName);
-
-		if (fileInfo.suffix() == "obj")
+		QWidget* viewWidget;
+		if (CRenderSettingsItem::singleton().getGraphicsMode() != RBX::CRenderSettings::NoGraphics)
 		{
-			QString exportAction = "Exporting Place";
-			if (exportType == ExporterSaveType_Selection)
-				exportAction = "Exporting Selection";
+			RBX::Log::current()->writeEntry(RBX::Log::Information, "\tInitializing Ogre");
+			m_pQOgreWidget = new QOgreWidget("QOgreWidget", m_WrapperWidget);
 
-			UpdateUIManager::Instance().setBusy(true);
-			RBX::BaldPtr<QProgressBar> progressBar = UpdateUIManager::Instance().showProgress(exportAction);
-			UpdateUIManager::Instance().updateProgress(progressBar);
-			pView->exportScene(fileInfo.absolutePath().toStdString() + "/" + fileInfo.baseName().toStdString(), exportType, ExporterFormat_Obj);
-			UpdateUIManager::Instance().hideProgress(progressBar);
-			UpdateUIManager::Instance().setBusy(false);
-			
+			m_WrapperWidget->setMinimumSize(m_pMainWindow->getBuildMode() == BM_BASIC ? QSize(800, 600) : m_pQOgreWidget->minimumSize());
+			m_WrapperWidget->setMaximumSize(m_pQOgreWidget->maximumSize());
+			if (m_pMainWindow->windowState() & Qt::WindowMinimized)
+			{
+				m_WrapperWidget->move(m_pMainWindow->width(), m_pMainWindow->height());
+				m_WrapperWidget->setVisible(true);
+			}
+
+			RBX::Log::current()->writeEntry(RBX::Log::Information, "\tInitializing View");
+			m_pRobloxView.reset(new RobloxView(m_pQOgreWidget, m_pGame));
+
+			m_verbs.push_back(new ScreenshotVerb(m_pGame->getDataModel().get()));
+			mapActionIDWithVerb("screenShotAction", m_verbs.back());
+
+			// 2013 makes the verb unconditionally. The rendering library is not linked yet, so there may be no view to record.
+			if (m_pRobloxView->getViewBase())
+			{
+				m_pRecordToggle = new RecordToggleVerb(m_pGame->getDataModel().get(), m_pRobloxView->getViewBase());
+				m_verbs.push_back(m_pRecordToggle);
+				mapActionIDWithVerb("toggleVideoRecordAction", m_pRecordToggle);
+			}
+
+			viewWidget = m_pQOgreWidget;
 		}
 		else
 		{
-			QMessageBox::critical(
-				m_pMainWindow,
-				"Export Failure",
-				QString("Obj filetype expected. '%1' received.").arg(fileInfo.suffix()));
+			m_pDiagViewWidget = new RobloxDiagnosticsView(true);
+			RBX::Profiling::setEnabled(true);
+			viewWidget = m_pDiagViewWidget;
 		}
+
+		if (progressBar)
+			UpdateUIManager::Instance().updateProgress(progressBar, 2);
+
+		QVBoxLayout* layout = new QVBoxLayout(m_WrapperWidget);
+		layout->setSpacing(0);
+		layout->setContentsMargins(0, 0, 0, 0);
+		layout->addWidget(viewWidget, 0, 0);
+		m_WrapperWidget->setLayout(layout);
+
+		RBX::Log::current()->writeEntry(RBX::Log::Information, "\tInitializing Explorer");
+		m_pTreeWidget = new RobloxTreeWidget(m_pGame->getDataModel());
+		pMainWindow->treeWidgetStack().addWidget(m_pTreeWidget);
+		pMainWindow->treeWidgetStack().setCurrentWidget(m_pTreeWidget);
+
+		if (RBX::GuiService* guiService = RBX::ServiceProvider::find<RBX::GuiService>(m_pGame->getDataModel().get()))
+			m_openUrlConnection = guiService->openUrlWindow.connect(boost::bind(&RobloxIDEDoc::openUrl, this, _1));
+
+		if (progressBar)
+			UpdateUIManager::Instance().updateProgress(progressBar, 3);
+
+		m_RequiresSave = false;
+
+		RBX::Log::current()->writeEntry(RBX::Log::Information, RBX::format("\tLoading File : %s", qPrintable(QString(fileName))).c_str());
+
+		bool success;
+		loadFile(fileName, success);
+		if (!success)
+		{
+			m_pGame->getDataModel()->setDirty(false);
+			UpdateUIManager::Instance().hideProgress(progressBar);
+			UpdateUIManager::Instance().setBusy(false);
+			return false;
+		}
+
+		if (progressBar)
+			UpdateUIManager::Instance().updateProgress(progressBar, 4);
+
+		setDockViewsEnabled(true);
+
+		if (m_bIsLocalDocument)
+		{
+			RBX::Log::current()->writeEntry(RBX::Log::Information, "\tInitializing Terrain");
+			m_pGame->getDataModel()->getWorkspace()->createTerrain();
+
+			RBX::Log::current()->writeEntry(RBX::Log::Information, "\tInitializing Undo");
+			enableUndo(m_pMainWindow->getBuildMode() == BM_ADVANCED);
+
+			if (fileName.isEmpty())
+			{
+				if (RBX::Lighting* lighting = RBX::ServiceProvider::create<RBX::Lighting>(m_pGame->getDataModel().get()))
+				{
+					lighting->setGlobalShadows(true);
+					lighting->setGlobalAmbient(G3D::Color3(0.0f, 0.0f, 0.0f));
+				}
+			}
+		}
+
+		if (progressBar)
+			UpdateUIManager::Instance().updateProgress(progressBar, 5);
+
+		RBX::Log::current()->writeEntry(RBX::Log::Information, "\tLoading Plugins");
+		RBX::DataModel::loaderFunc(m_pGame->getDataModel().get());
+
+		if (progressBar)
+			UpdateUIManager::Instance().updateProgress(progressBar, 6);
+
+		RobloxSettings settings;
+		setStatsEnabled(StatsVerb, settings.value(StatsVerb, false).toBool());
+		setStatsEnabled(RenderStatsVerb, settings.value(RenderStatsVerb, false).toBool());
+		setStatsEnabled(PhysicsStatsVerb, settings.value(PhysicsStatsVerb, false).toBool());
+		setStatsEnabled(NetworkStatsVerb, settings.value(NetworkStatsVerb, false).toBool());
+		setStatsEnabled(SummaryStatsVerb, settings.value(SummaryStatsVerb, false).toBool());
+		setStatsEnabled(CustomStatsVerb, settings.value(CustomStatsVerb, false).toBool());
+
+		m_bInitialized = true;
+
+		if (RBX::UserInputService* userInputService = RBX::ServiceProvider::find<RBX::UserInputService>(m_pGame->getDataModel().get()))
+		{
+			userInputService->setKeyboardEnabled(true);
+			userInputService->setMouseEnabled(true);
+		}
+
+		// The help dock shows itself the first time a place is opened.
+		const QDateTime lastOpen = settings.value(LastIDEDocOpen).toDateTime();
+		if (lastOpen.isNull())
+			UpdateUIManager::Instance().setDockVisibility(eDW_CONTEXTUAL_HELP, true);
+		settings.setValue(LastIDEDocOpen, QDateTime::currentDateTime());
+
+		if (FFlag::PrefetchResourcesEnabled)
+		{
+			RBX::Log::current()->writeEntry(RBX::Log::Information, "\tPrefetch Resources");
+			preFetchResources();
+		}
+
+		if (progressBar)
+			UpdateUIManager::Instance().updateProgress(progressBar, 7);
+
+		RBX::Log::current()->writeEntry(RBX::Log::Information, "\tOpen Success");
 	}
+	catch (CreatePopupException& e)
+	{
+		RBX::Log::current()->writeEntry(RBX::Log::Information, RBX::format("\tPopup Exception : %s", qPrintable(QString(e.m_message))).c_str());
+		QMessageBox::critical(m_pMainWindow, "Open File Failure", e.m_message);
+	}
+	catch (std::exception& e)
+	{
+		RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, e.what());
+	}
+
+	if (progressBar)
+	{
+		UpdateUIManager::Instance().hideProgress(progressBar);
+		UpdateUIManager::Instance().setBusy(false);
+	}
+
+	m_RequiresSave = false;
+	return m_bInitialized && m_pGame && m_pGame->getDataModel();
 }
 
-void RobloxIDEDoc::onDMItemChanged(shared_ptr<RBX::Instance> item, const RBX::Reflection::PropertyDescriptor* descriptor)
-{
-	STUB(0x7d000160);
-}
-
+// STUB: STUDIO 0x004c7ab0
 void RobloxIDEDoc::enableUndo(bool enable)
 {
-    //undo redo manager.
-	RBX::ChangeHistoryService* chs = m_CurrentGame->m_Game->getDataModel()->create<RBX::ChangeHistoryService>();
+	if (!m_bIsLocalDocument)
+		return;
+
+	RBX::ChangeHistoryService* chs = RBX::ServiceProvider::create<RBX::ChangeHistoryService>(m_pGame->getDataModel().get());
 	chs->setEnabled(true);
 
-    if (enable)
-        m_CurrentGame->m_ChangeHistoryConnection = chs->waypointChangedSignal.connect(boost::bind(&RobloxIDEDoc::onWaypointChanged,this));
-    else
-        m_CurrentGame->m_ChangeHistoryConnection.disconnect();
+	if (enable)
+		m_ChangeHistoryConnection = chs->waypointChangedSignal.connect(boost::bind(&RobloxIDEDoc::onWaypointChanged, this));
+	else
+		m_ChangeHistoryConnection.disconnect();
 }
 
+// STUB: STUDIO 0x004c7c00
 IRobloxDoc::RBXCloseRequest RobloxIDEDoc::requestClose()
 {
-	STUB(0x7d00015f);
-	return IRobloxDoc::RBXCloseRequest();
-}
+	int result;
+	{
+		RBX::DataModel::LegacyLock lock(m_pGame->getDataModel(), RBX::DataModelJob::Write);
+		result = m_pGame->getDataModel()->requestShutdown(m_pMainWindow->getBuildMode() == BM_BASIC);
+	}
 
-bool RobloxIDEDoc::doClose()
-{
-	STUB(0x7d00015e);
-	return bool();
-}
+	switch (result)
+	{
+	case RBX::DataModel::CLOSE_REQUEST_HANDLED:
+		return IRobloxDoc::REQUEST_HANDLED;
+	case RBX::DataModel::CLOSE_LOCAL_SAVE:
+		return IRobloxDoc::LOCAL_SAVE_NEEDED;
+	case RBX::DataModel::CLOSE_NO_SAVE_NEEDED:
+		return m_TestModeEnabled ? IRobloxDoc::NO_SAVE_NEEDED : IRobloxDoc::LOCAL_SAVE_NEEDED;
+	case RBX::DataModel::CLOSE_NOT_HANDLED:
+		if (FFlag::StudioPublishSaveSeparation && m_bIsLocalDocument)
+			return IRobloxDoc::LOCAL_SAVE_NEEDED;
+		break;
+	}
 
-void RobloxIDEDoc::cleanupGameState(GameState& gameState)
-{
-	STUB(0x7d00015d);
-}
+	UploadDialog* dialog = new UploadDialog(m_pMainWindow, m_pGame->getDataModel().get());
+	const int request = dialog->exec();
+	delete dialog;
 
-bool RobloxIDEDoc::loadFromStream(std::istream* stream)
-{
-	STUB(0x7d00015c);
-	return bool();
-}
-
-void RobloxIDEDoc::preFetchResources()
-{
-    RBX::Verb* verb = getVerb(m_EditGame,"publishToRobloxAsAction");
-	if(verb) {
-		PublishToRobloxAsVerb* publishVerb = static_cast<PublishToRobloxAsVerb*>(verb);
-		publishVerb->initDialog();
+	switch (request)
+	{
+	case UploadDialog::OK:
+		return IRobloxDoc::NO_SAVE_NEEDED;
+	case UploadDialog::LOCAL_SAVE:
+		return IRobloxDoc::LOCAL_SAVE_NEEDED;
+	default:
+		return IRobloxDoc::CLOSE_CANCELED;
 	}
 }
 
+// STUB: STUDIO 0x004c7e30
+bool RobloxIDEDoc::doClose()
+{
+	m_openUrlConnection.disconnect();
+	m_ChangeHistoryConnection.disconnect();
+
+	if (m_pGame && m_pGame->getDataModel())
+	{
+		setDockViewsEnabled(false);
+		deActivate();
+
+		RBX::DataModel::LegacyLock lock(m_pGame->getDataModel(), RBX::DataModelJob::Write);
+		for (std::vector<RBX::Verb*>::iterator iter = m_verbs.begin(); iter != m_verbs.end(); ++iter)
+			delete *iter;
+	}
+	m_verbs.clear();
+
+	m_pRunState.reset();
+
+	if (m_pTreeWidget)
+	{
+		m_pMainWindow->treeWidgetStack().removeWidget(m_pTreeWidget);
+		m_pTreeWidget->requestDelete();
+		m_pTreeWidget = NULL;
+	}
+
+	if (m_pQOgreWidget)
+	{
+		m_pQOgreWidget->setRobloxView(NULL);
+		m_pQOgreWidget->deleteLater();
+		m_pQOgreWidget = NULL;
+	}
+
+	if (m_pDiagViewWidget)
+	{
+		m_pDiagViewWidget->setDataModel(shared_ptr<RBX::DataModel>());
+		m_pDiagViewWidget->deleteLater();
+		m_pDiagViewWidget = NULL;
+	}
+
+	if (m_WrapperWidget)
+	{
+		m_WrapperWidget->deleteLater();
+		m_WrapperWidget = NULL;
+	}
+
+	if (m_pGame && m_pGame->getDataModel())
+	{
+		{
+			RBX::DataModel::LegacyLock lock(m_pGame->getDataModel().get(), RBX::DataModelJob::Write);
+			RBX::PluginManager::singleton()->deleteStudioUI(m_pGame->getDataModel().get());
+			RBX::PluginManager::singleton()->deletePlugins(m_pGame->getDataModel().get());
+			if (m_pRobloxView)
+				m_pRobloxView.reset();
+		}
+
+		m_bInitialized = false;
+		m_pGame->shutdown();
+		m_pGame.reset();
+	}
+
+	if (!m_AutoSaveName.isEmpty() && !m_IsAutoSaveLoad)
+	{
+		QFile::remove(m_AutoSaveName);
+		m_AutoSaveName.clear();
+		m_IsAutoSaveLoad = false;
+	}
+
+	delete this;
+	return true;
+}
+
+// STUB: STUDIO 0x004c8370
+bool RobloxIDEDoc::loadFile(const QString& fileName, bool& success)
+{
+	success = false;
+
+	if (fileName.isEmpty() && m_initializationScript.isEmpty())
+	{
+		initializeDebuggerData(fileName);
+		++sIDEDocCount;
+		success = true;
+		return true;
+	}
+
+	if (!fileName.isEmpty())
+	{
+		std::ifstream stream(fileName.toAscii(), std::ios_base::in | std::ios_base::binary);
+
+		RBX::Security::Impersonator impersonate(RBX::Security::CmdLine_);
+		RBX::DataModel::LegacyLock lock(m_pGame->getDataModel().get(), RBX::DataModelJob::Write);
+
+		SerializerV2 serializer;
+		serializer.load(stream, m_pGame->getDataModel().get());
+
+		if (m_initializationScript.isEmpty() || m_initializationScript.contains("visit.ashx"))
+			initializeDebuggerData(fileName);
+
+		m_pGame->getDataModel()->getWorkspace()->getWorld()->joinAll();
+		m_fileName = fileName;
+	}
+
+	if (!m_initializationScript.isEmpty())
+	{
+		++sIDEDocCount;
+		m_bIsLocalDocument = false;
+		if (m_initializationScript.contains("testmode=false"))
+			m_TestModeEnabled = false;
+
+		if (RBX::ContentProvider::isUrl(m_initializationScript.toStdString()))
+			boost::thread(boost::bind(&StudioUtilities::executeURLScript, m_pGame->getDataModel(), m_initializationScript.toStdString()));
+		else
+			handleScriptCommand(m_initializationScript);
+	}
+
+	success = true;
+	return true;
+}
+
+// STUB: STUDIO 0x004c8830
+void RobloxIDEDoc::preFetchResources()
+{
+	tActionIDVerbMap::const_iterator iter = m_actionIDVerbMap.find("publishToRobloxAsAction");
+	if (iter == m_actionIDVerbMap.end())
+		return;
+
+	RBX::Verb* verb = m_pGame->getDataModel()->getWorkspace()->getVerb(*iter->second);
+	if (PublishToRobloxAsVerb* publishVerb = dynamic_cast<PublishToRobloxAsVerb*>(verb))
+		publishVerb->initDialog();
+}
+
+// STUB: STUDIO 0x004c8960
+void RobloxIDEDoc::openUrl(const std::string url)
+{
+	QDesktopServices::openUrl(QUrl(url.c_str()));
+}
+
+// STUB: STUDIO 0x004c8a10
 QString RobloxIDEDoc::displayName() const
 {
 	if (m_fileName.isEmpty())
 		return m_displayName;
 
-	if (StudioUtilities::isTestMode() && !StudioUtilities::isAvatarMode() && StudioUtilities::containsGameServerScript(m_initializationScript))		
-		return "Server";
-
 	return QFileInfo(m_fileName).fileName();
 }
 
-QString RobloxIDEDoc::windowTitle() const 
-{
-	if (m_windowTitlePrefix.isEmpty() && m_initializationScript.isEmpty())
-	{
-		// local file
-		if (!m_fileName.isEmpty())
-			return QDir::toNativeSeparators(m_fileName);
-
-		// new file
-		if (m_initializationScript.isEmpty())
-			return kNewPlaceWindowTitle;
-	}
-	
-	QString title = displayName();
-	title.prepend(m_windowTitlePrefix);
-	// remove appended time stamp if any from the title
-	int index = title.lastIndexOf(" @ ");
-	if (index > 0)
-		title = title.left(index);
-	return title;
-}
-
+// STUB: STUDIO 0x004c8ac0
 QWidget* RobloxIDEDoc::getViewer()
 {
 	return m_WrapperWidget;
 }
 
-/**
- * Checks if the data model is dirty or if we require a save.
- *  The data model might not be dirty if we auto-saved.
- */
+// STUB: STUDIO 0x004c8ad0
 bool RobloxIDEDoc::isModified()
 {
-    applyScriptChanges();
+	applyScriptChanges();
 
 	if (StudioUtilities::isTestMode())
 		return false;
-    else if (m_RequiresSave)
-        return true;
 
-	// do not show save as dialog for cloud edit
-	if (isCloudEditSession())
-		return false;
+	if (m_RequiresSave)
+		return true;
 
-	shared_ptr<RBX::DataModel> dataModel = m_CurrentGame->m_Game->getDataModel();
-	if (!dataModel)
-	{
-		RBXASSERT(false);
-		return false;
-	}
+	if (m_pGame && m_pGame->getDataModel())
+		return m_pGame->getDataModel()->isDirty();
 
-	RBX::DataModel::LegacyLock lock(dataModel, RBX::DataModelJob::Read);
-	return dataModel->isDirty() && m_initialDataModelHash != StudioSerializerHelper::getDataModelHash(dataModel.get());
+	return false;
 }
 
-/**
- * Checks if the game is currently stopped.
- *  Paused is still considered "running".
- */
+// STUB: STUDIO 0x004c8bd0
 bool RobloxIDEDoc::isSimulating()
 {
-	if (!m_PlayGame.m_Game || !m_PlayGame.m_Game->getDataModel() || !m_PlayGame.m_Game->getDataModel()->create<RBX::RunService>())
+	if (!m_pGame || !m_pGame->getDataModel() || !RBX::ServiceProvider::create<RBX::RunService>(m_pGame->getDataModel().get()))
 		return false;
 
-	RBX::RunState runState = m_PlayGame.m_Game->getDataModel()->create<RBX::RunService>()->getRunState();
-	return runState != RBX::RS_STOPPED;
+	return RBX::ServiceProvider::create<RBX::RunService>(m_pGame->getDataModel().get())->getRunState() != RBX::RS_STOPPED;
 }
 
+// STUB: STUDIO 0x004c8d60
 bool RobloxIDEDoc::save()
 {
-    bool result = saveAs(m_fileName);
-    m_EditGame.m_Game->getDataModel()->setDirty(!result);
+	const bool result = saveAs(m_fileName);
+	m_pGame->getDataModel()->setDirty(!result);
 	return result;
 }
 
-void RobloxIDEDoc::createScriptMapping(shared_ptr<RBX::Instance> instance)
-{
-	if (RBX::Instance::fastSharedDynamicCast<RBX::Script>(instance) || RBX::Instance::fastSharedDynamicCast<RBX::ModuleScript>(instance))
-	{
-        addScriptMapping(instance, m_PlayGame.m_Game->getDataModel());
-	}
-}
-
-void RobloxIDEDoc::restoreEditModelScripts()
-{
-    RBX::DataModel::LegacyLock lock(m_EditGame.m_Game->getDataModel(), RBX::DataModelJob::Write);
-
-	// Copy the open script docs list because each script doc will have its script
-	// reset, and resetting the script changes the master script doc list (mutating the list
-	// while iterating through it).
-	const tScriptDocs openScriptDocs = RobloxDocManager::Instance().getOpenScriptDocs();
-    
-	for (tScriptDocs::const_iterator iter = openScriptDocs.begin(); iter != openScriptDocs.end() ; ++iter)
-	{
-		shared_ptr<RBX::Instance> playInstance = (*iter)->getCurrentScript().toInstance();
-		if (playInstance == NULL)
-		{
-			continue;
-		}
-
-		shared_ptr<RBX::Instance> instance = getEditScriptByPlayInstance(playInstance.get());
-        
-		if (instance && instance->isDescendantOf(m_EditGame.m_Game->getDataModel().get()))
-		{
-			LuaSourceBuffer buffer = LuaSourceBuffer::fromInstance(instance);
-            
-			(*iter)->setScript(m_EditGame.m_Game->getDataModel(), buffer);
-		}
-		else
-		{
-			// use RobloxDocManager::removeDoc for proper cleanup of documents
-			if ((*iter) == RobloxDocManager::Instance().getCurrentDoc())
-			{
-				// if script doc is current then make sure we ignore IDE doc activate while removing script doc
-				// IDE doc will be activated in RobloxIDEDoc::closePlayDataModel
-				RBX::ScopedAssign<bool> ignoreDocActivate(m_bActive, true);
-				RobloxDocManager::Instance().removeDoc(**iter);
-			}
-			else
-			{
-				RobloxDocManager::Instance().removeDoc(**iter);
-			}
-		}
-	}
-    
-    clearScriptMap();
-}
-
-void RobloxIDEDoc::patchPlayModelScripts()
-{
-    // Build a script mapping for each script in the Edit Data Model.
-    RBX::DataModel* dm = m_EditGame.m_Game->getDataModel().get();
-    dm->visitDescendants(boost::bind(&RobloxIDEDoc::createScriptMapping, this, _1));
-   
-    // Replace Edit scripts with Play scripts.
-	// Copy the open script docs list because each script doc will have its script
-	// reset, and resetting the script changes the master script doc list (mutating the list
-	// while iterating through it).
-	const tScriptDocs openScriptDocs = RobloxDocManager::Instance().getOpenScriptDocs();
-
-	for (tScriptDocs::const_iterator iter = openScriptDocs.begin(); iter != openScriptDocs.end() ; ++iter)
-	{
-		shared_ptr<RBX::Instance> backingInstance = (*iter)->getCurrentScript().toInstance();
-		if (backingInstance == NULL)
-		{
-			continue;
-		}
-
-		std::vector<int> indexHierarchy;
-		std::string serviceName = getScriptIndexHierarchy(backingInstance, indexHierarchy);
-		shared_ptr<RBX::Instance> instance = getScriptByIndexHierarchy(m_PlayGame.m_Game->getDataModel(), indexHierarchy, serviceName);
-
-		if (instance)
-		{
-			LuaSourceBuffer buffer = LuaSourceBuffer::fromInstance(instance);
-			if (!buffer.empty())
-				(*iter)->setScript(m_PlayGame.m_Game->getDataModel(), buffer);
-		}
-	}
-}
-
-bool RobloxIDEDoc::saveScriptsChangedWhileTesting()
-{
-	bool saveChanges = true;
-    tPlayModifiedScriptList& playModifiedScriptList = getPlayModifiedScriptList();
-    
-    if (playModifiedScriptList.size() > 0 && !isCloudEditSession())
-    {
-		saveChanges = AuthoringSettings::singleton().alwaysSaveScriptChangesWhileRunning;
-        
-        if (!saveChanges)
-        {
-            UpdateUIManager::Instance().setBusy(true, false);
-            QtUtilities::RBXMessageBox msgBox;
-            msgBox.setIcon(QMessageBox::Question);
-            msgBox.setText("You've made script changes while playing.  Would you like to keep these changes?");
-            msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
-            msgBox.setDefaultButton(QMessageBox::Yes);
-            QPushButton *alwaysButton = msgBox.addButton(tr("Always Save"), QMessageBox::ActionRole);
-            int ret = msgBox.exec();
-            UpdateUIManager::Instance().setBusy(false, false);
-
-            if (msgBox.clickedButton() == alwaysButton)
-            {
-                AuthoringSettings::singleton().alwaysSaveScriptChangesWhileRunning = true;
-                RBX::GlobalAdvancedSettings::singleton()->saveState();
-                RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_COUNTERS, "LiveCoding", "SaveDialogAlways", 1);
-                saveChanges = true;
-            }
-
-            if (ret == QMessageBox::Yes)
-            {
-                RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_COUNTERS, "LiveCoding", "SaveDialogYes", 1);
-                saveChanges = true;
-            }
-        }
-        
-        if (saveChanges)
-        {
-            RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_COUNTERS, "LiveCoding", "Saves", 1);
-            applyScriptChanges();
-            
-            RBX::DataModel::LegacyLock editLock(m_EditGame.m_Game->getDataModel(), RBX::DataModelJob::Write);
-            
-            for (tPlayModifiedScriptList::iterator iter = playModifiedScriptList.begin(); iter != playModifiedScriptList.end(); ++iter)
-            {
-                shared_ptr<RBX::Instance> instance = getEditScriptByPlayInstance((*iter)->instance.get());
-                
-                if (!instance)
-                    continue;
-                
-                LuaSourceBuffer sourceBuffer = LuaSourceBuffer::fromInstance((*iter)->instance);
-                LuaSourceBuffer destBuffer = LuaSourceBuffer::fromInstance(instance);
-                
-                destBuffer.setScriptText(sourceBuffer.getScriptText());
-            }
-        }
-        clearPlayModifiedScriptList();
-    }
-
-	return saveChanges;
-}
-
+// STUB: STUDIO 0x004c8e20
 bool RobloxIDEDoc::saveAs(const QString& fileName)
 {
-    QMutexLocker locker(&m_IOMutex);
+	QMutexLocker locker(&m_IOMutex);
 
-    saveScriptsChangedWhileTesting();
+	applyScriptChanges();
 
-	const bool useBinaryFormat = !(fileName.endsWith(".rbxlx", Qt::CaseInsensitive));
-
+	const bool useBinaryFormat = FFlag::StudioUseBinaryFormatForSave && !fileName.endsWith(".rbxlx", Qt::CaseInsensitive);
 	const bool isAutoSave = fileName == m_AutoSaveName;
-	if(isAutoSave)
-	{
-		FASTLOGS(FLog::AutoSave, "Saving AutoSave, filename: %s", fileName.toStdString());
-	}
-
-	shared_ptr<RBX::Game> game = m_EditGame.m_Game;
 
 	QString errorMessage;
-    bool result = StudioSerializerHelper::saveAs(
-            fileName,
-            isAutoSave ? "Auto-Saving" : "Saving",
-            isAutoSave,
-            useBinaryFormat,
-            game->getDataModel().get(),
-            errorMessage,
-            !isAutoSave);
+	const bool result = StudioSerializerHelper::saveAs(
+		fileName,
+		isAutoSave ? "Auto-Saving" : "Saving",
+		isAutoSave,
+		useBinaryFormat,
+		m_pGame->getDataModel().get(),
+		errorMessage);
 
-	if (result)
+	if (!result)
 	{
-		// modify dirty flag only for local document, we need to force saving in case of Build/Edit (DE4302)
-		if (m_bIsLocalDocument)
-        {
-            if (game->getDataModel()->isDirty())
-                m_RequiresSave = (fileName == m_AutoSaveName);
+		QMessageBox::critical(m_pMainWindow, "Save File Failure", errorMessage);
+		m_pMainWindow->statusBar()->showMessage("Save File Failure", 5000);
+		return false;
+	}
 
-            {
-                if (game->getDataModel()->isDirty() && (fileName != m_AutoSaveName))
-                    resetDirty(game->getDataModel().get());
-            }
-        }
-        
-        
+	if (m_bIsLocalDocument)
+	{
+		if (m_pGame->getDataModel()->isDirty())
+			m_RequiresSave = fileName == m_AutoSaveName;
+		m_pGame->getDataModel()->setDirty(false);
+	}
 
-		// if we changed file names and it's not the autosave file name
-		if (fileName != m_fileName && fileName != m_AutoSaveName && !isCloudEditSession())
-        {
-			FASTLOGS(FLog::AutoSave, "Filename changed, remove auto save. New file: %s", fileName.toStdString());
-			FASTLOGS(FLog::AutoSave, "Old file: %s", m_fileName.toStdString());
-			FASTLOGS(FLog::AutoSave, "Old autoSave file: %s", m_AutoSaveName.toStdString());
-
-			// if we have an autosave, we can delete it now
-            if (!m_AutoSaveName.isEmpty())
-            {
-				FASTLOG(FLog::AutoSave, "Removing old autosave");
-                QFile::remove(m_AutoSaveName);
-                m_AutoSaveName.clear();
-
-				// if we loaded from an autosave, we have a real file name now and can delete the autosave at end
-                m_IsAutoSaveLoad = false;
-            }
-
-            m_fileName = fileName;
-            RobloxDocManager::Instance().setDocTitle(*this,displayName(),titleTooltip(),titleIcon());
-        }
-
-        if (isAutoSave)
-            m_pMainWindow->statusBar()->showMessage("Auto-Save Success",3000);
-        else
-            m_pMainWindow->statusBar()->showMessage("Save File Success",5000);
-
-		if (isAutoSave && m_pRSFHandler)
+	if (!(fileName == m_fileName) && !(fileName == m_AutoSaveName))
+	{
+		if (!m_AutoSaveName.isEmpty())
 		{
-			QString recentSaveFile = getRecentSaveFile();
-			if (m_fileName == recentSaveFile)
-				m_pRSFHandler->removeFile(recentSaveFile);
+			QFile::remove(m_AutoSaveName);
+			m_AutoSaveName.clear();
+			m_IsAutoSaveLoad = false;
 		}
 
-        return true;
+		m_fileName = fileName;
+		RobloxDocManager::Instance().setDocTitle(*this, displayName(), m_fileName);
 	}
-    else
-    {
-        QMessageBox::critical(
-            m_pMainWindow,
-			"Save File Failure",
-            errorMessage);
 
-        m_pMainWindow->statusBar()->showMessage("Save File Failure",5000);
-        return false;
-    }
+	if (isAutoSave)
+		m_pMainWindow->statusBar()->showMessage("Auto-Save Success", 3000);
+	else
+		m_pMainWindow->statusBar()->showMessage("Save File Success", 5000);
+
+	return true;
 }
 
+// STUB: STUDIO 0x004c9260
 void RobloxIDEDoc::activate()
 {
-	STUB(0x7d00015b);
+	if (m_bActive)
+		return;
+
+	if (m_pQOgreWidget)
+		m_pQOgreWidget->activate();
+
+	if (m_pDiagViewWidget)
+		m_pDiagViewWidget->setDataModel(m_pGame->getDataModel());
+
+	RBX::PluginManager::singleton()->hideStudioUI(m_pGame->getDataModel().get(), false);
+	RBX::PluginManager::singleton()->setCurrentDataModel(m_pGame->getDataModel().get());
+
+	FindReplaceProvider::instance().setFindListener(m_pTreeWidget);
+
+	if (m_pGame->getDataModel())
+	{
+		if (RBX::Workspace* workspace = m_pGame->getDataModel()->getWorkspace())
+		{
+			workspace->setShowAxisWidget(UpdateUIManager::Instance().get3DAxisEnabled());
+			workspace->setShow3DGrid(UpdateUIManager::Instance().get3DGridEnabled());
+		}
+	}
+
+	UpdateUIManager::Instance().updateToolBars();
+
+	RobloxSettings settings;
+	const int gridMode = settings.value(GridModeSetting, 0).toInt();
+	if (gridMode == RBX::DRAG::ONE_STUD)
+		m_pMainWindow->gridToOneAction->activate(QAction::Trigger);
+	else if (gridMode == RBX::DRAG::QUARTER_STUD)
+		m_pMainWindow->gridToOneFifthAction->activate(QAction::Trigger);
+	else
+		m_pMainWindow->gridToOffAction->activate(QAction::Trigger);
+
+	updateUndoRedo();
+	m_bActive = true;
 }
 
+// STUB: STUDIO 0x004c95f0
 void RobloxIDEDoc::deActivate()
 {
 	if (!m_bActive)
 		return;
-	
-#ifdef _WIN32
-	if (m_CurrentGame->m_RecordToggleVerb && m_CurrentGame->m_RecordToggleVerb->isRecording())
-		m_CurrentGame->m_RecordToggleVerb->stopRecording(false);
-#endif
-	
+
+	if (m_pRecordToggle && m_pRecordToggle->isRecording())
+		m_pRecordToggle->stopRecording(false);
+
 	if (m_pQOgreWidget)
-        m_pQOgreWidget->deActivate();
+		m_pQOgreWidget->deActivate();
 
 	if (m_pDiagViewWidget)
-		m_pDiagViewWidget->setDataModel(boost::shared_ptr<RBX::DataModel>());
+		m_pDiagViewWidget->setDataModel(shared_ptr<RBX::DataModel>());
 
-	if (!m_pMainWindow->isRibbonStyle()) // We never hide the plugins on ribbon mode
-	{
-        RBX::PluginManager::singleton()->disableStudioUI(m_CurrentGame->m_Game->getDataModel().get(),true);
-	}
+	RBX::PluginManager::singleton()->hideStudioUI(m_pGame->getDataModel().get(), true);
 
-	{
-		FindReplaceProvider::instance().getFindDialog()->hide();
-		FindReplaceProvider::instance().getReplaceDialog()->hide();
-	}
+	FindReplaceProvider::instance().setFindListener(NULL);
+	FindReplaceProvider::instance().getFindDialog()->hide();
+	FindReplaceProvider::instance().getReplaceDialog()->hide();
 
-	// save settings
-    QSettings settings;
-    settings.setValue(DraggerGridModeSetting,RBX::AdvArrowTool::advGridMode);
-	settings.setValue(GridSizeSetting, (int)m_CurrentGame->m_Game->getDataModel()->getWorkspace()->gridSizeModifier);
+	RobloxSettings settings;
+	settings.setValue(GridModeSetting, (int)RBX::AdvArrowTool::advGridMode);
 
-    // reset the tooltips for undo/redo
-    m_pMainWindow->undoAction->setToolTip(tr("Undo"));
-    QtUtilities::setActionShortcuts(*m_pMainWindow->undoAction,QKeySequence::keyBindings(QKeySequence::Undo));
+	// reset the tooltips for undo/redo
+	m_pMainWindow->undoAction->setToolTip(tr("Undo"));
+	QtUtilities::setActionShortcuts(*m_pMainWindow->undoAction, QKeySequence::keyBindings(QKeySequence::Undo));
 
-    m_pMainWindow->redoAction->setToolTip(tr("Redo"));
-    QtUtilities::setActionShortcuts(*m_pMainWindow->redoAction,QKeySequence::keyBindings(QKeySequence::Redo));
+	m_pMainWindow->redoAction->setToolTip(tr("Redo"));
+	QtUtilities::setActionShortcuts(*m_pMainWindow->redoAction, QKeySequence::keyBindings(QKeySequence::Redo));
 
 	m_bActive = false;
 }
 
+// STUB: STUDIO 0x004c98a0
 void RobloxIDEDoc::setDockViewsEnabled(bool state)
 {
-	STUB(0x7d00015a);
+	if (m_pTreeWidget)
+	{
+		if (state)
+			m_pTreeWidget->activate();
+		else
+			m_pTreeWidget->deActivate();
+	}
+
+	shared_ptr<RBX::DataModel> dataModel = state ? m_pGame->getDataModel() : shared_ptr<RBX::DataModel>();
+
+	UpdateUIManager& uiManager = UpdateUIManager::Instance();
+	uiManager.getViewWidget<RobloxPropertyWidget>(eDW_PROPERTIES).setDataModel(dataModel);
+	uiManager.getViewWidget<RobloxDiagnosticsView>(eDW_DIAGNOSTICS).setDataModel(dataModel);
+	uiManager.getViewWidget<RobloxScriptReview>(eDW_SCRIPT_REVIEW).setDataModel(dataModel);
+	uiManager.getViewWidget<RobloxToolBox>(eDW_TOOLBOX).setDataModel(dataModel);
+	uiManager.getViewWidget<InsertObjectWidget>(eDW_BASIC_OBJECTS).setDataModel(dataModel);
 }
 
+// STUB: STUDIO 0x004c9af0
 void RobloxIDEDoc::onWaypointChanged()
 {
-    QMetaObject::invokeMethod(this,"updateUndoRedo",Qt::QueuedConnection);
+	QMetaObject::invokeMethod(this, "updateUndoRedo", Qt::QueuedConnection);
 }
 
+// STUB: STUDIO 0x004c9b40
 void RobloxIDEDoc::updateUndoRedo()
 {
-    RBXASSERT(m_CurrentGame->m_Game); 
-    RBXASSERT(m_CurrentGame->m_Game->getDataModel());
+    RBXASSERT(m_pGame); 
+    RBXASSERT(m_pGame->getDataModel());
 
-	if (!m_CurrentGame->m_UndoVerb || !m_CurrentGame->m_RedoVerb) // Possible on closing down Play Doc
-		return;
-
-    m_pMainWindow->undoAction->setEnabled(m_CurrentGame->m_UndoVerb->isEnabled());
-    m_pMainWindow->redoAction->setEnabled(m_CurrentGame->m_RedoVerb->isEnabled());
+    m_pMainWindow->undoAction->setEnabled(m_pUndoVerb->isEnabled());
+    m_pMainWindow->redoAction->setEnabled(m_pRedoVerb->isEnabled());
     
     QString tooltip;
     QList<QKeySequence> shortcuts;
     
     shortcuts = m_pMainWindow->undoAction->shortcuts();
-    tooltip = m_CurrentGame->m_UndoVerb->getText().c_str();
+    tooltip = m_pUndoVerb->getText().c_str();
     tooltip += " (";
     for (int i = 0 ; i < shortcuts.size() ; ++i)
     {
@@ -791,7 +847,7 @@ void RobloxIDEDoc::updateUndoRedo()
     m_pMainWindow->undoAction->setToolTip(tooltip);
 
     shortcuts = m_pMainWindow->redoAction->shortcuts();
-    tooltip = m_CurrentGame->m_RedoVerb->getText().c_str();
+    tooltip = m_pRedoVerb->getText().c_str();
     tooltip += " (";
     for (int i = 0 ; i < shortcuts.size() ; ++i)
     {
@@ -803,32 +859,17 @@ void RobloxIDEDoc::updateUndoRedo()
     m_pMainWindow->redoAction->setToolTip(tooltip);
 }
 
-void RobloxIDEDoc::mapActionIDWithVerb(GameState& gameState,const QString &actionID, const RBX::Name &verbName)
-{
-	gameState.m_VerbMap[actionID] = &verbName;
-}
-
-void RobloxIDEDoc::mapActionIDWithVerb(GameState& gameState,const QString &actionID, const RBX::Verb *pVerb)
-{
-	if (pVerb)
-		mapActionIDWithVerb(gameState, actionID, pVerb->getName());
-}
-
-void RobloxIDEDoc::mapActionIDWithVerb(GameState& gameState,const QString &actionID, const char *verbName)
-{
-	STUB(0x7d000159);
-}
-
-bool RobloxIDEDoc::handleDrop(const QString &fileName)
+// STUB: STUDIO 0x004ca0f0
+bool RobloxIDEDoc::handleDrop(const QString& fileName)
 {
 	if (fileName.isEmpty())
 		return false;
 
-	if (fileName.endsWith(".rbxm", Qt::CaseInsensitive) || fileName.endsWith(".rbxmx", Qt::CaseInsensitive))
+	if (fileName.endsWith("rbxm", Qt::CaseInsensitive))
 	{
-		try 
-        {
-			StudioUtilities::insertModel(m_CurrentGame->m_Game->getDataModel(), fileName, false);
+		try
+		{
+			StudioUtilities::insertModel(fileName, false, m_pGame->getDataModel());
 		}
 		catch (std::exception& e)
 		{
@@ -839,395 +880,539 @@ bool RobloxIDEDoc::handleDrop(const QString &fileName)
 	return true;
 }
 
+// STUB: STUDIO 0x004ca200
 bool RobloxIDEDoc::doHandleAction(const QString& actionID, bool isChecked)
 {
-	STUB(0x7d000158);
-	return bool();
-}
+	UpdateUIManager& uiManager = UpdateUIManager::Instance();
 
-void RobloxIDEDoc::preProcessVerb(const QStringList &tokens)
-{
-	STUB(0x7d000157);
-}
+	if (actionID == "startPlayerAction" || actionID == "startServerAction" || actionID == "playSoloAction")
+		applyScriptChanges();
 
-bool RobloxIDEDoc::handlePluginAction(void *pNotifier, void *pAction) 
-{
-	if (!pAction || !pNotifier)
-		return false;
-	static_cast<RBX::IHostNotifier*>(pNotifier)->buttonClick(m_CurrentGame->m_Game->getDataModel().get(), pAction);
+	if (actionID == "viewDiagnosticsAction")
+	{
+		if (m_pGame->getDataModel())
+			uiManager.getViewWidget<RobloxDiagnosticsView>(eDW_DIAGNOSTICS).setDataModel(m_pGame->getDataModel());
+	}
+	else if (actionID == "viewScriptPerformanceAction")
+	{
+		if (m_pGame->getDataModel())
+			uiManager.getViewWidget<RobloxScriptReview>(eDW_SCRIPT_REVIEW).setDataModel(m_pGame->getDataModel());
+	}
+	else if (actionID == "actionUpdateStatusBar")
+	{
+		if (m_pGame->getDataModel())
+		{
+			char timeText[32];
+			snprintf(timeText, sizeof(timeText), "t %.4g", m_pGame->getDataModel()->getGameTime());
+
+			QString fpsText = "0fps";
+			if (m_pRobloxView && m_pRobloxView->hasApplicationFocus())
+			{
+				char fps[32];
+				snprintf(fps, sizeof(fps), "%.3gfps", m_pRobloxView->getMetricValue("Render FPS"));
+				fpsText = fps;
+			}
+			uiManager.setStatusLabels(timeText, fpsText);
+		}
+	}
+	else if (actionID == "viewToolboxAction")
+	{
+		if (m_pGame->getDataModel())
+			uiManager.getViewWidget<RobloxToolBox>(eDW_TOOLBOX).setDataModel(m_pGame->getDataModel());
+	}
+	else if (actionID == "viewBasicObjectsAction")
+	{
+		if (m_pGame->getDataModel())
+			uiManager.getViewWidget<InsertObjectWidget>(eDW_BASIC_OBJECTS).setDataModel(m_pGame->getDataModel());
+	}
+	else if (actionID == "actionUpdateInsertServiceDialog")
+	{
+		m_pMainWindow->insertServiceDialog().setDataModel(m_pGame->getDataModel());
+	}
+	else if (actionID == "findAction")
+	{
+		FindReplaceProvider::instance().getReplaceDialog()->hide();
+		FindReplaceProvider::instance().getFindDialog()->show();
+		FindReplaceProvider::instance().getFindDialog()->activateWindow();
+		FindReplaceProvider::instance().getFindDialog()->setFocus();
+	}
+	else if (actionID == "replaceAction")
+	{
+		FindReplaceProvider::instance().getFindDialog()->hide();
+		FindReplaceProvider::instance().getReplaceDialog()->show();
+		FindReplaceProvider::instance().getReplaceDialog()->activateWindow();
+		FindReplaceProvider::instance().getReplaceDialog()->setFocus();
+	}
+	else if (actionID == "findNextAction" || actionID == "findPreviousAction")
+		FindReplaceProvider::instance().find(actionID == "findNextAction");
+	else if (actionID == "testStatsAction")
+		toggleStats(StatsVerb);
+	else if (actionID == "testRenderStatsAction")
+		toggleStats(RenderStatsVerb);
+	else if (actionID == "testPhysicsStatsAction")
+		toggleStats(PhysicsStatsVerb);
+	else if (actionID == "testNetworkStatsAction")
+		toggleStats(NetworkStatsVerb);
+	else if (actionID == "testSummaryStatsAction")
+		toggleStats(SummaryStatsVerb);
+	else if (actionID == "testCustomStatsAction")
+		toggleStats(CustomStatsVerb);
+	else if (actionID == "testClearStatsAction")
+	{
+		setStatsEnabled(StatsVerb, false);
+		setStatsEnabled(RenderStatsVerb, false);
+		setStatsEnabled(PhysicsStatsVerb, false);
+		setStatsEnabled(NetworkStatsVerb, false);
+		setStatsEnabled(SummaryStatsVerb, false);
+		setStatsEnabled(CustomStatsVerb, false);
+	}
+	else
+	{
+		try
+		{
+			applyScriptChanges();
+
+			QString verbID = actionID;
+			const QStringList tokens = actionID.split('_', QString::SkipEmptyParts);
+			if (tokens.size() == 2)
+			{
+				preProcessVerb(tokens);
+				verbID = tokens[0];
+			}
+
+			tActionIDVerbMap::const_iterator iter = m_actionIDVerbMap.find(verbID);
+			if (iter == m_actionIDVerbMap.end())
+				return false;
+
+			// These show dialogs or start other processes, so they take the lock themselves.
+			static const QString unlockedVerbs =
+				"insertModelAction insertIntoFileAction selectionSaveToFileAction playSoloAction startServerAction "
+				"startPlayerAction publishToRobloxAction publishToRobloxAsAction publishSelectionToRobloxAction "
+				"saveToRobloxAction screenShotAction toggleVideoRecordAction ";
+
+			if (unlockedVerbs.contains(actionID))
+			{
+				RBX::Verb* verb = m_pGame->getDataModel()->getWorkspace()->getVerb(*iter->second);
+				if (verb && verb->isEnabled())
+					verb->doIt(m_pGame->getDataModel().get());
+			}
+			else
+			{
+				RBX::DataModel::LegacyLock lock(m_pGame->getDataModel(), RBX::DataModelJob::Write);
+				RBX::Verb* verb = m_pGame->getDataModel()->getWorkspace()->getVerb(*iter->second);
+				if (verb && verb->isEnabled())
+					verb->doIt(m_pGame->getDataModel().get());
+			}
+
+			if (actionID == "advanceJointCreationManualAction")
+				RobloxSettings().setValue(RBX_MANUAL_JOINT_CREATION_KEY, isChecked);
+		}
+		catch (std::exception& e)
+		{
+			QtUtilities::RBXMessageBox messageBox;
+			messageBox.setText(e.what());
+			messageBox.exec();
+			return false;
+		}
+	}
+
 	return true;
 }
 
-RBX::Reflection::Variant RobloxIDEDoc::evaluateCommandBarItem(const char* itemToEvaluate, shared_ptr<RBX::LuaSourceContainer> script)
+// STUB: STUDIO 0x004cb230
+bool RobloxIDEDoc::handlePluginAction(void* pNotifier, void* pAction)
 {
-	STUB(0x7d000156);
-	return RBX::Reflection::Variant();
+	if (!pAction || !pNotifier)
+		return false;
+	static_cast<RBX::IHostNotifier*>(pNotifier)->buttonClick(m_pGame->getDataModel().get(), pAction);
+	return true;
 }
 
-void RobloxIDEDoc::handleScriptCommand(const QString &execCommand)
+// STUB: STUDIO 0x004cb2f0
+void RobloxIDEDoc::handleScriptCommand(const QString& execCommand)
 {
-	STUB(0x7d000155);
-}
-
-bool RobloxIDEDoc::actionState(const QString &actionID, bool &enableState, bool &checkedState)
-{
-	STUB(0x7d00018f);
-	return bool();
-}
-
-void RobloxIDEDoc::createActionIDVerbMap(GameState& gameState)
-{
-	STUB(0x7d00018e);
-}
-
-void RobloxIDEDoc::mapFilesMenu(GameState& gameState)
-{
-	STUB(0x7d00018d);
-}
-
-void RobloxIDEDoc::mapEditMenu(GameState& gameState)
-{
-	STUB(0x7d00018c);
-}
-
-void RobloxIDEDoc::mapViewMenu(GameState& gameState)
-{
-    shared_ptr<RBX::DataModel> dataModel = gameState.m_Game->getDataModel();
-    QVector<RBX::Verb*>& verbs = gameState.m_Verbs;
-
-	verbs.append(new ToggleAxisWidgetVerb(dataModel.get()));
-	mapActionIDWithVerb(gameState,"toggleAxisWidgetAction",verbs.back());
-
-	verbs.append(new Toggle3DGridVerb(dataModel.get()));
-	mapActionIDWithVerb(gameState,"toggle3DGridAction",verbs.back());
-}
-
-void RobloxIDEDoc::mapFormatMenu(GameState& gameState)
-{
-	STUB(0x7d00018b);
-}
-
-void RobloxIDEDoc::mapToolMenu(GameState& gameState)
-{
-	STUB(0x7d00018a);
-}
-
-void RobloxIDEDoc::mapInsertMenu(GameState& gameState)
-{
-    shared_ptr<RBX::DataModel> dataModel = gameState.m_Game->getDataModel();
-    QVector<RBX::Verb*>& verbs = gameState.m_Verbs;
-
-	//insert
-	verbs.append(new InsertModelVerb(dataModel.get(), false));
-	mapActionIDWithVerb(gameState,"insertModelAction",verbs.back());
-}
-
-void RobloxIDEDoc::mapAdvToolsToolbar(GameState& gameState)
-{
-	STUB(0x7d000189);
-}
-
-void RobloxIDEDoc::mapRunToolbar(GameState& gameState)
-{
-	STUB(0x7d000188);
-}
-
-void RobloxIDEDoc::mapCameraToolbar(GameState& gameState)
-{
-	mapActionIDWithVerb(gameState,"zoomInAction", "CameraZoomIn");
-	mapActionIDWithVerb(gameState,"zoomOutAction", "CameraZoomOut");
-
-    // Camera Tilt Commands apparently use an inverted pitch.  We don't want 
-    //  to change anything that relies on that behavior so in Studio we're 
-    //  going to switch them.  Inverted pitch might make sense playing a 
-    //  game but not when editing.
-	mapActionIDWithVerb(gameState,"tiltUpAction", "CameraTiltDown");
-	mapActionIDWithVerb(gameState,"tiltDownAction", "CameraTiltUp");
-
-	mapActionIDWithVerb(gameState,"panRightAction", "CameraPanRight");
-	mapActionIDWithVerb(gameState,"panLeftAction", "CameraPanLeft");
-	mapActionIDWithVerb(gameState,"lookAtObjectAction", "CameraCenter");
-	mapActionIDWithVerb(gameState,"zoomExtentsAction", "CameraZoomExtents"); // Only used in context menu on part
-}
-
-void RobloxIDEDoc::mapStandardToolbar(GameState& gameState)
-{
-	STUB(0x7d000187);
-}
-
-void RobloxIDEDoc::mapAdvanceBuildToolbar(GameState& gameState)
-{
-	STUB(0x7d000186);
-}
-
-void RobloxIDEDoc::onIdePause()
-{
-	if (m_PlayGame.m_Game)
+	try
 	{
-		shared_ptr<RBX::DataModel> playDataModel = m_PlayGame.m_Game->getDataModel();
-		RBX::DataModel::LegacyLock lock(playDataModel,RBX::DataModelJob::Write);
-		RBX::RunService* pRS = playDataModel->create<RBX::RunService>();
-		pRS->pause();
+		if (execCommand.isEmpty())
+			return;
+
+		std::string code = execCommand.toStdString();
+		if (RBX::ContentProvider::isHttpUrl(code))
+		{
+			std::auto_ptr<std::istream> stream(
+				RBX::ServiceProvider::create<RBX::ContentProvider>(m_pGame->getDataModel().get())->getContent(RBX::ContentId(code)));
+			std::stringstream buffer;
+			buffer << stream->rdbuf();
+			code = buffer.str();
+		}
+
+		RBX::DataModel::LegacyLock lock(m_pGame->getDataModel(), RBX::DataModelJob::Write);
+		shared_ptr<RBX::ScriptContext> context =
+			RBX::shared_from(RBX::ServiceProvider::create<RBX::ScriptContext>(m_pGame->getDataModel().get()));
+		if (context)
+			context->executeInNewThread(RBX::Security::CmdLine_, RBX::ProtectedString::fromTrustedSource(code), code.c_str());
 	}
-	else
+	catch (std::exception& e)
 	{
-		shared_ptr<RBX::DataModel> dataModel = m_EditGame.m_Game->getDataModel();
-		RBX::DataModel::LegacyLock lock(dataModel,RBX::DataModelJob::Write);
-		RBX::RunService* pRS = dataModel->create<RBX::RunService>();
-		pRS->pause();
+		RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, e.what());
 	}
 }
 
-bool RobloxIDEDoc::isIdePauseEnabled()
+// STUB: STUDIO 0x004cb600
+bool RobloxIDEDoc::actionState(const QString& actionID, bool& enableState, bool& checkedState)
 {
-	if (m_PlayGame.m_Game)
+	static const QString alwaysEnabled =
+		"fileSaveAction fileSaveAsAction fileCloseAction executeScriptAction insertServiceAction publishToRobloxAsAction testClearStatsAction ";
+	if (alwaysEnabled.contains(actionID) || actionID.contains("actionMaterial_") || actionID.contains("actionFillColor_"))
 	{
-		shared_ptr<RBX::DataModel> playDataModel = m_PlayGame.m_Game->getDataModel();
-		RBX::RunService* pRS = playDataModel->create<RBX::RunService>();
-		RBX::RunState runState = pRS->getRunState();
-		return runState == RBX::RS_RUNNING;	
+		enableState = true;
+		checkedState = false;
+		return true;
 	}
 
-	shared_ptr<RBX::DataModel> dataModel = m_EditGame.m_Game->getDataModel();
-	RBX::RunService* pRS = dataModel->create<RBX::RunService>();
-	RBX::RunState runState = pRS->getRunState();
-	return (runState == RBX::RS_RUNNING);	
-
-}
-
-void RobloxIDEDoc::teleportToURL(QString url, bool play)
-{
-    if (StudioUtilities::isTestMode())
-    {
-        QtUtilities::RBXMessageBox msgBox;
-        msgBox.setIcon(QMessageBox::Warning);
-        msgBox.setStandardButtons(QMessageBox::Ok);
-        msgBox.setDefaultButton(QMessageBox::Ok);
-        msgBox.setText("Teleports not yet supported in Test Server or Create Player.");
-        msgBox.exec();
-        return;
-    }
-    
-    closePlayDataModel();
-
-    // Check to see if the url fetched returns anything at all.
-    {
-        shared_ptr<RBX::DataModel> dataModel = m_CurrentGame->m_Game->getDataModel();
-		std::string command = url.toStdString();
-        std::auto_ptr<std::istream> stream = RBX::ServiceProvider::create<RBX::ContentProvider>(dataModel.get())->getContent(RBX::ContentId(command));
-        std::string scriptStr(static_cast<std::stringstream const&>(std::stringstream() << stream->rdbuf()).str());
-        if (scriptStr.empty())
-        {
-            QtUtilities::RBXMessageBox msgBox;
-            msgBox.setIcon(QMessageBox::Warning);
-            msgBox.setStandardButtons(QMessageBox::Ok);
-            msgBox.setDefaultButton(QMessageBox::Ok);
-            msgBox.setText("Could not teleport to place.");
-            msgBox.exec();
-            return;
-        }
-    }
-
-    loadPlayDataModel(url, play, false, true);
-}
-
-
-
-
-void RobloxIDEDoc::loadPlayDataModel(QString url, bool play, bool cloneDataModel, bool isTeleport)
-{
-	STUB(0x7d000185);
-}
-
-void RobloxIDEDoc::closePlayDataModel()
-{
-    if (!m_PlayGame.m_Game.get())
-        return;
-
-    QString debugDataFile = getDebugInfoFile(false, PlaySoloDebugFileExt);
-
-    applyScriptChanges();
-    if (saveScriptsChangedWhileTesting() && FFlag::LuaDebugger)
-        updateEditModelDebuggerData();
-    restoreEditModelScripts();
-
-	cleanupVideoRecording(m_PlayGame);
-    deActivate();
-    m_pQOgreWidget->setRobloxView(m_EditGame.m_View);
-    
-    if (FFlag::LuaDebugger)
-		DebuggerClientManager::Instance().onRunTransition(RBX::RunTransition(RBX::RS_STOPPED, RBX::RS_STOPPED));
-    
-    cleanupGameState(m_PlayGame);
-    
-    {
-        RBX::DataModel::LegacyLock lock(m_EditGame.m_Game->getDataModel(), RBX::DataModelJob::Write);
-        
-        RBXASSERT(!m_EditGame.m_View);
-        m_EditGame.m_View = new RobloxView(m_pQOgreWidget,m_EditGame.m_Game, m_GameView);
-
-		//since we are creating a new view we will be required to reinitialize video recording
-		initializeVideoRecording(m_EditGame);
-    }
-    
-    m_CurrentGame = &m_EditGame;
-    
-    setDockViewsEnabled(true);
-    activate();
-    
-    // We never hide plugins in ribbon mode but it is requierd for NPS
-    if (m_pMainWindow->isRibbonStyle())
-    {
-        RBX::PluginManager::singleton()->hideStudioUI(m_CurrentGame->m_Game->getDataModel().get(), false);
-    }
-    
-    m_CurrentGame->m_View->requestUpdateView();
-	if (isCloudEditSession())
+	static const QString scriptOnly =
+		"commentSelectionAction uncommentSelectionAction toggleCommentAction expandAllFoldsAction collapseAllFoldsAction replaceAction resetScriptZoomAction";
+	if (scriptOnly.contains(actionID))
 	{
-		m_CurrentGame->m_TreeWidget->requestUpdate();
+		enableState = false;
+		return true;
 	}
-    
-    StudioUtilities::setAvatarMode(false);
-    
-    {
-        RBX::DataModel::LegacyLock lock(m_EditGame.m_Game->getDataModel(), RBX::DataModelJob::Write);
-        
-        RBX::GameBasicSettings::singleton().setStudioMode(true);
-        
-        // Turn off the frame rate manager when we're editing.
-        CRenderSettingsItem::singleton().setEnableFRM(false);
-    }
-    
-    // again reinitialize the data for original data model
-    if (FFlag::LuaDebugger)
-    {
-		initializeDebuggerData("", m_EditGame.m_Game->getDataModel(), m_EditDebuggersMap);
-		m_EditDebuggersMap.clear();
-        
-        if (RobloxDocManager::Instance().getCurrentDoc() != this)
-            RobloxDocManager::Instance().getCurrentDoc()->activate();
-    }
-}
 
-void RobloxIDEDoc::onIdeRun(bool play)
-{
-	shared_ptr<RBX::DataModel> dataModel = m_EditGame.m_Game->getDataModel();
-
-	// We receive a crash down the stack with m_GameView equal to NULL. One explanation is somehow user pressed onIdeRun before first paint message made it
-	// Lets try to catch it with assert
-
-	RBXASSERT(m_GameView);
-	if(m_GameView == NULL)
-		return;
-    
-    QString scriptStr;
-    {
-        scriptStr = QString("loadfile(\"%1/game/visit.ashx?IsPlaySolo=1&UserID=%2&PlaceID=%3&universeId=%4\")()\n")
-            .arg(RobloxSettings::getBaseURL())
-            .arg(RobloxUser::singleton().getUserId())
-            .arg(m_EditGame.m_Game->getDataModel()->getPlaceID())
-            .arg(m_EditGame.m_Game->getDataModel()->getUniverseId());
-    }
-	loadPlayDataModel(scriptStr, play, true);
-	
-}
-
-bool RobloxIDEDoc::isIdeRunEnabled(bool play)
-{
-	if (m_PlayGame.m_Game) 
+	if (actionID == "findAction")
 	{
-        if (play != StudioUtilities::isAvatarMode())
-        {
-            return false;
-        }
-        
-		shared_ptr<RBX::DataModel> playDataModel = m_PlayGame.m_Game->getDataModel();
-		RBX::RunService* pRS = playDataModel->create<RBX::RunService>();
-
-		return pRS->getRunState() != RBX::RS_RUNNING;
+		enableState = FFlag::QtFindInExplorer;
+		return true;
 	}
-    else
-    {
-        shared_ptr<RBX::DataModel> dataModel = m_EditGame.m_Game->getDataModel();
-        RBX::RunService* pRS = dataModel->create<RBX::RunService>();
-		bool clientIsPresent = RBX::Network::Players::clientIsPresent(dataModel.get()) &&
-			!isCloudEditSession();
-	    return !clientIsPresent && (pRS->getRunState() != RBX::RS_RUNNING);
-    }
+
+	if (actionID == "findNextAction" || actionID == "findPreviousAction")
+	{
+		enableState = FFlag::QtFindInExplorer && FindReplaceProvider::instance().isFindNextEnabled();
+		return true;
+	}
+
+	if (UpdateUIManager::Instance().getDockActionNames().contains(actionID))
+	{
+		enableState = true;
+		checkedState = UpdateUIManager::Instance().getAction(actionID)->isChecked();
+		return true;
+	}
+
+	tActionIDVerbMap::const_iterator iter = m_actionIDVerbMap.find(actionID);
+	if (iter == m_actionIDVerbMap.end())
+		return false;
+
+	RBX::DataModel::LegacyLock lock(m_pGame->getDataModel(), RBX::DataModelJob::Read);
+	RBX::Verb* verb = m_pGame->getDataModel()->getWorkspace()->getVerb(*iter->second);
+	if (!verb)
+		return false;
+
+	enableState = verb->isEnabled();
+	checkedState = verb->isChecked();
+	return true;
 }
 
+void RobloxIDEDoc::mapActionIDWithVerb(const QString& actionID, const RBX::Verb* pVerb)
+{
+	if (pVerb)
+		mapActionIDWithVerb(actionID, pVerb->getName());
+}
+
+void RobloxIDEDoc::mapActionIDWithVerb(const QString& actionID, const char* verbName)
+{
+	mapActionIDWithVerb(actionID, *RBX::Name::lookup(verbName));
+}
+
+// STUB: STUDIO 0x004cb970
+void RobloxIDEDoc::createActionIDVerbMap()
+{
+	mapFilesMenu();
+	mapEditMenu();
+	mapViewMenu();
+	mapFormatMenu();
+	mapToolMenu();
+	mapInsertMenu();
+	mapAdvToolsToolbar();
+	mapRunToolbar();
+	mapCameraToolbar();
+	mapStandardToolbar();
+	mapAdvanceBuildToolbar();
+
+	m_verbs.push_back(new CutVerb(m_pGame->getDataModel().get()));
+	mapActionIDWithVerb("cutAction", m_verbs.back());
+
+	m_verbs.push_back(new CopyVerb(m_pGame->getDataModel().get()));
+	mapActionIDWithVerb("copyAction", m_verbs.back());
+
+	m_verbs.push_back(new PasteVerb(m_pGame->getDataModel().get(), false));
+	mapActionIDWithVerb("pasteAction", m_verbs.back());
+
+	m_verbs.push_back(new PasteVerb(m_pGame->getDataModel().get(), true));
+	mapActionIDWithVerb("pasteIntoAction", m_verbs.back());
+
+	m_verbs.push_back(new RBX::BoundVerb(m_pGame->getDataModel().get(), "renameObjectVerb",
+		boost::bind(&RobloxIDEDoc::onObjectRename, this),
+		boost::bind(&RobloxIDEDoc::isObjectRenameEnabled, this)));
+	mapActionIDWithVerb("renameObjectAction", m_verbs.back());
+
+	m_verbs.push_back(new InsertModelVerb(m_pGame->getDataModel().get(), true));
+	mapActionIDWithVerb("insertIntoFileAction", m_verbs.back());
+
+	m_verbs.push_back(new SelectionSaveToFileVerb(m_pGame->getDataModel().get()));
+	mapActionIDWithVerb("selectionSaveToFileAction", m_verbs.back());
+
+	m_verbs.push_back(new ShutdownClientVerb(m_pGame->getDataModel().get(), this));
+	m_verbs.push_back(new ShutdownClientAndSaveVerb(m_pGame->getDataModel().get(), this));
+	m_verbs.push_back(new LeaveGameVerb(m_pGame->getDataModel().get(), this));
+	m_verbs.push_back(new ToggleFullscreenVerb(m_pGame->getDataModel().get()));
+}
+
+// STUB: STUDIO 0x004cc6e0
+void RobloxIDEDoc::mapFilesMenu()
+{
+	m_verbs.push_back(new PublishToRobloxVerb(m_pGame->getDataModel().get(), m_pMainWindow));
+	mapActionIDWithVerb("publishToRobloxAction", m_verbs.back());
+
+	m_verbs.push_back(new PublishToRobloxAsVerb(m_pGame->getDataModel().get(), m_pMainWindow));
+	mapActionIDWithVerb("publishToRobloxAsAction", m_verbs.back());
+
+	m_verbs.push_back(new PublishSelectionToRobloxVerb(m_pGame->getDataModel().get(), m_pMainWindow));
+	mapActionIDWithVerb("publishSelectionToRobloxAction", m_verbs.back());
+	mapActionIDWithVerb("saveToRobloxAction", m_verbs.back());
+}
+
+// STUB: STUDIO 0x004ccaf0
+void RobloxIDEDoc::mapEditMenu()
+{
+	mapActionIDWithVerb("selectAllAction", &m_pGame->commonVerbs->selectAllCommand);
+	mapActionIDWithVerb("deleteSelectedAction", &m_pGame->commonVerbs->deleteSelectionVerb);
+	mapActionIDWithVerb("lockAction", &m_pGame->commonVerbs->lockToolVerb);
+	mapActionIDWithVerb("unlockAllAction", &m_pGame->commonVerbs->unlockAllVerb);
+
+	m_pUndoVerb = new UndoVerb(m_pGame->getDataModel().get());
+	m_verbs.push_back(m_pUndoVerb);
+	mapActionIDWithVerb("undoAction", m_pUndoVerb);
+
+	m_pRedoVerb = new RedoVerb(m_pGame->getDataModel().get());
+	m_verbs.push_back(m_pRedoVerb);
+	mapActionIDWithVerb("redoAction", m_pRedoVerb);
+}
+
+// STUB: STUDIO 0x004cce70
+void RobloxIDEDoc::mapViewMenu()
+{
+	m_verbs.push_back(new ToggleAxisWidgetVerb(m_pGame->getDataModel().get()));
+	mapActionIDWithVerb("toggleAxisWidgetAction", m_verbs.back());
+
+	m_verbs.push_back(new Toggle3DGridVerb(m_pGame->getDataModel().get()));
+	mapActionIDWithVerb("toggle3DGridAction", m_verbs.back());
+}
+
+// STUB: STUDIO 0x004cd0e0
+void RobloxIDEDoc::mapFormatMenu()
+{
+	mapActionIDWithVerb("rotateSelectionAction", &m_pGame->commonVerbs->rotateSelectionVerb);
+	mapActionIDWithVerb("tiltSelectionAction", &m_pGame->commonVerbs->tiltSelectionVerb);
+	mapActionIDWithVerb("groupSelectionAction", &m_pGame->commonVerbs->groupSelectionVerb);
+	mapActionIDWithVerb("ungroupSelectionAction", &m_pGame->commonVerbs->ungroupSelectionVerb);
+	mapActionIDWithVerb("selectChildrenAction", &m_pGame->commonVerbs->selectChildrenVerb);
+}
+
+// STUB: STUDIO 0x004cd280
+void RobloxIDEDoc::mapToolMenu()
+{
+	m_verbs.push_back(new PlaySoloVerb(m_pGame->getDataModel().get()));
+	mapActionIDWithVerb("playSoloAction", m_verbs.back());
+
+	m_verbs.push_back(new StartServerVerb(m_pGame->getDataModel().get()));
+	mapActionIDWithVerb("startServerAction", m_verbs.back());
+
+	m_verbs.push_back(new StartPlayerVerb(m_pGame->getDataModel().get()));
+	mapActionIDWithVerb("startPlayerAction", m_verbs.back());
+
+	mapActionIDWithVerb("testStatsAction", &m_pGame->commonVerbs->statsCommand);
+	mapActionIDWithVerb("testRenderStatsAction", &m_pGame->commonVerbs->renderStatsCommand);
+	mapActionIDWithVerb("testNetworkStatsAction", &m_pGame->commonVerbs->networkStatsCommand);
+	mapActionIDWithVerb("testPhysicsStatsAction", &m_pGame->commonVerbs->physicsStatsCommand);
+	mapActionIDWithVerb("testSummaryStatsAction", &m_pGame->commonVerbs->summaryStatsCommand);
+	mapActionIDWithVerb("testCustomStatsAction", &m_pGame->commonVerbs->customStatsCommand);
+}
+
+// STUB: STUDIO 0x004cd7f0
+void RobloxIDEDoc::mapInsertMenu()
+{
+	m_verbs.push_back(new InsertModelVerb(m_pGame->getDataModel().get(), false));
+	mapActionIDWithVerb("insertModelAction", m_verbs.back());
+}
+
+// STUB: STUDIO 0x004cd950
+void RobloxIDEDoc::mapAdvToolsToolbar()
+{
+	mapActionIDWithVerb("glueSurfaceAction", &m_pGame->commonVerbs->glueToolVerb);
+	mapActionIDWithVerb("smoothSurfaceAction", &m_pGame->commonVerbs->flatToolVerb);
+	mapActionIDWithVerb("weldSurfaceAction", &m_pGame->commonVerbs->weldToolVerb);
+	mapActionIDWithVerb("studsAction", &m_pGame->commonVerbs->studsToolVerb);
+	mapActionIDWithVerb("inletAction", &m_pGame->commonVerbs->inletToolVerb);
+	mapActionIDWithVerb("universalsAction", &m_pGame->commonVerbs->universalToolVerb);
+	mapActionIDWithVerb("hingeAction", &m_pGame->commonVerbs->hingeToolVerb);
+	mapActionIDWithVerb("smoothNoOutlinesAction", &m_pGame->commonVerbs->smoothNoOutlinesToolVerb);
+	mapActionIDWithVerb("anchorAction", &m_pGame->commonVerbs->anchorToolVerb);
+	mapActionIDWithVerb("motorRightAction", &m_pGame->commonVerbs->rightMotorToolVerb);
+	mapActionIDWithVerb("actionFillColor", &m_pGame->commonVerbs->fillToolVerb);
+	mapActionIDWithVerb("actionMaterial", &m_pGame->commonVerbs->materialToolVerb);
+	mapActionIDWithVerb("dropperAction", &m_pGame->commonVerbs->dropperToolVerb);
+	mapActionIDWithVerb("advArrowToolAction", &m_pGame->commonVerbs->advArrowToolVerb);
+}
+
+// STUB: STUDIO 0x004cdda0
+void RobloxIDEDoc::mapRunToolbar()
+{
+	m_verbs.push_back(new RBX::BoundVerb(m_pGame->getDataModel().get(), "IDE Run",
+		boost::bind(&RobloxIDEDoc::onIdeRun, this),
+		boost::bind(&RobloxIDEDoc::isIdeRunEnabled, this)));
+	mapActionIDWithVerb("simulationRunAction", m_verbs.back());
+
+	mapActionIDWithVerb("simulationStopAction", &m_pGame->commonVerbs->stopCommand);
+
+	m_verbs.push_back(new RBX::BoundVerb(m_pGame->getDataModel().get(), "IDE Reset",
+		boost::bind(&RobloxIDEDoc::onIdeReset, this),
+		boost::bind(&RobloxIDEDoc::isIdeResetEnabled, this)));
+	mapActionIDWithVerb("simulationResetAction", m_verbs.back());
+}
+
+// STUB: STUDIO 0x004ce1a0
+void RobloxIDEDoc::mapCameraToolbar()
+{
+	mapActionIDWithVerb("zoomInAction", "CameraZoomIn");
+	mapActionIDWithVerb("zoomOutAction", "CameraZoomOut");
+
+	// The camera's tilt commands name the opposite direction.
+	mapActionIDWithVerb("tiltUpAction", "CameraTiltDown");
+	mapActionIDWithVerb("tiltDownAction", "CameraTiltUp");
+
+	mapActionIDWithVerb("panRightAction", "CameraPanRight");
+	mapActionIDWithVerb("panLeftAction", "CameraPanLeft");
+	mapActionIDWithVerb("lookAtObjectAction", "CameraCenter");
+	mapActionIDWithVerb("zoomExtentsAction", "CameraZoomExtents");
+}
+
+// STUB: STUDIO 0x004ce410
+void RobloxIDEDoc::mapStandardToolbar()
+{
+	mapActionIDWithVerb("moveUpBrickAction", &m_pGame->commonVerbs->moveUpBrickVerb);
+	mapActionIDWithVerb("moveDownBrickAction", &m_pGame->commonVerbs->moveDownSelectionVerb);
+}
+
+// STUB: STUDIO 0x004ce4e0
+void RobloxIDEDoc::mapAdvanceBuildToolbar()
+{
+	RobloxSettings settings;
+	RBX::AdvArrowToolBase::advManualJointMode = settings.value(RBX_MANUAL_JOINT_CREATION_KEY, false).toBool();
+
+	mapActionIDWithVerb("advanceJointCreationManualAction", &m_pGame->commonVerbs->turnOnManualJointCreation);
+	mapActionIDWithVerb("gridToOneAction", &m_pGame->commonVerbs->setGridToOne);
+	mapActionIDWithVerb("gridToOneFifthAction", &m_pGame->commonVerbs->setGridToOneFifth);
+	mapActionIDWithVerb("gridToOffAction", &m_pGame->commonVerbs->setGridToOff);
+	mapActionIDWithVerb("advTranslateAction", &m_pGame->commonVerbs->advMoveToolVerb);
+	mapActionIDWithVerb("advRotateAction", &m_pGame->commonVerbs->advRotateToolVerb);
+	mapActionIDWithVerb("resizeAction", &m_pGame->commonVerbs->moveResizeJoinToolVerb);
+
+	m_verbs.push_back(new ToggleCollisionCheckVerb(m_pGame->getDataModel().get()));
+	mapActionIDWithVerb("toggleCollisionCheckAction", m_verbs.back());
+}
+
+// STUB: STUDIO 0x004ce8b0
+std::auto_ptr<XmlElement> RobloxIDEDoc::saveRunState()
+{
+	std::auto_ptr<XmlElement> root(SerializerV2::newRootElement());
+	RBX::DataModel::LegacyLock lock(m_pGame->getDataModel(), RBX::DataModelJob::Read);
+	m_pGame->getDataModel()->writeChildren(root.get(), RBX::EngineCreator);
+	return root;
+}
+
+// STUB: STUDIO 0x004ce9b0
+void RobloxIDEDoc::onIdeRun()
+{
+	applyScriptChanges();
+
+	if (!FFlag::IsChangeHistoryRunAware)
+		if (RBX::ServiceProvider::create<RBX::RunService>(m_pGame->getDataModel().get())->getRunState() == RBX::RS_STOPPED)
+			m_pRunState.reset(saveRunState().release());
+
+	RBX::ServiceProvider::create<RBX::RunService>(m_pGame->getDataModel().get())->run();
+}
+
+// STUB: STUDIO 0x004ceaf0
+bool RobloxIDEDoc::isIdeRunEnabled()
+{
+	return RBX::ServiceProvider::create<RBX::RunService>(m_pGame->getDataModel().get())->getRunState() != RBX::RS_RUNNING
+		&& !RBX::Network::Players::clientIsPresent(m_pGame->getDataModel().get());
+}
+
+// STUB: STUDIO 0x004cec10
 void RobloxIDEDoc::onIdeReset()
 {
-	if (m_PlayGame.m_Game)
+	if (FFlag::IsChangeHistoryRunAware)
 	{
-		closePlayDataModel();
-	}
-	else
-	{
-		shared_ptr<RBX::DataModel> dataModel = m_EditGame.m_Game->getDataModel();
-		RBX::DataModel::LegacyLock lock(dataModel, RBX::DataModelJob::Write);
-		dataModel->create<RBX::RunService>()->stop();
-		dataModel->create<RBX::ChangeHistoryService>()->reset();
+		RBX::ServiceProvider::create<RBX::RunService>(m_pGame->getDataModel().get())->stop();
+		RBX::ServiceProvider::create<RBX::ChangeHistoryService>(m_pGame->getDataModel().get())->reset();
+		return;
 	}
 
-	updateOnSimulationStateChange(false);
+	if (RBX::ServiceProvider::create<RBX::RunService>(m_pGame->getDataModel().get())->getRunState() == RBX::RS_STOPPED)
+		return;
+
+	RBX::ServiceProvider::create<RBX::RunService>(m_pGame->getDataModel().get())->stop();
+	m_pGame->getDataModel()->clearContents(true);
+
+	RBX::Security::Impersonator impersonate(RBX::Security::LocalGUI_);
+	RBX::DataModel::LegacyLock lock(m_pGame->getDataModel().get(), RBX::DataModelJob::Write);
+
+	SerializerV2::load(m_pRunState.get(), m_pGame->getDataModel().get());
+	m_pRunState.reset();
+	m_pGame->getDataModel()->getWorkspace()->getWorld()->joinAll();
+
+	RBX::ChangeHistoryService* chs = RBX::ServiceProvider::create<RBX::ChangeHistoryService>(m_pGame->getDataModel().get());
+	chs->setEnabled(true);
+	chs->resetBaseWaypoint();
 }
 
+// STUB: STUDIO 0x004cf010
 bool RobloxIDEDoc::isIdeResetEnabled()
 {
-	return m_PlayGame.m_Game.get();
+	if (FFlag::IsChangeHistoryRunAware)
+		return RBX::ServiceProvider::create<RBX::ChangeHistoryService>(m_pGame->getDataModel().get())->isResetEnabled();
+
+	const RBX::RunState runState = RBX::ServiceProvider::create<RBX::RunService>(m_pGame->getDataModel().get())->getRunState();
+	const bool hasLocalPlayer = RBX::Network::Players::findLocalPlayer(m_pGame->getDataModel().get()) != NULL;
+	return runState != RBX::RS_STOPPED && !hasLocalPlayer;
 }
 
-bool RobloxIDEDoc::isCloudEditSession()
-{
-	return m_IsCloudEditSession.get();
-}
-
-bool RobloxIDEDoc::getIsCloudEditSession()
-{
-	if (RobloxIDEDoc* ideDoc = RobloxDocManager::Instance().getPlayDoc())
-	{
-		return ideDoc->isCloudEditSession();
-	}
-	return false;
-}
-
+// STUB: STUDIO 0x004cf1a0
 bool RobloxIDEDoc::isObjectRenameEnabled()
 {
-	QList<QTreeWidgetItem *> selectedItems = m_CurrentGame->m_TreeWidget->selectedItems();
-	if (selectedItems.size() == 1)
-		return true;
-
-	return false;
+	return m_pTreeWidget->selectedItems().size() == 1;
 }
 
+// STUB: STUDIO 0x004cf240
 void RobloxIDEDoc::onObjectRename()
 {
-	if (m_CurrentGame->m_TreeWidget->currentItem())
-		m_CurrentGame->m_TreeWidget->editItem(m_CurrentGame->m_TreeWidget->currentItem());
+	if (m_pTreeWidget->currentItem())
+		m_pTreeWidget->editItem(m_pTreeWidget->currentItem());
 }
 
+// STUB: STUDIO 0x004cf270
 RBX::Verb* RobloxIDEDoc::getVerb(const QString& name) const
 {
-	RBXASSERT(m_CurrentGame);
-	return getVerb(*m_CurrentGame, name);
-}
-
-RBX::Verb* RobloxIDEDoc::getVerb(GameState& gameState,const QString& name) const
-{
-    std::string stdname = name.toStdString();
-	for (int i = 0; i < gameState.m_Verbs.size() ; ++i)
-	{
-		if (gameState.m_Verbs[i]->getName().str == stdname)
-			return gameState.m_Verbs[i];
-	}
+	for (size_t i = 0; i < m_verbs.size(); ++i)
+		if (m_verbs[i]->getName().str == name.toStdString())
+			return m_verbs[i];
 
 	return NULL;
 }
 
+// STUB: STUDIO 0x004cf360
 bool RobloxIDEDoc::autoSave(bool force)
 {
-	FASTLOG1(FLog::AutoSave, "Auto-saving, force: %u", force);
     // don't save while we're running
     if (isSimulating())
         return true;
@@ -1238,51 +1423,38 @@ bool RobloxIDEDoc::autoSave(bool force)
 
 	// don't save unless we need to
 
-	if (!m_EditGame.m_Game || !m_EditGame.m_Game->getDataModel() || !m_EditGame.m_Game->getDataModel()->isDirty())
+	if (!m_pGame || !m_pGame->getDataModel() || !m_pGame->getDataModel()->isDirty())
 	{
-		FASTLOG(FLog::AutoSave, "DM is not dirty, skipping");
 		return true;
 	}
 
     if (force)
     {
         // force wait for a lock - this can cause a lockup if we're already loading or saving
-		FASTLOG(FLog::AutoSave, "Locking mutex");
         m_IOMutex.lock();
     }
     else if (!force && !m_IOMutex.tryLock())
     {
         // if we're saving or loading, just skip this auto-save for now
-		FASTLOG(FLog::AutoSave, "Mutex is locked, skipping");
         return true;
     }
 
-	QByteArray currentDataModelHash;
     try
     {
-		currentDataModelHash = StudioSerializerHelper::getDataModelHash(m_EditGame.m_Game->getDataModel().get());
-		if (m_autoSaveDataModelHash == currentDataModelHash)
-		{
-			FASTLOG(FLog::AutoSave, "DM hash is same, skipping");
-			m_IOMutex.unlock();
-			return true;
-		}			
 
         if (m_AutoSaveName.isEmpty())
         {
             QString fileName;
-            if (m_fileName.isEmpty() || !QFile::exists(m_fileName))
+            if (m_fileName.isEmpty())
                 fileName = "Place";
             else
                 fileName = QFileInfo(m_fileName).baseName();
 
-			FASTLOGS(FLog::AutoSave, "AutoSave name is empty, constructing filename: %s", fileName.toStdString());
 
             QDir dir;
             QString autoSavePath = AuthoringSettings::singleton().autoSaveDir.absolutePath();
             if (!dir.mkpath(autoSavePath))
             {
-				FASTLOGS(FLog::AutoSave, "Can't make path: %s", autoSavePath.toStdString());
                 m_IOMutex.unlock();
                 return false;
             }
@@ -1295,7 +1467,6 @@ bool RobloxIDEDoc::autoSave(bool force)
             while (QFile::exists(fullFileName.arg(count)) && count < 100)
                 ++count;
 
-			FASTLOGS(FLog::AutoSave, "Full filename: %s", fullFileName.toStdString());
 
             RBXASSERT(count < 100);
             m_AutoSaveName = fullFileName.arg(count);
@@ -1305,7 +1476,6 @@ bool RobloxIDEDoc::autoSave(bool force)
     }
     catch(...)
     {
-		FASTLOG(FLog::AutoSave, "Error on filename construction");
         m_IOMutex.unlock();
         return false;
     }
@@ -1313,804 +1483,46 @@ bool RobloxIDEDoc::autoSave(bool force)
     try
     {
         RBX::StandardOut::singleton()->printf(RBX::MESSAGE_INFO,"Auto-Saving...");
-        bool result = saveAs(m_AutoSaveName);
-		if (result)
-			m_autoSaveDataModelHash = currentDataModelHash;
-		return result;
+        return saveAs(m_AutoSaveName);
     }
     catch(...)
     {
-		FASTLOG(FLog::AutoSave, "Error on AutoSave");
     	return false;
     }
 }
 
-/**
- * Set flag indicating that this place was loaded from an autosave file.
- *  The autosave file will not be deleted at close unless the file is saved with a different
- *  file name than the autosave name.
- */
 void RobloxIDEDoc::setAutoSaveLoad()
 {
-	FASTLOGS(FLog::AutoSave, "File was loaded from autosave, name: %s", m_fileName.toStdString());
     m_AutoSaveName = m_fileName;
     m_fileName.clear();
     m_IsAutoSaveLoad = true;
 }
 
-void RobloxIDEDoc::resetDirty(RBX::DataModel* dataModel)
-{
-	if (!dataModel)
-		return;
-	
-	m_initialDataModelHash = StudioSerializerHelper::getDataModelHash(dataModel);
-	dataModel->setDirty(false);
-	m_RequiresSave = false;
-}
-
-/**
- * Return the list of file filters for Open/Save dialogs
- */
-
-const char* RobloxIDEDoc::getOpenFileFilters()
-{
-	return "All Roblox Place Files (*rbxl *rbxlx);;Roblox Place Files (*.rbxl);;Roblox XML Place Files (*.rbxlx)";
-}
-
-const char* RobloxIDEDoc::getSaveFileFilters()
-{
-	return "Roblox Place Files (*.rbxl);;Roblox XML Place Files (*.rbxlx)";
-}
-
-/**
- * Toggle in-game stats.
- * 
- * @param   stat    stats verb name
- */
+// STUB: STUDIO 0x004cf7e0
 void RobloxIDEDoc::toggleStats(const QString& stats)
 {
-    RBX::Verb* verb = m_CurrentGame->m_Game->getDataModel()->getVerb(stats.toStdString());
-    setStatsEnabled(stats,!verb->isChecked());
+	RBX::Verb* verb = m_pGame->getDataModel()->getVerb(stats.toStdString());
+	setStatsEnabled(stats, !verb->isChecked());
 }
 
-/**
- * Enable/disable in-game stats displays.
- * 
- * @param   stat        stats verb name
- * @param   enabled     true to show
- */
-void RobloxIDEDoc::setStatsEnabled(const QString& stats, bool enabled, QAction* verbAction)
+// STUB: STUDIO 0x004cf8c0
+void RobloxIDEDoc::setStatsEnabled(const QString& stats, bool enabled)
 {
-    RBX::Verb* verb = m_CurrentGame->m_Game->getDataModel()->getVerb(stats.toStdString());
-    if (verb->isChecked() != enabled)
-    {
-        verb->doIt(m_CurrentGame->m_Game->getDataModel().get());
-        if (verbAction)
-            verbAction->setChecked(verb->isChecked());
-    }
+	RBX::Verb* verb = m_pGame->getDataModel()->getVerb(stats.toStdString());
+	if (verb->isChecked() != enabled)
+		verb->doIt(m_pGame->getDataModel().get());
 
-    QSettings settings;
-    settings.setValue(stats,enabled);
+	RobloxSettings settings;
+	settings.setValue(stats, enabled);
 }
 
-bool RobloxIDEDoc::displayAskConvertPlaceToNewMaterialsIfInsertNewModel()
+// Binds the debugger to this place and reads its breakpoints. Behind a flag that is off in this build, so only
+// the test is here; the rest of 0x004cfa60 waits for DebuggerManager and DebuggerClientManager.
+// STUB: STUDIO 0x004cfa60
+void RobloxIDEDoc::initializeDebuggerData(const QString& fileName)
 {
-	STUB(0x7d000184);
-	return bool();
-}
-
-void RobloxIDEDoc::onWorkspacePropertyChanged(const RBX::Reflection::PropertyDescriptor* pDescriptor)
-{
-	STUB(0x7d000183);
-}
-
-static void createDebuggerClient(shared_ptr<RBX::Instance> instance, RBX::Scripting::DebuggerManager* pDebuggerManager)
-{
-	STUB(0x7d000182);
-}
-
-void RobloxIDEDoc::initializeDebuggerData(const QString &debugFile, const shared_ptr<RBX::DataModel> dm, const tDebuggersMap& debuggersMap)
-{
-	STUB(0x7d000181);
-}
-
-/**
- * Sets the current grid snap mode.
- * 
- * @param   gridMode    new grid snap mode
- */
-void RobloxIDEDoc::setDraggerGridMode(RBX::DRAG::DraggerGridMode gridMode)
-{
-	if ( gridMode == RBX::DRAG::ONE_STUD )
-		m_pMainWindow->gridToOneAction->activate(QAction::Trigger);
-	else if ( gridMode == RBX::DRAG::QUARTER_STUD )
-		m_pMainWindow->gridToOneFifthAction->activate(QAction::Trigger);
-	else
-		m_pMainWindow->gridToOffAction->activate(QAction::Trigger);
-}
-
-/**
- * Sets the current 3d grid size.
- * 
- * @param   gridSize    new 3d grid size
- */
-void RobloxIDEDoc::setGridSize(int gridSize)
-{
-	if ( gridSize == 2 )
-		m_pMainWindow->gridSizeToTwoAction->activate(QAction::Trigger);
-	else if ( gridSize == 16 )
-		m_pMainWindow->gridSizeToSixteenAction->activate(QAction::Trigger);
-	else
-		m_pMainWindow->gridSizeToFourAction->activate(QAction::Trigger);
-}
-
-static void placeNameLoadedHelperSuccess(QPointer<RobloxIDEDoc> doc, std::string json)
-{
-	if (doc.isNull() || json.empty()) return;
-	QMetaObject::invokeMethod(doc, "placeNameLoaded", Qt::QueuedConnection,
-		Q_ARG(QString, QString::fromStdString(json)));
-}
-
-static void placeNameLoadedHelperError(QPointer<RobloxIDEDoc> doc, std::string error)
-{
-	// didn't get name, just do nothing for now
-}
-
-void RobloxIDEDoc::placeNameLoaded(QString json)
-{
-	STUB(0x7d000180);
-}
-
-
-void RobloxIDEDoc::searchToolboxByDefaultSearchString()
-{
-	RBXASSERT(m_EditGame.m_Game->getDataModel()->write_requested);
-
-	
-}
-
-/**
- * Slot called on emit of "workspaceLoadedSignal" signal
- */
-void RobloxIDEDoc::onContentDataLoaded()
-{
-	STUB(0x7d00017f);
-}
-
-/**
- * Slot called on emit of "saveFinishedSignal" signal
- */
-void RobloxIDEDoc::onContentDataSaved()
-{
-	// save debugger data
-	StudioSerializerHelper::saveDebuggerData(getDebugInfoFile());	
-}
-
-/**
- * Delayed initialization of debugger data
- */
-void RobloxIDEDoc::onDelayedInitializeDebuggerData()
-{
-	shared_ptr<RBX::DataModel> dataModel = m_CurrentGame->m_Game->getDataModel();
-
-	// initialize debugger data
-	initializeDebuggerData(getDebugInfoFile(), dataModel);
-	// connect with saved data signal, so we can save the debug data
-	dataModel->saveFinishedSignal.connect(boost::bind(&RobloxIDEDoc::onContentDataSaved, this));
-}
-
-/**
- * Gets upload URL for current datamodel
- */
-QString RobloxIDEDoc::getUploadURL()
-{
-	if (m_CurrentGame->m_Game && m_CurrentGame->m_Game->getDataModel())
-	{
-		if(RBX::Visit* pVisit = RBX::ServiceProvider::find<RBX::Visit>(m_CurrentGame->m_Game->getDataModel().get()))
-			return pVisit->getUploadUrl().c_str();
-	}
-	return QString();
-}
-
-/**
- * Gets debug info file
- * 
- * @param   isAutoSaveFile    true, if we need debug info file corresponding to auto save file
- * @param   debuggerFileExt   extension to be added with the file name
- */
-QString RobloxIDEDoc::getDebugInfoFile(bool isAutoSaveFile, const QString& debuggerFileExt)
-{
-	QString fileName;
-
-	if (isAutoSaveFile)
-	{
-        // if we want to have autosave file name
-		fileName = m_AutoSaveName;
-	}
-	else 
-	{
-		QString uploadURL = getUploadURL();
-		if (!uploadURL.isEmpty())
-		{
-			// get name based on the URL and assetID (used in EDIT mode)
-			fileName = uploadURL;
-		}
-		else if (m_fileName.isEmpty())
-		{
-			// if fileName is empty then get the display name
-			fileName = displayName();
-		}
-		else
-		{
-			// local file on disk
-			fileName = m_fileName;
-		}
-	}
-
-	return StudioUtilities::getDebugInfoFile(fileName, debuggerFileExt);
-}
-
-void RobloxIDEDoc::notifyScriptEdited(shared_ptr<RBX::Instance> script)
-{
-	if (script)
-	{
-		m_playModifiedScriptList.push_back(new PlayModifiedScriptItem());
-		PlayModifiedScriptItem& item = *m_playModifiedScriptList.back();
-		item.instance = script;
-		item.ancestryChangedConnection = script->ancestryChangedSignal.connect(
-			boost::bind(&RobloxIDEDoc::onPlayModifiedAncestryChanged, this, script, _2));
-	}
-}
-
-void RobloxIDEDoc::onPlayModifiedAncestryChanged(shared_ptr<RBX::Instance> script, shared_ptr<RBX::Instance> newParent)
-{
-	if (newParent==NULL)
-	{
-        for (tPlayModifiedScriptList::iterator iter = m_playModifiedScriptList.begin(); iter != m_playModifiedScriptList.end(); ++iter)
-        {
-            if ((*iter)->instance.get() == script.get())
-            {
-                delete (*iter);
-                m_playModifiedScriptList.erase(iter);
-                return;
-            }
-        }
-    }
-}
-
-void RobloxIDEDoc::clearPlayModifiedScriptList()
-{
-    for (tPlayModifiedScriptList::iterator iter = m_playModifiedScriptList.begin(); iter != m_playModifiedScriptList.end(); ++iter)
-    {
-        delete (*iter);
-    }
-    
-    m_playModifiedScriptList.clear();
-}
-
-void RobloxIDEDoc::addScriptMapping(shared_ptr<RBX::Instance> script, shared_ptr<RBX::DataModel> dataModel)
-{
-	if (!script)
+	if (!FFlag::LuaDebugger)
 		return;
-    
-    std::vector<int> indexHierarchy;
-    std::string serviceName = getScriptIndexHierarchy(script, indexHierarchy);
-    
-    shared_ptr<RBX::Instance> instance = getScriptByIndexHierarchy(dataModel, indexHierarchy, serviceName);
-	if (instance)
-		m_scriptMap[instance.get()] = script;
-}
-
-std::string RobloxIDEDoc::getScriptIndexHierarchy(shared_ptr<RBX::Instance> script,  std::vector<int>& indexHierarchy)
-{
-	if (!script)
-		return "";
-    
-    indexHierarchy.clear();
-    
-	const RBX::Instance* pParent = script->getParent();
-	const RBX::Instance* pChild = script.get();
-   
-	while (pParent)
-	{
-		indexHierarchy.push_back(pParent->findChildIndex(pChild));
-
-        // if this parent is a service and a child of the DataModel.
-        if (pParent && dynamic_cast<const RBX::Service*>(pParent) &&
-            pParent->getParent() &&
-            pParent->getParent()->getParent() == NULL)
-        {
-            return pParent->getClassNameStr();
-        }
-
-		pChild = pParent;
-		pParent = pChild->getParent();
-	}
-
-    return "";
-}
-
-shared_ptr<RBX::Instance> RobloxIDEDoc::getScriptByIndexHierarchy(shared_ptr<RBX::DataModel> dataModel, const std::vector<int>& indexHierarchy, const std::string& serviceName)
-{
-    if (serviceName == "")
-        return shared_ptr<RBX::Instance>();
-
-    shared_ptr<RBX::Instance> pParent = shared_from(dataModel->findFirstChildOfType(serviceName));
-	shared_ptr<RBX::Instance> pChild;
-    
-    if (indexHierarchy.size() == 0)
-        return shared_ptr<RBX::Instance>();
-    
-	for (int i = indexHierarchy.size() - 1; i >= 0; i--)
-	{
-		if (!pParent)
-			return shared_ptr<RBX::Instance>();
-        
-        int childNum = indexHierarchy[i];
-		if (childNum >= (int)pParent->numChildren())
-			return shared_ptr<RBX::Instance>();
-        
-		pChild = shared_from(pParent->getChild(childNum));
-		pParent = pChild;
-	}
-
-	if (pChild && (pChild->isA<RBX::Script>() || pChild->isA<RBX::ModuleScript>()))
-		return pChild;
-	return shared_ptr<RBX::Instance>();
-}
-
-boost::shared_ptr<RBX::Instance> RobloxIDEDoc::getEditScriptByPlayInstance(RBX::Instance* instance)
-{
-    tScriptMap::iterator iter = m_scriptMap.find(instance);
-    
-    if (iter != m_scriptMap.end())
-        return iter->second;
-    
-    return boost::shared_ptr<RBX::Instance>();
-}
-
-void RobloxIDEDoc::initializeVideoRecording(GameState& gameState)
-{
-#ifdef _WIN32
-	if (gameState.m_View && m_pQOgreWidget)
-	{
-		RBXASSERT(!gameState.m_RecordToggleVerb);
-
-		gameState.m_RecordToggleVerb = new RecordToggleVerb(gameState.m_Game->getDataModel().get(), &gameState.m_View->getViewBase());
-		gameState.m_Verbs.append(gameState.m_RecordToggleVerb);
-		mapActionIDWithVerb(*m_CurrentGame, "toggleVideoRecordAction", gameState.m_RecordToggleVerb);
-	}
-#endif
-}
-
-void RobloxIDEDoc::cleanupVideoRecording(GameState& gameState)
-{
-#ifdef _WIN32
-	if (gameState.m_RecordToggleVerb)
-	{
-		if (gameState.m_RecordToggleVerb->isRecording())
-			gameState.m_RecordToggleVerb->stopRecording(false);
-
-		gameState.m_Verbs.remove(gameState.m_Verbs.indexOf(gameState.m_RecordToggleVerb.get()));
-		delete gameState.m_RecordToggleVerb;
-		gameState.m_RecordToggleVerb = NULL;
-	}
-#endif
-}
-
-void RobloxIDEDoc::saveEditModelDebuggerData()
-{
-	if (m_EditGame.m_Game && m_EditGame.m_Game->getDataModel())
-	{
-		RBX::DataModel* dm = m_EditGame.m_Game->getDataModel().get();
-		dm->visitDescendants(boost::bind(&RobloxIDEDoc::addToDebuggersMap, this, _1, boost::ref(m_EditDebuggersMap)));
-	}
-}
-
-void RobloxIDEDoc::updateEditModelDebuggerData()
-{
-	if (m_PlayGame.m_Game && m_PlayGame.m_Game->getDataModel())
-	{
-		RBX::DataModel* dm = m_PlayGame.m_Game->getDataModel().get();
-		dm->visitDescendants(boost::bind(&RobloxIDEDoc::updateDebuggersMap, this, _1, boost::ref(m_EditDebuggersMap)));
-	}
-}
-
-void RobloxIDEDoc::updateDebuggerManager(const tDebuggersMap& debuggers)
-{
-	STUB(0x7d00017e);
-}
-
-void RobloxIDEDoc::addToDebuggersMap(shared_ptr<RBX::Instance> instance, tDebuggersMap& debuggersMap)
-{
-	STUB(0x7d0001ad);
-}
-
-void RobloxIDEDoc::updateDebuggersMap(shared_ptr<RBX::Instance> instance, tDebuggersMap& debuggersMap)
-{
-	STUB(0x7d0001ac);
-}
-
-RobloxIDEDoc::DebuggerData RobloxIDEDoc::getDebuggerData(RBX::Scripting::ScriptDebugger* debugger)
-{
-	STUB(0x7d0001ab);
-	return RobloxIDEDoc::DebuggerData();
-}
-
-bool RobloxIDEDoc::isEditMode(const RBX::Instance* context)
-{
-	return !RBX::Network::Players::clientIsPresent(context) && !RBX::Network::Players::findConstLocalPlayer(context);
-}
-
-void RobloxIDEDoc::forceViewSize(QSize viewSize)
-{
-	if (!m_pQOgreWidget)
-		return;
-
-	if (!viewSize.isNull())
-		m_pQOgreWidget->setFixedSize(viewSize);
-	else
-	{
-		m_pQOgreWidget->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred);
-		m_pQOgreWidget->setMinimumSize(100, 100);
-		m_pQOgreWidget->setMaximumSize(20000, 20000);
-	}
-
-	m_WrapperWidget->setMinimumSize(m_pQOgreWidget->minimumSize());
-}
-
-void RobloxIDEDoc::updateDisplayName(const QString& newDisplayName)
-{
-	if (m_displayName == newDisplayName)
-		return;
-
-	m_displayName = newDisplayName;
-	refreshDisplayName();
-}
-
-void RobloxIDEDoc::refreshDisplayName()
-{
-	RobloxDocManager::Instance().setDocTitle(*this, displayName(), titleTooltip(), titleIcon());
-}
-
-void RobloxIDEDoc::forceReloadImages(const QStringList& contentIds)
-{
-	STUB(0x7d0001aa);
-}
-
-const QIcon& RobloxIDEDoc::titleIcon() const
-{
-    static QIcon icon;
-    if (icon.isNull())
-        icon.addFile(QString::fromUtf8(":/images/onlinePlaceIcon.png"), QSize(), QIcon::Normal, QIcon::Off);
-	
-	if (DataModel* dm = getDataModel())
-	{
-		if (dm->getPlaceID() != 0)
-		{
-			return icon;
-		}
-	}
-
-    return m_emptyIcon;
-}
-
-void RobloxIDEDoc::updateFromPlaceID(int placeId)
-{
-	STUB(0x7d0001a9);
-}
-
-const QString& RobloxIDEDoc::titleTooltip() const
-{
-    if (!m_fileName.isEmpty())
-        return m_fileName;
-
-    return m_displayName;
-}
-
-void RobloxIDEDoc::resetMouseCommand(const char* mouseCommandToReset)
-{
-	shared_ptr<RBX::DataModel> dataModel = m_CurrentGame->m_Game->getDataModel();
-	if (dataModel)
-	{
-		RBX::Workspace* workspace = dataModel->getWorkspace();
-		RBX::MouseCommand* mouseCommand = workspace->getCurrentMouseCommand();
-		if (mouseCommand)
-		{
-			if (strcmp(mouseCommand->getName().c_str(), mouseCommandToReset) == 0)
-				workspace->setDefaultMouseCommand();
-		}
-	}
-}
-void RobloxIDEDoc::setMuteAllSounds(bool mute)
-{
-	STUB(0x7d0001a8);
-}
-
-void RobloxIDEDoc::initServerAudioBehavior()
-{
-	STUB(0x7d0001a7);
-}
-
-void RobloxIDEDoc::promptForExistingAssetId(const std::string& assetType, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction)
-{
-	STUB(0x7d0001b4);
-}
-
-void RobloxIDEDoc::showImportAssetDialog(QVariant resumeFunctionVar, QVariant errorFunctionVar)
-{
-	STUB(0x7d0001a6);
-}
-
-QString RobloxIDEDoc::getRecentSaveFile()
-{
-	QString fileToSave;
-	QString recentSavesPath = AuthoringSettings::singleton().recentSavesDir.absolutePath();
-	if (QDir().mkpath(recentSavesPath))
-	{
-		QFileInfo fileInfo(displayName());
-		QString baseName = fileInfo.baseName();
-		// make sure file name doesn't have invalid characters, replace them with '_'
-		baseName.replace( QRegExp( "[" + QRegExp::escape( "\\/:*?\"<>|" ) + "]" ), QString( "_" ) );
-		// differentiate between files with same name
-		//    for local documents use hash created using file path 
-		//    for online documents use place id
-		if (m_bIsLocalDocument)
-		{
-			fileToSave = recentSavesPath+"/"+baseName+"_"+ QString::number(RBX::Hash::hash(QFileInfo(fileName()).absoluteFilePath().toStdString()))+".rbxl";	
-		}
-		else
-		{
-			fileToSave = recentSavesPath+"/"+baseName+"_"+QString::number(getDataModel()->getPlaceID())+".rbxl";
-		}
-	}
-	return fileToSave;
-}
-
-void RobloxIDEDoc::clearOutputWidget()
-{
-	if (AuthoringSettings::singleton().clearOutputOnStart)
-		m_pMainWindow->getOutputWidget()->clear();
-}
-
-void RobloxIDEDoc::onLocalPlayerAdded(shared_ptr<RBX::Instance> newPlayer)
-{	
-	m_localPlayerConnection = newPlayer->propertyChangedSignal.connect(boost::bind(&RobloxIDEDoc::onLocalPlayerNameChanged, this, _1));	
-}
-
-void RobloxIDEDoc::onLocalPlayerNameChanged(const RBX::Reflection::PropertyDescriptor* pDescriptor)
-{
-	if (*pDescriptor == RBX::Instance::desc_Name)
-	{
-		QMetaObject::invokeMethod(this, "syncPlayerName", Qt::QueuedConnection);
-	}
-}
-
-void RobloxIDEDoc::syncPlayerName()
-{
-	RBX::DataModel* datamodel = getDataModel();
-	if (!datamodel)
-		return;
-
-	{
-		RBX::DataModel::LegacyLock lock(datamodel, RBX::DataModelJob::Read);
-		if (RBX::Network::Player* localPlayer = RBX::Network::Players::findLocalPlayer(datamodel))
-			m_displayName = localPlayer->getName().c_str();
-	}
-
-	// update window title and tab title
-	m_pMainWindow->updateWindowTitle();
-	refreshDisplayName();
-}
-
-void RobloxIDEDoc::appendTimeStampToDisplayName()
-{
-	QString updatedDisplayName = displayName();
-	updatedDisplayName.append(" @ ");
-	updatedDisplayName.append(QDateTime::currentDateTime().toString("dd MMM yyyy hh:mm"));
-	updateDisplayName(updatedDisplayName);
-}
-
-void RobloxIDEDoc::removeTimeStampFromDisplayName()
-{
-	QString updatedDisplayName = displayName();
-	int index = updatedDisplayName.lastIndexOf(" @ ");
-	if (index > 0)
-	{
-		updatedDisplayName = updatedDisplayName.left(index);
-		updateDisplayName(updatedDisplayName);
-	}
-}
-
-void RobloxIDEDoc::updateOnSimulationStateChange(bool run)
-{
-	if (isCloudEditSession())
-		run ? appendTimeStampToDisplayName() : removeTimeStampFromDisplayName();
-}
-
-void RobloxIDEDoc::setTeamCreateWidgetEnabled(bool enable)
-{
-	STUB(0x7d0001a5);
-}
-
-void RobloxIDEDoc::initCloudEditObjects()
-{
-	STUB(0x7d0001a4);
-}
-
-QString RobloxIDEDoc::downloadPlaceCopy()
-{
-	STUB(0x7d0001a3);
-	return QString();
-}
-
-void RobloxIDEDoc::enableDownloadPlaceCopy(bool state)
-{
-	// show only downloadPlaceCopyAction, reset of the actions must be invisible for CloudEdit
-	UpdateUIManager::Instance().getMainWindow().downloadPlaceCopyAction->setVisible(state);
-	UpdateUIManager::Instance().getMainWindow().publishToRobloxAsAction->setVisible(!state);
-	UpdateUIManager::Instance().getMainWindow().fileSaveAction->setVisible(!state);
-	UpdateUIManager::Instance().getMainWindow().fileSaveAsAction->setVisible(!state);
-	UpdateUIManager::Instance().getMainWindow().publishToRobloxAction->setVisible(!state);
-}
-
-static const int kMaxRecentlySavedFile = 5;
-
-static QString recentlySavedFilesFile()
-{
-	QString xmlFilePath(AuthoringSettings::singleton().recentSavesDir.absolutePath());
-	xmlFilePath.append("/");
-    xmlFilePath.append("RecentSaves.xml");
-	return xmlFilePath;
-}
-
-RecentlySavedFilesHandler::RecentlySavedFilesHandler()
-{ readFileList(); }
-
-RecentlySavedFilesHandler::~RecentlySavedFilesHandler()
-{ saveFileList(); }
-
-void RecentlySavedFilesHandler::addFile(const QString& fileName)
-{
-	removeFile(fileName);
-	m_RecentlySavedFiles.prepend(fileName);
-}
-
-void RecentlySavedFilesHandler::removeFile(const QString& fileName)
-{
-	if (m_RecentlySavedFiles.contains(fileName))
-		m_RecentlySavedFiles.removeAll(fileName);
-}
-
-void RecentlySavedFilesHandler::updateFileList()
-{
-	while (m_RecentlySavedFiles.size() > kMaxRecentlySavedFile)
-	{
-		QFile::remove(m_RecentlySavedFiles.last());
-		m_RecentlySavedFiles.removeLast();
-	}
-}
-
-void RecentlySavedFilesHandler::saveFileList()
-{
-	QFile file(recentlySavedFilesFile());
-	if (file.open(QFile::WriteOnly | QFile::Text))
-	{
-		//update list
-		updateFileList();
-
-		// create dom document
-		QDomDocument doc;
-		QDomElement root = doc.createElement("RecentSaves");
-		doc.appendChild(root);
-		for (int ii = 0; ii < m_RecentlySavedFiles.size(); ii++)
-		{
-			QDomElement newElement = doc.createElement("file");
-			newElement.setAttribute("name", m_RecentlySavedFiles.at(ii));
-			root.appendChild(newElement);
-		}
-		// save dom document to file
-		QTextStream out(&file);
-		out << doc.toString();
-		file.close();
-	}
-}
-
-void RecentlySavedFilesHandler::readFileList()
-{
-	m_RecentlySavedFiles.clear();
-
-	QFile file(recentlySavedFilesFile());
-	if (file.open(QIODevice::ReadOnly))
-	{
-		QDomDocument doc;
-		if (doc.setContent(&file)) 
-		{
-			QDomElement domElement = doc.documentElement();
-			for (QDomElement iter = domElement.firstChildElement(); !iter.isNull(); iter = iter.nextSiblingElement()) 
-			{
-				if (iter.tagName().toLower() == "file")
-				{
-					QString fileName = iter.attribute("name");
-					if (QFileInfo(fileName).exists())
-						m_RecentlySavedFiles.append(fileName);
-				}
-			}
-		}
-	}
-}
-
-const char* attentionMessageStyleSheet = "QFrame{background:rgb(246, 136, 2);}:";
-static const char* kWorkspaceNotificationMessageAlreadyClosed = "WorkspaceNotificationMessageAlreadyClosed";
-
-
-std::string getNotificationId()
-{
-	STUB(0x7d0001a2);
-	return std::string();
-}
-
-WorkspaceAnnouncementTooltip::WorkspaceAnnouncementTooltip(QWidget* parent)
-{
-	resize(QSize(1,1));
-	setAttribute(Qt::WA_ShowWithoutActivating);
-	setFocusPolicy(Qt::NoFocus);
-	setWindowFlags(Qt::WindowStaysOnTopHint | Qt::ToolTip | Qt::FramelessWindowHint);
-	QSize parentSize = parent->size();
-	show();
-	setVisible(false);
-	resize(parentSize.width(), 50);
-
-	QHBoxLayout* mainLayout   = new QHBoxLayout();
-
-	toolTipLabel = new QLabel(this);
-	toolTipLabel->setGeometry(4, 4, width(), 20);
-	toolTipLabel->setOpenExternalLinks(true);
-	toolTipLabel->setWordWrap(true);
-	toolTipLabel->setAlignment(Qt::AlignCenter);
-	toolTipLabel->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
-	toolTipLabel->setTextFormat(Qt::RichText);
-	toolTipLabel->setTextInteractionFlags(Qt::TextBrowserInteraction);
-
-	closeButton = new QPushButton(this);
-	closeButton->setIcon(QIcon(":/RibbonBar/images/Studio 2.0 icons/32x32/x_white_32.png"));
-	closeButton->setIconSize(QSize(32, 32));
-	closeButton->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
-	closeButton->setFlat(true);
-
-
-	mainLayout->addWidget(toolTipLabel, 8);
-	mainLayout->addWidget(closeButton, 1);
-
-	setLayout(mainLayout);
-	setMaximumHeight(50);
-	setAutoFillBackground(true);
-	setStyleSheet(attentionMessageStyleSheet);
-	setParent(parent);
-
-	setLastClosedMessage(RobloxSettings().value(kWorkspaceNotificationMessageAlreadyClosed, "").toString());
-	connect(closeButton, SIGNAL (clicked()), this, SLOT (closeText()));
-}
-
-void WorkspaceAnnouncementTooltip::showText()
-{
-	STUB(0x7d0001b1);
-}
-
-void WorkspaceAnnouncementTooltip::hideText()
-{
-	if (isVisible())
-	{
-		setVisible(false);
-	}
-}
-
-void WorkspaceAnnouncementTooltip::closeText()
-{
-	RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_ACTION, "WorkspaceNotification - CloseText", getNotificationId().c_str());
-	setVisible(false);
-	RobloxSettings().setValue(kWorkspaceNotificationMessageAlreadyClosed, getNotificationId().c_str());
-	setLastClosedMessage(getNotificationId().c_str());
 }
 
 void RobloxUser::currentUserReplied()

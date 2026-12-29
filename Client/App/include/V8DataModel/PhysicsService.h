@@ -16,7 +16,6 @@ namespace RBX {
 	class PhysicsService 
 		: public DescribedNonCreatable<PhysicsService, Instance, sPhysicsService>
 		, public Service
-		, public HeartbeatInstance
 	{
 	private:
 		typedef DescribedNonCreatable<PhysicsService, Instance, sPhysicsService> Super;
@@ -75,7 +74,7 @@ namespace RBX {
 			return parts.end();
 		}
 
-		/*override*/ void onHeartbeat(const Heartbeat& event);
+		void onHeartbeat(const Heartbeat& event);
  
 		void onTouchStep(const TouchPair& other);
 		size_t pendingTouchCount() { return touchesSendList.size(); }

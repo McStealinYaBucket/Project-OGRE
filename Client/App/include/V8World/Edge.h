@@ -30,9 +30,7 @@ namespace RBX {
 		virtual void setPrimitive(int i, Primitive* p);
 
 		typedef enum { JOINT = 0, CONTACT = 1 } EdgeType;
-
 		Edge(Primitive* p0, Primitive* p1);
-
 		// STUB: PLAYER 0x0081f840
 		// STUB: STUDIO 0x00912ee0
 		virtual ~Edge() {

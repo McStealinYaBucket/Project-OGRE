@@ -161,22 +161,17 @@ void AdvMoveToolBase::onMouseMove(const UIEvent& uiEvent)
             {
 			delta = DragUtilities::toGrid(delta);
             }
-            
 		    if (delta != Vector3::zero()) 
             {
 			    megaDragger->continueDragging();			// do this every time - multiplayer
-
 				Vector3 move(delta);
-
 				if (!RBX::AdvArrowTool::advCollisionCheckMode)
 					megaDragger->moveAlongLine(delta);
 				else
 					move = megaDragger->safeMoveAlongLine(delta, !isLocal);
-				
 			    if (move != Vector3::zero())
                 {
                     lastPoint3d = lastPoint3d + move;
-                    
                     if (!isLocal)
                         lastPoint3d = DragUtilities::toGrid(lastPoint3d);
                 }
@@ -187,15 +182,11 @@ void AdvMoveToolBase::onMouseMove(const UIEvent& uiEvent)
             Extents         extents;
             CoordinateFrame owner_frame;
             bool            is_local = false;
-
             if ( !getExtentsAndLocation(extents,owner_frame,is_local) )
                 return;
-
             // owner position and orientation
-
             const Vector3&  owner_translation   = owner_frame.translation;
             const Matrix3&  owner_rotation      = owner_frame.rotation;
-
             // compute pick ray
             const RbxRay    mouse_ray = getUnitMouseRay(uiEvent);
             const Vector3   mouse_screen(uiEvent.mousePosition.x,uiEvent.mousePosition.y,0);

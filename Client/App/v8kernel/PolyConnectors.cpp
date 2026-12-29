@@ -141,6 +141,61 @@ void EdgeEdgeConnector::updateContactPoint()
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 		Vector3 b0ToB1 = c1.translation - c0.translation;
 		if (contactPoint.normal.dot(b0ToB1) > 0.0) {			// lines are overlapping
 			RBXASSERT(contactPoint.length <= 0.0);

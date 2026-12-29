@@ -64,15 +64,17 @@ namespace RBX {
 
 	protected:
 		void doClearVerbs();
+	public:
 		void shutdown();
+	protected:
 
 		boost::shared_ptr<DataModel> dataModel;					// 0x04
 		boost::shared_ptr<OverlayDataModel> overlayDataModel;	// 0x0c
 		bool hasShutdown;										// 0x14
 	public:
 		std::vector<Verb*> verbs;								// 0x18
-	protected:
 		boost::shared_ptr<CommonVerbs> commonVerbs;				// 0x28 (2016 name; the ctor only zeroes it)
+	protected:
 		rbx::signal<void(DataModel*)> m_unk0x30;				// 0x30 (no 2016 counterpart; unnamed)
 	};
 

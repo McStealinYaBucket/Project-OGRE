@@ -10,13 +10,11 @@
 // Qt Headers
 #include <QString>
 #include <QMessageBox>
-
 // Roblox Headers
 #include "Script/LuaSourceContainer.h"
 #include "Util/standardout.h"
 #include "Util/ContentId.h"
 #include "V8DataModel/PluginManager.h"
-
 // Roblox Studio Headers
 #include "DocDockManager.h"
 #include "DocTabManager.h"
@@ -29,13 +27,11 @@
 #include "RobloxObjectBrowserDoc.h"
 #include "UpdateUIManager.h"
 #include "ScriptTextEditor.h"
-
 RobloxDocManager& RobloxDocManager::Instance()
 {
 	static RobloxDocManager singleInstance;
 	return singleInstance;
 }
-
 RobloxDocManager::RobloxDocManager()
 : m_pMainWindow(NULL)
 , m_pCurrentDoc(NULL)
@@ -46,43 +42,34 @@ RobloxDocManager::RobloxDocManager()
 , m_DocDockManager(NULL)
 {
 }
-
 RobloxDocManager::~RobloxDocManager()
 {
 }
-
 /**
  * Only call initialize once.
  */
 void RobloxDocManager::initialize(RobloxMainWindow& mainWindow)
 {
     RBXASSERT(!m_pMainWindow);
-
 	m_pMainWindow = &mainWindow;
     m_DocTabManager = new DocTabManager(mainWindow);
     m_DocDockManager = new DocDockManager(mainWindow);
 }
-
 void RobloxDocManager::shutDown()
 {
     m_pCurrentDoc = NULL;
     m_pPlayDoc = NULL;
 	m_KeyDocMap.clear();
-
     delete m_DocTabManager;
     delete m_DocDockManager;
-
     if(m_pObjectBrowser)
         delete m_pObjectBrowser;
-
     if(m_pWebDoc)
         delete m_pWebDoc;
-
     m_DocTabManager = NULL;
     m_DocDockManager = NULL;
     m_pMainWindow = NULL;
 }
-
 /**
  * Attempt to close all docs.
  *  Any failure to close aborts the operation.
@@ -97,10 +84,8 @@ bool RobloxDocManager::requestCloseAllDocs()
         if ( !m_pMainWindow->requestDocClose(doc) )
             return false;
     }
-
     return true;
 }
-
 /**
  * Attempts to save and close all docs.
  *  Any failure to save will abort the process.
@@ -116,10 +101,8 @@ bool RobloxDocManager::requestCloseAndSaveAllDocs()
             return false;
         removeDoc(*doc);
     }
-
     return true;
 }
-
 /**
  * Closes all docs without saving.
  */
@@ -131,7 +114,6 @@ void RobloxDocManager::closeAllDocs()
         removeDoc(*doc);
     }
 }
-
 /**
  * Registers a script doc.
  *  Used for attempting to reopen scripts.
@@ -141,7 +123,6 @@ void RobloxDocManager::registerOpenedScriptDoc(RobloxScriptDoc& doc, LuaSourceBu
 	RBXASSERT(!m_OpenScriptDocs.contains(&doc));
 	m_OpenScriptDocs.push_back(&doc);
 }
-
 /**
  * Unregisters a script doc.
  *  Used for attempting to reopen scripts.
@@ -151,8 +132,6 @@ void RobloxDocManager::deregisterScriptDoc(RobloxScriptDoc& doc)
 	RBXASSERT(m_OpenScriptDocs.contains(&doc));
 	m_OpenScriptDocs.removeAll(&doc);
 }
-
-
 /**
  * Returns a handle to the ObjectBrowser, or NULL if it hasnt been created.
  */
@@ -160,7 +139,6 @@ RobloxObjectBrowserDoc* RobloxDocManager::getObjectBrowserDoc()
 {
 	return m_pObjectBrowser;
 }
-
 RobloxScriptDoc* RobloxDocManager::findOpenScriptDoc(LuaSourceBuffer script)
 {
 	for (tScriptDocs::iterator itr = m_OpenScriptDocs.begin(); itr != m_OpenScriptDocs.end(); ++itr)
@@ -172,15 +150,12 @@ RobloxScriptDoc* RobloxDocManager::findOpenScriptDoc(LuaSourceBuffer script)
 	}
 	return NULL;
 }
-
 /**
  * Creates a doc or returns an existing doc of the given type.
- *  The Object Browser and Start Page get created only once.
  */
 IRobloxDoc* RobloxDocManager::getOrCreateDoc(IRobloxDoc::RBXDocType docType)
 {
 	RBX::BaldPtr<IRobloxDoc> pDoc = NULL;
-	
     switch ( docType )
     {
         case IRobloxDoc::IDE:
@@ -211,33 +186,20 @@ IRobloxDoc* RobloxDocManager::getOrCreateDoc(IRobloxDoc::RBXDocType docType)
         default:
             RBXASSERT(false);
 	}
-	
 	return pDoc;
 }
-
 /**
- * Attempt to open a script document.
- *  If the script is already open, the doc will be returned.
- *  If the script is not already open, a new doc will be returned.
  */
 RobloxScriptDoc* RobloxDocManager::openDoc(LuaSourceBuffer script)
 {
 	if (script.empty())
 		return NULL;
-
 	boost::scoped_ptr<RBX::DataModel::LegacyLock> lock;
-
-	// Double click scripts in game explorer will attempt to open doc, only open
-	// script doc if we have a play doc.
 	if (m_pPlayDoc == NULL)
 	{
 		return NULL;
 	}
-
-	// RobloxScriptDoc::setScript needs a write lock
 	lock.reset(new RBX::DataModel::LegacyLock(m_pPlayDoc->getDataModel(), RBX::DataModelJob::Write));
-
-	// check if it is a linked script, and if so substitute opening linked source
 	if (shared_ptr<RBX::LuaSourceContainer> lsc = script.toInstance())
 	{
 		if (!lsc->getScriptId().isNull())
@@ -245,10 +207,8 @@ RobloxScriptDoc* RobloxDocManager::openDoc(LuaSourceBuffer script)
 			script = LuaSourceBuffer::fromContentId(lsc->getScriptId());
 		}
 	}
-
 	if (!script.sourceAvailable())
 	{
-		// release the lock before entering message box event loop
 		lock.reset();
 		QMessageBox mb;
 		mb.setText("Unable to load script. If the script uses LinkedSource, the "
@@ -256,15 +216,11 @@ RobloxScriptDoc* RobloxDocManager::openDoc(LuaSourceBuffer script)
 		mb.exec();
 		return NULL;
 	}
-
-	// If the doc for this script already exists, then return the same
 	if (RobloxScriptDoc* doc = findOpenScriptDoc(script))
 	{
 		setCurrentDoc(doc);
 		return doc;
 	}
-
-	// Create new script document
 	RobloxScriptDoc* pDoc = new RobloxScriptDoc();
 	if ( !pDoc->open(m_pMainWindow,"") )
 	{
@@ -273,34 +229,26 @@ RobloxScriptDoc* RobloxDocManager::openDoc(LuaSourceBuffer script)
 		delete pDoc;
 		return NULL;
 	}
-
     configureDocWidget(*pDoc);
 	pDoc->setScript(shared_from(getPlayDoc()->getDataModel()), script);
-
 	return pDoc;
 }
-
 void RobloxDocManager::openDoc(shared_ptr<RBX::Instance> script, int lineNumber)
 {
 	if (RobloxScriptDoc* scriptDoc = openDoc(LuaSourceBuffer::fromInstance(script)))
 		scriptDoc->getTextEditor()->moveCursorToLine(lineNumber);
 }
-
 /**
- * Requests a script doc to be closed.
  */
 void RobloxDocManager::closeDoc(const LuaSourceBuffer& script)
 {
     RBXASSERT(!script.empty());
-
 	if (RobloxScriptDoc* pDoc = findOpenScriptDoc(script))
 	{
 		m_pMainWindow->requestDocClose(*pDoc);
 	}
 }
-
 /**
- * Adds the doc to the doc tab manager.
  */
 void RobloxDocManager::configureDocWidget(IRobloxDoc& doc)
 {
@@ -317,24 +265,20 @@ void RobloxDocManager::configureDocWidget(IRobloxDoc& doc)
 	}
     setCurrentDoc(&doc);
 }
-
 /**
  * Removes a doc from the tab or dock manager.
  */
 void RobloxDocManager::removeDoc(IRobloxDoc& doc)
 {
     m_KeyDocMap.remove(doc.keyName());
-
 	if ( &doc == m_pCurrentDoc )
     {
         setCurrentDoc(NULL);
         m_pCurrentDoc = NULL;
     }
-
 	if ( &doc == m_pPlayDoc )
     {
         restoreCentralWidget();
-
 		tScriptDocs copyOfScriptDocs = m_OpenScriptDocs;
 		for (tScriptDocs::iterator itr = copyOfScriptDocs.begin();
 			itr != copyOfScriptDocs.end(); ++itr)
@@ -342,20 +286,16 @@ void RobloxDocManager::removeDoc(IRobloxDoc& doc)
 			m_pMainWindow->requestDocClose(*itr);
 		}
 		RBXASSERT(m_OpenScriptDocs.empty());
-
 		m_pPlayDoc = NULL;
     }
-
     if (m_DocTabManager && !m_DocTabManager->removeDoc(doc) )
     {
         m_DocDockManager->removeDoc(doc);
         setCurrentDoc(m_DocTabManager->getCurrentDoc());
     }
-
     doc.close();
     updateWindowMenu();
 }
-
 /**
  * Sets the current doc.
  *  The doc may be NULL.  The old doc is deactivated.
@@ -368,32 +308,21 @@ void RobloxDocManager::setCurrentDoc(IRobloxDoc* doc)
 			m_pCurrentDoc->activate();
         return;
 	}
-
-	bool docTypeChanged = (m_pCurrentDoc ? m_pCurrentDoc->docType() : -1) != (doc ? doc->docType() : -1);
-
 	if ( m_pCurrentDoc )
 	{
 		m_pCurrentDoc->deActivate();
-		if (docTypeChanged)
-			m_pCurrentDoc->updateUI(false);
 	}
-
     m_pCurrentDoc = doc;
-
     if ( m_pCurrentDoc )
 	{
         m_pCurrentDoc->activate();
-		if (docTypeChanged)
-			m_pCurrentDoc->updateUI(true);
 	}
     else
 	{
         RBX::PluginManager::singleton()->setCurrentDataModel(NULL);
 	}
-
     UpdateUIManager::Instance().updateToolBars();
 	m_pMainWindow->updateWindowTitle();
-
     if ( !m_DocTabManager->setCurrentDoc(*doc) )
     {
         m_pMainWindow->setFocus();
@@ -403,11 +332,9 @@ void RobloxDocManager::setCurrentDoc(IRobloxDoc* doc)
 	{
 		m_pCurrentDoc->getViewer()->setFocus();
 	}
-
 	updateWindowMenu();
 	Q_EMIT currentDocChanged();
 }
-
 /**
  * Updates the list of open documents in the Window menu.
  *  The current open doc is marked with a check.
@@ -416,7 +343,6 @@ void RobloxDocManager::updateWindowMenu()
 {
 	if (!m_pMainWindow)
 		return;
-
     int count = 0;
     tKeyDocMap::iterator iter = m_KeyDocMap.begin();
     while ( iter != m_KeyDocMap.end() && count < RobloxMainWindow::MAX_DOC_WINDOWS )
@@ -426,21 +352,17 @@ void RobloxDocManager::updateWindowMenu()
 		m_pMainWindow->currentOpenedfiles[count]->setText(text);
 		m_pMainWindow->currentOpenedfiles[count]->setData(count);
 		m_pMainWindow->currentOpenedfiles[count]->setVisible(true);
-
         bool selected = (doc == m_pCurrentDoc);
         m_pMainWindow->currentOpenedfiles[count]->setChecked(selected); 
-
         ++iter;
         ++count;
     }
-
     while ( count < RobloxMainWindow::MAX_DOC_WINDOWS )
     {
         m_pMainWindow->currentOpenedfiles[count]->setVisible(false);
         ++count;
     }
 }
-
 /**
  * Callback for user clicking on a doc in the Window menu.
  */
@@ -451,7 +373,6 @@ void RobloxDocManager::onActivateWindow()
     activateDoc(index);
     updateWindowMenu();
 }
-
 /**
  * Activate a doc at the given index.
  *  Used by onActivateWindow.
@@ -463,7 +384,6 @@ void RobloxDocManager::activateDoc(int index)
     if ( iter != m_KeyDocMap.end() )
         setCurrentDoc(iter.value());
 }
-
 /**
  * Changes the title of a doc.
  *  If the doc is a tab, the tab name is changed.  If the doc is a dock widget, the window

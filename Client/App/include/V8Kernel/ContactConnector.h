@@ -82,7 +82,7 @@ namespace RBX {
 		virtual void updateContactPoint();
 		// 2016 shapes (first-party; binary EAs queued unless noted).
 		static float overlapGoal() { return 0.01f; }
-		virtual bool canThrottle() const;
+		bool canThrottle() const;
 		void reset();
 		float computeRelativeVelocity(const PairParams& params,
 			G3D::Vector3* deltaVnormal, G3D::Vector3* perpVel);
@@ -150,7 +150,7 @@ namespace RBX {
 	// Allocator<GeoPairConnector> base unmodeled (pool delete DELTA).
 	// No out-of-line C1/C2 exists DB-wide (verified 2026-10-06) --
 	// the trivial base-forwarding ctor is inline everywhere, as here.
-	class GeoPairConnector : public ContactConnector
+	class GeoPairConnector : public ContactConnector, public Allocator<GeoPairConnector>
 	{
 	public:
 		GeoPairConnector(Body* b0, Body* b1,

@@ -28,7 +28,7 @@
 #include "Util/CompactEnum.h"
 #include "rbx/rbxTime.h"
 #include "RBX/Intrusive/Set.h"
-#include "Reflection/Property.h"
+#include "reflection/property.h"
 #include "Util/Average.h"
 #include <vector>
 #include <boost/unordered_set.hpp>
@@ -72,6 +72,7 @@ class PartInstance
 	, public IMoving
 	, public IAdornable
 	, public CameraSubject
+	, public Selectable
 	, public Diagnostics::Countable<PartInstance>
 	, public PhysicsServiceHook
 {
@@ -122,7 +123,7 @@ public:
 	void resetNetworkOwnerTime(double extraTime);
 	bool networkOwnerTimeUp() const;
 	
-	virtual shared_ptr<const Instances> getTouchingParts();
+	shared_ptr<const Instances> getTouchingParts();
 
 	// util for below functions
 	static bool partIsLegacyCustomPhysProperties(const PartInstance* part);
@@ -251,7 +252,7 @@ public:
 		}
 	};
 
-	class OnDemandPartInstance : public OnDemandInstance, public Allocator<OnDemandPartInstance>
+	class OnDemandPartInstance : public OnDemandPVInstance, public Allocator<OnDemandPartInstance>
 	{
 	public:
 		OnDemandPartInstance(PartInstance* owner);
@@ -315,7 +316,7 @@ public:
 	Primitive* getPartPrimitive()					{return primitive.get();}
 	const Primitive* getPartPrimitive() const { return primitive.get(); }
 	const Primitive* getConstPartPrimitive() const	{return primitive.get();}
-    virtual const Primitive* getConstPartPrimitiveVirtual() const {return primitive.get();}
+    const Primitive* getConstPartPrimitiveVirtual() const {return primitive.get();}
 	// FUNCTION: PLAYER 0x006be550 FOLDED
 		// FUNCTION: STUDIO 0x0078ad10 FOLDED
 		virtual bool getDragUtilitiesSupport() const { return true; }
@@ -326,7 +327,7 @@ public:
 	unsigned int getCookie() const { return cookie; };
 	void setCookie(unsigned int cookie) { this->cookie = cookie; };
 
-	virtual void humanoidChanged();
+	void humanoidChanged();
 
     Humanoid* findAncestorModelWithHumanoid();
 
@@ -372,7 +373,7 @@ private:
 
 public:
 //private:	THESE WANT TO BE PRIVATE, BUT CAN"T BE
-	virtual void setPartSizeUi(const Vector3& uiSize);
+	void setPartSizeUi(const Vector3& uiSize);
 	void setPartSizeUnjoined(const Vector3& uiSize);
 	Vector3 getPartSizeUi() const;
 	virtual void setTranslationUi(const Vector3& set);
@@ -396,7 +397,7 @@ public:
 
 protected:
 	void refreshPartSizeUi();
-	virtual Vector3 uiToXmlSize(const Vector3& uiSize) const;
+	Vector3 uiToXmlSize(const Vector3& uiSize) const;
 	bool hasLegacyOffset();
 	virtual OnDemandInstance* initOnDemand();
 public:
@@ -411,8 +412,8 @@ public:
 	// FUNCTION: PLAYER 0x007234e0
 		// FUNCTION: STUDIO 0x0079f390
 		virtual float getMinimumResizeIncrement() const { return 0.01f; }
-	virtual float getMinimumYDimension() const;
-	virtual float getMinimumXOrZDimension() const;
+	float getMinimumYDimension() const;
+	float getMinimumXOrZDimension() const;
 	virtual bool resize(NormalId localNormalId, int amount);
 	bool resizeFloat(NormalId localNormalId, float amount, bool checkIntersection = true);
 
@@ -529,6 +530,8 @@ public:
 
 	bool getPartLocked() const				{return partFw()->locked;}
 	virtual void setPartLocked(bool value);
+
+	virtual bool partNeeds3dAdorn() const { return false; }	// the last 2013 slot (63)
 
 	void incrementTouchedSlotCount();
 	void decrementTouchedSlotCount();

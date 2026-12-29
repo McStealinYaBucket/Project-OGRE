@@ -1,5 +1,3 @@
-/* Balancing.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
-/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 #include "decomp.h"
 #include "Humanoid/Balancing.h"
@@ -23,52 +21,40 @@ Balancing::Balancing(Humanoid* humanoid, StateType priorState, const float kP, c
 	,kP(kP)
 	,kD(kD)
 	,tick(-1)
-	,lastBalanceTorque(0.0f, 0.0f, 0.0f)
-{
+	,lastBalanceTorque(0.0f, 0.0f, 0.0f) {
 }
-int Balancing::balanceRate(double torqueMag)		
-{ 
+int Balancing::balanceRate(double torqueMag) {
 	return (int) (20.0f - (torqueMag / 12000.0f));
-	// This formula calculates the number of iterations that the currently calculated torque will be applied without recalculating the force.  The number of iterations that the force is applied decreases as the amount of force increases, eventually capping at around 240k where it will recalculate the force every iteration. The constants in the formula were arrived at through tuning to maximize performance and minimize undesired behavoir
 }  
-int Balancing::balanceRateForPGS()		
-{ 
+int Balancing::balanceRateForPGS() {
 	return 1;
 }  
 // STUB: PLAYER 0x009a8240
 // STUB: STUDIO 0x00a5fe20
-void Balancing::onComputeForceImpl()
-{
+void Balancing::onComputeForceImpl() {
 	RBXASSERT(getHumanoid()->Connector::isInKernel());
 
 	Body* root = getHumanoid()->getRootBodyFast();
 	if (!root) {
 		return;
 	}
-
 	if (tick > 0) {
 		tick--;
 		root->accumulateTorque(lastBalanceTorque);
-
 		return;
 	}
-
 	Body* torsoBody = getHumanoid()->getTorsoBodyFast();
 	if (!torsoBody) {
 		return;
 	}
-
 	Vector3 yAxisWorld = torsoBody->getCoordinateFrame().rotation.column(1);		// from TORSO
 	Vector3 tiltWorld = Vector3::unitY().cross(yAxisWorld);							
 	Vector3 angVelWorld = torsoBody->getVelocity().rotational;						// from TORSO
 	Vector3 externalTorqueWorld = root->getBranchTorque();							// from ROOT
-
 	const CoordinateFrame& rootCoord = root->getCoordinateFrame();
-
 	Vector3 tiltRoot = rootCoord.vectorToObjectSpace(tiltWorld);
 	Vector3 angVelRoot = rootCoord.vectorToObjectSpace(angVelWorld);
 	Vector3 externalTorqueRoot = rootCoord.vectorToObjectSpace(externalTorqueWorld);
-
 	RBXASSERT(!Math::isNanInfVector3(angVelRoot));
 
 	// P control system

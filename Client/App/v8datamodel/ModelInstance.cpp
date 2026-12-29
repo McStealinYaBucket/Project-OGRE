@@ -1,7 +1,4 @@
-/* ModelInstance.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
-/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
-
 #include "V8DataModel/ModelInstance.h"
 #include "V8DataModel/Camera.h"
 #include "V8DataModel/IModelModifier.h"
@@ -16,9 +13,6 @@
 #include "decomp.h"
 #include "Util/FastFlags.h"
 #include "decomp.h"
-
-
-// Reflection descriptors, from the 2013 initializers
 namespace RBX {
 static Reflection::PropDescriptor<ModelInstance, G3D::CoordinateFrame> desc_ModelInPrimary("ModelInPrimary", "Data", &ModelInstance::getModelInPrimary, &ModelInstance::setModelInPrimary, Reflection::PropertyDescriptor::STREAMING);
 static Reflection::RefPropDescriptor<ModelInstance, RBX::PartInstance> desc_primaryPartSetByUserProp("PrimaryPart", "Data", &ModelInstance::getPrimaryPart, &ModelInstance::setPrimaryPartSetByUser);
@@ -35,52 +29,30 @@ static Reflection::BoundFuncDesc<ModelInstance, void(G3D::Vector3)> model_transl
 static Reflection::BoundFuncDesc<ModelInstance, void()> model_setIdentityOrientation(&ModelInstance::setIdentityOrientation, "SetIdentityOrientation", Security::None);
 static Reflection::BoundFuncDesc<ModelInstance, void()> model_resetOrientationToIdentity(&ModelInstance::resetOrientationToIdentity, "ResetOrientationToIdentity", Security::None);
 }
-
 FASTFLAG(StudioDE6194FixEnabled)
-
-
 namespace RBX {
-
 bool ModelInstance::showModelCoordinateFrames = false;
 G3D::Color4 ModelInstance::sPrimaryPartSelectColor = G3D::Color3::gray();
 G3D::Color4 ModelInstance::sPrimaryPartHoverOverColor = G3D::Color3::gray();
 float ModelInstance::sPrimaryPartLineThickness = 0.04;
-
 const char* const sModel = "Model";
-
-////////////////////////////////////////////////////////////////////////////////////
-
-
-
-
-
-
-
-///////////////////////////////////////////////////////////////////////////////
-// Deprecated Functions
-
 // STUB: PLAYER 0x006d4640
 // STUB: STUDIO 0x008198d0
 ModelInstance::ModelInstance()
 {
 	STUB(0x7d00008c);
 }
-
 ModelInstance::~ModelInstance()
 {
 }
-
 // FUNCTION: PLAYER 0x006d2d50
 // FUNCTION: STUDIO 0x00818220
 void ModelInstance::hackPhysicalCharacter()
 {
-	// This hack is for handling very old legacy files that have class type called "PhysicalCharacter"
 	const ICreator* c = &static_getCreator();
 	const Name* name = Name::declare("PhysicalCharacter");
 	Creatable<Instance>::getCreators()[name] = c;
 }
-
-
 // STUB: PLAYER 0x006d2c60
 // STUB: STUDIO 0x008181c0
 void ModelInstance::setName(const std::string& value)
@@ -90,7 +62,6 @@ void ModelInstance::setName(const std::string& value)
 	}
 	Super::setName(value);
 }
-
 static void Translate(shared_ptr<Instance> instance, const Vector3* offset)
 {
 	if(PartInstance* part = Instance::fastDynamicCast<PartInstance>(instance.get())){
@@ -105,78 +76,52 @@ void ModelInstance::translateBy(Vector3 offset)
 {
 	visitDescendants(boost::bind(&Translate, _1, &offset));
 }
-
 CoordinateFrame ModelInstance::getPrimaryCFrame()
 {
 	if (PartInstance* primaryPart = getPrimaryPartSetByUser())
 	{
 		return primaryPart->getCoordinateFrame();
 	}
-	
 	throw std::runtime_error("Model:GetPrimaryCFrame() failed because no PrimaryPart has been set, or the PrimaryPart no longer exists. Please set Model.PrimaryPart before using this.");
 }
-
-static void setCFramePart(shared_ptr<Instance> instance, const CoordinateFrame& rotationCoord, const Vector3& deltaPos, const Vector3& centerPoint, const PartInstance* primaryPart)
-{
-	if (PartInstance* part = Instance::fastDynamicCast<PartInstance>(instance.get()))
-	{
-		if (part == primaryPart)
-		{
+static void setCFramePart(shared_ptr<Instance> instance, const CoordinateFrame& rotationCoord, const Vector3& deltaPos, const Vector3& centerPoint, const PartInstance* primaryPart) {
+	if (PartInstance* part = Instance::fastDynamicCast<PartInstance>(instance.get())) {
+		if (part == primaryPart) {
 			return;
 		}
-		
 		CoordinateFrame partCFrame = part->getCoordinateFrame();
-
 		partCFrame.translation += deltaPos;
-
 		partCFrame.translation -= centerPoint;	// move center to origin
 		partCFrame = rotationCoord * partCFrame;			// rotate
 		partCFrame.translation += centerPoint;	// move back
-
-		if(!partCFrame.rotation.isOrthonormal())
-		{
+		if(!partCFrame.rotation.isOrthonormal()) {
 			partCFrame.rotation.orthonormalize();
 		}
-
 		part->setCoordinateFrame(partCFrame);
 	}
 }
-
-void ModelInstance::setPrimaryCFrame(CoordinateFrame newCFrame)
-{
-	if (PartInstance* primaryPart = getPrimaryPartSetByUser())
-	{
+void ModelInstance::setPrimaryCFrame(CoordinateFrame newCFrame) {
+	if (PartInstance* primaryPart = getPrimaryPartSetByUser()) {
 		const CoordinateFrame oldCFrame = primaryPart->getCoordinateFrame();
-
-		if(!newCFrame.rotation.isOrthonormal())
-		{
+		if(!newCFrame.rotation.isOrthonormal()) {
 			newCFrame.rotation.orthonormalize();
 		}
-
 		if (oldCFrame == newCFrame) // no reason to do this if it is the same
 		{
 			return;
 		}
-
 		CoordinateFrame deltaCFrame;
 		deltaCFrame.translation = newCFrame.translation - oldCFrame.translation;
 		deltaCFrame.rotation = newCFrame.rotation * oldCFrame.rotation.transpose();
-
 		const CoordinateFrame rotationCoord(deltaCFrame.rotation,Vector3::zero());
 		visitDescendants(boost::bind(&setCFramePart, _1, boost::ref(rotationCoord), boost::ref(deltaCFrame.translation), boost::ref(newCFrame.translation), primaryPart));
-
-		// update primary part separately, since it may not be a descendant of this model
 		setCFramePart(shared_from(primaryPart),rotationCoord,deltaCFrame.translation, newCFrame.translation, NULL);
 	}
-	else
-	{
+	else {
 		throw std::runtime_error("Model:SetPrimaryCFrame() failed because no PrimaryPart has been set, or the PrimaryPart no longer exists. Please set Model.PrimaryPart before using this.");
 	}
 }
-
-
-static void rotateModelPart(shared_ptr<Instance> instance, const CoordinateFrame* rotCF, const Vector3* offsetFromOrigin)
-{
+static void rotateModelPart(shared_ptr<Instance> instance, const CoordinateFrame* rotCF, const Vector3* offsetFromOrigin) {
 	if (PartInstance* part = Instance::fastDynamicCast<PartInstance>(instance.get())){
 		CoordinateFrame cframe = part->getCoordinateFrame();
 		cframe.translation -= (*offsetFromOrigin);	// move centroid to origin
@@ -185,128 +130,85 @@ static void rotateModelPart(shared_ptr<Instance> instance, const CoordinateFrame
 		part->setCoordinateFrame(cframe);
 	}
 }
-
 // STUB: PLAYER 0x006d47e0
 // STUB: STUDIO 0x00819a70
-void ModelInstance::setPrimaryPartSetByUser(PartInstance* set)
-{
+void ModelInstance::setPrimaryPartSetByUser(PartInstance* set) {
 	if (set == getPrimaryPartSetByUser())
 		return;
-
 	primaryPartSetByUser = shared_from(set);
 	setExtentsDirty();
 	raiseChanged(desc_primaryPartSetByUserProp);
 }
-
-PartInstance* ModelInstance::getPrimaryPartSetByUser() const 
-{
+PartInstance* ModelInstance::getPrimaryPartSetByUser() const {
 	return primaryPartSetByUser.lock().get();
 }
-
-
 // STUB: PLAYER 0x006d35f0
 // STUB: STUDIO 0x00818870
-void ModelInstance::setExtentsDirty()
-{
-	{
+void ModelInstance::setExtentsDirty() { {
 		needsCFrameRecalc = true;
 		needsSizeRecalc = true;
 	}
-	
-
 	Instance* parent = getParent();
-	while(parent)
-	{
-		if(ModelInstance* model = fastDynamicCast<ModelInstance>(parent))
-		{
+	while(parent) {
+		if(ModelInstance* model = fastDynamicCast<ModelInstance>(parent)) {
 			model->setExtentsDirty();
 			break;
 		}
 		parent = parent->getParent();
 	}
 }
-
-
 // STUB: PLAYER 0x006d3640
 // STUB: STUDIO 0x008188c0
-void ModelInstance::onChildAdded(Instance* child)
-{
-	if (dynamic_cast<IModelModifier*>(child))
-	{
+void ModelInstance::onChildAdded(Instance* child) {
+	if (dynamic_cast<IModelModifier*>(child)) {
 		RBXASSERT_IF_VALIDATING(std::find(modelModifiers.begin(), modelModifiers.end(), child) == modelModifiers.end());
 		modelModifiers.push_back(child);
 	}
-
 	setExtentsDirty();
 }
-
-
 // STUB: PLAYER 0x006d36d0
 // STUB: STUDIO 0x00818950
-void ModelInstance::onChildRemoving(Instance* child)
-{
-	if (dynamic_cast<IModelModifier*>(child))
-	{
+void ModelInstance::onChildRemoving(Instance* child) {
+	if (dynamic_cast<IModelModifier*>(child)) {
 		std::vector<Instance*>::iterator it = std::find(modelModifiers.begin(), modelModifiers.end(), child);
 		RBXASSERT(it != modelModifiers.end());
 		modelModifiers.erase(it);
 	}
-
 	setExtentsDirty();
 }
-
 // FUNCTION: PLAYER 0x006d3790
 // FUNCTION: STUDIO 0x00818a10
-void ModelInstance::onChildChanged(Instance* instance, const PropertyChanged& event)
-{
+void ModelInstance::onChildChanged(Instance* instance, const PropertyChanged& event) {
 	setExtentsDirty();
-
 	Super::onChildChanged(instance, event);
 }
-
-void ModelInstance::dirtyAll() 
-{
+void ModelInstance::dirtyAll() {
 	computedPrimaryPart = NULL;
 }
-
-
-bool ModelInstance::askSetParent(const Instance* instance) const
-{
+bool ModelInstance::askSetParent(const Instance* instance) const {
 	return Instance::fastDynamicCast<ModelInstance>(instance)!=NULL;
 }
-
 // STUB: PLAYER 0x006d1bb0
 // STUB: STUDIO 0x00817360
-void ModelInstance::onDescendantAdded(Instance* instance)
-{
+void ModelInstance::onDescendantAdded(Instance* instance) {
 	Super::onDescendantAdded(instance);
 	dirtyAll();
-
 	this->shouldRenderSetDirty();		// does adding an instance ever change whether we should render?
 }
-
 // STUB: PLAYER 0x006d2490
 // STUB: STUDIO 0x00817af0
-void ModelInstance::onDescendantRemoving(const shared_ptr<Instance>& instance)
-{
+void ModelInstance::onDescendantRemoving(const shared_ptr<Instance>& instance) {
 	if (primaryPartSetByUser.lock().get() == instance.get()) {
 		setPrimaryPartSetByUser(NULL);
 		modelInPrimary = CoordinateFrame();
 	}
-
 	dirtyAll(); // Note: when this is called (descendants added or removed), modelInPrimary might be invalidated if we are using a computedPrimaryPart
-
 	this->shouldRenderSetDirty();
-
 	Super::onDescendantRemoving(instance);
 }
-
-
 // STUB: PLAYER 0x006d48b0
 // STUB: STUDIO 0x00819b40
-PartInstance* ModelInstance::getPrimaryPart() 
-{
-	// Clean up here bad primaryPart set by user on the case of legacy read
+PartInstance* ModelInstance::getPrimaryPart() {
 	if (primaryPartSetByUser.lock().get()) {
 		if (!primaryPartSetByUser.lock()->isDescendantOf(this)) {
 			RBXASSERT(0);					// just want to see this happening
@@ -328,7 +230,6 @@ PartInstance* ModelInstance::getPrimaryPart()
 	}
 }
 
-
 void VisitModelDescendants(shared_ptr<RBX::Instance> instance, PartInstance** biggestPart, float* biggestSize)
 {
 	if (PartInstance* descendantPart = Instance::fastDynamicCast<PartInstance>(instance.get())) {
@@ -339,7 +240,6 @@ void VisitModelDescendants(shared_ptr<RBX::Instance> instance, PartInstance** bi
 		}
 	}
 }
-
 // STUB: PLAYER 0x006d3880
 // STUB: STUDIO 0x00818b00
 void ModelInstance::computePrimaryPart()
@@ -436,19 +336,31 @@ bool ModelInstance::hitTestImpl(const class RBX::RbxRay& worldRay, Vector3& worl
 	return bool();
 }
 
+static bool isTopLevelPVInstance(const Instance* instance)
+{
+	const Instance* parent = instance->getParent();
+	return dynamic_cast<const PVInstance*>(parent) == NULL || instance->getTypedRoot<PVInstance>() == parent;
+}
+
+static void renderCoordinateFrame(PVInstance* instance, Adorn* adorn)
+{
+	adorn->setObjectToWorldMatrix(instance->getLocation());
+	adorn->axes(Color3::red(), Color3::green(), Color3::blue(), 10.0f);
+}
+
 // STUB: PLAYER 0x006d21c0
 // STUB: STUDIO 0x00817880
 bool ModelInstance::shouldRender3dAdorn() const
 {
-	STUB(0x7d00003d);
-	return bool();
+	return showModelCoordinateFrames && isTopLevelPVInstance(this);
 }
 
 // STUB: PLAYER 0x006d2210
 // STUB: STUDIO 0x008178d0
 void ModelInstance::render3dAdorn(Adorn* adorn) 
 {
-	STUB(0x7d00003c);
+	if (ModelInstance::showModelCoordinateFrames && isTopLevelPVInstance(this))
+		renderCoordinateFrame(this, adorn);
 }
 
 

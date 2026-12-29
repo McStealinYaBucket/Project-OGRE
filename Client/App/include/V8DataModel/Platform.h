@@ -14,7 +14,6 @@ namespace RBX {
 
 class Humanoid;
 class Motor6D;
-
 template<class Base>
 class PlatformImpl : public ActionStation<Base>
 {
@@ -23,8 +22,6 @@ class PlatformImpl : public ActionStation<Base>
 		// "Backend" connections
 		rbx::signals::scoped_connection platformTouched;
 		rbx::signals::scoped_connection humanoidDonePlatformStanding;		
-
-
 		void onEvent_platformTouched(shared_ptr<Instance> other) {
 			if (Humanoid* h = Humanoid::humanoidFromBodyPart(other.get())) {
 				if (PartInstance* torso = h->getTorsoSlow()) {

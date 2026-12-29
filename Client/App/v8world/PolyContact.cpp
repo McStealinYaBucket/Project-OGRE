@@ -1,5 +1,4 @@
 /* PolyContact.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
-/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 #include "decomp.h"
 #include "V8World/PolyContact.h"
@@ -38,11 +37,8 @@ void PolyContact::deleteConnectors(ConnectorArray& deleteConnectors)
 		RBXASSERT(!deleteConnectors[i]->isInKernel());
 		delete deleteConnectors[i];
 	}
-
 	deleteConnectors.fastClear();
 }
-
-
 void PolyContact::removeAllConnectorsFromKernel()
 {
 	Kernel* kernel = NULL;
@@ -53,7 +49,6 @@ void PolyContact::removeAllConnectorsFromKernel()
 		}
 	}
 }
-
 void PolyContact::putAllConnectorsInKernel()
 {
 	Kernel* kernel = NULL;
@@ -65,7 +60,6 @@ void PolyContact::putAllConnectorsInKernel()
 		}
 	}
 }
-
 // STUB: PLAYER 0x009a5940
 // STUB: STUDIO 0x00a5d3f0
 bool PolyContact::stepContact() 
@@ -82,7 +76,6 @@ bool PolyContact::stepContact()
 		return false;
 	}
 }
-
 // STUB: PLAYER 0x009a5c00
 // STUB: STUDIO 0x00a5d6b0
 bool PolyContact::computeIsColliding(float overlapIgnored)
@@ -98,24 +91,20 @@ bool PolyContact::computeIsColliding(float overlapIgnored)
 	}
 	return false;
 }
-
 // STUB: PLAYER 0x009a5b20
 // STUB: STUDIO 0x00a5d5d0
 void PolyContact::updateClosestFeatures()
 {
 	ConnectorArray newConnectors;
-
 	findClosestFeatures(newConnectors);
-
 	matchClosestFeatures(newConnectors);	// new Connectors is now the deal!
-
-	RBXASSERT(newConnectors.size() <= 10);
+	RBXASSERT(newConnectors.size() <= 8);
 
 	deleteConnectors(polyConnectors);		// any remaining not matched
 
 	polyConnectors = newConnectors;			// transfer over the pointers
 
-	RBXASSERT(polyConnectors.size() <= 10);
+	RBXASSERT(polyConnectors.size() <= 8);
 }
 
 // STUB: PLAYER 0x009a55a0

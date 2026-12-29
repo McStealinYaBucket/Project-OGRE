@@ -8,6 +8,7 @@
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "V8DataModel/value.h"
 
 namespace RBX {
 
@@ -15,6 +16,7 @@ namespace RBX {
 
 	class StringValue
 		: public DescribedCreatable<StringValue, Instance, sStringValue>
+		, public IValue
 	{
 		typedef DescribedCreatable<StringValue, Instance, sStringValue> Super;
 		static const std::string defaultValue;

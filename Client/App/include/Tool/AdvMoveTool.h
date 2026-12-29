@@ -53,7 +53,7 @@ namespace RBX {
 
     protected:
 
-        virtual bool getLocalSpaceMode() const;
+        bool getLocalSpaceMode() const;
 		virtual bool getOverHandle(const UIEvent& uiEvent, Vector3& hitPointWorld, NormalId& normalId) const;
 
 		bool getExtents(Extents& extents) const;	

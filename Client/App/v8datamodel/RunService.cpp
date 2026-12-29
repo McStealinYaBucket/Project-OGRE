@@ -300,14 +300,14 @@ static Reflection::BoundFuncDesc<RunService, void()> func_Stop(&RunService::stop
 // STUB: STUDIO 0x004d5280
 void RunService::run_reflected()
 {
-	STUB(0x4d5280);
+	setRunState(RS_RUNNING);
 }
 
 // STUB: PLAYER 0x0072dbd0
 // STUB: STUDIO 0x004a0c30
 void RunService::pause_reflected()
 {
-	STUB(0x4a0c30);
+	setRunState(RS_PAUSED);
 }
 
 void RunService::reset()

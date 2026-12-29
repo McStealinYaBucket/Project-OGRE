@@ -12,7 +12,7 @@
 #include "util/ScopedAssign.h"
 #include "v8datamodel/datamodel.h"
 #include "v8datamodel/changehistory.h"
-#include "reflection/Property.h"
+#include "reflection/property.h"
 #include "V8DataModel/Script.h"
 
 // Qt Headers

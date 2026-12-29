@@ -36,6 +36,7 @@ namespace RBX {
 		: public DescribedCreatable<ModelInstance, PVInstance, sModel>
 		, public IAdornable
 		, public CameraSubject
+		, public Selectable
 		, public Diagnostics::Countable<ModelInstance>
 	{
 	private:

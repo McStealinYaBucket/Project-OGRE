@@ -32,6 +32,7 @@ namespace RBX {
 		: public INamed
 		, public IAdornable
 		, public boost::enable_shared_from_this<MouseCommand>
+		, public Creatable<MouseCommand>
 	{
 		/*
 			MouseCommand has a "captured()" state indicating that it

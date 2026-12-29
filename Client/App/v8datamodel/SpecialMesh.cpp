@@ -47,10 +47,14 @@ void SpecialShape::setMeshType(MeshType value)
 	}
 }
 
-//- void SpecialShape::setMeshId(const MeshId& value)
-//- {
-//- STUB(0x7d000124);
-//- }
+void SpecialShape::setMeshId(const MeshId& value)
+{
+	if (meshId!=value)
+	{
+		Super::setMeshId(value);
+		setMeshType(SpecialShape::FILE_MESH);
+	}
+}
 
 
 // FUNCTION: PLAYER 0x00744610

@@ -15,7 +15,7 @@ namespace RBX { namespace Scripting {
 	extern const char* const sScriptDebugger;
 
 	class ScriptDebugger
-		: public DescribedCreatable<ScriptDebugger, Instance, sScriptDebugger>
+		: public DescribedCreatable<ScriptDebugger, Instance, sScriptDebugger, Reflection::ClassDescriptor::PERSISTENT_HIDDEN, (Security::Permissions)2>
 	{
 	public:
 		ScriptDebugger() {}

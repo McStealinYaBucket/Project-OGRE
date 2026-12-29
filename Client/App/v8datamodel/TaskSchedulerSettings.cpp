@@ -37,6 +37,14 @@ DECOMP_SIZE_ASSERT(RBX::TaskSchedulerSettings, 0x68);
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8DataModel/DataModelJob.h"
 #include "rbx/TaskScheduler.Job.h"
+#include "rbx/TaskScheduler.h"
+#include "FastLog.h"
+
+FASTFLAGVARIABLE(DisableThreadCountSetting, false)
+
+// Always set (STUDIO 0x00ec1dc0): these settings read as ever but no longer change anything.
+static const volatile bool isTaskSchedulerLocked = true;
+
 namespace RBX {
 static Reflection::PropDescriptor<TaskSchedulerSettings, int> prop_ThreadPoolSize("ThreadPoolSize", "Diagnostics", &TaskSchedulerSettings::threadPoolSize, NULL);
 static Reflection::PropDescriptor<TaskSchedulerSettings, double> prop_threadAffinity("ThreadAffinity", "Diagnostics", &TaskSchedulerSettings::threadAffinity, NULL);
@@ -58,7 +66,6 @@ static Reflection::PropDescriptor<TaskSchedulerSettings, double> prop_ThrottledJ
 // STUB: STUDIO 0x007742c0
 int TaskSchedulerSettings::threadPoolSize() const
 {
-	STUB(0x7742c0);
 	return TaskScheduler::singleton().threadPoolSize();
 }
 
@@ -66,7 +73,6 @@ int TaskSchedulerSettings::threadPoolSize() const
 // STUB: STUDIO 0x007742e0
 double TaskSchedulerSettings::threadAffinity() const
 {
-	STUB(0x7742e0);
 	return TaskScheduler::singleton().threadAffinity();
 }
 
@@ -74,7 +80,6 @@ double TaskSchedulerSettings::threadAffinity() const
 // STUB: STUDIO 0x007742f0
 double TaskSchedulerSettings::numSleepingJobs() const
 {
-	STUB(0x7742f0);
 	return TaskScheduler::singleton().numSleepingJobs();
 }
 
@@ -82,7 +87,6 @@ double TaskSchedulerSettings::numSleepingJobs() const
 // STUB: STUDIO 0x00774300
 double TaskSchedulerSettings::numWaitingJobs() const
 {
-	STUB(0x774300);
 	return TaskScheduler::singleton().numWaitingJobs();
 }
 
@@ -90,7 +94,6 @@ double TaskSchedulerSettings::numWaitingJobs() const
 // STUB: STUDIO 0x00774310
 double TaskSchedulerSettings::numRunningJobs() const
 {
-	STUB(0x774310);
 	return TaskScheduler::singleton().numRunningJobs();
 }
 
@@ -98,7 +101,6 @@ double TaskSchedulerSettings::numRunningJobs() const
 // STUB: STUDIO 0x00775130
 double TaskSchedulerSettings::schedulerRate() const
 {
-	STUB(0x775130);
 	return TaskScheduler::singleton().schedulerRate();
 }
 
@@ -106,7 +108,6 @@ double TaskSchedulerSettings::schedulerRate() const
 // STUB: STUDIO 0x00773630
 double TaskSchedulerSettings::schedulerDutyCyclePerThread() const
 {
-	STUB(0x773630);
 	return TaskScheduler::singleton().getSchedulerDutyCyclePerThread();
 }
 
@@ -127,14 +128,20 @@ RBX::TaskScheduler::ThreadPoolConfig TaskSchedulerSettings::getThreadPoolConfig(
 // STUB: STUDIO 0x00773720
 void TaskSchedulerSettings::setThreadPoolConfig(RBX::TaskScheduler::ThreadPoolConfig value)
 {
-	STUB(0x773720);
+	if (FFlag::DisableThreadCountSetting)
+		return;
+	TaskScheduler::singleton().setThreadCount(value);
+	if (m_unk0x64 != value)
+	{
+		m_unk0x64 = value;
+		raisePropertyChanged(prop_ThreadPool);
+	}
 }
 
 // STUB: PLAYER 0x0066ee10
 // STUB: STUDIO 0x00773760
 void TaskSchedulerSettings::setThreadShare(double arg1, int arg2)
 {
-	STUB(0x773760);
 }
 
 // FUNCTION: PLAYER 0x00658c00
@@ -148,7 +155,13 @@ RBX::TaskScheduler::PriorityMethod TaskSchedulerSettings::getPriorityMethod() co
 // STUB: STUDIO 0x007737b0
 void TaskSchedulerSettings::setPriorityMethod(RBX::TaskScheduler::PriorityMethod value)
 {
-	STUB(0x7737b0);
+	if (isTaskSchedulerLocked)
+		return;
+	if (TaskScheduler::priorityMethod != value)
+	{
+		TaskScheduler::priorityMethod = value;
+		raisePropertyChanged(prop_PriorityMethod);
+	}
 }
 
 // FUNCTION: PLAYER 0x00658c10
@@ -162,7 +175,13 @@ RBX::TaskScheduler::Job::SleepAdjustMethod TaskSchedulerSettings::getSleepAdjust
 // STUB: STUDIO 0x007737e0
 void TaskSchedulerSettings::setSleepAdjustMethod(RBX::TaskScheduler::Job::SleepAdjustMethod value)
 {
-	STUB(0x7737e0);
+	if (isTaskSchedulerLocked)
+		return;
+	if (TaskScheduler::Job::sleepAdjustMethod != value)
+	{
+		TaskScheduler::Job::sleepAdjustMethod = value;
+		raisePropertyChanged(prop_SleepAdjustMethod);
+	}
 }
 
 // FUNCTION: PLAYER 0x00658c20
@@ -176,7 +195,13 @@ RBX::DataModelArbiter::ConcurrencyModel TaskSchedulerSettings::getConcurrencyMod
 // STUB: STUDIO 0x00773810
 void TaskSchedulerSettings::setConcurrencyModel(RBX::DataModelArbiter::ConcurrencyModel value)
 {
-	STUB(0x773810);
+	if (isTaskSchedulerLocked)
+		return;
+	if (DataModelArbiter::concurrencyModel != value)
+	{
+		DataModelArbiter::concurrencyModel = value;
+		raisePropertyChanged(prop_ConcurrencyModel);
+	}
 }
 
 // FUNCTION: PLAYER 0x00658be0
@@ -204,6 +229,7 @@ double TaskSchedulerSettings::getThrottledJobSleepTime() const
 // STUB: STUDIO 0x00773790
 void TaskSchedulerSettings::setThrottledJobSleepTime(double value)
 {
-	STUB(0x773790);
+	if (!isTaskSchedulerLocked)
+		TaskScheduler::Job::throttledSleepTime = value;
 }
 }

@@ -196,6 +196,8 @@ RobloxMainWindow* RobloxMainWindow::get(QObject* context)
 	return static_cast<RobloxMainWindow*>(context);
 }
 
+eBuildMode RobloxMainWindow::m_BuildMode = BM_ADVANCED;
+
 RobloxMainWindow::RobloxMainWindow(const QMap<QString, QString> argMap)
 : QMainWindow()
 , m_pSettingsDialog(NULL)
@@ -212,7 +214,6 @@ RobloxMainWindow::RobloxMainWindow(const QMap<QString, QString> argMap)
 , m_pPublishedProjectsWebDialog(NULL)
 , m_isRibbon(false)
 , m_fileOpenHandled(false)
-, m_BuildMode(BM_ADVANCED)
 , m_IgnoreCloudEditDisconnect(false)
 {
 	try
@@ -637,7 +638,6 @@ void RobloxMainWindow::handleCommandLineOptions()
 
 		if (pIDEDoc && pIDEDoc->getDataModel())
 		{
-			pIDEDoc->initServerAudioBehavior();
 		}
 	}
 
@@ -698,7 +698,6 @@ bool RobloxMainWindow::eventFilter(QObject* watched,QEvent* evt)
 		{
 			if (RobloxIDEDoc* ide = dynamic_cast<RobloxIDEDoc*>(playDoc))
 			{
-				ide->setMuteAllSounds(!QApplication::activeWindow());
 				if (QAction* audioToggleWidget = findChild<QAction*>("audioToggleAction"))
 				{
 					audioToggleWidget->setChecked(!QApplication::activeWindow());
@@ -991,7 +990,7 @@ void RobloxMainWindow::fileOpen()
 		this, 
 		tr("Open Roblox File"), 
 		m_LastDirectory, 
-		tr(RobloxIDEDoc::getOpenFileFilters()));
+		tr("Roblox Place Files (*.rbxl *.rbxlx)"));
 
 	if (fileName.isEmpty())
 		return;
@@ -1008,7 +1007,7 @@ void RobloxMainWindow::fileOpenRecentSaves()
 		this, 
 		tr("Open Roblox File"), 
 		AuthoringSettings::singleton().recentSavesDir.absolutePath(), 
-		tr(RobloxIDEDoc::getOpenFileFilters()));
+		tr("Roblox Place Files (*.rbxl *.rbxlx)"));
 
 	if (fileName.isEmpty())
 		return;
@@ -1093,7 +1092,7 @@ bool RobloxMainWindow::fileSaveAs(IRobloxDoc *pDoc)
 		if( !fileName.isEmpty() && verifyFilePermissions(fileName) && pDoc->saveAs(fileName))
 		{
             setCurrentDirectory(fileName);
-            RobloxDocManager::Instance().setDocTitle(*pDoc,pDoc->displayName(),pDoc->titleTooltip(),pDoc->titleIcon());
+            RobloxDocManager::Instance().setDocTitle(*pDoc,pDoc->displayName(),pDoc->fileName());
             updateRecentFile(fileName);
 
             m_AutoSaveAccum = 0;
@@ -2173,8 +2172,7 @@ bool RobloxMainWindow::handleFileOpen(const QString &fileName, IRobloxDoc::RBXDo
 
     if ( fileToOpen.isEmpty() && type == IRobloxDoc::IDE && script.isEmpty())
     {
-		RobloxIDEDoc* idedoc = static_cast<RobloxIDEDoc*>(newDoc);
-		idedoc->initializeNewPlace();
+		static_cast<RobloxIDEDoc*>(newDoc)->initializeNewPlace();
     }
 
 
@@ -2292,7 +2290,7 @@ void RobloxMainWindow::updateWindowTitle()
         setWindowTitle(sWindow_Title);
     else
     {
-		setWindowTitle(pDoc->windowTitle() + " - " + QString(sWindow_Title));
+		setWindowTitle(pDoc->displayName() + " - " + QString(sWindow_Title));
     }
 }
 
@@ -2526,7 +2524,7 @@ void RobloxMainWindow::notifyCloudEditConnectionClosed()
 	RobloxIDEDoc* ideDoc = RobloxDocManager::Instance().getPlayDoc();
 	if (ideDoc && !m_IgnoreCloudEditDisconnect)
 	{
-		QString script = ideDoc->initializationScript();
+		QString script;
 		QtUtilities::RBXMessageBox notificationDialog;
 		notificationDialog.setIcon(QMessageBox::Warning);
 		{

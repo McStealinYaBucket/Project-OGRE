@@ -75,7 +75,6 @@ namespace RBX {
 
 
 
-
 		// Pushed by ScriptContext::version (0x18E942, section 249).
 		// 2016-carry ("?" default); the RobloxVersion property queues
 		static std::string robloxVersion;

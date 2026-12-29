@@ -29,7 +29,6 @@ LOGGROUP(ISteppedLifetime)
 #include "V8DataModel/HumanoidController.h"
 #include "V8DataModel/VehicleController.h"
 #include "decomp.h"
-// Reflection descriptors, from the 2013 initializers
 namespace RBX {
 static Reflection::BoundFuncDesc<Controller, void(RBX::Controller::Button, std::string)> func_BindButton(&Controller::bindButton, "BindButton", "button", "caption", Security::None);
 static Reflection::BoundFuncDesc<Controller, void(RBX::Controller::Button, std::string)> dep_bindButton(&Controller::bindButton_2013, "bindButton", "button", "caption", Security::None, Reflection::Descriptor::Attributes::deprecated(func_BindButton));
@@ -66,7 +65,6 @@ bool RBX::StringConverter<Controller::Button>::convertToValue(const std::string&
 	}
 	return false;
 }
-///////////////////////////////////////////////////////////////////////////////////////////////////
 // STUB: PLAYER 0x006e8360
 // STUB: STUDIO 0x00815330
 const UserInputBase* Controller::getHardwareDevice() const
@@ -286,6 +284,102 @@ void Controller::onAncestorChanged(const AncestorChanged& uiEvent)
 VehicleController::VehicleController()
 {}
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // STUB: PLAYER 0x006e6110
 // STUB: STUDIO 0x00813c30
 void VehicleController::setVehicleSeat(VehicleSeat* value)
@@ -316,17 +410,12 @@ void VehicleController::onSteppedTouchInput(shared_ptr<VehicleSeat> seat)
     Humanoid* localHumanoid = seat->getLocalHumanoid();
     if(!localHumanoid)
         return;
-    
     seat->setThrottle(0);
     seat->setSteer(0);
-    
     UserInputService* userInputService = ServiceProvider::find<UserInputService>(this);
-    
-    
     // todo: remove getWalkDirection call when everything uses moveDirection
     Vector3 moveDirection = localHumanoid->getWalkDirection();
     Vector2 movementVector = Vector2::zero();
-    
     if (moveDirection != Vector3::zero())
     {
         movementVector = userInputService->getInputWalkDirection();
@@ -337,7 +426,6 @@ void VehicleController::onSteppedTouchInput(shared_ptr<VehicleSeat> seat)
         moveDirection = localHumanoid->getRawMovementVector();
         movementVector = Vector2(moveDirection.x,moveDirection.z);
     }
-    
     if(moveDirection != Vector3::zero())
     {
         if( UserInputService* userInputService = ServiceProvider::find<UserInputService>(this) )
@@ -346,20 +434,16 @@ void VehicleController::onSteppedTouchInput(shared_ptr<VehicleSeat> seat)
                 seat->setThrottle(-1);
             else if( movementVector.y < 0 )
                 seat->setThrottle(1);
-            
             float steerTolerance = TOUCH_LEFT_RIGHT_STEER_MIN;
             if(userInputService->getTouchEnabled())
                 steerTolerance *= 4;
-            
             if( movementVector.x < -steerTolerance)
                 seat->setSteer(-1);
             else if( movementVector.x > steerTolerance)
                 seat->setSteer(1);
-
         }
     }
 }
-
 // STUB: PLAYER 0x006e8e50
 // STUB: STUDIO 0x00815e50
 void VehicleController::onStepped(const Stepped& uiEvent)

@@ -11,7 +11,7 @@ namespace RBX {
 
 	extern const char* const sMarketplaceService;
 	class MarketplaceService
-		: public DescribedCreatable<MarketplaceService, Instance, sMarketplaceService, Reflection::ClassDescriptor::INTERNAL>
+		: public DescribedCreatable<MarketplaceService, Instance, sMarketplaceService, Reflection::ClassDescriptor::RUNTIME>
 		, public Service
 	{
 		std::string devProductInfoUrl;
@@ -60,7 +60,7 @@ namespace RBX {
 			std::string receiptId, int currencyType, int currencySpent, shared_ptr<const Reflection::Tuple> result);
 
 	private:
-		typedef DescribedCreatable<MarketplaceService, Instance, sMarketplaceService, Reflection::ClassDescriptor::INTERNAL> Super;
+		typedef DescribedCreatable<MarketplaceService, Instance, sMarketplaceService, Reflection::ClassDescriptor::RUNTIME> Super;
 
 	protected:
 		void onServiceProvider(ServiceProvider* oldSp, ServiceProvider* newSp);

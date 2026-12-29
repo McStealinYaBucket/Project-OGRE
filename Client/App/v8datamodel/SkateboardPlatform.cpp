@@ -87,8 +87,7 @@ SkateboardPlatform::SkateboardPlatform()
 }
 // STUB: PLAYER 0x009336d0
 // STUB: STUDIO 0x0095b940
-SkateboardPlatform::~SkateboardPlatform() 
-{
+SkateboardPlatform::~SkateboardPlatform() {
 	RBXASSERT(world == NULL);
 	RBXASSERT(Edge::getPrimitive(0) == NULL);
 	RBXASSERT(Edge::getPrimitive(1) == NULL);
@@ -241,28 +240,20 @@ Body* SkateboardPlatform::getEngineBody()
 	Primitive* myPrim = getPartPrimitive();
 	return myPrim->getBody()->getRoot();
 }
-
-
 static const float minStopVelocity = 0.1f;
 static const float deltaTurnRate = 0.002f;
 static const float minTurnRate = 0.005f;	// 
 static const float maxTurnRate = 1.0f;
-
-
 bool SkateboardPlatform::isFullyGrounded()
 {
 	return numWheelsGrounded == wheels.size();
 }
-
-
 void SkateboardPlatform::countGroundedWheels()
 {
 	const CoordinateFrame& boardCFrame = getCoordinateFrame();
-
 	// check if grounded
 	Vector3 downforceDir = boardCFrame.normalToWorldSpace(Vector3::unitY() * -1.0f);
 	GeometryService *geom = ServiceProvider::create<GeometryService>(humanoid);
-
 	numWheelsGrounded = 0;
 	if(humanoid && geom)
 	{
@@ -283,7 +274,6 @@ void SkateboardPlatform::countGroundedWheels()
 		}
 	}
 }
-
 // STUB: PLAYER 0x00936770
 // STUB: STUDIO 0x0095eb40
 bool SkateboardPlatform::stepUi(double distributedGameTime)
@@ -291,10 +281,8 @@ bool SkateboardPlatform::stepUi(double distributedGameTime)
 	if ((throttle != 0) || (steer != 0)) {	
 		world->ticklePrimitive(getPartPrimitive(), true);
 	}
-
 	loadWheels();
 	countGroundedWheels();
-
 	///////////////// simple set state here to get started
 	if (getControllingHumanoid())
 	{
@@ -318,7 +306,6 @@ bool SkateboardPlatform::stepUi(double distributedGameTime)
 			setMoveState(AIR_FREE);
 		}
 	}
-
 	motor6D = findPlatformMotor6D();
 	if (motor6D) {
 		RBXASSERT(humanoidFromMotor6D(motor6D) == this->humanoid);

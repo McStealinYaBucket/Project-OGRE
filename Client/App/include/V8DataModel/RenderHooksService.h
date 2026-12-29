@@ -14,6 +14,32 @@ namespace RBX {
 
 	extern const char* const sRenderHooksService;
 
+	// The renderer registers these two; every hook is skipped while they are NULL.
+	class RBXInterface IRenderWindowHooks
+	{
+	public:
+		virtual void resizeWindow(int cx, int cy) = 0;		// vtable+0x00
+	};
+
+	class RBXInterface IRenderHooks
+	{
+	public:
+		virtual void captureMetrics(struct RenderMetrics& metrics) = 0;	// vtable+0x00
+		virtual void enableAdorns(bool enable) = 0;		// vtable+0x04
+		virtual void printScene() = 0;						// vtable+0x08
+	};
+
+	struct RenderMetrics
+	{
+		double presentTime;		// 0x00
+		double renderAve;		// 0x08
+		double deltaAve;		// 0x10
+		double gpuDelay;		// 0x18
+		double renderConfMin;	// 0x20
+		double renderConfMax;	// 0x28
+		double renderStd;		// 0x30
+	};
+
 	class RenderHooksService
 		: public DescribedNonCreatable<RenderHooksService, Instance, sRenderHooksService>
 		, public Service
@@ -21,7 +47,13 @@ namespace RBX {
 	public:
 		RenderHooksService();
 	private:
-		char unk_64[0x54];	// 2013 size 0xb8 (create<RenderHooksService>, PLAYER 0x636170, STUDIO 0x7564e0); fields not decompiled
+		IRenderWindowHooks* windowHooks;			// 0x64
+		IRenderHooks* renderHooks;					// 0x68
+		RenderMetrics metrics;						// 0x70
+	public:
+		rbx::signal<void()> reloadShadersSignal;	// 0xa8
+		rbx::signal<void(int)> enableQueueSignal;	// 0xac
+		rbx::signal<void(int)> disableQueueSignal;	// 0xb0
 
 	public:
 		void reloadShaders();

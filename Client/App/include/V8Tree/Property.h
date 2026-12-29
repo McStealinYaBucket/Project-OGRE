@@ -8,7 +8,7 @@
    "Control"). */
 #pragma once
 
-#include "Reflection/Property.h"
+#include "reflection/property.h"
 #include "V8Xml/Reference.h"
 #include "V8Xml/XmlElement.h"
 #include "Util/Object.h"

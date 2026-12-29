@@ -23,3 +23,13 @@ namespace RBX {
 // STUB: STUDIO 0x00856d80
 NotificationBox::NotificationBox() {}
 }
+
+#include "decomp.h"
+
+namespace RBX {
+	// Reached through the HeartbeatInstance vftable, STUDIO 0x00857000.
+	void NotificationBox::onHeartbeat(const Heartbeat& event)
+	{
+		STUB(0x00857000);
+	}
+}

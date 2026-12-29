@@ -9,6 +9,7 @@
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "Gui/RelativePanel.h"
 #include "V8Tree/Service.h"
 
 namespace RBX {
@@ -16,13 +17,12 @@ namespace RBX {
 	extern const char* const sLocalBackpack;
 
 	class LocalBackpack
-		: public DescribedCreatable<LocalBackpack, Instance, sLocalBackpack>
+		: public DescribedNonCreatable<LocalBackpack, RelativePanel, sLocalBackpack, Reflection::ClassDescriptor::INTERNAL>
 		, public Service
 	{
 	public:
 		LocalBackpack();
-	private:
-		char unk_64[0x38];	// 2013 size 0x9c (create<LocalBackpack>, PLAYER 0x635f70, STUDIO 0x756360); fields not decompiled
+		//	// 2013 size 0x9c (create<LocalBackpack>, PLAYER 0x635f70, STUDIO 0x756360); fields not decompiled
 
 	public:
 		void setOldSchoolBackpack(bool arg1);

@@ -87,28 +87,22 @@ size_t Poly::closestSurfaceToPoint( const Vector3& pointInBody ) const
 }
 // STUB: PLAYER 0x008fa690
 // STUB: STUDIO 0x00a0f730
-Plane Poly::getPlaneFromSurface( const size_t surfaceId ) const 
-{
+Plane Poly::getPlaneFromSurface( const size_t surfaceId ) const {
     RBXASSERT( surfaceId != (size_t)-1 );
     return surfaceId != (size_t)-1 ? mesh->getFace(surfaceId)->plane() : Plane();
 }
-
 // STUB: PLAYER 0x008fa760
 // STUB: STUDIO 0x00a0f800
-Vector3 Poly::getSurfaceNormalInBody( const size_t surfaceId ) const 
-{
+Vector3 Poly::getSurfaceNormalInBody( const size_t surfaceId ) const {
     RBXASSERT( surfaceId != (size_t)-1 );
     return surfaceId != (size_t)-1 ? mesh->getFace(surfaceId)->normal() : Vector3(0, 0, 0);
 }
-
 // STUB: PLAYER 0x008fa7f0
 // STUB: STUDIO 0x00a0f890
-Vector3 Poly::getSurfaceVertInBody( const size_t surfaceId, const int vertId ) const 
-{
+Vector3 Poly::getSurfaceVertInBody( const size_t surfaceId, const int vertId ) const {
     RBXASSERT( surfaceId != (size_t)-1 );
 	return surfaceId != (size_t)-1 ? mesh->getFace(surfaceId)->getVertex(vertId)->getOffset() : Vector3(0, 0, 0);
 }
-
 // STUB: PLAYER 0x008fa8a0
 // STUB: STUDIO 0x00a0f940
 size_t Poly::getMostAlignedSurface( const Vector3& vecInWorld, const G3D::Matrix3& objectR ) const 
@@ -119,8 +113,7 @@ size_t Poly::getMostAlignedSurface( const Vector3& vecInWorld, const G3D::Matrix
 	for( size_t i = 0; i < mesh->numFaces(); i++ )
 	{
 		float currentDotProd = mesh->getFace(i)->normal().dot(vecInBody);
-		if( currentDotProd > maxDotProd )
-		{
+		if( currentDotProd > maxDotProd ) {
 			maxDotProd = currentDotProd;
 			faceId = i;
 		}
@@ -128,27 +121,21 @@ size_t Poly::getMostAlignedSurface( const Vector3& vecInWorld, const G3D::Matrix
     RBXASSERT( faceId != (size_t)-1 );
 	return faceId;
 }
-
 // STUB: PLAYER 0x008faa00
 // STUB: STUDIO 0x00a0faa0
-int Poly::getNumVertsInSurface( const size_t surfaceId ) const
-{
+int Poly::getNumVertsInSurface( const size_t surfaceId ) const {
     RBXASSERT( surfaceId != (size_t)-1 );
     return surfaceId != (size_t)-1 ? mesh->getFace(surfaceId)->numVertices() : 0;
 }
-
 // STUB: PLAYER 0x008faeb0
 // STUB: STUDIO 0x00a0ff50
-bool Poly::vertOverlapsFace( const Vector3& pointInBody, const size_t surfaceId ) const
-{
+bool Poly::vertOverlapsFace( const Vector3& pointInBody, const size_t surfaceId ) const {
    RBXASSERT( surfaceId != (size_t)-1 );
    return surfaceId != (size_t)-1 ? mesh->getFace(surfaceId)->pointInExtrusion(pointInBody) : false; 
 }
-
 // STUB: PLAYER 0x008faa70
 // STUB: STUDIO 0x00a0fb10
-CoordinateFrame Poly::getSurfaceCoordInBody( const size_t surfaceId ) const
-{
+CoordinateFrame Poly::getSurfaceCoordInBody( const size_t surfaceId ) const {
     RBXASSERT( surfaceId != (size_t)-1 );
     CoordinateFrame aCS;
     if( surfaceId == (size_t)-1 )
@@ -160,12 +147,10 @@ CoordinateFrame Poly::getSurfaceCoordInBody( const size_t surfaceId ) const
 
 	return aCS;
 }
-
 // STUB: PLAYER 0x008fafb0
 // STUB: STUDIO 0x00a10050
 std::vector<Vector3> Poly::polygonIntersectionWithFace( const std::vector<Vector3>& otherPolygonInBody, const size_t surfaceId ) const
 {
-
     RBXASSERT( surfaceId != (size_t)-1 );
     std::vector<Vector3> intersection3d;
     if( surfaceId == (size_t)-1 )

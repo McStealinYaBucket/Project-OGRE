@@ -100,15 +100,12 @@ bool Dragger::intersectingWorldOrOthers(	PartInstance& partInstance,
 	primitives.append(partInstance.getPartPrimitive());
 	return intersectingWorldOrOthers(primitives, contactManager, tolerance, bottomPlaneHeight);
 }
-
-
 bool Dragger::intersectingWorldOrOthers(const G3D::Array<Primitive*>& primitives, 
 										ContactManager& contactManager,
 										const float bottomPlaneHeight )
 {
 	return intersectingWorldOrOthers(primitives, contactManager, Tolerance::maxOverlapOrGap(), bottomPlaneHeight);
 }
-
 bool Dragger::intersectingGroundPlane(const G3D::Array<Primitive*>& primitives, 
 									  float yHeight)
 {
@@ -123,31 +120,22 @@ bool Dragger::intersectingGroundPlane(const G3D::Array<Primitive*>& primitives,
 	}
 	return false;
 }
-
-
 bool Dragger::intersectingWorldOrOthers(const G3D::Array<Primitive*>& primitives, 
 										ContactManager& contactManager,
 										const float tolerance,
 										const float bottomPlaneHeight )
 {
 	RBXASSERT(primitives.size() > 0);
-
 	return (	intersectingGroundPlane(primitives, bottomPlaneHeight)
 			||	contactManager.intersectingOthers(primitives, tolerance)
 			);
-
 }
-
-
-
-
 bool Dragger::movePrimitivesGoal(	const G3D::Array<Primitive*>& primitives,
 									const Vector3& goal, 
 									Vector3& movedSoFar,
                                     bool snapToWorld)
 {
 	Vector3 delta = goal - movedSoFar;
-    
     if (snapToWorld)
     {
         delta = DragUtilities::toGrid(delta);
@@ -156,17 +144,13 @@ bool Dragger::movePrimitivesGoal(	const G3D::Array<Primitive*>& primitives,
     {
         delta = DragUtilities::toLocalGrid(delta);
     }
-    
 	if (delta != Vector3::zero()) {
 		movePrimitives(primitives, delta, snapToWorld);
 		movedSoFar = goal;
         return true;
 	}
-    
     return false;
 }
-
-
 // STUB: PLAYER 0x008e0e90
 // STUB: STUDIO 0x009cc560
 void Dragger::movePrimitivesDelta(	const G3D::Array<Primitive*>& primitives, 
@@ -175,19 +159,15 @@ void Dragger::movePrimitivesDelta(	const G3D::Array<Primitive*>& primitives,
 {
 	//RBXASSERT(delta == DragUtilities::toGrid(delta));
 	RBXASSERT(delta != Vector3::zero());
-
 	movePrimitives(primitives, delta);
 	movedSoFar = DragUtilities::toGrid(movedSoFar + delta);
 	//movedSoFar = movedSoFar + delta;
 }
-
-
 void Dragger::movePrimitives(const G3D::Array<Primitive*>& primitives, 
 							 const Vector3& delta,
                              bool snapToWorld)
 {
 	RBXASSERT(primitives.size() > 0);
-
 	if (delta != Vector3::zero()) {
 		for (int i = 0; i < primitives.size(); ++i) {
 			Primitive* p = primitives[i];
@@ -196,7 +176,6 @@ void Dragger::movePrimitives(const G3D::Array<Primitive*>& primitives,
 		}
 	}
 }
-
 void Dragger::searchFine(const G3D::Array<Primitive*> primitives,
 							Vector3& movedSoFar,
 							ContactManager& contactManager,
@@ -206,7 +185,6 @@ void Dragger::searchFine(const G3D::Array<Primitive*> primitives,
 {
 	STUB(0x7d0001fa);
 }
-
 /*
 0-100	move by 1	100
 -200 move by 2	50
@@ -218,7 +196,6 @@ void Dragger::searchFine(const G3D::Array<Primitive*> primitives,
 -12800 move by 128
 -25600 stop by 256
 */
-
 const float maxMove() {
 	STUB(0x7d0001f9);
 	return float();
@@ -227,7 +204,6 @@ const float maxMove() {
 float findSafeDelta(float movedY)
 {
 	float answer = 1.2f;
-
 	while ((movedY > 100.0f) && (answer < (maxMove() * 0.01f))) 
 	{
 		movedY *= 0.5f;
@@ -236,8 +212,6 @@ float findSafeDelta(float movedY)
 	return answer;
 }
 */
-
-
 // Note - recursive
 // STUB: PLAYER 0x008e11a0
 // STUB: STUDIO 0x009cc870
@@ -256,9 +230,7 @@ void Dragger::searchUpGross(	const G3D::Array<Primitive*>& primitives,
 		}
 
 		//	float delta = findSafeDelta(movedSoFar.y);
-
 		movePrimitivesDelta(primitives, Vector3(0.0f, 1.2f, 0.0f), movedSoFar);
-
 		// 3/1/08 - hack to try to prevent infinite looping - never got a good stack
 		if (Math::isNanInfVector3(movedSoFar)) {
 			RBXASSERT(0);
@@ -271,11 +243,7 @@ void Dragger::searchUpGross(	const G3D::Array<Primitive*>& primitives,
 			return;
 		}
 	}
-
-	
 }
-
-
 // Recursive
 // STUB: PLAYER 0x008e12d0
 // STUB: STUDIO 0x009cc9a0
@@ -286,11 +254,9 @@ void Dragger::searchDownGross(const G3D::Array<Primitive*>& primitives,
 {
 	RBXASSERT(primitives.size() > 0);
 	RBXASSERT(!intersectingWorldOrOthers(primitives, contactManager, Tolerance::maxOverlapOrGap(), bottomPlaneHeight));
-
 	for (int i = 0; i < 10; ++i)
 	{
 		movePrimitivesDelta(primitives, Vector3(0.0f,-1.2f, 0.0f), movedSoFar);
-
 		// 3/1/08 - hack to try to prevent infinite looping - never got a good stack
 		if (Math::isNanInfVector3(movedSoFar)) {
 			RBXASSERT(0);
@@ -429,6 +395,14 @@ Vector3 Dragger::safeMoveNoDrop(const G3D::Array<Primitive*>& primitives,
 								ContactManager& contactManager)
 {
 	Vector3 movedSoFar;
+
+
+
+
+
+
+
+
 	
 	if (primitives.size() == 0) {
 		RBXASSERT(0);			// just wanted to see where this happens
@@ -583,7 +557,6 @@ void Dragger::searchUpGross_EXT(	std::vector<RBX::Extents> &primExtents,
 	}
 	
 	moveExtentsDelta(primExtents, Vector3(0.0f, 1.2f, 0.0f), movedSoFar);
-	
 	// hack to try to prevent infinite looping
 	if (Math::isNanInfVector3(movedSoFar)) {
 		RBXASSERT(0);
@@ -611,9 +584,7 @@ void Dragger::searchDownGross_EXT(	std::vector<RBX::Extents> &primExtents,
 		RBXASSERT_FISHING(0);
 		return;
 	}
-	
 	moveExtentsDelta(primExtents, Vector3(0.0f, -1.2f, 0.0f), movedSoFar);
-	
 	// hack to try to prevent infinite looping
 	if (Math::isNanInfVector3(movedSoFar)) {
 		RBXASSERT(0);
@@ -641,9 +612,7 @@ void Dragger::searchUpFine_EXT(	std::vector<RBX::Extents> &primExtents,
 		RBXASSERT_FISHING(0);
 		return;
 	}
-	
 	moveExtentsDelta(primExtents, Vector3(0.0f, 0.1f, 0.0f), movedSoFar);
-	
 	// hack to try to prevent infinite looping
 	if (Math::isNanInfVector3(movedSoFar)) {
 		RBXASSERT(0);
@@ -688,7 +657,6 @@ void Dragger::searchDownFine_EXT(	std::vector<RBX::Extents> &primExtents,
 		searchUpFine_EXT(primExtents, primitives, ignorePrimitives, contactManager, bottomPlaneHeight, movedSoFar);
 	}
 	*/
-
 	int min = 0;
 	int max = 12;
 	int mid = 0;
@@ -696,7 +664,6 @@ void Dragger::searchDownFine_EXT(	std::vector<RBX::Extents> &primExtents,
 	{
 		mid = (min+max)/2;
 		moveExtentsDelta(primExtents, Vector3(0.0f, -(mid)/10.0f, 0.0f), movedSoFar);
-		
 		// hack to try to prevent infinite looping
 		if (Math::isNanInfVector3(movedSoFar)) {
 			RBXASSERT(0);

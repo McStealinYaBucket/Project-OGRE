@@ -8,6 +8,7 @@
 #pragma once
 
 #include "V8Tree/Instance.h"
+#include "V8DataModel/value.h"
 
 namespace RBX {
 
@@ -15,6 +16,7 @@ namespace RBX {
 
 	class ObjectValue
 		: public DescribedCreatable<ObjectValue, Instance, sObjectValue>
+		, public IValue
 	{
 		typedef DescribedCreatable<ObjectValue, Instance, sObjectValue> Super;
 		shared_ptr<Instance> value;

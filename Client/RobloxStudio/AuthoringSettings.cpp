@@ -3,36 +3,25 @@
  * AuthoringSettings.cpp
  * Copyright (c) 2013 ROBLOX Corp. All Rights Reserved.
  */
-
 #include "stdafx.h"
 #include "decomp.h"
-
-// Qt Headers
 #include <QDesktopServices>
 #include <qmath.h>
-
-// Roblox Headers
 #include "v8datamodel/Camera.h"
 #include "tool/ToolsArrow.h"
 #include "tool/AdvRunDragger.h"
 #include "AppDraw/Draw.h"
 #include "V8DataModel/Script.h"
-
-// Roblox Studio Headers
 #include "AuthoringSettings.h"
 #include "RobloxSettings.h"
 #include "QFontBoundProp.h"
 #include "QDirBoundProp.h"
 #include "MobileDevelopmentDeployer.h"
-
 #include "util/RobloxGoogleAnalytics.h"
-
 FASTFLAG(LuaDebugger)
 FASTFLAG(LuaDebuggerBreakOnError)
-
 FASTFLAG(StudioSettingsGAEnabled)
 FASTFLAG(StudioUseDraggerGrid)
-
 RBX_REGISTER_CLASS(AuthoringSettings);
 RBX_REGISTER_ENUM(AuthoringSettings::PermissionLevelShown);
 RBX_REGISTER_ENUM(AuthoringSettings::HoverAnimateSpeed);
@@ -40,27 +29,18 @@ RBX_REGISTER_ENUM(AuthoringSettings::OutputLayoutMode);
 RBX_REGISTER_ENUM(AuthoringSettings::ListDisplayMode);
 RBX_REGISTER_ENUM(AuthoringSettings::UIStyle);
 RBX_REGISTER_ENUM(AuthoringSettings::TestServerAudioBehavior);
-
 const char* const sAuthoringSettings = "Studio";
 const char* const sScriptCategoryName = "Script Editor";
 const char* const sScriptColorsCategoryName = "Script Editor Colors";
-
-// AutoSave
 RBX::Reflection::BoundProp<QDir> prop_AutoSaveDir("Auto-Save Path", "Auto-Save", &AuthoringSettings::autoSaveDir);
 RBX::Reflection::BoundProp<bool> prop_AutoSaveEnable("Auto-Save Enabled", "Auto-Save", &AuthoringSettings::autoSaveEnabled);
 RBX::Reflection::BoundProp<int> prop_AutoSaveMinutes("Auto-Save Interval (Minutes)", "Auto-Save", &AuthoringSettings::autoSaveMinutesInterval);
-
-// Browsing
 RBX::Reflection::BoundProp<bool> prop_ShowDepricatedItems("DeprecatedObjectsShown", "Browsing", &AuthoringSettings::showDeprecated);
 RBX::Reflection::EnumPropDescriptor<AuthoringSettings, AuthoringSettings::PermissionLevelShown> prop_PermissionLevelShown("PermissionLevelShown", "Browsing", &AuthoringSettings::getPermissionLevelShown, &AuthoringSettings::setPermissionLevelShown);
-
-// Scripting - all script properties must be in sScriptCategoryName or ScriptTextEditor::onPropertyChange will not update properly
 RBX::Reflection::BoundProp<int> prop_EditorTabWidth("Tab Width", sScriptCategoryName, &AuthoringSettings::editorTabWidth);
 RBX::Reflection::BoundProp<bool> prop_EditorAutoIndent("Auto Indent", sScriptCategoryName, &AuthoringSettings::editorAutoIndent);
 RBX::Reflection::BoundProp<QFont> prop_EditorFont("Font", sScriptCategoryName, &AuthoringSettings::editorFont);
 RBX::Reflection::BoundProp<bool> prop_EditorTextWrap("Text Wrapping", sScriptCategoryName, &AuthoringSettings::editorTextWrap);
-
-// Script Colors - all script properties must be in sScriptColorsCategoryName or ScriptSyntaxHighlighter::onPropertyChange will not update properly
 RBX::Reflection::BoundProp<G3D::Color3> prop_EditorTextColor("Text Color", sScriptColorsCategoryName, &AuthoringSettings::editorTextColor);
 RBX::Reflection::BoundProp<G3D::Color3> prop_EditorBackgroundColor("Background Color", sScriptColorsCategoryName, &AuthoringSettings::editorBackgroundColor);
 RBX::Reflection::BoundProp<G3D::Color3> prop_EditorSelectionColor("Selection Color", sScriptColorsCategoryName, &AuthoringSettings::editorSelectionColor);
@@ -74,8 +54,6 @@ RBX::Reflection::BoundProp<G3D::Color3> prop_EditorKeywordColor("Keyword Color",
 RBX::Reflection::BoundProp<G3D::Color3> prop_EditorErrorColor("Error Color", sScriptColorsCategoryName, &AuthoringSettings::editorErrorColor);
 RBX::Reflection::BoundProp<G3D::Color3> prop_EditorWarningColor("Warning Color", sScriptColorsCategoryName, &AuthoringSettings::editorWarningColor);
 RBX::Reflection::BoundProp<G3D::Color3> prop_EditorFindSelectionBackgroundColor("Find Selection Background Color", sScriptColorsCategoryName, &AuthoringSettings::editorFindSelectionBackgroundColor);
-
-// General
 RBX::Reflection::BoundProp<bool> prop_AlwaysSaveScriptChangesWhileRunning("Always Save Script Changes", "General", &AuthoringSettings::alwaysSaveScriptChangesWhileRunning);
 RBX::Reflection::EnumPropDescriptor<AuthoringSettings,AuthoringSettings::ListDisplayMode> prop_BasicObjectsDisplayMode("Basic Objects Display Mode","General",&AuthoringSettings::getBasicObjectsDisplayMode,&AuthoringSettings::setBasicObjectsDisplayMode);
 RBX::Reflection::BoundProp<int> prop_MaximumOutputLines("Maximum Output Lines", "General", &AuthoringSettings::maximumOutputLines);
@@ -83,49 +61,30 @@ RBX::Reflection::EnumPropDescriptor<AuthoringSettings,AuthoringSettings::OutputL
 RBX::Reflection::BoundProp<int> prop_RenderThrottlePercentage("Render Throttle Percentage", "General", &AuthoringSettings::renderThrottlePercentage);
 RBX::Reflection::EnumPropDescriptor<AuthoringSettings, AuthoringSettings::UIStyle> prop_UIStyle("UI Style", "General", &AuthoringSettings::getUIStyle, &AuthoringSettings::setUIStyle);
 RBX::Reflection::BoundProp<bool> prop_ClearOuputOnStart("Clear Output On Start", "General", &AuthoringSettings::clearOutputOnStart);
-
-// Directories
 RBX::Reflection::BoundProp<QDir> prop_DefaultScriptFileDir("DefaultScriptFileDir", "Directories", &AuthoringSettings::defaultScriptFileDir);
 RBX::Reflection::BoundProp<QDir> prop_PluginsDir("PluginsDir", "Directories", &AuthoringSettings::pluginsDir);
 RBX::Reflection::PropDescriptor<AuthoringSettings, QDir> prop_CoreScriptsDir("OverrideCoreScriptsDir", "Directories", &AuthoringSettings::getCoreScriptsDir, &AuthoringSettings::setCoreScriptsDir);
 RBX::Reflection::PropDescriptor<AuthoringSettings, bool> prop_useCoreScriptsDir("OverrideCoreScripts", "Directories",  &AuthoringSettings::getOverrideCoreScripts, &AuthoringSettings::setOverrideCoreScripts);
 RBX::Reflection::BoundProp<QDir> prop_RecentSavesDir("RecentSavesDir", "Directories", &AuthoringSettings::recentSavesDir);
-
-// Colors
 RBX::Reflection::BoundProp<G3D::Color3> prop_SelectColor("Select Color", "Colors", &AuthoringSettings::selectColor);
 RBX::Reflection::BoundProp<G3D::Color3> prop_HoverOverColor("Hover Over Color", "Colors", &AuthoringSettings::hoverOverColor);
 RBX::Reflection::PropDescriptor<AuthoringSettings, G3D::Color3> prop_PrimaryPartSelectColor("Select/Hover Color", "Primary Part", &AuthoringSettings::getPrimaryPartSelectColor, &AuthoringSettings::setPrimaryPartSelectColor);
 RBX::Reflection::PropDescriptor<AuthoringSettings, float> prop_PrimaryPartLineThickness("Line Thickness", "Primary Part", &AuthoringSettings::getPrimaryPartLineThickness, &AuthoringSettings::setPrimaryPartLineThickness);
-
-// Undo
 RBX::Reflection::EnumPropDescriptor<AuthoringSettings, RBX::ChangeHistoryService::RuntimeUndoBehavior> prop_RuntimeUndoBehavior("RuntimeUndoBehavior", "Undo", &AuthoringSettings::getRuntimeUndoBehavior, &AuthoringSettings::setRuntimeUndoBehavior);
-
-// Camera
 RBX::Reflection::PropDescriptor<AuthoringSettings, float> prop_CameraKeyMoveSpeed("Camera Speed", "Camera", &AuthoringSettings::getCameraKeyMoveSpeed, &AuthoringSettings::setCameraKeyMoveSpeed);
 RBX::Reflection::PropDescriptor<AuthoringSettings, float> prop_CameraShiftMoveSpeed("Camera Shift Speed", "Camera", &AuthoringSettings::getCameraShiftMoveSpeed, &AuthoringSettings::setCameraShiftMoveSpeed);
 RBX::Reflection::PropDescriptor<AuthoringSettings, float> prop_CameraMouseWheelMoveSpeed("Camera Mouse Wheel Speed", "Camera", &AuthoringSettings::getCameraMouseWheelMoveSpeed, &AuthoringSettings::setCameraMouseWheelMoveSpeed);
-
-// Tools
 RBX::Reflection::PropDescriptor<AuthoringSettings, bool> prop_showDraggerGrid("Show Dragger Grid", "Tools", &AuthoringSettings::getShowDraggerGrid, &AuthoringSettings::setShowDraggerGrid);
 RBX::Reflection::PropDescriptor<AuthoringSettings, bool> prop_showHoverOver("Show Hover Over", "Tools", &AuthoringSettings::getShowHoverOver, &AuthoringSettings::setShowHoverOver);
 RBX::Reflection::BoundProp<bool> prop_AnimateHoverOver("Animate Hover Over", "Tools", &AuthoringSettings::animateHoverOver);
 RBX::Reflection::EnumPropDescriptor<AuthoringSettings,AuthoringSettings::HoverAnimateSpeed> prop_HoverAnimateSpeed("Hover Animate Speed","Tools",&AuthoringSettings::getHoverAnimateSpeed,&AuthoringSettings::setHoverAnimateSpeed);
-
-// Lua Debugger
 RBX::Reflection::PropDescriptor<AuthoringSettings, bool> prop_LuaDebuggerEnabled("LuaDebuggerEnabled", "Lua Debugger", &AuthoringSettings::getLuaDebuggerEnableState, &AuthoringSettings::setLuaDebuggerEnableState);
-
-// Mobile Deployment
 RBX::Reflection::PropDescriptor<AuthoringSettings, int> prop_DeploymentPairing("Device Pairing Code", "Device Deployment", &AuthoringSettings::getDeviceDeploymentPairingCode, &AuthoringSettings::setDeviceDeploymentPairingCode);
-
-// Advanced
 RBX::Reflection::BoundProp<bool> prop_diagnosticsBarEnabled("Show Diagnostics Bar", "Advanced", &AuthoringSettings::diagnosticsBarEnabled);
 RBX::Reflection::BoundProp<bool> prop_intellisenseEnabled("Enable Intellisense", "Advanced", &AuthoringSettings::intellisenseEnabled);
 RBX::Reflection::PropDescriptor<AuthoringSettings, bool> prop_dragMultiPartsAsSinglePartEnabled("Drag Multiple Parts As Single Part", "Advanced", &AuthoringSettings::getDragMutliplePartsAsSinglePart, &AuthoringSettings::setDragMutliplePartsAsSinglePart);
-
-// Audio
 RBX::Reflection::EnumPropDescriptor<AuthoringSettings,AuthoringSettings::TestServerAudioBehavior> prop_testServerAudioBehavior("Server Audio Behavior","Audio",&AuthoringSettings::getTestServerAudioBehavior,&AuthoringSettings::setTestServerAudioBehavior);
 RBX::Reflection::BoundProp<bool> prop_onlyPlayAudioInFocus("Only Play Audio from Window in Focus", "Audio", &AuthoringSettings::onlyPlayFocusWindowAudio);
-
 namespace RBX {
 namespace Reflection {
 	template<>
@@ -139,7 +98,6 @@ namespace Reflection {
 		addPair(AuthoringSettings::Roblox,       "Roblox" );
 	}
 }}
-
 namespace RBX {
 namespace Reflection {
 	template<>
@@ -153,7 +111,6 @@ namespace Reflection {
 		addPair(AuthoringSettings::VeryFast,    "VeryFast" );
 	}
 }}
-
 namespace RBX {
 namespace Reflection {
 	template<>
@@ -164,7 +121,6 @@ namespace Reflection {
 		addPair(AuthoringSettings::Vertical,    "Vertical" );
 	}
 }}
-
 namespace RBX {
     namespace Reflection {
 	template<>
@@ -175,7 +131,6 @@ namespace RBX {
 		addPair(AuthoringSettings::OutputLayoutVertical, "Vertical");
 	}
     }}
-
 namespace RBX {
     namespace Reflection {
 	template<>
@@ -186,7 +141,6 @@ namespace RBX {
 		addPair(AuthoringSettings::Menu, 		"SystemMenu");
 	}
 	}}
-
 namespace RBX {
 	namespace Reflection {
 	template<>
@@ -198,7 +152,6 @@ namespace RBX {
 		addPair(AuthoringSettings::OnlineGame,	"OnlineGame");
 	}
 	}}
-
 AuthoringSettings::AuthoringSettings()
 	:showDeprecated(false)
 	,permissionLevelShown(Game)
@@ -215,7 +168,6 @@ AuthoringSettings::AuthoringSettings()
 	,alwaysSaveScriptChangesWhileRunning(false)
 	,clearOutputOnStart(true)
 	,doSettingsChangedGAEvents(false)
-    // Script Editor
 #ifdef Q_WS_WIN32
     ,editorFont("Courier New",10)
 #else
@@ -237,58 +189,40 @@ AuthoringSettings::AuthoringSettings()
     ,editorErrorColor(G3D::Color3::red())
     ,editorWarningColor(G3D::Color3::blue())
 	,editorFindSelectionBackgroundColor(G3D::Color3uint8(0xF6, 0xB9, 0x3F))
-    
-    // HoverOver
     ,hoverOverColor(RBX::Draw::hoverOverColor().rgb())
     ,selectColor(RBX::Draw::selectColor().rgb())
     ,animateHoverOver(true)
     ,hoverAnimateSpeed(Slow)
-
-    // AutoSave
     , autoSaveEnabled(true)
     , autoSaveMinutesInterval(5)
     , autoSaveDir(QDesktopServices::storageLocation(QDesktopServices::DocumentsLocation) + "/ROBLOX/AutoSaves")
-    // Advanced
     , diagnosticsBarEnabled(false)
 	, intellisenseEnabled(true)
-	//Lua debugger
 	, luaDebuggerEnabled(true)	
-	// Ribbon
 	,uiStyle(AuthoringSettings::Ribbon)
-    // Device Deployment
     ,deploymentPairingCode(0)
-	// Audio Settings
 	, onlyPlayFocusWindowAudio(true)
 	, testServerAudioBehavior(AuthoringSettings::OnlineGame)
 	, dragMultiPartsAsSinglePart(false)
 {}
-
 /**
- * Configure settings after the fast flags have loaded to do any special adjustments/handling.
- *  Must be called after RBX::GlobalAdvancedSettings::singleton()->loadState() has been called.
  */
 void AuthoringSettings::configureBasedOnFastFlags()
 {
 	STUB(0x7d00000f);
 }
-
 void AuthoringSettings::onPropertyChanged(const RBX::Reflection::PropertyDescriptor& pDescriptor)
 {
-	
-
 	Instance::onPropertyChanged(pDescriptor);
 }
-
 void AuthoringSettings::setDoSettingsChangedGAEvents(bool value)
 {
 	doSettingsChangedGAEvents = value;
 }
-
 void AuthoringSettings::setRuntimeUndoBehavior( RBX::ChangeHistoryService::RuntimeUndoBehavior value )
 {
 	RBX::ChangeHistoryService::runtimeUndoBehavior =  value;
 }
-
 RBX::Security::Permissions AuthoringSettings::getPermissionShown() const
 {
 	switch (permissionLevelShown)

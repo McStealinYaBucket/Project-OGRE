@@ -100,11 +100,6 @@ bool RobloxScriptDoc::open(RobloxMainWindow *pMainWindow, const QString &fileNam
 
         // create an editor
 		m_pTextEdit = new ScriptTextEditor(this, m_pMainWindow);
-		if (RobloxIDEDoc::getIsCloudEditSession())
-		{
-			connect(m_pTextEdit, SIGNAL(textChanged()), this, SLOT(editingContents()));
-		}
-
 		if (!fileName.isEmpty())
 		{
 			QFile file(fileName);
@@ -154,48 +149,6 @@ static void attemptToLockScript(shared_ptr<RBX::DataModel> dm, LuaSourceBuffer l
 
 void RobloxScriptDoc::editingContents()
 {
-	RobloxIDEDoc* ideDoc = RobloxDocManager::Instance().getPlayDoc();
-	RBXASSERT(ideDoc && ideDoc->isCloudEditSession());
-	if (m_updatingText || m_currentlyAttemptingToGetScriptLock || ideDoc == NULL)
-	{
-		return;
-	}
-
-	bool isOverlaySimulation = ideDoc->getDataModel() != ideDoc->getEditDataModel().get();
-	if (isOverlaySimulation)
-	{
-		QtUtilities::RBXMessageBox warningBox;
-		warningBox.setText("WARNING: You are in testing mode, any changes you make will be lost when you press the stop button");
-		warningBox.exec();
-	}
-	else if (!m_haveCloudEditScriptLock)
-	{
-		RBX::ScopedAssign<bool> sa(m_currentlyAttemptingToGetScriptLock, true);
-		std::string nameOfPlayerWhoOwnsTheLock;
-		std::string oldSource;
-		UpdateUIManager::Instance().waitForLongProcess(QString("Locking script..."),
-			boost::bind(&attemptToLockScript, m_dataModel, m_script,
-			&m_haveCloudEditScriptLock, &nameOfPlayerWhoOwnsTheLock, &oldSource));
-		if (!m_haveCloudEditScriptLock)
-		{
-			// restore old script
-			onScriptSourcePropertyChanged(QString::fromStdString(oldSource));
-
-			// notify user
-			QtUtilities::RBXMessageBox messageBox;
-			messageBox.setStandardButtons(QMessageBox::Ok);
-			if (nameOfPlayerWhoOwnsTheLock.empty())
-			{
-				messageBox.setText("Cannot gain write access to script, reverting your change");
-			}
-			else
-			{
-				messageBox.setText(QString::fromStdString(nameOfPlayerWhoOwnsTheLock +
-					" is currently modifying this script, your changes will be reverted"));
-			}
-			messageBox.exec();
-		}
-	}
 }
 
 IRobloxDoc::RBXCloseRequest RobloxScriptDoc::requestClose()
@@ -237,24 +190,6 @@ bool RobloxScriptDoc::isModified()
 		return false;
 
 	return m_pTextEdit->document()->isModified();
-}
-
-const QIcon& RobloxScriptDoc::titleIcon() const
-{
-	static QIcon empty;
-	static QIcon cloud;
-	
-    if (cloud.isNull())
-        cloud.addFile(QString::fromUtf8(":/images/onlinePlaceIcon.png"), QSize(), QIcon::Normal, QIcon::Off);
-	
-	if (m_script.empty() || m_script.toInstance())
-	{
-		return empty;
-	}
-	else
-	{
-		return cloud;
-	}
 }
 
 bool RobloxScriptDoc::save()
@@ -353,11 +288,6 @@ void RobloxScriptDoc::deActivate()
 
 	if (DebuggerClient *pLuaDebuggerClient = DebuggerClientManager::Instance().getDebuggerClient(m_script.toInstance()))
 		pLuaDebuggerClient->deActivate();
-}
-
-void RobloxScriptDoc::updateUI(bool state)
-{
-	setMenuVisibility(state);
 }
 
 bool RobloxScriptDoc::handleDrop(const QString &fileName)
@@ -639,7 +569,7 @@ void RobloxScriptDoc::setScript(shared_ptr<RBX::DataModel> dm, LuaSourceBuffer s
 		UpdateUIManager::Instance().updateToolBars();
 
 		// title icon can change based on the value of m_script, so update doc title
-		RobloxDocManager::Instance().setDocTitle(*this, displayName(), titleTooltip(), titleIcon());
+		RobloxDocManager::Instance().setDocTitle(*this, displayName(), displayName());
 	}
 }
 
@@ -691,7 +621,7 @@ void RobloxScriptDoc::onPropertyChanged(const RBX::Reflection::PropertyDescripto
 void RobloxScriptDoc::onScriptNamePropertyChanged(const QString& newName)
 {
 	m_displayName = newName;
-	RobloxDocManager::Instance().setDocTitle(*this, displayName(), titleTooltip(), titleIcon());
+	RobloxDocManager::Instance().setDocTitle(*this, displayName(), displayName());
 }
 
 void RobloxScriptDoc::onScriptSourcePropertyChanged(const QString& newSource)
@@ -725,21 +655,10 @@ void RobloxScriptDoc::applyEditChanges()
 	if (m_script.empty() || !m_dataModel)
 		return;
 
-	if (RobloxIDEDoc::getIsCloudEditSession() && !m_haveCloudEditScriptLock)
-	{
-		return;
-	}
-
 	if (m_pTextEdit->document()->isModified() && !m_updatingText)
 	{
 		m_pTextEdit->document()->setModified(false);
         
-        if (RobloxDocManager::Instance().getPlayDoc() &&
-            RobloxDocManager::Instance().getPlayDoc()->isSimulating())
-        {
-            RobloxDocManager::Instance().getPlayDoc()->notifyScriptEdited(getCurrentScript().toInstance());
-        }
-
 		RBX::DataModel::LegacyLock lock(m_dataModel, RBX::DataModelJob::Write);
 		QString currentText = m_pTextEdit->toPlainText();
 
@@ -851,22 +770,4 @@ void RobloxScriptDoc::explainBreakpointsDisabled()
 
 void RobloxScriptDoc::removeScriptLock()
 {
-	RobloxIDEDoc* ideDoc = RobloxDocManager::Instance().getPlayDoc();
-	RBXASSERT(ideDoc && ideDoc->isCloudEditSession());
-
-	boost::shared_ptr<RBX::DataModel> dataModel = ideDoc->getEditDataModel();
-	// if edit mode use the current script  else for play solo get the corresponding script in Edit datamodel 
-	boost::shared_ptr<RBX::LuaSourceContainer> lsc = ideDoc->isPlaySolo() ? RBX::Instance::fastSharedDynamicCast<RBX::LuaSourceContainer>(ideDoc->getEditScriptByPlayInstance(m_script.toInstance().get()))
-																		  : m_script.toInstance();
-	if (lsc)
-	{
-		RBX::DataModel::LegacyLock lock(dataModel, RBX::DataModelJob::Write);
-		RBX::Network::Player* localPlayer = RBX::Network::Players::findLocalPlayer(dataModel.get());
-		if (localPlayer && lsc->getCurrentEditor() == localPlayer)
-		{
-			lsc->setCurrentEditor(NULL);
-			lsc->fireSourceChanged();
-			m_haveCloudEditScriptLock = false;
-		}
-	}
 }

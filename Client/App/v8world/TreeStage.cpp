@@ -151,15 +151,20 @@ namespace RBX {
 
 		RBXASSERT(chainToGround(child));  // :152
 		RBXASSERT(child->getBody()->getParent() == NULL);  // :153
-		RBXASSERT(child->getTypedUpper<Clump>() == NULL);  // :154
+		RBXASSERT(!child->getTypedUpper<Clump>());  // :154
 		RBXASSERT(isGroundJoint == (parent == NULL));  // :155
-		// :156 DELTA: the binary folds the MI-adjusted null test into `cmp parent+8-reg, 8` (rbx_static_cast<Primitive*> from the +8 SpanningNode socket leaves NULL-derived pointers at +8, which the compare folds). Same truth value on every reachable input (NULL iff ground) -- spelled in source form here.
 		RBXASSERT(isGroundJoint == (child->getTypedParent<Primitive>() == NULL));  // :156
 
 		if (parent)
 		{
 			dirtyMechanism(parent->getMechanism());
 		}
+
+
+
+
+
+
 
 		if (Joint::isRigidJoint(joint)) {						// RIGID JOINT - same clump
 			RigidJoint* r = static_cast<RigidJoint*>(joint);
@@ -170,7 +175,7 @@ namespace RBX {
 			Clump* childClump = new Clump();
 			child->setUpper(childClump);
 			if (Joint::isMotorJoint(joint)) {					// MOTOR Joint - same assembly (new clump)
-				RBXASSERT(parent != NULL);  // :178 (2016 iOS-only; 2013 always)
+				RBXASSERT(parent);  // :178 (2016 iOS-only; 2013 always)
 				child->getBody()->setParent(parent->getBody());
 				child->getBody()->setMeInParent(joint->resetLink());
 			}
@@ -178,16 +183,21 @@ namespace RBX {
 				Assembly* childAssembly = new Assembly();
 				childClump->setUpper(childAssembly);
 				if (!isGroundJoint) {								// Spring Joint - same mechanism (new assembly)
+
+
+
+
+
+
+
+
+
 					RBXASSERT(Joint::isSpringJoint(joint));  // :195
 				}
 				else {
 					Mechanism* childMechanism = new Mechanism();	// Ground Joint - new mechanism
-					// Member-mesh DELTA: our Mechanism carries its mesh
-					// as a +8 member (not an IndexedMesh base), so both
-					// sides spell the mesh explicitly -- same objects the
-					// binary links with its +-8 adjusts.
 					childAssembly->getMesh()->setUpper(childMechanism->getMesh());
-					RBXASSERT(childMechanism->getMesh()->getIndexedMeshParent() == NULL);  // :200 (2016 _DEBUG-only; 2013 release)
+					RBXASSERT(childMechanism->getIndexedMeshParent() == NULL);  // :200 (2016 _DEBUG-only; 2013 release)
 					dirtyMechanism(childMechanism);
 				}
 			}
@@ -195,9 +205,16 @@ namespace RBX {
 
 		sendClumpChangedMessage(child);
 
-		RBXASSERT(child->getClump() != NULL);  // :215
-		RBXASSERT(child->getAssembly() != NULL);  // :216
-		RBXASSERT(child->getMechanism() != NULL);  // :217
+
+
+
+
+
+
+
+		RBXASSERT(child->getClump());  // :215
+		RBXASSERT(child->getAssembly());  // :216
+		RBXASSERT(child->getMechanism());  // :217
 	}
 
 	// mac: 0x5A54DE (batch296: NULL-safe child -8 adjust + getMechanism
@@ -225,6 +242,20 @@ namespace RBX {
 		Joint* joint = static_cast<Joint*>(edge);
 		Primitive* childPrim = static_cast<Primitive*>(childNode);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 		if (Joint::isRigidJoint(joint))
 		{
 		}
@@ -242,22 +273,25 @@ namespace RBX {
 			// ground hooks always build one).
 			RBXASSERT(childPrim->getAssembly() ==
 				childPrim->getClump()->getTypedUpper<Assembly>());
-			RBXASSERT(childPrim->getTypedParent<Primitive>() == NULL);  // :276
+			RBXASSERT(!childPrim->getParent());  // :276
 			destroyMechanism(childPrim);
 		}
 		else
 		{
-			RBXASSERT(false);  // :284 "0"
+
+
+
+			RBXASSERT(0);  // :284 "0"
 		}
 
 		childPrim->getBody()->setParent(NULL);
 
 		sendClumpChangedMessage(childPrim);
 
-		RBXASSERT(childPrim->getTypedUpper<Clump>() == NULL);
-		RBXASSERT(childPrim->getClump() == NULL);
-		RBXASSERT(childPrim->getAssembly() == NULL);
-		RBXASSERT(childPrim->getMechanism() == NULL);
+		RBXASSERT(!childPrim->getTypedUpper<Clump>());
+		RBXASSERT(!childPrim->getClump());
+		RBXASSERT(!childPrim->getAssembly());
+		RBXASSERT(!childPrim->getMechanism());
 	}
 
 	// mac: 0x5A58D2 / 0x5A590E / 0x5A5972 (batch296: unconditional
@@ -296,25 +330,10 @@ namespace RBX {
 		a->setUpper(NULL);
 		c->setUpper(NULL);
 		prim->setUpper(NULL);
-
 		delete a;
 		delete c;
 		delete m;
 	}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	// mac: 0x5A5A52 (batch295).
 	// FUNCTION: PLAYER 0x008ec030
 	// FUNCTION: STUDIO 0x00a0a260
@@ -337,7 +356,6 @@ namespace RBX {
 		removeFromPipeline(m);
 		dirtyMechanisms.insert(m);
 	}
-
 	// FUNCTION: PLAYER 0x008ebb60
 	// STUB: STUDIO 0x00a09df0
 	void TreeStage::sendClumpChangedMessage(Primitive* childPrim)
@@ -348,7 +366,6 @@ namespace RBX {
 		else {
 			// Ground Primitive
 		}
-
 		// only do the clump
 		for (int i = 0; i < childPrim->numChildren(); ++i) {
 			Primitive* childChild = childPrim->getTypedChild<Primitive>(i);
@@ -358,23 +375,6 @@ namespace RBX {
 			}
 		}
 	}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	// mac: 0x5A5B50 (batch297: :385 mesh-parent assert + putInPipeline +
 	// :391 inStage + onMechanismAdded + downstream insert (:394) --
 	// matches the 2016 text exactly).

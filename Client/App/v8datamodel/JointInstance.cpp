@@ -1,5 +1,3 @@
-/* JointInstance.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
-/* Copyright 2003-2006 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 #include "V8DataModel/JointInstance.h"
 #include "V8DataModel/JointsService.h"
@@ -34,7 +32,6 @@
 #include "V8DataModel/Snap.h"
 #include "V8DataModel/Weld.h"
 #include "decomp.h"
-// Reflection descriptors, from the 2013 initializers
 namespace RBX {
 const Reflection::RefPropDescriptor<JointInstance, PartInstance> JointInstance::prop_Part0("Part0", category_Data, &JointInstance::getPart0Dangerous, &JointInstance::setPart0);
 const Reflection::RefPropDescriptor<JointInstance, PartInstance> JointInstance::prop_Part1("Part1", category_Data, &JointInstance::getPart1Dangerous, &JointInstance::setPart1);
@@ -70,10 +67,8 @@ const char *const RBX::sMotor = "Motor";
 const char *const RBX::sMotor6D = "Motor6D";
 // STUB: PLAYER 0x007fccd0
 // STUB: STUDIO 0x007a2e30
-///////////////////////////////////////////////////////////////// ///////////////////////////////////////////////////////////////
 JointInstance::JointInstance(Joint* joint) 
-	: joint(joint)
-{
+	: joint(joint) {
 	FASTLOG2(FLog::JointInstanceLifetime, "Joint Instance created: %p, joint: %p", this, joint);
 	joint->setJointOwner(this);
 	PartInstance* p0 = PartInstance::fromPrimitive(joint->getPrimitive(0));
@@ -81,9 +76,7 @@ JointInstance::JointInstance(Joint* joint)
 	part[0] = shared_from<PartInstance>(p0);
 	part[1] = shared_from<PartInstance>(p1);
 }
-// Destruction - always occurs here
-JointInstance::~JointInstance()
-{
+JointInstance::~JointInstance() {
 	FASTLOG2(FLog::JointInstanceLifetime, "Joint Instance destroyed: %p, joint: %p", this, joint);
 	RBXASSERT(getParent() == NULL);
 	RBXASSERT(joint->findWorld() == NULL);
@@ -126,7 +119,6 @@ Joint::JointType JointInstance::getJointType() const
 {
 	return joint->getJointType();
 }
-
 bool JointInstance::shouldRender3dAdorn() const
 {
 	// We'd like to be able to toggle showSpanningTree in runtime; however, on iPad this costs us ~2% of the frame,
@@ -137,7 +129,6 @@ bool JointInstance::shouldRender3dAdorn() const
 	return true;
 #endif
 }
-
 void JointInstance::render3dAdorn(Adorn* adorn)
 {
 	RBXASSERT(shouldRender3dAdorn());
@@ -172,25 +163,20 @@ PartInstance* JointInstance::getPart0()
 {
 	return part[0].lock().get();
 }
-
 PartInstance* JointInstance::getPart1() 
 {
 	return part[1].lock().get();
 }
-
 // STUB: PLAYER 0x007fc2c0
 // STUB: STUDIO 0x007a23b0
 void JointInstance::setPart0(PartInstance* value)
 {
 	setPart(0, value);
 }
-
 void JointInstance::setPart1(PartInstance* value)
 {
 	setPart(1, value);
 }
-
-
 // FUNCTION: PLAYER 0x007fcb10
 // FUNCTION: STUDIO 0x007a2cc0
 bool JointInstance::askSetParent(const Instance* instance) const 
@@ -198,7 +184,6 @@ bool JointInstance::askSetParent(const Instance* instance) const
 	return (	instance->getDescriptor()==JointsService::classDescriptor()
 			||	instance->getDescriptor()==PartInstance::classDescriptor()	);
 }
-
 World* JointInstance::computeWorld()
 {
 	// Case #1 - Joint is in the JointService - parallel to world
@@ -210,18 +195,15 @@ World* JointInstance::computeWorld()
 			return NULL;
 		}
 	}
-
 	// Case #2 - Joint is in Workspace
 	return Workspace::getWorldIfInWorkspace(this);
 }
-
 bool JointInstance::inEngine()
 {
 	bool answer = joint->inPipeline();
 	RBXASSERT(answer == (computeWorld() != NULL));
 	return answer;
 }
-
 // STUB: PLAYER 0x007fced0
 // STUB: STUDIO 0x007a3030
 void JointInstance::onAncestorChanged(const AncestorChanged& event)
@@ -233,12 +215,10 @@ void JointInstance::onCoParentChanged()
 {
 	handleWorldChanged();
 }
-
 void JointInstance::handleWorldChanged()
 {
 	World* oldWorld = joint->findWorld();
 	World* newWorld = computeWorld();
-
 	if (oldWorld != newWorld) {
 		// Make sure both PartInstances are alive before we insert Joint into the world
 		// If PartInstance died outside of the world, JointInstance won't get notification to destroy the Joint, so need to check it explicitly
@@ -255,7 +235,6 @@ void JointInstance::handleWorldChanged()
 			FASTLOG1(FLog::JointInstanceLifetime, "JointInstance %p has empty primitive1 on world add", this);
 			joint->setPrimitive(1, NULL);
 		}
-
 		if (oldWorld) {
 			oldWorld->removeJoint(joint);		// is this dangerous?...
 			RBXASSERT_SLOW(!joint->findWorld());
@@ -266,7 +245,6 @@ void JointInstance::handleWorldChanged()
 		}
 	}
 }
-
 // FUNCTION: PLAYER 0x007fa9a0
 // FUNCTION: STUDIO 0x007a06b0
 void JointInstance::setName(const std::string& value)
@@ -275,7 +253,6 @@ void JointInstance::setName(const std::string& value)
 	FASTLOGS(FLog::JointInstanceLifetime, "Name: %s", value);
 	Super::setName(value);
 }
-
 // FUNCTION: PLAYER 0x007fc190
 // STUB: STUDIO 0x007a2280
 void JointInstance::setPart(int i, PartInstance* value)
@@ -288,13 +265,10 @@ void JointInstance::setPart(int i, PartInstance* value)
 		joint->setPrimitive(i, value ? value->getPartPrimitive() : NULL);
 	}
 }
-
-
 const CoordinateFrame& JointInstance::getC0() const
 {
 	return joint->getJointCoord(0);
 }
-
 // FUNCTION: PLAYER 0x007faa00
 // FUNCTION: STUDIO 0x007a0710
 void JointInstance::setC0(const CoordinateFrame& value)
@@ -302,12 +276,10 @@ void JointInstance::setC0(const CoordinateFrame& value)
 	joint->setJointCoord(0, value);
 	raiseChanged(prop_C0);
 }
-
 const CoordinateFrame& JointInstance::getC1() const
 {
 	return joint->getJointCoord(1);
 }
-
 // FUNCTION: PLAYER 0x007faa40
 // FUNCTION: STUDIO 0x007a0750
 void JointInstance::setC1(const CoordinateFrame& value)
@@ -315,15 +287,11 @@ void JointInstance::setC1(const CoordinateFrame& value)
 	joint->setJointCoord(1, value);
 	raiseChanged(prop_C1);
 }
-
-
 #ifdef RBX_FLYWEIGHT_INSTANCES
 static const boost::flyweight<std::string> snapName("Snap");
 #else
 static const char* snapName("Snap");
 #endif
-
-
 // STUB: PLAYER 0x007fdc60
 // STUB: STUDIO 0x007a3dc0
 Snap::Snap(Joint* joint)
@@ -341,14 +309,11 @@ Snap::Snap()
 {
 	this->setName(snapName);
 }
-
 #ifdef RBX_FLYWEIGHT_INSTANCES
 static const boost::flyweight<std::string> weldName("Weld");
 #else
 static const char* weldName("Weld");
 #endif
-
-
 // STUB: PLAYER 0x007fdf00
 // STUB: STUDIO 0x007a4050
 Weld::Weld(Joint* joint)
@@ -379,7 +344,7 @@ void Weld::render3dAdorn(Adorn* adorn)
 }
 
 ManualSurfaceJointInstance::ManualSurfaceJointInstance(Joint* joint)
-	:DescribedNonCreatable<ManualSurfaceJointInstance, JointInstance, sManualSurfaceJointInstance>(joint)
+	:DescribedCreatable<ManualSurfaceJointInstance, JointInstance, sManualSurfaceJointInstance>(joint)
 {
 }
 
@@ -567,10 +532,8 @@ const ManualGlueJoint* ManualGlue::manualGlueJointConst() const
 void ManualGlue::render3dAdorn(Adorn* adorn)
 {
 	Super::render3dAdorn(adorn);
-
 	const Primitive* p0 = getPart0() ? getPart0()->getConstPartPrimitive() : NULL;
 	const Primitive* p1 = getPart1() ? getPart1()->getConstPartPrimitive() : NULL;
-
 	if (p0 && p1)
 	{
 		Workspace* workspace = ServiceProvider::find<Workspace>(this);
@@ -583,7 +546,6 @@ void ManualGlue::render3dAdorn(Adorn* adorn)
 			const ManualGlueJoint* manGlueJoint = manualGlueJointConst();
 			size_t s0 = manGlueJoint->getSurface0();
 			size_t s1 = manGlueJoint->getSurface1();
-
 			if(s0 != (size_t)-1 && s1 != (size_t)-1)
 			{
 				std::vector<Vector3> polygon1;
@@ -592,17 +554,13 @@ void ManualGlue::render3dAdorn(Adorn* adorn)
 					Vector3 p1VertInWorld = p1->getCoordinateFrame().pointToWorldSpace(p1->getConstGeometry()->getSurfaceVertInBody(s1, i));
 					polygon1.push_back(p0->getCoordinateFrame().pointToObjectSpace(p1VertInWorld));
 				}
-				
 				std::vector<Vector3> intersectPolyInP0 = p0->getConstGeometry()->polygonIntersectionWithFace(polygon1, s0);
-
 				DrawAdorn::polygonRelativeToCoord(adorn, p0->getCoordinateFrame(), intersectPolyInP0, Color3::brown(), 0.1);
 			}
 		}
 	}
 }
-
 ////////////////////////////////////////////////////////////////////////////////////////
-
 // STUB: PLAYER 0x007fe1d0
 // STUB: STUDIO 0x007a4320
 Glue::Glue(Joint* joint)
@@ -642,9 +600,6 @@ CREATE_GLUE_FACE(3);
 
 ////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////
-
-
-
 // STUB: PLAYER 0x007fe380
 // STUB: STUDIO 0x007a44c0
 Rotate::Rotate(Joint* joint)
@@ -674,7 +629,7 @@ float DynamicRotate::getBaseAngle() const
 // STUB: STUDIO 0x007a0d00
 void DynamicRotate::setBaseAngle(float value)
 {
-	STUB(0x7d000030);
+	rbx_static_cast<RotatePJoint*>(joint)->angle = value;
 }
 
 
@@ -751,17 +706,15 @@ Motor::Motor(Joint* joint, int)
 }
 
 
-//- MotorJoint* Motor::getMotorJoint()
-//- {
-//- STUB(0x7d0000be);
-//- return 0;
-//- }
+MotorJoint* Motor::getMotorJoint()
+{
+	return rbx_static_cast<MotorJoint*>(joint);
+}
 
-//- const MotorJoint* Motor::getMotorJoint() const
-//- {
-//- STUB(0x7d0000bd);
-//- return 0;
-//- }
+const MotorJoint* Motor::getMotorJoint() const
+{
+	return rbx_static_cast<const MotorJoint*>(joint);
+}
 
 float Motor::getMaxVelocity() const
 {
@@ -773,7 +726,11 @@ float Motor::getMaxVelocity() const
 // STUB: STUDIO 0x007a0d20
 void Motor::setMaxVelocity(float value)
 {
-	STUB(0x7d000025);
+	if (getMotorJoint()->maxVelocity != value)
+	{
+		getMotorJoint()->maxVelocity = value;
+		raisePropertyChanged(prop_MaxVelocity);
+	}
 }
 
 
@@ -788,14 +745,23 @@ float Motor::getDesiredAngle() const
 // STUB: STUDIO 0x007a0d70
 void Motor::setDesiredAngle(float value)
 {
-	STUB(0x7d000023);
+	if (value != getMotorJoint()->desiredAngle && !Math::fuzzyEq(value, getMotorJoint()->desiredAngle, Math::degreesToRadians(2.0f)))	// debounce to within 2 degrees
+	{
+		getMotorJoint()->desiredAngle = value;
+		raisePropertyChanged(prop_DesiredAngle);
+		raisePropertyChanged(prop_CurrentAngle);
+	}
 }
 
 // STUB: PLAYER 0x007fafc0
 // STUB: STUDIO 0x007a0de0
 void Motor::setDesiredAngleUi(float value)
 {
-	STUB(0x7d000022);
+	if (value != getMotorJoint()->desiredAngle && !Math::fuzzyEq(value, getMotorJoint()->desiredAngle, Math::degreesToRadians(2.0f)))	// debounce to within 2 degrees
+	{
+		getMotorJoint()->desiredAngle = value;
+		raisePropertyChanged(prop_CurrentAngle);
+	}
 }
 
 float Motor::getCurrentAngle() const
@@ -808,7 +774,11 @@ float Motor::getCurrentAngle() const
 // STUB: STUDIO 0x007a0e40
 void Motor::setCurrentAngleUi(float value)		// note - setting this is a "command" - the property is not replicated or streamed.
 {
-	STUB(0x7d000020);
+	if (value != getMotorJoint()->getCurrentAngle())
+	{
+		getMotorJoint()->setCurrentAngle(value);
+		raisePropertyChanged(prop_CurrentAngle);
+	}
 }
 
 //- /*implement*/ const std::string& Motor::getParentName()
@@ -846,31 +816,32 @@ Motor6D::Motor6D()
 	STUB(0x7d00001e);
 }
 
-//- Motor6DJoint* Motor6D::getMotorJoint()
-//- {
-//- STUB(0x7d0000af);
-//- return 0;
-//- }
+Motor6DJoint* Motor6D::getMotorJoint()
+{
+	return rbx_static_cast<Motor6DJoint*>(joint);
+}
 
-//- const Motor6DJoint* Motor6D::getMotorJoint() const
-//- {
-//- STUB(0x7d0000ae);
-//- return 0;
-//- }
+const Motor6DJoint* Motor6D::getMotorJoint() const
+{
+	return rbx_static_cast<const Motor6DJoint*>(joint);
+}
 
 // STUB: PLAYER 0x007fb0a0
 // STUB: STUDIO 0x007a0eb0
 float Motor6D::getMaxVelocity() const
 {
-	STUB(0x7d00001d);
-	return float();
+	return getMotorJoint()->maxZAngleVelocity;
 }
 
 // STUB: PLAYER 0x007fb0b0
 // STUB: STUDIO 0x007a0ec0
 void Motor6D::setMaxVelocity(float value)
 {
-	STUB(0x7d00001c);
+	if (getMotorJoint()->maxZAngleVelocity != value)
+	{
+		getMotorJoint()->maxZAngleVelocity = value;
+		raisePropertyChanged(prop_MaxVelocity);
+	}
 }
 
 
@@ -878,8 +849,7 @@ void Motor6D::setMaxVelocity(float value)
 // STUB: STUDIO 0x007a0f00
 float Motor6D::getDesiredAngle() const
 {
-	STUB(0x7d00001b);
-	return float();
+	return getMotorJoint()->desiredZAngle;
 }
 
 
@@ -992,8 +962,8 @@ namespace RBX {
 //- }
 
 // STUB: PLAYER 0x007fe1a0
-//- ManualSurfaceJointInstance::ManualSurfaceJointInstance()
-//- {
-//- STUB(0x7d0002b2);
-//- }
+ManualSurfaceJointInstance::ManualSurfaceJointInstance()
+	:DescribedCreatable<ManualSurfaceJointInstance, JointInstance, sManualSurfaceJointInstance>(new ManualWeldJoint())
+{
+}
 }

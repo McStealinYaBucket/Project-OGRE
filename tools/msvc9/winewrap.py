@@ -56,11 +56,15 @@ CHECKOUT = {"PLAYER": "407e17641b466b38", "STUDIO": "fa0a2141fe3d2f4d"}
 BOOST_WIN = {"PLAYER": r"C:\Users\build\build_SM-UTIL14\build_SM-UTIL14\Contrib2\boost_1_53_0\include",
              "STUDIO": r"C:\Users\build\build_SM-UTIL13\Contrib2\boost_1_53_0\include"}
 BOOST_HOST = os.path.join(ROOT, "3rdparty", "_downloads", "boost_1_53_0", "boost_1_53_0")
+# Qt sat in Contrib2 too. Its 2013 headers carried a licence comment 22 lines shorter (every Q_ASSERT line is 22 lower than
+# in the LGPL package): 3rdparty/_downloads/qt-4.8.5 has those lines cut (lines 16-37 of each src/**/*.h).
+QT_WIN = r"C:\Users\build\build_SM-UTIL13\Contrib2\qt\4.8.5\win"
+QT_HOST = os.path.join(ROOT, "3rdparty", "_downloads", "qt-4.8.5")
 TARGET = os.environ.get("OGRE_TARGET", "")
 if TARGET and TARGET not in CHECKOUT:
     sys.exit(f"winewrap: OGRE_TARGET={TARGET!r} is not one of {sorted(CHECKOUT)}")
 # (host dir, Windows dir), most specific first. O: stays for the toolchain (INCLUDE, LIB) and output.
-MAPS = ([(BOOST_HOST, BOOST_WIN[TARGET]), (ROOT, "C:\\BuildAgent\\work\\" + CHECKOUT[TARGET])] if TARGET else []) \
+MAPS = ([(BOOST_HOST, BOOST_WIN[TARGET]), (QT_HOST, QT_WIN), (ROOT, "C:\\BuildAgent\\work\\" + CHECKOUT[TARGET])] if TARGET else []) \
     + [(ROOT, DRIVE)]
 
 

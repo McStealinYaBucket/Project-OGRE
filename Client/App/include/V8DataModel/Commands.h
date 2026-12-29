@@ -188,6 +188,8 @@ namespace RBX {
 	// VTABLE: PLAYER 0x00b7c14c
 	// VTABLE: STUDIO 0x00bfa9dc
 	// SIZE 0x24
+	void AddSelectionToRoot(XmlElement* root, Selection* selection, CreatorRole creatorRole);
+
 	class EditSelectionVerb : public Verb
 	{
 	protected:

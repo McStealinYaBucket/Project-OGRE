@@ -90,11 +90,9 @@ namespace RBX
 				ray = _ray;
 				color = _color;
 			}
-
 			void Draw(Adorn* adorn);
 		};
 #endif
-
 		class HumanoidState :	public INamed,
 								public HitTestFilter
 		{
@@ -140,7 +138,7 @@ namespace RBX
 			void setHeadCanCollide(bool canCollide);
 			void setTorsoCanCollide(bool canCollide);
 			int ladderCheck;
-			virtual int ladderCheckRate() { return 2; }
+			int ladderCheckRate() { return 2; }
 			bool findPrimitiveInLadderZone(Adorn* adorn);
 			bool findLadder(Adorn* adorn);			
 			void doLadderRaycast(GeometryService *geom, const RbxRay& caster,Humanoid* humanoid, Primitive** hitPrimOut, 
@@ -249,7 +247,7 @@ namespace RBX
 			virtual bool headShouldCollide()		const	{return true;}
 			virtual bool torsoShouldCollide()		const	{return true;}
 
-			virtual bool enableAutoJump()			const	{ return true; }
+			bool enableAutoJump()			const	{ return true; }
 
 			virtual void onCFrameChangedFromReflection() { preStepFloor();}	// recalculate floor part
 

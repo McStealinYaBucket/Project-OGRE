@@ -104,11 +104,7 @@ namespace RBX {
 
 
 
-
-
-
 namespace RBX {
-
 	// STUB: PLAYER 0x00693d60
 	// STUB: STUDIO 0x00857070
 	bool GuiService::shouldPreemptCurrentDialog(DialogWrapper* newDialog) const
@@ -334,8 +330,7 @@ static Reflection::BoundFuncDesc<GuiService, void(std::string)> func_openBrowser
 // STUB: STUDIO 0x00857030
 double GuiService::getVersion() const
 {
-	STUB(0x857030);
-	return double();
+	return 1.0;
 }
 
 bool GuiService::getIsModalDialog() const
@@ -420,7 +415,11 @@ bool GuiService::getShowLegacyPlayerList() const
 // STUB: STUDIO 0x00857050
 void GuiService::setShowLegacyPlayerList(bool value)
 {
-	STUB(0x857050);
+	if (showLegacyPlayerList != value)
+	{
+		showLegacyPlayerList = value;
+		raisePropertyChanged(prop_ShowLegacyPlayerList);
+	}
 }
 
 void GuiService::openBrowserWindow_reflected(std::string arg1)

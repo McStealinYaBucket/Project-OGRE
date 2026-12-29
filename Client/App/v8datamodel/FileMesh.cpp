@@ -9,6 +9,7 @@
 
 // Reflection descriptors, from the 2013 initializers
 namespace RBX {
+static Reflection::PropDescriptor<FileMesh, RBX::MeshId> desc_meshId("MeshId", "Data", &FileMesh::getMeshId, &FileMesh::setMeshId);
 static Reflection::PropDescriptor<FileMesh, RBX::TextureId> desc_textureId("TextureId", "Data", &FileMesh::getTextureId, &FileMesh::setTextureId);
 }
 
@@ -22,10 +23,15 @@ FileMesh::FileMesh()
 {}
 
 
-//- void FileMesh::setMeshId(const MeshId& value)
-//- {
-//- STUB(0x7d000091);
-//- }
+// STUB: STUDIO 0x007ff310
+void FileMesh::setMeshId(const MeshId& value)
+{
+	if (meshId!=value)
+	{
+		meshId = value;
+		raisePropertyChanged(desc_meshId);
+	}
+}
 
 // STUB: PLAYER 0x00743b90
 // FUNCTION: STUDIO 0x007ff290

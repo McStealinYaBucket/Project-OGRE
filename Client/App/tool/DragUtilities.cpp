@@ -76,7 +76,6 @@ World* DragUtilities::partsToPrimitives(const PartArray& parts, G3D::Array<Primi
 	}
 	return answer;
 }
-
 void DragUtilities::partsToPrimitives(const PartArray& parts, std::vector<const Primitive*>& primitives)
 {
 	RBXASSERT(primitives.size() == 0);
@@ -121,7 +120,6 @@ void DragUtilities::removeDuplicateParts(PartArray& parts)
 {
 	if (parts.size() > 1)
 	{
-		// create a set, as per different results on web inserting manually seems to be more efficient as compared to creating via constructor
 		std::set<weak_ptr<PartInstance> > tempParts;
 		for (size_t i = 0; i < parts.size(); ++i)
 			tempParts.insert(parts[i]);
@@ -241,7 +239,6 @@ void DragUtilities::moveByDelta(PartInstance* part, const Vector3& delta, bool s
 {
 	CoordinateFrame coord = part->getCoordinateFrame();
 	coord.translation += delta;
-	// try correcting floating point issues
 	coord.translation.x = fRound(coord.translation.x, 1e+6f);
 	coord.translation.y = fRound(coord.translation.y, 1e+6f);
 	coord.translation.z = fRound(coord.translation.z, 1e+6f);
@@ -255,7 +252,6 @@ void DragUtilities::clean(PartInstance* part)
 }
 void DragUtilities::clean(const PartArray& parts)
 {
-    // Only clean single parts.  Multiple parts should stick together when moving.
     if (parts.size() == 1)
     {
         const shared_ptr<PartInstance>& part = parts[0].lock();
@@ -269,29 +265,22 @@ void DragUtilities::move(const PartArray& parts,
 						 CoordinateFrame from, 
 						 CoordinateFrame to)
 {
-	for (size_t i = 0; i < parts.size(); ++i)
-	{
+	for (size_t i = 0; i < parts.size(); ++i) {
 		const shared_ptr<PartInstance>& part = parts[i].lock();
-		if (part.get())
-		{
+		if (part.get()) {
 			CoordinateFrame meInFrom = from.toObjectSpace(part->getCoordinateFrame());
 			Math::orthonormalizeIfNecessary(meInFrom.rotation);
 			part->setCoordinateFrame(to * meInFrom);
 		}
 	}
 }
-// same as ::move, but without orthonormalize
 void DragUtilities::move2(const PartArray& parts,
 						 CoordinateFrame from, 
-						 CoordinateFrame to)
-{
-	for (size_t i = 0; i < parts.size(); ++i)
-	{
+						 CoordinateFrame to) {
+	for (size_t i = 0; i < parts.size(); ++i) {
 		const shared_ptr<PartInstance>& part = parts[i].lock();
-		if (part.get())
-		{
+		if (part.get()) {
 			CoordinateFrame meInFrom = from.toObjectSpace(part->getCoordinateFrame());
-			//Math::orthonormalizeIfNecessary(meInFrom.rotation);
 			part->setCoordinateFrame(to * meInFrom);
 		}
 	}
@@ -302,8 +291,7 @@ bool DragUtilities::hitObjectOrPlane(const ContactManager& contactManager,
 									const RbxRay& unitSearchRay,
 									const std::vector<const Primitive*>& ignorePrims,
 									Vector3& hit,
-                                    bool snapToGrid)
-{
+                                    bool snapToGrid) {
 	RBXASSERT(unitSearchRay.direction().isUnit());
 	RbxRay searchRay = MouseCommand::getSearchRay(unitSearchRay);	// length determines how far to search;
 

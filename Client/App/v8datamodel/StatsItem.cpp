@@ -183,15 +183,15 @@ static Reflection::BoundFuncDesc<Item, double()> func_GetValue(&Item::getValue_r
 // STUB: STUDIO 0x007c3800
 std::string Item::getValueString()
 {
-	STUB(0x7c3800);
-	return std::string();
+	update();
+	return displayString;
 }
 
 // STUB: PLAYER 0x0062d3b0
 // STUB: STUDIO 0x0074d620
 double Item::getValue_reflected()
 {
-	STUB(0x74d620);
-	return double();
+	update();
+	return statValue;
 }
 }}

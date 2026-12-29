@@ -10,7 +10,7 @@ namespace RBX {
 	extern const char *const sBadgeService;
 
 	class BadgeService 
-		: public DescribedCreatable<BadgeService, Instance, sBadgeService, Reflection::ClassDescriptor::INTERNAL>
+		: public DescribedCreatable<BadgeService, Instance, sBadgeService>
 		, public Service
 	{
 	private:

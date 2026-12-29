@@ -21,7 +21,6 @@ namespace RBX {
 		Matrix3 getMomentSolid(float mass) const;
 
 		/*override*/ void setSize(const G3D::Vector3& _size);
-
 	public:
 		Ball() : realRadius(0.0) {}			
 		~Ball()	{}

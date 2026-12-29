@@ -14,7 +14,7 @@
 #include <QListWidget>
 
 #include "rbx/signal.h"
-#include "Reflection/Property.h"
+#include "reflection/property.h"
 
 class QListWidgetItem;
 

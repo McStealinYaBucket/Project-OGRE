@@ -384,7 +384,7 @@ void RobloxPluginHost::handlePluginAction()
     if ( !pAction )
         return;    
 
-	if (RobloxIDEDoc::getIsCloudEditSession() && pAction->data().toInt() == m_ConvertToSmoothID)
+	if (false && pAction->data().toInt() == m_ConvertToSmoothID)
 	{
 		QtUtilities::RBXMessageBox warning;
 		warning.setText("Cannot conver to smooth during Cloud Edit session");
@@ -870,7 +870,6 @@ void RobloxPluginHost::exportPlace(std::string filePath, RBX::ExporterSaveType e
 	if (!playDoc)
 		return;
 
-	playDoc->exportSelection(filePath, exportType);
 }
 
 void RobloxPluginHost::promptForExistingAssetId(const std::string& assetType, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction)

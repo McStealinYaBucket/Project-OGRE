@@ -9,10 +9,8 @@
    DELTAS: member NAMES unmapped except steppingIndex (values exact);
    D2 heap-free unmapped (default dtor; no heap set in tree).
    Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8world/Contact.h (path inferred) */
-
 #pragma once
 #include "V8Tree/Instance.h"
-
 #ifndef CONTACT_ARRAY_SIZE
 #define CONTACT_ARRAY_SIZE 40	// FixedArray<..., 40ul> in the iOS names
 #endif
@@ -24,31 +22,17 @@ namespace RBX { class ContactConnector; class GeoPairConnector; class Ball; clas
 #include "Util/G3DCore.h"
 #include "Util/NormalId.h"
 #include "Util/Math.h"
-
 namespace RBX {
-
 	class SleepStage;
-
-	// mac: 0x55DFEC (batch250: clamp 0..2 pair + same-side min / split
-	// sum-1; 2016-verbatim, disasm-identical; fminf spelled via
-	// ternaries per the VS2012 toolchain rule).
 	float calculateFriction(float c0, float c1);
-
-	// 12B heap triple written by onPrimitiveContactParametersChanged
-	// (0x55E06E, batch248): [0] min override elasticity, [1] scaled by
-	// the elastic multiplier, [2] combined friction. Owned by the
-	// Contact (news on first generateData, freed in D2).
 	struct ContactData {
 		float elasticBase;
 		float elasticScaled;
 		float friction;
 	};
-
-	class RBXBaseClass Contact : public Edge
-	{
+	class RBXBaseClass Contact : public Edge {
 	public:
 		typedef bool (Contact::*ProximityTest)(float);
-
 	public:
 		Contact(Primitive* p0, Primitive* p1)
 			: Edge(p0, p1)
@@ -58,61 +42,23 @@ namespace RBX {
 			, heapData(NULL)
 		{}
 		virtual ~Contact();
-
-		// Edge vtbl+20 (Primitive::insertEdge 0x590516 routes CONTACT to the
-		// contacts lists). Body here so Contact stays concrete under the
-		// new pure-virtual base.
 		virtual int getEdgeType() const { return CONTACT; }
-
-		// SleepStage IndexArray slot (+36; changeContactState 0x59Fxxx).
-		// Private with SleepStage friendship (same pattern as
-		// Body::leafBodyIndex/KernelData).
-		int getSteppingIndex() const { return steppingIndex; }
-		// 2016 shape (IndexArray hook for the Sleep stepping/touching
-		// lists; binary instantiation 0x5A0532).
-		int& steppingIndexFunc() { return steppingIndex; }
-		// Collision-signal gate (SleepStage::changeContactState fires
-		// World::onPrimitiveCollided only while this is < 3; 2016 name;
-		// binary reads +40 as int16 <= 2 -- same values. Incremented by
-		// the contact generate-data path (section 123+); C2 0 here).
-		int getNumTouchCycles() const { return numTouchCycles; }
-		// mac: 0x55DDBA (108B, batch276: count/getter loop calling reset()
-		// per linked connector; recounts each iteration; void return
-		// per the return-value DELTA precedent -- binary returns the
-		// last count, unobserved by the sole caller
-		// (notifyAssemblyPrimitiveMoved)).
-		void primitiveMovedExternally();
-		// Binary vtbl slots 13/14 (batch283; base holds
-		// __cxa_pure_virtual there). Non-pure 0/NULL defaults here
-		// (LOUD DELTA): purity would brick direct construction until
-		// the Poly era completes the override set (BallPoly/
-		// PolyPoly inherit these defaults -- queued with PolyContact
-		// + PolyConnector). Our vtable also lacks the 4 stepper
-		// virtuals between generateData and these (deleteAllConnectors/
-		// stepContact/computeIsCollidingUi/computeIsColliding --
-		// stepper era), so slot numbers differ; by-name dispatch is
-		// unaffected (Edge.h precedent).
+		// 2013 slots 6-11 (BallBallContact vftable, STUDIO 0x00c32a18), in this order.
+		virtual void deleteAllConnectors() {}
+		virtual bool stepContact() { return false; }
+		virtual bool computeIsCollidingUi(float overlapIgnored);	// STUDIO 0x009a8700
+		virtual bool computeIsColliding(float overlapIgnored) { return false; }
 		virtual int numConnectors() const { return 0; }
 		virtual ContactConnector* getConnector(int i) { (void)i; return NULL; }
-		// mac: 0x55E1AC (51B, batch584: getKernel + Kernel::removeConnector
-		// + virtual-D0 free if non-null; NON-virtual, direct-called).
-		// Requires a staged contact (binary-identical AV on NULL
-		// kernel -- Kernel-stage era owns live-delete tests).
+		int getSteppingIndex() const { return steppingIndex; }
+		int& steppingIndexFunc() { return steppingIndex; }
+		int getNumTouchCycles() const { return numTouchCycles; }
+		void primitiveMovedExternally();
 		void deleteConnector(ContactConnector* connector);
-		// Binary vtbl slot 9 (base pure; BallPoly/PolyPoly inherit this
-		// default -- Poly era queued). Empty default (LOUD DELTA vs
-		// pure, same precedent as the count/getter pair).
-		virtual void deleteAllConnectors() {}
-		// mac: 0x562AA8 (127B, batch596: staged-assert :57 + virtual
-		// deleteAllConnectors + IPipelined::removeFromKernel).
-		// Binary vtbl slot 5 (our position differs -- stepper slots
-		// missing; by-name dispatch unaffected). Defined here as in 2013
-		// (assert Contact.h:57; the prior tree had it in Contact.cpp).
 		// STUB: PLAYER 0x007b8ec0
 		// STUB: STUDIO 0x008d5860
-		virtual void removeFromKernel()
-		{
-			RBXASSERT(getKernel() != NULL);  // Contact.h:57 "getKernel()"
+		virtual void removeFromKernel() {
+			RBXASSERT(getKernel());  // Contact.h:57 "getKernel()"
 			deleteAllConnectors();
 			IPipelined::removeFromKernel();
 		}
@@ -143,7 +89,6 @@ namespace RBX {
 			Contact_Buoyancy,
 			};
 		bool computeIsAdjacentUi(float spaceAllowed);
-		bool computeIsCollidingUi(float overlapIgnored);
 		static bool isContact(Edge* e) {return (e->getEdgeType() == Edge::CONTACT);}
 		bool step(int uiStepId);
 		void invalidateContactCache();

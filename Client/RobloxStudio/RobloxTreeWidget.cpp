@@ -203,9 +203,6 @@ bool InstanceUpdateHandler::onChildAdded(shared_ptr<RBX::Instance> pChild)
 
 	QMutexLocker lock(pTreeWidget->treeWidgetMutex());
 
-	if (RobloxIDEDoc::getIsCloudEditSession() && RBX::Security::Context::current().identity == RBX::Security::Replicator_)
-		pTreeWidget->markLocationToSuppressScrolling();
-
 	RobloxTreeWidgetItem* pChildItem = pTreeWidget->findItemFromInstance(pChild.get());
 
 	if (pChildItem && (pTreeWidgetParentItem || pTreeWidget))
@@ -266,12 +263,6 @@ bool InstanceUpdateHandler::onChildRemoved(shared_ptr<RBX::Instance> pChild)
 		if (pTreeWidgetItem == pTreeWidget->lastSelectedItem())
 			pTreeWidget->eraseLastSelectedItem();
 
-        if (RobloxIDEDoc::getIsCloudEditSession())
-		{
-			if (RBX::Security::Context::current().identity == RBX::Security::Replicator_)
-				pTreeWidget->markLocationToSuppressScrolling();
-			pTreeWidget->itemDeletionRequested(pTreeWidgetItem);
-		}
 	}
 
 	return true;
@@ -2237,114 +2228,166 @@ void RobloxTreeWidget::itemDeletionRequested(RobloxTreeWidgetItem* pItem)
 		m_savedMarkerItem = NULL;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// STUB: STUDIO 0x004f2850
+bool RobloxTreeWidget::find(bool loop, const QRegExp& regExp, QTextDocument::FindFlags flags)
+{
+	QTreeWidgetItem* item = findCurrentItem();
+	if (!item)
+		item = invisibleRootItem();
+
+	QTreeWidgetItem* const start = item;
+	const bool startSelected = start->isSelected();
+	clearSelection();
+
+	const bool forward = !(flags & QTextDocument::FindBackward);
+
+	while (true)
+	{
+		if (item != start || !startSelected)
+		{
+			const bool found = (flags & QTextDocument::FindWholeWords)
+				? regExp.exactMatch(item->text(0))
+				: item->text(0).contains(regExp);
+			if (found)
+			{
+				item->setSelected(true);
+				setCurrentItem(item);
+				scrollToItem(item);
+				return true;
+			}
+			if (item == start && loop && startSelected)
+				return false;
+		}
+
+		item = forward ? nextItem(this, item) : previousItem(this, item);
+		if (item)
+			continue;
+
+		if (!loop)
+			return false;
+		loop = false;
+
+		if (forward)
+		{
+			UpdateUIManager::Instance().getMainWindow().statusBar()->showMessage("Search wrapped to start", 2000);
+			item = invisibleRootItem();
+		}
+		else
+		{
+			UpdateUIManager::Instance().getMainWindow().statusBar()->showMessage("Search wrapped to end", 2000);
+			item = invisibleRootItem();
+			while (item->childCount())
+				item = item->child(item->childCount() - 1);
+		}
+	}
+}
+
+// STUB: STUDIO 0x004f2aa0
+void RobloxTreeWidget::replace(const QString& text, const QRegExp& regExp, QTextDocument::FindFlags flags)
+{
+	QTreeWidgetItem* item = findCurrentItem();
+	if (!item || !item->parent())
+		return;
+
+	if (flags & QTextDocument::FindWholeWords)
+	{
+		item->setData(0, Qt::EditRole, text);
+	}
+	else
+	{
+		QString value = item->data(0, Qt::EditRole).toString().replace(regExp, text);
+		item->setData(0, Qt::EditRole, value);
+	}
+}
+
+// STUB: STUDIO 0x004f2c00
+QString RobloxTreeWidget::getSelectedText()
+{
+	if (QTreeWidgetItem* item = findCurrentItem())
+		return item->text(0);
+	return "";
+}
+
+// STUB: STUDIO 0x004f2c50
+bool RobloxTreeWidget::hasSelection()
+{
+	return findCurrentItem() != NULL;
+}
+
+// STUB: STUDIO 0x004f2c70
+void RobloxTreeWidget::goToStart(QTextDocument::FindFlags flags)
+{
+	setCurrentItem(NULL);
+	clearSelection();
+}
+
+// STUB: STUDIO 0x004f2c90
+QTreeWidgetItem* RobloxTreeWidget::findCurrentItem()
+{
+	QTreeWidgetItem* item = currentItem();
+	if (!item)
+	{
+		QList<QTreeWidgetItem*> items = selectedItems();
+		if (!items.isEmpty())
+		{
+			item = items[0];
+			clearSelection();
+			item->setSelected(true);
+			setCurrentItem(item);
+		}
+	}
+	return item;
+}
+
+// Depth first order, backwards. The root has no previous item.
+// STUB: STUDIO 0x004f2d40
+QTreeWidgetItem* RobloxTreeWidget::previousItem(QTreeWidget* tree, QTreeWidgetItem* item)
+{
+	if (!item)
+		return NULL;
+
+	QTreeWidgetItem* parent = item->parent();
+	if (!parent)
+		parent = tree->invisibleRootItem();
+
+	const int index = parent->indexOfChild(item);
+	if (index > 0)
+	{
+		QTreeWidgetItem* previous = parent->child(index - 1);
+		while (previous->childCount())
+			previous = previous->child(previous->childCount() - 1);
+		return previous;
+	}
+
+	return item->parent();
+}
+
+// Depth first order. NULL after the last item.
+// STUB: STUDIO 0x004f2db0
+QTreeWidgetItem* RobloxTreeWidget::nextItem(QTreeWidget* tree, QTreeWidgetItem* item)
+{
+	if (!item)
+		return NULL;
+
+	if (item->childCount())
+		return item->child(0);
+
+	do
+	{
+		QTreeWidgetItem* parent = item->parent();
+		if (!parent)
+		{
+			if (item == tree->invisibleRootItem())
+				break;
+			parent = tree->invisibleRootItem();
+		}
+
+		const int index = parent->indexOfChild(item);
+		if (index < parent->childCount() - 1)
+			return parent->child(index + 1);
+
+		item = parent;
+	} while (item);
+
+	return NULL;
+}

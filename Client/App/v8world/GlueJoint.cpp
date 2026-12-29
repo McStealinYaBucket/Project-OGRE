@@ -52,11 +52,6 @@ FASTFLAG(PGSGlueJoint)
  * the binary ([esp] = output temp, then this, then args).  MSVC does the
  * same transformation automatically for by-value returns, so the port just
  * writes the natural calls.
- *
- * The f0..f3 stores are direct member writes (a static member of GlueJoint
- * has private access) -- the binary does the same movsd/mov pairs at
- * 0x573E86-0x573EE2, not setFacePoint calls.
- *
  * Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8world/GlueJoint.cpp */
 #include "stdafx.h"
 #include "V8World/MultiJoint.h"
@@ -116,10 +111,8 @@ namespace RBX {
 		return NULL;
 	}
 } // namespace RBX
-// 2013 has these too (named by the iOS build; bodies start from the 2016 source).
 namespace RBX {
 }
-// --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
 #include "V8World/GlueJoint.h"
 #include "V8World/Tolerance.h"
 #include "V8Kernel/Kernel.h"

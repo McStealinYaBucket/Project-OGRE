@@ -7,6 +7,7 @@
 
 #pragma once
 #include "Util/ContentId.h"
+#include "Util/IStepped.h"
 
 #include "V8Tree/Instance.h"
 #include "decomp.h"
@@ -22,6 +23,7 @@ namespace RBX {
 	class UserInputService
 		: public DescribedCreatable<UserInputService, Instance, sUserInputService>
 		, public Service
+		, public IStepped
 	{
 	public:
 		enum SwipeDirection
@@ -34,11 +36,13 @@ namespace RBX {
 
 		UserInputService() {}
 
+		/*override*/ void onStepped(const Stepped& event);	// STUDIO vftable+0x60
+
 		// iOS name and type; stores the bool at +0x80 (PLAYER 0x0069ff10).
 		void setProcessToolCommandsSeparately(bool value);
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		char unk_64[0x23c];
+		char unk_70[0x230];
 		rbx::signal<void (G3D::Vector2)> tapGestureEvent;	// +0x2a0
 		rbx::signal<void (float, float)> pinchGestureEvent;	// +0x2a4
 		rbx::signal<void (RBX::UserInputService::SwipeDirection)> swipeGestureEvent;	// +0x2a8

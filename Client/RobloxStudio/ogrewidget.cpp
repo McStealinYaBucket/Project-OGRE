@@ -349,14 +349,6 @@ void QOgreWidget::wheelEvent(QWheelEvent *evt)
 
 void QOgreWidget::paintEvent(QPaintEvent *evt)
 {
-    if (!m_bRobloxViewInitialized)
-        if (RobloxIDEDoc* playDoc = RobloxDocManager::Instance().getPlayDoc())
-        {
-            m_bRobloxViewInitialized = true;
-            playDoc->initializeRobloxView();
-        }
-    
-
 	if (!m_pRobloxView)
 		return QWidget::paintEvent(evt);
 

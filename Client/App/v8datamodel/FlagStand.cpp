@@ -73,6 +73,33 @@ void FlagStand::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider*
 
 	Super::onServiceProvider(oldProvider, newProvider);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	if(newProvider == NULL) {
 		if (Network::Players::backendProcessing(this)) {
 			FlagStandService *fss = ServiceProvider::create<FlagStandService>(oldProvider);

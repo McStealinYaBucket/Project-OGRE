@@ -133,3 +133,11 @@ void UserInputService::setModalEnabled(bool value)
 // 2013 has these too (named by the iOS build; bodies start from the 2016 source).
 namespace RBX {
 }
+
+namespace RBX {
+	// Reached through the IStepped vftable, STUDIO 0x00844be0.
+	void UserInputService::onStepped(const Stepped& event)
+	{
+		STUB(0x00844be0);
+	}
+}

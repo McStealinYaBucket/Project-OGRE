@@ -243,7 +243,6 @@ void Accoutrement::setDesiredState(AccoutrementState desiredState, const Service
 		}
 		setBackendAccoutrementState(static_cast<AccoutrementState>(backendAccoutrementState - 1));
 	}
-	// do again if still not there - recursive
 	if (desiredState != backendAccoutrementState)
 	{
 		setDesiredState(desiredState, serviceProvider);
@@ -266,11 +265,9 @@ void Accoutrement::upTo_InWorkspace()
 	RBXASSERT(ServiceProvider::findServiceProvider(this));
 	RBXASSERT(Network::Players::backendProcessing(this));
 }
-
 void Accoutrement::downFrom_InWorkspace()
 {
 }
-
 // STUB: PLAYER 0x00752fa0
 // STUB: STUDIO 0x00892380
 void Accoutrement::upTo_InCharacter()
@@ -355,6 +352,31 @@ void Accoutrement::downFrom_Equipped()
 // Backend stuff - events
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Used for both the tool and the torso
 //
 // Character: RightArm, Tool
@@ -371,11 +393,9 @@ void Accoutrement::onEvent_AddedBackend(shared_ptr<Instance> child)
 		rebuildBackendState();
 	}
 }
-
 // STUB: PLAYER 0x00752db0
 // STUB: STUDIO 0x00892190
-void Accoutrement::onEvent_RemovedBackend(shared_ptr<Instance> child)
-{
+void Accoutrement::onEvent_RemovedBackend(shared_ptr<Instance> child) {
 	if (child.get() != this)	// tool parent changed is handled in ancestor stuff, because this might not be hooked up
 	{
 		RBXASSERT(ServiceProvider::findServiceProvider(this));
@@ -391,7 +411,6 @@ void Accoutrement::onEvent_RemovedBackend(shared_ptr<Instance> child)
 }
 
 
-
 // FUNCTION: PLAYER 0x00752f30
 // FUNCTION: STUDIO 0x00892310
 void Accoutrement::onChildAdded(Instance* child)
@@ -401,7 +420,6 @@ void Accoutrement::onChildAdded(Instance* child)
 		rebuildBackendState();
 	}
 }
-
 void Accoutrement::onChildRemoved(Instance* child)
 {
 	if (ServiceProvider::findServiceProvider(this) && Network::Players::backendProcessing(this))
@@ -409,15 +427,12 @@ void Accoutrement::onChildRemoved(Instance* child)
 		rebuildBackendState();
 	}
 }
-
-
 // This is a backend event
 // STUB: PLAYER 0x00752360
 // STUB: STUDIO 0x00891740
 void Accoutrement::onEvent_HandleTouched(shared_ptr<Instance> other)
 {
 	RBXASSERT(Network::Players::backendProcessing(this));
-
 	if ((backendAccoutrementState == IN_WORKSPACE) && other)
 	{
 		Instance* touchingCharacter = other->getParent();
@@ -427,26 +442,20 @@ void Accoutrement::onEvent_HandleTouched(shared_ptr<Instance> other)
 			{
 				setParent(touchingCharacter);
 			}
-			
 			//RBXASSERT(backendAccoutrementState == EQUIPPED);
 		}
 	}
 }
-
-
 void Accoutrement::onEvent_AttachmentAdjusted(const RBX::Reflection::PropertyDescriptor* propertyDescriptor)
 {
 	STUB(0x7d000052);
 }
-
-
 // STUB: PLAYER 0x00753420
 // STUB: STUDIO 0x008927d0
 void Accoutrement::onAncestorChanged(const AncestorChanged& event)
 {
 	const ServiceProvider* oldProvider = ServiceProvider::findServiceProvider(event.oldParent);
 	const ServiceProvider* newProvider = ServiceProvider::findServiceProvider(event.newParent);
-
 	if (oldProvider)
 	{
 		if (Network::Players::backendProcessing(oldProvider))
@@ -458,9 +467,7 @@ void Accoutrement::onAncestorChanged(const AncestorChanged& event)
 			setBackendAccoutrementStateNoReplicate(NOTHING);
 		}
 	}
-
 	Super::onAncestorChanged(event);
-
 	if (newProvider)
 	{
 		if (Network::Players::backendProcessing(newProvider))
@@ -469,12 +476,10 @@ void Accoutrement::onAncestorChanged(const AncestorChanged& event)
 		}
 	}
 }
-
 void Accoutrement::updateWeld()
 {
 	STUB(0x7d000051);
 }
-
 // STUB: PLAYER 0x00750910
 // STUB: STUDIO 0x0088fd50
 void Accoutrement::setAttachmentPoint(const CoordinateFrame& value)
@@ -482,12 +487,9 @@ void Accoutrement::setAttachmentPoint(const CoordinateFrame& value)
 	if (value != attachmentPoint)
 	{
 		attachmentPoint = value;
-
-
 		{
 			if (weld != NULL)
 			{
-				// all this does not occur client side
 				RBXASSERT(Network::Players::backendProcessing(this));
 				weld->setC1(attachmentPoint);
 			}

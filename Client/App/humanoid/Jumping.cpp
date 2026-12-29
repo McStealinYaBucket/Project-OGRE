@@ -1,5 +1,3 @@
-/* Jumping.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
-/* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 #include "stdafx.h"
 #include "decomp.h"
 #include "Humanoid/Jumping.h"
@@ -45,7 +43,6 @@ void Jumping::onComputeForceImpl()
 		float jumpVelocity = root->getVelocity().linear.dot(jumpDir);
 		float targetVelocity = humanoid->getJumpPower();
 		const float yAccelDesired = root ? kJumpP() * (targetVelocity - jumpVelocity) : 0.0f;
-		//StandardOut::singleton()->printf(RBX::MESSAGE_INFO, "%f", root->getVelocity().linear.y);
 		if (yAccelDesired<=0.0) {		// We've acheived the desired velocity
 			setFinished(true);
 		}
@@ -75,7 +72,6 @@ void Jumping::onComputeForceImpl()
 					}
 					else
 					{
-						// TODO: Clamp this?
 						root->accumulateForceAtBranchCofm(jumpDir * newForceY);
 						floorRoot->accumulateForce(Vector3(0.0, -diff, 0.0), getFloorTouchInWorld());
 					}
@@ -96,8 +92,7 @@ void Jumping::onComputeForceImpl()
 bool Jumping::findCeiling()
 {
 	Humanoid* humanoid = getHumanoid();
-	if (Primitive* torsoPrim = humanoid->getTorsoPrimitiveSlow())
-	{
+	if (Primitive* torsoPrim = humanoid->getTorsoPrimitiveSlow()) {
 		const CoordinateFrame& torsoC = torsoPrim->getCoordinateFrame();
 		Vector3 halfSize = 0.4f * torsoPrim->getSize();
 		Vector3 pointOnTorso = torsoC.pointToWorldSpace(Vector3(0, -halfSize.y, 0));
@@ -111,16 +106,13 @@ bool Jumping::findCeiling()
 		shared_ptr<PartInstance> ceilingPart = tryCeiling(tryRay, maxDistance, torsoPrim->getAssembly());
 		if (ceilingPart)
 			return true;
-		else
-		{
+		else {
 			for (int x = -1; x <= 1; x+=2) {
-				for (int z = -1; z <= 1; z+=2) 
-				{
+				for (int z = -1; z <= 1; z+=2) {
 					Vector3 offset (x * halfSize.x, -halfSize.y, z * halfSize.z);
 					pointOnTorso = torsoC.pointToWorldSpace(offset);				
 					tryRay = RbxRay::fromOriginAndDirection(pointOnTorso, Vector3::unitY());
-					if ((ceilingPart = tryCeiling(tryRay, maxDistance, torsoPrim->getAssembly())))
-					{
+					if ((ceilingPart = tryCeiling(tryRay, maxDistance, torsoPrim->getAssembly()))) {
 						return true;
 					}
 				}
@@ -131,15 +123,13 @@ bool Jumping::findCeiling()
 }
 // STUB: PLAYER 0x00995d90
 // STUB: STUDIO 0x00a565c0
-shared_ptr<PartInstance> Jumping::tryCeiling(const RbxRay& ray, float maxDistance, Assembly* humanoidAssembly)
-{
+shared_ptr<PartInstance> Jumping::tryCeiling(const RbxRay& ray, float maxDistance, Assembly* humanoidAssembly) {
 	Humanoid* humanoid = getHumanoid();
 	float distance;
 	RBXASSERT(humanoidAssembly);
 
 	filteringAssembly = humanoidAssembly;
 	Vector3 hitPoint;
-
 	Primitive* floorPrim = humanoid->getWorld()->getContactManager()->getHitLegacy(	ray, 
 																					NULL, 
 																					this, 
@@ -154,7 +144,6 @@ shared_ptr<PartInstance> Jumping::tryCeiling(const RbxRay& ray, float maxDistanc
 	}
 	return answer;
 }
-
 // STUB: PLAYER 0x00996520
 // STUB: STUDIO 0x00a56d50
 HitTestFilter::Result Jumping::filterResult(const Primitive* testMe) const

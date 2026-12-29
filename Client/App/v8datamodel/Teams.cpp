@@ -1,6 +1,5 @@
 /* Teams.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
 #include "stdafx.h"
-
 #include "v8tree/instance.h"
 #include "v8tree/service.h"
 #include "v8datamodel/teams.h"
@@ -15,19 +14,13 @@
 #include "V8DataModel/Humanoid.h"
 #include "decomp.h"
 #include "decomp.h"
-
-
 // Reflection descriptors, from the 2013 initializers
 namespace RBX {
 static Reflection::BoundFuncDesc<Teams, void()> teams_rebalanceTeamsFunction(&Teams::rebalanceTeams, "RebalanceTeams", Security::None);
 static Reflection::BoundFuncDesc<Teams, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>()> func_teams(&Teams::getTeams, "GetTeams", Security::None);
 }
-
 namespace RBX {
-
 const char *const sTeams = "Teams";
-
-
 // FUNCTION: PLAYER 0x007a4f10
 	// FUNCTION: STUDIO 0x008a3730
 	Teams::Teams()
@@ -40,15 +33,11 @@ const char *const sTeams = "Teams";
 	Teams::~Teams()
 	{
 	}
-
-
-
 // onChildAdded 0x007a4790 / onChildRemoving 0x007a48c0 (97.9% / 97.4% when written as 2016's
 	// teams.write() push_back / erase of shared_from(team); only call pairing differs) are kept
 	// out: instantiating shared_from<Team> adds a name to our linker's one folded shared_from<>
 	// body, and Instance::onAncestorChanged/onDescendantAdded and DataModel::onChildChanged then
 	// lose their call pairing (measured 2026-11-13, P1). Bodies: scratchpad dm5b/Teams.cpp.withhooks.
-
 	// FUNCTION: PLAYER 0x007a4ae0
 	// FUNCTION: STUDIO 0x008a33d0
 	bool Teams::isTeamGame()
@@ -65,47 +54,13 @@ const char *const sTeams = "Teams";
 		}
 		return false;
 	}
-
 void Teams::rebalanceTeams()
 {
 	// Do the elegant but slow thing - O(n^2)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	
 	/*
 	Network::Players *players = ServiceProvider::find<Network::Players>(this);
-	RBXASSERT(players);	
-
-	for(unsigned int n = 0; n < players->numChildren(); n++)
-	{
-		Network::Player* p = Instance::fastDynamicCast<Network::Player>(players->getChild(n));
-		p->setTeam(NULL);
-		assignNewPlayerToTeam(p);
-	}
 	*/
 }
-
-// 2016 starts from BrickColor::brickGreen() (28, stored inline at 0x007a4fc9).
 	// FUNCTION: PLAYER 0x007a4fc0
 	// FUNCTION: STUDIO 0x008a37e0
 	void Teams::assignNewPlayerToTeam(Network::Player* p)
@@ -113,7 +68,6 @@ void Teams::rebalanceTeams()
 		BrickColor best = BrickColor::brick_28;
 		int best_count = 10000;
 		bool found = false;
-
 		for (unsigned int i = 0; i < this->numChildren(); i++)
 		{
 			Team* child = Instance::fastDynamicCast<Team>(this->getChild(i));
@@ -128,29 +82,12 @@ void Teams::rebalanceTeams()
 				}
 			}
 		}
-
 		if (found)
 		{
 			p->setTeamColor(best);
 			p->setNeutral(false);
 		}
 	}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // STUB: PLAYER 0x007a4bf0
 	// STUB: STUDIO 0x008a34e0
 	int Teams::getNumPlayersInTeam(BrickColor color)
@@ -189,7 +126,6 @@ void Teams::rebalanceTeams()
 		}
 		return NULL;
 	}
-
 // 2013 reads Player +0x6c (neutral) and +0x68 (team color).
 	// FUNCTION: PLAYER 0x007a4770
 	// FUNCTION: STUDIO 0x008a3060
@@ -199,17 +135,13 @@ void Teams::rebalanceTeams()
 			return NULL;
 		return getTeamFromTeamColor(p->teamColor);
 	}
-
 BrickColor Teams::getUnusedTeamColor()
 {
 	BrickColor::Colors vec(BrickColor::allColors());
-	
 	BrickColor::Colors::iterator iter;
-
 	for(iter = vec.begin(); iter != vec.end(); iter++)
 	{
 		BrickColor c = *iter;
-
 		for(unsigned int i = 0; i < numChildren(); i ++)
 		{
 			if (Team *t = Instance::fastDynamicCast<Team>(getChild(i)))
@@ -217,12 +149,9 @@ BrickColor Teams::getUnusedTeamColor()
 					vec.erase(iter);
 		}
 	}
-
 	RBXASSERT(vec.size() > 0);
-
 	return vec[rand() % vec.size()];
 }
-
 // STUB: PLAYER 0x007a5130
 	// STUB: STUDIO 0x008a3950
 	G3D::Color3 Teams::getTeamColorForHumanoid(Humanoid* h)

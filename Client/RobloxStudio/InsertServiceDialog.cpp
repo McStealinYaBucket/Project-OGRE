@@ -70,35 +70,28 @@ InsertServiceDialog::~InsertServiceDialog()
 {
 	m_pInsertObjectListWidget->clear();	
 }
-
 void InsertServiceDialog::setDataModel(boost::shared_ptr<RBX::DataModel> pDataModel)
 {
 	if(m_pDataModel == pDataModel)
 		return;
-
 	m_pInsertObjectListWidget->clear();	
 	m_bInitializationRequired = true;
-
 	m_pDataModel = pDataModel;
-
 	if (m_pDataModel && isVisible())
 	{
 		requestDialogRedraw();
 	}
 }
-
 void InsertServiceDialog::updateWidget(bool state)
 {
 	if (state)
 		requestDialogRedraw();
 }
-
 void InsertServiceDialog::setVisible(bool visible)
 {
 	updateWidget(visible);
 	QWidget::setVisible(visible);
 }
-
 void InsertServiceDialog::recreateWidget()
 {
     m_pInsertObjectListWidget->clear();
@@ -107,37 +100,29 @@ void InsertServiceDialog::recreateWidget()
     m_pInsertObjectListWidget->sortItems();
     m_pInsertObjectListWidget->setUpdatesEnabled(true);
 }
-
 bool InsertServiceDialog::isAvailable()
 {
     m_bInitializationRequired = false;
     recreateWidget();
-
     if (m_pInsertObjectListWidget->count() > 0)
         return true;
-
     return false;
 }
-
 void InsertServiceDialog::onItemInsertRequested(QListWidgetItem* pListWidgetItem)
 {
 	if(!pListWidgetItem)
 		return;
-
 	InsertObjectListWidgetItem* pInsertListWidgetItem = dynamic_cast<InsertObjectListWidgetItem*>(pListWidgetItem);
 	if(!pInsertListWidgetItem)
 		return;
-
 	try
 	{
 		RBX::DataModel::LegacyLock lock(m_pDataModel, RBX::DataModelJob::Write);
-
 		// The user requested a Service. Don't use the one we had already created.
 		// Instead, have the ServiceProvider create it if necessary
 		boost::shared_ptr<RBX::Instance> pService = RBX::ServiceProvider::create(m_pDataModel.get(), pInsertListWidgetItem->getInstance()->getClassName());
 		if (!pService)
 			throw std::runtime_error(QString("Failed to create Service object of type %s").arg(pInsertListWidgetItem->getInstance()->getClassNameStr().c_str()).toStdString());
-
 		// TODO -- currently this undo/redo doesn't work
 		//for undo redo -- 
 		std::string action = RBX::format("Insert %s", pService->getName().c_str());
@@ -151,25 +136,20 @@ void InsertServiceDialog::onItemInsertRequested(QListWidgetItem* pListWidgetItem
 	{
 		RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, e.what());
 	}
-
     if (!isAvailable())
     {
         RobloxMainWindow* mainWindow = static_cast<RobloxMainWindow*>(this->parentWidget());
         mainWindow->insertServiceAction->setEnabled(false);
     }
-
 	accept();
 }
-
 void InsertServiceDialog::requestDialogRedraw()
 {
 	if(m_bRedrawRequested || !m_pDataModel)
 		return;
-
 	QTimer::singleShot(0, this, SLOT(redrawDialog()));
 	m_bRedrawRequested = true;
 }
-
 void InsertServiceDialog::redrawDialog()
 {
 	if (m_pDataModel)
@@ -179,7 +159,6 @@ void InsertServiceDialog::redrawDialog()
             m_bInitializationRequired = false;
             recreateWidget();
         }
-
 		int numChild = m_pInsertObjectListWidget->count();
 		int currentChild = 0;
 		InsertObjectListWidgetItem *pCurrentItem = NULL;

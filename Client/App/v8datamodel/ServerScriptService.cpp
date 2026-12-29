@@ -1,10 +1,10 @@
 /* App/v8datamodel/ServerScriptService.cpp -- October 2013 STUB (sName + empty reflection).
    TODO: full decompile. */
-
 #include "stdafx.h"
 
 #include "V8DataModel/ServerScriptService.h"
 #include "V8DataModel/LocalScript.h"
+#include "Network/Players.h"
 
 namespace RBX {
 	const char* const sServerScriptService = "ServerScriptService";
@@ -15,9 +15,16 @@ using namespace RBX;
 REFLECTION_BEGIN();
 REFLECTION_END();
 
-// Class registrar (see Instance.cpp/Service.cpp note).
-namespace RBX {
 
+namespace RBX {
+	// STUB: STUDIO 0x0081a530
+	bool ServerScriptService::scriptShouldRun(BaseScript* script) {
+		bool isAncestor = isAncestorOf(script);
+		RBXASSERT(isAncestor);
+		if (!isAncestor || !Network::Players::backendProcessing(script))
+			return false;
+		return Instance::fastDynamicCast<Script>(script) && !Instance::fastDynamicCast<LocalScript>(script);
+	}
 }
 
 namespace RBX {
@@ -58,8 +65,7 @@ void ServerScriptService::setLoadStringEnabled(bool value)
 // STUB: STUDIO 0x0081a4d0
 bool ServerScriptService::askAddChild(const Instance* instance) const
 {
-	STUB(0x7d00010a);
-	return bool();
+	return Instance::fastDynamicCast<Script>(instance) && !Instance::fastDynamicCast<LocalScript>(instance);
 }
 
 //- bool ServerScriptService::scriptShouldRun(BaseScript* script)

@@ -20,9 +20,7 @@ namespace RBX {
 		if (assembly == NULL)
 			return NULL;
 		IndexedMesh* computed = assembly->getMesh()->getComputedUpper();
-		if (computed == NULL)
-			return NULL;
-		return reinterpret_cast<Mechanism*>(reinterpret_cast<char*>(computed) - 8);
+		return static_cast<Mechanism*>(computed);
 	}
 
 	const Mechanism* Mechanism::getConstPrimitiveMechanism(const Primitive* prim)
@@ -33,9 +31,7 @@ namespace RBX {
 		if (assembly == NULL)
 			return NULL;
 		const IndexedMesh* computed = assembly->getMesh()->getConstComputedUpper();
-		if (computed == NULL)
-			return NULL;
-		return reinterpret_cast<const Mechanism*>(reinterpret_cast<const char*>(computed) - 8);
+		return static_cast<const Mechanism*>(computed);
 	}
 
 	bool Mechanism::isMovingAssemblyRoot(const Assembly* assembly)
@@ -45,7 +41,7 @@ namespace RBX {
 		const IndexedMesh* meshParent = assembly->getMesh()->getConstTypedParent<IndexedMesh>();
 		if (meshParent == NULL)
 			return true;
-		const Assembly* parent = reinterpret_cast<const Assembly*>(reinterpret_cast<const char*>(meshParent) - 8);
+		const Assembly* parent = static_cast<const Assembly*>(meshParent);
 		return parent == NULL || parent->computeIsGrounded();
 	}
 
@@ -55,7 +51,7 @@ namespace RBX {
 		IndexedMesh* up = current->getMesh()->getTypedParent<IndexedMesh>();
 		while (up != NULL)
 		{
-			Assembly* parent = reinterpret_cast<Assembly*>(reinterpret_cast<char*>(up) - 8);
+			Assembly* parent = static_cast<Assembly*>(up);
 			if (parent == NULL || parent->computeIsGrounded())
 				break;
 			current = parent;
@@ -70,7 +66,7 @@ namespace RBX {
 		const IndexedMesh* up = current->getMesh()->getConstTypedParent<IndexedMesh>();
 		while (up != NULL)
 		{
-			const Assembly* parent = reinterpret_cast<const Assembly*>(reinterpret_cast<const char*>(up) - 8);
+			const Assembly* parent = static_cast<const Assembly*>(up);
 			if (parent == NULL || parent->computeIsGrounded())
 				break;
 			current = parent;

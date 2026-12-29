@@ -80,7 +80,6 @@ bool ReceiverStringDictionary::get(unsigned char id, std::string& value)
 
 
 
-
 		RBXASSERT(hashTable.get());
 		boost::hash<std::string> stringHash;
 		if (stringHash(std::string("a") + value + std::string("s")) != hashTable.get()[id])

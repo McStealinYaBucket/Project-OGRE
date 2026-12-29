@@ -23,7 +23,6 @@ void MechanismItem::reset(int numElements)
 	while (buffer.size() < numElements)
 		buffer.append(new AssemblyItem());
 }
-
 AssemblyItem& MechanismItem::appendAssembly()
 {
 	RBXASSERT(buffer.size() >= currentElements);

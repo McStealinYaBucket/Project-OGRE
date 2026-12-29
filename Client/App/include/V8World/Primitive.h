@@ -8,10 +8,8 @@
      (defaultFriction/defaultElasticity inlines).
      GeometryType enum from 2016 Geometry.h (joinAll 0x5AB34C skips MEGACLUSTER=10).
    Data layout: Windows 2013 (see the data block); EdgeList asserts sit on Primitive.h:53-54. */
-
 #pragma once
 #include "V8Tree/Instance.h"
-
 #include "G3D/Vector3.h"
 #include "G3D/CoordinateFrame.h"
 #include "Util/NormalId.h"
@@ -38,23 +36,20 @@
 #include "Util/PartMaterial.h"
 namespace RBX {
 	class Primitive;	// EdgeList, October 2013: parallel G3D::Array<T,10,32> edges +4 / others +20 (36 B); out-of-line members in v8world/Primitive.cpp.
-	class EdgeList
-	{
+	class EdgeList {
 	public:
 		// FUNCTION: PLAYER 0x007563a0
 		// FUNCTION: STUDIO 0x008956c0
 		explicit EdgeList(Primitive* owner) : owner(owner) {}
 		// STUB: PLAYER 0x00755400
 		// STUB: STUDIO 0x00894720
-		~EdgeList()
-		{
+		~EdgeList() {
 			RBXASSERT(edges.size() == 0);
 			RBXASSERT(others.size() == 0);
 		}
 		// STUB: PLAYER 0x00754560
 		// STUB: STUDIO 0x00893910
-		Edge* getEdge(int i) const
-		{
+		Edge* getEdge(int i) const {
 			RBXASSERT(i < size());
 			RBXASSERT(edges[i]->otherPrimitive(owner) == others[i]);
 			return edges[i]; }
@@ -572,7 +567,7 @@ namespace RBX {
 		void onBuoyancyChanged( bool value );
 		void setGeometryParameter(const std::string& parameter, int value);
 		int getGeometryParameter(const std::string& parameter) const;
-		float getRadius() const			{return geometry->getRadius();}
+		virtual float getRadius() const	{return geometry->getRadius();}	// vtable+0x0c
 		float getPlanarSize() const				{return Math::planarSize(getSize());}
 		Extents getExtentsLocal() const {
 			Vector3 halfSize = geometry->getSize() * 0.5;

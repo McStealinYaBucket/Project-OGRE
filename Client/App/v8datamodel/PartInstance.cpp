@@ -180,84 +180,47 @@ using namespace Reflection;
 const char* category_Part = "Part ";
 
 namespace Reflection {
-
-
-
-
-
-
-
-
 //- template<>
 //- EnumDesc<PartInstance::FormFactor>::EnumDesc()
 //- :EnumDescriptor("FormFactor")
 //- {
 //- STUB(0x7d0001e9);
 //- }
-
 //- template<>
 //- EnumDesc<PartMaterial>::EnumDesc()
 //- :EnumDescriptor("Material")
 //- {
 //- STUB(0x7d0001e8);
 //- }
-
 template<>
 PartMaterial& Variant::convert<PartMaterial>(void)
 {
 	return genericConvert<PartMaterial>();
 }
-
 }//namespace Reflection
-
 template<>
 bool StringConverter<PartMaterial>::convertToValue(const std::string& text, PartMaterial& value)
 {
 	return Reflection::EnumDesc<PartMaterial>::singleton().convertToValue(text.c_str(),value);
 }
-
-
 // FUNCTION: PLAYER 0x0071b7a0
 // FUNCTION: STUDIO 0x007b7220
 // Network Ownership API
-  
-  
-
-    
 // shape, size, form factor - both UI and streaming
-
-
-
 // color, transparency, reflectance, anchored, canCollide, locked
-
-
-
 // DFFlagNetworkOwnershipRuleReplicates -> Commented Out for now because cannot introduce new Enum safely
 //static const EnumPropDescriptor<PartInstance, NetworkOwnership> prop_networkOwnershipRule("NetworkOwnershipRule", category_Behavior, &PartInstance::getNetworkOwnershipRule, &PartInstance::setNetworkOwnershipRule, PropertyDescriptor::REPLICATE_ONLY);
 //Client side only LocalTransparencyModifier property
-
-
-
-
 // Used for network communication - streamed, not in the UI
 // Nuked "v1" because the "" empty string is no longer legal
 #ifdef RBX_TEST_BUILD
 #endif
-
 // New way of reporting touches
-
-
-
-
-
-
 // Temporary property for handling concurrent drags
-
 Extents PartInstance::computeExtentsWorld() const
 {
 	return getConstPartPrimitive()->getExtentsWorld();
 }
-
 // STUB: PLAYER 0x007212f0
 // STUB: STUDIO 0x007bcef0
 void PartInstance::addTouchTransmitter()
@@ -374,6 +337,24 @@ PartInstance::~PartInstance()
 {
 	FASTLOG2(FLog::PartInstanceLifetime, "PartInstance destroyed: %p, primitive: %p", this, getPartPrimitive());
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	RBXASSERT(getPartPrimitive());
 	RBXASSERT(getPartPrimitive()->getClump()==NULL);
 	RBXASSERT(getPartPrimitive()->getWorld() == NULL);
@@ -391,22 +372,18 @@ void PartInstance::resetNetworkOwnerTime(double extraTime)
 {
 	networkOwnerTime = Time::now<Time::Fast>() + Time::Interval(extraTime);		// three seconds takeover server side
 }
-
 bool PartInstance::networkOwnerTimeUp() const
 {
 	return Time::now<Time::Fast>() > networkOwnerTime;
 }
-
 // FUNCTION: PLAYER 0x0071b800
 // FUNCTION: STUDIO 0x007b7280
 // Super Hack - any PartInstance named "Torso" tries to be the assembly root - somewhat consistent with the humanoid code
 void PartInstance::setName(const std::string& value)
 {
 	Super::setName(value);
-
 	FASTLOG1(FLog::PartInstanceLifetime, "PartInstance %p named", this);
 	FASTLOGS(FLog::PartInstanceLifetime, "Name: %s", value);
-
 	if (value == "HumanoidRootPart")
 	{
 		getPartPrimitive()->setSizeMultiplier(Primitive::ROOT_SIZE);
@@ -416,8 +393,6 @@ void PartInstance::setName(const std::string& value)
 		getPartPrimitive()->setSizeMultiplier(Primitive::DEFAULT_SIZE);
 	}
 }
-
-
 // STUB: PLAYER 0x0071cf80
 // STUB: STUDIO 0x007b89d0
 void PartInstance::onGuidChanged()
@@ -475,8 +450,6 @@ bool PartInstance::aligned(bool useGlobalGridSetting) const
 	return isAligned;
 }
 
-
-
 // FUNCTION: PLAYER 0x0071b8b0
 // FUNCTION: STUDIO 0x007b7330
 bool PartInstance::lockedInPlace() const		// true if you could not normally "pull" this part out
@@ -499,7 +472,6 @@ bool PartInstance::lockedInPlace() const		// true if you could not normally "pul
 	}
 	return (weldTop && weldBottom);
 }
-
 // STUB: PLAYER 0x00726c10
 // STUB: STUDIO 0x007c2140
 // Determines whether the local simulation engine should report touches
@@ -507,15 +479,12 @@ bool PartInstance::reportTouches() const
 {
     bool hasTouchedSignalConnections =
         onDemandRead() && (!onDemandRead()->touchedSignal.empty() || !onDemandRead()->localSimulationTouchedSignal.empty());
-    
 	return (
                 hasTouchedSignalConnections
 			||  hasTouchTransmitter()
 			||	this->findConstFirstChildOfType<TouchTransmitter>()
 			);
 }
-
-
 void PartInstance::primitivesToParts(const G3D::Array<Primitive*>& primitives,
 									 std::vector<shared_ptr<PartInstance> >& parts)
 {
@@ -524,18 +493,15 @@ void PartInstance::primitivesToParts(const G3D::Array<Primitive*>& primitives,
 		parts.push_back(shared_from(part));
 	}
 }
-
 void PartInstance::findParts(Instance* instance, std::vector<weak_ptr<PartInstance> >& parts)
 {
 	if (PartInstance* part = Instance::fastDynamicCast<PartInstance>(instance)) {
 		parts.push_back(shared_from(part));
 	}
-
 	for (size_t i = 0; i < instance->numChildren(); i++) {
 		findParts(instance->getChild(i), parts);
 	}
 }
-
 // STUB: PLAYER 0x0071d200
 // STUB: STUDIO 0x007b8c50
 bool PartInstance::nonNullInWorkspace(const shared_ptr<PartInstance>& part)
@@ -544,34 +510,27 @@ bool PartInstance::nonNullInWorkspace(const shared_ptr<PartInstance>& part)
 	RBXASSERT(!answer || part->getPartPrimitive()->inPipeline());
 	return answer;
 }
-
 bool PartInstance::partIsLegacyCustomPhysProperties(const PartInstance* part)
 {
 	STUB(0x7d000114);
 	return bool();
 }
-
-
 void convertPartsToNewGANotify(DataModel* dataModel)
 {
 	STUB(0x7d000113);
 }
-
 void PartInstance::convertToNewPhysicalPropRecursive(RBX::Instance* instance)
 {
 	STUB(0x7d000112);
 }
-
 bool PartInstance::instanceOrChildrenContainsNewCustomPhysics(RBX::Instance* instance)
 {
 	STUB(0x7d000111);
 	return bool();
 }
-
 Vector3 PartInstance::xmlToUiSize(const Vector3& xmlSize) const
 {
 	Vector3 uiSize = xmlSize;
-
 	{
 		switch (getFormFactor())
 		{
@@ -587,14 +546,11 @@ Vector3 PartInstance::xmlToUiSize(const Vector3& xmlSize) const
 	}
 	return uiSize;
 }
-
 // STUB: PLAYER 0x0071d2e0
 // STUB: STUDIO 0x007b8d30
 Vector3 PartInstance::uiToXmlSize(const Vector3& uiSize) const
 {
-	// >= minimium size (default 1.0) (no longer require int on all sides)
 	Vector3 gridUiSize, newRbxSize;
-
 	{
 		switch (getFormFactor())
 		{
@@ -617,12 +573,8 @@ Vector3 PartInstance::uiToXmlSize(const Vector3& uiSize) const
 			break;
 		}
 	}
-
-
 	return newRbxSize;
 }
-
-
 // STUB: PLAYER 0x00720ae0
 // STUB: STUDIO 0x007bc500
 void PartInstance::onCameraNear(float distance)
@@ -637,42 +589,27 @@ void PartInstance::onCameraNear(float distance)
 		setLocalTransparencyModifier(0.0);
 	}
 }
-
 // STUB: PLAYER 0x007228d0
 // STUB: STUDIO 0x007be040
-void PartInstance::onClumpChanged()
-{
+void PartInstance::onClumpChanged() {
 	if (getGfxPart())
 		getGfxPart()->onClumpChanged(this);
-
     if (onDemandRead())
     	onDemandWrite()->clumpChangedSignal(shared_from(this));
-
-	
-
 	if (true)
 		interpolatedCFrame.clearHistory();
 }
-
-
 // STUB: PLAYER 0x00722910
 // STUB: STUDIO 0x007be080
-void PartInstance::onSleepingChanged(bool sleeping)
-{
-	// Prevent this from being destroyed because of a side-effect of sleepingChangedSignal
-	// TODO: This may be removable if we have user slots, like scripts, run asynchronously.
+void PartInstance::onSleepingChanged(bool sleeping) {
 	shared_ptr<Instance> keep(shared_from(this));
-
 	RBXASSERT(sleeping == getSleeping());
 	if(onDemandRead())
 		onDemandWrite()->sleepingChangedSignal(sleeping);
-
 	if(getGfxPart())
 		getGfxPart()->onSleepingChanged(sleeping, this);
-
 	shouldRenderSetDirty();
 }
-
 // STUB: PLAYER 0x00722a80
 // STUB: STUDIO 0x007be1f0
 void PartInstance::onBuoyancyChanged( bool value )
@@ -680,43 +617,30 @@ void PartInstance::onBuoyancyChanged( bool value )
     if (onDemandRead())
     	onDemandWrite()->buoyancyChangedSignal(value);
 }
-    
 // STUB: PLAYER 0x0071aff0
 // STUB: STUDIO 0x007b6b30
-bool PartInstance::isInContinousMotion()
-{
+bool PartInstance::isInContinousMotion() {
 	STUB(0x7d00004d);
 	return bool();
 }
-
 // FUNCTION: PLAYER 0x006de360
 // FUNCTION: STUDIO 0x007c08d0
-bool PartInstance::askSetParent(const Instance* instance) const
-{
+bool PartInstance::askSetParent(const Instance* instance) const {
 	return Instance::fastDynamicCast<ModelInstance>(instance)!=NULL;
 }
-
-
 // FUNCTION: PLAYER 0x0071b970
 	// FUNCTION: STUDIO 0x007b8f90
-	PartInstance* PartInstance::fromPrimitive(Primitive* p)
-	{
+	PartInstance* PartInstance::fromPrimitive(Primitive* p) {
 		return p ? static_cast<PartInstance*>(p->getOwner()) : NULL;
 	}
-
-
-const PartInstance* PartInstance::fromConstPrimitive(const Primitive* p)
-{
+const PartInstance* PartInstance::fromConstPrimitive(const Primitive* p) {
 	return p 
 		? rbx_static_cast<PartInstance*>(p->getOwner())
 		: NULL;
 }
-
-
 // STUB: PLAYER 0x0071b990
 // STUB: STUDIO 0x007b73f0
-Clump* PartInstance::getClump()
-{
+Clump* PartInstance::getClump() {
 	Primitive* p = this->getPartPrimitive();
 	RBXASSERT(p);
 	return p ? p->getClump() : NULL;
@@ -938,6 +862,285 @@ shared_ptr<const Instances> PartInstance::getTouchingParts()
 
 	return shared_ptr<const Instances>();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // STUB: PLAYER 0x00720cd0
 // STUB: STUDIO 0x007bc7f0
@@ -1173,7 +1376,6 @@ void PartInstance::setRotationalVelocityRoot(const Vector3& set)
 {
 	STUB(0x7d000045);
 }
-
 // STUB: PLAYER 0x007256b0
 // STUB: STUDIO 0x007c0c30
 void PartInstance::setRotationalVelocity(const Vector3& set)
@@ -1186,25 +1388,20 @@ void PartInstance::setRotationalVelocity(const Vector3& set)
 		raisePropertyChanged(PartInstance::prop_RotVelocity);
 	}
 }
-
 const Vector3& PartInstance::getRotationalVelocity() const
 {
 	STUB(0x7d0000fe);
 	static Vector3 value; return value;
 }
-
-
 const Vector3& PartInstance::getPartSizeXml() const
 {
 	return getConstPartPrimitive()->getSize();
 }
-
 // FUNCTION: STUDIO 0x007b77a0
 Vector3 PartInstance::getPartSizeUi() const
 {
 	return getConstPartPrimitive()->getSize();
 }
-
 // STUB: PLAYER 0x0071bd70
 // STUB: STUDIO 0x007b77d0
 void PartInstance::setPartSizeXml(const Vector3& rbxSize)
@@ -1213,17 +1410,12 @@ void PartInstance::setPartSizeXml(const Vector3& rbxSize)
 		if (rbxSize != getPartSizeXml())
 		{
 			RBXASSERT_VERY_FAST(!getPartPrimitive()->hasAutoJoints());
-
 			Vector3 newRbxSize = hasThreeDimensionalSize() ? rbxSize : rbxSize.xxx();
-
 			// current smallest size is plate height (0.4) and grid x,z (1.0)
 			// TODO: ASSERT
 			//RBXASSERT(newRbxSize.max(Vector3(1.0, plateHeight(), 1.0)) == newRbxSize);
-
 			getPartPrimitive()->setSize(newRbxSize);
-
 			raisePropertyChanged(prop_size);
-
 			refreshPartSizeUi();
 		}
 	}
@@ -1232,7 +1424,6 @@ void PartInstance::refreshPartSizeUi()
 {
 	STUB(0x7d0000fd);
 }
-
 // STUB: PLAYER 0x00720f50
 // STUB: STUDIO 0x007bca70
 void PartInstance::setPartSizeUnjoined(const Vector3& uiSize)
@@ -1242,8 +1433,6 @@ void PartInstance::setPartSizeUnjoined(const Vector3& uiSize)
 	setPartSizeXml(newRbxSize);
 	safeMove();			// only moves if in-world
 }
-
-
 // STUB: PLAYER 0x00722a90
 // STUB: STUDIO 0x007be200
 void PartInstance::setPartSizeUi(const Vector3& uiSize)
@@ -1260,36 +1449,34 @@ void PartInstance::setPartSizeUi(const Vector3& uiSize)
 		safeMove();			// only moves if in-world
 	join();
 }
-
 bool PartInstance::getDragging() const
 {
 	return getConstPartPrimitive()->getDragging();
 }
-
 // STUB: PLAYER 0x0071be90
 // STUB: STUDIO 0x007b78f0
 void PartInstance::setDragging(bool value)
 {
-	STUB(0x7d000044);
+	if (getPartPrimitive()->getDragging() != value)
+	{
+		getPartPrimitive()->setDragging(value);
+		raisePropertyChanged(prop_Dragging);
+	}
 }
-
 bool PartInstance::getNetworkIsSleeping() const
 {
 	return getConstPartPrimitive()->getNetworkIsSleeping();
 }
-
 // Only set through replication, or in the filter stage
 //
 void PartInstance::setNetworkIsSleeping(bool value)
 {
 	STUB(0x7d0000fb);
 }
-    
 //- void PartInstance::onNetworkIsSleepingChanged(Time now)
 //- {
 //- STUB(0x7d000283);
 //- }
-
 // STUB: PLAYER 0x0071bf10
 // STUB: STUDIO 0x007b7970
 const RBX::SystemAddress PartInstance::getNetworkOwner() const
@@ -1297,55 +1484,38 @@ const RBX::SystemAddress PartInstance::getNetworkOwner() const
 	RBXASSERT(getConstPartPrimitive());
 	return getConstPartPrimitive()->getNetworkOwner();
 }
-
 void PartInstance::setNetworkOwnerNotifyIfServer(const RBX::SystemAddress value, bool ownershipBecomingManual)
 {
 	STUB(0x7d0000fa);
 }
-
-
-
-
-
-
-
-
-
 // STUB: PLAYER 0x0071bf80
 // STUB: STUDIO 0x007b79e0
 void PartInstance::setNetworkOwner(const RBX::SystemAddress value)
 {
 	STUB(0x7d000043);
 }
-
 void PartInstance::setNetworkOwnerAndNotify(const RBX::SystemAddress value)
 {
 	const RBX::SystemAddress oldOwner = getConstPartPrimitive()->getNetworkOwner();
 	setNetworkOwner(value);
-
 	notifyNetworkOwnerChanged(oldOwner);
 }
-
 void PartInstance::notifyNetworkOwnerChanged(const RBX::SystemAddress oldOwner)
 {
 	STUB(0x7d0000f8);
 }
-
 rbx::remote_signal<void(RBX::SystemAddress)>* PartInstance::getOrCreateNetworkOwnerChangedSignal(bool create)
 {
     return NULL;
 }
-
 void PartInstance::processRemoteEvent(const EventDescriptor& descriptor, const EventArguments& args, const SystemAddress& source)
 {
 	STUB(0x7d0000f7);
 }
-
 bool PartInstance::getCanCollide() const
 {
 	return !getConstPartPrimitive()->getPreventCollide();
 }
-
 // FUNCTION: PLAYER 0x0071c0a0
 // FUNCTION: STUDIO 0x007b7b00
 void PartInstance::setCanCollide(bool value)
@@ -1356,26 +1526,22 @@ void PartInstance::setCanCollide(bool value)
 		raiseChanged(prop_CanCollide);
 	}
 }
-
 bool PartInstance::getAnchored() const
 {
 	return getConstPartPrimitive()->getAnchoredProperty();
 }
-
 // STUB: PLAYER 0x0071c0f0
 // STUB: STUDIO 0x007b7b50
 void PartInstance::setAnchored(bool value)
 {
 	STUB(0x7d000042);
 }
-
 // FUNCTION: PLAYER 0x0071c120
 // FUNCTION: STUDIO 0x007b7b80
 bool PartInstance::isGrounded()
 {
     return (primitive != NULL) && primitive->computeIsGrounded();
 }
-
 static void getConnectedPartsVisitor(Primitive *prim, shared_ptr<Instances> &inst)
 {
     if (prim != NULL && PartInstance::fromPrimitive(prim) != NULL)
@@ -1383,7 +1549,6 @@ static void getConnectedPartsVisitor(Primitive *prim, shared_ptr<Instances> &ins
         inst->push_back(shared_from(PartInstance::fromPrimitive(prim)));
     }
 }
-
 void PartInstance::getConnectedPartsRecursiveImpl(shared_ptr<Instances> &objs, boost::unordered_set<PartInstance*> &seen) const
 {
     const Workspace* ws = Workspace::findConstWorkspace(this);
@@ -1404,7 +1569,6 @@ void PartInstance::getConnectedPartsRecursiveImpl(shared_ptr<Instances> &objs, b
         }
     }
 }
-
 void PartInstance::gatherResetOwnershipDataPreUnanchor(std::vector<Primitive*>& previousOwnershipRoots)
 {
 	Primitive* partPrim = getPartPrimitive();
@@ -1436,7 +1600,6 @@ void PartInstance::gatherResetOwnershipDataPreUnanchor(std::vector<Primitive*>& 
 		}
 	}
 }
-
 void PartInstance::updateOwnershipSettingsPostUnAnchor(std::vector<Primitive*>& previousOwnershipRoots)
 {
 	RBX::SystemAddress consistentAddress;
@@ -1454,28 +1617,22 @@ void PartInstance::updateOwnershipSettingsPostUnAnchor(std::vector<Primitive*>& 
 				PartInstance::fromPrimitive(rootPrim)->setNetworkOwnerNotifyIfServer(consistentAddress, hasConsistentManualOwnershipRule);
 			}
 		}
-
 		if (currentRootMovingPrim)
 			PartInstance::fromPrimitive(currentRootMovingPrim)->setNetworkOwnerNotifyIfServer(consistentAddress, hasConsistentManualOwnershipRule);
 	}
-
 }
-
 void PartInstance::gatherResetOwnershipDataPreAnchor(std::vector<Primitive*>& futureMechRoots, RootPrimitiveOwnershipData& ownershipData)
 {
 	STUB(0x7d00021a);
 }
-
 void PartInstance::updateOwnershipSettingsPostAnchor(std::vector<Primitive*>& futureMechRoots, RootPrimitiveOwnershipData& ownershipData)
 {
 	STUB(0x7d000219);
 }
-
 void PartInstance::updateResetOwnershipSettingsOnUnAnchor()
 {
 	STUB(0x7d000218);
 }
-    
 // FUNCTION: PLAYER 0x00725790
 // STUB: STUDIO 0x007c0d10
 shared_ptr<const Instances> PartInstance::getConnectedParts(bool recursive)
@@ -1513,7 +1670,6 @@ shared_ptr<const Instances> PartInstance::getConnectedParts(bool recursive)
     }
     return result;
 }
-
 shared_ptr<Instance> PartInstance::getRootPart()
 {
 	PartInstance* part = NULL;
@@ -1523,7 +1679,6 @@ shared_ptr<Instance> PartInstance::getRootPart()
 	}
 	return shared_from(part);
 }
-
 // STUB: PLAYER 0x00720680
 // STUB: STUDIO 0x007bc0d0
 void PartInstance::setPartLocked(bool value)
@@ -1536,7 +1691,6 @@ void PartInstance::setPartLocked(bool value)
 		raisePropertyChanged(prop_Locked);
 	}
 }
-
 // STUB: PLAYER 0x00725b80
 // STUB: STUDIO 0x007c1100
 bool PartInstance::getLocked(Instance* instance)
@@ -1553,7 +1707,6 @@ bool PartInstance::getLocked(Instance* instance)
 		return false;
 	}
 }
-
 void PartInstance::setLocked(Instance* instance, bool value)
 {
 	if (PartInstance* part = Instance::fastDynamicCast<PartInstance>(instance)) {
@@ -1565,17 +1718,14 @@ void PartInstance::setLocked(Instance* instance, bool value)
 		}
 	}
 }
-
 void PartInstance::printNetAPIDisabledMessage()
 {
 	StandardOut::singleton()->printf(MESSAGE_WARNING, "SetNetworkOwnership API Disabled");
 }
-
 PartMaterial PartInstance::getRenderMaterial() const
 {
 	return getConstPartPrimitive()->getPartMaterial();
 }
-
 // STUB: PLAYER 0x007206b0
 // STUB: STUDIO 0x007bc100
 void PartInstance::setRenderMaterial(PartMaterial value)
@@ -1588,149 +1738,24 @@ void PartInstance::setRenderMaterial(PartMaterial value)
 		raisePropertyChanged(prop_Density);
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void PartInstance::setNetworkOwnerScript(shared_ptr<Instance> playerInstance)
 {
 	STUB(0x7d000217);
 }
-    
-    
 shared_ptr<Instance> PartInstance::getNetworkOwnerScript()
 {
 	STUB(0x7d000216);
 	return shared_ptr<Instance>();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 bool PartInstance::isPlayerCharacterPart(PartInstance* part)
 {
 	STUB(0x7d000215);
 	return bool();
 }
-
 void PartInstance::checkConsistentOwnerAndRuleResetRoots(RBX::SystemAddress& consistentAddress, bool& hasConsistentOwner, bool& hasConsistentManualOwnershipRule, std::vector<Primitive*>& primRoots)
 {
 	STUB(0x7d000214);
 }
-
 // STUB: PLAYER 0x00720710
 // STUB: STUDIO 0x007bc160
 void PartInstance::setTransparency(float value)
@@ -1744,7 +1769,6 @@ void PartInstance::setTransparency(float value)
 		shouldRenderSetDirty();
 	}
 }
-
 void PartInstance::setLocalTransparencyModifier(float value)
 {
 	if (value != partFw()->alphaModifier)
@@ -1754,7 +1778,6 @@ void PartInstance::setLocalTransparencyModifier(float value)
 		FWValue<float>::set(partFw()->alphaModifier, value, &ref);
 	}
 }
-
 // STUB: PLAYER 0x00720790
 // STUB: STUDIO 0x007bc1e0
 void PartInstance::setReflectance(float value)
@@ -1767,7 +1790,6 @@ void PartInstance::setReflectance(float value)
 		raisePropertyChanged(prop_Reflectance);
 	}
 }
-
 // STUB: PLAYER 0x007207d0
 // STUB: STUDIO 0x007bc220
 void PartInstance::setColor(BrickColor value)
@@ -1781,7 +1803,6 @@ void PartInstance::setColor(BrickColor value)
 		raisePropertyChanged(prop_Color);
 	}
 }
-
 // STUB: PLAYER 0x0071c140
 // STUB: STUDIO 0x007b7ba0
 void PartInstance::setFriction(float friction) 
@@ -1792,26 +1813,10 @@ void PartInstance::setFriction(float friction)
 		raisePropertyChanged(prop_Friction);
 	}
 }
-
 float PartInstance::getFriction() const						
 {
 	return getConstPartPrimitive()->getFriction();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // FUNCTION: PLAYER 0x0071c1b0
 // FUNCTION: STUDIO 0x007b7c10
 void PartInstance::setElasticity(float elasticity) 
@@ -1822,17 +1827,14 @@ void PartInstance::setElasticity(float elasticity)
 		raisePropertyChanged(prop_Elasticity);
 	}
 }
-
 float PartInstance::getElasticity() const						
 {
 	return getConstPartPrimitive()->getElasticity();
 }
-
 float PartInstance::getSpecificGravity() const
 {
 	return getConstPartPrimitive()->getSpecificGravity();
 }
-
 // mac: 0x44917A (67B, batch304: slot-61 destroyJoints + resizeImpl +
 	// slot-60 join, by name per the IMoving-call precedent).
 	// STUB: PLAYER 0x00720810
@@ -1844,7 +1846,6 @@ float PartInstance::getSpecificGravity() const
 		join();
 		return ok;
 	}
-
 // STUB: PLAYER 0x007280b0
 // STUB: STUDIO 0x007c3570
 bool PartInstance::resizeFloat(NormalId localNormalId, float amount, bool checkIntersection)
@@ -1854,23 +1855,19 @@ bool PartInstance::resizeFloat(NormalId localNormalId, float amount, bool checkI
 	join();
 	return result;
 }
-
 // STUB: PLAYER 0x0071da70
 // STUB: STUDIO 0x007b94e0
 bool PartInstance::resizeImpl(NormalId localNormalId, int amount)
 {
 	RBXASSERT_VERY_FAST(!getPartPrimitive()->hasAutoJoints());
-
 	if (amount == 0) {
 		return false;
 	}
 	else {
 		Vector3 originalSizeXml = getPartSizeXml();
 		CoordinateFrame originalPosition = getCoordinateFrame();
-
 		Vector3 deltaSizeUi; 
 		float posNeg = (localNormalId < NORM_X_NEG) ? 1.0f : -1.0f;
-
 		if (hasThreeDimensionalSize()) {
 			deltaSizeUi[localNormalId % 3] = (float)amount;
 		}
@@ -1948,10 +1945,8 @@ bool PartInstance::advResizeImpl(NormalId localNormalId, float amount, bool chec
 
 		Vector3 originalSizeXml = getPartSizeXml();
 		CoordinateFrame originalPosition = getCoordinateFrame();
-
 		Vector3 deltaSizeUi; 
 		float posNeg = (localNormalId < NORM_X_NEG) ? 1.0f : -1.0f;
-
 		if (hasThreeDimensionalSize()) {
 			deltaSizeUi[localNormalId % 3] = (float)amount;
 		}
@@ -2023,27 +2018,20 @@ float PartInstance::getMinimumXOrZDimension(void) const
 		}
 	}
 }
-
-
-
 // FUNCTION: PLAYER 0x0071c220
 // FUNCTION: STUDIO 0x007b7c80
 // This is in Grid Location units - parts have their corner at 0,0,0
 Surface PartInstance::getSurface(const RBX::RbxRay& gridRay, int& surfaceId)
 {
 	const CoordinateFrame& currentCoord = getCoordinateFrame();
-
 	RBX::RbxRay localRay = currentCoord.toObjectSpace(gridRay);
-
 	Extents extents = getPartPrimitive()->getExtentsLocal();
 	Vector3 hitPoint;
-
 	G3D::CollisionDetection::collisionLocationForMovingPointFixedAABox(
 							localRay.origin(),
 							localRay.direction(),
 							G3D::AABox(extents.min(), extents.max()),
 							hitPoint);
-
 	for (int i = 0; i < 3; ++i) {
 		if (hitPoint[i] == extents.max()[i]) {
 			surfaceId = i;
@@ -2057,12 +2045,10 @@ Surface PartInstance::getSurface(const RBX::RbxRay& gridRay, int& surfaceId)
 	RBXASSERT_IF_VALIDATING(0);
 	return Surface(NULL, NORM_X);
 }
-
 SurfaceType PartInstance::getSurfaceType(NormalId surfId) const
 {
 	return getConstPartPrimitive()->getSurfaceType(surfId);
 }
-
 // STUB: PLAYER 0x0071c3f0
 // STUB: STUDIO 0x007b7e50
 void PartInstance::setSurfaceType(NormalId surfId, SurfaceType type)
@@ -2074,12 +2060,10 @@ void PartInstance::setSurfaceType(NormalId surfId, SurfaceType type)
 		raiseSurfacePropertyChanged(Surface::getSurfaceTypeStatic(surfId));
 	}
 }
-
 LegacyController::InputType PartInstance::getInput(NormalId surfId) const
 {
 	return getConstPartPrimitive()->getConstSurfaceData(surfId).inputType;
 }
-
 // STUB: PLAYER 0x0071c4b0
 // STUB: STUDIO 0x007b7f10
 void PartInstance::setSurfaceInput(NormalId surfId, LegacyController::InputType inputType)
@@ -2094,19 +2078,15 @@ void PartInstance::setSurfaceInput(NormalId surfId, LegacyController::InputType 
 		raiseSurfacePropertyChanged(Surface::getSurfaceInputStatic(surfId));
 	}
 }
-
 // STUB: PLAYER 0x0071c570
 // STUB: STUDIO 0x007b7fd0
-float PartInstance::getParamA(NormalId surfId) const
-{
+float PartInstance::getParamA(NormalId surfId) const {
 	RBXASSERT(getConstPartPrimitive());
 	return getConstPartPrimitive()->getConstSurfaceData(surfId).paramA;
 }
-
 // STUB: PLAYER 0x0071c620
 // STUB: STUDIO 0x007b8080
-float PartInstance::getParamB(NormalId surfId) const
-{
+float PartInstance::getParamB(NormalId surfId) const {
 	RBXASSERT(getConstPartPrimitive());
 	return getConstPartPrimitive()->getConstSurfaceData(surfId).paramB;
 }
@@ -2390,15 +2370,14 @@ namespace RBX {
 // STUB: STUDIO 0x007b6f10
 void PartInstance::setVelocity(G3D::Vector3 value)
 {
-	STUB(0x7b6f10);
+	setLinearVelocity(value);
 }
 
 // STUB: PLAYER 0x0071bd20
 // STUB: STUDIO 0x007b7780
 G3D::Vector3 PartInstance::getRotVelocity() const
 {
-	STUB(0x7b7780);
-	return G3D::Vector3();
+	return getPartPrimitive()->getPV()->velocity.rotational;
 }
 
 void PartInstance::breakJoints()
@@ -2437,8 +2416,7 @@ float PartInstance::getMass_2013()
 // STUB: STUDIO 0x007b7790
 G3D::Vector3 PartInstance::getSize() const
 {
-	STUB(0x7b7790);
-	return G3D::Vector3();
+	return getPartPrimitive()->getSize();
 }
 
 void PartInstance::setSize(G3D::Vector3 value)

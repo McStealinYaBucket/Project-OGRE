@@ -20,7 +20,6 @@ DYNAMIC_FASTFLAG(UseTerrainCustomPhysicalProperties)
 namespace RBX {
 namespace HUMAN {
 const char* const sMovingNoPhysicsBase = "MovingNoPhysicsBase";
-// Note - this state object only exists if the humanoid is in the Workspace chain
 // STUB: PLAYER 0x009a9260
 // STUB: STUDIO 0x00a60e00
 MovingNoPhysicsBase::MovingNoPhysicsBase(Humanoid* humanoid, StateType priorState)
@@ -43,7 +42,6 @@ MovingNoPhysicsBase::MovingNoPhysicsBase(Humanoid* humanoid, StateType priorStat
 MovingNoPhysicsBase::~MovingNoPhysicsBase()
 {
 	disconnectTorso();
-
 	RBXASSERT(!torsoPart.get());
 }
 
@@ -58,22 +56,18 @@ void MovingNoPhysicsBase::onComputeForceImpl()
 #endif
 }
 
-
 // STUB: PLAYER 0x009a9160
 // STUB: STUDIO 0x00a60d00
 void MovingNoPhysicsBase::onEvent_TorsoAncestryChanged()
 {
 	disconnectTorso();
-
 	RBXASSERT(!torsoPart.get());
 }
-
 // STUB: PLAYER 0x009a8fc0
 // STUB: STUDIO 0x00a60b60
 void MovingNoPhysicsBase::disconnectTorso()
 {
 	torsoAncestryChanged.disconnect();											// disconnect
-
 	if (torsoPart.get())
 	{
 		RBXASSERT(torsoPart->getPartPrimitive()->getEngineType() == Primitive::HUMANOID_ENGINE);

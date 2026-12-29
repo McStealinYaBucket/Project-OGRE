@@ -43,7 +43,7 @@ LOGVARIABLE(ChangeHistoryService, 0)
 
 // Reflection descriptors, from the 2013 initializers
 namespace RBX {
-static Reflection::BoundFuncDesc<ChangeHistoryService, void(bool)> func_SetEnabled(&ChangeHistoryService::setEnabled_reflected, "SetEnabled", "state", Security::LocalUser);
+static Reflection::BoundFuncDesc<ChangeHistoryService, void(bool)> func_SetEnabled(&ChangeHistoryService::setEnabled, "SetEnabled", "state", Security::LocalUser);
 static Reflection::BoundFuncDesc<ChangeHistoryService, void(std::string)> func_SetWaypoint(&ChangeHistoryService::requestWaypoint2, "SetWaypoint", "name", Security::LocalUser);
 static Reflection::BoundFuncDesc<ChangeHistoryService, void()> func_ResetWaypoints(&ChangeHistoryService::resetBaseWaypoint, "ResetWaypoints", Security::LocalUser);
 static Reflection::BoundFuncDesc<ChangeHistoryService, void()> func_Redo(&ChangeHistoryService::playLua, "Redo", Security::LocalUser);
@@ -237,39 +237,25 @@ private:
 			clusterCells.insert(chunkCellData);
 			return;
 		}
-		
 		ChunkCells chunkCellsToCopy = chunkCellData.second, &chunkCellsLocal = clusterCellsIter->second, tempVector(RBX_MAX_CLUSTER_CELLS, 0);
-		
 		//copy local data in temp vector
 		for (ChunkCells::const_iterator chunkCellsLocalIter = chunkCellsLocal.begin(); chunkCellsLocalIter != chunkCellsLocal.end(); ++chunkCellsLocalIter)
 			tempVector[RBX_GET_CELL_INDEX(*chunkCellsLocalIter)] = *chunkCellsLocalIter;
-		
 		//copy data to be assigned in temp vector
 		for (ChunkCells::const_iterator chunkCellsToCopyIter = chunkCellsToCopy.begin(); chunkCellsToCopyIter != chunkCellsToCopy.end(); ++chunkCellsToCopyIter)
 			tempVector[RBX_GET_CELL_INDEX(*chunkCellsToCopyIter)] = *chunkCellsToCopyIter;
-		
 		//clear local data
 		ChunkCells().swap(chunkCellsLocal);
 		chunkCellsLocal.reserve(RBX_MAX_CLUSTER_CELLS);
-		
 		//again copy modified data
 		for (ChunkCells::const_iterator tempVectorIter = tempVector.begin(); tempVectorIter != tempVector.end(); ++tempVectorIter)
 		{
 			if (*tempVectorIter & 0xffff)
 				chunkCellsLocal.push_back(*tempVectorIter);
 		}
-		
 		//clear off unwanted memory
 		ChunkCells(chunkCellsLocal).swap(chunkCellsLocal);
 	}
-
-	
-
-
-
-
-
-	
 public:
 	Item(ChangeHistoryService* changeHistory, shared_ptr<Instance> instance)
 	:instance(instance)
@@ -278,72 +264,54 @@ public:
     ,order(0)
 	{
 	}
-	
 	Item() 
 		:action(None)
         ,order(0)
 	{}
-
     int computeDataSize() const
     {
         int total = 0;
-
 		// add the properties
         Properties::const_iterator propertyIter = properties.begin();
         for ( ; propertyIter != properties.end() ; ++propertyIter )
             total += propertyIter->first->getDataSize(instance.get());
-
 		// add the terrain clusters
         for (ClusterCells::const_iterator cellIter = clusterCells.begin(); cellIter != clusterCells.end() ; ++cellIter)
             total += cellIter->second.size() * sizeof(int);
-
-
         return total;
     }
-
 	void absorb(const Item& next)
 	{
 		RBXASSERT(action==Create || action == Change);
 		RBXASSERT(next.action!=Delete);
 		if (next.parent)
 			this->parent = next.parent;
-		
 		std::for_each(next.properties.begin(), next.properties.end(), boost::bind(&Item::absorbProp, this, _1));
-		
 		std::for_each(next.clusterCells.begin(), next.clusterCells.end(), boost::bind(&Item::absorbClusterData, this, _1));
-		
 	}
-	
 	void onSetWaypoint()
 	{
 		ChunkCells tempVector;
 		unsigned int vectorMemory = 0;
-			
 		for (ClusterCells::iterator iter = clusterCells.begin(); iter != clusterCells.end(); ++iter)
 		{
 			ChunkCells &cells = iter->second;
 			tempVector.reserve(RBX_MAX_CLUSTER_CELLS);
-				
 			for (ChunkCells::const_iterator cells_iter = cells.begin(); cells_iter != cells.end(); ++cells_iter)
 			{
 				if (*cells_iter & 0xffff)
 					tempVector.push_back(*cells_iter);
 			}
-				
 			//assign the temp vector
 			ChunkCells().swap(cells);
 			cells.reserve(tempVector.size());
 			cells.assign(tempVector.begin(), tempVector.end());
-				
 			//clear temp vector
 			ChunkCells().swap(tempVector);
-				
 			vectorMemory += (sizeof(unsigned int)*cells.size())+sizeof(cells);
 		}
-		
 		FASTLOG1(FLog::ChangeHistoryService, "Waypoint set, memory consumed: %u KB", (vectorMemory+(sizeof(unsigned int)*clusterCells.size())+sizeof(clusterCells))/1024);
 	}
-	
 	void recordDelete()
 	{
 		parent.reset();
@@ -353,7 +321,6 @@ public:
 		else
 			action = Delete;
 	}
-	
 	void recordCreate()
 	{
 		RBXASSERT(action==Delete || action==None);
@@ -595,17 +562,13 @@ private:
 	
 	void unplayDelete() const;
 };
-
 class ChangeHistoryService::Waypoint
 {
 	typedef boost::unordered_map<Instance*, Item> Items;
 	Items items;
     unsigned int itemsOrderMax;
-	
 	ChangeHistoryService* changeHistory;
-
 	void selectModifiedParts(bool isPlay);
-
     struct ItemOrderComparator
     {
         bool operator()(const Item* lhs, const Item* rhs) const
@@ -613,20 +576,16 @@ class ChangeHistoryService::Waypoint
             return lhs->order < rhs->order;
         }
     };
-	
     std::vector<const Item*> getItemsOrdered() const
     {
         std::vector<const Item*> result;
         result.reserve(items.size());
-
 		for (Items::const_iterator it = items.begin(); it != items.end(); ++it)
         {
             RBXASSERT(it->second.order > 0);
             result.push_back(&it->second);
         }
-
         std::sort(result.begin(), result.end(), ItemOrderComparator());
-
         return result;
     }
 public:
@@ -634,20 +593,17 @@ public:
 	Waypoint(ChangeHistoryService* changeHistory):changeHistory(changeHistory), itemsOrderMax(0) {}
 	void play();
 	void unplay();
-	
 	bool isEmpty() const
 	{
 		for (Items::const_iterator it = items.begin(); it != items.end(); ++it)
 			if (!it->second.isEmpty())
 				return false;
-
 		return true;
 	}
 	void removeItem(Instance* instance)
 	{
         items.erase(instance);
 	}
-
 	Item* findItem(Instance* instance)
 	{
 		Items::iterator iter = items.find(instance);
@@ -656,38 +612,29 @@ public:
 		else
             return &iter->second;
 	}
-
 	Item& getItem(const shared_ptr<Instance>& instance)
 	{
 		Items::iterator iter = items.find(instance.get());
 		if (iter != items.end())
             return iter->second;
-		
         Item& item = items[instance.get()];
-
 		item = Item(changeHistory, instance);
         item.order = ++itemsOrderMax;
-		
 		return item;
 	}
-	
 	void addItem(const Item& item)
 	{
 		RBXASSERT_SLOW(!findItem(item.instance.get()));
-
         Item& copy = items[item.instance.get()];
         copy = item;
         copy.order = ++itemsOrderMax;
 	}
-
 	void absorb(const Waypoint* next)
 	{
         std::vector<const Item*> itemsOrdered = next->getItemsOrdered();
-
 		for (size_t i = 0; i < itemsOrdered.size(); ++i)
 		{
 			const Item& src = *itemsOrdered[i];
-
 			Item* dst = findItem(src.instance.get());
 			if (dst)
 			{
@@ -703,38 +650,28 @@ public:
 			}
 		}
 	}
-	
 	void onSetWaypoint()
 	{
         for (Items::iterator it = items.begin(); it != items.end(); ++it)
             it->second.onSetWaypoint();
     }
-
     int computeDataSize() const
     {
         int total = 0;
-
         for (Items::const_iterator it = items.begin(); it != items.end(); ++it)
             total += it->second.computeDataSize();
-
         return total;
     }
 };
-
-
-
 // STUB: PLAYER 0x00836640
 // STUB: STUDIO 0x006d5e00
 void ChangeHistoryService::Item::unplayDelete() const
 {
 	// Go back in time to the first matching Create action. 
 	// Play the action, and then go forward, applying Change actions
-	
 	std::stack<Item*> changeItems;
-	
 	Waypoints::iterator iter = changeHistory->unplayWaypoint;
     Item* deleteItem = (*iter)->findItem(instance.get());
-	
 	bool createdItem = false;
 	while (!createdItem && iter!=changeHistory->waypoints.begin())
 	{
@@ -771,14 +708,12 @@ void ChangeHistoryService::Item::unplayDelete() const
     }
 };
 
-
 // STUB: PLAYER 0x008333e0
 // STUB: STUDIO 0x006d2100
 void ChangeHistoryService::Item::unplayProperty(const std::pair<const PropertyDescriptor*, Variant>& pair) const
 {
 	// Go back in time and apply the first matching property
 	const bool isParentProp = pair.first==&Instance::propParent;
-	
 	Waypoints::iterator iter = changeHistory->unplayWaypoint;
 	while (iter!=changeHistory->waypoints.begin())
 	{
@@ -812,14 +747,11 @@ void ChangeHistoryService::Item::unplayClusterData(const std::pair<SpatialRegion
 
 	boost::uint32_t cellIndexInChunk;
 	bool cellFound = false;
-	
 	for (ChunkCells::const_iterator chunkCellsIter = chunkCells.begin(); chunkCellsIter != chunkCells.end(); ++chunkCellsIter)
 	{
 		cellIndexInChunk = RBX_GET_CELL_INDEX(*chunkCellsIter);
 		cellPosInChunk   = cellIndexToVector3(cellIndexInChunk);
-		
 		cellFound = false;
-		
 		//Go back in time to get the first matching cell and apply it's state
 		Waypoints::iterator iter = changeHistory->unplayWaypoint;
 		while (iter!=changeHistory->waypoints.begin())
@@ -838,38 +770,12 @@ void ChangeHistoryService::Item::unplayClusterData(const std::pair<SpatialRegion
 				}
 			}
 		}
-		
 		//if no cell found then set the default status
 		if (!cellFound)
 			changeHistory->setCell(chunkIndex, cellPosInChunk,
 				Voxel::Constants::kUniqueEmptyCellRepresentation, Voxel::CELL_MATERIAL_Water);
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ChangeHistoryService::ChangeHistoryService(void)
 	:Super(sChangeHistoryService)
 	,playing(false)
@@ -881,15 +787,13 @@ ChangeHistoryService::ChangeHistoryService(void)
 	unplayWaypoint = waypoints.end();
 	runStartWaypoint = waypoints.end();
 }
-
 template< class T >void delete_helper(T* ptr){ delete( ptr );};
-
 ChangeHistoryService::~ChangeHistoryService()
 {
 	if (recording)
 		delete recording;
 }
-
+// STUB: STUDIO 0x006da750
 void ChangeHistoryService::setEnabled(bool state)
 {
 	if (state==enabled)
@@ -900,7 +804,6 @@ void ChangeHistoryService::setEnabled(bool state)
 	else
 		dettach();
 }
-
 // STUB: PLAYER 0x00837b80
 // STUB: STUDIO 0x006d7710
 shared_ptr<const Reflection::Tuple> ChangeHistoryService::canUnplay2()
@@ -921,7 +824,6 @@ shared_ptr<const Reflection::Tuple> ChangeHistoryService::canUnplay2()
 		return result;
 	}
 }
-
 // STUB: PLAYER 0x00837d70
 // STUB: STUDIO 0x006d7900
 shared_ptr<const Reflection::Tuple> ChangeHistoryService::canPlay2()
@@ -942,13 +844,10 @@ shared_ptr<const Reflection::Tuple> ChangeHistoryService::canPlay2()
 		return result;
 	}
 }
-
-
 bool ChangeHistoryService::getPlayWaypoint(std::string& name, int steps) const
 {
 	if (!enabled)
 		return false;
-	
 	Waypoints::iterator waypoint = playWaypoint;
 	for (int i=0; i<steps; ++i)
 	{
@@ -964,12 +863,10 @@ bool ChangeHistoryService::getPlayWaypoint(std::string& name, int steps) const
 		return true;
 	}
 }
-
 bool ChangeHistoryService::getUnplayWaypoint(std::string& name, int steps) const
 {
 	if (!enabled)
 		return false;
-	
 	Waypoints::iterator waypoint = unplayWaypoint;
 	for (int i=0; i<steps; ++i)
 	{
@@ -987,7 +884,6 @@ bool ChangeHistoryService::getUnplayWaypoint(std::string& name, int steps) const
 		return true;
 	}
 }
-
 // FUNCTION: PLAYER 0x0083a1c0
 // FUNCTION: STUDIO 0x006da270
 void ChangeHistoryService::requestWaypoint(const char* name, const Instance* context)
@@ -996,80 +892,60 @@ void ChangeHistoryService::requestWaypoint(const char* name, const Instance* con
 	if (s)
 		s->requestWaypoint(name);
 }
-
 // FUNCTION: PLAYER 0x0083a1f0
 // FUNCTION: STUDIO 0x006da2a0
 void ChangeHistoryService::resetBaseWaypoint()
 {
 	if (!enabled)
 		return;
-	
 	// Record the current state, and then merge everything to a single waypoint
 	setWaypoint("base");
 	while (waypoints.size()>1)
 		mergeFirstTwoWaypoints();
-
     waypointChangedSignal();
 }
-
 void ChangeHistoryService::setWaypoint(const char* name)
 {
 	if (!enabled)
 		return;
-	
     if (runtimeUndoBehavior == Snapshot)
         if (runService && runService->isRunState())
             reportMissedPhysicsChanges(shared_from(dataModel->getWorkspace()));
-
     trimWaypoints();
-
 	if (recording && !recording->isEmpty())
 	{
 		recording->name = name;
 		recording->onSetWaypoint();
 		waypoints.push_back(recording);
         computeDataSize();
-
 		playWaypoint = waypoints.end();
 		unplayWaypoint = --waypoints.end();
 		recording = new Waypoint(this);
 	}
-
     waypointChangedSignal();
 }
-
 void ChangeHistoryService::requestWaypoint(const char* name)
 {
-
 	if (checkSettingWaypoint() == Accept)
 		setWaypoint(name);
 }
-
 // FUNCTION: PLAYER 0x008398e0
 // FUNCTION: STUDIO 0x006d9960
 void ChangeHistoryService::mergeFirstTwoWaypoints()
 {
 	Waypoints::iterator next = ++waypoints.begin();
-
 	//RBX::StandardOut::singleton()->printf(RBX::MESSAGE_INFO, "ChangeHistoryService::mergeFirstTwoWaypoints %s\n", (*next)->name.c_str());
-
 	waypoints.front()->absorb(*next);
-	
 	if (unplayWaypoint==next)
 		--unplayWaypoint;
-
 	if (runStartWaypoint==next)
 		runStartWaypoint = waypoints.end();
-
 	if (playWaypoint==next)
 		++playWaypoint;
-	
 	delete *next;
 	waypoints.erase(next);
-
     computeDataSize();
 }
-
 template<class I>
 static bool isInRange(I i, I begin, I end)
 {
@@ -1078,23 +954,19 @@ static bool isInRange(I i, I begin, I end)
 			return true;
 	return false;
 }
-
 void ChangeHistoryService::computeDataSize()
 {
     dataSize = 0;
-
     Waypoints::const_iterator iter = waypoints.begin();
     for ( ; iter != waypoints.end() ; ++iter )
         dataSize += (*iter)->computeDataSize();
 }
-
 // STUB: PLAYER 0x00839b70
 // STUB: STUDIO 0x006d9bf0
 void ChangeHistoryService::trimWaypoints()
 {
 	if (!enabled)
 		return;
-	
 	if (playWaypoint != waypoints.end())
 	{
 		if (isInRange(runStartWaypoint, playWaypoint, waypoints.end()))
@@ -1159,11 +1031,9 @@ void ChangeHistoryService::dettach()
 	if (megaClusterInstance)
 	{
 		megaClusterInstance->getVoxelGrid()->disconnectListener(this);
-
 		megaClusterInstance.reset();
 	}
 }
-
 // STUB: PLAYER 0x0083a230
 // STUB: STUDIO 0x006da2e0
 void ChangeHistoryService::attach()
@@ -1226,6 +1096,8 @@ ChangeHistoryService::CheckResult ChangeHistoryService::checkSettingWaypoint()
 	if (!runService || !runService->isRunState())
 		return Accept;
 
+
+
 	switch (runtimeUndoBehavior)
 	{
 	default:
@@ -1239,11 +1111,9 @@ ChangeHistoryService::CheckResult ChangeHistoryService::checkSettingWaypoint()
 		return Accept;
 	}
 }
-
 // STUB: PLAYER 0x00838c00
 // STUB: STUDIO 0x006d8c40
-void ChangeHistoryService::onItemAdded(shared_ptr<Instance> instance)
-{
+void ChangeHistoryService::onItemAdded(shared_ptr<Instance> instance) {
 	RBXASSERT(enabled);
 	
 	if (playing)
@@ -1260,29 +1130,26 @@ void ChangeHistoryService::onItemAdded(shared_ptr<Instance> instance)
 	Item& item = isReplicatedChange() ? (*waypoints.begin())->getItem(instance) : recording->getItem(instance);
 	item.recordCreate();
 
+
+
 	shared_ptr<RBX::MegaClusterInstance> cluster = Instance::fastSharedDynamicCast<RBX::MegaClusterInstance>(instance);
 	if(cluster)
 	{
 		RBXASSERT(megaClusterInstance == NULL);
 		if (megaClusterInstance == NULL) {
 			megaClusterInstance = cluster;
-
 			{
                 Voxel::Grid* voxelGrid = megaClusterInstance->getVoxelGrid();
-
                 voxelGrid->connectListener(this);
-
                 item.addClusterData(voxelGrid);
 			}
 		}
 	}
 }
-
 void ChangeHistoryService::terrainCellChanged(const Voxel::CellChangeInfo& info)
 {
 	if (playing || !recording || !megaClusterInstance)
 		return;
-
 	Vector3int16 cell(info.position);
 	if (isReplicatedChange())
 	{
@@ -1290,19 +1157,14 @@ void ChangeHistoryService::terrainCellChanged(const Voxel::CellChangeInfo& info)
 		while (iter != waypoints.begin())
 		{
 			--iter;
-
 			bool forceUpdate = (iter == waypoints.begin());
 			Item* item = forceUpdate ? &(*iter)->getItem(megaClusterInstance) : (*iter)->findItem(megaClusterInstance.get());
-			if (item)
-			{
+			if (item) {
 				unsigned int cellData;
 				SpatialRegion::Id chunkIndex = SpatialRegion::regionContainingVoxel(cell);
 				Vector3int16 cellPos = SpatialRegion::voxelCoordinateRelativeToEnclosingRegion(cell);
 				boost::uint32_t cellIndex = ((cellPos.x) | (cellPos.z << 5) | (cellPos.y << 10));
-
-				// make sure we update the base waypoint if no other waypoint has cluster modifications
-				if (forceUpdate || item->getCellData(chunkIndex, cellIndex, cellData))
-				{				
+				if (forceUpdate || item->getCellData(chunkIndex, cellIndex, cellData)) {
 					item->updateClusterData(SpatialRegion::regionContainingVoxel(cell), 
 							                SpatialRegion::voxelCoordinateRelativeToEnclosingRegion(cell), 
 											info.afterCell, info.afterMaterial);
@@ -1311,104 +1173,70 @@ void ChangeHistoryService::terrainCellChanged(const Voxel::CellChangeInfo& info)
 			}
 		}
 	}
-	else
-	{
+	else {
 		recording->getItem(megaClusterInstance).recordClusterData(
 			SpatialRegion::regionContainingVoxel(cell), SpatialRegion::voxelCoordinateRelativeToEnclosingRegion(cell), info.afterCell, info.afterMaterial);
 	}
 }
-
 void ChangeHistoryService::setCell(const SpatialRegion::Id& chunkPos, const Vector3int16& cellInChunk,
-		Voxel::Cell detail, Voxel::CellMaterial material)
-{
+		Voxel::Cell detail, Voxel::CellMaterial material) {
 	megaClusterInstance->getVoxelGrid()->setCell(SpatialRegion::globalVoxelCoordinateFromRegionAndRelativeCoordinate(chunkPos, cellInChunk), detail, material);
 }
-
-bool ChangeHistoryService::isRecordable(Instance* instance)
-{
-	// Accept Joints, even in a non-serializable service:
+bool ChangeHistoryService::isRecordable(Instance* instance) {
 	if (instance->fastDynamicCast<JointInstance>())
 		return true;
-	
-	// Ignore selection:
 	if (dynamic_cast<ISelectionBase*>(instance))
 		return false;
-	
-	// Non-serializable objects shouldn't be recorded for undo/redo
-	// This includes most services
 	const ClassDescriptor& d(instance->getDescriptor());
 	bool b = d.isSerializable();
 	if (!b)
 		return false;
-	
 	Instance* parent = instance->getParent();
-	
 	if (!parent)
 		return false;	// we're done
-	
 	if (parent == dataModel)
 		return true;	// we're done
-	
-	// Walk up the tree
 	return isRecordable(parent);
 }
-
 // STUB: PLAYER 0x00838f40
 // STUB: STUDIO 0x006d8f80
-void ChangeHistoryService::onItemRemoved(shared_ptr<Instance> instance)
-{
+void ChangeHistoryService::onItemRemoved(shared_ptr<Instance> instance) {
 	RBXASSERT(enabled);
-	
 	if (playing)
 		return;
-	
 	if (!recording)
 		return;
-	
 	if (!isRecordable(instance.get()))
 		return;
-	
 	if (isReplicatedChange())
 	{
 		Waypoints::iterator iter = waypoints.begin();
 		while (iter != waypoints.end())
 		{
 			(*iter)->removeItem(instance.get());
-			if ((*iter)->isEmpty())
-			{
+			if ((*iter)->isEmpty()) {
 				if (iter == unplayWaypoint)
 					--unplayWaypoint;
 				if (iter == playWaypoint)
 					++playWaypoint;
 				iter = waypoints.erase(iter);
 			}
-			else
-			{
+			else {
 				++iter;
 			}
 		}
 	}
-	else if (const PropertyDescriptor* scriptSourceProp = getScriptSourceDescriptorIfScript(instance))
-    {
-		// if we're deleting a script, save its contents first.
-	    //  onItemChanged does not record script changes.
-		//  we don't want there to be an undo of script changes on the stack because
-		//  when undoing, the user wouldn't see any changes since the editor is not open.
-		//  so instead, we store the current source code and restore it on undo.
-
+	else if (const PropertyDescriptor* scriptSourceProp = getScriptSourceDescriptorIfScript(instance)) {
         Item& item = recording->getItem(instance);
         item.recordProperty(scriptSourceProp);
         item.parent.reset();
         item.action = Item::Delete;
     }
-    else
-    {
+    else {
 	    recording->getItem(instance).recordDelete();
     }
-
 	shared_ptr<RBX::MegaClusterInstance> cluster = Instance::fastSharedDynamicCast<RBX::MegaClusterInstance>(instance);
-	if(cluster)
-	{
+	if(cluster) {
 		RBXASSERT(megaClusterInstance != NULL);
 		RBXASSERT(megaClusterInstance == cluster);
 
@@ -1418,29 +1246,24 @@ void ChangeHistoryService::onItemRemoved(shared_ptr<Instance> instance)
 	}
 }
 
+
+
 // STUB: PLAYER 0x008391d0
 // STUB: STUDIO 0x006d9250
 void ChangeHistoryService::onItemChanged(shared_ptr<Instance> instance, const PropertyDescriptor* descriptor)
 {
 	RBXASSERT(enabled);
-	
 	if (playing)
 		return;
-	
 	if (!recording)
 		return;
-
 	if (!isRecordable(instance.get()))
 		return;
-
     // Ignore script changes to the source code (script windows have their own undo/redo)
 	if (getScriptSourceDescriptorIfScript(instance) == descriptor)
 		return;
-
-	// support recording of only name change and parent change for camera
 	if ( instance->fastDynamicCast<Camera>() && (*descriptor != RBX::Instance::desc_Name) && (*descriptor != Instance::propParent) )
 		return;
-
 	if (isReplicatedChange())
 	{
 		Waypoints::iterator iter = waypoints.end();
@@ -1460,13 +1283,11 @@ void ChangeHistoryService::onItemChanged(shared_ptr<Instance> instance, const Pr
 		recording->getItem(instance).recordProperty(descriptor);
 	}
 }
-
 // STUB: PLAYER 0x00837f50
 // STUB: STUDIO 0x006d7ae0
 void ChangeHistoryService::Waypoint::play()
 {
     std::vector<const Item*> itemsOrdered = getItemsOrdered();
-
 	for (size_t i = 0; i < itemsOrdered.size(); ++i)
     {
 		try
@@ -1478,14 +1299,11 @@ void ChangeHistoryService::Waypoint::play()
             RBX::StandardOut::singleton()->print(RBX::MESSAGE_WARNING, ex.what());
         }
     }
-
 	selectModifiedParts(true);
 }
-
 void ChangeHistoryService::Waypoint::unplay()
 {
     std::vector<const Item*> itemsOrdered = getItemsOrdered();
-
 	for (size_t i = itemsOrdered.size(); i > 0; --i)
     {
 		try
@@ -1497,11 +1315,6 @@ void ChangeHistoryService::Waypoint::unplay()
 			RBX::StandardOut::singleton()->print(RBX::MESSAGE_WARNING, ex.what());
 		}
     }
-
-    // This is a hack because the CFrame property can be constrained by the physics engine.
-    // To get around the fact that CFrame changes might be temporarily ignored, we try setting
-    // them again here. If in the future we rework things so that there is a non-constrained
-    // CFrame property then we can eliminate this ugly hack
     for (size_t i = 0; i < itemsOrdered.size(); ++i)
     {
         try
@@ -1513,10 +1326,8 @@ void ChangeHistoryService::Waypoint::unplay()
             RBX::StandardOut::singleton()->print(RBX::MESSAGE_WARNING, ex.what());
         }
     }
-	
 	selectModifiedParts(false);
 }
-
 void ChangeHistoryService::Waypoint::selectModifiedParts(bool isPlay)
 {
 	Workspace* pWorkspace = Workspace::findWorkspace(changeHistory);
@@ -1525,9 +1336,7 @@ void ChangeHistoryService::Waypoint::selectModifiedParts(bool isPlay)
 		RBX::Selection* pSelection = RBX::ServiceProvider::create<RBX::Selection>(pWorkspace);
 		if (pSelection)
 		{
-			 //TODO: Remove this extra for loop and have a single loop, once we remove the FastFlag
 			const DataModel *pDataModel = Instance::fastDynamicCast<DataModel>(ServiceProvider::findServiceProvider(pWorkspace));
-
 			boost::unordered_set<shared_ptr<RBX::Instance> > instancesToSelect;
 			boost::unordered_set<RBX::Instance*> instancesParent;
 			for (Items::iterator iter=items.begin(); iter!=items.end(); ++iter)
@@ -1537,46 +1346,36 @@ void ChangeHistoryService::Waypoint::selectModifiedParts(bool isPlay)
 					&& ((item.action == Item::Change) || item.action == (isPlay ? Item::Create : Item::Delete)) )	
 				{
 					instancesToSelect.insert(item.instance);
-					//make sure we do not add "Workspace", "StarterGui" etc, add only the top level items under these
 					if ( item.instance->getParent() && (item.instance->getParent()->getParent() != pDataModel) )
 						instancesParent.insert(item.instance->getParent());
 				}
 			}
-
-			//filter out child instances
 			shared_ptr<Instances> instances(new Instances);
 			for (boost::unordered_set<shared_ptr<RBX::Instance> >::iterator iter = instancesToSelect.begin(); iter != instancesToSelect.end(); ++iter)
 				if (instancesParent.find((*iter)->getParent()) == instancesParent.end())
 					instances->push_back(*iter);
-
 			if (!instances->empty())
 				for (Instances::const_iterator it = instances->begin(); it != instances->end(); ++it)
 					pSelection->addToSelection(*it);
 		}
 	}
 }
-
 void ChangeHistoryService::play()
 {
     RBX::DataModel::LegacyLock lock(dataModel, RBX::DataModelJob::Write);
     playLua();
 }
-
 // STUB: PLAYER 0x00838170
 // STUB: STUDIO 0x006d7d00
 void ChangeHistoryService::playLua()
 {
 	if (playing)
 		throw std::runtime_error("ChangeHistoryService is currently playing");
-	
 	if (!enabled)
 		throw std::runtime_error("ChangeHistoryService is disabled");
-	
 	if (playWaypoint==waypoints.end())
 		throw std::runtime_error("Attempt to play beyond change history");
-	
 	ScopedAssign<bool> assign(playing, true);
-	
 	RBXASSERT(playWaypoint!=waypoints.begin());
 
     if (recording)
@@ -1635,6 +1434,25 @@ void ChangeHistoryService::unplayLua()
 
     waypointChangedSignal();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // STUB: PLAYER 0x00839370
 // STUB: STUDIO 0x006d93f0
@@ -1762,12 +1580,6 @@ void ChangeHistoryService::onRunTransition( RunTransition event )
 
 // Ours only (not in the 2016 file)
 namespace RBX {
-// STUB: PLAYER 0x0083a6a0
-// STUB: STUDIO 0x006da750
-void ChangeHistoryService::setEnabled_reflected(bool arg1)
-{
-	STUB(0x6da750);
-}
 
 // FUNCTION: PLAYER 0x0083a150
 // FUNCTION: STUDIO 0x006da200

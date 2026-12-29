@@ -15,12 +15,12 @@ namespace RBX {
 
 	extern const char* const sVirtualUser;
 	class VirtualUser 
-		: public DescribedCreatable<VirtualUser, Instance, sVirtualUser, Reflection::ClassDescriptor::INTERNAL_LOCAL>
+		: public DescribedCreatable<VirtualUser, Instance, sVirtualUser, Reflection::ClassDescriptor::RUNTIME_LOCAL>
 		, public Service
 	{
 	private:
 		boost::scoped_ptr<VirtualHardwareDevice> virtualHardwareDevice;	
-		typedef DescribedCreatable<VirtualUser, Instance, sVirtualUser, Reflection::ClassDescriptor::INTERNAL_LOCAL> Super;
+		typedef DescribedCreatable<VirtualUser, Instance, sVirtualUser, Reflection::ClassDescriptor::RUNTIME_LOCAL> Super;
 
 		std::stringstream recording;	// the script code when recording
 		rbx::signals::scoped_connection recordingConnection;

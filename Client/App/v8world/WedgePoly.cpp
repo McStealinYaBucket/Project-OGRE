@@ -44,7 +44,6 @@ Matrix3 WedgePoly::getMoment(float mass) const
 Vector3 WedgePoly::getCofmOffset( void ) const
 {
 	Vector3 ans(0.0f, -getSize().y/6.0f, getSize().z/6.0f);
-	//Vector3 ans(0.0f, 0.0f, 0.0f); 
 	return ans;
 }
 // STUB: PLAYER 0x00900330

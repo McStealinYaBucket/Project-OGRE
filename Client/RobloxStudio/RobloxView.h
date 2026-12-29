@@ -77,9 +77,7 @@ class RobloxView : public QObject, public RBX::IMetric
 
 public:
 
-	static boost::shared_ptr<RBX::ViewBase> createGameView(QOgreWidget *pQtWrapperWindow);
-
-	RobloxView(QOgreWidget *pQtWrapperWidget, boost::shared_ptr<RBX::Game> game, boost::shared_ptr<RBX::ViewBase> view, bool vr = false);
+	RobloxView(QOgreWidget *pQtWrapperWidget, boost::shared_ptr<RBX::Game> game);
     virtual ~RobloxView(void);
     
     void init();
@@ -136,7 +134,7 @@ public:
     void buildGui(bool buildInGameGui);
 	void onEvent_playerAdded(shared_ptr<RBX::Instance> playerAdded);
 
-	RBX::ViewBase& getViewBase() { return *m_pViewBase.get(); }
+	RBX::ViewBase* getViewBase() { return m_pViewBase.get(); }
     
     virtual bool eventFilter(QObject * watched, QEvent * evt);
 
@@ -183,7 +181,7 @@ private:
 
 	RBX::Instances                                      m_DraggedItems;
 	
-	boost::shared_ptr<RBX::ViewBase>					m_pViewBase;
+	boost::scoped_ptr<RBX::ViewBase>					m_pViewBase;
 	boost::scoped_ptr<UserInput>						m_pUserInput;
 	
 	boost::shared_ptr<RBX::DataModel> const				m_pDataModel;

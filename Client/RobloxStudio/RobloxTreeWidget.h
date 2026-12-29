@@ -95,14 +95,6 @@ public:
 	virtual bool onChildRemoved(shared_ptr<RBX::Instance> pChild);
 	virtual void onPropertyChanged(const RBX::Reflection::PropertyDescriptor* pDescriptor);
 
-	// The update handler needs to use qt slots to marshall to the main thread,
-	// but this object can't inherit QObject because that causes multiple inheritance
-	// and the subclasses can use a templated mixin class because QT moc can't handle
-	// templates. Use this pure virtual stubs to remind subclasses to make Q_SLOTS for
-	// these events.
-	virtual void childAddedSignalHandler(shared_ptr<RBX::Instance> pChild) = 0;
-	virtual void childRemovedSignalHandler(shared_ptr<RBX::Instance> pChild) = 0;
-	virtual void propertyChangedSignalHandler(const RBX::Reflection::PropertyDescriptor* pDescriptor) = 0;
 	
 	void removeFromRemovalList(RobloxTreeWidgetItem *pTreeWidgetItem);
 
@@ -221,7 +213,7 @@ private:
 	bool							  m_queuedForDeletion;
 };
 
-class RobloxTreeWidget : public QTreeWidget, public InstanceUpdateHandler
+class RobloxTreeWidget : public QTreeWidget, public InstanceUpdateHandler, public IFindListener
 {
 	Q_OBJECT
 public:
@@ -249,6 +241,13 @@ public:
 	void removeFromUpdateList(RobloxTreeWidgetItem *pTreeWidgetItem);
 
 	void requestDelete();
+
+	// IFindListener
+	virtual bool find(bool loop, const QRegExp& regExp, QTextDocument::FindFlags flags);
+	virtual void replace(const QString& text, const QRegExp& regExp, QTextDocument::FindFlags flags);
+	virtual QString getSelectedText();
+	virtual bool hasSelection();
+	virtual void goToStart(QTextDocument::FindFlags flags);
 
 	void requestViewportUpdate();
 
@@ -354,6 +353,10 @@ private Q_SLOTS:
 	}
 
 private:	
+	QTreeWidgetItem* findCurrentItem();
+	static QTreeWidgetItem* previousItem(QTreeWidget* tree, QTreeWidgetItem* item);
+	static QTreeWidgetItem* nextItem(QTreeWidget* tree, QTreeWidgetItem* item);
+
 	void onDescendantAdded(shared_ptr<RBX::Instance> pDescendant);
 	void onDescendantRemoved(shared_ptr<RBX::Instance> pDescendant);
 

@@ -39,6 +39,35 @@ void GeometryService::getPartsTouchingExtentsWithIgnore(
 {
 	STUB(0x7d000015);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // STUB: PLAYER 0x00846ed0
 // STUB: STUDIO 0x0098f720
 void GeometryService::getPartsTouchingExtents(

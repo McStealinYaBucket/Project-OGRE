@@ -35,8 +35,7 @@ void PyramidPoly::setGeometryParameter(const std::string& parameter, int value)
 }
 // STUB: PLAYER 0x008fe610
 // STUB: STUDIO 0x00a12e90
-int PyramidPoly::getGeometryParameter(const std::string& parameter) const
-{
+int PyramidPoly::getGeometryParameter(const std::string& parameter) const {
 	if (parameter == "NumSides") {
 		return numSides;
 	}
@@ -134,9 +133,7 @@ CoordinateFrame PyramidPoly::getSurfaceCoordInBody( const size_t surfaceId ) con
 	}
 
 	aCS.translation += originAdjustX * xF + originAdjustY * yF;
-
 	return aCS;
-
 }
 // STUB: PLAYER 0x008fec90
 // STUB: STUDIO 0x00a134b0
