@@ -565,7 +565,7 @@ RBX::Vector3 InsertObjectWidget::getInsertLocation(boost::shared_ptr<RBX::DataMo
 
 			// if no insert position then insert at the center on the window
 			RBX::RbxRay mouseRay = workspace->getConstCamera()->worldRay(insertPosition ? insertPosition->x() : w/2, 
-				                                                         insertPosition ? insertPosition->y() : h/2);
+				                                                         insertPosition ? insertPosition->y() : h/2, G3D::Rect2D(G3D::Vector2(w, h)));
 			// check if we have a part at the insert position?
 			RBX::PartInstance* foundPart = RBX::MouseCommand::getMousePart(mouseRay,
 				                                                          *workspace->getWorld()->getContactManager(),

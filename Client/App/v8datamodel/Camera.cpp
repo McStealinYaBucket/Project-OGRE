@@ -961,16 +961,25 @@ bool Camera::zoom(float in)		// in zoom percentage
 				: nonCharacterZoom(in);
 }
 
+// STUB: STUDIO 0x006fd820
 bool Camera::nonCharacterZoom(float in)
 {
-	STUB(0x7d0001aa);
-	return bool();
+	if (hasClientPlayer())
+		return false;
+
+	// The wheel moves along the view direction; the focus moves with it unless it follows an object
+	const Vector3 step = cameraCoord.lookVector() * CameraMouseWheelMoveFactor;
+	const Vector3 delta = in > 0.0f ? step : -step;
+
+	setCameraCoordinateFrame(CoordinateFrame(cameraCoord.rotation, cameraCoord.translation + delta));
+	if (!hasFocalObject)
+		setCameraFocus(CoordinateFrame(cameraFocus.rotation, cameraFocus.translation + delta));
+	return true;
 }
 
 bool Camera::isEditMode() const
 {
-	STUB(0x7d0001a9);
-	return bool();
+	return !hasClientPlayer();
 }
 
 bool Camera::hasClientPlayer() const
@@ -1515,14 +1524,31 @@ template<> TypeRegistrar<Camera::CameraPanMode> TypeRegistrar<Camera::CameraPanM
 namespace RBX {
 float Camera::getImagePlaneDepth(const G3D::Rect2D& rect) const
 {
-	STUB(0x7d00019b);
-	return float();
+	return imagePlaneDepth * rect.height();
 }
 
 G3D::Vector3 Camera::project(const G3D::Vector3& worldPoint,
 	const G3D::Rect2D& rect) const
 {
-	STUB(0x7d00019a);
-	return G3D::Vector3();
+	const G3D::Vector3 local = getCameraCoordinateFrame().pointToObjectSpace(worldPoint);
+	if (local.z >= 0.0f)
+		return G3D::Vector3::inf();
+
+	// rhw, and the image plane scaled to the viewport
+	const float rhw = getImagePlaneDepth(rect) / -local.z;
+	return G3D::Vector3(rect.width() * 0.5f + local.x * rhw, rect.height() * 0.5f - local.y * rhw, rhw);
+}
+// FUNCTION: STUDIO 0x006f7e20
+RbxRay Camera::worldRay(float x, float y, const Rect2D& viewport) const
+{
+	const Vector3 origin = cameraCoord.translation;
+	const int screenWidth = (int)floor(viewport.width());
+	const float cx = x - screenWidth * 0.5f;
+	const float height = viewport.height();
+	const int screenHeight = (int)floor(height);
+	const float cy = y - screenHeight * 0.5f;
+
+	const Vector3 direction = cameraCoord.vectorToWorldSpace(Vector3(cx, -cy, -(imagePlaneDepth * height)));
+	return RbxRay::fromOriginAndDirection(origin, direction.direction());
 }
 }

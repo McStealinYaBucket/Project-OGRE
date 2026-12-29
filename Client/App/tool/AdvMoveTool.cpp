@@ -192,11 +192,12 @@ void AdvMoveToolBase::onMouseMove(const UIEvent& uiEvent)
             const Vector3   mouse_screen(uiEvent.mousePosition.x,uiEvent.mousePosition.y,0);
             // project owner to screen space
             const Camera&   camera          = *workspace->getConstCamera();
-            const Vector3   owner_screen    = camera.project(owner_translation);
+            const G3D::Rect2D viewport(Vector2(uiEvent.windowSize.x, uiEvent.windowSize.y));
+            const Vector3   owner_screen    = camera.project(owner_translation, viewport);
             // project adjusted pick ray to screen space
             const Vector3   screen_diff     = mouse_screen - owner_screen;
             const Vector3   mid_screen      = owner_screen + screen_diff / 2;
-            const RbxRay    projection_ray  = camera.worldRay(mid_screen.x,mid_screen.y);
+            const RbxRay    projection_ray  = camera.worldRay(mid_screen.x,mid_screen.y, viewport);
             const Vector3   axis_vector     = normalIdToVector3(dragNormalId);
             // determine plane normal
             Vector3 plane_normal;

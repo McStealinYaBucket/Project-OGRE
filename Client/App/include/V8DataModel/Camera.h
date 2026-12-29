@@ -222,6 +222,7 @@ public:
 	// the upper left corners of pixels.  If you want to cast rays
 	// through pixel centers, add 0.5 to x and y.        
 	RbxRay worldRay(float x, float y, float depth = 0.0f) const;
+	RbxRay worldRay(float x, float y, const Rect2D& viewport) const;	// 2013 (STUDIO 0x006f7e20)
 	RbxRay worldRayLua(float x, float y, float depth);
 	RbxRay worldRayViewportLua(float x, float y, float depth);
 

@@ -212,8 +212,15 @@ public:
 
 	bool editorEvent(QEvent * pEvent)
 	{
-	STUB(0x7d000154);
-	return bool();
+		if (pEvent->type() != QEvent::MouseButtonPress || isReadOnly())
+			return false;
+
+		// The check box is drawn at the left of the value column
+		QMouseEvent* pMouseEvent = static_cast<QMouseEvent*>(pEvent);
+		if (pMouseEvent->button() != Qt::LeftButton)
+			return false;
+		toggleState();
+		return true;
 }
     
     bool isReadOnly()
@@ -364,117 +371,69 @@ void DoublePropertyItem::updateSlider()
 	}
 }
 
-//- QWidget* DoublePropertyItem::createEditor(QWidget *parent, const QStyleOptionViewItem &option)
-//- {
-//- double minimum = 0;
-//- double maximum = 0;
+QWidget* DoublePropertyItem::createEditor(QWidget *parent, const QStyleOptionViewItem &option)
+{
+	QDoubleSpinBox *pSpinBoxWidget = new QDoubleSpinBox(parent);
+	pSpinBoxWidget->setGeometry(option.rect);
+	pSpinBoxWidget->setSingleStep(1);
+	pSpinBoxWidget->setMinimum(-DBL_MAX);
+	pSpinBoxWidget->setMaximum(DBL_MAX);
+	pSpinBoxWidget->setFrame(false);
+	pSpinBoxWidget->setDecimals(3);
+	return pSpinBoxWidget;
+}
 
-//- if (m_pPropertyDescriptor)
-//- {
-//- if (RBX::Reflection::Metadata::Item* metadata = RBX::Reflection::Metadata::Reflection::singleton()->get(*m_pPropertyDescriptor))
-//- {
-//- minimum = metadata->minimum;
-//- maximum = metadata->maximum;
-//- }
-//- }
+void DoublePropertyItem::setEditorData(QWidget *editor)
+{
+	QDoubleSpinBox *pSpinBox = dynamic_cast<QDoubleSpinBox *>(editor);
+	if (!pSpinBox)
+		return;
 
-//- if (minimum != maximum)
-//- {
-//- QWidget* widget = new QWidget(parent);
-//- QHBoxLayout* layout = new QHBoxLayout;
+	pSpinBox->setValue(text(1).toDouble());
+}
 
-//- layout->setContentsMargins(0,0,0,0);
-//- layout->setSpacing(0);
+void DoublePropertyItem::setModelData(QWidget *editor)
+{
+	if (m_Slider)
+	{
+		if (m_SpinBox)
+		{
+			setVariantValue(m_SpinBox->value());
+			commitModification();
 
-//- m_Slider = new QSlider(Qt::Horizontal);
-//- m_Slider->setStyleSheet(STRINGIFY(QSlider{ background: white; } ));
-//- m_Slider->setRange(minimum * m_SliderDivisor, maximum * m_SliderDivisor);
-//- m_Slider->setFocusPolicy(Qt::WheelFocus);
-//- m_Slider->installEventFilter(this);
-//- m_Slider->setValue(m_variantValue.get<double>() * m_SliderDivisor);
+			m_SpinBox->removeEventFilter(this);
+			m_SpinBox = NULL;
+		}
 
-//- m_SpinBox = new QDoubleSpinBox(widget);
-//- m_SpinBox->setSingleStep(0.01f);
-//- m_SpinBox->setRange(minimum, maximum);
-//- m_SpinBox->setDecimals(3);
-//- m_SpinBox->setFocusPolicy(Qt::WheelFocus);
-//- m_SpinBox->installEventFilter(this);
-//- m_SpinBox->setValue(m_variantValue.get<double>());
-
-//- layout->addWidget(m_SpinBox);
-//- layout->addWidget(m_Slider);
-
-//- widget->setLayout(layout);
-//- widget->setGeometry(option.rect);
-
-//- connect(m_Slider, SIGNAL(valueChanged(int)), this, SLOT(onSliderChanged(int)));
-//- connect(m_Slider, SIGNAL(sliderReleased()), this, SLOT(onSliderReleased()));
-//- connect(m_SpinBox, SIGNAL(valueChanged(double)), this, SLOT(onSpinBoxChanged()));
-
-//- widget->setFocusProxy(m_SpinBox);
-
-//- return widget;
-//- }
-
-	//- DoubleSpinBoxWidget *pSpinBoxWidget = new DoubleSpinBoxWidget(parent);
-	//- pSpinBoxWidget->setGeometry(option.rect);
-	//- pSpinBoxWidget->setSingleStep(1);
-	//- pSpinBoxWidget->setMinimum(-DBL_MAX);
-	//- pSpinBoxWidget->setMaximum(DBL_MAX);
-	//- pSpinBoxWidget->setFrame(false);		
-	//- pSpinBoxWidget->setDecimals(3);
-//- return pSpinBoxWidget; 
-//- }
-
-//- void DoublePropertyItem::setEditorData(QWidget *editor)
-//- {
-//- DoubleSpinBoxWidget *pSpinBox = dynamic_cast<DoubleSpinBoxWidget *>(editor);
-//- if (!pSpinBox)
-//- return;
-
-//- pSpinBox->setValue(text(1).toDouble());
-//- }
-
-//- void DoublePropertyItem::setModelData(QWidget *editor)
-//- {
-//- if (m_Slider)
-//- {
-//- if (m_SpinBox)
-//- {
-//- setVariantValue(m_SpinBox->value());
-//- commitModification();
-
-//- m_SpinBox->removeEventFilter(this);
-//- m_SpinBox = NULL;
-//- }
-
-//- m_Slider->removeEventFilter(this);
-//- m_Slider = NULL;
-//- }
-//- else
-//- {
-//- DoubleSpinBoxWidget *pSpinBox = dynamic_cast<DoubleSpinBoxWidget *>(editor);
-//- if (!pSpinBox)
-//- return;
+		m_Slider->removeEventFilter(this);
+		m_Slider = NULL;
+	}
+	else
+	{
+		QDoubleSpinBox *pSpinBox = dynamic_cast<QDoubleSpinBox *>(editor);
+		if (!pSpinBox)
+			return;
 
 		//apply values only if it has been changed
-//- if (pSpinBox->cleanText() != text(1))
-//- {
-//- setVariantValue(pSpinBox->value());
-//- commitModification();
-//- }
-//- }
-//- }
+		if (pSpinBox->cleanText() != text(1))
+		{
+			setVariantValue(pSpinBox->value());
+			commitModification();
+		}
+	}
+}
 
-//- void DoublePropertyItem::setVariantValue(const RBX::Reflection::Variant &value)
-//- {
-//- STUB(0x7d000153);
-//- }
+void DoublePropertyItem::setVariantValue(const RBX::Reflection::Variant &value)
+{
+	m_variantValue = value;
+	m_variantValue.convert<double>();
+	setTextValue(getTextValue());
+}
 
-//- bool DoublePropertyItem::eventFilter(QObject * obj, QEvent * evt)
-//- {
-//- STUB(0x7d000179);
-//- }
+bool DoublePropertyItem::eventFilter(QObject * obj, QEvent * evt)
+{
+	return QObject::eventFilter(obj, evt);
+}
 
 //--------------------------------------------------------------------------------------------
 // EnumPropertyItem
@@ -501,7 +460,13 @@ public:
 	: PropertyItem(pPropertyDescriptor)
 	, m_bUpdateInProgress(false)
 	{
-	STUB(0x7d000152);
+		const RBX::Reflection::EnumPropertyDescriptor* pEnumDesc = dynamic_cast<const RBX::Reflection::EnumPropertyDescriptor*>(pPropertyDescriptor);
+		if (!pEnumDesc)
+			return;
+
+		const RBX::Reflection::EnumDescriptor& enumDescriptor = pEnumDesc->enumDescriptor;
+		for (std::vector<const RBX::Reflection::EnumDescriptor::Item*>::const_iterator iter = enumDescriptor.begin(); iter != enumDescriptor.end(); ++iter)
+			m_enumItems[(*iter)->name.c_str()] = (*iter)->value;
 }
 
 	//somehow variant value got from m_pPropertyDescriptor throws an exception while casting (so setting it explicitly)
@@ -2801,103 +2766,85 @@ void PropertyItem::init(const QString &itemName)
 	setFlags(flag);
 }
 
-//- PropertyItem* PropertyItem::createItem(const RBX::Reflection::PropertyDescriptor* pPropertyDescriptor)
-//- {
-//- const RBX::Reflection::TypedPropertyDescriptor<bool>* pBoolProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<bool>*>(pPropertyDescriptor);
-//- if (pBoolProp)
-//- return new BoolPropertyItem(pPropertyDescriptor);
+PropertyItem* PropertyItem::createItem(const RBX::Reflection::PropertyDescriptor* pPropertyDescriptor)
+{
+	const RBX::Reflection::TypedPropertyDescriptor<bool>* pBoolProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<bool>*>(pPropertyDescriptor);
+	if (pBoolProp)
+		return new BoolPropertyItem(pPropertyDescriptor);
 
-//- const RBX::Reflection::TypedPropertyDescriptor<int>* pIntProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<int>*>(pPropertyDescriptor);
-//- if (pIntProp)
-//- return new IntPropertyItem(pPropertyDescriptor);
-			
-//- const RBX::Reflection::TypedPropertyDescriptor<float>* pFloatProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<float>*>(pPropertyDescriptor);
-//- if (pFloatProp)
-//- return new DoublePropertyItem(pPropertyDescriptor);
+	const RBX::Reflection::TypedPropertyDescriptor<int>* pIntProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<int>*>(pPropertyDescriptor);
+	if (pIntProp)
+		return new IntPropertyItem(pPropertyDescriptor);
 
-//- if (const RBX::Reflection::TypedPropertyDescriptor<RBX::BrickColor>* pBrickColorProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<RBX::BrickColor>*>(pPropertyDescriptor))
-//- if (pBrickColorProp)
-//- return new BrickColorPropertyItem(pPropertyDescriptor);
+	const RBX::Reflection::TypedPropertyDescriptor<float>* pFloatProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<float>*>(pPropertyDescriptor);
+	if (pFloatProp)
+		return new DoublePropertyItem(pPropertyDescriptor);
 
-//- const RBX::Reflection::TypedPropertyDescriptor<G3D::Color3>* pColorProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<G3D::Color3>*>(pPropertyDescriptor);
-//- if (pColorProp)
-//- return new ColorPropertyItem(pPropertyDescriptor);
-			
-//- const RBX::Reflection::EnumPropertyDescriptor* pEnumProp = dynamic_cast<const RBX::Reflection::EnumPropertyDescriptor*>(pPropertyDescriptor);
-//- if (pEnumProp)
-//- return new EnumPropertyItem(pPropertyDescriptor);
+	if (const RBX::Reflection::TypedPropertyDescriptor<RBX::BrickColor>* pBrickColorProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<RBX::BrickColor>*>(pPropertyDescriptor))
+		if (pBrickColorProp)
+		return new BrickColorPropertyItem(pPropertyDescriptor);
 
-//- const RBX::Reflection::TypedPropertyDescriptor<G3D::Vector3>* pVector3Prop = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<G3D::Vector3>*>(pPropertyDescriptor);
-//- if (pVector3Prop)
-//- return new VectorPropertyItem(pPropertyDescriptor);
+	const RBX::Reflection::TypedPropertyDescriptor<G3D::Color3>* pColorProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<G3D::Color3>*>(pPropertyDescriptor);
+	if (pColorProp)
+		return new ColorPropertyItem(pPropertyDescriptor);
 
-//- const RBX::Reflection::TypedPropertyDescriptor<RBX::PhysicalProperties>* pPhysicalPropertiesProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<RBX::PhysicalProperties>*>(pPropertyDescriptor);
-//- if (pPhysicalPropertiesProp)
-//- return new PhysicalPropertiesItem(pPropertyDescriptor);
+	const RBX::Reflection::EnumPropertyDescriptor* pEnumProp = dynamic_cast<const RBX::Reflection::EnumPropertyDescriptor*>(pPropertyDescriptor);
+	if (pEnumProp)
+		return new EnumPropertyItem(pPropertyDescriptor);
 
-//- const RBX::Reflection::RefPropertyDescriptor* pRefProp = dynamic_cast<const RBX::Reflection::RefPropertyDescriptor*>(pPropertyDescriptor);
-//- if (pRefProp)
-//- {
-//- if (strcmp(pPropertyDescriptor->name.c_str(), "PrimaryPart") == 0)
-//- return new PrimaryPartPropertyItem(pPropertyDescriptor);
-//- return new RefPropertyItem(pPropertyDescriptor);
-//- }
+	const RBX::Reflection::TypedPropertyDescriptor<G3D::Vector3>* pVector3Prop = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<G3D::Vector3>*>(pPropertyDescriptor);
+	if (pVector3Prop)
+		return new VectorPropertyItem(pPropertyDescriptor);
 
-//- const RBX::Reflection::TypedPropertyDescriptor<RBX::Faces>* pFacesProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<RBX::Faces>*>(pPropertyDescriptor);
-//- if (pFacesProp)
-//- return new FacesPropertyItem(pPropertyDescriptor);
 
-//- const RBX::Reflection::TypedPropertyDescriptor<RBX::UDim2>* pUdim2Prop = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<RBX::UDim2>*>(pPropertyDescriptor);
-//- if (pUdim2Prop)
-//- return new UDim2PropertyItem(pPropertyDescriptor);
+	const RBX::Reflection::RefPropertyDescriptor* pRefProp = dynamic_cast<const RBX::Reflection::RefPropertyDescriptor*>(pPropertyDescriptor);
+	if (pRefProp)
+	{
+		if (strcmp(pPropertyDescriptor->name.c_str(), "PrimaryPart") == 0)
+			return new RefPropertyItem(pPropertyDescriptor);
+		return new RefPropertyItem(pPropertyDescriptor);
+	}
 
-//- const RBX::Reflection::TypedPropertyDescriptor<RBX::MeshId>* pMeshProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<RBX::MeshId>*>(pPropertyDescriptor);
-//- if (pMeshProp)
-//- return new ContentPropertyItem(pPropertyDescriptor);
+	const RBX::Reflection::TypedPropertyDescriptor<RBX::Faces>* pFacesProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<RBX::Faces>*>(pPropertyDescriptor);
+	if (pFacesProp)
+		return new FacesPropertyItem(pPropertyDescriptor);
 
-//- const RBX::Reflection::TypedPropertyDescriptor<RBX::TextureId>* pTextureProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<RBX::TextureId>*>(pPropertyDescriptor);
-//- if (pTextureProp)
-//- return new ImageAssetPropertyItem(pPropertyDescriptor);
-		
-//- const RBX::Reflection::TypedPropertyDescriptor<RBX::Soundscape::SoundId>* pSoundProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<RBX::Soundscape::SoundId>*>(pPropertyDescriptor);
-//- if (pSoundProp)
-//- return new ContentPropertyItem(pPropertyDescriptor);
-	
-	
-	
-//- const RBX::Reflection::TypedPropertyDescriptor<QFont>* pFontProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<QFont>*>(pPropertyDescriptor);
-//- if ( pFontProp )
-//- return new FontPropertyItem(pPropertyDescriptor);
+	const RBX::Reflection::TypedPropertyDescriptor<RBX::UDim2>* pUdim2Prop = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<RBX::UDim2>*>(pPropertyDescriptor);
+	if (pUdim2Prop)
+		return new UDim2PropertyItem(pPropertyDescriptor);
 
-//- const RBX::Reflection::TypedPropertyDescriptor<QDir>* pDirProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<QDir>*>(pPropertyDescriptor);
-//- if ( pDirProp )
-//- return new DirPropertyItem(pPropertyDescriptor);
+	const RBX::Reflection::TypedPropertyDescriptor<RBX::MeshId>* pMeshProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<RBX::MeshId>*>(pPropertyDescriptor);
+	if (pMeshProp)
+		return new ContentPropertyItem(pPropertyDescriptor);
 
-//- const RBX::Reflection::TypedPropertyDescriptor<RBX::NumberSequence>* pNSProp = dynamic_cast< const RBX::Reflection::TypedPropertyDescriptor<RBX::NumberSequence>*>(pPropertyDescriptor);
-//- if( pNSProp )
-//- return new NumberSequencePropertyItem(pPropertyDescriptor);
+	const RBX::Reflection::TypedPropertyDescriptor<RBX::TextureId>* pTextureProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<RBX::TextureId>*>(pPropertyDescriptor);
+	if (pTextureProp)
+		return new ContentPropertyItem(pPropertyDescriptor);
 
-//- const RBX::Reflection::TypedPropertyDescriptor<RBX::NumberRange>* pNRProp = dynamic_cast< const RBX::Reflection::TypedPropertyDescriptor<RBX::NumberRange>*>(pPropertyDescriptor);
-//- if( pNRProp )
-//- return new NumberRangePropertyItem(pPropertyDescriptor);
 
-//- const RBX::Reflection::TypedPropertyDescriptor<RBX::ColorSequence>* pCSProp = dynamic_cast< const RBX::Reflection::TypedPropertyDescriptor<RBX::ColorSequence>*>(pPropertyDescriptor);
-//- if( pCSProp )
-//- return new ColorSequencePropertyItem(pPropertyDescriptor);
 
-//- const RBX::Reflection::TypedPropertyDescriptor<RBX::ContentId>* pContentProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<RBX::ContentId>*>(pPropertyDescriptor);
-//- if (pContentProp)
-//- return new ScriptAssetPropertyItem(pPropertyDescriptor);
 
-//- const RBX::Reflection::TypedPropertyDescriptor<RBX::Rect2D>* pRectProp = dynamic_cast< const RBX::Reflection::TypedPropertyDescriptor<RBX::Rect2D>*>(pPropertyDescriptor);
-//- if( pRectProp )
-//- return new RectPropertyItem(pPropertyDescriptor);
+	const RBX::Reflection::TypedPropertyDescriptor<QFont>* pFontProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<QFont>*>(pPropertyDescriptor);
+	if ( pFontProp )
+		return new FontPropertyItem(pPropertyDescriptor);
 
-//- if (pPropertyDescriptor->hasStringValue())
-//- return new StringPropertyItem(pPropertyDescriptor);
+	const RBX::Reflection::TypedPropertyDescriptor<QDir>* pDirProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<QDir>*>(pPropertyDescriptor);
+	if ( pDirProp )
+		return new DirPropertyItem(pPropertyDescriptor);
 
-//- return NULL;
-//- }
+
+
+
+	const RBX::Reflection::TypedPropertyDescriptor<RBX::ContentId>* pContentProp = dynamic_cast<const RBX::Reflection::TypedPropertyDescriptor<RBX::ContentId>*>(pPropertyDescriptor);
+	if (pContentProp)
+		return new ContentPropertyItem(pPropertyDescriptor);
+
+
+	if (pPropertyDescriptor->hasStringValue())
+		return new StringPropertyItem(pPropertyDescriptor);
+
+	return NULL;
+}
 
 bool materialPropertiesIsEnabled(const InstanceList &instances)
 {
@@ -2912,6 +2859,11 @@ bool materialPropertiesIsEnabled(const InstanceList &instances)
 
 		}
 	}
+	return false;
+}
+
+bool PropertyItem::currentlyHidden(const InstanceList &instances)
+{
 	return false;
 }
 

@@ -98,9 +98,13 @@ Surface MouseCommand::getSurface(Workspace* workspace, const UIEvent& uiEvent, c
 	return getSurface(workspace, uiEvent, filter, part, surfaceId);
 }
 
+// FUNCTION: STUDIO 0x007cb310
 RbxRay MouseCommand::getUnitMouseRay(const UIEvent& uiEvent, ICameraOwner* _workspace)
 {
-	return _workspace->getConstCamera()->worldRay( uiEvent.mousePosition.x, uiEvent.mousePosition.y);
+	return _workspace->getConstCamera()->worldRay(
+		uiEvent.mousePosition.x,
+		uiEvent.mousePosition.y,
+		G3D::Rect2D(Vector2(uiEvent.windowSize.x, uiEvent.windowSize.y)));
 }
 
 
