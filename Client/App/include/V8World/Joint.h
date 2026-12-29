@@ -78,7 +78,7 @@ namespace RBX {
 		// mac: 0x57808E (0x5780AD interior): ping both prims' myOwner movers.
 		void notifyMoved();
 		// mac: 0x485F20: 0 (Edge::JOINT).
-		// STUB: PLAYER 0x0096bde0
+		// FUNCTION: PLAYER 0x0096bde0
 		virtual int getEdgeType() const { return JOINT; }
 		// 2016 shape (inlined at every use in 2013 -- no standalone EA):
 		// poor-man's Joint check behind Primitive::insertEdge's routing.

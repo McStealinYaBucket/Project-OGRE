@@ -108,8 +108,8 @@ namespace RBX
 				delete instance;
 			}
 		};
-		// STUB: PLAYER 0x00597980
-		// STUB: STUDIO 0x0063ac30
+		// FUNCTION: PLAYER 0x00597980
+		// FUNCTION: STUDIO 0x0063ac30
 		template<class T>
 		static shared_ptr<T> create()
 		{

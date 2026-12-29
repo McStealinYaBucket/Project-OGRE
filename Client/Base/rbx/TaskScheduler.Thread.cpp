@@ -202,7 +202,7 @@ void TaskScheduler::dropThread(Thread* thread)
 		if (iter->get() == thread) { threads.erase(iter); break; }
 	}
 }
-// STUB: PLAYER 0x009b7140
+// FUNCTION: PLAYER 0x009b7140
 // STUB: STUDIO 0x00a6f8f0
 void TaskScheduler::disableThreads(int count, Threads& threads)
 {
@@ -357,7 +357,7 @@ void TaskScheduler::setJobsExtendedStatsWindow(double seconds)
 
 // NOTE (2013): cancelCyclicExecutive / releaseCyclicExecutive (2016) absent.
 
-// STUB: PLAYER 0x009b78f0
+// FUNCTION: PLAYER 0x009b78f0
 // FUNCTION: STUDIO 0x00a700a0
 void TaskScheduler::getJobsByName(const std::string& name, std::vector<boost::shared_ptr<const Job> >& result)
 {

@@ -75,8 +75,8 @@ void CollectionService::addInstance(shared_ptr<Instance> instance)
 
 // Ours only (not in the 2016 file)
 namespace RBX {
-// STUB: PLAYER 0x00842e20
-// STUB: STUDIO 0x00988ea0
+// FUNCTION: PLAYER 0x00842e20
+// FUNCTION: STUDIO 0x00988ea0
 //- boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> CollectionService::getCollection(std::string arg1)
 //- {
 //- STUB(0x988ea0);

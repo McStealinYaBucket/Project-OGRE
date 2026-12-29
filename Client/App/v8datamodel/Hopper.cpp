@@ -392,8 +392,8 @@ bool Hopper::askAddChild(const Instance* instance) const
 	return (Instance::fastDynamicCast<BackpackItem>(instance)!=NULL);
 }
 
-// STUB: PLAYER 0x006cb6c0
-// STUB: STUDIO 0x007b3700
+// FUNCTION: PLAYER 0x006cb6c0
+// FUNCTION: STUDIO 0x007b3700
 ////////////////////////////////////////////////////////////////////////////////////
     
 StarterPackService::StarterPackService()

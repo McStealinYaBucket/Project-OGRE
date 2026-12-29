@@ -214,7 +214,7 @@ void Feature::setInOut(InOut value)
 		raiseChanged(prop_InOut);
 	}
 }
-// STUB: PLAYER 0x0091edf0
+// FUNCTION: PLAYER 0x0091edf0
 // STUB: STUDIO 0x00945500
 ////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////
@@ -231,8 +231,8 @@ void Hole::render3dAdorn(Adorn* adorn)
 		DrawAdorn::cylinder(adorn, worldCoord, 2, 0.2f, 0.3f, Color3::black());
 	}
 }
-// STUB: PLAYER 0x0091eed0
-// STUB: STUDIO 0x009455f0
+// FUNCTION: PLAYER 0x0091eed0
+// FUNCTION: STUDIO 0x009455f0
 ////////////////////////////////////////////////////////////
 MotorFeature::MotorFeature()
 {
@@ -267,8 +267,8 @@ void MotorFeature::join(Instance* i0, Instance* i1)
 		vm->setParent(axle);
 	}
 }
-// STUB: PLAYER 0x0091e000
-// STUB: STUDIO 0x00944710
+// FUNCTION: PLAYER 0x0091e000
+// FUNCTION: STUDIO 0x00944710
 ////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////
 VelocityMotor::VelocityMotor()

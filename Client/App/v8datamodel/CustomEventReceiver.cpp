@@ -96,8 +96,8 @@ namespace RBX
 
 // Ours only (not in the 2016 file)
 namespace RBX {
-// STUB: PLAYER 0x00910940
-// STUB: STUDIO 0x0093be30
+// FUNCTION: PLAYER 0x00910940
+// FUNCTION: STUDIO 0x0093be30
 //- RBX::Instance* CustomEventReceiver::getSource() const
 //- {
 //- STUB(0x93be30);

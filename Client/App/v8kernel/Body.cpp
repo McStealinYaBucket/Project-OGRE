@@ -116,7 +116,7 @@ namespace RBX {
 			}
 		}
 	}
-	// STUB: PLAYER 0x008ed5c0
+	// FUNCTION: PLAYER 0x008ed5c0
 	// STUB: STUDIO 0x00a0b7a0
 	void Body::resetRoot(Body* newRoot) {
 		RBXASSERT(newRoot == calcRoot());

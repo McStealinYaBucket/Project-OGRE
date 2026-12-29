@@ -178,8 +178,8 @@ bool DialogRoot::askSetParent(const Instance* instance) const
 
 // Ours only (not in the 2016 file)
 namespace RBX {
-// STUB: PLAYER 0x009142e0
-// STUB: STUDIO 0x0093f570
+// FUNCTION: PLAYER 0x009142e0
+// FUNCTION: STUDIO 0x0093f570
 //- std::string DialogRoot::getInitialPrompt() const
 //- {
 //- STUB(0x93f570);

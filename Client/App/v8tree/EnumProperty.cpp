@@ -1392,15 +1392,15 @@ bool RBX::Reflection::TypedPropertyDescriptor<G3D::Vector2int16>::hasStringValue
 	return true;
 }
 
-// STUB: PLAYER 0x006fffc0
-// STUB: STUDIO 0x00709250
+// FUNCTION: PLAYER 0x006fffc0
+// FUNCTION: STUDIO 0x00709250
 template<>
 std::string RBX::Reflection::TypedPropertyDescriptor<G3D::Vector2int16>::getStringValue(const DescribedBase* instance) const {
 	return RBX::StringConverter<G3D::Vector2int16>::convertToString(getValue(instance));
 }
 
-// STUB: PLAYER 0x00700000
-// STUB: STUDIO 0x00709290
+// FUNCTION: PLAYER 0x00700000
+// FUNCTION: STUDIO 0x00709290
 template<>
 bool RBX::Reflection::TypedPropertyDescriptor<G3D::Vector2int16>::setStringValue(DescribedBase* instance, const std::string& text) const {
 	G3D::Vector2int16 value;
@@ -1412,8 +1412,8 @@ bool RBX::Reflection::TypedPropertyDescriptor<G3D::Vector2int16>::setStringValue
 	return false;
 }
 
-// STUB: PLAYER 0x00700050
-// STUB: STUDIO 0x007092e0
+// FUNCTION: PLAYER 0x00700050
+// FUNCTION: STUDIO 0x007092e0
 template<>
 void RBX::Reflection::TypedPropertyDescriptor<G3D::Vector2int16>::readValue(DescribedBase* instance, const XmlElement* element, IReferenceBinder& binder) const
 {
@@ -1428,8 +1428,8 @@ void RBX::Reflection::TypedPropertyDescriptor<G3D::Vector2int16>::readValue(Desc
 	}
 }
 
-// STUB: PLAYER 0x00704a00
-// STUB: STUDIO 0x0070e050
+// FUNCTION: PLAYER 0x00704a00
+// FUNCTION: STUDIO 0x0070e050
 template<>
 void RBX::Reflection::TypedPropertyDescriptor<G3D::Vector2int16>::writeValue(const DescribedBase* instance, XmlElement* element) const
 {

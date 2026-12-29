@@ -270,8 +270,8 @@ void Teams::onChildRemoving(Instance* child)
 
 // Ours only (not in the 2016 file)
 namespace RBX {
-// STUB: PLAYER 0x007a4610
-	// STUB: STUDIO 0x008a2f00
+// FUNCTION: PLAYER 0x007a4610
+	// FUNCTION: STUDIO 0x008a2f00
 //- bool Teams::askAddChild(const Instance* child) const
 //- {
 //- STUB(0x7d000128);

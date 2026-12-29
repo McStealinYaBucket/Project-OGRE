@@ -231,7 +231,7 @@ public:
 		}
 	}
 
-	// STUB: PLAYER 0x00448050
+	// FUNCTION: PLAYER 0x00448050
 	void writeProperty(const PropertyDescriptor* d, const ClassDescriptor* c)
 	{
 		if (d->owner != *c)
@@ -299,7 +299,7 @@ public:
 		stream << '\n';
 	}
 
-	// STUB: PLAYER 0x00448750
+	// FUNCTION: PLAYER 0x00448750
 	void writeEvent(const EventDescriptor* d, const ClassDescriptor* c)
 	{
 		if (d->owner != *c)

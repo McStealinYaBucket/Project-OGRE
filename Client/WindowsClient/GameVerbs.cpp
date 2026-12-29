@@ -129,7 +129,7 @@ void RecordToggleVerb::startAction()
 // Against 2016, FFlag::FixStopButtonStayingOnScreen moves videoRecordingSignal(false) ahead of the
 // upload test; with the flag off it fires only after a submitted upload. VideoControl::stopRecording
 // is inlined.
-// STUB: PLAYER 0x00439450
+// FUNCTION: PLAYER 0x00439450
 void RecordToggleVerb::stopAction()
 {
 	videoControl->stopRecording();
@@ -201,7 +201,7 @@ bool ToggleFullscreenVerb::isEnabled() const
 	return !videoControl->isVideoRecording();
 }
 
-// STUB: PLAYER 0x00439810
+// FUNCTION: PLAYER 0x00439810
 void ToggleFullscreenVerb::doIt(IDataState* dataState)
 {
 	FASTLOG(FLog::Verbs, "Gui:ToggleFullscreen");

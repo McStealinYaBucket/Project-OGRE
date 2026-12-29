@@ -12,8 +12,8 @@
 
 namespace RBX {
 
-	// STUB: PLAYER 0x009b0f40
-	// STUB: STUDIO 0x00a68030
+	// FUNCTION: PLAYER 0x009b0f40
+	// FUNCTION: STUDIO 0x00a68030
 	void Log::setLogProvider(ILogProvider* provider)
 	{
 		Log::provider = provider;

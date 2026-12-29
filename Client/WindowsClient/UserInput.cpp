@@ -140,7 +140,7 @@ namespace RBX {
 	// Non-virtual (UserInputBase declares no virtual destructor); View::initializeInput (0x00466840) is
 	// its caller, through scoped_ptr::reset. The asserts must stay on lines 148-150.
 	// Left (93.5%): 2013's frame has one more dword (`push ecx`), so every stack offset is 4 higher.
-	// STUB: PLAYER 0x0045e990
+	// FUNCTION: PLAYER 0x0045e990
 	UserInput::~UserInput()
 	{
 		removeJobs();

@@ -123,8 +123,8 @@ namespace RBX {
 		template<typename T>
 		class Singleton : boost::noncopyable
 		{
-			// STUB: PLAYER 0x007778b0
-			// STUB: STUDIO 0x00720e60
+			// FUNCTION: PLAYER 0x007778b0
+			// FUNCTION: STUDIO 0x00720e60
 			static T& doGetSingleton()
 			{
 				static T s;

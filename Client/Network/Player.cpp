@@ -383,7 +383,7 @@ namespace Network {
 	}
 
 	// FUNCTION: PLAYER 0x00550d40
-	// STUB: STUDIO 0x005fccd0
+	// FUNCTION: STUDIO 0x005fccd0
 	Player::Player()
 		: teamColor(BrickColor::brick_1)
 		, neutral(true)

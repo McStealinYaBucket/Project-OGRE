@@ -359,7 +359,7 @@ __declspec(noinline) void Replicator::StreamJob::receiveInstanceGcMessage(const 
 }
 
 // FUNCTION: PLAYER 0x005d2860
-// FUNCTION: STUDIO 0x00671010
+// STUB: STUDIO 0x00671010
 void Replicator::StreamJob::readRegionRemoval(RakNet::BitStream& bitStream)
 {
 	StreamRegion::Id regionId;

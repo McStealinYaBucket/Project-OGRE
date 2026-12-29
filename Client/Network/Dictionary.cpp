@@ -109,15 +109,15 @@ void SharedStringDictionary::serializeString(const ConstProperty& property, RakN
 	serializeString(value, bitStream);
 }
 
-// STUB: PLAYER 0x005d8230
-// STUB: STUDIO 0x0066c210
+// FUNCTION: PLAYER 0x005d8230
+// FUNCTION: STUDIO 0x0066c210
 void SharedStringDictionary::deserializeString(std::string& valueString, RakNet::BitStream& bitStream)
 {
 	ReceiverDictionary<std::string>::receive(bitStream, valueString);
 }
 
-// STUB: PLAYER 0x005d8250
-// STUB: STUDIO 0x0066c230
+// FUNCTION: PLAYER 0x005d8250
+// FUNCTION: STUDIO 0x0066c230
 void SharedStringDictionary::deserializeString(Property& property, RakNet::BitStream& bitStream)
 {
 	std::string value;
@@ -130,8 +130,8 @@ void SharedStringDictionary::deserializeString(Property& property, RakNet::BitSt
 	}
 }
 
-// STUB: PLAYER 0x005d8c80
-// STUB: STUDIO 0x0066cc60
+// FUNCTION: PLAYER 0x005d8c80
+// FUNCTION: STUDIO 0x0066cc60
 SharedStringProtectedDictionary::SharedStringProtectedDictionary(bool protection)
 	: ReceiverStringDictionary(protection)
 {

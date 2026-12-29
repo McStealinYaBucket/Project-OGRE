@@ -298,7 +298,7 @@ namespace RBX {
 	// STUDIO 99.0%: reccmp/studio-stl.csv's FLIRT row at 0x00858310 (??1strstreambuf..._42) hides the
 	// signal<void(std::string, std::string)> ctor it calls.
 	// FUNCTION: PLAYER 0x0069ed90
-	// STUB: STUDIO 0x00860ae0
+	// FUNCTION: STUDIO 0x00860ae0
 	GuiService::GuiService()
 		: Super(sGuiService)
 		, showLegacyPlayerList(true)

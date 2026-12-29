@@ -50,7 +50,7 @@ namespace RBX {
 	}
 
 	// mac: 0x587560 (batch220).
-	// STUB: PLAYER 0x0099a510
+	// FUNCTION: PLAYER 0x0099a510
 	// STUB: STUDIO 0x00a5a7d0
 	void MovingStage::onMechanismAdded(Mechanism* mechanism)
 	{
@@ -70,7 +70,7 @@ namespace RBX {
 
 	// mac: 0x5876A8 (batch295; 2016 text -- binary-identical flow incl. the
 	// inlined noAssemblies walk).
-	// STUB: PLAYER 0x0099a5b0
+	// FUNCTION: PLAYER 0x0099a5b0
 	// STUB: STUDIO 0x00a5a870
 	void MovingStage::onMechanismRemoving(Mechanism* mechanism)
 	{

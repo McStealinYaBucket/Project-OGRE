@@ -106,7 +106,7 @@ namespace RBX
 		}
 
 		// STUB: PLAYER 0x00456050
-		// STUB: STUDIO 0x00436f40
+		// FUNCTION: STUDIO 0x00436f40
 		template<> EnumDesc<CRenderSettings::QualityLevel>::EnumDesc()
 			: EnumDescriptor("QualityLevel", typeid(CRenderSettings::QualityLevel))
 		{
@@ -129,7 +129,7 @@ namespace RBX
 		}
 
 		// STUB: PLAYER 0x00456260
-		// STUB: STUDIO 0x00437150
+		// FUNCTION: STUDIO 0x00437150
 		template<> EnumDesc<CRenderSettings::ResolutionPreset>::EnumDesc()
 			: EnumDescriptor("Resolution", typeid(CRenderSettings::ResolutionPreset))
 		{
@@ -217,7 +217,7 @@ void CRenderSettingsItem::setShowAggregation(bool value)
 }
 
 // FUNCTION: PLAYER 0x00456a30
-// FUNCTION: STUDIO 0x004379d0
+// STUB: STUDIO 0x004379d0
 void CRenderSettingsItem::setAASamples(AASamples value)
 {
 	if (value != aaSamples)

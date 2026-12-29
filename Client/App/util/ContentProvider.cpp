@@ -883,7 +883,7 @@ namespace RBX {
 
 // Byte-identical (probe_compare), 96.7 in reccmp: the original's push 10000000 (0x00989680) lies inside
 // its .text, so without .reloc reccmp reads it as an address.
-// FUNCTION: PLAYER 0x0065ff50
+// STUB: PLAYER 0x0065ff50
 static __int64 FUN_0065ff50(SYSTEMTIME a, SYSTEMTIME b)
 {
 	FILETIME ft;

@@ -310,8 +310,8 @@ bool TextBox::getTextFits() const
 	return bool();
 }
 
-// STUB: PLAYER 0x006be9a0
-	// STUB: STUDIO 0x00836eb0
+// FUNCTION: PLAYER 0x006be9a0
+	// FUNCTION: STUDIO 0x00836eb0
 	void TextBox::setText(std::string value)
 	{
 		if (value.size() > ContentFilter::MAX_CONTENT_FILTER_SIZE)
@@ -329,8 +329,8 @@ bool TextBox::getTextFits() const
 		}
 	}
 
-// STUB: PLAYER 0x006be9d0
-	// STUB: STUDIO 0x00836ee0
+// FUNCTION: PLAYER 0x006be9d0
+	// FUNCTION: STUDIO 0x00836ee0
 	void TextBox::setFontSize(TextService::FontSize value)
 	{
 		if (fontSize != value)
@@ -353,15 +353,15 @@ bool TextBox::getTextFits() const
 		}
 	}
 
-// STUB: PLAYER 0x006be9f0
-	// STUB: STUDIO 0x00836f00
+// FUNCTION: PLAYER 0x006be9f0
+	// FUNCTION: STUDIO 0x00836f00
 	void TextBox::setTextColor(BrickColor value)
 	{
 		setTextColor3(value.color3());
 	}
 
-// STUB: PLAYER 0x006bea20
-	// STUB: STUDIO 0x00836f30
+// FUNCTION: PLAYER 0x006bea20
+	// FUNCTION: STUDIO 0x00836f30
 	void TextBox::setTextColor3(G3D::Color3 value)
 	{
 		if (textColor != value)
@@ -372,8 +372,8 @@ bool TextBox::getTextFits() const
 		}
 	}
 
-// STUB: PLAYER 0x006bea40
-	// STUB: STUDIO 0x00836f50
+// FUNCTION: PLAYER 0x006bea40
+	// FUNCTION: STUDIO 0x00836f50
 	void TextBox::setTextTransparency(float value)
 	{
 		if (textTransparency != value)
@@ -383,8 +383,8 @@ bool TextBox::getTextFits() const
 		}
 	}
 
-// STUB: PLAYER 0x006bea80
-	// STUB: STUDIO 0x00836f90
+// FUNCTION: PLAYER 0x006bea80
+	// FUNCTION: STUDIO 0x00836f90
 	void TextBox::setTextWrap(bool value)
 	{
 		if (textWrap != value)
@@ -396,8 +396,8 @@ bool TextBox::getTextFits() const
 		}
 	}
 
-// STUB: PLAYER 0x006bea90
-	// STUB: STUDIO 0x00836fa0
+// FUNCTION: PLAYER 0x006bea90
+	// FUNCTION: STUDIO 0x00836fa0
 	void TextBox::setTextScale(bool value)
 	{
 		if (textScale != value)
@@ -442,8 +442,8 @@ bool TextBox::getTextFits() const
 		}
 	}
 
-// STUB: PLAYER 0x006bea60
-	// STUB: STUDIO 0x00836f70
+// FUNCTION: PLAYER 0x006bea60
+	// FUNCTION: STUDIO 0x00836f70
 	void TextBox::setTextStrokeColor3(G3D::Color3 value)
 	{
 		if (textStrokeColor != value)
@@ -453,8 +453,8 @@ bool TextBox::getTextFits() const
 		}
 	}
 
-// STUB: PLAYER 0x006bea50
-	// STUB: STUDIO 0x00836f60
+// FUNCTION: PLAYER 0x006bea50
+	// FUNCTION: STUDIO 0x00836f60
 	void TextBox::setTextStrokeTransparency(float value)
 	{
 		if (textStrokeTransparency != value)

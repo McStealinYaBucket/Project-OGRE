@@ -122,7 +122,7 @@ void SpawnLocation::setEnabled(bool value)
 const char *const sSpawnerService = "SpawnerService";
 
 // FUNCTION: PLAYER 0x007a3940
-// STUB: STUDIO 0x008b8e90
+// FUNCTION: STUDIO 0x008b8e90
 SpawnerService::SpawnerService()
 {
 	setName(sSpawnerService);

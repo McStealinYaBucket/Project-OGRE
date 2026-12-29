@@ -611,7 +611,7 @@ Glue::Glue(Joint* joint)
 	RBXASSERT(joint->getJointType() == Joint::GLUE_JOINT);
 }
 
-// STUB: PLAYER 0x007fe2f0
+// FUNCTION: PLAYER 0x007fe2f0
 Glue::Glue()
 	:DescribedCreatable<Glue, JointInstance, sGlue>(new GlueJoint())
 {}

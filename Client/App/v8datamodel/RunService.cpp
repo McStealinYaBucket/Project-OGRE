@@ -275,7 +275,7 @@ namespace RBX {
 		return TaskScheduler::Stepped;
 	}
 	// FUNCTION: PLAYER 0x0072efd0
-	// STUB: STUDIO 0x0079cc10
+	// FUNCTION: STUDIO 0x0079cc10
 	RunService::RunService()
 		: runState(RS_STOPPED)
 		, totalGameTime(0.0)

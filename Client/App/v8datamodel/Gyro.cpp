@@ -748,8 +748,8 @@ void BodyPosition::onPDChanged(const Reflection::PropertyDescriptor&)
 
 
 
-// STUB: PLAYER 0x009273b0
-// STUB: STUDIO 0x0094f7a0
+// FUNCTION: PLAYER 0x009273b0
+// FUNCTION: STUDIO 0x0094f7a0
 // Query for debugging:
 // TODO: Can we fix Reflection to allow const member functions???
 

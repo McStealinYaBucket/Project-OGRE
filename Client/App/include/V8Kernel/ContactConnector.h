@@ -54,7 +54,7 @@ namespace RBX {
 		ContactConnector(Body* b0, Body* b1,
 			const ContactParams& params = ContactParams());
 
-		// STUB: PLAYER 0x0096bde0
+		// FUNCTION: PLAYER 0x0096bde0
 		virtual KernelType getConnectorKernelType() const { return CONTACT; }
 		virtual Body* getBody(BodyIndex id);
 

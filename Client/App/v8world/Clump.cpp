@@ -52,7 +52,7 @@ namespace RBX {
 			getConstTypedChild<Clump>(i)->loadConstMotors(load);
 		}
 	}
-	// STUB: PLAYER 0x008e50b0
+	// FUNCTION: PLAYER 0x008e50b0
 	// STUB: STUDIO 0x009d0260
 	void Clump::loadMotors(G3D::Array<Joint*>& load)
 	{

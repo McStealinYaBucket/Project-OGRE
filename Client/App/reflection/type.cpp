@@ -70,8 +70,8 @@ namespace RBX { namespace Reflection {
 			throw std::runtime_error("Unable to cast to Map");
 		return *v;
 	}
-	// STUB: PLAYER 0x0079ff00
-	// STUB: STUDIO 0x0073e720
+	// FUNCTION: PLAYER 0x0079ff00
+	// FUNCTION: STUDIO 0x0073e720
 	template<>
 	const Type& Type::getSingleton<void>()
 	{

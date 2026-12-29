@@ -223,7 +223,7 @@ AsyncHttpQueue::~AsyncHttpQueue()
 }
 
 
-// STUB: PLAYER 0x00870d30
+// FUNCTION: PLAYER 0x00870d30
 // FUNCTION: STUDIO 0x009bdec0
 void AsyncHttpQueue::onHeartbeat(const Heartbeat& heartbeatEvent)
 {

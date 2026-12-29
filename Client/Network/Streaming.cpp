@@ -378,8 +378,8 @@ void IdSerializer::setRefValue(WaitItem& wi, Instance* instance)
 	wi.desc->setRefValue(wi.instance.get(), instance);
 }
 
-// STUB: PLAYER 0x005a8bd0
-// STUB: STUDIO 0x00618890
+// FUNCTION: PLAYER 0x005a8bd0
+// FUNCTION: STUDIO 0x00618890
 void SharedScopeDictionary::receive(RakNet::BitStream& stream, RBX::Guid::Scope& scope)
 {
 	std::string name;

@@ -408,8 +408,8 @@ void Camera::fixedSpeedInterpolateCamera(double elapsedTime)
 	else if(cameraFocus != cameraFocusGoal)
 		setCameraFocusOnly(cameraFocusGoal);
 }
-// STUB: PLAYER 0x006b3de0
-// STUB: STUDIO 0x006f7590
+// FUNCTION: PLAYER 0x006b3de0
+// FUNCTION: STUDIO 0x006f7590
 // begin moving the camera from the current coordinates to endPos and focused on endFocus while taking duration seconds to move there
 void Camera::beginCameraInterpolation(CoordinateFrame endPos, CoordinateFrame endFocus, float duration)
 {
@@ -756,7 +756,7 @@ void Camera::onMouseTrack(const Vector2& wrapMouseDelta)
 	}
 }
 // STUB: PLAYER 0x006b4f00
-// STUB: STUDIO 0x006f8670
+// FUNCTION: STUDIO 0x006f8670
 //////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////

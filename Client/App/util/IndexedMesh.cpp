@@ -63,7 +63,7 @@ const IndexedMesh* IndexedMesh::computeParentFromLower() const
 
 
 
-// STUB: PLAYER 0x008f9490
+// FUNCTION: PLAYER 0x008f9490
 // STUB: STUDIO 0x00a0e550
 void IndexedMesh::setLower(IndexedMesh* newLower)
 {
@@ -231,7 +231,7 @@ IndexedMesh* IndexedMesh::computeUpper(IndexedMesh* lower)
 	return parent ? const_cast<IndexedMesh*>(computeConstUpper(parent)) : NULL;
 }
 
-// STUB: PLAYER 0x008f93a0
+// FUNCTION: PLAYER 0x008f93a0
 // STUB: STUDIO 0x00a0e460
 void IndexedMesh::setComputedUpper(IndexedMesh* newComputedUpper)
 {
@@ -247,7 +247,7 @@ void IndexedMesh::setComputedUpper(IndexedMesh* newComputedUpper)
 	}
 }
 
-// STUB: PLAYER 0x008f93f0
+// FUNCTION: PLAYER 0x008f93f0
 // STUB: STUDIO 0x00a0e4b0
 void IndexedMesh::attachChildren(IndexedMesh* lowerChild)
 {
@@ -261,7 +261,7 @@ void IndexedMesh::attachChildren(IndexedMesh* lowerChild)
 }
 
 
-// STUB: PLAYER 0x008f9440
+// FUNCTION: PLAYER 0x008f9440
 // STUB: STUDIO 0x00a0e500
 void IndexedMesh::severeChildren(IndexedMesh* lowerChild)
 {

@@ -217,8 +217,8 @@ bool StringConverter<PartMaterial>::convertToValue(const std::string& text, Part
 }
 
 
-// STUB: PLAYER 0x0071b7a0
-// STUB: STUDIO 0x007b7220
+// FUNCTION: PLAYER 0x0071b7a0
+// FUNCTION: STUDIO 0x007b7220
 // Network Ownership API
   
   
@@ -397,8 +397,8 @@ bool PartInstance::networkOwnerTimeUp() const
 	return Time::now<Time::Fast>() > networkOwnerTime;
 }
 
-// STUB: PLAYER 0x0071b800
-// STUB: STUDIO 0x007b7280
+// FUNCTION: PLAYER 0x0071b800
+// FUNCTION: STUDIO 0x007b7280
 // Super Hack - any PartInstance named "Torso" tries to be the assembly root - somewhat consistent with the humanoid code
 void PartInstance::setName(const std::string& value)
 {
@@ -1476,7 +1476,7 @@ void PartInstance::updateResetOwnershipSettingsOnUnAnchor()
 	STUB(0x7d000218);
 }
     
-// STUB: PLAYER 0x00725790
+// FUNCTION: PLAYER 0x00725790
 // STUB: STUDIO 0x007c0d10
 shared_ptr<const Instances> PartInstance::getConnectedParts(bool recursive)
 {
@@ -2026,8 +2026,8 @@ float PartInstance::getMinimumXOrZDimension(void) const
 
 
 
-// STUB: PLAYER 0x0071c220
-// STUB: STUDIO 0x007b7c80
+// FUNCTION: PLAYER 0x0071c220
+// FUNCTION: STUDIO 0x007b7c80
 // This is in Grid Location units - parts have their corner at 0,0,0
 Surface PartInstance::getSurface(const RBX::RbxRay& gridRay, int& surfaceId)
 {
@@ -2379,8 +2379,8 @@ namespace RBX {
 //- }
 
 // [52] +0xD0 getRenderSize 0x280400 (31B). 2013: CameraSubject slot +0x10.
-	// STUB: PLAYER 0x00723560
-	// STUB: STUDIO 0x0079f410
+	// FUNCTION: PLAYER 0x00723560
+	// FUNCTION: STUDIO 0x0079f410
 //- G3D::Vector3 PartInstance::getRenderSize()
 //- {
 //- STUB(0x7d0002d3);

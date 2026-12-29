@@ -69,8 +69,8 @@ Log* Log::common()
 	return commonLog;
 }
 
-// STUB: PLAYER 0x009d5d10
-// STUB: STUDIO 0x006aa9e0
+// FUNCTION: PLAYER 0x009d5d10
+// FUNCTION: STUDIO 0x006aa9e0
 std::string Log::getCommonLogFilename()
 {
 	return common()->filename;
@@ -87,8 +87,8 @@ void Log::section(const std::string& s)
 	fprintf(logFile, "\n    ###    %s    ###\n\n", s.c_str());
 }
 
-// STUB: PLAYER 0x009d5da0
-// STUB: STUDIO 0x006aaa70
+// FUNCTION: PLAYER 0x009d5da0
+// FUNCTION: STUDIO 0x006aaa70
 void Log::println(const std::string& s)
 {
 	if (!logFile)

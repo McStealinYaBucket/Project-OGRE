@@ -152,7 +152,7 @@ namespace RBX {
 	}
 
 	// FUNCTION: PLAYER 0x0074ae30
-	// STUB: STUDIO 0x0088b780
+	// FUNCTION: STUDIO 0x0088b780
 	World::World()
 		: frmThrottle(1)
 		, inStepCode(false)
@@ -764,7 +764,7 @@ namespace RBX {
 			Joint* joint = *it++; if (joint->inStage(IStage::KERNEL_STAGE) && joint->isBroken()) destroyJoint(joint);
 		}
 	}
-	// STUB: PLAYER 0x00746b40
+	// FUNCTION: PLAYER 0x00746b40
 	// STUB: STUDIO 0x00887600
 	void World::notifyMoved(Primitive* p)
 	{

@@ -53,8 +53,8 @@ namespace RBX
 			bool isType() const { return this == &getSingleton<T>(); }
 
 		protected:
-			// STUB: PLAYER 0x0079fc70
-			// STUB: STUDIO 0x0073e490
+			// FUNCTION: PLAYER 0x0079fc70
+			// FUNCTION: STUDIO 0x0073e490
 			template<class T>
 			Type(const char* name, T* dummy)
 				:Descriptor(name, Descriptor::Attributes())
@@ -306,8 +306,8 @@ namespace RBX
 			SignatureDescriptor();
 		};
 
-		// STUB: PLAYER 0x0066f7f0
-		// STUB: STUDIO 0x00780350
+		// FUNCTION: PLAYER 0x0066f7f0
+		// FUNCTION: STUDIO 0x00780350
 		template<class ValueType>
 		ValueType& RBX::Reflection::Variant::genericConvert()
 		{

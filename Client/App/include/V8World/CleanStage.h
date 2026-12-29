@@ -37,7 +37,7 @@ namespace RBX {
 		virtual void onEdgeAdded(Edge* edge);
 		virtual void onEdgeRemoving(Edge* edge);
 		// mac: 0x55D048 (7B): CLEAN_STAGE.
-		// STUB: PLAYER 0x0096bde0
+		// FUNCTION: PLAYER 0x0096bde0
 		virtual StageType getStageType() const { return CLEAN_STAGE; }
 
 		// Called by World::World 0x5A8308 with the mega-cluster placeholder.

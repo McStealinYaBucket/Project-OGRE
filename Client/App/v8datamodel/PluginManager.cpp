@@ -145,7 +145,7 @@ void Toolbar::markDeleted()
 	isDeleted = true;
 }
 
-// STUB: PLAYER 0x008a2f00
+// FUNCTION: PLAYER 0x008a2f00
 // Plugin
 Plugin::Plugin()
 	: tool(false)

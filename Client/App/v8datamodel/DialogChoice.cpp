@@ -72,16 +72,16 @@ bool DialogChoice::askSetParent(const Instance* instance) const
 
 // Ours only (not in the 2016 file)
 namespace RBX {
-// STUB: PLAYER 0x009161c0
-// STUB: STUDIO 0x00941260
+// FUNCTION: PLAYER 0x009161c0
+// FUNCTION: STUDIO 0x00941260
 //- std::string DialogChoice::getUserDialog() const
 //- {
 //- STUB(0x941260);
 //- return std::string();
 //- }
 
-// STUB: PLAYER 0x009161f0
-// STUB: STUDIO 0x00941290
+// FUNCTION: PLAYER 0x009161f0
+// FUNCTION: STUDIO 0x00941290
 //- std::string DialogChoice::getResponseDialog() const
 //- {
 //- STUB(0x941290);

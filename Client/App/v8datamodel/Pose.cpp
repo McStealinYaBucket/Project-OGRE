@@ -167,8 +167,8 @@ namespace RBX {
 //- STUB(0x7d00010c);
 //- }
 
-// STUB: PLAYER 0x008baf00
-// STUB: STUDIO 0x009663c0
+// FUNCTION: PLAYER 0x008baf00
+// FUNCTION: STUDIO 0x009663c0
 //- bool Pose::askAddChild(const Instance* instance) const
 //- {
 //- STUB(0x7d00010b);

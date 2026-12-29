@@ -63,8 +63,8 @@ static Reflection::EnumPropDescriptor<GuiTextButton, RBX::TextService::YAlignmen
 static Reflection::PropDescriptor<GuiTextButton, G3D::Color3> prop_TextStrokeColor3("TextStrokeColor3", "Text", &GuiTextButton::getTextStrokeColor3, &GuiTextButton::setTextStrokeColor3);
 static Reflection::PropDescriptor<GuiTextButton, float> prop_TextStrokeTransparency("TextStrokeTransparency", "Text", &GuiTextButton::getTextStrokeTransparency, &GuiTextButton::setTextStrokeTransparency);
 
-	// STUB: PLAYER 0x006be9a0
-	// STUB: STUDIO 0x00836eb0
+	// FUNCTION: PLAYER 0x006be9a0
+	// FUNCTION: STUDIO 0x00836eb0
 	void GuiTextButton::setText(std::string value)
 	{
 		if (value.size() > ContentFilter::MAX_CONTENT_FILTER_SIZE)
@@ -82,8 +82,8 @@ static Reflection::PropDescriptor<GuiTextButton, float> prop_TextStrokeTranspare
 		}
 	}
 
-	// STUB: PLAYER 0x006be9d0
-	// STUB: STUDIO 0x00836ee0
+	// FUNCTION: PLAYER 0x006be9d0
+	// FUNCTION: STUDIO 0x00836ee0
 	void GuiTextButton::setFontSize(TextService::FontSize value)
 	{
 		if (fontSize != value)
@@ -106,15 +106,15 @@ static Reflection::PropDescriptor<GuiTextButton, float> prop_TextStrokeTranspare
 		}
 	}
 
-	// STUB: PLAYER 0x006be9f0
-	// STUB: STUDIO 0x00836f00
+	// FUNCTION: PLAYER 0x006be9f0
+	// FUNCTION: STUDIO 0x00836f00
 	void GuiTextButton::setTextColor(BrickColor value)
 	{
 		setTextColor3(value.color3());
 	}
 
-	// STUB: PLAYER 0x006bea20
-	// STUB: STUDIO 0x00836f30
+	// FUNCTION: PLAYER 0x006bea20
+	// FUNCTION: STUDIO 0x00836f30
 	void GuiTextButton::setTextColor3(G3D::Color3 value)
 	{
 		if (textColor != value)
@@ -125,8 +125,8 @@ static Reflection::PropDescriptor<GuiTextButton, float> prop_TextStrokeTranspare
 		}
 	}
 
-	// STUB: PLAYER 0x006bea40
-	// STUB: STUDIO 0x00836f50
+	// FUNCTION: PLAYER 0x006bea40
+	// FUNCTION: STUDIO 0x00836f50
 	void GuiTextButton::setTextTransparency(float value)
 	{
 		if (textTransparency != value)
@@ -136,8 +136,8 @@ static Reflection::PropDescriptor<GuiTextButton, float> prop_TextStrokeTranspare
 		}
 	}
 
-	// STUB: PLAYER 0x006bea80
-	// STUB: STUDIO 0x00836f90
+	// FUNCTION: PLAYER 0x006bea80
+	// FUNCTION: STUDIO 0x00836f90
 	void GuiTextButton::setTextWrap(bool value)
 	{
 		if (textWrap != value)
@@ -149,8 +149,8 @@ static Reflection::PropDescriptor<GuiTextButton, float> prop_TextStrokeTranspare
 		}
 	}
 
-	// STUB: PLAYER 0x006bea90
-	// STUB: STUDIO 0x00836fa0
+	// FUNCTION: PLAYER 0x006bea90
+	// FUNCTION: STUDIO 0x00836fa0
 	void GuiTextButton::setTextScale(bool value)
 	{
 		if (textScale != value)
@@ -195,8 +195,8 @@ static Reflection::PropDescriptor<GuiTextButton, float> prop_TextStrokeTranspare
 		}
 	}
 
-	// STUB: PLAYER 0x006bea60
-	// STUB: STUDIO 0x00836f70
+	// FUNCTION: PLAYER 0x006bea60
+	// FUNCTION: STUDIO 0x00836f70
 	void GuiTextButton::setTextStrokeColor3(G3D::Color3 value)
 	{
 		if (textStrokeColor != value)
@@ -206,8 +206,8 @@ static Reflection::PropDescriptor<GuiTextButton, float> prop_TextStrokeTranspare
 		}
 	}
 
-	// STUB: PLAYER 0x006bea50
-	// STUB: STUDIO 0x00836f60
+	// FUNCTION: PLAYER 0x006bea50
+	// FUNCTION: STUDIO 0x00836f60
 	void GuiTextButton::setTextStrokeTransparency(float value)
 	{
 		if (textStrokeTransparency != value)

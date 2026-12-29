@@ -124,7 +124,7 @@ namespace RBX {
 
 	// 2013: no holder Folder; the service itself is made non-archivable, then loadCount is cleared.
 	// FUNCTION: PLAYER 0x007db980
-	// STUB: STUDIO 0x008775b0
+	// FUNCTION: STUDIO 0x008775b0
 	InsertService::InsertService()
 		: trustLevel(0.5f)
 	{

@@ -41,8 +41,8 @@ public:
 		return data;
 	}
 	// 1 arg constructor
-	// STUB: PLAYER 0x00888b10
-	// STUB: STUDIO 0x00928580
+	// FUNCTION: PLAYER 0x00888b10
+	// FUNCTION: STUDIO 0x00928580
 	template<typename Param1>
 	static Class* pushNewObject(lua_State *L, Param1 param1)
 	{
@@ -70,8 +70,8 @@ public:
 	}
 
 	// Returns false if index doesn't hold the right type (leaving value unchanged)
-	// STUB: PLAYER 0x008a5b40
-	// STUB: STUDIO 0x00929a50
+	// FUNCTION: PLAYER 0x008a5b40
+	// FUNCTION: STUDIO 0x00929a50
 	template<typename V>
 	static bool getValue(lua_State *L, unsigned int index, V& value) {
 

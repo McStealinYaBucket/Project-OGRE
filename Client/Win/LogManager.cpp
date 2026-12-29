@@ -251,7 +251,7 @@ void MainLogManager::WriteCrashDump()
 
 // A FastLog dump and a 5-byte "Fake" .dmp, so the next start uploads the logs.
 // FUNCTION: PLAYER 0x0043f8c0
-// STUB: STUDIO 0x0041d410
+// FUNCTION: STUDIO 0x0041d410
 bool MainLogManager::CreateFakeCrashDump()
 {
 	if (!crashReporter)
@@ -336,7 +336,7 @@ static void __cdecl purecallHandler()
        purecall handler and FastLog's external sink. */
 
 // FUNCTION: PLAYER 0x0043fa50
-// STUB: STUDIO 0x0041d5b0
+// FUNCTION: STUDIO 0x0041d5b0
 MainLogManager::MainLogManager(LPCTSTR productName, const char* crashExtention, const char* crashEventExtention)
 	: LogManager(productName)
 	, crashExtention(crashExtention)
@@ -379,7 +379,7 @@ struct olderthan
 
 // Deletes the oldest files of logs\<folder> until filesRemaining are left.
 // FUNCTION: PLAYER 0x004403a0
-// STUB: STUDIO 0x0041dd40
+// FUNCTION: STUDIO 0x0041dd40
 void MainLogManager::CullLogs(const char* folder, int filesRemaining)
 {
 	ATL::CPath path = GetLogPath();
@@ -512,7 +512,7 @@ ThreadLogManager::ThreadLogManager()
 // GLOBAL: STUDIO 0x00fa4fd8
 static boost::thread_specific_ptr<ThreadLogManager>* threadLogManagers;
 
-// STUB: PLAYER 0x00440bd0
+// FUNCTION: PLAYER 0x00440bd0
 // FUNCTION: STUDIO 0x0041e4d0
 static void initThreadLogManagers()
 {

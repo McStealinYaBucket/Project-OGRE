@@ -36,20 +36,20 @@ namespace RBX {
 //- }
 
 // STUB: PLAYER 0x00911990
-// STUB: STUDIO 0x0093cd20
+// FUNCTION: STUDIO 0x0093cd20
 //- void CustomEvent::setPersistedCurrentValue(float newValue)
 //- {
 //- STUB(0x7d000081);
 //- }
 
-// STUB: PLAYER 0x00911aa0
-// STUB: STUDIO 0x0093cdb0
+// FUNCTION: PLAYER 0x00911aa0
+// FUNCTION: STUDIO 0x0093cdb0
 //- void CustomEvent::setCurrentValue(float arg1)
 //- {
 //- STUB(0x93cdb0);
 //- }
 
-// STUB: PLAYER 0x00911cc0
+// FUNCTION: PLAYER 0x00911cc0
 // STUB: STUDIO 0x0093cfd0
 //- boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> CustomEvent::getAttachedReceivers()
 //- {

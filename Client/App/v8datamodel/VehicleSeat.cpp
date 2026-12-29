@@ -343,8 +343,8 @@ int VehicleSeat::lookupFunction(int throttle, int steer, bool onRight, bool over
 	}
 }
 
-// STUB: PLAYER 0x008c9760
-// STUB: STUDIO 0x007a65e0
+// FUNCTION: PLAYER 0x008c9760
+// FUNCTION: STUDIO 0x007a65e0
 // Set primitive - already in the engine, this will turn it on/off for simulation
 // Basically pulls out of the engine if no throttle
 void VehicleSeat::setThrottle(int value)

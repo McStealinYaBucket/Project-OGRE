@@ -20,7 +20,7 @@ namespace RBX {
 namespace RBX {
 
 const char* const sBackpack = "Backpack";		// STUB: PLAYER 0x007a2590
-// STUB: STUDIO 0x008a2b10
+// FUNCTION: STUDIO 0x008a2b10
 // rename class ultimately
 
 Backpack::Backpack() 

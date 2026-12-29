@@ -338,7 +338,7 @@ namespace RBX {
 		dirtyMechanisms.insert(m);
 	}
 
-	// STUB: PLAYER 0x008ebb60
+	// FUNCTION: PLAYER 0x008ebb60
 	// STUB: STUDIO 0x00a09df0
 	void TreeStage::sendClumpChangedMessage(Primitive* childPrim)
 	{

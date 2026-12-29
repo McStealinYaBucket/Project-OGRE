@@ -93,7 +93,7 @@ void BindableEvent::fire(boost::shared_ptr<const RBX::Reflection::Tuple> argumen
 
 // Ours only (not in the 2016 file)
 namespace RBX {
-// STUB: PLAYER 0x0078b7f0
+// FUNCTION: PLAYER 0x0078b7f0
 // STUB: STUDIO 0x00739ef0
 //- BindableEvent::BindableEvent()
 //- {

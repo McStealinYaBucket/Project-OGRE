@@ -516,7 +516,7 @@ static void unionPartExtentsWorld(shared_ptr<Instance> descendant, Extents& answ
 }
 
 // STUB: PLAYER 0x006d3bc0
-// STUB: STUDIO 0x00818e40
+// FUNCTION: STUDIO 0x00818e40
 // TODO - performance - anyone calling this each frame?
 Extents ModelInstance::computeExtentsWorld() const
 {

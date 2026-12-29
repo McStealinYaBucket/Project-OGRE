@@ -1769,8 +1769,8 @@ void ChangeHistoryService::setEnabled_reflected(bool arg1)
 	STUB(0x6da750);
 }
 
-// STUB: PLAYER 0x0083a150
-// STUB: STUDIO 0x006da200
+// FUNCTION: PLAYER 0x0083a150
+// FUNCTION: STUDIO 0x006da200
 
 }
 

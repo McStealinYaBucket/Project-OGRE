@@ -70,8 +70,8 @@ namespace {
 namespace RBX {
 namespace SystemUtil {
 
-	// STUB: PLAYER 0x009b59b0
-	// STUB: STUDIO 0x00a68be0
+	// FUNCTION: PLAYER 0x009b59b0
+	// FUNCTION: STUDIO 0x00a68be0
 	size_t getVideoMemory()
 	{
 		return queryVideoMemory();

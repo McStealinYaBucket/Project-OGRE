@@ -45,7 +45,7 @@ namespace RBX {
 		// mac: 0x46D4E0 / 0x519920 (7B each: `xor eax,eax`).  PVInstance slots.
 		// FUNCTION: PLAYER 0x0096bde0
 		virtual int topHashCode() const { return 0; }
-		// STUB: PLAYER 0x0096bde0
+		// FUNCTION: PLAYER 0x0096bde0
 		virtual int childHashCode() const { return 0; }
 
 		// vtable+0x78/+0x7c/+0x80: the other virtuals PVInstance adds in 2013 (ModelInstance
