@@ -260,6 +260,8 @@ namespace RBX {
 	{
 	public:
 		DeleteSelectionVerb(DataModel* dataModel) : DeleteBase(dataModel, "Delete", false) {}
+		// STUB: STUDIO 0x004632b0
+		DeleteSelectionVerb(DataModel* dataModel, std::string name) : DeleteBase(dataModel, name, false) {}	// Studio's CutVerb
 	};
 	class SelectAllCommand : public RunStateVerb
 	{

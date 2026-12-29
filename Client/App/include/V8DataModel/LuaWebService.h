@@ -5,6 +5,8 @@
 
 #include "V8Tree/Instance.h"
 #include "V8Tree/Service.h"
+#include "reflection/Type.h"
+#include <boost/function.hpp>
 
 namespace RBX {
 
@@ -16,6 +18,9 @@ namespace RBX {
 	{
 	public:
 		LuaWebService();
+
+		// STUDIO 0x008cc2a0, called by InsertService::dispatchRequest.
+		void asyncRequest(const std::string& url, float priority, boost::function<void(shared_ptr<const Reflection::ValueArray>)> resumeFunction, boost::function<void(std::string)> errorFunction);
 	};
 
 } // namespace RBX

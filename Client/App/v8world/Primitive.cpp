@@ -757,6 +757,14 @@ namespace RBX {
 		}
 	}
 
+// FUNCTION: STUDIO 0x00893680
+void Primitive::setSpecificGravity(float value)
+{
+	specificGravity = value;
+	if (world)
+		world->onPrimitiveExtentsChanged(this);
+}
+
 	// FUNCTION: PLAYER 0x00753ff0
 	// FUNCTION: STUDIO 0x008933a0
 	void Primitive::setFriction(float value)
@@ -1013,7 +1021,10 @@ bool Primitive::hitTest(const RbxRay& worldRay, Vector3& worldHitPoint, Vector3&
 // STUB: STUDIO 0x00893f60
 void Primitive::setMassInertia(float mass) 
 {
-	STUB(0x7d000198);
+	body->setMass(mass);
+	body->setMoment(geometry->getMoment(mass));
+	body->setCofmOffset(geometry->getCofmOffset());
+	jointK.setDirty();
 }
 
 // STUB: PLAYER 0x00753e20
@@ -1049,7 +1060,34 @@ void Primitive::setPartMaterial(PartMaterial _material)
 // STUB: STUDIO 0x008950b0
 void Primitive::setPV(const PV& newPv)
 {
-	STUB(0x7d000195);
+	const CoordinateFrame& oldPosition = body->getCoordinateFrame();
+	if (newPv.position == oldPosition && newPv.velocity == body->getVelocity())
+		return;
+
+	Assembly* assembly = Assembly::getPrimitiveAssembly(this);
+	bool assemblyRoot = assembly && assembly->getAssemblyPrimitive() == this;
+	bool positionChanged = !(newPv.position == oldPosition);
+
+	RBXASSERT((world == NULL) == (assembly == NULL));
+
+	if (!assemblyRoot && assembly)
+		return;
+
+	body->setPv(newPv, *this);
+
+	if (!assembly && positionChanged)
+		myOwner->notifyMoved();
+
+	if (assemblyRoot)
+	{
+		if (positionChanged)
+		{
+			assembly->notifyMovedFromExternal();
+			world->onAssemblyExtentsChanged(assembly);
+		}
+		if (!dragging && !anchoredProperty)
+			world->ticklePrimitive(this, false);
+	}
 }
 
 void Primitive::setVelocity(const Velocity& vel)
@@ -1066,7 +1104,24 @@ const CoordinateFrame& Primitive::getCoordinateFrameUnsafe()
 // STUB: STUDIO 0x00893520
 void Primitive::setSurfaceData(NormalId id, const SurfaceData& newSurfaceData)
 {
-	STUB(0x7d000194);
+	if (!surfaceData[id] && newSurfaceData.isEmpty())
+		return;
+
+	if (surfaceData[id] && *static_cast<SurfaceData*>(surfaceData[id]) == newSurfaceData)
+		return;
+
+	if (newSurfaceData.isEmpty())
+	{
+		RBXASSERT(surfaceData[id]);
+		delete static_cast<SurfaceData*>(surfaceData[id]);
+		surfaceData[id] = NULL;
+	}
+	else
+	{
+		if (!surfaceData[id])
+			surfaceData[id] = new SurfaceData();
+		*static_cast<SurfaceData*>(surfaceData[id]) = newSurfaceData;
+	}
 }
 
 //- void Primitive::setSpecificGravity( float value )

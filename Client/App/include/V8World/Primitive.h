@@ -153,7 +153,7 @@ namespace RBX {
 		float getFriction() const { return friction; }
 		void setElasticity(float value);  // 0x00754030
 		float getElasticity() const { return elasticity; }
-		void setSpecificGravity(float value) { specificGravity = value; }
+		void setSpecificGravity(float value);  // STUDIO 0x00893680
 		float getSpecificGravity() const { return specificGravity; }
 		void setAnchoredProperty(bool value);  // 0x00754cd0
 		bool getAnchoredProperty() const { return anchoredProperty; }

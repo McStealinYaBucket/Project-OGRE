@@ -5,6 +5,8 @@
 
 #include "Network/Server.h"
 #include "ServerReplicator.h"
+#include "Replicator.h"
+#include <algorithm>
 #include "ConcurrentRakPeer.h"
 #include "RakPeerInterface.h"
 #include "V8DataModel/NetworkSettings.h"
@@ -195,12 +197,18 @@ void Server::stop_reflected(int arg1)
 	STUB(0x7f0000d7);
 }
 
+static bool isReplicatorChild(shared_ptr<Instance> child)
+{
+	return Instance::fastDynamicCast<Replicator>(child.get()) != NULL;
+}
+
 // STUB: PLAYER 0x005b3650
 // STUB: STUDIO 0x00613650
 int Server::getClientCount()
 {
-	STUB(0x613650);
-	return int();
+	if (!getChildren())
+		return 0;
+	return std::count_if(getChildren()->begin(), getChildren()->end(), &isReplicatorChild);
 }
 
 // FUNCTION: PLAYER 0x005b0c60

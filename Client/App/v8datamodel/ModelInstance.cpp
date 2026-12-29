@@ -39,8 +39,12 @@ const char* const sModel = "Model";
 // STUB: PLAYER 0x006d4640
 // STUB: STUDIO 0x008198d0
 ModelInstance::ModelInstance()
+	: DescribedCreatable<ModelInstance, PVInstance, sModel>("Model", (FWPVInstance*)NULL)
+	, lockedName(false)
+	, computedPrimaryPart(NULL)
+	, needsSizeRecalc(true)
+	, needsCFrameRecalc(true)
 {
-	STUB(0x7d00008c);
 }
 ModelInstance::~ModelInstance()
 {

@@ -19,6 +19,13 @@ namespace RBX {
 	class OverlayDataModel
 		: public DescribedNonCreatable<OverlayDataModel, DataModel, sOverlayDataModel>
 	{
+	private:
+		// Offsets from STUDIO 0x0084ae30 (setAppId) and 0x007cba50; our DataModel ends at 0xe10.
+		char unk_e10[0x20];
+		int appId;								// 0xe30
+		char unk_e34[0x24];
+		weak_ptr<DataModel> gameDataModel;		// 0xe58
+
 	public:
 		// No default ctor (mirrors DataModel(Verb*, DataModel*); binary
 		// has no DataModelC1Ev either -- NonFactoryProduct default arm

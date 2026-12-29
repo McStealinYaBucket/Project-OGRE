@@ -179,4 +179,7 @@ public:
 	void onMouseLeave();
 
 	void resetKeyState();
+
+	// eventType: see RobloxView::InputEventType
+	void PostUserInputMessage(int eventType, unsigned int wParam, unsigned int lParam);
 };

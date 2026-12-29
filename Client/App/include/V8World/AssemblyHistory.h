@@ -14,10 +14,17 @@
 #pragma once
 
 #include "decomp.h"
+#include "Util/Average.h"
 
 namespace RBX {
 
 	class Assembly;
+
+	// One history sample: position and scaled rotation (ctor STUDIO 0x00a22e20 writes seven floats).
+	struct PhysicsCoord
+	{
+		float m_unk0x0[7];
+	};
 
 	// SIZE 0x20 (Assembly::reset PLAYER 0x007b15b0 news 0x20; the ctor 0x0095e450 stores 0 at +0x18 and
 	// 15 at +0x1c, the wake counter AssemblyHistory::wakeUp 0x0095d500 resets).
@@ -30,7 +37,7 @@ namespace RBX {
 		void wakeUp();
 
 	private:
-		undefined m_unk0x00[0x18 - 0x00];	// 0x00 (the ctor builds an Average<PhysicsCoord> here)
+		Average<PhysicsCoord> average;		// 0x00
 		int m_unk0x18;						// 0x18 (ctor 0)
 		int wakeCounter;					// 0x1c (ctor and wakeUp 15)
 	};

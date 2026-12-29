@@ -19,6 +19,7 @@ namespace RBX {
 	protected:
 		std::string text;
 		void renderFullScreen(Adorn* adorn);
+		void renderPersonalMsg(Adorn* adorn);
 		
 		//- ContentFilter::FilterResult filterState;
 	public:
@@ -40,7 +41,7 @@ namespace RBX {
 		}
 
 	private:
-		char m_unplaced[4];		// 2013 size (operator new); fields not placed
+		int filterState;		// 0x94  ContentFilter::FilterResult
 	};
 
 

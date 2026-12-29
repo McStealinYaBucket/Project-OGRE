@@ -215,7 +215,13 @@ static Reflection::BoundFuncDesc<GuiButton, void(std::string)> func_setVerb(&Gui
 // STUB: STUDIO 0x008e23d0
 void GuiButton::setVerb(std::string arg1)
 {
-	STUB(0x8e23d0);
+	if (Workspace* workspace = ServiceProvider::find<Workspace>(this))
+	{
+		verb = workspace->getVerb(arg1);
+		verbToSet = "";
+	}
+	else
+		verbToSet = arg1;
 }
 }
 

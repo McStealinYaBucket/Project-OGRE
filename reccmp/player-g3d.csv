@@ -41,7 +41,6 @@ address,type,size,symbol,name
 009d7f50,library,101,?set@Matrix3@G3D@@QAEXMMMMMMMMM@Z,"public: void __thiscall G3D::Matrix3::set(float, float, float, float, float, float, float, float, float)"
 009d7fc0,library,30,?column@Matrix3@G3D@@QBE?AVVector3@2@H@Z,public: class G3D::Vector3 __thiscall G3D::Matrix3::column(int) const
 009d7fe0,library,30,?setColumn@Matrix3@G3D@@QAEXHABVVector3@2@@Z,"public: void __thiscall G3D::Matrix3::setColumn(int, class G3D::Vector3 const &)"
-009d8050,library,22,??9GLight@G3D@@QBE_NABV01@@Z,public: bool __thiscall G3D::GLight::operator!=(class G3D::GLight const &) const
 009d8070,library,115,??HMatrix3@G3D@@QBE?AV01@ABV01@@Z,public: class G3D::Matrix3 __thiscall G3D::Matrix3::operator+(class G3D::Matrix3 const &) const
 009d80f0,library,254,??DMatrix3@G3D@@QBE?AV01@ABV01@@Z,public: class G3D::Matrix3 __thiscall G3D::Matrix3::operator*(class G3D::Matrix3 const &) const
 009d81f0,library,91,??YMatrix3@G3D@@QAEAAV01@ABV01@@Z,public: class G3D::Matrix3 & __thiscall G3D::Matrix3::operator+=(class G3D::Matrix3 const &)
@@ -110,7 +109,6 @@ address,type,size,symbol,name
 009db3d0,library,51,?zero@Vector3int16@G3D@@SAABV12@XZ,public: static class G3D::Vector3int16 const & __cdecl G3D::Vector3int16::zero(void)
 009db410,library,49,?one@Vector3int16@G3D@@SAABV12@XZ,public: static class G3D::Vector3int16 const & __cdecl G3D::Vector3int16::one(void)
 009db450,library,137,?inf@Color4@G3D@@SAABV12@XZ,public: static class G3D::Color4 const & __cdecl G3D::Color4::inf(void)
-009db4e0,library,60,?clear@Color4@G3D@@SAABV12@XZ,public: static class G3D::Color4 const & __cdecl G3D::Color4::clear(void)
 009db520,library,128,??KColor4@G3D@@QBE?AV01@M@Z,public: class G3D::Color4 __thiscall G3D::Color4::operator/(float) const
 009db5a0,library,23,?xyz@Vector3@G3D@@QBE?AV12@XZ,?xyz@Vector3@G3D@@QBE?AV12@XZ
 009db850,library,246,?loadIntoMemory@BinaryInput@G3D@@AAEX_J0@Z,"private: void __thiscall G3D::BinaryInput::loadIntoMemory(__int64, __int64)"

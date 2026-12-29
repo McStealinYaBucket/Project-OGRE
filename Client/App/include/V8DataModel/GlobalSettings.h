@@ -94,7 +94,7 @@ namespace RBX {
 			/*override*/ bool askAddChild(const Instance* instance) const
 			{
 				return dynamic_cast<const Item*>(instance) != NULL;
-			}
+			} public: virtual void reset() {}	// slot 0x70: GlobalBasicSettings::reset 0x00657130
 		};
 		boost::mutex mutex;	// 0xac
 	public:

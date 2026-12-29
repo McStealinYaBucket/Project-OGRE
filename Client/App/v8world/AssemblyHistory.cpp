@@ -19,13 +19,14 @@ namespace RBX {
 	// STUB: STUDIO 0x00a23b60
 	AssemblyHistory::~AssemblyHistory()
 	{
-		STUB(0x0095e330);
+
 	}
 
 	// STUB: PLAYER 0x0095e450
 	// STUB: STUDIO 0x00a23c80
 	AssemblyHistory::AssemblyHistory(Assembly* assembly)
-		: m_unk0x18(0)
+		: average(15, PhysicsCoord())
+		, m_unk0x18(0)
 		, wakeCounter(15)
 	{
 		STUB(0x0095e450);

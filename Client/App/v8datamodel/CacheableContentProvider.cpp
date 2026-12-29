@@ -16,11 +16,18 @@ namespace RBX {
 
 
 
+// STUB: PLAYER 0x0074cf20
+// STUB: STUDIO 0x0088d860
+__declspec(noinline) void CacheableContentProvider::markContentFailed(const std::string& id)
+{
+	STUB(0x0088d860);
+}
+
 // STUB: PLAYER 0x0074d6d0
 // STUB: STUDIO 0x0088de20
 void CacheableContentProvider::ErrorTask(const std::string& id)
 {
-	STUB(0x0088de20);
+	markContentFailed(id);
 }
 
 

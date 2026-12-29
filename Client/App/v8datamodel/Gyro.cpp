@@ -380,7 +380,6 @@ BodyGyro::BodyGyro(void)
 }
 BodyGyro::~BodyGyro()
 {
-	STUB(0x7d000207);
 }
 void BodyGyro::stepWorld()
 {
@@ -471,7 +470,6 @@ BodyPosition::BodyPosition(void)
 	,firedEvent(false) {
 }
 BodyPosition::~BodyPosition() {
-	STUB(0x7d0001ff);
 }
 void BodyPosition::stepWorld() {
     if (!world->getUsingPGSSolver() || !FFlag::PGSUsesConstraintBasedBodyMovers) {

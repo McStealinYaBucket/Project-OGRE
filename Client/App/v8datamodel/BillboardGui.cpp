@@ -141,11 +141,16 @@ namespace RBX {
         return (t < wt);
     }
 
+	// STUB: STUDIO 0x0093a8a0
 	BillboardGui::BillboardGui()
 		: DescribedCreatable<BillboardGui, GuiLayerCollector, sAdornmentGui>("BillboardGui")
-{
-	STUB(0x7d00020a);
-}
+		, alwaysOnTop(false)
+		, enabled(true)
+		, active(false)
+		, visibleAndValid(false)
+	{
+		viewportBillboarder.reset(new ViewportBillboarder());
+	}
 	
 	void BillboardGui::setRenderFunction(boost::function<void(BillboardGui*, Adorn*)> func) 
 	{

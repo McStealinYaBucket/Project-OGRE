@@ -33,8 +33,8 @@ namespace RBX {
 	// STUB: STUDIO 0x007cba50
 	void OverlayDataModel::FUN_00652f00(weak_ptr<DataModel> dataModel)
 	{
-		STUB(0x00652f00);
-	}
+		gameDataModel = dataModel;
+}
 
 	// FUNCTION: PLAYER 0x0068c1f0
 	// FUNCTION: STUDIO 0x0084b050
@@ -77,15 +77,18 @@ static Reflection::BoundYieldFuncDesc<OverlayDataModel, int(std::string, std::st
 // STUB: STUDIO 0x0084ae10
 int OverlayDataModel::getId() const
 {
-	STUB(0x84ae10);
-	return int();
+	return appId;
 }
 
 // STUB: PLAYER 0x0068be30
 // STUB: STUDIO 0x0084ae30
 void OverlayDataModel::setAppId(int arg1)
 {
-	STUB(0x84ae30);
+	if (arg1 != appId)
+	{
+		appId = arg1;
+		raisePropertyChanged(prop_Id);
+	}
 }
 
 // STUB: PLAYER 0x00690020

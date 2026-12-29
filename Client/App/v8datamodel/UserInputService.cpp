@@ -4,6 +4,7 @@
 #include "stdafx.h"
 
 #include "V8DataModel/UserInputService.h"
+#include "Network/Players.h"
 
 namespace RBX {
 	const char* const sUserInputService = "UserInputService";
@@ -23,13 +24,12 @@ namespace RBX {
 
 namespace RBX {
 
-	// Not written yet (the member at +0x80 is not declared). STUB body so callers pair.
 	// STUB: PLAYER 0x0069ff10
 	// STUB: STUDIO 0x0083c6d0
 	void UserInputService::setProcessToolCommandsSeparately(bool value)
 	{
-		STUB(0x0069ff10);
-	}
+		processToolCommandsSeparately = value;
+}
 
 } // namespace RBX
 
@@ -86,47 +86,59 @@ static Reflection::EventDesc<UserInputService, void (RBX::InputObject)> event_To
 // STUB: STUDIO 0x0083c3e0
 bool UserInputService::getTouchEnabled() const
 {
-	STUB(0x83c3e0);
-	return bool();
+	if (Network::Players::frontendProcessing(this))
+		return touchEnabled;
+	throw std::runtime_error("UserInputService.TouchEnabled should only be accessed from a local script");
 }
 
 // STUB: PLAYER 0x0069fca0
 // STUB: STUDIO 0x0083c460
 bool UserInputService::getKeyboardEnabled() const
 {
-	STUB(0x83c460);
-	return bool();
+	if (Network::Players::frontendProcessing(this))
+		return keyboardEnabled;
+	throw std::runtime_error("UserInputService.KeyboardEnabled should only be accessed from a local script");
 }
 
 // STUB: PLAYER 0x0069fd20
 // STUB: STUDIO 0x0083c4e0
 bool UserInputService::getMouseEnabled() const
 {
-	STUB(0x83c4e0);
-	return bool();
+	if (Network::Players::frontendProcessing(this))
+		return mouseEnabled;
+	throw std::runtime_error("UserInputService.MouseEnabled should only be accessed from a local script");
 }
 
 // STUB: PLAYER 0x0069fda0
 // STUB: STUDIO 0x0083c560
 bool UserInputService::getGamepadEnabled() const
 {
-	STUB(0x83c560);
-	return bool();
+	if (Network::Players::frontendProcessing(this))
+		return gamepadEnabled;
+	throw std::runtime_error("UserInputService.GamepadEnabled should only be accessed from a local script");
 }
 
 // STUB: PLAYER 0x0069fba0
 // STUB: STUDIO 0x0083c360
 bool UserInputService::getModalEnabled() const
 {
-	STUB(0x83c360);
-	return bool();
+	if (Network::Players::frontendProcessing(this))
+		return modalEnabled;
+	throw std::runtime_error("UserInputService.ModalEnabled should only be accessed from a local script");
 }
 
 // STUB: PLAYER 0x0069fb10
 // STUB: STUDIO 0x0083c2d0
 void UserInputService::setModalEnabled(bool value)
 {
-	STUB(0x83c2d0);
+	if (!Network::Players::frontendProcessing(this))
+		throw std::runtime_error("UserInputService.ModalEnabled should only be accessed from a local script");
+
+	if (modalEnabled != value)
+	{
+		modalEnabled = value;
+		raisePropertyChanged(prop_ModalEnabled);
+	}
 }
 }
 
@@ -140,4 +152,34 @@ namespace RBX {
 	{
 		STUB(0x00844be0);
 	}
+}
+
+namespace RBX {
+// STUB: STUDIO 0x0083c5e0
+void UserInputService::setKeyboardEnabled(bool value)
+{
+	if (keyboardEnabled != value)
+	{
+		keyboardEnabled = value;
+		raisePropertyChanged(prop_KeyboardEnabled);
+	}
+}
+
+// STUB: STUDIO 0x0083c600
+void UserInputService::setMouseEnabled(bool value)
+{
+	if (mouseEnabled != value)
+	{
+		mouseEnabled = value;
+		raisePropertyChanged(prop_MouseEnabled);
+	}
+}
+
+// STUB: STUDIO 0x0083c630
+bool UserInputService::getLocalCharacterClickToWalkEnabled() const
+{
+	if (!Network::Players::frontendProcessing(this))
+		throw std::runtime_error("UserInputService.LocalCharacterClickToWalkEnabled should only be accessed from a local script");
+	return localCharacterClickToWalkEnabled;
+}
 }

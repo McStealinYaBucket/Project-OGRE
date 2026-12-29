@@ -60,6 +60,7 @@ static Reflection::BoundFuncDesc<TestService, boost::shared_ptr<std::vector<RBX:
 static Reflection::BoundFuncDesc<TestService, void(std::string)> func_DoCommand(&TestService::doCommand, "DoCommand", "name", Security::LocalUser);
 static Reflection::BoundFuncDesc<TestService, bool(std::string)> func_IsCommandEnabled(&TestService::isCommandEnabled, "IsCommandEnabled", "name", Security::LocalUser);
 static Reflection::BoundFuncDesc<TestService, bool(std::string)> func_IsCommandChecked(&TestService::isCommandChecked, "IsCommandChecked", "name", Security::LocalUser);
+static Reflection::RemoteEventDesc<TestService, void (bool, std::string, boost::shared_ptr<RBX::Instance>, int)> desc_serverCollectConditionalResult(&TestService::serverCollectConditionalResultSignal, "ServerCollectConditionalResult", "condition", "text", "script", "line", Security::None, Reflection::RemoteEventCommon::SCRIPTING, Reflection::RemoteEventCommon::CLIENT_SERVER);
 static Reflection::RemoteEventDesc<TestService, void (std::string, boost::shared_ptr<RBX::Instance>, int)> desc_serverCollectResult(&TestService::serverCollectResultSignal, "ServerCollectResult", "text", "script", "line", Security::None, Reflection::RemoteEventCommon::SCRIPTING, Reflection::RemoteEventCommon::CLIENT_SERVER);
 
 // STUB: PLAYER 0x0081b3f0
@@ -73,56 +74,143 @@ void TestService::run(boost::function<void()> resumeFunction, boost::function<vo
 // STUB: STUDIO 0x0090ae40
 void TestService::message(std::string arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3)
 {
-	STUB(0x90ae40);
+	if (m_unk0xe0)
+		desc_serverCollectResult.fireAndReplicateEvent(this, arg1, arg2, arg3);
+
+	if (onMessage)
+		onMessage(arg1, arg2, arg3);
+	else
+		output(MESSAGE_INFO, arg2, arg3, arg1);
 }
 
 // STUB: PLAYER 0x008121d0
 // STUB: STUDIO 0x00907540
 void TestService::checkpoint(std::string arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3)
 {
-	STUB(0x907540);
+	if (onCheckpoint)
+		onCheckpoint(arg1, arg2, arg3);
+	else
+		output(MESSAGE_INFO, arg2, arg3, "checkpoint " + arg1);
 }
 
 // STUB: PLAYER 0x00812320
 // STUB: STUDIO 0x00907690
 void TestService::warn(bool arg1, std::string arg2, boost::shared_ptr<RBX::Instance> arg3, int arg4)
 {
-	STUB(0x907690);
+	++testCount;
+	raisePropertyChanged(TestCount);
+	if (!arg1)
+	{
+		++warnCount;
+		raisePropertyChanged(WarnCount);
+	}
+
+	if (onWarn)
+		onWarn(arg1, arg2, arg3, arg4);
+	else if (!arg1)
+		output(MESSAGE_WARNING, arg3, arg4, arg2);
 }
 
 // STUB: PLAYER 0x00815bd0
 // STUB: STUDIO 0x0090afc0
 void TestService::check(bool arg1, std::string arg2, boost::shared_ptr<RBX::Instance> arg3, int arg4)
 {
-	STUB(0x90afc0);
+	if (m_unk0xe0)
+		desc_serverCollectConditionalResult.fireAndReplicateEvent(this, arg1, arg2, arg3, arg4);
+
+	++testCount;
+	raisePropertyChanged(TestCount);
+	if (!arg1)
+	{
+		++errorCount;
+		raisePropertyChanged(ErrorCount);
+	}
+
+	if (onCheck)
+		onCheck(arg1, arg2, arg3, arg4);
+	else if (!arg1)
+		output(MESSAGE_ERROR, arg3, arg4, arg2);
 }
 
 // STUB: PLAYER 0x0081a9f0
 // STUB: STUDIO 0x0090fc70
 void TestService::require2(bool arg1, std::string arg2, boost::shared_ptr<RBX::Instance> arg3, int arg4)
 {
-	STUB(0x90fc70);
+	++testCount;
+	raisePropertyChanged(TestCount);
+	if (!arg1)
+	{
+		++errorCount;
+		raisePropertyChanged(ErrorCount);
+	}
+
+	if (onCheck)
+	{
+		onCheck(arg1, arg2, arg3, arg4);
+		if (!arg1)
+			done();
+	}
+	else if (!arg1)
+	{
+		output(MESSAGE_ERROR, arg3, arg4, "fatal " + arg2);
+		done();
+	}
 }
 
 // STUB: PLAYER 0x00812570
 // STUB: STUDIO 0x009078e0
 void TestService::error(std::string arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3)
 {
-	STUB(0x9078e0);
+	++testCount;
+	raisePropertyChanged(TestCount);
+	++errorCount;
+	raisePropertyChanged(ErrorCount);
+
+	if (onCheck)
+		onCheck(false, arg1, arg2, arg3);
+	else
+		output(MESSAGE_ERROR, arg2, arg3, arg1);
 }
 
 // STUB: PLAYER 0x0081ab80
 // STUB: STUDIO 0x0090fe00
 void TestService::fail(std::string arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3)
 {
-	STUB(0x90fe00);
+	++testCount;
+	raisePropertyChanged(TestCount);
+	++errorCount;
+	raisePropertyChanged(ErrorCount);
+
+	if (onCheck)
+		onCheck(false, arg1, arg2, arg3);
+	else
+		output(MESSAGE_ERROR, arg2, arg3, "fatal " + arg1);
+
+	done();
+}
+
+// STUB: STUDIO 0x0090f080
+void TestService::onDone_unk0x0090f080()
+{
+	STUB(0x90f080);
 }
 
 // STUB: PLAYER 0x0081a460
 // STUB: STUDIO 0x0090f6d0
 void TestService::done()
 {
-	STUB(0x90f6d0);
+	if (running)
+	{
+		running = false;
+		if (resume)
+			resume();
+		else if (testCount == 0)
+			StandardOut::singleton()->print(MESSAGE_INFO, "TestService: Doesn't include any assertions");
+		else
+			StandardOut::singleton()->printf(MESSAGE_INFO, "TestService: Run completed, tests: %u, warns: %u, errors: %u", testCount, warnCount, errorCount);
+
+		onDone_unk0x0090f080();
+	}
 }
 
 // STUB: PLAYER 0x00819e90

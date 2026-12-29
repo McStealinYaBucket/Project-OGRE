@@ -343,7 +343,6 @@ address,type,size,symbol,name
 0098ad00,library,4480,?luaV_execute@@YAXPAUlua_State@@H@Z,"void __cdecl luaV_execute(struct lua_State *, int)"
 0098be80,library,59,,hashnum
 0098bec0,library,136,,mainposition
-0098bf50,library,183,,findindex
 0098c010,library,222,?luaH_next@@YAHPAUlua_State@@PAUTable@@PAUlua_TValue@@@Z,"int __cdecl luaH_next(struct lua_State *, struct Table *, struct lua_TValue *)"
 0098c0f0,library,93,,computesizes
 0098c150,library,113,,numusearray

@@ -47,22 +47,25 @@ FASTFLAG(GoogleAnalyticsTrackingEnabled)
 DYNAMIC_FASTFLAGVARIABLE(BackTabInputInStudio, false)
 FASTFLAGVARIABLE(DontSwallowInputForStudioShortcuts, false)
 DYNAMIC_FASTFLAG(MaterialPropertiesEnabled)
+FASTFLAG(QtHardwareMouse)
 
 static RBX::KeyCode keyCodeTOUIKeyCode(int keyCode);
 static RBX::ModCode modifiersToUIModCode(int modifier);
 
+// STUB: STUDIO 0x004e5730
 QOgreWidget::QOgreWidget(const QString& name,QWidget *parent)
-: QWidget(NULL)
+: QWidget(parent)
+, m_pMouseMoveTimer(new QTimer(this))
 , m_pRobloxView(NULL)
 , m_bIgnoreEnterEvent(0)
 , m_bIgnoreLeaveEvent(false)
 , m_bUpdateInProgress(false)
 , m_bMouseCommandInvoked(false)
 , m_hasApplicationFocus(true)
-, m_bRobloxViewInitialized(false)
-, m_luaTextBoxHasFocus(false)
 {
     setObjectName(name);
+
+	connect(m_pMouseMoveTimer, SIGNAL(timeout()), this, SLOT(checkForMouseMove()));
 
 	//set default states
 	setAttribute(Qt::WA_PaintOnScreen, true);
@@ -73,11 +76,12 @@ QOgreWidget::QOgreWidget(const QString& name,QWidget *parent)
 	setAutoFillBackground(true);
 	setAcceptDrops(true);
 	setMinimumSize(100, 100);
-    setMaximumSize(3800,2100);
+    setMaximumSize(1920,1200);
     setSizePolicy(QSizePolicy::Maximum,QSizePolicy::Maximum);
     setContextMenuPolicy(Qt::PreventContextMenu);
 }
 
+// STUB: STUDIO 0x004e58b0
 void QOgreWidget::setRobloxView(RobloxView *rbxView)
 {	
 	m_pRobloxView = rbxView;
@@ -92,6 +96,7 @@ void QOgreWidget::setRobloxView(RobloxView *rbxView)
 		leaveEvent(NULL);
 }
 
+// STUB: STUDIO 0x004e5910
 void QOgreWidget::activate()
 {
 	qApp->installEventFilter(this);
@@ -105,9 +110,10 @@ void QOgreWidget::activate()
 
 void QOgreWidget::deActivate()
 {
-	STUB(0x7d000110);
+	qApp->removeEventFilter(this);
 }
 
+// STUB: STUDIO 0x004e5960
 bool QOgreWidget::eventFilter(QObject * watched, QEvent * evt)
 {
 	QEvent::Type eventType = evt->type();
@@ -140,21 +146,7 @@ bool QOgreWidget::eventFilter(QObject * watched, QEvent * evt)
 					enterEvent(NULL);
 			}	
 		}
-		else if (eventType == QEvent::MouseButtonRelease)
-		{
-			// on close of a popup, mouse events are replayed (button doesn't matter) on the widget under the mouse
-			// make sure we disable it on the popup as well as it's parent to avoid any unnecessary event propagation
-			QWidget* pWidget = static_cast<QWidget *>(watched);
-			if (pWidget->rect().contains(pWidget->mapFromGlobal(QCursor::pos())))
-			{
-				pWidget->setAttribute(Qt::WA_NoMouseReplay);
-				if (pWidget->parent() && pWidget->parent()->isWidgetType())
-					static_cast<QWidget *>(pWidget->parent())->setAttribute(Qt::WA_NoMouseReplay);
-			}
-		}
 	}
-
-	
 
 	// This is needed for Modal Dialog Show/Hide on Mac	
 #ifdef Q_WS_MAC
@@ -179,49 +171,11 @@ bool QOgreWidget::eventFilter(QObject * watched, QEvent * evt)
 	return QWidget::eventFilter(watched, evt);
 }
 
+// STUB: STUDIO 0x004e5ab0
 bool QOgreWidget::event(QEvent * evt)
 {
-    if (m_pRobloxView)
-    {
-        if (evt->type() == QEvent::FocusOut)
-        {
-            m_pRobloxView->handleFocus(false);
-            setLuaTextBoxHasFocus(false);
-        }
-        else if (evt->type() == QEvent::FocusIn)
-        {
-            m_pRobloxView->handleFocus(true);
-        }
-    }
-
-    // If a lua text box as focus then prevent all shortcut overrides
-    // from executing.
-    if (m_luaTextBoxHasFocus)
-    {
-        if (evt->type() == QEvent::ShortcutOverride)
-        {
-            QKeyEvent* keyEvent = static_cast<QKeyEvent*>(evt);
-            keyEvent->accept();
-            return true;
-        }
-    }
-
-	if (evt->type() == QEvent::KeyPress)
-	{
-		if (static_cast<QKeyEvent*>(evt)->modifiers().testFlag(Qt::ControlModifier) && (static_cast<QKeyEvent*>(evt)->key() == Qt::Key_Tab))
-		{
-			evt->accept();
-			QCoreApplication::sendEvent(&UpdateUIManager::Instance().getMainWindow(), evt);
-			return true;
-		}
-	}
-    
-
 	if ((evt->type() != OGRE_VIEW_UPDATE) || !m_pRobloxView)
-	{
-		FASTLOG1(FLog::RenderRequest, "OgreWidget Event returns before updateView. RBXView: %d", (int)m_pRobloxView);
 		return QWidget::event(evt);
-	}
 
 	if (!m_bUpdateInProgress)
 	{	
@@ -233,6 +187,7 @@ bool QOgreWidget::event(QEvent * evt)
 	return true;
 }
 
+// STUB: STUDIO 0x004e5af0
 void QOgreWidget::closeEvent(QCloseEvent *)
 {
 	if (m_pRobloxView) 
@@ -240,15 +195,13 @@ void QOgreWidget::closeEvent(QCloseEvent *)
 	m_pRobloxView = NULL;
 }
 
+// STUB: STUDIO 0x004e5b10
 void QOgreWidget::enterEvent(QEvent *)
 {	
+	m_pMouseMoveTimer->start(16);
+
 	if(!m_pRobloxView)
 		return;
-
-#ifdef Q_WS_MAC
-	if ( QApplication::activeWindow() != &UpdateUIManager::Instance().getMainWindow() )
-		return;
-#endif
 
 	//inform rbx view about the change
 	m_pRobloxView->handleMouseInside(true);
@@ -257,15 +210,10 @@ void QOgreWidget::enterEvent(QEvent *)
 	setMouseTracking(true);
 }
 
+// STUB: STUDIO 0x004e5b80
 void QOgreWidget::leaveEvent(QEvent *)
 {
-#ifdef Q_WS_MAC
-	if (m_bIgnoreLeaveEvent)
-	{
-		m_bIgnoreLeaveEvent = false;
-		return;
-	}
-#endif
+	m_pMouseMoveTimer->stop();
 
 	if(!m_pRobloxView)
 		return;
@@ -275,12 +223,9 @@ void QOgreWidget::leaveEvent(QEvent *)
 
 	//disable mouse tracking
 	setMouseTracking(false);
-
-#ifdef Q_WS_MAC
-	setCursor(Qt::ArrowCursor);
-#endif
 }
 
+// STUB: STUDIO 0x004e5c00
 void QOgreWidget::focusOutEvent(QFocusEvent* focusEvent)
 {
     QWidget::focusOutEvent(focusEvent);
@@ -289,6 +234,7 @@ void QOgreWidget::focusOutEvent(QFocusEvent* focusEvent)
 		m_pRobloxView->resetKeyState();
 }
 
+// STUB: STUDIO 0x004e5c50
 void QOgreWidget::resizeEvent(QResizeEvent *evt)
 {
 	if (!m_pRobloxView) 
@@ -301,30 +247,76 @@ void QOgreWidget::resizeEvent(QResizeEvent *evt)
 		enterEvent(NULL);
 }
 
+// STUB: STUDIO 0x004e5ce0
 void QOgreWidget::mousePressEvent(QMouseEvent *evt)
 {
-	STUB(0x7d00010f);
+	if (!m_pRobloxView)
+		return;
+
+	QPoint pos = evt->pos();
+
+	int eventType = 0;
+	switch (evt->button())
+	{
+	case Qt::LeftButton:
+		eventType = RobloxView::MouseLeftDown;
+		break;
+	case Qt::RightButton:
+		eventType = RobloxView::MouseRightDown;
+		break;
+	}
+
+	m_pRobloxView->handleMouse(eventType, pos.x(), pos.y(), modifiersToUIModCode(evt->modifiers()));
+	evt->accept();
 }
 
+// STUB: STUDIO 0x004e5d80
 void QOgreWidget::mouseReleaseEvent(QMouseEvent *evt)
 {
-	STUB(0x7d00010e);
+	if (!m_pRobloxView)
+		return;
+
+	int eventType = 0;
+	switch (evt->button())
+	{
+	case Qt::LeftButton:
+		eventType = RobloxView::MouseLeftUp;
+		break;
+	case Qt::RightButton:
+		eventType = RobloxView::MouseRightUp;
+		break;
+	}
+
+	evt->accept();
+	QPoint pos = evt->pos();
+	m_pRobloxView->handleMouse(eventType, pos.x(), pos.y(), modifiersToUIModCode(evt->modifiers()));
 }
 
+// STUB: STUDIO 0x004e5e10
 void QOgreWidget::mouseMoveEvent(QMouseEvent *evt)
 {
-	STUB(0x7d00010d);
+	if (m_pRobloxView)
+	{
+		lastMovePoint = evt->pos();
+		lastMoveModCode = modifiersToUIModCode(evt->modifiers());
+		m_pRobloxView->handleMouse(RobloxView::MouseMove, lastMovePoint.x(), lastMovePoint.y(), lastMoveModCode);
+	}
+
+	evt->accept();
 }
 
-//- void QOgreWidget::handleKeyEvent(QKeyEvent * evt, RBX::InputObject::UserInputType eventType,
-//- RBX::InputObject::UserInputState eventState, bool processed)
-//- {
-//- STUB(0x7d00010c);
-//- }
 
+// STUB: STUDIO 0x004e5f10
 void QOgreWidget::keyPressEvent(QKeyEvent * evt)
 {
-	STUB(0x7d00010b);
+	if (m_pRobloxView && !evt->isAutoRepeat())
+	{
+		RBX::ModCode modCode = modifiersToUIModCode(evt->modifiers());
+		m_pRobloxView->handleKey(RobloxView::KeyDown, keyCodeTOUIKeyCode(evt->key()), modCode);
+		evt->accept();
+	}
+	else
+		QWidget::keyPressEvent(evt);
 }
 
 bool QOgreWidget::focusNextPrevChild(bool next)
@@ -332,11 +324,20 @@ bool QOgreWidget::focusNextPrevChild(bool next)
 	return false;
 }
 
+// STUB: STUDIO 0x004e5f90
 void QOgreWidget::keyReleaseEvent(QKeyEvent * evt)
 {
-	STUB(0x7d00010a);
+	if (m_pRobloxView && !evt->isAutoRepeat())
+	{
+		RBX::ModCode modCode = modifiersToUIModCode(evt->modifiers());
+		m_pRobloxView->handleKey(RobloxView::KeyUp, keyCodeTOUIKeyCode(evt->key()), modCode);
+		evt->accept();
+	}
+	else
+		QWidget::keyReleaseEvent(evt);
 }
 
+// STUB: STUDIO 0x004e6010
 void QOgreWidget::wheelEvent(QWheelEvent *evt)
 {
     if (!m_pRobloxView)
@@ -347,6 +348,7 @@ void QOgreWidget::wheelEvent(QWheelEvent *evt)
 	evt->accept();
 }
 
+// STUB: STUDIO 0x004e6050
 void QOgreWidget::paintEvent(QPaintEvent *evt)
 {
 	if (!m_pRobloxView)
@@ -357,6 +359,7 @@ void QOgreWidget::paintEvent(QPaintEvent *evt)
 	evt->accept();
 }
 
+// STUB: STUDIO 0x004e6080
 void QOgreWidget::dragEnterEvent(QDragEnterEvent *evt)
 {
 	if (!isValidDrag(evt))
@@ -366,11 +369,7 @@ void QOgreWidget::dragEnterEvent(QDragEnterEvent *evt)
 	if (pMimeData && pMimeData->hasUrls())
 	{
 		QList<QUrl> urlList = pMimeData->urls();
-		shared_ptr<const RBX::Instances> insertedInstances = m_pRobloxView->handleDropOperation(urlList.at(0).toString(), evt->pos().x(), evt->pos().y(), m_bMouseCommandInvoked);
-
-		if (RobloxIDEDoc* playDoc = RobloxDocManager::Instance().getPlayDoc())
-			if (RBX::DataModel* dataModel = playDoc->getDataModel())
-				UpdateUIManager::Instance().getMainWindow().getPluginHost()->handleDragEnterEvent(dataModel, shared_ptr<const RBX::Instances>(insertedInstances), RBX::Vector2(evt->pos().x(), evt->pos().y()));
+		m_pRobloxView->handleDropOperation(urlList.at(0).toString(), m_bMouseCommandInvoked);
 	}
 	else 
 	{
@@ -387,36 +386,47 @@ void QOgreWidget::dragEnterEvent(QDragEnterEvent *evt)
 				RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_ACTION, "InsertObject", pListWidgetItem->text().toStdString().c_str());
             }
 
-			m_pRobloxView->handleDropOperation(pListWidgetItem->getInstance(), evt->pos().x(), evt->pos().y(), m_bMouseCommandInvoked);
+			m_pRobloxView->handleDropOperation(pListWidgetItem->getInstance(), m_bMouseCommandInvoked);
         }
 	}
-
-#ifdef Q_WS_MAC
-	if (m_bMouseCommandInvoked)
-	{
-		QApplication::setOverrideCursor(Qt::ClosedHandCursor);
-		enterEvent(NULL);
-	}
-	else 
-	{
-		QApplication::setOverrideCursor(Qt::DragCopyCursor);
-		leaveEvent(NULL);
-	}
-#endif
 
 	evt->acceptProposedAction();
 }
 
+// STUB: STUDIO 0x004e6300
 void QOgreWidget::dragMoveEvent(QDragMoveEvent *evt)
 {
-	STUB(0x7d000109);
+	if (!m_pRobloxView)
+		return QWidget::dragMoveEvent(evt);
+
+	if (m_bMouseCommandInvoked)
+	{
+		lastMovePoint = evt->pos();
+		m_pRobloxView->handleMouse(RobloxView::MouseMove, lastMovePoint.x(), lastMovePoint.y(), lastMoveModCode);
+	}
+
+	evt->acceptProposedAction();
 }
 
+// STUB: STUDIO 0x004e63d0
 void QOgreWidget::dropEvent(QDropEvent *evt)
 {
-	STUB(0x7d000108);
+	if (m_pRobloxView && evt->mimeData())
+	{
+		if (m_bMouseCommandInvoked)
+		{
+			QPoint pos = evt->pos();
+			m_pRobloxView->handleMouse(RobloxView::MouseLeftUp, pos.x(), pos.y(), 0);
+		}
+
+		evt->acceptProposedAction();
+		setFocus();
+	}
+	else
+		QWidget::dropEvent(evt);
 }
 
+// STUB: STUDIO 0x004e6450
 void QOgreWidget::dragLeaveEvent(QDragLeaveEvent *evt)
 {
 	if(!m_pRobloxView) 
@@ -424,15 +434,11 @@ void QOgreWidget::dragLeaveEvent(QDragLeaveEvent *evt)
 
 	m_pRobloxView->cancelDropOperation(m_bMouseCommandInvoked);
 
-#ifdef Q_WS_MAC
-	QApplication::restoreOverrideCursor();
-	leaveEvent(NULL);
-#endif
-
 	evt->accept();
 }
 
 #ifdef Q_WS_WIN
+// STUB: STUDIO 0x004e6480
 bool QOgreWidget::winEvent(MSG * msg, long * result)
 {
 	if ( (msg->message == WM_KEYUP) && //key up
@@ -448,6 +454,7 @@ bool QOgreWidget::winEvent(MSG * msg, long * result)
 }
 #endif
 
+// STUB: STUDIO 0x004e6510
 bool QOgreWidget::isValidDrag(QDragEnterEvent *evt)
 {
 	bool result = false;
@@ -478,6 +485,7 @@ bool QOgreWidget::isValidDrag(QDragEnterEvent *evt)
 	return result;
 }
 
+// STUB: STUDIO 0x004e6840
 static RBX::KeyCode keyCodeTOUIKeyCode(int keyCode)
 {
 	/// Handle all albhabets
@@ -636,7 +644,18 @@ static RBX::ModCode modifiersToUIModCode(int modifier)
 	return (RBX::ModCode) modCode;
 }
 
+// STUB: STUDIO 0x004e6740
 void QOgreWidget::checkForMouseMove()
 {
-	STUB(0x7e000004);
+	if (!m_hasApplicationFocus)
+		return;
+
+	QPoint currentPos = mapFromGlobal(QCursor::pos());
+	if (currentPos != lastMovePoint && rect().contains(currentPos, true))
+	{
+		if (m_pRobloxView)
+			m_pRobloxView->handleMouse(RobloxView::MouseMove, currentPos.x(), currentPos.y(), lastMoveModCode);
+
+		lastMovePoint = currentPos;
+	}
 }

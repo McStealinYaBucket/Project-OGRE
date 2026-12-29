@@ -112,8 +112,8 @@ public:
 		Humanoid* getLocalHumanoid();
 
 	public:	// 2013 has these too
-		bool getDisabled() const;
-		void setDisabled(bool value);
+		const bool& getDisabled() const;
+		void setDisabled(const bool& value);
 	};
 
 

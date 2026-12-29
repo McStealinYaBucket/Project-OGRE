@@ -150,10 +150,8 @@ address,type,size,symbol,name
 00764ff0,,,?convertToValue@?$StringConverter@W4CellOrientation@Voxel@RBX@@@RBX@@SA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAW4CellOrientation@Voxel@2@@Z,
 00766bf0,,,??0?$BoundFuncDesc@VMegaClusterInstance@RBX@@$$A6A?AVVector3@G3D@@HHH@Z$02@Reflection@RBX@@QAE@P8MegaClusterInstance@2@AE?AVVector3@G3D@@HHH@ZPBD111W4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
 007680e0,,,??_GMegaClusterInstance@RBX@@UAEPAXI@Z,
-0076a270,,,??0?$Described@VGuiItem@RBX@@$E?sGuiItem@2@3QBDBV?$NonFactoryProduct@VInstance@RBX@@$E?sGuiItem@2@3QBDB@2@$0BL@$0A@@Reflection@RBX@@QAE@XZ,
 0076d810,,,?initSingleton@?$Singleton@$$CBV?$EnumDesc@W4BodyPart@CharacterMesh@RBX@@@Reflection@RBX@@@Reflection@RBX@@CAXXZ,
 0076f510,,,??$callDoDeclare@$E?sIntValue@RBX@@3QBDB@Name@RBX@@SAXXZ,
-0076ff00,,,?getClassName@Creator@?$FactoryProduct@VArcHandles@RBX@@VHandlesBase@2@$E?sArcHandles@2@3QBDBVInstance@2@@RBX@@QBEABVName@3@XZ,
 00773170,,,??1?$EnumDesc@W4LegacyPartType@PartInstance@RBX@@@Reflection@RBX@@EAE@XZ,
 007796d0,,,??0Creator@?$FactoryProduct@VDialogChoice@RBX@@VInstance@2@$E?sDialogChoice@2@3QBDBV32@@RBX@@QAE@XZ,
 0077b580,,,??$?0PAVVelocityMotor@RBX@@VDeleter@?$Creatable@VInstance@RBX@@@1@@shared_count@detail@boost@@QAE@PAVVelocityMotor@RBX@@VDeleter@?$Creatable@VInstance@RBX@@@4@@Z,
@@ -262,7 +260,6 @@ address,type,size,symbol,name
 00925b50,,,??$?0VBodyVelocity@RBX@@@?$BoundProp@M$00@Reflection@RBX@@QAE@PBD0PQBodyVelocity@2@MUAttributes@PropertyDescriptor@12@W4Permissions@Security@2@@Z,
 00925e10,,,??$?0VBodyAngularVelocity@RBX@@@?$BoundProp@M$00@Reflection@RBX@@QAE@PBD0PQBodyAngularVelocity@2@MUAttributes@PropertyDescriptor@12@W4Permissions@Security@2@@Z,
 00926850,,,??0?$BoundFuncDesc@VBodyVelocity@RBX@@$$A6A?AVVector3@G3D@@XZ$0A@@Reflection@RBX@@QAE@P8BodyVelocity@2@AE?AVVector3@G3D@@XZPBDW4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
-00928d70,,,?replicateEvent@?$RemoteEventDescImpl@$01VHandles@RBX@@$$A6AXW4NormalId@2@M@ZV?$remote_signal@$$A6AXW4NormalId@RBX@@M@Z@rbx@@PQ12@V45@@Reflection@RBX@@QAEXPAVDescribedBase@23@W4NormalId@3@M@Z,
 009295f0,,,?signalProducedIncremented@?$EventReplicatorImpl@$01VHandles@RBX@@$$A6AXW4NormalId@2@M@Z@RBX@@IAEXW4NormalId@2@M@Z,
 009297d0,,,??$connect@V?$bind_t@XV?$mf2@XV?$EventReplicatorImpl@$01VHandles@RBX@@$$A6AXW4NormalId@2@M@Z@RBX@@W4NormalId@2@M@_mfi@boost@@V?$list3@V?$value@PAV?$EventReplicatorImpl@$01VHandles@RBX@@$$A6AXW4NormalId@2@M@Z@RBX@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@@_bi@3@@_bi@boost@@@?$signal@$$A6AXW4NormalId@RBX@@M@Z@signals@rbx@@QAE?AVconnection@12@ABV?$bind_t@XV?$mf2@XV?$EventReplicatorImpl@$01VHandles@RBX@@$$A6AXW4NormalId@2@M@Z@RBX@@W4NormalId@2@M@_mfi@boost@@V?$list3@V?$value@PAV?$EventReplicatorImpl@$01VHandles@RBX@@$$A6AXW4NormalId@2@M@Z@RBX@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@@_bi@3@@_bi@boost@@@Z,
 00929ca0,,,??$connect@V?$bind_t@XV?$mf2@XV?$EventReplicatorImpl@$01VHandles@RBX@@$$A6AXW4NormalId@2@M@Z@RBX@@W4NormalId@2@M@_mfi@boost@@V?$list3@V?$value@PAV?$EventReplicatorImpl@$01VHandles@RBX@@$$A6AXW4NormalId@2@M@Z@RBX@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@@_bi@3@@_bi@boost@@@?$remote_signal@$$A6AXW4NormalId@RBX@@M@Z@rbx@@QAE?AVconnection@signals@1@ABV?$bind_t@XV?$mf2@XV?$EventReplicatorImpl@$01VHandles@RBX@@$$A6AXW4NormalId@2@M@Z@RBX@@W4NormalId@2@M@_mfi@boost@@V?$list3@V?$value@PAV?$EventReplicatorImpl@$01VHandles@RBX@@$$A6AXW4NormalId@2@M@Z@RBX@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@@_bi@3@@_bi@boost@@@Z,
@@ -854,11 +851,9 @@ address,type,size,symbol,name
 00a90e80,,,,??__Fprop_Character@Network@RBX@@YAXXZ
 00a90ee0,,,,??__Fprop_Neutral@Network@RBX@@YAXXZ
 00a90f80,,,,??__Fprop_AccountAge@Network@RBX@@YAXXZ
-00a91190,,,,??__Ffunc_waitForDataReady@Network@RBX@@YAXXZ
 00a911a0,,,,??__Ffunc_IsFriendsWith@Network@RBX@@YAXXZ
 00a911c0,,,,??__Fdep_IsFriendsWith@Network@RBX@@YAXXZ
 00a91340,,,,??__Ffunc_saveString@Network@RBX@@YAXXZ
-00a91360,,,,??__Ffunc_saveBoolean@Network@RBX@@YAXXZ
 00a91470,,,,??__F?creatorPrivate@?$FactoryProduct@VTimerService@RBX@@VInstance@2@$E?sTimerService@2@3QBDBV32@@RBX@@0VCreator@12@B@@YAXXZ
 00a91480,,,,??__F?creatorPrivate@?$FactoryProduct@VTeams@RBX@@VInstance@2@$E?sTeams@2@3QBDBV32@@RBX@@0VCreator@12@B@@YAXXZ
 00a91500,,,,??__Ffunc_getMouse@Network@RBX@@YAXXZ
@@ -911,8 +906,6 @@ address,type,size,symbol,name
 00a93b50,,,,??__Fprop_resolution@RBX@@YAXXZ
 00a93bb0,,,,??__Fprop_availablePhysicalMemory@RBX@@YAXXZ
 00a93c70,,,,??__Fprop_PageFileBytes@RBX@@YAXXZ
-00a93cb0,,,,??__Fprop_InstanceCount@RBX@@YAXXZ
-00a93cd0,,,,??__Fprop_PlayerCount@RBX@@YAXXZ
 00a93cf0,,,,??__Fprop_DataModelCount@RBX@@YAXXZ
 00a93d10,,,,??__Fprop_JobCount@RBX@@YAXXZ
 00a93d30,,,,??__Fprop_CdnSuccesses@RBX@@YAXXZ
@@ -1070,7 +1063,6 @@ address,type,size,symbol,name
 00a9b3b0,,,,??__Fprop_formFactorUi@RBX@@YAXXZ
 00a9b450,,,,??__Fprop_Size@RBX@@YAXXZ
 00a9b4d0,,,,??__Fprop_Enabled@RBX@@YAXXZ
-00a9b4f0,,,,??__Fprop_size@RBX@@YAXXZ
 00a9b530,,,,??__Fprop_LegacyColor@RBX@@YAXXZ
 00a9b8f0,,,,??__F?desc_ValueChanged@?$Value@_N$E?sBoolValue@RBX@@3QBDB@RBX@@2V?$EventDesc@V?$Value@_N$E?sBoolValue@RBX@@3QBDB@RBX@@$$A6AX_N@ZV?$signal@$$A6AX_N@Z@rbx@@PQ12@V34@@Reflection@2@A@@YAXXZ
 00a9bd80,,,,??__Ffunc_SetGroupRoleUrl@RBX@@YAXXZ
@@ -1124,9 +1116,7 @@ address,type,size,symbol,name
 00a9d040,,,,??__Fprop_HasMigratedSettingsToTestService@RBX@@YAXXZ
 00a9d0a0,,,,??__Fprop_Timeout@RBX@@YAXXZ
 00a9d220,,,,??__Ffunc_Check@RBX@@YAXXZ
-00a9d2f0,,,,??__FdescPassedDeprecated@RBX@@YAXXZ
 00a9d300,,,,??__FdescFailedDeprecated@RBX@@YAXXZ
-00a9d330,,,,??__FdescWarn@RBX@@YAXXZ
 00a9d3b0,,,,??__Ffunc_Redo@RBX@@YAXXZ
 00a9d3f0,,,,??__Ffunc_ResetWaypoints@RBX@@YAXXZ
 00a9d430,,,,??__Ffunc_GetOldSchoolBackpack@RBX@@YAXXZ

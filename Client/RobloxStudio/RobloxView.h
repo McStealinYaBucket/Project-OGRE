@@ -56,6 +56,7 @@ namespace RBX {
 	class ViewBase;
 	class FunctionMarshaller;
 	class Game;
+	class OverlayDataModel;
 	class Instance;
     class ContentProvider;
 	namespace Tasks {
@@ -77,42 +78,43 @@ class RobloxView : public QObject, public RBX::IMetric
 
 public:
 
+	// event types of handleMouse and handleKey (STUDIO 0x004f7380)
+	enum InputEventType
+	{
+		MouseRightDown = 1,
+		MouseRightUp = 2,
+		MouseLeftDown = 3,
+		MouseLeftUp = 4,
+		MouseMove = 5,
+		KeyDown = 10,
+		KeyUp = 11
+	};
+
 	RobloxView(QOgreWidget *pQtWrapperWidget, boost::shared_ptr<RBX::Game> game);
     virtual ~RobloxView(void);
     
     void init();
 	
 	//event handling
-//- void handleMouse(RBX::InputObject::UserInputType event,
-//- RBX::InputObject::UserInputState state,
-//- int x,
-//- int y,
-//- RBX::ModCode modifiers);
-    
-	//- void handleKey(RBX::InputObject::UserInputType event,
-//- RBX::InputObject::UserInputState state,
-//- RBX::KeyCode keyCode,
-//- RBX::ModCode modifiers,
-//- const char keyWithModifier,
-//- bool processed = false);
-    
+	void handleMouse(int eventType, int x, int y, int modifiers);
+	void handleKey(int eventType, int keyCode, int modifiers);
+
 	void handleScrollWheel(float delta, int x, int y);
-	void handleFocus(bool focus);
 	void handleMouseInside(bool inside);
 
 	// used to set our engine's key state back to all keys up (used when ogre window loses focus)
 	void resetKeyState();
 
 	// Handle the Drop from HTML Toolbox JavaScript to Ogre Widget
-	shared_ptr<const RBX::Instances> handleDropOperation(const QString&, int x, int y, bool &mouseCommandInvoked);
-	void handleDropOperation(boost::shared_ptr<RBX::Instance> pInstanceToInsert, int x,  int y, bool &mouseCommandInvoked);
+	void handleDropOperation(const QString& url, bool &mouseCommandInvoked);
+	void handleDropOperation(boost::shared_ptr<RBX::Instance> pInstanceToInsert, bool &mouseCommandInvoked);
 	void cancelDropOperation(bool resetMouseCommand);
 	
 	//view data handling
 	void getCursorPos(G3D::Vector2 *pPos);
 	void setCursorPos(G3D::Vector2 *pPos, bool isLMB, bool force = false, bool updatePos = true);
 
-	void setCursorImage(bool forceShowCursor = false);
+	void setCursorImage(RBX::ContentId cursorContent);
 
 	bool hasApplicationFocus();
 
@@ -151,33 +153,25 @@ private:
 	class WrapMouseJob;
 	class RenderJob;
 	class RenderRequestJob;
-	class RenderJobCyclic;
 
 	void bindToWorkspace();
 	void configureStats();
 	bool isValidCursorPos(G3D::Vector2 *pPos, bool isLMB, bool force);
 
 	bool setCursorImageInternal_deprecated(const std::string fileName);
-	bool setCursorImageInternal(const RBX::ContentId& contentId, shared_ptr<const std::string> imageContent);
 
 	void setDefaultCursorImage();
 
-	void insertInstances(int x, int y, const RBX::Instances &instances, bool &mouseCommandInvoked, RBX::InsertMode insertMode = RBX::INSERT_TO_3D_VIEW);
+	void insertInstances(const RBX::Instances &instances, bool &mouseCommandInvoked);
 
     bool rightClickContextMenuAllowed();
 
-	void handleMouseIconEnabledEvent(bool iconEnabled);
 	void handleMouseCursorChange();
     void handleContextMenu(int x,int y);
-
-	void handleTextBoxGainFocus();
-	void handleTextBoxReleaseFocus();
 
     void updateHoverOver();
 
 	void doRender(const double timeStamp);
-
-	void loadContent(boost::shared_ptr<RBX::ContentProvider> cp, RBX::ContentId contentId, RBX::Instances& instances, bool& hasError);
 
 	RBX::Instances                                      m_DraggedItems;
 	
@@ -185,6 +179,7 @@ private:
 	boost::scoped_ptr<UserInput>						m_pUserInput;
 	
 	boost::shared_ptr<RBX::DataModel> const				m_pDataModel;
+	boost::shared_ptr<RBX::OverlayDataModel> const		m_pOverlayDataModel;
 
 	RBX::FunctionMarshaller								*m_pMarshaller;
 
@@ -193,25 +188,16 @@ private:
 	boost::shared_ptr<RenderJob>						m_pRenderJob;
 	boost::shared_ptr<RenderRequestJob>					m_pRenderRequestJob;
 	boost::shared_ptr<WrapMouseJob>						m_pWrapMouseJob;
-	boost::shared_ptr<RenderJobCyclic>					m_pRenderJobCyclic;
-
 	boost::shared_ptr<RenderStatsItem>					m_renderStatsItem;		// Used for displaying RenderStats in RBX::Stats
+	boost::shared_ptr<RBX::Instance>					m_frameRateManagerStatsItem;	// 0x5c
 	boost::scoped_ptr<RBX::Profiling::CodeProfiler>		m_profilingSection;
 
-	rbx::signals::scoped_connection						mouseCursorEnabledConnection;
-	rbx::signals::scoped_connection						mouseCursorChangeConnection;
-    rbx::signals::scoped_connection                     m_textBoxGainFocus;
-    rbx::signals::scoped_connection                     m_textBoxReleaseFocus;
-	rbx::signals::scoped_connection                     m_itemAddedToPlayersConnection;
+	rbx::signals::scoped_connection						m_cursorIdChangedConnection;	// 0x68
 
-	G3D::Vector2										m_previousCursorPosFraction;
-	G3D::Vector2										m_previousCursorPos;
-	G3D::Vector2										m_mousePressedPos;
-    bool                                                m_bIgnoreCursorChange;
-    bool                                                m_rightClickContextAllowed;
-    bool                                                m_rightClickMenuPending;
-
-	bool												m_mouseCursorHidden;
+	G3D::Vector2										m_previousCursorPos;		// 0x6c
+	G3D::Vector2										m_mousePressedPos;			// 0x74
+	bool												m_rightMouseDown;			// 0x7c
+	bool												m_rightMouseDragged;		// 0x7d
 	
 	unsigned int										m_Width;
 	unsigned int										m_Height;
@@ -220,10 +206,10 @@ private:
     double                                              m_hoverOverAccum;
 
     QPoint                                              m_rightClickPosition;
+    bool                                                m_rightClickContextAllowed;
+    bool                                                m_rightClickMenuPending;
 
     QDateTime                                           m_lastRightClickBlockingEventDate;
     QDateTime                                           m_rightClickMouseDownDate;
 
-	bool												m_DataModelHashNeeded;
-	int													m_updateViewStepId;
 };

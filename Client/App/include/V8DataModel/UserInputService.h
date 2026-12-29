@@ -26,6 +26,7 @@ namespace RBX {
 		, public IStepped
 	{
 	public:
+		bool getLocalCharacterClickToWalkEnabled() const;	// STUDIO 0x0083c630, not written
 		enum SwipeDirection
 		{
 			DIRECTION_RIGHT = 0,
@@ -42,7 +43,17 @@ namespace RBX {
 		void setProcessToolCommandsSeparately(bool value);
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		char unk_70[0x230];
+		char unk_70[0x8];
+		bool touchEnabled;						// +0x78
+		bool keyboardEnabled;					// +0x79
+		bool mouseEnabled;						// +0x7a
+		bool gamepadEnabled;					// +0x7b
+		bool modalEnabled;						// +0x7c
+		char unk_7d;
+		bool localCharacterClickToWalkEnabled;	// +0x7e
+		char unk_7f;
+		bool processToolCommandsSeparately;		// +0x80
+		char unk_81[0x21f];
 		rbx::signal<void (G3D::Vector2)> tapGestureEvent;	// +0x2a0
 		rbx::signal<void (float, float)> pinchGestureEvent;	// +0x2a4
 		rbx::signal<void (RBX::UserInputService::SwipeDirection)> swipeGestureEvent;	// +0x2a8

@@ -49,9 +49,12 @@ UserInput::UserInput(RobloxView *wnd, shared_ptr<RBX::DataModel> dataModel)
 	setDataModel(dataModel);
 }
 
+// Unwritten: it also makes the input job. dataModel stays null until then, because UserInputService's key and
+// wrap mode methods have no definition and every path to them finds the service through dataModel.
+// STUB: STUDIO 0x00488d70
 void UserInput::setDataModel(shared_ptr<RBX::DataModel>  dataModel)
 {
-	STUB(0x7d000097);
+	STUB(0x00488d70);
 }
 
 UserInput::~UserInput()
@@ -176,8 +179,21 @@ void UserInput::onMouseInside()
 
 void UserInput::onMouseLeave() 
 {
-	STUB(0x7d000103);
-};
+	if (isMouseInside)
+	{
+		if (rightMouseDown)
+			PostUserInputMessage(RobloxView::MouseRightUp, 0, 0);
+
+		isMouseInside = false;
+	}
+}
+
+// Partial: the 2013 input job that drains these messages into DataModel::processUiEvent is not written.
+// STUB: STUDIO 0x004890b0
+void UserInput::PostUserInputMessage(int eventType, unsigned int wParam, unsigned int lParam)
+{
+	STUB(0x004890b0);
+}
 
 G3D::Vector2 UserInput::getWindowsCursorPositionInternal()
 {

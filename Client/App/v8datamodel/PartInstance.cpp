@@ -114,9 +114,9 @@ DYNAMIC_FASTFLAG(HumanoidCookieRecursive)
 //Deprecate FormFactor
 
 DYNAMIC_FASTFLAG(CleanUpInterpolationTimestamps)
-
+DYNAMIC_FASTFLAG(PromoteAssemblyModifications)
 namespace
-{
+{	inline bool isScriptIdentity(RBX::Security::Identities id) { return id == RBX::Security::LocalGUI_ || id == RBX::Security::GameScript_ || id == RBX::Security::GameScriptInRobloxPlace_ || id == RBX::Security::RobloxGameScript_ || id == RBX::Security::CmdLine_ || id == RBX::Security::StudioPlugin; }
 	bool computeNetworkOwnerIsSomeoneElseImpl(const RBX::SystemAddress& address, const RBX::SystemAddress& localAddress)
 	{
 	STUB(0x7d000117);
@@ -328,9 +328,28 @@ static const char* partName("Part");
 // STUB: PLAYER 0x007268d0
 // STUB: STUDIO 0x007c1e00
 PartInstance::PartInstance(const Vector3& initialSize)
-	: DescribedNonCreatable<PartInstance, PVInstance, sPart>(partName, FWBase::init<FWPartInstance>((FWPartInstance*)NULL))
+	: DescribedNonCreatable<PartInstance, PVInstance, sPart>(partName, new FWFinal<FWPartInstance>())
+	, unkac(0)
+	, raknetTime(0)
+	, primitive(new Primitive(Geometry::GEOMETRY_BLOCK))
+	, gfxPart(NULL)
+	, cookie(0)
+	, cachedNetworkOwnerIsSomeoneElse(false)
+	, unk151(true)
 {
-	STUB(0x7d000087);
+	FASTLOG2(FLog::PartInstanceLifetime, "PartInstance created: %p, primitive: %p", this, primitive.get());
+
+	primitive->setSurfaceType(NORM_Y, STUDS);
+	primitive->setSurfaceType(NORM_Y_NEG, INLET);
+	primitive->setSize(initialSize);
+	primitive->setFriction(0.3f);
+	primitive->setElasticity(0.5f);
+	primitive->setSpecificGravity(toSpecificGravity(getRenderMaterial()));
+	primitive->setAnchoredProperty(false);
+	primitive->setPreventCollide(false);
+	primitive->setOwner(this);
+
+	onGuidChanged();
 }
 
 PartInstance::~PartInstance() 
@@ -1257,20 +1276,16 @@ bool PartInstance::isProjectile() const
 	if (mechanismRoot->numChildren() > 0)			// Mechanisms of more than one assemblies are not projectiles
 		return false;
 	RBXASSERT(a == mechanismRoot);
-
 	return true;
 }
-
 const CoordinateFrame& PartInstance::getCoordinateFrame() const
 {
 	return getConstPartPrimitive()->getCoordinateFrame();
 }
-
 void PartInstance::setCoordinateFrameRoot(const CoordinateFrame& value)
 {
 	STUB(0x7d000103);
 }
-
 // STUB: PLAYER 0x00720db0
 // STUB: STUDIO 0x007bc8d0
 void PartInstance::setTranslationUi(const Vector3& set)
@@ -1285,14 +1300,12 @@ void PartInstance::setTranslationUi(const Vector3& set)
 		join();
 	}
 }
-
 // FUNCTION: PLAYER 0x0071bc70
 // FUNCTION: STUDIO 0x007b76d0
 const Vector3& PartInstance::getTranslationUi() const
 {
 	return getConstPartPrimitive()->getCoordinateFrame().translation;		// getBody()->getPos();
 }
-
 // STUB: PLAYER 0x00720e70
 // STUB: STUDIO 0x007bc990
 /**
@@ -1311,7 +1324,6 @@ void PartInstance::setRotationUi(const Vector3& set)
 		join();
     }
 }
-
 // FUNCTION: PLAYER 0x0071bc80
 // FUNCTION: STUDIO 0x007b76e0
 /**
@@ -1320,61 +1332,67 @@ void PartInstance::setRotationUi(const Vector3& set)
 const Vector3 PartInstance::getRotationUi() const
 {
     CoordinateFrame current = getCoordinateFrame();
-
     float x;
     float y;
     float z;
     current.rotation.toEulerAnglesXYZ(x,y,z);
-
     Vector3 v(
         Math::radiansToDegrees(x),
         Math::radiansToDegrees(y),
         Math::radiansToDegrees(z) );
     return v;
 }
-
 // STUB: PLAYER 0x00725580
 // STUB: STUDIO 0x007c0b00
 void PartInstance::setLinearVelocity(const Vector3& set)
 {
-	STUB(0x7d000046);
+	Primitive* prim = getPartPrimitive();
+	PartInstance* part = this;
+	Mechanism* mechanism = prim->getMechanism();
+	if (DFFlag::PromoteAssemblyModifications && isScriptIdentity(Security::Context::current().identity) && mechanism) {
+		prim = const_cast<Primitive*>(mechanism->getConstMechanismPrimitive());
+		part = prim ? PartInstance::fromPrimitive(prim) : NULL;
+	}
+	Velocity vel = prim->getBody()->getVelocity();
+	if (vel.linear != set) {
+		vel.linear = set; prim->setVelocity(vel);
+		part->onPVChangedFromReflection();
+		part->raisePropertyChanged(PartInstance::prop_Velocity);
+	}
 }
-
 float PartInstance::getMass() const
 {
 	return getConstPartPrimitive()->getConstBody()->getMass();
 }
-
 RBX::Vector3 PartInstance::getPrincipalMoment() const
 {
 	return getConstPartPrimitive()->getConstBody()->getIBodyV3();
-
 }
-
 int PartInstance::getMassScript(lua_State* L)
 {
-	
 	lua_pushnumber(L, getMass());
 	return 1;
 }
-
 const Velocity& PartInstance::getVelocity() const
 {
 	STUB(0x7d000101);
 	static Velocity value; return value;
 }
-
 const Vector3& PartInstance::getLinearVelocity() const
 {
 	STUB(0x7d000100);
 	static Vector3 value; return value;
 }
-
 // STUB: PLAYER 0x00721dd0
 // STUB: STUDIO 0x007bd920
 void PartInstance::setRotationalVelocityRoot(const Vector3& set)
 {
-	STUB(0x7d000045);
+	PartInstance* part = this;
+	Mechanism* mechanism = getPartPrimitive()->getMechanism();
+	if (DFFlag::PromoteAssemblyModifications && isScriptIdentity(Security::Context::current().identity) && mechanism) {
+		Primitive* prim = const_cast<Primitive*>(mechanism->getConstMechanismPrimitive()); part = prim ? PartInstance::fromPrimitive(prim) : NULL;
+	}
+	part->setRotationalVelocity(set);
 }
 // STUB: PLAYER 0x007256b0
 // STUB: STUDIO 0x007c0c30
@@ -1409,6 +1427,7 @@ void PartInstance::setPartSizeXml(const Vector3& rbxSize)
 	{
 		if (rbxSize != getPartSizeXml())
 		{
+
 			RBXASSERT_VERY_FAST(!getPartPrimitive()->hasAutoJoints());
 			Vector3 newRbxSize = hasThreeDimensionalSize() ? rbxSize : rbxSize.xxx();
 			// current smallest size is plate height (0.4) and grid x,z (1.0)
@@ -1534,7 +1553,7 @@ bool PartInstance::getAnchored() const
 // STUB: STUDIO 0x007b7b50
 void PartInstance::setAnchored(bool value)
 {
-	STUB(0x7d000042);
+	if (value != getPartPrimitive()->getAnchoredProperty()) { getPartPrimitive()->setAnchoredProperty(value); raisePropertyChanged(prop_Anchored); }
 }
 // FUNCTION: PLAYER 0x0071c120
 // FUNCTION: STUDIO 0x007b7b80
@@ -1884,16 +1903,13 @@ bool PartInstance::resizeImpl(NormalId localNormalId, int amount)
 		Vector3 deltaSizeWorld = originalPosition.rotation * deltaSizeXml;
 		Vector3 newTranslation = originalPosition.translation + (0.5f * deltaSizeWorld * posNeg);
 		CoordinateFrame newCoord(originalPosition.rotation, newTranslation);
-
 		setCoordinateFrame(newCoord);
 		setPartSizeXml(newSizeXml);
-
 		if (ContactManager* contactManager = Workspace::getContactManagerIfInWorkspace(this)) {
 			if (Dragger::intersectingWorldOrOthers(	*this, 
 													*contactManager, 
 													Tolerance::maxOverlapAllowedForResize(),
 													Dragger::maxDragDepth())) {
-				
 				setCoordinateFrame(originalPosition);
 				setPartSizeXml(originalSizeXml);
 				return false;
@@ -1902,11 +1918,14 @@ bool PartInstance::resizeImpl(NormalId localNormalId, int amount)
 		return true;
 	}
 }
-
 // STUB: PLAYER 0x00727ad0
 // STUB: STUDIO 0x007c2f90
 bool PartInstance::advResizeImpl(NormalId localNormalId, float amount, bool checkIntersection)
 {
+
+
+
+
 	RBXASSERT_VERY_FAST(!getPartPrimitive()->hasAutoJoints());
 
 	// Blow out if the requested change is less than the min resize increment.

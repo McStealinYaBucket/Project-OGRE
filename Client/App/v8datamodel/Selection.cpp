@@ -218,6 +218,8 @@ boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<b
 // STUB: STUDIO 0x0079ef60
 void Selection::set(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg1)
 {
-	STUB(0x79ef60);
+	clearSelection();
+	for (std::vector<boost::shared_ptr<RBX::Instance> >::const_iterator i = arg1->begin(); i != arg1->end(); ++i)
+		addToSelection(i->get());
 }
 }

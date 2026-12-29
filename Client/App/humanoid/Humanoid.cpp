@@ -705,7 +705,26 @@ void Humanoid::equipTool(RBX::Tool* tool)
 // STUB: STUDIO 0x00824da0
 void Humanoid::unequipTools()
 {
-	STUB(0x7d00007c);
+	if (ModelInstance* character = getCharacterFromHumanoid(this))
+	{
+		if (character->getChildren())
+		{
+			if (Network::Player* player = Network::Players::getPlayerFromCharacter(character))
+			{
+				if (Backpack* backpack = player->findFirstChildOfType<Backpack>())
+				{
+					const Instances& children = *character->getChildren();
+					for (Instances::const_iterator it = children.begin(); it != children.end(); ++it)
+					{
+						if (Tool* tool = Instance::fastDynamicCast<Tool>(it->get()))
+							tool->setParent(backpack);
+					}
+				}
+			}
+			else
+				StandardOut::singleton()->printf(MESSAGE_WARNING, "UnequipTools can only be called on a Humanoid with a corresponding Player object");
+		}
+	}
 }
 
 // STUB: PLAYER 0x006e3930
@@ -720,8 +739,20 @@ Velocity Humanoid::calcDesiredWalkVelocity() const
 // STUB: STUDIO 0x00824ed0
 bool Humanoid::canClickToWalk() const
 {
-	STUB(0x7d00007a);
-	return bool();
+	const Instance* character = Network::Players::findConstLocalCharacter(this);
+
+	if (this == modelIsConstCharacter(character))
+	{
+		UserInputService* inputService = ServiceProvider::find<UserInputService>(this);
+		if (inputService && !inputService->getLocalCharacterClickToWalkEnabled())
+			return false;
+	}
+
+	Instance* parent = const_cast<Instance*>(getParent());
+	if (Network::Players::getPlayerFromCharacter(Instance::fastDynamicCast<ModelInstance>(parent)))
+		return clickToWalkEnabled;
+
+	return true;
 }
 
 void Humanoid::stepWalkMode(double gameDt)
@@ -1118,8 +1149,13 @@ JointInstance* Humanoid::getRightShoulder()
 // STUB: STUDIO 0x00821350
 Joint* Humanoid::getNeck()
 {
-	STUB(0x7d000076);
-	return 0;
+	PartInstance* head = getParent() ? Instance::fastDynamicCast<PartInstance>(getParent()->findFirstChildByName(getAppendageString(HEAD, false))) : NULL;
+	PartInstance* torso = getParent() ? Instance::fastDynamicCast<PartInstance>(getParent()->findFirstChildByName(getAppendageString(VISIBLE_TORSO, false))) : NULL;
+
+	if (head && torso)
+		return Primitive::getJoint(head->getPartPrimitive(), torso->getPartPrimitive(), 0);
+
+	return NULL;
 }
 
 Primitive* Humanoid::getTorsoPrimitiveFast()

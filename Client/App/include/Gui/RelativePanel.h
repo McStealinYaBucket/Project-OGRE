@@ -31,7 +31,7 @@ namespace RBX {
 			style = layout.layoutStyle;
 			backdropColor = layout.backdropColor;
 		}
-	private:
+	protected:	// Hopper's constructor writes these
 		int xLocCode;  // +136 (Layout[0]).
 		int yLocCode;  // +140 (Layout[1]).
 		G3D::Vector2int16 offset;  // +144 (Layout[2]).

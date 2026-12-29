@@ -86,8 +86,7 @@ namespace RBX
 	// reached through AbstractFactoryProduct<Instance> -> Creatable<Instance> -> Object
 	// (RTTI of Instance vftable 0x00b2a6ec). Its vftable 0x00b29f08 is {destructor,
 	// pure getClassName() const} once AbstractFactoryProduct adds the second slot; FactoryProduct and NonFactoryProduct override
-	// getClassName (iOS 10-29: __ZThn32_NK3RBX17NonFactoryProduct...12getClassNameEv in
-	// the AbstractFactoryProduct group of ServiceProvider's vtable). Not novtable: ~Instance stores it (0x0061d684).
+	// getClassName (iOS 10-29: __ZThn32_NK3RBX17NonFactoryProduct...12getClassNameEv in the AbstractFactoryProduct group of ServiceProvider's vtable). Not novtable: ~Instance stores it (0x0061d684).
 	// SIZE 0x4
 	class Object
 	{

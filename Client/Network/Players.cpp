@@ -4,6 +4,11 @@
 #include "Network/Players.h"
 #include "Network/Client.h"
 #include "Network/Server.h"
+#include "Replicator.h"
+#include "FastLog.h"
+
+LOGGROUP(Network)
+LOGGROUP(GoldenHashes)
 #include "V8DataModel/FriendService.h"
 #include <sstream>
 DECOMP_SIZE_ASSERT(RBX::Network::Players, 0x1f8);
@@ -119,6 +124,39 @@ namespace Network {
 			throw std::runtime_error("No LoadData url set");
 		return format(loadDataUrl.c_str(), userId);
 	}
+	// STUB: STUDIO 0x005cd4d0
+	void Players::disconnectPlayer(Instance& instance, int userId)
+	{
+		for (size_t i = 0; i < instance.numChildren(); ++i)
+		{
+			if (Replicator* replicator = Instance::fastDynamicCast<Replicator>(instance.getChild(i)))
+			{
+				Player* player = replicator->findTargetPlayer();
+				if (player && player->getUserID() == userId)
+				{
+					FASTLOG(FLog::Network, "Players service requests player disconnect");
+					if (Players::frontendProcessing(player))
+						replicator->disconnectionSignal("server", false);
+					replicator->requestDisconnect();
+				}
+			}
+		}
+	}
+
+	// STUB: STUDIO 0x005d1520
+	void Players::disconnectPlayer(int userId)
+	{
+		if (Server* server = ServiceProvider::find<Server>(this))
+			disconnectPlayer(*server, userId);
+	}
+
+	// STUB: STUDIO 0x005d1550
+	void Players::disconnectPlayerLocal(int userId)
+	{
+		if (Client* client = ServiceProvider::find<Client>(this))
+			disconnectPlayer(*client, userId);
+	}
+
 	// FUNCTION: PLAYER 0x00559450
 	// FUNCTION: STUDIO 0x005b7f10
 	std::string Players::getSaveDataUrl(int userId) const
@@ -654,14 +692,14 @@ void Players::setAbuseReportUrl(std::string value)
 // STUB: STUDIO 0x005b7e20
 void Players::setChatFilterUrl(std::string arg1)
 {
-	STUB(0x5b7e20);
+	m_unk0xd0 = arg1;
 }
 
 // STUB: PLAYER 0x00559710
 // STUB: STUDIO 0x005b81d0
 void Players::setBuildUserPermissionsUrl(std::string arg1)
 {
-	STUB(0x5b81d0);
+	m_unk0xec = arg1;
 }
 
 boost::shared_ptr<RBX::Instance> Players::getPlayerFromCharacterLua(boost::shared_ptr<RBX::Instance> arg1)
@@ -691,7 +729,19 @@ void Players::setSysStatsUrl(std::string arg1)
 // STUB: STUDIO 0x005b8040
 void Players::setSysHash(std::string arg1)
 {
-	STUB(0x5b8040);
+	size_t pos = arg1.find(":");
+	if (pos != std::string::npos)
+	{
+		m_unk0x124 = arg1.substr(0, pos);
+		m_unk0x140 = arg1.substr(pos + 1);
+	}
+	else
+	{
+		m_unk0x140 = arg1;
+		m_unk0x124 = arg1;
+	}
+	FASTLOGS(FLog::GoldenHashes, "Hashses set through script, Windows hash: %s", m_unk0x124);
+	FASTLOGS(FLog::GoldenHashes, "Mac hash: %s", m_unk0x140);
 }
 
 void Players::setLoadDataUrl(std::string value)
@@ -713,7 +763,8 @@ void Players::setSaveLeaderboardDataUrl(std::string value)
 // STUB: STUDIO 0x005cb6f0
 void Players::addLeaderboardKey(std::string arg1)
 {
-	STUB(0x5cb6f0);
+	if (leaderboardKeys.find(arg1) == leaderboardKeys.end())
+		leaderboardKeys.insert(arg1);
 }
 
 void Players::setChatOption(RBX::Network::Players::ChatOption arg1)
@@ -758,3 +809,18 @@ static Reflection::EventDesc<Players, void (boost::shared_ptr<RBX::Instance>)> e
 static Reflection::EventDesc<Players, void (boost::shared_ptr<RBX::Instance>)> event_PlayerRemovingLate(&Players::playerRemovingLateSignal, "PlayerRemovingLate", "player", Security::LocalUser);
 
 }}
+
+namespace RBX { namespace Network {
+Player* Players::getPlayerFromCharacter(Instance* character)
+{
+	const Players* players = character ? ServiceProvider::find<Players>(character) : NULL;
+	if (players)
+		for (Instances::const_iterator iter = players->players->begin(); iter != players->players->end(); ++iter)
+		{
+			Player* player = Instance::fastDynamicCast<Player>(iter->get());
+			if (player && player->getCharacter() == character)
+				return player;
+		}
+	return NULL;
+}
+} }

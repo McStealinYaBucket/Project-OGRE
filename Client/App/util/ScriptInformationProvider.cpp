@@ -28,7 +28,7 @@ namespace RBX {
 	// STUB: STUDIO 0x007cb930
 	void ScriptInformationProvider::setAssetUrl(std::string url)
 	{
-		STUB(0x00652d70);
+		assetUrl = url;
 	}
 
 } // namespace RBX
@@ -54,7 +54,7 @@ void ScriptInformationProvider::setAssetUrl_reflected(std::string arg1)
 // STUB: STUDIO 0x008a3ae0
 void ScriptInformationProvider::setAccessKey(std::string arg1)
 {
-	STUB(0x8a3ae0);
+	accessKey = arg1;
 }
 }
 

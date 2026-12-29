@@ -24,7 +24,9 @@ namespace RBX {
 		~TestService();
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		char unk_64[0x30];
+		char unk_64[0x24];
+		bool running;				// +0x88
+		char unk_89[0xb];
 		int testCount;	// +0x94
 		int warnCount;	// +0x98
 		int errorCount;	// +0x9c
@@ -39,9 +41,16 @@ namespace RBX {
 		bool is30FpsThrottleEnabled;	// +0xda
 		char unk_db[0x1];
 		int numberOfPlayers;	// +0xdc
-		char unk_e0[0xc8];
+		bool m_unk0xe0;			// +0xe0 (replicate results)
+		boost::function<void(std::string, boost::shared_ptr<RBX::Instance>, int)> onMessage;		// +0xe8
+		boost::function<void(bool, std::string, boost::shared_ptr<RBX::Instance>, int)> onWarn;	// +0x108
+		boost::function<void(bool, std::string, boost::shared_ptr<RBX::Instance>, int)> onCheck;	// +0x128
+		boost::function<void(std::string, boost::shared_ptr<RBX::Instance>, int)> onCheckpoint;	// +0x148
+		char unk_168[0x20];
+		boost::function<void()> resume;		// +0x188
 		rbx::remote_signal<void (std::string, boost::shared_ptr<RBX::Instance>, int)> serverCollectResultSignal;	// +0x1a8
-		char unk_1b0[0x10];
+		rbx::remote_signal<void (bool, std::string, boost::shared_ptr<RBX::Instance>, int)> serverCollectConditionalResultSignal;	// +0x1b0
+		char unk_1b8[0x8];
 
 	public:
 		void run(boost::function<void()> resumeFunction, boost::function<void(std::string)> errorFunction);
@@ -59,6 +68,7 @@ namespace RBX {
 		bool isCommandChecked(std::string arg1);
 	public:
 		Verb* getVerb(std::string name);
+		void onDone_unk0x0090f080();
 		void output(MessageType type, shared_ptr<Instance> source, int line, const std::string& message);
 	};
 

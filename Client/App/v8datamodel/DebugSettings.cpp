@@ -11,6 +11,7 @@ namespace RBX {
 	const char* const sDebugSettings = "DebugSettings";
 	// 2016-carry ("?" default, written by the build stamp at startup).
 	std::string DebugSettings::robloxVersion = "?";
+	std::string DebugSettings::robloxProductName = "?";
 }
 
 using namespace RBX;
@@ -21,6 +22,35 @@ REFLECTION_END();
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
 
+}
+
+#include "rbx/ProcessPerfCounter.h"
+#include "rbx/RbxDbgInfo.h"
+#include "util/RegistryUtil.h"
+#include "v8world/Block.h"
+#include "Util/Http.h"
+
+namespace RBX {
+	// The machine facts the profile properties read (ctor PLAYER 0x009eebb0, a Base function not
+	// written yet; layout from the 2013 readers below).
+	struct SystemInfo_unk0x009eebb0
+	{
+		int videoMemory;					// 0x00 MB
+		int cpuSpeed;						// 0x04
+		int cpuCount;						// 0x08
+		std::string cpu;					// 0x0c
+		int totalPhysicalMemory;			// 0x28 MB
+		int availablePhysicalMemory;		// 0x2c MB
+		std::string resolution;				// 0x30
+		SystemInfo_unk0x009eebb0();
+	};
+
+	// STUB: PLAYER 0x009eebb0
+	// STUB: STUDIO 0x00a979f0
+	__declspec(noinline) SystemInfo_unk0x009eebb0::SystemInfo_unk0x009eebb0()
+	{
+		STUB(0x009eebb0);
+	}
 }
 
 namespace RBX {
@@ -39,8 +69,7 @@ namespace RBX {
 	// STUB: STUDIO 0x00774340
 	int DebugSettings::videoMemory() const
 	{
-		STUB(0x00659910);
-		return 0;
+		return SystemInfo_unk0x009eebb0().videoMemory;
 	}
 }
 
@@ -258,14 +287,6 @@ static Reflection::PropDescriptor<DebugSettings, int> prop_LuaRamLimit("LuaRamLi
 static Reflection::PropDescriptor<DebugSettings, int> prop_InstanceCountLimit("InstanceCountLimit", "Limits", &DebugSettings::getInstanceCountLimit, &DebugSettings::setInstanceCountLimit);
 static Reflection::PropDescriptor<DebugSettings, bool> prop_EnforceInstanceCountLimit("EnforceInstanceCountLimit", "Limits", &DebugSettings::getEnforceInstanceCountLimit, &DebugSettings::setEnforceInstanceCountLimit);
 
-// STUB: PLAYER 0x005abcb0
-// STUB: STUDIO 0x0060a7c0
-std::string DebugSettings::getRobloxProductName() const
-{
-	STUB(0x60a7c0);
-	return std::string();
-}
-
 float DebugSettings::getVertexShaderModel() const
 {
 	return m_unk0x6c;
@@ -288,14 +309,14 @@ int DebugSettings::getVideoMemory() const
 // STUB: STUDIO 0x007739a0
 int DebugSettings::cpuSpeed() const
 {
-	return 0;
+	return SystemInfo_unk0x009eebb0().cpuSpeed;
 }
 
 // STUB: PLAYER 0x00658f80
 // STUB: STUDIO 0x00773a00
 int DebugSettings::cpuCount() const
 {
-	return 1;
+	return SystemInfo_unk0x009eebb0().cpuCount;
 }
 
 int DebugSettings::osPlatformId() const
@@ -333,8 +354,10 @@ bool DebugSettings::osIs64Bit() const
 // STUB: STUDIO 0x00773b30
 std::string DebugSettings::systemProductName() const
 {
-	STUB(0x773b30);
-	return std::string();
+	std::string result;
+	if (RegistryUtil::readString("HKEY_LOCAL_MACHINE\\HARDWARE\\DESCRIPTION\\System\\BIOS\\SystemProductName", result))
+		return result;
+	return "";
 }
 
 std::string DebugSettings::getGfxCard() const
@@ -347,7 +370,9 @@ std::string DebugSettings::getGfxCard() const
 // STUB: STUDIO 0x00774030
 std::string DebugSettings::cpu() const
 {
-	return "";
+	std::string result = SystemInfo_unk0x009eebb0().cpu;
+	RbxDbgInfo::SetCPUName(result.c_str());
+	return result;
 }
 
 // FUNCTION: PLAYER 0x00659650
@@ -368,17 +393,18 @@ int DebugSettings::totalPhysicalMemory() const
 	return 0;
 }
 
+// STUB: PLAYER 0x006596e0
+// STUB: STUDIO 0x00774160
 int DebugSettings::getTotalPhysicalMemory() const
 {
-	STUB(0x7f000030);
-	return int();
+	return SystemInfo_unk0x009eebb0().totalPhysicalMemory;
 }
 
 // STUB: PLAYER 0x006597a0
 // STUB: STUDIO 0x00774220
 std::string DebugSettings::resolution() const
 {
-	return "";
+	return SystemInfo_unk0x009eebb0().resolution;
 }
 
 // STUB: PLAYER 0x00658bb0
@@ -399,79 +425,70 @@ int DebugSettings::nameDatabaseBytes() const
 // STUB: STUDIO 0x007741c0
 int DebugSettings::availablePhysicalMemory() const
 {
-	return 0;
+	return SystemInfo_unk0x009eebb0().availablePhysicalMemory;
 }
 
 // STUB: PLAYER 0x0065bcc0
 // STUB: STUDIO 0x00775580
 double DebugSettings::getElapsedTime() const
 {
-	STUB(0x775580);
-	return double();
+	return CProcessPerfCounter::getInstance()->GetElapsedTime();
 }
 
 // STUB: PLAYER 0x0065bc30
 // STUB: STUDIO 0x007754f0
 double DebugSettings::processCores() const
 {
-	STUB(0x7754f0);
-	return double();
+	return CProcessPerfCounter::getInstance()->GetProcessCores();
 }
 
 // STUB: PLAYER 0x0065bd50
 // STUB: STUDIO 0x00775610
 int DebugSettings::totalProcessorTime() const
 {
-	STUB(0x775610);
-	return int();
+	return CProcessPerfCounter::getInstance()->GetTotalProcessorTime();
 }
 
 // STUB: PLAYER 0x0065bde0
 // STUB: STUDIO 0x007756a0
 int DebugSettings::processorTime() const
 {
-	STUB(0x7756a0);
-	return int();
+	return CProcessPerfCounter::getInstance()->GetProcessorTime();
 }
 
 // STUB: PLAYER 0x0065be70
 // STUB: STUDIO 0x00775730
 int DebugSettings::privateBytes() const
 {
-	STUB(0x775730);
-	return int();
+	return CProcessPerfCounter::getInstance()->GetPrivateBytes();
 }
 
 // STUB: PLAYER 0x0065bf00
 // STUB: STUDIO 0x007757c0
 int DebugSettings::privateWorkingSetBytes() const
 {
-	STUB(0x7757c0);
-	return int();
+	return CProcessPerfCounter::getInstance()->GetPrivateWorkingSetBytes();
 }
 
 // STUB: PLAYER 0x0065bf90
 // STUB: STUDIO 0x00775850
 int DebugSettings::GetVirtualBytes() const
 {
-	STUB(0x775850);
-	return int();
+	return CProcessPerfCounter::getInstance()->GetVirtualBytes();
 }
 
 // STUB: PLAYER 0x0065c020
 // STUB: STUDIO 0x007758e0
 int DebugSettings::GetPageFileBytes() const
 {
-	STUB(0x7758e0);
-	return int();
+	return CProcessPerfCounter::getInstance()->GetPageFileBytes();
 }
 
 // STUB: PLAYER 0x0065c0b0
 // STUB: STUDIO 0x00775970
 int DebugSettings::GetPageFaultsPerSecond() const
 {
-	STUB(0x775970);
-	return int();
+	return CProcessPerfCounter::getInstance()->GetPageFaultsPerSecond();
 }
 
 // STUB: PLAYER 0x00659870
@@ -534,8 +551,7 @@ int DebugSettings::getAlternateCdnFailureCount() const
 // STUB: STUDIO 0x00778aa0
 int DebugSettings::getBlockMeshMapCount() const
 {
-	STUB(0x778aa0);
-	return int();
+	return Block::BlockMeshPool::getSize();
 }
 
 // STUB: PLAYER 0x00658e30
@@ -583,8 +599,32 @@ double DebugSettings::getCdnRespoce() const
 // STUB: STUDIO 0x007778d0
 boost::shared_ptr<const RBX::Reflection::Tuple> DebugSettings::resetCdnFailureCounts()
 {
-	STUB(0x7778d0);
-	return boost::shared_ptr<const RBX::Reflection::Tuple>();
+	boost::shared_ptr<Reflection::Tuple> result(new Reflection::Tuple(9));
+	result->values[0] = (int)RbxInterlockedExchange(&Http::cdnSuccessCount, 0);
+	result->values[1] = (int)RbxInterlockedExchange(&Http::cdnFailureCount, 0);
+	result->values[2] = (int)RbxInterlockedExchange(&Http::alternateCdnSuccessCount, 0);
+	result->values[3] = (int)RbxInterlockedExchange(&Http::alternateCdnFailureCount, 0);
+	result->values[4] = (int)RbxInterlockedExchange(&Http::robloxSuccessCount, 0);
+	result->values[5] = (int)RbxInterlockedExchange(&Http::robloxFailureCount, 0);
+	if (Http::getRobloxResponceLock())
+	{
+		RBX::mutex::scoped_lock lock(*Http::getRobloxResponceLock());
+		result->values[6] = Http::robloxResponce.getStats().average;
+		Http::robloxResponce.clear();
+	}
+	else
+		result->values[6] = 0;
+	if (Http::getCdnResponceLock())
+	{
+		RBX::mutex::scoped_lock lock(*Http::getCdnResponceLock());
+		result->values[7] = Http::cdnResponce.getStats().average;
+		Http::cdnResponce.clear();
+	}
+	else
+		result->values[7] = 0;
+	result->values[8] = Http::lastCdnFailureTimeSpan;
+	Http::lastCdnFailureTimeSpan = 0;
+	return result;
 }
 
 RBX::DebugSettings::ErrorReporting DebugSettings::getErrorReporting() const

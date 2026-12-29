@@ -103,7 +103,7 @@ namespace RBX {
 		// Replicator::getPhysicsMtuSize 0x00581ca0 / getAdjustedMtuSize 0x00581c10: cmp [eax+0xfc|0x100],0.
 		int getPhysicsMtuAdjust() const { return physicsMtuAdjust; }
 		int getReplicationMtuAdjust() const { return replicationMtuAdjust; }
-		int getDataSendPriority() const { return dataSendPriority; }
+		PacketPriority getDataSendPriority() const { return (PacketPriority)dataSendPriority; }
 		// ServerReplicator::onSentMarker 0x00572270 passes it to Replicator::createPhysicsSender 0x0058b260.
 		PhysicsSendMethod getPhysicsSendMethod() const { return physicsSendMethod; }
 
@@ -126,7 +126,7 @@ namespace RBX {
 		void setPhysicsMtuAdjust(int value);
 		int getDataMtuAdjust() const;
 		void setReplicationMtuAdjust(int value);
-		void setDataSendPriority(PacketPriority value);
+		void setDataSendPriority(const PacketPriority& value);
 		int getExtraMemoryUsedInMB() const;
 		void setExtraMemoryUsedInMB(int value);
 		float getFreeMemoryMBytes() const;

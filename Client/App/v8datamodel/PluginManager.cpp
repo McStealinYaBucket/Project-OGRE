@@ -52,9 +52,10 @@ namespace
 	STUB(0x7d000128);
 }
 }
+// FUNCTION: STUDIO 0x007f8c20
 Button::Button()
+	: active(false)
 {
-	STUB(0x7d00021e);
 }
 void Button::setToolbar(Toolbar *toolbar)
 {
@@ -76,9 +77,10 @@ void Button::processIconLoaded(ContentId contentId, AsyncHttpQueue::RequestResul
 {
 	STUB(0x7d000124);
 }
+// FUNCTION: STUDIO 0x007f8d40
 Toolbar::Toolbar()
+	: isDeleted(false)
 {
-	STUB(0x7d00021d);
 }
 // STUB: PLAYER 0x008a3ad0
 // STUB: STUDIO 0x007f9af0

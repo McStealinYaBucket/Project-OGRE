@@ -11,6 +11,7 @@
 namespace RBX {
 
 class DataModel;
+class OverlayDataModel;
 class ViewBase;
 class FrameRateManager;
 class CRenderSettings;
@@ -73,6 +74,7 @@ public:
 
 	virtual void initResources() = 0;
 	virtual void bindWorkspace(boost::shared_ptr<RBX::DataModel> dataModel) = 0;
+	virtual void bindOverlayDataModel(boost::shared_ptr<RBX::OverlayDataModel> dataModel) = 0;	// 2013 vtable+0x10
 
 	virtual void render(IMetric* metric, double timeJobStart);
 	virtual void renderPrepare(IMetric* metric) = 0;

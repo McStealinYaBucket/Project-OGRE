@@ -581,8 +581,30 @@ Last == -1				notify		ignore
 // STUB: STUDIO 0x009a85c0
 bool Contact::step(int longStepId)
 {
-	STUB(0x7d00009a);
-	return bool();
+	RBXASSERT(longStepId >= 0);
+
+	bool colliding = stepContact();
+	if (colliding)
+	{
+		if (contactFlagA < 0)
+		{
+			Primitive::onNewOverlap(getPrimitive(0), getPrimitive(1));
+			++numTouchCycles;
+		}
+		contactFlagA = longStepId;
+	}
+	else if (contactFlagA < longStepId)
+	{
+		if (contactFlagA != -1)
+		{
+			Primitive::onStopOverlap(getPrimitive(0), getPrimitive(1));
+			contactFlagA = -1;
+		}
+		G3D::Vector3 delta = getPrimitive(0)->getCoordinateFrame().translation - getPrimitive(1)->getCoordinateFrame().translation;
+		if (fabs(delta.squaredMagnitude()) > 484.0f)
+			numTouchCycles = 0;
+	}
+	return colliding;
 }
 
 bool Contact::computeIsAdjacentUi(float spaceAllowed)
@@ -601,8 +623,9 @@ bool Contact::computeIsAdjacentUi(float spaceAllowed)
 // STUB: STUDIO 0x009a8700
 bool Contact::computeIsCollidingUi(float overlapIgnored)
 {
-	STUB(0x7d000099);
-	return bool();
+	getPrimitive(0)->getFastFuzzyExtents();
+	getPrimitive(1)->getFastFuzzyExtents();
+	return computeIsColliding(overlapIgnored);
 }
 
 void Contact::invalidateContactCache()

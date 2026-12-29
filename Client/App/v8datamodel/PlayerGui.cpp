@@ -1,4 +1,5 @@
 #include "Util/AsyncHttpQueue.h"
+#include "GfxBase/IAdornableCollector.h"
 
 #include "V8DataModel/Humanoid.h"
 #include "V8DataModel/TeleportService.h"
@@ -51,29 +52,29 @@ namespace RBX {
 
 namespace RBX {
 
-	// The original then passes dynamic_cast<IAdornable*>(instance) to
-	// IAdornableCollector::onRenderableDescendantAdded (0x009cac50, GfxBase, not declared yet).
 	// STUB: PLAYER 0x007083d0
 	// STUB: STUDIO 0x007951b0
 	void BasePlayerGui::onDescendantAdded(Instance* instance)
 	{
 		Super::onDescendantAdded(instance);
+		if (IAdornable* iR = dynamic_cast<IAdornable*>(instance))
+			adornableCollector->onRenderableDescendantAdded(iR);
 	}
 
-	// The original first passes dynamic_cast<IAdornable*>(instance.get()) to
-	// IAdornableCollector::onRenderableDescendantRemoving (0x009cadb0).
 	// STUB: PLAYER 0x00708410
 	// STUB: STUDIO 0x007951f0
 	void BasePlayerGui::onDescendantRemoving(const shared_ptr<Instance>& instance)
 	{
+		if (IAdornable* iR = dynamic_cast<IAdornable*>(instance.get()))
+			adornableCollector->onRenderableDescendantRemoving(iR);
 		Super::onDescendantRemoving(instance);
 	}
 
-	// The original tail-calls adornableCollector->append3dSortedAdornItems(sortedAdorn, camera) (0x009cb130).
 	// STUB: PLAYER 0x00708460
 	// STUB: STUDIO 0x00795240
 	void BasePlayerGui::append3dSortedAdorn(std::vector<IAdornable*>& sortedAdorn, const Camera* camera) const
 	{
+		adornableCollector->append3dSortedAdornItems(sortedAdorn, camera);
 	}
 
 	// As BasePlayerGui::onDescendantAdded, after locking the new descendant.
@@ -187,13 +188,12 @@ namespace Reflection {
 		return Instance::fastDynamicCast<Network::Player>(instance) != NULL;
 	}
 
-	// The original resets adornableCollector to a new IAdornableCollector (operator new(0x30), inline
-	// ctor 0x00708d20) before the log; GfxBase's IAdornable.h only forward-declares that class.
 	// STUB: PLAYER 0x0070b480
 	// STUB: STUDIO 0x00797bb0
 	BasePlayerGui::BasePlayerGui()
 		: mouseWasOverGui(false)
 	{
+		adornableCollector.reset(new IAdornableCollector());
 		FASTLOG2(FLog::GuiTargetLifetime, "BasePlayerGui created: %p, GuiTarget pointer: %p", this, static_cast<GuiTarget*>(this));
 	}
 
@@ -267,7 +267,11 @@ bool StarterGuiService::getShowGui() const
 // STUB: STUDIO 0x00795040
 void StarterGuiService::setShowDevelopmentGui(bool value)
 {
-	STUB(0x795040);
+	if (showGui != value)
+	{
+		showGui = value;
+		raisePropertyChanged(prop_showGui);
+	}
 }
 
 // FUNCTION: PLAYER 0x00527480
@@ -281,7 +285,11 @@ bool StarterGuiService::getResetPlayerGui() const
 // STUB: STUDIO 0x00795070
 void StarterGuiService::setResetPlayerGuiOnSpawn(bool value)
 {
-	STUB(0x795070);
+	if (resetPlayerGui != value)
+	{
+		resetPlayerGui = value;
+		raisePropertyChanged(prop_ResetPlayerGui);
+	}
 }
 
 void StarterGuiService::setCoreGuiEnabled_reflected(RBX::StarterGuiService::CoreGuiType arg1, bool arg2)
@@ -317,7 +325,7 @@ static Reflection::EventDesc<StarterGuiService, void (RBX::StarterGuiService::Co
 #include "V8DataModel/GuiBase2d.h"
 #include "v8datamodel/GuiService.h"
 
-#include "GfxBase/IAdornableCollector.h"
+
 #include "Util/LuaWebService.h"
 #include "V8DataModel/Script.h"
 #include "V8DataModel/ScriptContext.h"

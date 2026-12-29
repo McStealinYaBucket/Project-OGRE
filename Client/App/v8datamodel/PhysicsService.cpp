@@ -28,7 +28,7 @@ void PhysicsService::onServiceProvider(ServiceProvider* oldProvider, ServiceProv
 	Super::onServiceProvider(oldProvider, newProvider);
 
 	if (Workspace* w = ServiceProvider::find<Workspace>(newProvider)) {
-		touchesConnection = w->stepTouch.connect(boost::bind(&PhysicsService::onTouchStep, this, _1));
+		// 2013 keeps no stepTouch signal on Workspace; where onTouchStep is connected is not known yet.
 		Network::Players* players = ServiceProvider::find<Network::Players>(this);
 		playersChangedConnection = players->combinedSignal.connect(boost::bind(&PhysicsService::onPlayersChanged, this, _1, _2));
 		SendPhysics* sendPhysics = w->getWorld()->getSendPhysics();

@@ -33,38 +33,34 @@ SpawnLocation::SpawnLocation() :
 {
 	setName(sSpawnLocation);
 }
-SpawnLocation::~SpawnLocation()
-{
-}
-BrickColor SpawnLocation::getTeamColor() const { return teamColor; }
-// STUB: PLAYER 0x007a27c0
-// STUB: STUDIO 0x008b7cf0
-void SpawnLocation::setTeamColor(BrickColor color) {
-	this->teamColor = color;
-	raisePropertyChanged(prop_TeamColor);
-}
+SpawnLocation::~SpawnLocation() {}
 // STUB: PLAYER 0x007a29a0
 // STUB: STUDIO 0x008b7ed0
 void SpawnLocation::onEvent_spawnerTouched(shared_ptr<Instance> other)
 {
-	STUB(0x7d000052);
+	if (Network::Players::backendProcessing(this) && other)
+	{
+
+		RBXASSERT(allowTeamChangeOnTouch);
+		Instance* character = other->getParent();
+		if (character && Humanoid::modelIsCharacter(character)) if (Network::Player* player = Network::Players::getPlayerFromCharacter(character)) {
+				player->setTeamColor(teamColor);
+				player->setNeutral(neutral); }
+	}
 }
 void SpawnLocation::updateSpawnerTouched()
 {
 	if (allowTeamChangeOnTouch && !Network::Players::clientIsPresent(this, false) && getEnabled())
 	{
-		if (!spawnerTouched.connected())
-		{
+		if (!spawnerTouched.connected()) {
 			spawnerTouched = this->onDemandWrite()->touchedSignal.connect(boost::bind(&SpawnLocation::onEvent_spawnerTouched, this, _1));
 			FASTLOG2(FLog::TouchedSignal, "Connecting Spawner to touched signal, instance: %p, signal: %p", this, &onDemandRead()->touchedSignal);
 		}
 	}
 	else
 	{
-		if (spawnerTouched.connected())
-		{
-			FASTLOG2(FLog::TouchedSignal, "Disconnecting Spawner from touched signal, instance: %p, signal: %p", this, &onDemandRead()->touchedSignal);
-			spawnerTouched.disconnect();
+		if (spawnerTouched.connected()) {
+			FASTLOG2(FLog::TouchedSignal, "Disconnecting Spawner from touched signal, instance: %p, signal: %p", this, &onDemandRead()->touchedSignal); spawnerTouched.disconnect();
 		}
 	}
 }
@@ -72,8 +68,7 @@ void SpawnLocation::onAncestorChanged(const AncestorChanged& event)
 {
 	Super::onAncestorChanged(event);		// Note - moved this to first
 	SpawnerService *ss = ServiceProvider::find<SpawnerService>(this);
-	if (ss) 
-	{
+	if (ss) {
 		ss->UnregisterSpawner(this);
 		if (isDescendantOf(RBX::ServiceProvider::find<RBX::Workspace>(this)) )
 		{
@@ -191,23 +186,28 @@ bool SpawnerService::SpawnPlayer(shared_ptr<ModelInstance> model, Network::Playe
 	}
 	return false;
 }
+
+
+
+
+
+
 // STUB: PLAYER 0x007a36f0
 // STUB: STUDIO 0x008b8c40
-void SpawnerService::SpawnPlayer(Workspace* workspace, shared_ptr<ModelInstance> model, CoordinateFrame location, int forceFieldDuration) {
-	RBXASSERT(workspace);
+void SpawnerService::SpawnPlayer(Workspace* workspace, shared_ptr<ModelInstance> model, CoordinateFrame location, int forceFieldDuration) {RBXASSERT(workspace);
 	if (!workspace)		// should only be called when Player is in Datamodel
 		return;
 
+
+
+
+
 	Vector3 dropPoint = location.translation;
 	dropPoint.y += 7; // hard-coded height of character (very bad) - use model:getExtents
-
 	if (forceFieldDuration > 0) 
 	{
-		// conjure up a forcefield for this foo
 		shared_ptr<ForceField> f = Creatable<Instance>::create<ForceField>();
 		f->setParent(model.get());
-
-		// hook it into the debris service so it expires
 		DebrisService *ds = ServiceProvider::create<DebrisService>(workspace);
 		RBXASSERT(ds);
 		ds->addItem(f, forceFieldDuration);
@@ -242,4 +242,11 @@ namespace RBX {
 //- {
 //- STUB(0x7f00006b);
 //- }
+BrickColor SpawnLocation::getTeamColor() const { return teamColor; }
+// STUB: PLAYER 0x007a27c0
+// STUB: STUDIO 0x008b7cf0
+void SpawnLocation::setTeamColor(BrickColor color) {
+	this->teamColor = color;
+	raisePropertyChanged(prop_TeamColor);
+}
 }

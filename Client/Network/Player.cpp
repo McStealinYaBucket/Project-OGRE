@@ -8,6 +8,11 @@
 #include "FastLog.h"
 #include "decomp.h"
 #include <boost/bind.hpp>
+#include "Util/Statistics.h"
+#include "V8DataModel/CharacterAppearance.h"
+#include "V8DataModel/Tool.h"
+#include "V8DataModel/PlayerGui.h"
+#include "V8DataModel/StarterGuiService.h"
 
 DECOMP_SIZE_ASSERT(RBX::Network::Player, 0x1d8);
 
@@ -416,11 +421,36 @@ namespace Network {
 		setName(sPlayer);
 	}
 
+	static void cloneGuiChildren(Instance* source, Instance* target)
+	{
+		for (size_t i = 0; i < source->numChildren(); ++i)
+		{
+			shared_ptr<Instance> copy = source->getChild(i)->clone(EngineCreator);
+			if (copy)
+				copy->setParent(target);
+		}
+	}
+
 	// STUB: PLAYER 0x00551730
 	// STUB: STUDIO 0x005fd6b0
 	void Player::rebuildGui()
 	{
-		STUB(0x00551730);
+		if (!Players::backendProcessing(this))
+			throw std::runtime_error("rebuildBackpack can only be called by the backend server");
+
+		StarterGuiService* guiService = ServiceProvider::find<StarterGuiService>(this);
+		PlayerGui* playerGui = findFirstChildOfType<PlayerGui>();
+		if (!playerGui)
+		{
+			shared_ptr<PlayerGui> newGui = Creatable<Instance>::create<PlayerGui>();
+			newGui->setParent(this);
+			cloneGuiChildren(guiService, newGui.get());
+		}
+		else if (guiService && guiService->getResetPlayerGui())
+		{
+			playerGui->removeAllChildren();
+			cloneGuiChildren(guiService, playerGui);
+		}
 	}
 
 	// 765 bytes in 2013 (FastLogF, Humanoid::modelIsCharacter, rebuildBackpack/rebuildGui, the died
@@ -960,36 +990,79 @@ void Player::saveLeaderboardData()
 // STUB: STUDIO 0x005f6590
 void Player::setPersonalServerRank(int value)
 {
-	STUB(0x5f6590);
+	if (value != personalServerRank && value >= 0 && value <= 255)
+	{
+		personalServerRank = value;
+		if (PersonalServerService* service = ServiceProvider::find<PersonalServerService>(this))
+			personalServerRank = service->getCurrentPrivilege(personalServerRank);
+		if (personalServerRank >= 128)
+			setHasGroupBuildTools(true);
+		else
+			setHasGroupBuildTools(false);
+		raisePropertyChanged(prop_personalServerRank);
+	}
 }
 
 // STUB: PLAYER 0x005493e0
 // STUB: STUDIO 0x005f5ac0
 void Player::getWebPersonalServerRank(boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
-	STUB(0x5f5ac0);
+	if (PersonalServerService* service = ServiceProvider::find<PersonalServerService>(this))
+	{
+		if (Players::backendProcessing(this))
+		{
+			if (DataModel* dataModel = DataModel::get(this))
+				service->getRank(this, dataModel->getPlaceID(), resumeFunction, errorFunction);
+			else
+				errorFunction("getWebPersonalServerRank dataModel is nil");
+		}
+		else
+			errorFunction("getWebPersonalServerRank should be called from server");
+	}
+	else
+		errorFunction("Player is not in Workspace");
 }
 
 // STUB: PLAYER 0x005495e0
 // STUB: STUDIO 0x005f5cc0
 void Player::setWebPersonalServerRank(int arg1, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
-	STUB(0x5f5cc0);
+	if (PersonalServerService* service = ServiceProvider::find<PersonalServerService>(this))
+	{
+		if (Players::backendProcessing(this))
+		{
+			if (DataModel* dataModel = DataModel::get(this))
+				service->setRank(this, dataModel->getPlaceID(), arg1, resumeFunction, errorFunction);
+			else
+				errorFunction("setWebPersonalServerRank dataModel is nil");
+		}
+		else
+			errorFunction("setWebPersonalServerRank should be called from server");
+	}
+	else
+		errorFunction("Player is not in Workspace");
 }
 
 // STUB: PLAYER 0x00529160
 // STUB: STUDIO 0x005d9980
 int Player::getDataComplexity() const
 {
-	STUB(0x5d9980);
-	return int();
+	if (m_unk0x12c)
+		return m_unk0x12c->complexity;
+	return 0;
 }
 
 // STUB: PLAYER 0x00529130
 // STUB: STUDIO 0x005d9950
 void Player::setDataComplexityLimit(int value)
 {
-	STUB(0x5d9950);
+	if (dataComplexityLimit != value)
+	{
+		dataComplexityLimit = value;
+		if (m_unk0x12c)
+			m_unk0x12c->setComplexityLimit(value);
+		raisePropertyChanged(prop_dataComplexityLimit);
+	}
 }
 
 bool Player::getDataReady() const
@@ -1007,26 +1080,18 @@ void Player::waitForDataReady_2013(boost::function<void(bool)> resumeFunction, b
 	STUB(0x7f0000e4);
 }
 
-// STUB: PLAYER 0x0054a870
-// STUB: STUDIO 0x005f6f50
-void Player::requestFriendship(boost::shared_ptr<RBX::Instance> arg1)
-{
-	STUB(0x5f6f50);
-}
-
-// STUB: PLAYER 0x0054a9e0
-// STUB: STUDIO 0x005f70c0
-void Player::revokeFriendship(boost::shared_ptr<RBX::Instance> arg1)
-{
-	STUB(0x5f70c0);
-}
-
 // STUB: PLAYER 0x0054ab60
 // STUB: STUDIO 0x005f7240
 boost::shared_ptr<RBX::Instance> Player::getMouseInstance()
 {
-	STUB(0x5f7240);
-	return boost::shared_ptr<RBX::Instance>();
+	if (!m_unk0x1cc && this == Players::findLocalPlayer(this))
+	{
+		m_unk0x1cc = Creatable<Instance>::create<PlayerMouse>();
+		m_unk0x1cc->lockParent();
+		if (Workspace* workspace = ServiceProvider::find<Workspace>(this))
+			static_cast<PlayerMouse*>(m_unk0x1cc.get())->setCommand(workspace->getCurrentMouseCommand());
+	}
+	return m_unk0x1cc;
 }
 
 std::string Player::loadString(std::string arg1)
@@ -1121,7 +1186,12 @@ void Player::saveInstance_2013(std::string arg1, boost::shared_ptr<RBX::Instance
 // STUB: STUDIO 0x00602460
 void Player::luaLoadCharacter(bool arg1)
 {
-	STUB(0x602460);
+	FASTLOG1(FLog::Network, "Player:luaLoadCharacter inGame(%d)", arg1);
+	loadCharacter(arg1, "");
+	RBXASSERT(Players::backendProcessing(this));
+	if (Players::frontendProcessing(this))
+		if (DataModel* dataModel = DataModel::get(this))
+			dataModel->gameLoaded();
 }
 
 void Player::removeCharacter_reflected()
@@ -1159,7 +1229,20 @@ void Player::setAccountAge_reflected(int arg1)
 // STUB: STUDIO 0x005f80c0
 void Player::kick()
 {
-	STUB(0x5f80c0);
+	if (character)
+		character->destroy();
+	if (Players* players = ServiceProvider::find<Players>(this))
+	{
+		if (Players::frontendProcessing(this, false))
+		{
+			if (this != players->getLocalPlayer())
+				throw std::runtime_error("Player:Kick() called from local script, but not on local player!");
+			players->disconnectPlayerLocal(userId);
+		}
+		else
+			players->disconnectPlayer(userId);
+	}
+	destroy();
 }
 
 RBX::ModelInstance* Player::getDangerousCharacter() const
@@ -1170,16 +1253,48 @@ RBX::ModelInstance* Player::getDangerousCharacter() const
 
 // STUB: PLAYER 0x00529ce0
 // STUB: STUDIO 0x005da500
-void Player::setCharacterAppearance(std::string value)
+void Player::setCharacterAppearance(const std::string& value)
 {
-	STUB(0x5da500);
+	std::string appearance(value);
+	if (DFFlag::ValidateCharacterAppearanceUrl)
+	{
+		std::string userIdString;
+		std::string userIdPrefix("userId=");
+		size_t pos = value.find(userIdPrefix);
+		if (pos != std::string::npos)
+		{
+			pos += userIdPrefix.size();
+			while (pos < value.size() && isdigit(value[pos]))
+			{
+				userIdString += value[pos];
+				++pos;
+			}
+		}
+		appearance = trim_trailing_slashes(GetBaseURL()) + "/Asset/CharacterFetch.ashx?" + userIdPrefix + userIdString;
+	}
+	if (appearance != characterAppearance)
+	{
+		characterAppearance = appearance;
+		raisePropertyChanged(prop_characterAppearance);
+	}
+}
+
+static void removeAppearanceChild(shared_ptr<Instance> child)
+{
+	if (!Instance::fastDynamicCast<CharacterAppearance>(child.get()))
+	{
+		if (!dynamic_cast<IEquipable*>(child.get()) || Instance::fastDynamicCast<Tool>(child.get()))
+			return;
+	}
+	child->setParent(NULL);
 }
 
 // STUB: PLAYER 0x00549e90
 // STUB: STUDIO 0x005f6570
 void Player::removeCharacterAppearanceScript()
 {
-	STUB(0x5f6570);
+	if (character)
+		character->visitChildren(&removeAppearanceChild);
 }
 
 // STUB: PLAYER 0x00551680
@@ -1207,8 +1322,18 @@ float Player::distanceFromCharacter(G3D::Vector3 point)
 // STUB: STUDIO 0x005f7350
 RBX::FriendService::FriendStatus Player::getFriendStatus(boost::shared_ptr<RBX::Instance> arg1)
 {
-	STUB(0x5f7350);
-	return RBX::FriendService::FriendStatus();
+	shared_ptr<Player> otherPlayer = Instance::fastSharedDynamicCast<Player>(arg1);
+	if (!otherPlayer)
+		throw std::runtime_error("player argument must be of type Player");
+
+	Players* players = ServiceProvider::find<Players>(this);
+	if (players && getParent() == players && otherPlayer->getParent() == players)
+	{
+		if (FriendService* friendService = ServiceProvider::find<FriendService>(this))
+			return friendService->getFriendStatus(userId, otherPlayer->userId);
+		return RBX::FriendService::FriendStatus();
+	}
+	throw std::runtime_error("Player objects must be children of 'Players'");
 }
 
 void Player::isFriendsWith(int arg1, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
@@ -1232,21 +1357,30 @@ void Player::isBestFriendsWith(int otherUserId, boost::function<void(bool)> resu
 // STUB: STUDIO 0x005f7950
 void Player::isInGroup(int groupId, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
-	STUB(0x5f7950);
+	if (SocialService* service = ServiceProvider::create<SocialService>(this))
+		service->isInGroup(userId, groupId, resumeFunction, errorFunction);
+	else
+		errorFunction("Player not in Workspace");
 }
 
 // STUB: PLAYER 0x0054b420
 // STUB: STUDIO 0x005f7b00
 void Player::getRankInGroup(int groupId, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
-	STUB(0x5f7b00);
+	if (SocialService* service = ServiceProvider::create<SocialService>(this))
+		service->getRankInGroup(userId, groupId, resumeFunction, errorFunction);
+	else
+		errorFunction("Player not in Workspace");
 }
 
 // STUB: PLAYER 0x0054b5d0
 // STUB: STUDIO 0x005f7cb0
 void Player::getRoleInGroup(int groupId, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
-	STUB(0x5f7cb0);
+	if (SocialService* service = ServiceProvider::create<SocialService>(this))
+		service->getRoleInGroup(userId, groupId, resumeFunction, errorFunction);
+	else
+		errorFunction("Player not in Workspace");
 }
 
 // FUNCTION: PLAYER 0x008c0a40
@@ -1272,7 +1406,14 @@ RBX::Camera::CameraMode Player::getCameraMode() const
 // STUB: STUDIO 0x005f6ef0
 void Player::setCameraMode(RBX::Camera::CameraMode value)
 {
-	STUB(0x5f6ef0);
+	if (m_unk0x1d4 != value)
+	{
+		m_unk0x1d4 = value;
+		if (character)
+			if (Humanoid* humanoid = character->findFirstChildOfType<Humanoid>())
+				humanoid->setCameraMode(value);
+		raisePropertyChanged(prop_cameraMode);
+	}
 }
 }}
 
@@ -1313,6 +1454,26 @@ void Player::checkContextReadyToSpawnCharacter()
 namespace RBX { namespace Network {
 static Reflection::RemoteEventDesc<Player, void (bool, int)> event_RemoteFriendServiceSignal(&Player::remoteFriendServiceSignal, "RemoteFriendServiceSignal", "makeFriends", "userId", Security::RobloxScript, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
 static Reflection::BoundProp<std::string> prop_OsPlatform("OsPlatform", "Data", &Player::osPlatform, Reflection::PropertyDescriptor::REPLICATE_ONLY, Security::RobloxScript);
+// STUB: PLAYER 0x0054a870
+// STUB: STUDIO 0x005f6f50
+void Player::requestFriendship(boost::shared_ptr<RBX::Instance> arg1)
+{
+	shared_ptr<Player> otherPlayer;
+	if (!(otherPlayer = Instance::fastSharedDynamicCast<Player>(arg1)))
+		throw RBX::runtime_error("RequestFriendship should be passed a Player");
+	event_RemoteFriendServiceSignal.fireAndReplicateEvent(this, true, otherPlayer->userId);
+}
+
+// STUB: PLAYER 0x0054a9e0
+// STUB: STUDIO 0x005f70c0
+void Player::revokeFriendship(boost::shared_ptr<RBX::Instance> arg1)
+{
+	shared_ptr<Player> otherPlayer;
+	if (!(otherPlayer = Instance::fastSharedDynamicCast<Player>(arg1)))
+		throw RBX::runtime_error("RevokeFriendship should be passed a Player");
+	event_RemoteFriendServiceSignal.fireAndReplicateEvent(this, false, otherPlayer->userId);
+}
+
 static Reflection::EventDesc<Player, void (std::string, boost::shared_ptr<RBX::Instance>)> event_Chatted(&Player::chattedSignal, "Chatted", "message", "recipient", Security::None);
 static Reflection::EventDesc<Player, void (boost::shared_ptr<RBX::Instance>)> event_CharacterAdded(&Player::characterAddedSignal, "CharacterAdded", "character", Security::None);
 static Reflection::EventDesc<Player, void (boost::shared_ptr<RBX::Instance>)> event_CharacterRemoving(&Player::characterRemovingSignal, "CharacterRemoving", "character", Security::None);

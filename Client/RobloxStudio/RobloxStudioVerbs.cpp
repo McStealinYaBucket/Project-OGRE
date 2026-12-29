@@ -343,10 +343,9 @@ public:
 
 
 
-//- CutVerb::CutVerb(RBX::DataModel* dataModel)
-//- {
-//- STUB(0x7d00017a);
-//- }
+CutVerb::CutVerb(RBX::DataModel* dataModel)
+: DeleteSelectionVerb(dataModel, "Cut")
+{}
 
 void CutVerb::doIt(RBX::IDataState* dataState)
 {

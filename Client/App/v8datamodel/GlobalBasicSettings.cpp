@@ -89,10 +89,16 @@ DECOMP_SIZE_ASSERT(RBX::GlobalBasicSettings, 0xb4);
 namespace RBX {
 static Reflection::BoundFuncDesc<GlobalBasicSettings, void()> func_reset(&GlobalBasicSettings::reset, "Reset", Security::None);
 
+static void resetSettingsItem(shared_ptr<Instance> instance)
+{
+	if (GlobalBasicSettings::Item* item = Instance::fastDynamicCast<GlobalBasicSettings::Item>(instance.get()))
+		item->reset();
+}
+
 // STUB: PLAYER 0x00657130
 // STUB: STUDIO 0x0073f760
 void GlobalBasicSettings::reset()
 {
-	STUB(0x73f760);
+	visitChildren(&resetSettingsItem);
 }
 }

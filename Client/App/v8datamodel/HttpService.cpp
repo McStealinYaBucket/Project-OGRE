@@ -69,9 +69,11 @@ EnumDesc<HttpService::HttpContentType>::EnumDesc()
 	// STUB: PLAYER 0x00917bd0
 	// STUB: STUDIO 0x007d53f0
 	HttpService::HttpService()
-{
-	STUB(0x7d000085);
-}
+		: Service(true)
+		, httpEnabled(false)
+	{
+		setName("HttpService");
+	}
 
 	// STUB: PLAYER 0x00916d50
 	// STUB: STUDIO 0x007d4350

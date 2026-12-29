@@ -549,28 +549,38 @@ namespace Reflection {
 namespace RBX {
 bool ContextActionService::getContextButtonEnabled() const
 {
-	STUB(0x7d000084);
-	return bool();
+	return contextButtonEnabled;
 }
 
 // STUB: PLAYER 0x00840cd0
 // STUB: STUDIO 0x0099d5f0
 void ContextActionService::setContextButtonEnabled(bool value)
 {
-	STUB(0x7d000010);
+	if (value != contextButtonEnabled)
+	{
+		contextButtonEnabled = value;
+		raisePropertyChanged(prop_ContextButtonEnabled);
+	}
+}
+
+// STUB: PLAYER 0x00841dd0
+// STUB: STUDIO 0x0099e7a0
+__declspec(noinline) void ContextActionService::setLocalToolActive(bool active)
+{
+	STUB(0x0099e7a0);
 }
 
 // STUB: PLAYER 0x00841ee0
 // STUB: STUDIO 0x0099e8b0
 void ContextActionService::activateLocalTool()
 {
-	STUB(0x99e8b0);
+	setLocalToolActive(true);
 }
 
 // STUB: PLAYER 0x00841ed0
 // STUB: STUDIO 0x0099e8a0
 void ContextActionService::deactivateLocalTool()
 {
-	STUB(0x99e8a0);
+	setLocalToolActive(false);
 }
 }

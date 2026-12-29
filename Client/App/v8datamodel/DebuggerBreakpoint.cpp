@@ -27,8 +27,7 @@ static Reflection::PropDescriptor<DebuggerBreakpoint, int> prop_Line("Line", "Da
 // STUB: STUDIO 0x00404490
 int DebuggerBreakpoint::getLine() const
 {
-	STUB(0x404490);
-	return int();
+	return line;
 }
 }}
 

@@ -43,7 +43,9 @@ namespace RBX {
 			bool memberFlag) {}
 		/*override*/ void onHeartbeat(const Heartbeat& event);
 	private:
-		char unk_6c[0x78];	// 2013 size 0xe4 (create<ScriptInformationProvider>, PLAYER 0x5602e0, STUDIO 0x5c0e10); fields not decompiled
+		char unk_6c[0x40];	// 2013 size 0xe4 (create<ScriptInformationProvider>, PLAYER 0x5602e0, STUDIO 0x5c0e10); not decompiled
+		std::string assetUrl;	// 0xac setAssetUrl STUDIO 0x007cb930
+		std::string accessKey;	// 0xc8 setAccessKey STUDIO 0x008a3ae0
 
 	public:
 		void setAssetUrl_reflected(std::string arg1);

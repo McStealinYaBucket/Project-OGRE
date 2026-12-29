@@ -164,6 +164,7 @@ static const char* sDialog_Title        = "ROBLOX Studio";       //!< default ch
 static const int SplashTotalTime        = 3505;                  //!< minimum time to display splashscreen
 
 bool RobloxMainWindow::sIsAppRunning = false;
+extern bool g_studioAvatarMode;	// RobloxView.cpp
 const QString RobloxMainWindow::NEW_PLACE_FILENAME = "ROBLOX_NEW_PLACE";
 
 bool RobloxMainWindow::preventActionCounterSending = false;
@@ -564,6 +565,9 @@ void RobloxMainWindow::parseCommandLineOptions(const QMap<QString, QString> argM
 	urlArg 			= argMap[SharedLauncher::AuthUrlArgument];
 	ticketArg 		= argMap[SharedLauncher::AuthTicketArgument];
     startEventArg   = argMap[SharedLauncher::StartEventArgument];
+
+	if (argMap["-avatar"] == "TRUE")
+		g_studioAvatarMode = true;
     readyEventArg   = argMap[SharedLauncher::ReadyEventArgument];
 	showEventArg    = argMap[SharedLauncher::ShowEventArgument];
 	scriptArg 		= argMap[SharedLauncher::ScriptArgument];

@@ -69,8 +69,6 @@ private:
 	
 	void insert(RBX::ContentId contentId, bool insertInto);
 	void insert(std::istream& stream, bool insertInto);
-	void insert(RBX::Instances& instances, bool insertInto);
-	void loadContent(RBX::ContentId contentId, RBX::Instances& instances, bool& hasError);
 	
 	void Close() { Q_EMIT closeEvent(); }
 	void Hide() { Q_EMIT hideEvent(); }

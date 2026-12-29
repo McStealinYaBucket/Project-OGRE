@@ -146,9 +146,26 @@ float Camera::CameraKeyMoveFactor = 1.5f;
 float Camera::CameraMouseWheelMoveFactor = 15.0f;
 float Camera::CameraShiftKeyMoveFactor = .2f;
 
+// FUNCTION: STUDIO 0x006ff1a0
 Camera::Camera()
+	: camInterpolation(CAM_INTERPOLATION_NONE)
+	, cameraFocus(CoordinateFrame(Vector3(0, 0, -5)))
+	, interpolationDuration(0.0f)
+	, interpolationTime(-1.0f)
+	, cameraType(FIXED_CAMERA)
+	, unk1a8(5000.0f)
+	, fieldOfView(defaultFieldOfView)
+	, roll(0.0f)
+	, panSpeed(0.0f)
+	, tiltSpeed(0.0f)
+	, cameraPanMode(CAMERAPANMODE_CLASSIC)
+	, imagePlaneDepth(1.0f / (2.0f * tanf(defaultFieldOfView * 0.5f)))
+	, lastHistoryPushTime(0.0)
 {
-	STUB(0x7d00022f);
+	setName("Camera");
+	CoordinateFrame c(Vector3(0, 20, 20));
+	c.lookAt(Vector3::zero());
+	cameraCoord = c;
 }
 
 // FUNCTION: PLAYER 0x006bbd50

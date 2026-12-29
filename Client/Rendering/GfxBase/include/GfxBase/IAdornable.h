@@ -72,7 +72,7 @@ namespace RBX {
 		int& indexFunc3dSorted() {return index3dSorted;}
 
 		IAdornableCollector* bucket;
-		float unk14;	// +0x14: 2013 zeroes it with movss (Model ctor PLAYER 0x006d46c8); makes the base 0x18 bytes. Name unknown.
+		float unk14;	// +0x14: depth for 3d sorting, set by calculateDepth. Name unknown.
 
 	protected:
 		// FUNCTION: PLAYER 0x00927cc0 FOLDED
@@ -89,24 +89,8 @@ namespace RBX {
 		IAdornable() : index2d(-1), index3d(-1), index3dSorted(-1), bucket(NULL), unk14(0.0f)
 		{}
 
-		// mac: 0x828E16: NULL-guarded (see header note).
-		// STUB: PLAYER 0x009ca750
-		// STUB: STUDIO 0x006c6c80
-		void shouldRenderSetDirty()
-		{
-			IAdornableCollector* c = bucket;
-			if (c != NULL)
-			{
-				// TODO: c->recomputeShouldRender(this) (collector unported).
-			}
-		}
-
-		// TODO: body (needs Camera depth math; unmapped, uncalled).
-		float calculateDepth(const Camera* camera) const
-		{
-			(void)camera;
-			return 0.0f;
-		}
+		void shouldRenderSetDirty();
+		void calculateDepth(const Camera* camera);
 
 		// FUNCTION: PLAYER 0x006ceaa0 FOLDED
 		// FUNCTION: STUDIO 0x00812790 FOLDED

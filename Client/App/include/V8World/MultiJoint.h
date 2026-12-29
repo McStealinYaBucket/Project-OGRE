@@ -25,13 +25,16 @@ namespace RBX {
 	// RotateJoint::surfaceTypeToJoint 0x00974d90 news 0xcc for a RotateJoint (no members of its own)
 	// and 0xd8 for RotatePJoint/RotateVJoint.
 	// SIZE 0xcc
+	class Connector;
+	class Point;
+
 	class MultiJoint : public Joint
 	{
 	public:
 		explicit MultiJoint(int maxConnectors)
 			: Joint()
 			, numConnector(0)
-			, maxConnector(maxConnectors)
+			, numBreakingConnectors(maxConnectors)
 		{
 			for (int i = 0; i < 4; ++i)
 				connector[i] = NULL;
@@ -41,7 +44,7 @@ namespace RBX {
 			int maxConnectors)
 			: Joint(p0, p1, c0, c1)
 			, numConnector(0)
-			, maxConnector(maxConnectors)
+			, numBreakingConnectors(maxConnectors)
 		{
 			for (int i = 0; i < 4; ++i)
 				connector[i] = NULL;
@@ -59,9 +62,9 @@ namespace RBX {
 
 	protected:
 		int numConnector;      // 0x94 (D2 0x009741c0 reads it; Mac +152)
-		undefined m_unk0x98[0xb8 - 0x98];  // Mac +156..+188, not yet identified
-		int maxConnector;      // 0xb8 (Mac +188)
-		void* connector[4];    // 0xbc (D2 0x009741c0: "connector[0] == NULL")
+		Point* point[8];       // 0x98 two per connector (removeFromKernel STUDIO 0x009bf530)
+		int numBreakingConnectors; // 0xb8 (Mac +188; isBroken STUDIO 0x009bf6b0)
+		Connector* connector[4]; // 0xbc (D2 0x009741c0: "connector[0] == NULL")
 	};
 
 	class RotateJoint : public MultiJoint

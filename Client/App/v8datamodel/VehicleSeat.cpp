@@ -210,8 +210,18 @@ void VehicleSeat::computeForce(bool throttling)
 // STUB: STUDIO 0x007a82a0
 bool VehicleSeat::stepUi(double distributedGameTime)
 {
-	STUB(0x7d00005d);
-	return bool();
+	loadMotorsAndHinges();
+
+	if ((throttle != 0 || steer != 0) && world)
+	{
+		for (int i = 0; i < hinges.size(); ++i)
+		{
+			RotateJoint* hinge = hinges[i];
+			world->ticklePrimitive(hinge->getPrimitive(0), true);
+			world->ticklePrimitive(hinge->getPrimitive(1), true);
+		}
+	}
+	return false;
 }
 
 
@@ -449,17 +459,16 @@ void VehicleSeat::setOccupant(Humanoid* value)
 namespace RBX {
 // STUB: PLAYER 0x008c98c0
 // STUB: STUDIO 0x007a6940
-bool VehicleSeat::getDisabled() const
+const bool& VehicleSeat::getDisabled() const
 {
-	STUB(0x7a6940);
-	return bool();
+	return Super::getDisabled();
 }
 
 // STUB: PLAYER 0x008cc330
 // STUB: STUDIO 0x007a9770
-void VehicleSeat::setDisabled(bool value)
+void VehicleSeat::setDisabled(const bool& value)
 {
-	STUB(0x7a9770);
+	Super::setDisabled(value);
 }
 
 //- int VehicleSeat::getThrottle() const

@@ -228,17 +228,7 @@ RBX::SystemAddress const RBX::Network::Player::getRemoteAddressAsRbxAddress()con
 }
 
 
-RBX::Motor6DJoint * RBX::Motor6D::getMotorJoint()
-{
-	STUB(0x7f250026);
-	return 0;
-}
 
-RBX::Motor6DJoint const * RBX::Motor6D::getMotorJoint()const
-{
-	STUB(0x7f250027);
-	return 0;
-}
 
 void RBX::Motor::applyPose(RBX::CachedPose const&)
 {

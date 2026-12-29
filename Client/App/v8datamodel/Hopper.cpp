@@ -375,9 +375,11 @@ void HopperBin::setLegacyTextureName(const std::string& value)
 ////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////
 
+// FUNCTION: STUDIO 0x007b0fa0
 Hopper::Hopper()
 {
-	STUB(0x7d0000a2);
+	yLocCode = Rect::BOTTOM;
+	xLocCode = Rect::CENTER;
 }
 
 bool Hopper::askSetParent(const Instance* instance) const

@@ -132,6 +132,7 @@ namespace RBX {
         rbx::signal<void(std::string, std::string, shared_ptr<const Reflection::ValueTable>)>  boundActionChangedSignal;
         rbx::signal<void(std::string, bool, shared_ptr<const Reflection::ValueTable>)> boundActionAddedSignal;
         rbx::signal<void(std::string, shared_ptr<const Reflection::ValueTable>)> boundActionRemovedSignal;
+        bool contextButtonEnabled;		// 0x78 (setContextButtonEnabled 0x00840cd0)
         
         rbx::signal<void(std::string)> getActionButtonSignal;
         rbx::signal<void(std::string, shared_ptr<Instance>)> actionButtonFoundSignal;
@@ -227,6 +228,8 @@ namespace RBX {
 		void setContextButtonEnabled(bool value);
 		void activateLocalTool();
 		void deactivateLocalTool();
+	private:
+		void setLocalToolActive(bool active);
 	};
     
 }

@@ -6,6 +6,8 @@
 #include "stdafx.h"
 
 #include "V8World/MultiJoint.h"
+#include "V8Kernel/Kernel.h"
+#include "V8Kernel/Connector.h"
 #include "decomp.h"
 
 namespace RBX {
@@ -46,14 +48,39 @@ namespace RBX {
 	// STUB: STUDIO 0x009bf530
 	void MultiJoint::removeFromKernel()
 	{
-		STUB(0x00974340);
+		RBXASSERT(this->inKernel());
+
+		for (int i = 0; i < numConnector; ++i)
+		{
+			RBXASSERT(connector[i]);
+			getKernel()->removeConnector(connector[i]);
+			delete connector[i];
+			getKernel()->deletePoint(point[2 * i]);
+			getKernel()->deletePoint(point[2 * i + 1]);
+			point[2 * i] = NULL;
+			point[2 * i + 1] = NULL;
+			connector[i] = NULL;
+		}
+		numConnector = 0;
+
+		Joint::removeFromKernel();
+
+		RBXASSERT(!this->inKernel());
 	}
 
 	// STUB: PLAYER 0x009744c0
 	// STUB: STUDIO 0x009bf6b0
 	bool MultiJoint::isBroken() const
 	{
-		STUB(0x009744c0);
+		RBXASSERT(numBreakingConnectors <= numConnector);
+		RBXASSERT(this->inKernel());
+
+		for (int i = 0; i < numBreakingConnectors; ++i)
+		{
+			RBXASSERT(connector[i]);
+			if (connector[i]->getBroken())
+				return true;
+		}
 		return false;
 	}
 

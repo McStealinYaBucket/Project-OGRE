@@ -10,7 +10,8 @@
 #include "V8DataModel/Selection.h"
 #include "Script/IScriptFilter.h"
 #include "V8Tree/Service.h"
-#include "Util/UIEvent.h"	
+#include "Util/UIEvent.h"
+#include "Gui/GuiEvent.h"	
 #include <vector>
 #include "V8DataModel/RunService.h"
 #include "util/Region3.h"
@@ -62,7 +63,7 @@ struct TouchPair
 std::size_t hash_value(const TouchPair& prop);
 
 class Workspace :  
-	public DescribedNonCreatable<Workspace, RootInstance, sWorkspace>,
+	public DescribedNonCreatable<Workspace, RootInstance, sWorkspace>, public GuiTarget,
 	public Service,
 	public VerbContainer,
 	public IMovingManager,
@@ -80,26 +81,11 @@ public:
     static bool showPartMovementPath;   // default to false
     static bool showActiveAnimationAsset;     // default to false
 
-	static Reflection::PropDescriptor<Workspace, bool> prop_StreamingEnabled;
-	bool getNetworkStreamingEnabled() const { return networkStreamingEnabled; }
-	void setNetworkStreamingEnabled(bool value);
 
-	static Reflection::PropDescriptor<Workspace, bool> prop_ExperimentalSolverEnabled;
-	static Reflection::PropDescriptor<Workspace, bool> prop_ExpSolverEnabled_Replicate;
-	static Reflection::PropDescriptor<Workspace, bool> prop_FilteringEnabled;
-	static Reflection::PropDescriptor<Workspace, bool> prop_allowThirdPartySales;
-	bool getExperimentalSolverEnabled() const { return experimentalSolverEnabled; }
-	void setExperimentalSolverEnabled(bool value);
 	bool experimentalSolverIsEnabled();  // getter for script accessibility
-	bool getExpSolverEnabled_Replicate() const { return expSolverEnabled_Replicate; }
-	void setExpSolverEnabled_Replicate(bool value);
 	static float gridSizeModifier;
 	float getFallenPartDestroyHeight() const;
 	void setFallenPartDestroyHeight(float value);
-	bool getNetworkFilteringEnabled() const { return networkFilteringEnabled; }
-	void setNetworkFilteringEnabled(bool value);
-	bool getAllowThirdPartySales() const { return allowThirdPartySales; }
-	void setAllowThirdPartySales(bool value);
 	// finds the top level Instance in the workspace (right below the workspace)
 	static Instance* findTopInstance(Instance* context);		
 	static Workspace* findWorkspace(Instance* context);
@@ -132,12 +118,11 @@ private:
 	bool									arrowCameraControls;
 	shared_ptr<MouseCommand>				currentCommand;		// current MouseCommand being used;
 	shared_ptr<MouseCommand>				stickyCommand;		// last sticky command - if setting to NULL, this will be used
-//- shared_ptr<RBX::InputObject>			idleMouseEvent;		// copy this for the idle uiEvent
+	UIEvent									idleMouseEvent;		// 0x1d0: copied for the idle event (STUDIO ctor 0x008357b0)
 	int										flySteps;			// used to accelerated cameraFly
 	bool									firstPersonCam;		// if true, local player is in first person, false otherwise
 	// UGLY place to put this, only here because other mouse code is here. Put in UserController?
 	bool									inRightMousePan;
-    bool                                    inMiddleMouseTrack;
 	bool									leftMouseDown;
 	// 3d adorns in studio
 	bool show3DGrid;
@@ -154,15 +139,8 @@ private:
 	double	statsXMLLoadTime;
 	double	statsJoinAllTime;
 	// used only on server, enables data to be gradually streamed to the client
-	bool networkStreamingEnabled;
-	bool experimentalSolverEnabled;
-	bool expSolverEnabled_Replicate;
-	bool networkFilteringEnabled; 
-    // disable 3rd party sales for this place
-	bool allowThirdPartySales; 
-	weak_ptr<SurfaceGui> lastSurfaceGUI; // used by SG to track certain cases of mouse uiEvent processing
+	bool networkStreamingEnabled;		// 0x248
 	void setRightMousePan();
-	void setMiddleMouseTrack();
     // Updates the player mouse (if one exists) with the current command.
     void updatePlayerMouseCommand();
 	void clearEmptiedModels(shared_ptr<Instance>& test);
@@ -171,9 +149,6 @@ public:
 	// Do this on any mouse up for now - not related to "command" structure;
 	void cancelRightMousePan();
 	bool getRightMousePan() const { return inRightMousePan; }
-	void cancelMiddleMouseTrack();
-	bool getMiddleMouseTrack() const { return inMiddleMouseTrack; }
-	rbx::signal<void(const TouchPair&)> stepTouch;	// called for each touch on a step
 	rbx::signal<void(shared_ptr<Camera>)> currentCameraChangedSignal;
     float renderingDistance;
 	void replenishCamera();
@@ -222,6 +197,7 @@ public:
 	boost::scoped_ptr<Profiling::CodeProfiler> profileDataModelStep;
 	boost::scoped_ptr<Profiling::CodeProfiler> profileWorkspaceStep;
 	boost::scoped_ptr<Profiling::CodeProfiler> profileWorkspaceAssemble;
+	void* unk268;		// 0x268: cleared by the ctor, not owned
 	Workspace(IDataState* dataState);
 	virtual ~Workspace();
 	World* getWorld() {return world.get();}

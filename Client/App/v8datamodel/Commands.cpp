@@ -1,17 +1,17 @@
-/* App/V8DataModel/Commands.cpp -- October 2013, partial: STUB bodies for the verbs
-   Game::setupDataModel builds (Commands.h), in address order, so their calls and vftable slots pair.
-   2013 asserts in this file sit at lines 116..1135; only CameraVerb::doIt is laid out to its line yet. */
-
+#include "V8DataModel/Item.h"	// Commands.cpp: partial; asserts at 2013 lines 116..1135, only CameraVerb::doIt laid out
 #include "stdafx.h"
-
+#include "Network/Players.h"
+namespace RBX { class Instance; namespace Network { class Server { public: static bool serverIsPresent(const Instance* context, bool testInDatamodel = true); }; } } FASTFLAG(DebugDisplayFPS)	// Server.h needs RakNet
 #include "Tool/ToolsArrow.h"
 #include "V8DataModel/Commands.h"
 #include "V8DataModel/DataModel.h"
 #include "V8DataModel/Workspace.h"
 #include "V8DataModel/Selection.h"
-
+#include "V8DataModel/ChangeHistoryService.h"
+#include "Util/SoundService.h"
+#include "Tool/MegaDragger.h"
 #include "decomp.h"
-
+#include "V8DataModel/GuiRoot.h"
 namespace RBX {
 
 	// The folded `ret 4` (PLAYER 0x00575d00).
@@ -1057,6 +1057,9 @@ namespace RBX {
 
 
 
+	Camera* CameraVerb::getCamera() { return workspace->getCamera(); }
+	const Camera* CameraVerb::getCamera() const { return workspace->getConstCamera(); }
+
 	// The asserts sit on their 2013 lines (PLAYER 1073, STUDIO 1066).
 	// FUNCTION: PLAYER 0x008565a0
 	// FUNCTION: STUDIO 0x00780bd0
@@ -1271,35 +1274,90 @@ namespace RBX {
 		AdvArrowToolBase::advManualJointType = DRAG::INFINITE_MANUAL_JOINT;
 	}
 
+	// Shared by the edit verbs: a client without the server may not change the place.
+	// STUB: PLAYER 0x00856010
+	__declspec(noinline) static void requireEdit(DataModel* dataModel)
+	{
+		if (Network::Players::clientIsPresent(dataModel) && !Network::Server::serverIsPresent(dataModel))
+			throw std::runtime_error("Insufficient permissions");
+	}
+
+	// STUB: PLAYER 0x00856e60
+	static void lockInstance(shared_ptr<Instance> instance)
+	{
+		PartInstance::setLocked(instance.get(), true);
+	}
+
+	// 2013 GuiItem keeps its visible flag at +0x88; our GuiItem layout does not declare it yet.
+	static inline bool& itemVisible(GuiItem* item)
+	{
+		return *reinterpret_cast<bool*>(reinterpret_cast<char*>(item) + 0x88);
+	}
+
+	// STUB: PLAYER 0x0085b120
+	__declspec(noinline) static void snapInstance(shared_ptr<Instance> instance)
+	{
+		STUB(0x0085b120);
+	}
+
+	// BoolPropertyVerb::doIt sets one bool property on everything selected.
+	struct SetBoolProperty
+	{
+		const Name* propertyName;
+		bool value;
+		SetBoolProperty(const Name* propertyName, bool value) : propertyName(propertyName), value(value) {}
+
+		// STUB: PLAYER 0x00857690
+		__declspec(noinline) void operator()(shared_ptr<Instance> instance) const
+		{
+			if (Reflection::PropertyDescriptor* descriptor = instance->findPropertyDescriptor(propertyName->toString().c_str()))
+			{
+				Reflection::Property property(*descriptor, instance.get());
+				if (property.getDescriptor().type == Reflection::Type::singleton<bool>() && property.getValue<bool>() != value)
+					property.setValue<bool>(value);
+			}
+		}
+	};
+
 	// STUB: PLAYER 0x00856e20
 	void SelectAllCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x00856e20);
+		FASTLOG(FLog::Verbs, "Gui:SelectAll");
+		requireEdit(dataModel);
+		dataModel->getWorkspace()->selectAllTopLevelRenderable();
 	}
 
 	// STUB: PLAYER 0x00856ee0
 	void EngineStatsCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x00856ee0);
+		FASTLOG(FLog::Verbs, "Gui:EngineStats");
+		dataModel->getWorkspace()->getCamera()->getCameraSubject()->onCameraWrapMouse();
 	}
 
 	// STUB: PLAYER 0x00856f20
 	void UnlockAllVerb::doIt(IDataState* dataState)
 	{
-		STUB(0x00856f20);
+		requireEdit(dataModel);
+		Workspace* workspace = dataModel->getWorkspace();
+		PartInstance::setLocked(workspace, false);
+		ChangeHistoryService::requestWaypoint(getName().toString().c_str(), workspace);
+		dataState->setDirty(true);
 	}
 
 	// Folds with UnlockAllVerb::doIt (PLAYER 0x00856f20).
 	void AllCanSelectCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x00856f20);
+		requireEdit(dataModel);
+		Workspace* workspace = dataModel->getWorkspace();
+		PartInstance::setLocked(workspace, false);
+		ChangeHistoryService::requestWaypoint(getName().toString().c_str(), workspace);
+		dataState->setDirty(true);
 	}
 
 	// STUB: PLAYER 0x00857010
 	G3D::Matrix3 TiltSelectionVerb::getRotationAxis()
 	{
-		STUB(0x00857010);
-		return G3D::Matrix3::identity();
+		return Math::matrixTiltQuadrant(Math::toYAxisQuadrant(workspace->getCamera()->coordinateFrame()));
 	}
 
 	// FUNCTION: PLAYER 0x00857430
@@ -1450,10 +1508,27 @@ namespace RBX {
 	{
 	}
 
+	// STUB: PLAYER 0x00856f80
+	void RotateAxisCommand::rotateAboutAxis(const G3D::Matrix3& rotMatrix, const std::vector<PVInstance*>& selectedInstances)
+	{
+		if (selectedInstances.size() > 0)
+		{
+			MegaDragger megaDragger(NULL, selectedInstances, workspace.get());
+			megaDragger.startDragging();
+			megaDragger.safeRotate(rotMatrix);
+			megaDragger.finishDragging();
+		}
+	}
+
 	// STUB: PLAYER 0x008593d0
 	void RotateAxisCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x008593d0);
+		FASTLOG(FLog::Verbs, "Gui:RotateAxis");
+		requireEdit(dataModel);
+		rotateAboutAxis(getRotationAxis(), ServiceProvider::create< FilteredSelection<PVInstance> >(dataModel)->items());
+		ServiceProvider::create<Soundscape::SoundService>(dataModel)->playStockSound(static_cast<SoundType>(4));
+		ChangeHistoryService::requestWaypoint(getName().toString().c_str(), dataModel);
+		dataState->setDirty(true);
 	}
 
 	// FUNCTION: PLAYER 0x00859480
@@ -1506,25 +1581,50 @@ namespace RBX {
 	// STUB: PLAYER 0x00859fd0
 	void StatsCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x00859fd0);
+		FASTLOG(FLog::Verbs, "Gui:Stats");
+		GuiRoot* guiRoot = dataModel->getGuiRoot();
+		GuiItem* hud1 = Instance::fastDynamicCast<GuiItem>(guiRoot->findFirstChildByName("StatsHud1"));
+		if (hud1)
+			itemVisible(hud1) = !hud1->isVisible();
+		GuiItem* hud2 = Instance::fastDynamicCast<GuiItem>(guiRoot->findFirstChildByName("StatsHud2"));
+		if (hud2)
+			itemVisible(hud2) = !hud2->isVisible();
 	}
 
 	// STUB: PLAYER 0x0085a1e0
 	void RenderStatsCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x0085a1e0);
+		FASTLOG(FLog::Verbs, "Gui:RenderStats");
+		GuiRoot* guiRoot = dataModel->getGuiRoot();
+		GuiItem* stats = Instance::fastDynamicCast<GuiItem>(guiRoot->findFirstChildByName("RenderStats"));
+		if (stats)
+		{
+			itemVisible(stats) = !stats->isVisible();
+			if (FFlag::DebugDisplayFPS)
+			{
+				GuiItem* fps = Instance::fastDynamicCast<GuiItem>(guiRoot->findFirstChildByName("FPS"));
+				if (fps)
+					itemVisible(fps) = !stats->isVisible();
+			}
+		}
 	}
 
 	// STUB: PLAYER 0x0085a490
 	void SummaryStatsCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x0085a490);
+		FASTLOG(FLog::Verbs, "Gui:SummaryStats");
+		GuiRoot* guiRoot = dataModel->getGuiRoot();
+		GuiItem* stats = Instance::fastDynamicCast<GuiItem>(guiRoot->findFirstChildByName("SummaryStats"));
+		itemVisible(stats) = !stats->isVisible();
 	}
 
 	// STUB: PLAYER 0x0085a6c0
 	void CustomStatsCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x0085a6c0);
+		FASTLOG(FLog::Verbs, "Gui:CustomStats");
+		GuiRoot* guiRoot = dataModel->getGuiRoot();
+		GuiItem* stats = Instance::fastDynamicCast<GuiItem>(guiRoot->findFirstChildByName("CustomStats"));
+		itemVisible(stats) = !stats->isVisible();
 	}
 
 	// STUB: PLAYER 0x0085a8f0
@@ -1578,7 +1678,10 @@ namespace RBX {
 	// STUB: PLAYER 0x0085bc60
 	void BoolPropertyVerb::doIt(IDataState* dataState)
 	{
-		STUB(0x0085bc60);
+		requireEdit(dataModel);
+		std::for_each(selection->begin(), selection->end(), SetBoolProperty(propertyName, !isChecked()));
+		ChangeHistoryService::requestWaypoint(propertyName->toString().c_str(), dataModel);
+		dataState->setDirty(true);
 	}
 
 	// STUB: PLAYER 0x0085bd10
@@ -1599,25 +1702,39 @@ namespace RBX {
 	// STUB: PLAYER 0x0085c180
 	void CanNotSelectCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x0085c180);
+		requireEdit(dataModel);
+		FilteredSelection<PVInstance>* parts = ServiceProvider::create< FilteredSelection<PVInstance> >(dataModel);
+		std::for_each(selection->begin(), selection->end(), &lockInstance);
+		parts->getSelection()->clearSelection();
+		ChangeHistoryService::requestWaypoint(getName().toString().c_str(), workspace.get());
+		dataState->setDirty(true);
 	}
 
 	// STUB: PLAYER 0x0085c270
 	void RunCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x0085c270);
+		FASTLOG(FLog::Verbs, "Gui:Run");
+		requireEdit(dataModel);
+		RBXASSERT(isEnabled());
+		runService->setRunState(RS_RUNNING);
 	}
 
 	// STUB: PLAYER 0x0085c320
 	void StopCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x0085c320);
+		FASTLOG(FLog::Verbs, "Gui:Stop");
+		requireEdit(dataModel);
+		RBXASSERT(isEnabled());
+		runService->setRunState(RS_PAUSED);
 	}
 
 	// STUB: PLAYER 0x0085c3f0
 	void ResetCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x0085c3f0);
+		FASTLOG(FLog::Verbs, "Gui:Reset");
+		requireEdit(dataModel);
+		RBXASSERT(isEnabled());
+		runService->setRunState(RS_STOPPED);
 	}
 
 	// FUNCTION: PLAYER 0x0085c480
@@ -1630,7 +1747,13 @@ namespace RBX {
 	// STUB: PLAYER 0x0085c530
 	void SnapSelectionVerb::doIt(IDataState* dataState)
 	{
-		STUB(0x0085c530);
+		FASTLOG(FLog::Verbs, "Gui:SnapSelection");
+		requireEdit(dataModel);
+		ServiceProvider::create<Selection>(dataModel);
+		std::for_each(selection->begin(), selection->end(), boost::bind(&snapInstance, _1));
+		ServiceProvider::create<Soundscape::SoundService>(dataModel)->playStockSound(static_cast<SoundType>(8));
+		ChangeHistoryService::requestWaypoint(getName().toString().c_str(), workspace.get());
+		dataState->setDirty(true);
 	}
 
 	// STUB: PLAYER 0x0085c6f0

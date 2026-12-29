@@ -39,7 +39,7 @@ const char* const sArcHandles = "ArcHandles";
 
 IMPLEMENT_EVENT_REPLICATOR(ArcHandles,event_MouseEnter,		"MouseEnter",		MouseEnter);
 IMPLEMENT_EVENT_REPLICATOR(ArcHandles,event_MouseLeave,		"MouseLeave",		MouseLeave);
-//- IMPLEMENT_EVENT_REPLICATOR(ArcHandles,event_MouseDrag,		"MouseDrag",		MouseDrag);
+IMPLEMENT_EVENT_REPLICATOR(ArcHandles,event_MouseDrag,		"MouseDrag",		MouseDrag);
 IMPLEMENT_EVENT_REPLICATOR(ArcHandles,event_MouseButton1Down,	"MouseButton1Down",	MouseButton1Down);
 IMPLEMENT_EVENT_REPLICATOR(ArcHandles,event_MouseButton1Up,	"MouseButton1Up",	MouseButton1Up);
 
@@ -80,7 +80,13 @@ int ArcHandles::getHandlesNormalIdMask() const
 // STUB: STUDIO 0x00956270
 void ArcHandles::setServerGuiObject()
 {
-	STUB(0x7d00000b);
+	Super::setServerGuiObject();
+
+	eventReplicatorMouseEnter.setListenerMode(!mouseEnterSignal.empty());
+	eventReplicatorMouseLeave.setListenerMode(!mouseLeaveSignal.empty());
+	eventReplicatorMouseDrag.setListenerMode(!mouseDragSignal.empty());
+	eventReplicatorMouseButton1Down.setListenerMode(!mouseButton1DownSignal.empty());
+	eventReplicatorMouseButton1Up.setListenerMode(!mouseButton1UpSignal.empty());
 }
 
 
@@ -88,7 +94,13 @@ void ArcHandles::setServerGuiObject()
 // STUB: STUDIO 0x00950490
 void ArcHandles::onPropertyChanged(const Reflection::PropertyDescriptor& descriptor)
 {
-	STUB(0x7d00000a);
+	Super::onPropertyChanged(descriptor);
+
+	eventReplicatorMouseEnter.onPropertyChanged(descriptor);
+	eventReplicatorMouseLeave.onPropertyChanged(descriptor);
+	eventReplicatorMouseDrag.onPropertyChanged(descriptor);
+	eventReplicatorMouseButton1Down.onPropertyChanged(descriptor);
+	eventReplicatorMouseButton1Up.onPropertyChanged(descriptor);
 }
 
 //- GuiResponse ArcHandles::process(const UIEvent& uiEvent)

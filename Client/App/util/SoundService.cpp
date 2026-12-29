@@ -6,6 +6,7 @@
 
 #include "Util/SoundService.h"
 #include "decomp.h"
+#include "Util/SoundChannel.h"
 
 namespace RBX {
 namespace Soundscape {
@@ -97,6 +98,8 @@ RBX::Soundscape::ReverbType SoundService::getAmbientReverb() const
 // STUB: STUDIO 0x00809240
 void SoundService::playStockSound(RBX::SoundType arg1)
 {
-	STUB(0x809240);
+	std::map<RBX::SoundType, shared_ptr<SoundChannel> >::iterator it = stockSounds.find(arg1);
+	if (it != stockSounds.end())
+		it->second->play();
 }
 }}

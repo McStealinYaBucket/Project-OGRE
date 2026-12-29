@@ -39,6 +39,15 @@ namespace Network {
 
 	extern const char* const sPlayer;
 
+	// Pointee of Player+0x12c: only the two members getDataComplexity and setDataComplexityLimit read are known.
+	struct PlayerDataStore
+	{
+		char m_unk0x0[0x14];
+		int complexity;      // 0x14
+		int complexityLimit; // 0x18
+		__declspec(noinline) void setComplexityLimit(int value) { complexityLimit = value; }
+	};
+
 	// SIZE 0x1d8
 	class Player
 		// 2013 RTTI: functionality 19 (RUNTIME, DescribedCreatable<...$0BD@...>).
@@ -95,7 +104,7 @@ namespace Network {
 		std::string m_unk0x10c;             // 0x10c
 		boost::scoped_ptr<undefined4> m_unk0x128; // 0x128 the dtor operator-deletes it and the ctor gives it an EH state
 			// (scoped_ptr of a trivially destructible type; pointee unproven)
-		shared_ptr<Instance> m_unk0x12c;    // 0x12c dtor releases +0x130; pointee type unproven
+		shared_ptr<PlayerDataStore> m_unk0x12c; // 0x12c dtor releases +0x130; see PlayerDataStore
 		std::list<boost::function<void()> > m_unk0x134; // 0x134 _Buynode 0x00694940, clear 0x005352c0
 		Time m_unk0x140;                    // 0x140 ctor Time::now<0> 0x009bb680
 		rbx::remote_signal<void(std::string, std::string, std::string)> scriptSecurityErrorSignal; // 0x148
@@ -228,7 +237,7 @@ namespace Network {
 		void setAccountAge_reflected(int arg1);
 		void kick();
 		RBX::ModelInstance* getDangerousCharacter() const;
-		void setCharacterAppearance(std::string value);
+		void setCharacterAppearance(const std::string& value);
 		void removeCharacterAppearanceScript();
 		void loadCharacterAppearanceScript(boost::shared_ptr<RBX::Instance> arg1);
 		float distanceFromCharacter(G3D::Vector3 arg1);

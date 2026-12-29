@@ -407,15 +407,25 @@ void Assembly::getConstAssemblyMotors(G3D::Array<const Joint*>& motors, bool non
 // STUB: STUDIO 0x008ce210
 void Assembly::gatherPrimitiveExternalEdges(Primitive* p)
 {
-	STUB(0x7d000080);
+	RBXASSERT(p->getAssembly() == this);
+
+	for (Edge* e = p->getFirstEdge(); e != NULL; e = p->getNextEdge(e))
+	{
+		Primitive* other = e->otherPrimitive(p);
+		if (other && other->getAssembly() != this)
+			edges.append(e);
+	}
 }
 
 // STUB: PLAYER 0x007b2500
 // STUB: STUDIO 0x008ce590
 const G3D::Array<Edge*>& Assembly::getAssemblyEdges()
 {
-	STUB(0x7d00007f);
-	static G3D::Array<Edge*> value; return value;
+	RBXASSERT(this->getCurrentStage()->getStageType() >= IStage::TREE_STAGE);
+
+	edges.resize(0, false);
+	visitPrimitives(boost::bind(&Assembly::gatherPrimitiveExternalEdges, this, _1));
+	return edges;
 }
 
 bool Assembly::computeIsGroundingPrimitive(const Primitive* p)

@@ -18,6 +18,9 @@ namespace RBX { namespace Scripting {
 	public:
 		DebuggerBreakpoint() {}
 
+	private:
+		int line;	// 0x64
+
 	public:
 		int getLine() const;
 	public:

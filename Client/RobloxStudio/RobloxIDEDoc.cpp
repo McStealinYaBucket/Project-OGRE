@@ -386,8 +386,8 @@ bool RobloxIDEDoc::open(RobloxMainWindow* pMainWindow, const QString& fileName)
 
 		if (RBX::UserInputService* userInputService = RBX::ServiceProvider::find<RBX::UserInputService>(m_pGame->getDataModel().get()))
 		{
-			userInputService->setKeyboardEnabled(true);
 			userInputService->setMouseEnabled(true);
+			userInputService->setKeyboardEnabled(true);
 		}
 
 		// The help dock shows itself the first time a place is opened.
@@ -1518,7 +1518,7 @@ void RobloxIDEDoc::setStatsEnabled(const QString& stats, bool enabled)
 
 // Binds the debugger to this place and reads its breakpoints. Behind a flag that is off in this build, so only
 // the test is here; the rest of 0x004cfa60 waits for DebuggerManager and DebuggerClientManager.
-// STUB: STUDIO 0x004cfa60
+// (0x004cfa60 has no marker: this empty body folds with every other empty function and takes their name.)
 void RobloxIDEDoc::initializeDebuggerData(const QString& fileName)
 {
 	if (!FFlag::LuaDebugger)

@@ -81,6 +81,7 @@ static const char* kPluginSettingsFileName = "settings.json";
 static const char* kIsChecked = "isChecked";
 static const char* kIsVisible = "isVisible";
 
+// STUB: STUDIO 0x0048e0d0
 RobloxPluginHost::RobloxPluginHost(QObject* pParent)
     : QObject(pParent),
       m_PluginsToolbar(NULL),
@@ -92,27 +93,20 @@ RobloxPluginHost::RobloxPluginHost(QObject* pParent)
     installEventFilter(this);
 }
 
+// STUB: STUDIO 0x0048e250
 RobloxPluginHost::~RobloxPluginHost()
 {
 }
 
+// STUB: STUDIO 0x0048e2f0
 void RobloxPluginHost::setNotifier(RBX::IHostNotifier *notifier)
 { 
     m_pNotifier = notifier; 
 }
 
+// STUB: STUDIO 0x0048e300
 void* RobloxPluginHost::createToolbar(const std::string& name)
 {
-	RobloxMainWindow& mainWindow = UpdateUIManager::Instance().getMainWindow();
-
-	if (mainWindow.isRibbonStyle())
-	{
-		if (name == TerrainToolbarName.toStdString())
-			return (void*)m_TerrainToolbarID;
-		else if (name == TransformToolbarName.toStdString())
-			return (void*)m_TransformToolbarID;
-	}
-
     int toolbarID = m_NextID++;
 
     QMetaObject::invokeMethod(
@@ -125,6 +119,7 @@ void* RobloxPluginHost::createToolbar(const std::string& name)
     return (void*)toolbarID;
 }
 
+// STUB: STUDIO 0x0048e3f0
 void* RobloxPluginHost::createButton(
     void*       tbId, 
     const std::string& text, 
@@ -132,17 +127,6 @@ void* RobloxPluginHost::createButton(
     const std::string& iconFilePath )
 {
     int toolbarID = (int)tbId;
-
-	RobloxMainWindow& mainWindow = UpdateUIManager::Instance().getMainWindow();
-
-	if (mainWindow.isRibbonStyle() && m_TextActionMap.contains(text.c_str()))
-	{
-		if (toolbarID == m_TerrainToolbarID)
-			return (void*)m_TextActionMap[text.c_str()];
-		else if(toolbarID == m_TransformToolbarID)
-			return (void*)m_TextActionMap[text.c_str()];
-	}
-
     int actionID = m_NextID++;
 
     QMetaObject::invokeMethod(
@@ -153,15 +137,23 @@ void* RobloxPluginHost::createButton(
         Q_ARG(int,actionID),
         Q_ARG(QString,text.c_str()),
         Q_ARG(QString,tooltip.c_str()),
-        Q_ARG(QString,QString::fromUtf8(iconFilePath.c_str())) );
+        Q_ARG(QString,iconFilePath.c_str()) );
 
     return (void*)actionID;
 }
 
+// STUB: STUDIO 0x0048e570
 void RobloxPluginHost::setButtonActive(void *bId, bool active)
 {
-	QMetaObject::invokeMethod(this, "onSetButtonActive", Qt::QueuedConnection,
-		Q_ARG(int, (int)(bId)), Q_ARG(bool, active));
+	int buttonID = (int)bId;
+	if ( !m_ActionMap.contains(buttonID) )
+	{
+		RBX::StandardOut::singleton()->printf(RBX::MESSAGE_WARNING,
+			"Plugin attempting to set active state for missing button ID - %i", buttonID);
+		return;
+	}
+
+	QMetaObject::invokeMethod(m_ActionMap[buttonID], "setChecked", Qt::QueuedConnection, Q_ARG(bool, active));
 }
 
 void RobloxPluginHost::setButtonIcon_deprecated(void* buttonId, const std::string& iconFilePath)
@@ -265,28 +257,22 @@ void RobloxPluginHost::setButtonIconInternal(int actionId, QImage image)
 	action->setIcon(icon);
 }
 
+// STUB: STUDIO 0x0048e690
 void RobloxPluginHost::hideToolbars(const std::vector<void*>& toolbars, bool hide)
 {
     RobloxMainWindow& main_window = UpdateUIManager::Instance().getMainWindow();
     if ( !hide && main_window.getBuildMode() == BM_BASIC )
         return;
 
-	if (toolbars.empty())
-		return;
-
-	QList<int> toolbarIds;
 	for ( size_t i = 0 ; i < toolbars.size( ); ++i )
-		toolbarIds.push_back((int)toolbars[i]);
-
-	QVariant toolbarsVariant;
-	toolbarsVariant.setValue(toolbarIds);
-
-	QMetaObject::invokeMethod(
-		this,
-		"onShowToolbars",
-		Qt::QueuedConnection,
-		Q_ARG(QVariant,toolbarsVariant),
-		Q_ARG(bool,!hide) );
+	{
+		QMetaObject::invokeMethod(
+			this,
+			"onShowToolbar",
+			Qt::QueuedConnection,
+			Q_ARG(int,(int)toolbars[i]),
+			Q_ARG(bool,!hide) );
+	}
 }
 
 void RobloxPluginHost::disableToolbars(const std::vector<void*>& toolbars, bool disable)
@@ -307,9 +293,18 @@ void RobloxPluginHost::disableToolbars(const std::vector<void*>& toolbars, bool 
     }
 }
 
+// STUB: STUDIO 0x0048e750
 void RobloxPluginHost::onShowToolbar(int toolbarID, bool show)
 {
-	STUB(0x7d000019);
+	if ( !m_ToolBarMap.contains(toolbarID) )
+	{
+		if ( show )
+			RBX::StandardOut::singleton()->printf(RBX::MESSAGE_WARNING,
+				"Plugin attempting to show toolbar that does not exist - %i", toolbarID);
+		return;
+	}
+
+	m_ToolBarMap[toolbarID]->setVisible(show);
 }
 
 void RobloxPluginHost::onShowToolbars(QVariant toolbarsVariant, bool show)
@@ -342,9 +337,24 @@ void RobloxPluginHost::onEnableToolbar(int toolbarID, bool enable)
 	STUB(0x7d000018);
 }
 
+// STUB: STUDIO 0x0048e850
 void RobloxPluginHost::deleteToolbars(const std::vector<void*>& toolbars)
 {
-	STUB(0x7d000017);
+	for ( size_t i = 0 ; i < toolbars.size( ); ++i )
+	{
+		int toolbarID = (int)toolbars[i];
+		if ( !m_ToolBarMap.contains(toolbarID) )
+		{
+			RBX::StandardOut::singleton()->printf(RBX::MESSAGE_WARNING,
+				"Plugin attempting to delete toolbar that does not exist - %i", toolbarID);
+			continue;
+		}
+
+		QToolBar* pToolBar = m_ToolBarMap.take(toolbarID);
+		removeActionsFromMap(pToolBar);
+
+		QMetaObject::invokeMethod(pToolBar, "deleteLater", Qt::QueuedConnection);
+	}
 }
 
 void RobloxPluginHost::setSetting(int assetId, const std::string& key,
@@ -378,20 +388,12 @@ bool RobloxPluginHost::getLoggedInUserId(int* userIdOut)
 	}
 }
 
+// STUB: STUDIO 0x0048ea80
 void RobloxPluginHost::handlePluginAction()
 {
     QAction* pAction = qobject_cast<QAction*>(sender());
     if ( !pAction )
         return;    
-
-	if (false && pAction->data().toInt() == m_ConvertToSmoothID)
-	{
-		QtUtilities::RBXMessageBox warning;
-		warning.setText("Cannot conver to smooth during Cloud Edit session");
-		warning.setStandardButtons(QMessageBox::Ok);
-		warning.exec();
-		return;
-	}
 
     // revert the Qt's checked status (it will be taken care by the script code by calling "setButtonActive"
     pAction->setChecked(!pAction->isChecked());
@@ -407,9 +409,20 @@ void RobloxPluginHost::handlePluginAction()
     UpdateUIManager::Instance().updateToolBars();
 }
 
+// STUB: STUDIO 0x0048eb70
 void RobloxPluginHost::onCreateToolbar(int toolbarID,QString name)
 {
-	STUB(0x7d000016);
+	RBXASSERT(!m_ToolBarMap.contains(toolbarID));
+
+	QToolBar* pToolbar = UpdateUIManager::Instance().getMainWindow().addToolBar(name);
+	RBXASSERT(pToolbar);
+
+	pToolbar->setObjectName("Toolbar" + name);
+	pToolbar->setIconSize(QSize(16, 16));
+	pToolbar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+	pToolbar->setVisible(false);
+
+	m_ToolBarMap[toolbarID] = pToolbar;
 }
 
 void RobloxPluginHost::uiAction(std::string uiActionName)
@@ -438,9 +451,33 @@ void RobloxPluginHost::onUIAction(QString uiActionName)
     }
 }
 
+// STUB: STUDIO 0x0048ed20
 void RobloxPluginHost::onCreateButton(int toolbarID,int actionID,QString text,QString tooltip,QString iconName)
 {
-	STUB(0x7d000015);
+	if ( !m_ToolBarMap.contains(toolbarID) )
+	{
+		RBX::StandardOut::singleton()->printf(RBX::MESSAGE_WARNING,
+			"Plugin attempting to add button to toolbar that does not exist - %i, %i", toolbarID, actionID);
+		return;
+	}
+
+	QToolBar* pToolbar = m_ToolBarMap[toolbarID];
+	QAction* pAction = pToolbar->addAction(text, this, SLOT(handlePluginAction()));
+	RBXASSERT(pAction);
+
+	if (!iconName.isEmpty())
+		pAction->setIcon(QIcon(iconName));
+
+	if (text.isEmpty())
+		pAction->setPriority(QAction::LowPriority);
+	else
+		pAction->setText(text);
+
+	pAction->setToolTip(tooltip);
+	pAction->setCheckable(true);
+	pAction->setData(actionID);
+
+	m_ActionMap[actionID] = pAction;
 }
 
 void RobloxPluginHost::onSetButtonActive(int buttonID, bool active)
@@ -460,6 +497,7 @@ void RobloxPluginHost::onSetButtonActive(int buttonID, bool active)
 	QTimer::singleShot(1, &UpdateUIManager::Instance(), SLOT(updateToolBars()));
 }
 
+// STUB: STUDIO 0x0048ef40
 bool RobloxPluginHost::event(QEvent* evt)
 {
     if ( evt->type() != PLUGIN_LOAD )
@@ -476,6 +514,7 @@ bool RobloxPluginHost::event(QEvent* evt)
     return true;
 }
 
+// STUB: STUDIO 0x0048ef90
 void RobloxPluginHost::loadPlugins(RBX::DataModel* dataModel)
 {
     if ( !dataModel )
@@ -499,6 +538,7 @@ void RobloxPluginHost::loadPluginsFromPath(RBX::DataModel* dataModel,const QStri
     UpdateUIManager::Instance().getMainWindow().pluginHost().loadPluginsInternal(dataModel,srcPath);
 }
 
+// STUB: STUDIO 0x0048f060
 void RobloxPluginHost::loadPluginsInternal(RBX::DataModel* dataModel,const QString& srcPath)
 {
     QDir srcDir(srcPath);    
@@ -519,6 +559,7 @@ void RobloxPluginHost::loadPluginsInternal(RBX::DataModel* dataModel,const QStri
     }
 }
 
+// STUB: STUDIO 0x0048f2f0
 void RobloxPluginHost::doLoadPlugin(RBX::DataModel* dataModel, QString filename)
 {
     boost::mutex::scoped_lock lock(RBX::PluginManager::singleton()->mutex);
@@ -590,6 +631,7 @@ QString RobloxPluginHost::builtInPluginPath()
     return RobloxSettings::getBuiltInPluginsFolder();
 }
 
+// STUB: STUDIO 0x0048f740
 QString RobloxPluginHost::userPluginPath()
 {
 	return AuthoringSettings::singleton().pluginsDir.absolutePath();

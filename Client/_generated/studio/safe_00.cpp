@@ -796,3 +796,27 @@ extern "C" __declspec(naked) void ogre_safe_198() { __asm { xor eax, eax } __asm
 extern "C" __declspec(naked) void ogre_safe_199() { __asm { xor eax, eax } __asm { ret 0 } }
 #pragma comment(linker, "/alternatename:_LZ4_decompress_safe=_ogre_safe_199")
 
+// public: static class RBX::ViewBase * __cdecl RBX::ViewBase::CreateView(enum RBX::CRenderSettings::GraphicsMode,struct RBX::OSContext *,class RBX::CRenderSettings *)
+extern "C" __declspec(naked) void ogre_safe_200() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?CreateView@ViewBase@RBX@@SAPAV12@W4GraphicsMode@CRenderSettings@2@PAUOSContext@2@PAV42@@Z=_ogre_safe_200")
+
+// public: double __thiscall RBX::FrameRateManager::GetFrameTimeAverage(void)
+extern "C" __declspec(naked) void ogre_safe_201() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?GetFrameTimeAverage@FrameRateManager@RBX@@QAENXZ=_ogre_safe_201")
+
+// public: static void __cdecl RBX::ViewBase::InitPluginModules(void)
+extern "C" __declspec(naked) void ogre_safe_202() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?InitPluginModules@ViewBase@RBX@@SAXXZ=_ogre_safe_202")
+
+// public: enum RBX::CRenderSettings::AntialiasingMode __thiscall RBX::FrameRateManager::getAntialiasingMode(void)
+extern "C" __declspec(naked) void ogre_safe_203() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?getAntialiasingMode@FrameRateManager@RBX@@QAE?AW4AntialiasingMode@CRenderSettings@2@XZ=_ogre_safe_203")
+
+// public: void __thiscall RBX::Mouse::setCommand(class RBX::MouseCommand *)
+extern "C" __declspec(naked) void ogre_safe_204() { __asm { xor eax, eax } __asm { ret 4 } }
+#pragma comment(linker, "/alternatename:?setCommand@Mouse@RBX@@QAEXPAVMouseCommand@2@@Z=_ogre_safe_204")
+
+// public: void __thiscall RBX::VideoControl::startRecording(class RBX::Soundscape::SoundService *)
+extern "C" __declspec(naked) void ogre_safe_205() { __asm { xor eax, eax } __asm { ret 4 } }
+#pragma comment(linker, "/alternatename:?startRecording@VideoControl@RBX@@QAEXPAVSoundService@Soundscape@2@@Z=_ogre_safe_205")
+

@@ -5,6 +5,9 @@
 
 #include "stdafx.h"
 
+// PhysicsSettings.AllowSleep (PhysicsSettings.cpp)
+extern bool gAllowSleep_unk0x00ef1b44;
+
 #include "V8World/SleepStage.h"
 #include "FastLog.h"
 DYNAMIC_FASTFLAG(PGSWakeOtherAssemblyForJoints)
@@ -1332,16 +1335,44 @@ bool SleepStage::edgeIsAwake(Edge* e)
 // STUB: STUDIO 0x00a04da0
 Sim::AssemblyState SleepStage::computeStateFromNeighbors(Assembly* assembly)
 {
-	STUB(0x7d00001a);
-	return Sim::AssemblyState();
+	if (!gAllowSleep_unk0x00ef1b44)
+		return Sim::AWAKE;
+
+	bool hasAwakeNeighbor = false;
+	const G3D::Array<Edge*>& edges = assembly->getAssemblyEdges();
+	for (int i = 0; i < edges.size(); ++i)
+	{
+		Edge* e = edges[i];
+		if (e->inOrDownstreamOfStage(this) && isAffecting(e))
+		{
+			Assembly* other = assembly->otherAssembly(e);
+			if (other->getAssemblyState() == Sim::AWAKE && other->inOrDownstreamOfStage(this))
+			{
+				hasAwakeNeighbor = true;
+				if (!other->preventNeighborSleep())
+					continue;
+				return Sim::AWAKE;
+			}
+		}
+	}
+	return hasAwakeNeighbor ? Sim::SLEEPING_CHECKING : Sim::SLEEPING_DEEPLY;
 }
 
 // STUB: PLAYER 0x008e6bd0
 // STUB: STUDIO 0x00a04ed0
 int SleepStage::getMetric(IWorldStage::MetricType metricType)
 {
-	STUB(0x7d000019);
-	return int();
+	switch (metricType)
+	{
+	case NUM_CONTACTSTAGE_CONTACTS:
+		return numContactsInStage;
+	case NUM_STEPPING_CONTACTS:
+		return steppingContacts[0].size() + steppingContacts[1].size();
+	case NUM_TOUCHING_CONTACTS:
+		return numContactsInKernel;
+	default:
+		return IWorldStage::getMetric(metricType);
+	}
 }
 }
 // --- end of 2016 members ---

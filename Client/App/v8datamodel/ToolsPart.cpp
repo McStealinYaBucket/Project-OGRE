@@ -3,6 +3,9 @@
 
 #include "stdafx.h"
 
+#include "V8DataModel/ToolsPart.h"
+#include "V8DataModel/PartInstance.h"
+
 
 namespace RBX {
 
@@ -23,3 +26,11 @@ namespace RBX {
 	const char* const sDropperTool = "Dropper";
 
 } // namespace RBX
+
+namespace RBX {
+// GLOBAL: STUDIO 0x00ee763c
+PartMaterial MaterialTool::material = PLASTIC_MATERIAL;
+// GLOBAL: STUDIO 0x00ee7640
+FillToolColor FillTool::color;
+FillToolColor::FillToolColor() : color(BrickColor(194)) {}
+}

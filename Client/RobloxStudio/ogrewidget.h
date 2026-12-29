@@ -15,6 +15,7 @@
 #include "RobloxView.h"
 
 class RobloxView;
+class QTimer;
 
 class QOgreWidget : public QWidget
 {
@@ -29,8 +30,6 @@ class QOgreWidget : public QWidget
 
 		bool hasApplicationFocus() { return m_hasApplicationFocus; }
 
-        bool luaTextBoxHasFocus() const { return m_luaTextBoxHasFocus; }
-        void setLuaTextBoxHasFocus(bool hasFocus) { m_luaTextBoxHasFocus = hasFocus; }
 
 	protected:
 		/*override*/bool eventFilter (QObject * watched, QEvent * evt);
@@ -74,19 +73,13 @@ class QOgreWidget : public QWidget
 
 		bool isValidDrag(QDragEnterEvent *evt);
 
-		//- void handleKeyEvent(QKeyEvent * evt,
-//- RBX::InputObject::UserInputType eventType,
-//- RBX::InputObject::UserInputState eventState,
-//- bool processed = false);
-	
+		QTimer*		m_pMouseMoveTimer;	// 0x14, runs checkForMouseMove while the mouse is inside
 		RobloxView	*m_pRobloxView;
 		int			m_bIgnoreEnterEvent;
 		bool		m_bIgnoreLeaveEvent;
 		bool		m_bUpdateInProgress;
 		bool		m_bMouseCommandInvoked;
 		bool		m_hasApplicationFocus;
-        bool        m_bRobloxViewInitialized;
-        bool        m_luaTextBoxHasFocus;
 
 		QPoint lastMovePoint;
 		RBX::ModCode lastMoveModCode;

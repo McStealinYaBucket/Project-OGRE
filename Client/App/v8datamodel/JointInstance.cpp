@@ -616,8 +616,6 @@ Rotate::Rotate()
 // STUB: PLAYER 0x007faee0
 // STUB: STUDIO 0x007a0cf0
 ////////////////////////////////////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////////////////////////////////////
-
 
 float DynamicRotate::getBaseAngle() const
 {
@@ -632,77 +630,60 @@ void DynamicRotate::setBaseAngle(float value)
 	rbx_static_cast<RotatePJoint*>(joint)->angle = value;
 }
 
-
 DynamicRotate::DynamicRotate()
 :DescribedNonCreatable<DynamicRotate, JointInstance, sDynamicRotate>()
 {
-	STUB(0x7d00002f);
-}
 
+}
 
 DynamicRotate::DynamicRotate(Joint* joint)
 	:DescribedNonCreatable<DynamicRotate, JointInstance, sDynamicRotate>(joint)
 {
-	STUB(0x7d00002e);
+
 }
-
-/////////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////////////////////////////////////////////////////////////
-
 // STUB: PLAYER 0x007fed70
 // STUB: STUDIO 0x007a4e20
 RotateP::RotateP(Joint* joint)
 	:DescribedCreatable<RotateP, DynamicRotate, sRotateP>(joint)
 {
-	STUB(0x7d00002d);
+	RBXASSERT(joint->getJointType() == Joint::ROTATE_P_JOINT);
 }
 
 // STUB: PLAYER 0x007fee80
 RotateP::RotateP()
 :DescribedCreatable<RotateP, DynamicRotate, sRotateP>(new RotatePJoint())
-{
-	STUB(0x7d00002c);
-}
-
-
-
+{}
 // STUB: PLAYER 0x007fef30
 // STUB: STUDIO 0x007a4ff0
 RotateV::RotateV(Joint* joint)
 	:DescribedCreatable<RotateV, DynamicRotate, sRotateV>(joint)
 {
-	STUB(0x7d00002b);
+	RBXASSERT(joint->getJointType() == Joint::ROTATE_V_JOINT);
 }
 
 // STUB: PLAYER 0x007ff050
 RotateV::RotateV()
 :DescribedCreatable<RotateV, DynamicRotate, sRotateV>(new RotateVJoint())
-{
-	STUB(0x7d00002a);
-}
-
+{}
 
 /////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////
-
 Motor::Motor(Joint* joint)
 	:DescribedCreatable<Motor, JointInstance, sMotor>(joint)
 {
-	STUB(0x7d000029);
 }
 
 // STUB: PLAYER 0x007fe570
 Motor::Motor()
 	:DescribedCreatable<Motor, JointInstance, sMotor>(new MotorJoint())
 {
-	STUB(0x7d000028);
+	this->setName("Motor");
 }
 
 // spectial protected constructor for Motor6D
 Motor::Motor(Joint* joint, int)
  	:DescribedCreatable<Motor, JointInstance, sMotor>(joint)
 {
-	STUB(0x7d000027);
 }
 
 

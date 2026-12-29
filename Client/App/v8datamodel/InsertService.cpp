@@ -287,28 +287,40 @@ void InsertService::backendApproveAssetVersionId(int arg1)
 // STUB: STUDIO 0x00875830
 void InsertService::getFreeModels(std::string arg1, int arg2, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
-	STUB(0x875830);
+	if (freeModelUrl.empty())
+		errorFunction("No freeModelUrl set");
+	else
+		dispatchRequest(RBX::format(freeModelUrl.c_str(), arg1.c_str(), arg2, 21), resumeFunction, errorFunction);
 }
 
 // STUB: PLAYER 0x007d9cd0
 // STUB: STUDIO 0x00875a70
 void InsertService::getFreeDecals(std::string arg1, int arg2, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
-	STUB(0x875a70);
+	if (freeDecalUrl.empty())
+		errorFunction("No freeDecalUrl set");
+	else
+		dispatchRequest(RBX::format(freeDecalUrl.c_str(), arg1.c_str(), arg2, 21), resumeFunction, errorFunction);
 }
 
 // STUB: PLAYER 0x007d9f10
 // STUB: STUDIO 0x00875cb0
 void InsertService::getBaseSets(boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
-	STUB(0x7f0000b3);
+	if (baseSetsUrl.empty())
+		errorFunction("No baseSetsUrl set");
+	else
+		dispatchRequest(baseSetsUrl, resumeFunction, errorFunction);
 }
 
 // STUB: PLAYER 0x007da0b0
 // STUB: STUDIO 0x00875e50
 void InsertService::getUserSets(int arg1, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
-	STUB(0x7f0000b4);
+	if (userSetsUrl.empty())
+		errorFunction("No userSetsUrl set");
+	else
+		dispatchRequest(RBX::format(userSetsUrl.c_str(), arg1), resumeFunction, errorFunction);
 }
 
 void InsertService::getBaseCategories(boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
@@ -330,7 +342,10 @@ void InsertService::setAdvancedResults(bool arg1, bool arg2)
 // STUB: STUDIO 0x00876060
 void InsertService::getCollection(int arg1, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
-	STUB(0x876060);
+	if (collectionUrl.empty())
+		errorFunction("No collectionUrl set");
+	else
+		dispatchRequest(RBX::format(collectionUrl.c_str(), arg1), resumeFunction, errorFunction);
 }
 
 void InsertService::loadAsset(int id, boost::function<void(boost::shared_ptr<RBX::Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction)
@@ -347,13 +362,13 @@ void InsertService::loadAsset_2013(int arg1, boost::function<void(boost::shared_
 // STUB: STUDIO 0x00873860
 void InsertService::loadAssetVersion(int id, boost::function<void(boost::shared_ptr<RBX::Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
-	STUB(0x873860);
+	privateLoadAsset(id, true, resumeFunction, errorFunction);
 }
 
 // STUB: STUDIO 0x008724d0
 void InsertService::insert_reflected(boost::shared_ptr<RBX::Instance> arg1)
 {
-	STUB(0x8724d0);
+	insert(arg1);
 }
 }
 
@@ -392,7 +407,17 @@ namespace RBX {
 // STUB: STUDIO 0x00875670
 void InsertService::dispatchRequest(const std::string& url, boost::function<void(shared_ptr<const Reflection::ValueArray>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
-	STUB(0x7d0001d3);
+	try
+	{
+		if (LuaWebService* webService = ServiceProvider::create<LuaWebService>(this))
+			webService->asyncRequest(url, 50.0f, resumeFunction, errorFunction);
+		else
+			errorFunction("Shutting down");
+	}
+	catch (...)
+	{
+		errorFunction("Error during dispatch");
+	}
 }
 
 void InsertService::insertResultsReady(std::string key, shared_ptr<Instance> container)

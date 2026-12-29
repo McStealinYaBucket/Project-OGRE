@@ -1357,8 +1357,7 @@ bool SoundChannel::getIsPlaying() const
 // STUB: STUDIO 0x008020e0
 bool SoundChannel::getIsPaused() const
 {
-	STUB(0x8020e0);
-	return bool();
+	return isPaused();
 }
 
 void SoundChannel::play_reflected()

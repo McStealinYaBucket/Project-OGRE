@@ -84,7 +84,7 @@ namespace RBX {
 namespace Reflection {
 }
 //- #endif
-//- bool Workspace::showWorldCoordinateFrame = false;
+bool Workspace::showWorldCoordinateFrame = false;
 bool Workspace::showHashGrid = false;
 bool Workspace::showEPhysicsOwners = false;
 bool Workspace::showEPhysicsRegions = false;
@@ -187,16 +187,43 @@ bool Workspace::contextInWorkspace(const Instance* context)
 
 
 
-Workspace::Workspace(IDataState* dataState)	 : VerbContainer(NULL)
+// FUNCTION: STUDIO 0x008357b0
+Workspace::Workspace(IDataState* dataState)
+	: Service(true)
+	, VerbContainer(NULL)
+	, adornableCollector(new IAdornableCollector())
+	, lastComputedWorldExtents(Vector3::zero(), Vector3::zero())
+	, lastComputedWorldExtentsTime(-std::numeric_limits<double>::max())
+	, dataState(dataState)
+	, arrowCameraControls(false)
+	, flySteps(0)
+	, firstPersonCam(false)
+	, inRightMousePan(false)
+	, leftMouseDown(false)
+	, show3DGrid(false)
+	, showAxisWidget(false)
+	, utilityCamera(Creatable<Instance>::create<Camera>())
+	, distributedGameTime(0.0)
+	, statsSyncHttpGetTime(0.0)
+	, statsXMLLoadTime(0.0)
+	, statsJoinAllTime(0.0)
+	, networkStreamingEnabled(false)
+	, renderingDistance(10000.0f)
+	, profileDataModelStep(new Profiling::CodeProfiler("DataModel Step"))
+	, profileWorkspaceStep(new Profiling::CodeProfiler("Workspace Step"))
+	, profileWorkspaceAssemble(new Profiling::CodeProfiler("Workspace Assemble"))
+	, unk268(NULL)
 {
-	STUB(0x7d000088);
+	RBXASSERT(dataState!=NULL);
+	setName("Workspace");
+	FASTLOG2(FLog::GuiTargetLifetime, "Workspace created: %p, GuiTarget pointer: %p", this, static_cast<GuiTarget*>(this));
 }
 
 // STUB: PLAYER 0x00711860
 // STUB: STUDIO 0x0082e710
 Workspace::~Workspace()
 {
-	FASTLOG1(FLog::GuiTargetLifetime, "Workspace destroyed: %p", this);
+	FASTLOG2(FLog::GuiTargetLifetime, "Workspace destroyed: %p, GuiTarget pointer: %p", this, static_cast<GuiTarget*>(this));
 }
 
 // we template this to avoid heavy code duplication, but still keep the functions fast (IgnoreType is currently either Instance or Instances)
@@ -350,27 +377,7 @@ namespace {
 }
 } // namespace
 
-void Workspace::setNetworkFilteringEnabled(bool value)
-{
-	if (value && Workspace::serverIsPresent(this))
-	{
-		static boost::once_flag flag = BOOST_ONCE_INIT;
-		boost::call_once(&sendNetworkFilteringStats, flag);
-	}
-	bool changed = networkFilteringEnabled != value;
-	networkFilteringEnabled = value;
 
-	
-	
-}
-
-void Workspace::setAllowThirdPartySales(bool value)
-{
-	bool changed = allowThirdPartySales != value;
-	allowThirdPartySales = value;
-
-	
-}
 
 // Slop - create camera here if we don't have one already
 //
@@ -1114,33 +1121,16 @@ void Workspace::requestFirstPersonCamera(bool firstPersonOn, bool cameraTransiti
 		userInput->centerCursor();
 		userInputService->setMouseWrapMode(UserInputService::WRAP_CENTER);
 	}
-	else if(RBX::GameBasicSettings::singleton().inHybridMode() && !inRightMousePan && !inMiddleMouseTrack)
+	else if(RBX::GameBasicSettings::singleton().inHybridMode() && !inRightMousePan)
 		userInputService->setMouseWrapMode(UserInputService::WRAP_HYBRID);
 	else 
 	{
-		if (!RBX::GameBasicSettings::singleton().inMousepanMode() && !inRightMousePan && !inMiddleMouseTrack)
+		if (!RBX::GameBasicSettings::singleton().inMousepanMode() && !inRightMousePan)
 			userInputService->setMouseWrapMode(UserInputService::WRAP_AUTO);
 	}
 }
 
-void Workspace::setMiddleMouseTrack()
-{	
-	if (this->getConstCamera()->getCameraType() != Camera::LOCKED_CAMERA)
-	{
-		inMiddleMouseTrack = true;
 
-		if(UserInputService* userInputService = ServiceProvider::find<UserInputService>(this))
-			userInputService->setMouseWrapMode(UserInputService::WRAP_CENTER);
-	}
-}
-
-void Workspace::cancelMiddleMouseTrack()
-{
-	inMiddleMouseTrack = false;
-	if(!firstPersonCam) // don't change this if we are current in first person (Still need to wrap the same)
-		if(UserInputService* userInputService = ServiceProvider::find<UserInputService>(this))
-			userInputService->setMouseWrapMode(UserInputService::WRAP_AUTO);
-}
 
 void Workspace::setRightMousePan()
 {	
@@ -1179,43 +1169,8 @@ GuiResponse Workspace::process(const UIEvent& uiEvent)
 	return GuiResponse();
 }
 
-void Workspace::setNetworkStreamingEnabled(bool value)
-{
-	bool changed = value != networkStreamingEnabled;
-	networkStreamingEnabled = value;
-	
-}
 
-void Workspace::setExperimentalSolverEnabled(bool value) 
-{ 
-	if (experimentalSolverEnabled != value)
-	{
-		experimentalSolverEnabled = value; 
-	}
 
-	if (expSolverEnabled_Replicate != experimentalSolverEnabled)
-	{
-		expSolverEnabled_Replicate = experimentalSolverEnabled;
-	}
-}
-
-void Workspace::setExpSolverEnabled_Replicate(bool value) 
-{ 
-	if (expSolverEnabled_Replicate != value)
-	{
-		expSolverEnabled_Replicate = value; 
-	}
-	if (experimentalSolverEnabled != expSolverEnabled_Replicate)
-	{
-		experimentalSolverEnabled = expSolverEnabled_Replicate; 
-	}
-
-	getWorld()->setUsingPGSSolver(expSolverEnabled_Replicate && false);
-	// Master switch used for turning on the PGS solver regardless of the Workspace toggle or code FFlag - for testing purposes
-	getWorld()->setUsingPGSSolver(getWorld()->getUsingPGSSolver() || false);
-
-	
-}
 
 
 

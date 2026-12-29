@@ -83,11 +83,10 @@ namespace RBX {
 		std::string getRobloxVersion() const
 		{
 			RBXASSERT(!robloxVersion.empty());
-			return robloxVersion;
+			return robloxVersion; } static std::string robloxProductName; std::string getRobloxProductName() const { RBXASSERT(!robloxProductName.empty()); return robloxProductName;
 		}
 
 	public:
-		std::string getRobloxProductName() const;
 		float getVertexShaderModel() const;
 		float getPixelShaderModel() const;
 		int getVideoMemory() const;
@@ -170,6 +169,10 @@ namespace RBX {
 // TEMPLATE: PLAYER 0x0065a840
 // TEMPLATE: STUDIO 0x00775190
 // ?getClassName@?$FactoryProduct@VDebugSettings@RBX@@VItem@GlobalAdvancedSettings@2@$E?sDebugSettings@2@3QBDBVInstance@2@@RBX@@UBEABVName@2@XZ
+
+// TEMPLATE: PLAYER 0x005abcb0
+// TEMPLATE: STUDIO 0x0060a7c0
+// ?getRobloxProductName@DebugSettings@RBX@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ
 
 // SYNTHETIC: PLAYER 0x0065fac0
 // SYNTHETIC: STUDIO 0x00778a40

@@ -4,6 +4,8 @@
 
 #include "V8Kernel/Constants.h"
 #include "Util/FastFlags.h"
+#include "Util/Math.h"
+#include "rbx/Debug.h"
 #include "decomp.h"
 
 namespace RBX {
@@ -99,8 +101,12 @@ namespace RBX {
 	// STUB: STUDIO 0x009a58f0
 	float Constants::getJointK(const G3D::Vector3& size, bool ball)
 	{
-		STUB(0x0084dc00);
-		return 0.0f;
+		G3D::Vector3 sorted = Math::sortVector3(size);
+		G3D::Vector3 clipped = sorted.max(G3D::Vector3(1.0f, 1.0f, 1.0f));
+		float multiplier = getJointKMultiplier(clipped, ball);
+		if (sorted.x < 1.0f)
+			multiplier *= sorted.x;
+		return (float)kernelStepsPerSec() * kernelStepsPerSec() * multiplier * 0.04616805f;
 	}
 } // namespace RBX
 // 2013 has these too (named by the iOS build; bodies start from the 2016 source).
@@ -149,8 +155,17 @@ float Constants::LEGO_JOINT_K() {
 // STUB: STUDIO 0x009a5260
 float Constants::getKmsMaxJointForce(float grid1, float grid2)		// kg*mm/s^2
 {
-	STUB(0x7d00000d);
-	return float();
+	RBXASSERT(std::abs(grid1 * 10.0f - Math::iRound(grid1 * 10.0f)) < 0.01f);
+	RBXASSERT(std::abs(grid2 * 10.0f - Math::iRound(grid2 * 10.0f)) < 0.01f);
+
+	int i1 = std::max(Math::iRound(grid1), 1);
+	int i2 = std::max(Math::iRound(grid2), 1);
+	int maxGrid = std::max(i1, i2);
+	int minGrid = std::min(i1, i2);
+
+	static const float jointForce[7] = { 0.0f, 1.098f, 2.134f, 2.427f, 3.191f, 4.571f, 4.681f };
+	float force = (maxGrid < 7) ? jointForce[maxGrid] : maxGrid * (1.0f / 7.0f) * 4.681f;
+	return force * 0.5f * minGrid * 7500.0f;
 }
 /*
 _____________________________________________________

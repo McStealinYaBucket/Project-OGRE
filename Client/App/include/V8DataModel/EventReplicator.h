@@ -173,6 +173,32 @@ namespace RBX {
 	};
 
 	template<class Parent, typename Signature>
+	class EventReplicatorImpl<3, Parent, Signature> : public EventReplicatorBase<Parent, Signature>
+	{
+	public:
+		EventReplicatorImpl(rbx::signal<void()>& connectionSignal,
+			Reflection::RemoteEventDesc<Parent, Signature>& remoteEvent,
+			Reflection::BoundProp<int>& connectionCount)
+			: EventReplicatorBase<Parent, Signature>(connectionSignal, remoteEvent, connectionCount)
+		{
+		}
+
+	protected:
+		void signalProducedIncremented(typename boost::function_traits<Signature>::arg1_type arg1,
+			typename boost::function_traits<Signature>::arg2_type arg2,
+			typename boost::function_traits<Signature>::arg3_type arg3)
+		{
+			this->remoteEvent.replicateEvent(this->instance, arg1, arg2, arg3);
+		}
+
+		/*implement*/ void connectSignalListener()
+		{
+			this->signalConnection = this->remoteEvent.getSignalPtr(this->instance)->connect(
+				boost::bind(&EventReplicatorImpl<3, Parent, Signature>::signalProducedIncremented, this, _1, _2, _3));
+		}
+	};
+
+	template<class Parent, typename Signature>
 	class EventReplicator : public EventReplicatorImpl<boost::function_traits<Signature>::arity, Parent, Signature>
 	{
 	public:

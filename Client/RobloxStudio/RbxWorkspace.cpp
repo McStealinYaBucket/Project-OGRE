@@ -40,6 +40,10 @@
 #include "v8xml/Serializer.h"
 #include "v8xml/SerializerBinary.h"
 #include "v8xml/WebParser.h"
+#include "v8xml/TextXmlParser.h"
+#include "v8xml/SerializerV2.h"
+#include "V8DataModel/RunService.h"
+#include "Network/Client.h"
 #include "Network/Players.h"
 #include "Network/api.h"
 #include "V8DataModel/Script.h"
@@ -142,6 +146,7 @@ bool RbxWorkspace::SaveUrl(const QString &saveUrl)
 	return bool();
 }
 
+// STUB: STUDIO 0x00425d40
 bool RbxWorkspace::Save()
 {
 	if (!AuthenticationHelper::Instance().verifyUserAndAuthenticate() || 
@@ -269,6 +274,7 @@ QString RbxWorkspace::GetStudioSessionID()
 	return QString("");
 }
 
+// STUB: STUDIO 0x00426500
 bool RbxWorkspace::Insert(const QString& urlQStr)
 {	
 	try
@@ -309,46 +315,68 @@ bool RbxWorkspace::Insert(const QString& urlQStr)
 // InsertInto:	TREE_VIEW, SUPPRESS_PROMPTS
 // Insert:      3D_VIEW, ALLOW_PROMPTS
 
+// STUB: STUDIO 0x00426880
 void RbxWorkspace::insert(std::istream& stream, bool insertInto)
-{
-	STUB(0x7d0000c0);
-}
-
-void RbxWorkspace::insert(RBX::Instances& instances, bool insertInto)
-{
-	STUB(0x7d0000bf);
-}
-
-
-void RbxWorkspace::insert(RBX::ContentId contentId, bool insertInto)
 {
 	if (!m_pDataModel)
 		throw std::runtime_error("Can't insert at this time");
 
-	// load instances in a different thread
-	bool hasError = false;
 	RBX::Instances instances;
-	UpdateUIManager::Instance().waitForLongProcess("Inserting...", 
-		boost::bind(&RbxWorkspace::loadContent, this, contentId, boost::ref(instances), boost::ref(hasError)));
-
-	if (hasError || instances.size() < 1)
 	{
-		RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, "Selected object cannot be inserted at this time.");
-		return;
+		TextXmlParser machine(stream.rdbuf());
+		std::auto_ptr<XmlElement> root = machine.parse();
+
+		SerializerV2 serializer;
+		serializer.loadInstancesFromText(root.get(), instances);
 	}
 
-	
+	{
+		RBX::DataModel::LegacyLock lock(m_pDataModel, RBX::DataModelJob::Write);
+		if (RBX::Network::Client::clientIsPresent(m_pDataModel))
+			return;
+	}
 
-	// now insert instances
-	insert(instances, insertInto);
+	RBX::PromptMode promptMode = RBX::SUPPRESS_PROMPTS;
+	if (!insertInto && instances.size() == 1 && RBX::Instance::fastDynamicCast<RBX::Tool>(instances[0].get()))
+	{
+		if (QMessageBox::question(&UpdateUIManager::Instance().getMainWindow(), "Insert Tool",
+			"Put this tool into the starter pack (otherwise drop into the 3d view)?",
+			QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes)
+			promptMode = RBX::PUT_TOOL_IN_STARTERPACK;
+	}
+
+	RBX::DataModel::LegacyLock lock(m_pDataModel, RBX::DataModelJob::Write);
+
+	shared_ptr<RBX::Workspace> spWorkspace = shared_from(m_pDataModel->getWorkspace());
+	if (!spWorkspace)
+		throw std::runtime_error("Can't insert at this time");
+
+	RBX::Selection* sel = RBX::ServiceProvider::create<RBX::Selection>(spWorkspace.get());
+
+	try
+	{
+		RBX::Instance* requestedParent = (insertInto && sel->size() == 1) ? sel->front().get() : spWorkspace.get();
+		spWorkspace->insertInstances(instances, requestedParent, insertInto ? RBX::INSERT_TO_TREE : RBX::INSERT_TO_3D_VIEW, promptMode);
+
+		if (RBX::shared_from(RBX::ServiceProvider::create<RBX::RunService>(m_pDataModel))->getRunState() == RBX::RS_STOPPED)
+			sel->setSelection(instances.begin(), instances.end());
+	}
+	catch (...)
+	{
+		std::for_each(instances.begin(), instances.end(), boost::bind(&RBX::Instance::setParent, _1, (RBX::Instance*) NULL));
+		throw;
+	}
 }
 
-void RbxWorkspace::loadContent(RBX::ContentId contentId, RBX::Instances& instances, bool& hasError)
+// STUB: STUDIO 0x00426ca0
+void RbxWorkspace::insert(RBX::ContentId contentId, bool insertInto)
 {
-	STUB(0x7d0000be);
+	std::auto_ptr<std::istream> stream = RBX::ServiceProvider::create<RBX::ContentProvider>(m_pDataModel)->getContent(contentId);
+	insert(*stream, insertInto);
 }
 
 #ifdef ENABLE_DRAG_DROP_TOOLBOX
+// STUB: STUDIO 0x00426d90
 bool RbxWorkspace::StartDrag(const QString& urlQStr)
 {
 	try
@@ -398,12 +426,19 @@ bool RbxWorkspace::OpenRecentFile(const QString &recentFileName)
 
 
 
+// STUB: STUDIO 0x00427050
 bool RbxWorkspace::OpenPicFolder()
 {
-	STUB(0x7d0000bd);
-	return bool();
+	QString path = RBX::FileSystem::getUserDirectory(true, RBX::DirPicture, NULL).c_str();
+	QDir dir(path);
+	if (!dir.exists())
+		dir.mkpath(path);
+
+	QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+	return true;
 }
 
+// STUB: STUDIO 0x00427150
 void RbxWorkspace::PostImage(bool doPost, int postSetting, const QString &fileName, const QString &seoStr)
 {
 	RBX::GameSettings::singleton().setPostImageSetting((RBX::GameSettings::UploadSetting)postSetting);
@@ -412,10 +447,16 @@ void RbxWorkspace::PostImage(bool doPost, int postSetting, const QString &fileNa
 }
 
 #ifdef Q_WS_WIN32
+// STUB: STUDIO 0x004271a0
 bool RbxWorkspace::OpenVideoFolder()
 {
-	STUB(0x7d0000bc);
-	return bool();
+	QString path = RBX::FileSystem::getUserDirectory(true, RBX::DirVideo, NULL).c_str();
+	QDir dir(path);
+	if (!dir.exists())
+		dir.mkpath(path);
+
+	QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+	return true;
 }
 
 void RbxWorkspace::UploadVideo(const QString &token, bool doPost, int postSetting, const QString &title) 

@@ -17,7 +17,6 @@ address,type,size,symbol
 005d7f50,library,7,?GetSchedulerProxy@SchedulerBase@details@Concurrency@@QBEPAUISchedulerProxy@3@XZ
 005d83d0,library,7,?GetSchedulerProxy@SchedulerBase@details@Concurrency@@QBEPAUISchedulerProxy@3@XZ_0
 00607c10,library,7,?GetDefaultDestination@UMSThreadVirtualProcessor@details@Concurrency@@UAEPAUIExecutionContext@3@XZ
-00607c20,library,7,?GetCompletionList@UMSSchedulerProxy@details@Concurrency@@QBEPAXXZ
 00607c80,library,7,?GetGroup@ScheduleGroupSegmentBase@details@Concurrency@@QBEPAVScheduleGroupBase@23@XZ
 0066cd10,library,15,??3@YAXPAX@Z_0
 006b03b0,library,101,??1filebuf@@UAE@XZ

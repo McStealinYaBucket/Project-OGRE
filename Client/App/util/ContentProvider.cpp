@@ -982,14 +982,14 @@ void ContentProvider::setAssetUrl(std::string arg1)
 // STUB: STUDIO 0x0078a6b0
 void ContentProvider::setThreadPool_reflected(int arg1)
 {
-	STUB(0x78a6b0);
+	contentCache->setThreadPool(arg1);
 }
 
 // STUB: PLAYER 0x00664080
 // STUB: STUDIO 0x0078e690
 void ContentProvider::setCacheSize_reflected(int arg1)
 {
-	STUB(0x78e690);
+	contentCache->setCacheSize(arg1);
 }
 
 // STUB: PLAYER 0x00666430
@@ -1003,9 +1003,7 @@ void ContentProvider::preloadContent(RBX::ContentId arg1)
 // STUB: STUDIO 0x0078a6c0
 int ContentProvider::getRequestQueueSize() const
 {
-	STUB(0x78a6c0);
-		return contentCache->getRequestQueueSize();
-
+	return contentCache->getRequestQueueSize();
 }
 }
 

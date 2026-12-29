@@ -7,6 +7,10 @@
 #include "V8DataModel/PhysicsSettings.h"
 #include "decomp.h"
 
+// Read by SleepStage::computeStateFromNeighbors.
+// GLOBAL: STUDIO 0x00ef1b44
+bool gAllowSleep_unk0x00ef1b44 = true;
+
 namespace RBX {
 	const char* const sPhysicsSettings = "PhysicsSettings";
 }
@@ -329,15 +333,18 @@ void PhysicsSettings::setShowSpanningTree(bool value)
 // STUB: STUDIO 0x009419d0
 bool PhysicsSettings::getAllowSleep() const
 {
-	STUB(0x9419d0);
-	return bool();
+	return gAllowSleep_unk0x00ef1b44;
 }
 
 // STUB: PLAYER 0x0085d270
 // STUB: STUDIO 0x00941d60
 void PhysicsSettings::setAllowSleep(bool value)
 {
-	STUB(0x941d60);
+	if (value != gAllowSleep_unk0x00ef1b44)
+	{
+		gAllowSleep_unk0x00ef1b44 = value;
+		raisePropertyChanged(prop_AllowSleep);
+	}
 }
 
 // STUB: PLAYER 0x0085cef0

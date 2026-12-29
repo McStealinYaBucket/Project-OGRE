@@ -79,6 +79,17 @@ namespace RBX {
 		}
 	}
 
+	// STUB: STUDIO 0x007d2610
+	void Lighting::setGlobalAmbient(const G3D::Color3& value)
+	{
+		if (globalAmbient != value)
+		{
+			globalAmbient = value;
+			raisePropertyChanged(desc_GlobalAmbient);
+			lightingChangedSignal(false);
+		}
+	}
+
 	// FUNCTION: PLAYER 0x00704fe0
 	// FUNCTION: STUDIO 0x007d0c30
 	void Lighting::setGlobalShadows(bool value)

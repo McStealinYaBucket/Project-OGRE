@@ -13,14 +13,7 @@
 #include "V8World/World.h"
 
 #include "decomp.h"
-
-
-// Reflection descriptors, from the 2013 initializers
 namespace RBX {
-}
-
-namespace RBX {
-
 Vector3 MouseCommand::ignoreVector3;
 bool MouseCommand::advArrowToolEnabled = false;//should be false by default
 
@@ -29,21 +22,29 @@ MouseCommand::MouseCommand(Workspace* workspace) :
 	capturedMouse(false),
 	rightMouseClickPart(),
 	lastHoverPart()
-{
-}
-
+{}
 MouseCommand::~MouseCommand()
-{
-}
+{}
+
 
 // STUB: PLAYER 0x0082d010
 // STUB: STUDIO 0x007caac0
 Instance* MouseCommand::getTopSelectable3d(PartInstance* part) const
 {
-	STUB(0x7d000041);
-	return 0;
-}
+	RBXASSERT(part);
 
+	if (!part->isSelectable3d())
+		return NULL;
+
+	Instance* top = part;
+	for (Instance* instance = part->getParent(); instance && instance != workspace; instance = instance->getParent())
+	{
+		Selectable* selectable = dynamic_cast<Selectable*>(instance);
+		if (selectable && selectable->isSelectable3d())
+			top = instance;
+	}
+	return top;
+}
 // STUB: PLAYER 0x0082d0c0
 // STUB: STUDIO 0x007cab70
 TextureId MouseCommand::getCursorId() const
@@ -56,7 +57,6 @@ TextureId MouseCommand::getCursorId() const
 	}
 	return ContentId::fromAssets(asset.c_str());
 }
-
 // STUB: PLAYER 0x0082d600
 // STUB: STUDIO 0x007cb090
 void MouseCommand::capture() 

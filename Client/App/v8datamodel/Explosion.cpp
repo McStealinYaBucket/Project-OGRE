@@ -55,9 +55,15 @@ EnumDesc<Explosion::ExplosionType>::EnumDesc()
 }
 
 
+// FUNCTION: STUDIO 0x007f5b00
 Explosion::Explosion()
+	: position(Vector3::zero())
+	, blastRadius(4.0f)
+	, blastPressure(500000.0f)
+	, explosionType(1)
 {
-	STUB(0x7d00020c);
+	setName("Explosion");
+	FASTLOG1(FLog::ISteppedLifetime, "Explosion created - %p", this);
 }
 
 // STUB: PLAYER 0x0091ad30
@@ -79,7 +85,11 @@ float Explosion::killMaxObjectRadius() const	{return blastRadius;}
 // STUB: STUDIO 0x007f2900
 void Explosion::setExplosionType(RBX::Explosion::ExplosionType value)
 {
-	STUB(0x7d000011);
+	if (explosionType != value)
+	{
+		explosionType = value;
+		raisePropertyChanged(prop_ExplosionType);
+	}
 }
 
 // FUNCTION: PLAYER 0x00919270

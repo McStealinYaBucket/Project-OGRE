@@ -135,16 +135,59 @@ NormalId Mouse::getTargetSurface() const
 	return surface.getNormalId();
 }
 
+// STUB: STUDIO 0x008ea230
 void Mouse::cacheInputObject(const UIEvent& uiEvent)
 {
-	STUB(0x7d0000ee);
+	lastEvent = uiEvent;
+	lastEvent.eventType = UIEvent::NO_EVENT;
 }
 
 // STUB: PLAYER 0x007ce430
 // STUB: STUDIO 0x008eaeb0
 void Mouse::update(const UIEvent& uiEvent)
 {
-	STUB(0x7d00003f);
+	if (!workspace)
+		return;
+
+	switch (uiEvent.eventType)
+	{
+	case UIEvent::MOUSE_MOVE:
+		cacheInputObject(uiEvent);
+		moveSignal();
+		break;
+	case UIEvent::MOUSE_IDLE:
+		cacheInputObject(uiEvent);
+		idleSignal();
+		break;
+	case UIEvent::MOUSE_LEFT_BUTTON_DOWN:
+		cacheInputObject(uiEvent);
+		button1DownSignal();
+		break;
+	case UIEvent::MOUSE_LEFT_BUTTON_UP:
+		cacheInputObject(uiEvent);
+		button1UpSignal();
+		break;
+	case UIEvent::MOUSE_RIGHT_BUTTON_DOWN:
+		cacheInputObject(uiEvent);
+		button2DownSignal();
+		break;
+	case UIEvent::MOUSE_RIGHT_BUTTON_UP:
+		cacheInputObject(uiEvent);
+		button2UpSignal();
+		break;
+	case UIEvent::MOUSE_WHEEL_FORWARD:
+		wheelForwardSignal();
+		break;
+	case UIEvent::MOUSE_WHEEL_BACKWARD:
+		wheelBackwardSignal();
+		break;
+	case UIEvent::KEY_DOWN:
+		keyDownSignal(std::string(1, static_cast<char>(uiEvent.key)));
+		break;
+	case UIEvent::KEY_UP:
+		keyUpSignal(std::string(1, static_cast<char>(uiEvent.key)));
+		break;
+	}
 }
 
 void Mouse::setWorkspace(Workspace* workspace)

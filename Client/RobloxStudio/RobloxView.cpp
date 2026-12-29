@@ -75,6 +75,12 @@
 #include "RobloxIDEDoc.h"
 
 #include "rbx/Profiler.h"
+#include "V8DataModel/OverlayDataModel.h"
+#include "V8DataModel/RootInstance.h"
+#include "Network/Client.h"
+#include "v8xml/TextXmlParser.h"
+#include "v8xml/SerializerV2.h"
+#include "rbx/TaskScheduler.h"
 
 LOGGROUP(HardwareMouse)
 LOGGROUP(TaskSchedulerTiming)
@@ -85,6 +91,23 @@ FASTFLAG(StudioSeparateActionByActivationMethod)
 FASTFLAG(StudioRecordToolboxInsert)
 
 FASTFLAGVARIABLE(DirectX11Enable, false)
+FASTFLAG(QtHardwareMouse)
+FASTFLAGVARIABLE(QtRightClickContextMenu, false)
+
+bool g_studioAvatarMode = false;	// STUDIO 0x00fa500b, set by the "-avatar" command line option
+
+// no rendering library is linked yet, so ViewBase's statics have no definition to call
+static volatile bool s_renderingLinked = false;
+
+// CRenderSettings' latched graphics mode (STUDIO 0x00f65698)
+static RBX::CRenderSettings::GraphicsMode s_latchedGraphicsMode = RBX::CRenderSettings::UnknownGraphicsMode;
+
+static inline RBX::CRenderSettings::GraphicsMode getLatchedGraphicsMode()
+{
+	if (s_latchedGraphicsMode == RBX::CRenderSettings::UnknownGraphicsMode)
+		s_latchedGraphicsMode = CRenderSettingsItem::singleton().getGraphicsMode();
+	return s_latchedGraphicsMode;
+}
 FASTFLAG(UserBetterInertialScrolling)
 
 FASTINTVARIABLE(StudioRightClickBuffer, 500)
@@ -93,70 +116,6 @@ FASTINTVARIABLE(StudioRightClickMax, 700)
 
 // should point to local file that is the default cursor for 3D window
 static std::string defaultMouseCursorPath = "Textures/advCursor-default.png";
-
-class RobloxView::RenderJobCyclic /*- : public RBX::BaseRenderJob */
-{
-	shared_ptr<RBX::DataModel> 					m_pDataModel;
-	RobloxView                                 *m_pRbxView;
-	QOgreWidget                                *m_pQOgreWidget;
-	bool									    viewUpdateRequested;
-	double									    m_timestamp;
-	bool										isBusySkipRender;
-
-public:
-	RBX::CEvent									updateView;
-	RBX::CEvent									viewUpdated;
-
-	//- RenderJobCyclic(RobloxView *pRbxView, shared_ptr<RBX::DataModel> pDataModel, QOgreWidget* pQOgreWidget)
-//- : RBX::BaseRenderJob( CRenderSettingsItem::singleton().getMinFrameRate(), CRenderSettingsItem::singleton().getMaxFrameRate(), pDataModel)
-//- , m_pRbxView(pRbxView)
-//- , m_pDataModel(pDataModel)
-//- , m_pQOgreWidget(pQOgreWidget)
-//- , viewUpdateRequested(false)
-//- , updateView(false)
-//- , viewUpdated(false)
-//- , isBusySkipRender(false)
-//- {
-//- STUB(0x7d000086);
-//- }
-
-	~RenderJobCyclic()
-	{
-	}
-
-	double getTimestamp() {
-		return m_timestamp;
-	}
-
-	void setIsBusySkipRender(bool value)
-	{
-		isBusySkipRender = value;
-	}
-
-	bool ogreWidgetHasFocus()
-	{
-		return m_pQOgreWidget->hasApplicationFocus();
-	}
-
-	bool tryJobAgain()
-	{
-	STUB(0x7d000085);
-	return bool();
-}
-
-	// Have to define to compile
-//- virtual RBX::Time::Interval sleepTime(const Stats&)
-//- {
-//- STUB(0x7d000084);
-//- return RBX::Time::Interval();
-//- }
-
-	//- virtual RBX::TaskScheduler::StepResult stepDataModelJob(const Stats&)
-//- {
-//- STUB(0x7d000083);
-//- return RBX::TaskScheduler::StepResult();
-//- }
-};
 
 //Job code has been taken from Client/Roblox/RobloxWnd.cpp
 class RobloxView::RenderRequestJob : public RBX::DataModelJob
@@ -324,23 +283,18 @@ public:
 
 static RBX::ViewBase* createGameWindow(QOgreWidget *pQtWrapperWindow);
 
-// Partial: the render request, render and wrap mouse jobs the constructor starts last (from 0x004f65bb) are not
+// Partial: the render request, render and wrap mouse jobs the constructor starts (from 0x004f65bb) are not
 // written, so nothing draws yet.
 // STUB: STUDIO 0x004f6320
 RobloxView::RobloxView(QOgreWidget *pQtWrapperWidget, boost::shared_ptr<RBX::Game> game)
 	: m_pDataModel(game->getDataModel())
+	, m_pOverlayDataModel(game->getOverlayDataModel())
 	, m_pMarshaller(NULL)
 	, m_pQtWrapperWidget(pQtWrapperWidget)
-	, m_bIgnoreCursorChange(false)
-	, m_rightClickContextAllowed(true)
-	, m_rightClickMenuPending(false)
-	, m_mouseCursorHidden(false)
 	, m_Width(0)
 	, m_Height(0)
 	, m_hoverOverLastTime(RBX::Time::nowFast())
 	, m_hoverOverAccum(0)
-	, m_DataModelHashNeeded(true)
-	, m_updateViewStepId(0)
 {
 	RBX::Log::current()->writeEntry(RBX::Log::Information, "		RobloxView::RobloxView - start");
 
@@ -361,13 +315,65 @@ RobloxView::RobloxView(QOgreWidget *pQtWrapperWidget, boost::shared_ptr<RBX::Gam
 
 	RBX::Log::current()->writeEntry(RBX::Log::Information, "			BindToWorkspace");
 	bindToWorkspace();
-}
-											 
-RobloxView::~RobloxView(void)
-{
-	STUB(0x7d00007b);
+
+	m_cursorIdChangedConnection = m_pUserInput->cursorIdChangedSignal.connect(boost::bind(&RobloxView::handleMouseCursorChange, this));
 }
 
+// STUB: STUDIO 0x004f69e0
+RobloxView::~RobloxView(void)
+{
+	if (m_renderStatsItem)
+	{
+		m_renderStatsItem->setParent(NULL);
+		m_renderStatsItem.reset();
+	}
+
+	if (m_frameRateManagerStatsItem)
+	{
+		m_frameRateManagerStatsItem->setParent(NULL);
+		m_frameRateManagerStatsItem.reset();
+	}
+
+	if (m_pRenderJob)
+	{
+		m_pRenderJob->viewUpdated.Set();
+		RBX::TaskScheduler::singleton().removeBlocking(m_pRenderJob, boost::bind(&RBX::FunctionMarshaller::ProcessMessages, m_pMarshaller));
+		m_pRenderJob.reset();
+	}
+
+	if (m_pRenderRequestJob)
+	{
+		RBX::TaskScheduler::singleton().removeBlocking(m_pRenderRequestJob, boost::bind(&RBX::FunctionMarshaller::ProcessMessages, m_pMarshaller));
+		m_pRenderRequestJob.reset();
+	}
+
+	if (m_pWrapMouseJob)
+	{
+		RBX::TaskScheduler::singleton().removeBlocking(m_pWrapMouseJob, boost::bind(&RBX::FunctionMarshaller::ProcessMessages, m_pMarshaller));
+		m_pWrapMouseJob.reset();
+	}
+
+	{
+		RBX::DataModel::LegacyLock lock(m_pDataModel, RBX::DataModelJob::Write);
+
+		RBX::ServiceProvider::create<RBX::ControllerService>(m_pDataModel.get())->setHardwareDevice(NULL);
+
+		if (m_pViewBase)	// NULL while no rendering library is linked
+			m_pViewBase->bindWorkspace(boost::shared_ptr<RBX::DataModel>());
+
+		m_cursorIdChangedConnection.disconnect();
+		m_pUserInput.reset();
+	}
+
+	if (m_pViewBase)	// NULL while no rendering library is linked
+		m_pViewBase->bindOverlayDataModel(boost::shared_ptr<RBX::OverlayDataModel>());
+
+	RBX::FunctionMarshaller::ReleaseWindow(m_pMarshaller);
+
+	m_pViewBase.reset();
+}
+
+// STUB: STUDIO 0x004f6f30
 void RobloxView::onEvent_playerAdded(shared_ptr<RBX::Instance> playerAdded)
 {
 	if( RBX::Network::Player* localPlayer = RBX::Network::Players::findLocalPlayer(m_pDataModel.get()) )
@@ -376,9 +382,34 @@ void RobloxView::onEvent_playerAdded(shared_ptr<RBX::Instance> playerAdded)
 				buildGui(true);
 }
 
+// STUB: STUDIO 0x004f7000
 void RobloxView::bindToWorkspace()
 {
-	STUB(0x7d00007a);
+	if (m_pOverlayDataModel)
+	{
+		RBXASSERT(m_pDataModel->currentThreadHasWriteLock() || m_pOverlayDataModel->currentThreadHasWriteLock());
+	}
+	else
+	{
+		RBXASSERT(m_pDataModel->currentThreadHasWriteLock());
+	}
+
+	if (m_pViewBase)	// NULL while no rendering library is linked
+	{
+		if (m_pOverlayDataModel)
+			m_pViewBase->bindOverlayDataModel(m_pOverlayDataModel);
+
+		m_pViewBase->bindWorkspace(m_pDataModel);
+		m_pViewBase->buildGui(g_studioAvatarMode);
+	}
+
+	if (!g_studioAvatarMode)
+	{
+		if (RBX::Network::Players* players = RBX::ServiceProvider::create<RBX::Network::Players>(m_pDataModel.get()))
+			players->onDemandWrite()->childAddedSignal.connect(boost::bind(&RobloxView::onEvent_playerAdded, this, _1));
+	}
+
+	RBX::ServiceProvider::create<RBX::ControllerService>(m_pDataModel.get())->setHardwareDevice(m_pUserInput.get());
 }
 
 void RobloxView::buildGui(bool buildInGameGui)
@@ -399,27 +430,61 @@ void RobloxView::setBounds(unsigned int width, unsigned int height)
 		m_pViewBase->onResize(width, height);
 }
 
-//- void RobloxView::handleMouse(RBX::InputObject::UserInputType event,
-//- RBX::InputObject::UserInputState state,
-//- int x, int y,
-//- RBX::ModCode modifiers)
-//- {
-//- STUB(0x7d000078);
-//- }
-
-//- void RobloxView::handleKey(RBX::InputObject::UserInputType event,
-//- RBX::InputObject::UserInputState state,
-//- RBX::KeyCode keyCode,
-//- RBX::ModCode modifiers,
-//- const char keyWithModifier,
-//- bool processed)
-//- {
-//- STUB(0x7d000077);
-//- }
-
-void RobloxView::handleFocus(bool focus)
+// STUB: STUDIO 0x004f7380
+void RobloxView::handleMouse(int eventType, int x, int y, int modifiers)
 {
-	STUB(0x7d000076);
+	if (!m_pUserInput)
+		return;
+
+	switch (eventType)
+	{
+	case MouseRightDown:
+		getCursorPos(&m_mousePressedPos);
+		m_rightMouseDragged = false;
+		m_rightMouseDown = true;
+		m_pQtWrapperWidget->setCursor(Qt::BlankCursor);
+		break;
+	case MouseRightUp:
+		m_rightMouseDown = false;
+		setCursorImage(m_pUserInput->getCurrentCursorId());
+		if (FFlag::QtRightClickContextMenu && (modifiers == 0 || modifiers == 0x100 || modifiers == 0x200) &&
+			!m_rightMouseDragged && !m_pUserInput->areEditModeMovementKeysDown() && !g_studioAvatarMode)
+		{
+			handleContextMenu(x, y);
+			return;
+		}
+		break;
+	case MouseMove:
+		{
+			G3D::Vector2 position(x, y);
+			G3D::Vector2 delta = position - m_previousCursorPos;
+			x = delta.x;
+			y = delta.y;
+			m_previousCursorPos = position;
+			m_rightMouseDragged = true;
+		}
+		break;
+	}
+
+	int messageType = 0;
+	switch (eventType)
+	{
+	case MouseRightDown:	messageType = 1; break;
+	case MouseRightUp:		messageType = 2; break;
+	case MouseLeftDown:		messageType = 3; break;
+	case MouseLeftUp:		messageType = 4; break;
+	case MouseMove:			messageType = 5; break;
+	case KeyDown:			messageType = 10; break;
+	case KeyUp:				messageType = 11; break;
+	}
+
+	m_pUserInput->PostUserInputMessage(messageType, MAKEXYLPARAM(x, y), modifiers);
+}
+
+void RobloxView::handleKey(int eventType, int keyCode, int modifiers)
+{
+	if (m_pUserInput)
+		m_pUserInput->PostUserInputMessage(eventType, modifiers, keyCode);
 }
 
 void RobloxView::resetKeyState()
@@ -438,123 +503,84 @@ void RobloxView::handleMouseInside(bool inside)
 		m_pUserInput->onMouseInside();
 		getCursorPos(&m_previousCursorPos);
 
-		// need to immediately set cursor to what the game has
-		m_bIgnoreCursorChange = false;
-		setCursorImage();
+		if (FFlag::QtHardwareMouse)
+		{
+			// need to immediately set cursor to what the game has
+			m_rightMouseDown = false;
+			setCursorImage(m_pUserInput->getCurrentCursorId());
+		}
 	}
 	else 
 	{
-		// should unload any cursors we added (Qt keeps a stack of cursor changes otherwise, also some platforms need this to properly set mouse icons)
-		m_pQtWrapperWidget->unsetCursor();
-		m_bIgnoreCursorChange = false;
+		if (FFlag::QtHardwareMouse)
+		{
+			m_pQtWrapperWidget->unsetCursor();
+			m_rightMouseDown = false;
+		}
 
 		m_pUserInput->onMouseLeave();
 	}
 }
 
-void RobloxView::handleTextBoxGainFocus()
-{
-    m_pQtWrapperWidget->setLuaTextBoxHasFocus(true);
-}
-
-void RobloxView::handleTextBoxReleaseFocus()
-{
-    m_pQtWrapperWidget->setLuaTextBoxHasFocus(false);
-}
-
-void RobloxView::handleMouseIconEnabledEvent(bool iconEnabled)
-{
-	m_mouseCursorHidden = !iconEnabled;
-
-	if (m_mouseCursorHidden)
-	{
-		m_pQtWrapperWidget->unsetCursor();
-		m_pQtWrapperWidget->setCursor(Qt::BlankCursor);
-	}
-	else
-	{
-		handleMouseCursorChange();
-	}
-}
-
+// STUB: STUDIO 0x004f7520
 void RobloxView::handleMouseCursorChange()
 {
-	if (!m_bIgnoreCursorChange && m_pUserInput)	
-		setCursorImage();
+	if (FFlag::QtHardwareMouse && !m_rightMouseDown && m_pUserInput)
+		setCursorImage(m_pUserInput->getCurrentCursorId());
 }
 
+// STUB: STUDIO 0x004f7560
 void RobloxView::handleScrollWheel(float delta, int x, int y)
 {
-	STUB(0x7d000075);
+	if (m_pUserInput)
+		m_pUserInput->PostUserInputMessage(delta > 0 ? 9 : 8, MAKEXYLPARAM(x, y), (unsigned int)delta);
 }
 
-shared_ptr<const RBX::Instances> RobloxView::handleDropOperation(const QString& url, int x, int y, bool &mouseCommandInvoked)
+// STUB: STUDIO 0x004f75d0
+void RobloxView::handleDropOperation(const QString& url, bool &mouseCommandInvoked)
 {
-	if (!m_pDataModel)
+	if (!m_pDataModel || RBX::Network::Client::clientIsPresent(m_pDataModel.get()))
 		throw std::runtime_error("Can't insert at this time");
 
-	shared_ptr<RBX::Instances> instances(new RBX::Instances());
-	
 	try
 	{
-		RBX::ContentProvider* cp = NULL;
-		{
-			RBX::DataModel::LegacyLock lock(m_pDataModel, RBX::DataModelJob::Write);
-			cp = m_pDataModel.get()->create<RBX::ContentProvider>();
-		}
-
-		RBXASSERT(cp);
-
-		// load instances in a different thread
-		bool hasError = false;
-
-		RBX::ContentId contentId(url.toStdString());
-
-		UpdateUIManager::Instance().waitForLongProcess("Inserting...", 
-			boost::bind(&RobloxView::loadContent, this, shared_from(cp), contentId, 
-			boost::ref(*instances), boost::ref(hasError)));
-
-		
-
-		if (hasError || instances->size() < 1)
-			throw std::runtime_error("Dragged object cannot be inserted.");
-
 		RBX::DataModel::LegacyLock lock(m_pDataModel, RBX::DataModelJob::Write);
-		RBX::LuaSourceContainer::blockingLoadLinkedScriptsForInstances(cp, *instances);
 
-        if (FFlag::GoogleAnalyticsTrackingEnabled)
-        {
-            // Get the assetID from the url and use it as the event label.
-            QStringList urlSplit = url.split("?id=");
-            if (!urlSplit.empty())
-            {
-                QString assetID = urlSplit.last();
-				RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_ACTION, "Insert", assetID.toStdString().c_str());
-            }
-        }
+		std::auto_ptr<std::istream> content = RBX::ServiceProvider::create<RBX::ContentProvider>(m_pDataModel.get())->getContent(RBX::ContentId(url.toStdString()));
 
-		RBX::InsertMode insertMode = RBX::INSERT_TO_3D_VIEW;
-		if ((instances->size() == 1) && RBX::Instance::fastSharedDynamicCast<RBX::Decal>(instances->at(0)))
+		RBX::Instances instances;
 		{
-			RBX::Selection* sel = RBX::ServiceProvider::create<RBX::Selection>(m_pDataModel->getWorkspace());
-			if ((sel->size() == 1) && RBX::Instance::fastSharedDynamicCast<RBX::PartInstance>(sel->front()))
-				insertMode = RBX::INSERT_TO_TREE;
+			TextXmlParser machine(content->rdbuf());
+			std::auto_ptr<XmlElement> root = machine.parse();
+
+			SerializerV2 serializer;
+			serializer.loadInstancesFromText(root.get(), instances);
 		}
 
-		insertInstances(x, y, *instances, mouseCommandInvoked, insertMode);
+		if (FFlag::GoogleAnalyticsTrackingEnabled)
+		{
+			// Get the assetID from the url and use it as the event label.
+			QStringList urlSplit = url.split("?id=");
+			if (!urlSplit.empty())
+			{
+				QString assetID = urlSplit.last();
+				RBX::RobloxGoogleAnalytics::trackEvent(GA_CATEGORY_ACTION, "Insert", assetID.toStdString().c_str());
+			}
+		}
+
+		insertInstances(instances, mouseCommandInvoked);
 	}
 	// Catch any invalid asset url being dragged into Roblox Ogre Widget, this can come from different application
 	catch (std::exception const& e) 
 	{
 		RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, e.what());
 	}
-
-	return instances;
 }
 
-void RobloxView::handleDropOperation(boost::shared_ptr<RBX::Instance> pInstanceToInsert, int x,  int y, bool &mouseCommandInvoked)
+// STUB: STUDIO 0x004f78f0
+void RobloxView::handleDropOperation(boost::shared_ptr<RBX::Instance> pInstanceToInsert, bool &mouseCommandInvoked)
 {
-	if (!m_pDataModel || !pInstanceToInsert)
+	if (!m_pDataModel || !pInstanceToInsert || RBX::Network::Client::clientIsPresent(m_pDataModel.get()))
 		return;
 	
 	try
@@ -566,10 +592,7 @@ void RobloxView::handleDropOperation(boost::shared_ptr<RBX::Instance> pInstanceT
 		RBX::Instances instances;
 		instances.push_back(pClonedObjectToInsert);
 
-		RBX::InsertMode insertMode = RBX::INSERT_TO_3D_VIEW;
-		if (RBX::Instance::fastDynamicCast<RBX::Decal>(pClonedObjectToInsert.get()) != NULL)
-			insertMode = RBX::INSERT_TO_TREE;
-		insertInstances(x, y, instances, mouseCommandInvoked, insertMode);
+		insertInstances(instances, mouseCommandInvoked);
 	}
 	
 	catch (std::exception const& e) 
@@ -578,6 +601,7 @@ void RobloxView::handleDropOperation(boost::shared_ptr<RBX::Instance> pInstanceT
 	}
 }
 
+// STUB: STUDIO 0x004f7a50
 void RobloxView::cancelDropOperation(bool resetMouseCommand)
 {
 	RBX::DataModel::LegacyLock lock(m_pDataModel, RBX::DataModelJob::Write);
@@ -597,14 +621,23 @@ void RobloxView::cancelDropOperation(bool resetMouseCommand)
 	}
 }
 
-void RobloxView::insertInstances(int x, int y, const RBX::Instances &instances, bool &mouseCommandInvoked, RBX::InsertMode insertMode)
+// STUB: STUDIO 0x004f7b80
+void RobloxView::insertInstances(const RBX::Instances &instances, bool &mouseCommandInvoked)
 {
-	STUB(0x7d0000f6);
-}
+	RBX::DataModel::LegacyLock lock(m_pDataModel, RBX::DataModelJob::Write);
 
-void RobloxView::loadContent(boost::shared_ptr<RBX::ContentProvider> cp, RBX::ContentId contentId, RBX::Instances& instances, bool& hasError)
-{
-	STUB(0x7d0000f5);
+	m_DraggedItems.clear();
+	mouseCommandInvoked = false;
+
+	RBX::Instances remaining;
+	m_pDataModel->getWorkspace()->insertInstances(instances, m_pDataModel->getWorkspace(), RBX::INSERT_TO_3D_VIEW,
+		RBX::SUPPRESS_PROMPTS, NULL, &remaining);
+
+	if (!remaining.empty())
+		mouseCommandInvoked = m_pDataModel->getWorkspace()->startPartDropDrag(remaining);
+
+	for (size_t i = 0; i < instances.size(); ++i)
+		m_DraggedItems.push_back(instances[i]);
 }
 
 void RobloxView::processWrapMouse()
@@ -612,6 +645,7 @@ void RobloxView::processWrapMouse()
 	STUB(0x7d0000f4);
 }
 
+// STUB: STUDIO 0x004f7d20
 void RobloxView::getCursorPos(G3D::Vector2 *pPos)
 {
 	if (!m_pQtWrapperWidget || !pPos)
@@ -626,6 +660,7 @@ void RobloxView::getCursorPos(G3D::Vector2 *pPos)
 	pPos->y = localPos.y();
 }
 
+// STUB: STUDIO 0x004f7d60
 void RobloxView::setDefaultCursorImage()
 {
     if ( !RBX::MouseCommand::isAdvArrowToolEnabled() )
@@ -637,6 +672,7 @@ void RobloxView::setDefaultCursorImage()
 	m_pQtWrapperWidget->setCursor(Qt::ArrowCursor);
 }
 
+// STUB: STUDIO 0x004f7e00
 bool RobloxView::setCursorImageInternal_deprecated(const std::string fileName)
 {
     if ( !RBX::MouseCommand::isAdvArrowToolEnabled() )
@@ -659,49 +695,17 @@ bool RobloxView::setCursorImageInternal_deprecated(const std::string fileName)
 	return !pix.isNull();
 }
 
-bool RobloxView::setCursorImageInternal(const RBX::ContentId& contentId, shared_ptr<const std::string> imageContent)
-{
-	if ( !RBX::MouseCommand::isAdvArrowToolEnabled() )
-    {
-        m_pQtWrapperWidget->setCursor(Qt::BlankCursor);
-        return true;
-    }
-     
-	QString qs = contentId.toString().c_str();
-	QPixmap pix;
-    if ( !QPixmapCache::find(qs,&pix) )
-    {
-		QImage image;
-		image.loadFromData((uchar*)imageContent->c_str(), imageContent->size());
-		pix = QPixmap::fromImage(image);
-		QPixmapCache::insert(qs, pix);
-    }
-
-	if(!pix.isNull()) // we have a valid image file, lets set the cursor
-		m_pQtWrapperWidget->setCursor(QCursor(pix));
-
-	return !pix.isNull();
-}
-
-void RobloxView::setCursorImage(bool forceShowCursor)
+// STUB: STUDIO 0x004f7fa0
+void RobloxView::setCursorImage(RBX::ContentId cursorContent)
 {
 	if (!m_pQtWrapperWidget)
 		return;
-
-	if (m_mouseCursorHidden && !forceShowCursor)
-	{
-		m_pQtWrapperWidget->setCursor(Qt::BlankCursor);
-		return;
-	}
-
-	RBX::ContentId cursorContent = m_pUserInput->getCurrentCursorId();
 
 	if (cursorContent.toString().empty())
 	{
 		if (RBX::Network::Players::findLocalPlayer(m_pDataModel.get()) != NULL)
 		{
-			RBX::ToolMouseCommand* pToolMouseCommand = dynamic_cast<RBX::ToolMouseCommand*>(m_pDataModel->getWorkspace()->getCurrentMouseCommand());
-			if (pToolMouseCommand != NULL)
+			if (dynamic_cast<RBX::ToolMouseCommand*>(m_pDataModel->getWorkspace()->getCurrentMouseCommand()))
 				cursorContent = RBX::ContentId::fromAssets("Textures/ArrowCursor.png");
 		}
 		else
@@ -711,54 +715,35 @@ void RobloxView::setCursorImage(bool forceShowCursor)
 		}
 	}
 
-	bool cursorIsSet = false;
-
 	// first, unload our current cursor (we are guaranteed to set this later)
 	m_pQtWrapperWidget->unsetCursor();
 
 	// If we want the default cursor just set with Qt arrow cursor...
-	if (!cursorContent.toString().compare("rbxasset://" + defaultMouseCursorPath))
+	if (cursorContent.toString().compare("rbxasset://" + defaultMouseCursorPath) && m_pDataModel)
 	{
-		setDefaultCursorImage();
-		cursorIsSet = true;
-	}
-	else
-	{
-		if (m_pDataModel)
+		QImage image;
+		std::string fileName;
+		try
 		{
-			if (RBX::DataModel* dm = m_pDataModel.get())
-			{
-				shared_ptr<const std::string> imageContent;
-				try
-				{
-					imageContent = RBX::ServiceProvider::create<RBX::ContentProvider>(dm)->requestContentString(
-						cursorContent, RBX::ContentProvider::PRIORITY_MFC);
-				}
-				catch (const std::exception& e)
-				{
-					FASTLOG2(FLog::HardwareMouse, "RobloxView::setCursorImage failed to load cursorContent %s because %s", cursorContent.c_str(), e.what());
+			fileName = RBX::ServiceProvider::create<RBX::ContentProvider>(m_pDataModel.get())->getFile(cursorContent);
 
-					// cursor load failed (either from web or local asset)
-					// make sure we still set cursor to something
-					setDefaultCursorImage();
-					return;
-				}
+			if (!setCursorImageInternal_deprecated(fileName))
+				setDefaultCursorImage();
+		}
+		catch (const std::exception& e)
+		{
+			FASTLOG2(FLog::HardwareMouse, "RobloxView::setCursorImage failed to load cursorContent %s because %s", cursorContent.c_str(), e.what());
 
-				if (!imageContent || imageContent->empty() ||
-					!setCursorImageInternal(cursorContent, imageContent))
-				{
-					setDefaultCursorImage();
-				}
-	
-				cursorIsSet = true;
-			}
+			// cursor load failed (either from web or local asset)
+			// make sure we still set cursor to something
+			setDefaultCursorImage();
 		}
 	}
-
-	if (!cursorIsSet)
+	else
 		setDefaultCursorImage();
 }
 
+// STUB: STUDIO 0x004f81e0
 void RobloxView::setCursorPos(G3D::Vector2 *pPos, bool isLMB, bool force, bool updatePos)
 {
 	if (!m_pQtWrapperWidget || !pPos || !isValidCursorPos(pPos, isLMB, force))
@@ -784,6 +769,7 @@ bool RobloxView::hasApplicationFocus()
 	return false;
 }
 
+// STUB: STUDIO 0x004f8250
 bool RobloxView::isValidCursorPos(G3D::Vector2 *pPos, bool isLMB, bool force)
 {
 	if (force)
@@ -800,10 +786,8 @@ bool RobloxView::isValidCursorPos(G3D::Vector2 *pPos, bool isLMB, bool force)
 
 void RobloxView::requestUpdateView()
 { 
-	if (m_pRenderRequestJob && !(RbxViewCyclicFlagsEnabled()))
-	{
-		m_pRenderRequestJob->wake(); 
-}
+	if (m_pRenderRequestJob)
+		m_pRenderRequestJob->wake();
 }
 
 void RobloxView::doRender(const double timeStamp)
@@ -811,6 +795,7 @@ void RobloxView::doRender(const double timeStamp)
     m_pViewBase->renderPrepare(this);
 }
 
+// STUB: STUDIO 0x004f8350
 void RobloxView::updateView()
 {
 	STUB(0x7d0000f3);
@@ -820,6 +805,7 @@ void RobloxView::updateView()
  * Updates the hover over color and updates the selection color.
  *  If hover over animation is enabled, the hover over color will be changed.
  */
+// STUB: STUDIO 0x004f8680
 void RobloxView::updateHoverOver()
 {
     // adjust the hover over and select colors
@@ -881,16 +867,49 @@ void RobloxView::updateHoverOver()
 }
 
 // IMetric 
+// STUB: STUDIO 0x004f8840
 double RobloxView::getMetricValue(const std::string& metric) const
 {
-	STUB(0x7d0000f2);
-	return double();
+	RBX::FrameRateManager* frm = m_pViewBase ? m_pViewBase->getFrameRateManager() : NULL;
+
+	if (metric == "Video Memory")
+		return RBX::SystemUtil::getVideoMemory();
+
+	if (metric == "Render FPS")
+		return m_pRenderJob ? m_pRenderJob->averageStepsPerSecond() : 0;
+
+	if (metric == "Render Duty")
+		return m_pRenderJob ? m_pRenderJob->averageDutyCycle() : 0;
+
+	if (metric == "Render Nominal FPS")
+		return frm ? 1000.0 / frm->GetFrameTimeAverage() : 0;
+
+	if (m_pViewBase && (metric == "Delta Between Renders" || metric == "Ogre" || metric == "Total Render" ||
+		metric == "Present Time" || metric == "GPU Delay"))
+		return m_pViewBase->getMetricValue(metric);
+
+	return 0;
 }
 
+// STUB: STUDIO 0x004f8980
 std::string RobloxView::getMetric(const std::string& metric) const
 {
-	STUB(0x7d0000f1);
-	return std::string();
+	if (!m_pViewBase)
+		return "No View";
+
+	if (metric == "Graphics Mode")
+		return RBX::Reflection::EnumDesc<RBX::CRenderSettings::GraphicsMode>::singleton().convertToString(getLatchedGraphicsMode());
+
+	RBX::FrameRateManager* frm = m_pViewBase->getFrameRateManager();
+
+	if (metric == "FRM")
+		return frm && frm->IsBlockCullingEnabled() ? "On" : "Off";
+
+	if (metric == "Anti-Aliasing")
+		return frm && frm->getAntialiasingMode() == RBX::CRenderSettings::AntialiasingOn ? "On" : "Off";
+
+	RBXASSERT(0);
+	return "";
 }
 
 void RobloxView::handleContextMenu()
@@ -924,6 +943,7 @@ bool RobloxView::rightClickContextMenuAllowed()
 /**
  * Callback for user clicking on insert part in context menu menu.
  */
+// STUB: STUDIO 0x004f8e80
 void RobloxView::onInsertPart()
 {
     InsertObjectWidget::InsertObject("Part",m_pDataModel, InsertObjectWidget::InsertMode_ContextMenu, &m_rightClickPosition);
@@ -933,6 +953,7 @@ void RobloxView::onInsertPart()
 /**
  * Callback for user clicking on insert basic object in context menu sub menu.
  */
+// STUB: STUDIO 0x004f8f10
 void RobloxView::onInsertObject()
 {
     QAction* action = static_cast<QAction*>(sender());
@@ -954,10 +975,80 @@ bool RobloxView::RbxViewCyclicFlagsEnabled()
 	return bool();
 }
 
+// STUB: STUDIO 0x004f8fb0
 static RBX::ViewBase* createGameWindow(QOgreWidget *pQtWrapperWindow)
 {
-	STUB(0x7d0000ec);
-	return 0;
+	if (!pQtWrapperWindow)
+		return NULL;
+
+	if (!s_renderingLinked)	// ViewBase::CreateView is unresolved: calling it would crash on opening a place
+		return NULL;
+
+	RBX::ViewBase::InitPluginModules();
+
+	RBX::ViewBase* rbxView = NULL;
+	std::vector<RBX::CRenderSettings::GraphicsMode> modes;
+
+	RBX::CRenderSettings::GraphicsMode graphicsMode = getLatchedGraphicsMode();
+	switch (graphicsMode)
+	{
+	case RBX::CRenderSettings::NoGraphics:
+		break;
+	case RBX::CRenderSettings::Direct3D9:
+	case RBX::CRenderSettings::OpenGL:
+		modes.push_back(graphicsMode);
+		break;
+	default:
+		modes.push_back(RBX::CRenderSettings::Direct3D9);
+		modes.push_back(RBX::CRenderSettings::OpenGL);
+		break;
+	}
+
+	RBX::OSContext context;
+	context.hWnd = pQtWrapperWindow->winId();
+	context.width = 800;
+	context.height = 600;
+
+	bool success = false;
+	size_t modei = 0;
+	while (!success && modei < modes.size())
+	{
+		graphicsMode = modes[modei];
+		try
+		{
+			rbxView = RBX::ViewBase::CreateView(graphicsMode, &context, &CRenderSettingsItem::singleton());
+			success = true;
+		}
+		catch (std::exception& e)
+		{
+			RBX::StandardOut::singleton()->printf(RBX::MESSAGE_WARNING, "Mode %d failed: \"%s\"", graphicsMode, e.what());
+
+			modei++;
+			if (modei < modes.size())
+				RBX::StandardOut::singleton()->printf(RBX::MESSAGE_WARNING, "Trying mode %d...", modes[modei]);
+		}
+	}
+
+	if (!modes.empty() && !success)
+	{
+		RobloxSettings settings;
+		settings.setValue("lastGFXMode", 0);
+		throw std::runtime_error("Your graphics drivers seem to be too old for Roblox to use.\n\nVisit http://www.roblox.com/drivers for info on how to perform a driver upgrade.");
+	}
+
+	if (RBX::SystemUtil::getVideoMemory() < 0x1000000)
+		throw CreatePopupException(QString("Roblox requires a graphics card with 16MB available memory.\nCurrent size is %1 MB, not all features will be available.")
+			.arg(RBX::SystemUtil::getVideoMemory() >> 20, 0, 10, QChar(QLatin1Char(' '))));
+
+	if (success && rbxView)
+	{
+		RobloxSettings settings;
+		settings.setValue("lastGFXMode", graphicsMode);
+
+		rbxView->initResources();
+	}
+
+	return rbxView;
 }
 
 void RobloxMainWindow::onScriptInputReturnPressed()

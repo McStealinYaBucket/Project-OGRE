@@ -39,7 +39,6 @@ address,type,size,symbol,name
 0047f1b0,,,??$callDoDeclare@$E?sVehicleController@RBX@@3QBDB@Name@RBX@@SAXXZ,
 004808e0,,,??$?0PAVStarterGear@RBX@@VDeleter@?$Creatable@VInstance@RBX@@@1@@shared_count@detail@boost@@QAE@PAVStarterGear@RBX@@VDeleter@?$Creatable@VInstance@RBX@@@4@@Z,
 004841a0,,,??0?$Described@VDebuggerWatch@Scripting@RBX@@$E?sDebuggerWatch@23@3QBDBV?$FactoryProduct@VDebuggerWatch@Scripting@RBX@@VInstance@3@$E?sDebuggerWatch@23@3QBDBV43@@3@$0BL@$0A@@Reflection@RBX@@QAE@XZ,
-0048f830,library,,??A?$QMap@HPAVQAction@@@@QAEAAPAVQAction@@ABH@Z,
 00493ef0,library,,??1?$bind_t@XV?$mf4@XVUpdateUIManager@@V?$function@$$A6AXXZ@boost@@PAVQEventLoop@@PAVQMutex@@PA_N@_mfi@boost@@V?$list5@V?$value@PAVUpdateUIManager@@@_bi@boost@@V?$value@V?$function@$$A6AXXZ@boost@@@23@V?$value@PAVQEventLoop@@@23@V?$value@PAVQMutex@@@23@V?$value@PA_N@23@@_bi@3@@_bi@boost@@QAE@XZ,
 00493f20,library,,??1?$storage5@V?$value@H@_bi@boost@@V123@U?$arg@$00@3@U?$arg@$01@3@V?$value@V?$function@$$A6AX_N@Z@boost@@@23@@_bi@boost@@QAE@XZ,
 00495070,library,,??A?$QMap@W4EDebuggerViewID@DebuggerViewsManager@@PAVQDockWidget@@@@QAEAAPAVQDockWidget@@ABW4EDebuggerViewID@DebuggerViewsManager@@@Z,
@@ -206,18 +205,15 @@ address,type,size,symbol,name
 007b2520,,,?isEnabled@BackpackItem@RBX@@IAE_NXZ,
 007b4c40,,,??$fastDynamicCast@VTopMenuBar@RBX@@@DescribedBase@Reflection@RBX@@SAPBVTopMenuBar@2@PBV012@@Z,
 007b9c50,,,??1Hook@?$Set@VPartInstance@RBX@@VPhysicsService@2@@Intrusive@RBX@@QAE@XZ,
-007bd150,,,?malloc@?$singleton_pool@VOnDemandPartInstance@PartInstance@RBX@@$0HI@Udefault_user_allocator_malloc_free@boost@@Vmutex@5@$0CA@$0A@@boost@@SAPAXXZ,
 007bd520,,,?release_memory@?$singleton_pool@VOnDemandPartInstance@PartInstance@RBX@@$0HI@Udefault_user_allocator_malloc_free@boost@@Vmutex@5@$0CA@$0A@@boost@@SA_NXZ,
 007bdaa0,,,?releaseMemory@?$Allocator@VOnDemandPartInstance@PartInstance@RBX@@@RBX@@SA_NXZ,
 007bfd30,,,??$?0P8PartInstance@RBX@@BEMXZP801@AEXM@Z@?$PropDescriptor@VPartInstance@RBX@@M@Reflection@RBX@@QAE@PBD0P8PartInstance@2@BEMXZP832@AEXM@ZUAttributes@PropertyDescriptor@12@W4Permissions@Security@2@@Z,
-007ccdf0,,,?shutdown@Game@RBX@@IAEXXZ,
 007ce3a0,,,?GetSpawnName@TeleportService@RBX@@SAAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ,
 007cffd0,,,??0?$BoundFuncDesc@VTeleportService@RBX@@$$A6AXHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z$01@Reflection@RBX@@QAE@P8TeleportService@2@AEXHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@ZPBD22W4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
 007d2d70,,,??$?0VLighting@RBX@@@?$BoundProp@M$00@Reflection@RBX@@QAE@PBD0PQLighting@2@MP832@AEXABVPropertyDescriptor@12@@ZUAttributes@412@W4Permissions@Security@2@@Z,
 007d67c0,,,??1?$FactoryProduct@VPointLight@RBX@@VLight@2@$E?sPointLight@2@3QBDBVInstance@2@@RBX@@MAE@XZ,
 007d6b80,,,??_GLight@RBX@@UAEPAXI@Z,
 007d8200,,,??1?$DescribedCreatable@VScriptContext@RBX@@VInstance@2@$E?sScriptContext@2@3QBDB$00$0A@@RBX@@UAE@XZ,
-007db230,,,?swap@?$function1@XPAVDataModel@RBX@@@boost@@QAEXAAV12@@Z,
 007de040,library,,??R?$function1@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABV12@@boost@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABV23@@Z,
 007e4da0,,,??1?$signal_with_args@$02$$A6AXV?$shared_ptr@VInstance@RBX@@@boost@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z@signals@rbx@@QAE@XZ,
 007e8c70,,,??0?$BoundFuncDesc@VScriptContext@RBX@@$$A6A?AV?$shared_ptr@VInstance@RBX@@@boost@@HV34@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z$02@Reflection@RBX@@QAE@P8ScriptContext@2@AE?AV?$shared_ptr@VInstance@RBX@@@boost@@HV45@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@ZPBD333W4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
@@ -609,8 +605,6 @@ address,type,size,symbol,name
 00b44690,,,,??__Ffunc_SetUIMessageBrickCount@RBX@@YAXXZ
 00b44c40,,,,??__Fprop_resolution@RBX@@YAXXZ
 00b44c60,,,,??__Fprop_sfjsdlkfjlk@RBX@@YAXXZ
-00b44da0,,,,??__Fprop_InstanceCount@RBX@@YAXXZ
-00b44dc0,,,,??__Fprop_PlayerCount@RBX@@YAXXZ
 00b44e00,,,,??__Fprop_JobCount@RBX@@YAXXZ
 00b44e40,,,,??__Fprop_CdnFailures@RBX@@YAXXZ
 00b44e80,,,,??__Fprop_AltCdnFailures@RBX@@YAXXZ
@@ -679,7 +673,6 @@ address,type,size,symbol,name
 00b491b0,,,,??__Fprop_Face@RBX@@YAXXZ
 00b49290,,,,??__Fprop_Size@RBX@@YAXXZ
 00b49370,,,,??__Fdesc_bulge@RBX@@YAXXZ
-00b49490,,,,??__Fprop_size@RBX@@YAXXZ
 00b494d0,,,,??__Fprop_LegacyColor@RBX@@YAXXZ
 00b49a20,,,,??__Ffunc_SetGroupUrl@RBX@@YAXXZ
 00b49f70,,,,??__Ffunc_SetPersonalServerBuildToolsUrl@RBX@@YAXXZ
@@ -702,8 +695,6 @@ address,type,size,symbol,name
 00b4ab10,,,,??__Ffunc_SetDisabledUrl@RBX@@YAXXZ
 00b4ab20,,,,??__Ffunc_SetLegalUrl@RBX@@YAXXZ
 00b4abd0,,,,??__Ffunc_SetHasBadgeCooldown@RBX@@YAXXZ
-00b4ac70,,,,??__Fprop_Is30FpsThrottleEnabled@RBX@@YAXXZ
-00b4ad90,,,,??__Fprop_AllowSleep@RBX@@YAXXZ
 00b4ae90,,,,??__Ffunc_IsCommandChecked@RBX@@YAXXZ
 00b4aec0,,,,??__Ffunc_Error@RBX@@YAXXZ
 00b4af50,,,,??__FdescFailedDeprecated@RBX@@YAXXZ

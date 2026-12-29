@@ -159,6 +159,7 @@ public:
 	// Inline in 2013 (getRakStatsString 0x00583a60, dataOutStep 0x0059c060); 2016 name.
 	const RakNet::RakNetStatistics* getRakNetStats() const { return rakPeer ? &replicatorStats.rakStats.rakStats : NULL; }
 
+	friend class Players; // disconnectPlayer calls findTargetPlayer (STUDIO 0x005cd4d0)
 	// iOS: requestDisconnect() (no reason in 2013): submits scheduledRemove as a DataModel write task.
 	void requestDisconnect();
 

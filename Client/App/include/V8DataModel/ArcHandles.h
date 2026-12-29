@@ -32,7 +32,7 @@ namespace RBX
 
 		DECLARE_EVENT_REPLICATOR_SIG(ArcHandles,MouseEnter,		void(RBX::Vector3::Axis));
 		DECLARE_EVENT_REPLICATOR_SIG(ArcHandles,MouseLeave,		void(RBX::Vector3::Axis));
-		//- DECLARE_EVENT_REPLICATOR_SIG(ArcHandles,MouseDrag,		void(RBX::Vector3::Axis,float,float));
+		DECLARE_EVENT_REPLICATOR_SIG(ArcHandles,MouseDrag,		void(RBX::Vector3::Axis,float,float));
 		DECLARE_EVENT_REPLICATOR_SIG(ArcHandles,MouseButton1Down,	void(RBX::Vector3::Axis));
 		DECLARE_EVENT_REPLICATOR_SIG(ArcHandles,MouseButton1Up,	void(RBX::Vector3::Axis));
 		
@@ -64,10 +64,7 @@ namespace RBX
 
 	private:
 		Axes axes;
-
-
-	private:
-		char m_unplaced[32];		// 2013 size (operator new); fields not placed
+		// 2013: axes at 0x168, after the five replicators (setAxes 0x0092bd00).
 	};
 
 }

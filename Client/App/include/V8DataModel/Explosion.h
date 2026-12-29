@@ -31,6 +31,7 @@ namespace RBX {
 		Vector3 position;
 		float blastRadius;
 		float blastPressure;	// RBX Force / RBX^2 approximately
+		int explosionType;			// 0x9c (setExplosionType 0x00919240)
 		float destroyJointRadiusPercent;
 
 		float renderTime() const			{return 0.10f;}	// seconds
@@ -66,10 +67,7 @@ namespace RBX {
 		};
 
 
-		ExplosionType getExplosionType() const {
-	STUB(0x7d000007);
-	return ExplosionType();
-}
+		ExplosionType getExplosionType() const { return static_cast<ExplosionType>(explosionType); }
 		void setExplosionType(ExplosionType value);
 
 		float visualRadius() const;

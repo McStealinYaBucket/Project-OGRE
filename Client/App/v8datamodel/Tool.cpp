@@ -34,6 +34,7 @@ static Reflection::PropDescriptor<Tool, G3D::Vector3> prop_GripForward("GripForw
 static Reflection::PropDescriptor<Tool, G3D::Vector3> prop_GripUp("GripUp", "Appearance", &Tool::getGripUp, &Tool::setGripUp, Reflection::PropertyDescriptor::UI);
 static Reflection::PropDescriptor<Tool, G3D::Vector3> prop_GripRight("GripRight", "Appearance", &Tool::getGripRight, &Tool::setGripRight, Reflection::PropertyDescriptor::UI);
 static Reflection::PropDescriptor<Tool, std::string> prop_ToolTip("ToolTip", "Appearance", &Tool::getToolTip, &Tool::setToolTip);
+static Reflection::RemoteEventDesc<Tool, void()> event_Deactivated(&Tool::deactivatedSignal, "Deactivated", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::BROADCAST);
 static Reflection::PropDescriptor<Tool, bool> prop_CanDrop("CanBeDropped", "Behavior", &Tool::isDroppable, &Tool::setDroppable);
 }
 LOGGROUP(UserInputProfile)
@@ -83,6 +84,7 @@ Tool::Tool()
 {
 	Instance::setName(sTool);
 }
+
 // STUB: PLAYER 0x006ce760
 // STUB: STUDIO 0x007ad790
 Tool::~Tool()
@@ -567,12 +569,34 @@ void Tool::onEvent_AddedToArmBackend(shared_ptr<Instance> child, Instance *handl
 	}
 }
 
+
+
+
+
 // This is a backend event
 // STUB: PLAYER 0x006d1040
 // STUB: STUDIO 0x007b02b0
 void Tool::onEvent_HandleTouched(shared_ptr<Instance> other)
 {
-	STUB(0x7d00005b);
+	RBXASSERT(Network::Players::backendProcessing(this));
+	if (backendToolState == IN_WORKSPACE)
+	{
+		if (other) {
+			Instance* touchingCharacter = other->getParent();
+			if (computeDesiredState(touchingCharacter) == EQUIPPED && characterCanUnequipTool(Instance::fastDynamicCast<ModelInstance>(touchingCharacter)))
+			{
+				Network::Player* player = Network::Players::getPlayerFromCharacter(touchingCharacter);
+				if (player && canBePickedUpByPlayer(player)) {
+					moveAllToolsToBackpack(player);
+					setParent(touchingCharacter);
+
+
+					RBXASSERT(backendToolState == EQUIPPED);
+					setTimerCallback(weak_from(player));
+				}
+			}
+		}
+	}
 }
 
 static void disableHopperBin(Instance* instance)
@@ -583,17 +607,7 @@ static void disableHopperBin(Instance* instance)
 		hopperBin->disable();
 }
 
-// Sets a timer callback so we can move any other
-// tool to the player's backpack should there
-// be multiple tools equipped at one time.
-//
-// This happens when the player touches a tool 
-// that's on the ground at the same time that he
-// equips one from his backpack.
-//
-// This is not the perfect solution, nor it's pretty, but 
-// it's less invasive than rewriting a bunch of things in
-// order to fix this bug.
+// Moves any other tool to the backpack after a touch and an equip at once.
 void Tool::setTimerCallback(weak_ptr<Network::Player> player)
 {
 	TimerService* callback = ServiceProvider::create<TimerService>(this);
@@ -605,10 +619,6 @@ void Tool::setTimerCallback(weak_ptr<Network::Player> player)
 	}
 }
 
-// Moves tool pointed by "child" to the backpack, if it's a tool other 
-// than the one we'd like to keep (toolToKeep).
-//
-// See Tool::setTimerCallback for more details on where this is used.
 static void moveToBackpack(shared_ptr<Instance> child, Tool* toolToKeep, 
 						   Backpack* backpack)
 {
@@ -622,9 +632,6 @@ static void moveToBackpack(shared_ptr<Instance> child, Tool* toolToKeep,
 	tool->setParent(backpack);
 }
 
-// Moves all other instances of Tool to the player's backpack.
-//
-// See Tool::setTimerCallback comments for more details on where this is used.
 void Tool::moveOtherToolsToBackpack(weak_ptr<Network::Player> player_weak_ptr)
 {
 	boost::shared_ptr<Player> player = player_weak_ptr.lock();
@@ -664,11 +671,75 @@ int Tool::getNumToolsInCharacter()
 	return answer;
 }
 	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // STUB: PLAYER 0x006d1840
 // STUB: STUDIO 0x007b0ab0
 void Tool::onAncestorChanged(const AncestorChanged& event)
 {
-	STUB(0x7d00005a);
+#ifdef RBXASSERTENABLED
+	int numToolsInCharacter;
+#endif
+	ToolState oldState = backendToolState;
+	RBXASSERT((numToolsInCharacter = getNumToolsInCharacter()) || 1);
+
+	const ServiceProvider* oldProvider = ServiceProvider::findServiceProvider(event.oldParent);
+	const ServiceProvider* newProvider = ServiceProvider::findServiceProvider(event.newParent);
+
+	if (oldProvider)
+	{
+		if (Network::Players::backendProcessing(oldProvider))
+		{
+			setDesiredState(NOTHING, oldProvider);
+		}
+		else if (backendToolState != NOTHING)
+		{
+			if (backendToolState >= EQUIPPED)
+			{
+				equippedSignal.unequipped();
+				unequippedSignal();
+				onUnequipped();
+			}
+			backendToolState = NOTHING;
+		}
+	}
+
+	Super::onAncestorChanged(event);
+
+	if (newProvider)
+	{
+		bool backendProcessing = Network::Players::backendProcessing(newProvider);
+		RBXASSERT(backendProcessing == Network::Players::backendProcessing(this));
+		RBXASSERT(ServiceProvider::findServiceProvider(this) == newProvider);
+
+		if (backendProcessing)
+		{
+			rebuildBackendState();
+		}
+		else if (getParent() == Network::Players::findConstLocalCharacter(this))
+		{
+			if (oldState >= EQUIPPED)
+				setBackendToolState(HAS_TORSO);
+			setBackendToolState(EQUIPPED);
+		}
+	}
+
+
+
+	RBXASSERT(numToolsInCharacter == getNumToolsInCharacter());
 }
 
 
@@ -687,48 +758,7 @@ void Tool::onUnequipped()
 }
 
 
-shared_ptr<Mouse> Tool::onEquipping()
-{
-	if (getParent()){
-		if(Network::Players::frontendProcessing(this)){
-			Player* player = Players::findLocalPlayer(this);
-			if(player && player->getCharacter() == getParent()){
-				workspaceForToolMouseCommand = ServiceProvider::find<Workspace>(this);
-				shared_ptr<ToolMouseCommand> toolMouseCommand = Creatable<MouseCommand>::create<ToolMouseCommand>(workspaceForToolMouseCommand, this);
-				workspaceForToolMouseCommand->setMouseCommand(toolMouseCommand);
-                currentToolMouseCommand = toolMouseCommand;
-				return toolMouseCommand->getMouse();
-			}
-		}
-	}
 
-	shared_ptr<Mouse> nothing;
-	return nothing;
-}
-    
-void Tool::setMousePositionForInputType()
-{
-	STUB(0x7d00015b);
-}
-    
-void Tool::setManualActivationOnly(bool value)
-{
-	STUB(0x7d00015a);
-}
-
-void Tool::luaActivate()
-{
-	if (backendToolState == EQUIPPED)
-	{
-        setMousePositionForInputType();
-        
-        activate(true);
-	}
-	else
-	{
-		RBX::StandardOut::singleton()->printf(MESSAGE_WARNING, "Tool:Activate() called from script when tool is not equipped. Tool will not be activated.");
-	}
-}
 
 void Tool::activate(bool manuallyActivated)
 {
@@ -736,53 +766,30 @@ void Tool::activate(bool manuallyActivated)
 }
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // STUB: PLAYER 0x006ce550
 // STUB: STUDIO 0x007ad530
 void Tool::deactivate()
 {
-	STUB(0x7d000058);
+	RBXASSERT(Network::Players::frontendProcessing(this));
+	event_Deactivated.fireAndReplicateEvent(this);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// Local Event - must be from outside
 // STUB: PLAYER 0x006cff50
 // STUB: STUDIO 0x007af1b0
 void Tool::onLocalClicked()
@@ -1063,3 +1070,50 @@ namespace RBX {
 //- STUB(0x7aa000);
 //- }
 }
+
+namespace RBX {
+
+shared_ptr<Mouse> Tool::onEquipping()
+{
+	if (getParent()){
+		if(Network::Players::frontendProcessing(this)){
+			Player* player = Players::findLocalPlayer(this);
+			if(player && player->getCharacter() == getParent()){
+				workspaceForToolMouseCommand = ServiceProvider::find<Workspace>(this);
+				shared_ptr<ToolMouseCommand> toolMouseCommand = Creatable<MouseCommand>::create<ToolMouseCommand>(workspaceForToolMouseCommand, this);
+				workspaceForToolMouseCommand->setMouseCommand(toolMouseCommand);
+                currentToolMouseCommand = toolMouseCommand;
+				return toolMouseCommand->getMouse();
+			}
+		}
+	}
+
+	shared_ptr<Mouse> nothing;
+	return nothing;
+}
+    
+void Tool::setMousePositionForInputType()
+{
+	STUB(0x7d00015b);
+}
+    
+void Tool::setManualActivationOnly(bool value)
+{
+	STUB(0x7d00015a);
+}
+
+void Tool::luaActivate()
+{
+	if (backendToolState == EQUIPPED)
+	{
+        setMousePositionForInputType();
+        
+        activate(true);
+	}
+	else
+	{
+		RBX::StandardOut::singleton()->printf(MESSAGE_WARNING, "Tool:Activate() called from script when tool is not equipped. Tool will not be activated.");
+	}
+}
+
+} // namespace RBX

@@ -1,26 +1,36 @@
-/* GfxBase/IAdornableCollector.h -- October 2013 (minimal render-collector
-   interface, reconstructed for the JointsService adornable pair s521+).
-   Evidence: JointsService::onDescendantAdded 0x418EFE calls
-     IAdornableCollector::onRenderableDescendantAdded(IAdornable*)
-     0x8294AE; ::onDescendantRemoving 0x418EA6 calls
-     ...::onRenderableDescendantRemoving 0x829624 (batch625).
-   Only these two slots are evidenced; further vtable layout is TODO.
-   Bodies live in Rendering/GfxBase (outside this build) -- pure here
-   so test doubles implement them. No virtual dtor (RBXInterface rule). */
-
 #pragma once
 
-#include "rbx/Declarations.h"
+#include "GfxBase/IAdornable.h"
+#include "Util/IndexArray.h"
+#include "rbx/boost.hpp"
+#include <vector>
 
 namespace RBX {
 
-class IAdornable;
+class Adorn;
+class Camera;
 
-class RBXInterface IAdornableCollector
+// Sorts the IAdornables below one root by how they draw. It has no vtable: Workspace's constructor (STUDIO 0x008357b0)
+// allocates 0x30 bytes and only builds the three arrays (0x00795a00).
+// SIZE 0x30
+class IAdornableCollector
 {
+private:
+	IndexArray<IAdornable, &IAdornable::indexFunc2d> renderable2ds;					// 0x00
+	IndexArray<IAdornable, &IAdornable::indexFunc3d> renderable3ds;					// 0x10
+	IndexArray<IAdornable, &IAdornable::indexFunc3dSorted> renderable3dSorteds;		// 0x20
+
 public:
-	virtual void onRenderableDescendantAdded(IAdornable* adornable) = 0;
-	virtual void onRenderableDescendantRemoving(IAdornable* adornable) = 0;
+	IAdornableCollector() {}
+	~IAdornableCollector();
+
+	void recomputeShouldRender(IAdornable* iR);
+	void onRenderableDescendantAdded(IAdornable* iR);
+	void onRenderableDescendantRemoving(IAdornable* iR);
+
+	void render2dItems(Adorn* adorn);
+	void render3dAdornItems(Adorn* adorn);
+	void append3dSortedAdornItems(std::vector<IAdornable*>& sortedAdorn, const Camera* camera) const;
 };
 
 } // namespace RBX

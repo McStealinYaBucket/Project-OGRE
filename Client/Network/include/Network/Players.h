@@ -356,10 +356,10 @@ namespace Network {
 		static bool isCloudEdit(const RBX::Instance* context);
 		bool hashMatches(const std::string& hash);
 		static unsigned int checkGoldMemHashes(const std::vector<unsigned int>& hashes);
-		void disconnectPlayer(int userId, int reason);
-		void disconnectPlayerLocal(int userId, int reason);
+		void disconnectPlayer(int userId);
+		void disconnectPlayerLocal(int userId);
 		bool getUseCoreScriptHealthBar();
-		void disconnectPlayer(Instance& instance, int userId, int reason);
+		void disconnectPlayer(Instance& instance, int userId);
 		void addChatMessage(const ChatMessage& message);
 		void checkChat(const std::string& message);
 		//- void sendFilteredChatMessageSignalHelper(const RakNet::SystemAddress& systemAddress,

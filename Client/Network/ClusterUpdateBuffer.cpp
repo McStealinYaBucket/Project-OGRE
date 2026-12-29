@@ -7,8 +7,10 @@ namespace Network {
 
 // STUB: PLAYER 0x005d9190
 ClusterUpdateBuffer::ClusterUpdateBuffer()
+	: m_unk0x00(1024)
+	, m_unk0x10(0)
+	, m_unk0x14(0)
 {
-	STUB(0x005d9190);
 }
 
 } // namespace Network
