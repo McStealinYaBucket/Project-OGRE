@@ -656,153 +656,153 @@ void FindReplaceProvider::find(bool forward)
 
 
 
-	//- QPushButton:hover
-//- {
-//- background: #E4EEFE;
-//- }
 
-//- QPushButton:checked
-//- {
-//- border: 1px solid #B8B8B8;
-//- background: #DBDBDB;
-//- }
-//- );
 
-	QString comboBoxStyleSheet = STRINGIFY(
-	QComboBox 
-	{
-		border: 0px;
-	}
-	);
 
-	//- m_pFindComboBox = new QComboBox();
-	//- m_pFindComboBox->setEditable(true);
-	//- m_pFindComboBox->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-	//- m_pFindComboBox->lineEdit()->setPlaceholderText("Find...");
-	//- m_pFindComboBox->setAutoCompletion(false);
 
-	//- setFocusProxy(m_pFindComboBox);
 
-	//- m_pReplaceComboBox = new QComboBox();
-	//- m_pReplaceComboBox->setEditable(true);
-	//- m_pReplaceComboBox->hide();
-	//- m_pReplaceComboBox->lineEdit()->setPlaceholderText("Replace...");
-	//- m_pReplaceComboBox->setAutoCompletion(false);
-	
-	//- m_pToggleReplaceButton = new QPushButton(QIcon(":/16x16/images/Studio 2.0 icons/16x16/expand_gray_16.png"), "");
-	//- m_pToggleReplaceButton->setFixedSize(18, 18);
-	//- m_pToggleReplaceButton->setStyleSheet(pushButtonStyleSheet);
-	//- m_pToggleReplaceButton->setAutoDefault(false);
 
-	//- m_pFindNextButton = new QPushButton(QIcon(":/16x16/images/Studio 2.0 icons/16x16/arrowright_black_16.png"), "");
-	//- m_pFindNextButton->setFixedSize(18, 18);
-	//- m_pFindNextButton->setStyleSheet(pushButtonStyleSheet);
-	//- m_pFindNextButton->setAutoDefault(true);
-	//- m_pFindNextButton->setToolTip("Find Next");
 
-	//- m_pFindPreviousButton = new QPushButton(QIcon(":/16x16/images/Studio 2.0 icons/16x16/arrowleft_black_16.png"), "");
-	//- m_pFindPreviousButton->setFixedSize(18, 18);
-	//- m_pFindPreviousButton->setStyleSheet(pushButtonStyleSheet);
-	//- m_pFindPreviousButton->setAutoDefault(false);
-	//- m_pFindPreviousButton->setToolTip("Find Previous");
 
-	//- m_pCloseDialogButton = new QPushButton(QIcon(":/16x16/images/Studio 2.0 icons/16x16/delete_x_16_b.png"), "");
-	//- m_pCloseDialogButton->setFixedSize(18, 18);
-	//- m_pCloseDialogButton->setStyleSheet(pushButtonStyleSheet);
-	//- m_pCloseDialogButton->setAutoDefault(false);
-	//- m_pCloseDialogButton->setToolTip("Close");
 
-	//- m_pReplaceNextButton = new QPushButton(QIcon(":/16x16/images/Studio 2.0 icons/16x16/replace.png"), "");
-	//- m_pReplaceNextButton->setFixedSize(18, 18);
-	//- m_pReplaceNextButton->setStyleSheet(pushButtonStyleSheet);
-	//- m_pReplaceNextButton->hide();
-	//- m_pReplaceNextButton->setAutoDefault(false);
-	//- m_pReplaceNextButton->setToolTip("Replace Next");
 
-	//- m_pReplaceAllButton = new QPushButton(QIcon(":/16x16/images/Studio 2.0 icons/16x16/replace_all.png"), "");
-	//- m_pReplaceAllButton->setFixedSize(18, 18);
-	//- m_pReplaceAllButton->setStyleSheet(pushButtonStyleSheet);
-	//- m_pReplaceAllButton->hide();
-	//- m_pReplaceAllButton->setAutoDefault(false);
-	//- m_pReplaceAllButton->setToolTip("Replace All");
 
-	//- m_pMatchCaseButton = new QPushButton(QIcon(":/16x16/images/Studio 2.0 icons/16x16/match_case.png"), "");
-	//- m_pMatchCaseButton->setFixedSize(18, 18);
-	//- m_pMatchCaseButton->setStyleSheet(pushButtonStyleSheet);
-	//- m_pMatchCaseButton->setCheckable(true);
-//- m_pMatchCaseButton->setAutoDefault(false);
-	//- m_pMatchCaseButton->setToolTip("Match Case");
-	
-	//- m_pMatchWholeWordButton = new QPushButton(QIcon(":/16x16/images/Studio 2.0 icons/16x16/match_whole_word.png"), "");
-	//- m_pMatchWholeWordButton->setFixedSize(18, 18);
-	//- m_pMatchWholeWordButton->setStyleSheet(pushButtonStyleSheet);
-	//- m_pMatchWholeWordButton->setCheckable(true);
-	//- m_pMatchWholeWordButton->setAutoDefault(false);
-	//- m_pMatchWholeWordButton->setToolTip("Match Whole Word");
-	
-	//- m_pRegularExpressionButton = new QPushButton(QIcon(":/16x16/images/Studio 2.0 icons/16x16/regexp.png"), "");
-	//- m_pRegularExpressionButton->setFixedSize(18, 18);
-	//- m_pRegularExpressionButton->setStyleSheet(pushButtonStyleSheet);
-	//- m_pRegularExpressionButton->setCheckable(true);
-	//- m_pRegularExpressionButton->setAutoDefault(false);
-	//- m_pRegularExpressionButton->setToolTip("Regular Expression");
 
-	//- m_pNumberOfResultsFound = new QLabel();
-	//- m_pNumberOfResultsFound->setText("");
 
-	QBrush colorBrush(QColor(128, 128, 128, 255));
-	QPalette palette;
-	//- palette.setBrush(QPalette::Inactive, QPalette::WindowText, colorBrush);
-	//- palette.setBrush(QPalette::Active, QPalette::WindowText, colorBrush);
 
-	//- m_pNumberOfResultsFound->setPalette(palette);
-	
-	QFrame* bottomFrame = new QFrame();
-	//- bottomFrame->setStyleSheet("background-color: #c4c4c4");
-	//- bottomFrame->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Minimum);
-	//- bottomFrame->setFixedHeight(4);
 
-	QSpacerItem* spacer1 = new QSpacerItem(2, 10, QSizePolicy::Fixed, QSizePolicy::Fixed);
-	QSpacerItem* spacer2 = new QSpacerItem(2, 10, QSizePolicy::Fixed, QSizePolicy::Fixed);
 
-	QGridLayout* mainLayout = new QGridLayout();
 
-	//- mainLayout->setSpacing(2);
-	//- mainLayout->setContentsMargins(QMargins(0, 4, 0, 0));
 
-	//- mainLayout->addItem(spacer1, 1, 0);
-	//- mainLayout->addWidget(m_pToggleReplaceButton, 1, 1);
-	//- mainLayout->addWidget(m_pFindComboBox, 1, 2, 1, 4);
-	//- mainLayout->addWidget(m_pFindPreviousButton, 1, 6);
-	//- mainLayout->addWidget(m_pFindNextButton, 1, 7);
-	//- mainLayout->addWidget(m_pCloseDialogButton, 1, 8);
-	//- mainLayout->addItem(spacer2, 1, 9);
 
-	//- mainLayout->addWidget(m_pReplaceComboBox, 2, 2, 1, 4);
-	//- mainLayout->addWidget(m_pReplaceNextButton, 2, 6);
-	//- mainLayout->addWidget(m_pReplaceAllButton, 2, 7);
 
-	//- mainLayout->addWidget(m_pMatchCaseButton, 3, 2);
-	//- mainLayout->addWidget(m_pMatchWholeWordButton, 3, 3);
-	//- mainLayout->addWidget(m_pRegularExpressionButton, 3, 4);
-	//- mainLayout->addWidget(m_pNumberOfResultsFound, 3, 5);
 
-	//- mainLayout->addWidget(bottomFrame, 4, 0, 1, 10);
 
-	//- setLayout(mainLayout);
-	
-	//- connect(m_pCloseDialogButton, SIGNAL(pressed()), this, SLOT(onCloseDialog()));
-	//- connect(m_pFindComboBox->lineEdit(), SIGNAL(textChanged(QString)), this, SLOT(find()));
 
-	//- connect(m_pMatchCaseButton, SIGNAL(clicked()), this, SLOT(find()));
-	//- connect(m_pMatchWholeWordButton, SIGNAL(clicked()), this, SLOT(find()));
-	//- connect(m_pRegularExpressionButton, SIGNAL(clicked()), this, SLOT(find()));
-	//- connect(m_pToggleReplaceButton, SIGNAL(pressed()), this, SLOT(toggleReplaceVisible()));
-	
-//- connect(m_pFindPreviousButton, SIGNAL(pressed()), this, SLOT(findPrevious()));
-	//- connect(m_pFindNextButton, SIGNAL(pressed()), this, SLOT(findNext()));
-	//- connect(m_pReplaceNextButton, SIGNAL(pressed()), this, SLOT(replaceNext()));
-	//- connect(m_pReplaceAllButton, SIGNAL(pressed()), this, SLOT(replaceAll()));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

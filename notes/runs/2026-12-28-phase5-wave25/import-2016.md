@@ -47,6 +47,11 @@ The repository owner approved committing adapted 2016 code on 2026-12-28; CLAUDE
   dropped a function's header and `//-` commented out most of its body, so its remaining locals became globals. Restore the
   function from its start, then look for the same damage in the files with the most `//-` lines: PropertyItems (214),
   FindDialog (106), DebuggerWidgets (90), ScriptTextEditor (47), RobloxView (45), RobloxStudioVerbs (40).
+- Follow-up (2026-12-28, evening; source edit only, **not compiled or launched yet**): the leftover was the inside of
+  `EmbeddedFindReplaceWidget`'s constructor. STUDIO has no RTTI for that class, so the text was removed instead of restored
+  (lines 659-805 blanked, so later line numbers hold). A scan for other widget construction at file scope outside
+  Rendering and raknet found none. Next suspect: `FindReplaceProvider`'s constructor and `setFindListener` are still
+  `STUB()`, so its dialogs stay NULL and `isFindNextEnabled` would dereference them.
 - About 1,700 `STUB()` bodies remain in the .cpp files, 290 of them in the shell, so expect more stops after this one.
 
 ## Final scores of the wave (third link, two scoring rounds)
