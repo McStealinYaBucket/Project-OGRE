@@ -100,3 +100,4 @@ against 55.90% for this one at the same point; the difference has not been expla
 - A line added above the asserts in `Util/Object.h` costs about 770 matches; keep `wasConstructed()` asserts at 231/236.
 - New Place: the game, Workspace and core GUI build; opening stops at 57%. Missing: terrain primitive set-up, `Surface` property descriptors, rendering.
 - PLAYER was linked at 07:12, before the last PartInstance/Workspace/collector edits; its next build picks them up.
+- Next: ChangeHistory asked for `ModuleScript` (2016), which registered a class after the lock and broke at 57%; removed, compiled, not linked or run. build-studio/RobloxStudioBeta.exe is a half-written link: rebuild first.

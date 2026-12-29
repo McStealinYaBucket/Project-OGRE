@@ -22,7 +22,6 @@
 #include "v8datamodel/MegaCluster.h"
 #include "v8datamodel/Stats.h"
 #include "util/ScopedAssign.h"
-#include "script/ModuleScript.h"
 #include "V8DataModel/Script.h"
 #include "FastLog.h"
 //- #include "v8datamodel/PartOperation.h"
@@ -100,10 +99,6 @@ static const PropertyDescriptor* getScriptSourceDescriptorIfScript(shared_ptr<In
 	if (dynamic_cast<Script*>(instance.get()))
 	{
 		return &Script::prop_EmbeddedSourceCode;
-	}
-	else if (Instance::fastDynamicCast<ModuleScript>(instance.get()))
-	{
-		return &ModuleScript::prop_Source;
 	}
 	else
 	{
