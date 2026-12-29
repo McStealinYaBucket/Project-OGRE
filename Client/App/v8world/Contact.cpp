@@ -619,8 +619,8 @@ bool Contact::computeIsAdjacentUi(float spaceAllowed)
 	}
 }
 
-// STUB: PLAYER 0x00850a10
-// STUB: STUDIO 0x009a8700
+// FUNCTION: PLAYER 0x00850a10
+// FUNCTION: STUDIO 0x009a8700
 bool Contact::computeIsCollidingUi(float overlapIgnored)
 {
 	getPrimitive(0)->getFastFuzzyExtents();

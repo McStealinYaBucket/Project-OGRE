@@ -18,7 +18,7 @@ using namespace RBX;
 const char* const RBX::sFileMesh = "FileMesh";
 
 
-// STUB: PLAYER 0x00744430
+// FUNCTION: PLAYER 0x00744430
 FileMesh::FileMesh()
 {}
 

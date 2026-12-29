@@ -15,8 +15,8 @@ namespace RBX {
 		wakeCounter = 15;
 	}
 
-	// STUB: PLAYER 0x0095e330
-	// STUB: STUDIO 0x00a23b60
+	// FUNCTION: PLAYER 0x0095e330
+	// FUNCTION: STUDIO 0x00a23b60
 	AssemblyHistory::~AssemblyHistory()
 	{
 

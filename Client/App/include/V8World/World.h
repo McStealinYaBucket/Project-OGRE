@@ -161,8 +161,8 @@ namespace RBX {
 		void createAutoJointsToWorld(const G3D::Array<Primitive*>& primitives);
 		void createAutoJointsToPrimitives(const G3D::Array<Primitive*>& primitives);
 		void destroyAutoJoints(Primitive* prim, std::set<Primitive*>* ignorePrims, bool manualJoints, bool autoJoints);
-		// STUB: PLAYER 0x0070d390
-		// STUB: STUDIO 0x0082a960
+		// FUNCTION: PLAYER 0x0070d390
+		// FUNCTION: STUDIO 0x0082a960
 		void reset() { RBXASSERT(!inStepCode); worldStepId = 0; }
 		void insertPrimitive(Primitive* prim);
 		void removePrimitive(Primitive* prim, bool manualJoints);

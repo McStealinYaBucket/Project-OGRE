@@ -50,8 +50,8 @@ void ArrowToolBase::onMouseIdle(const UIEvent& uiEvent)
 	if(UserInputService* userInputService = ServiceProvider::find<UserInputService>(workspace))
 		altKeyDown = userInputService->isAltDown();
 }
-// STUB: PLAYER 0x008d45b0
-// STUB: STUDIO 0x006ff8c0
+// FUNCTION: PLAYER 0x008d45b0
+// FUNCTION: STUDIO 0x006ff8c0
 const std::string ArrowToolBase::getCursorName() const
 {
 	return overInstance ? "DragCursor" : "ArrowCursor";
@@ -255,8 +255,8 @@ bool StringConverter<AdvArrowToolBase::JointCreationMode>::convertToValue(const 
 // Advanced Arrow Tool
 /*****************************************************************************/
 
-// STUB: PLAYER 0x008d4640
-// STUB: STUDIO 0x006ff950
+// FUNCTION: PLAYER 0x008d4640
+// FUNCTION: STUDIO 0x006ff950
 const std::string AdvArrowToolBase::getCursorName() const
 {
 	return overInstance ? "advCursor-openedHand" : "advCursor-default";
@@ -389,8 +389,8 @@ void AdvArrowToolBase::determineManualJointConditions(void)
 		setCursor("advClosed-hand-no-weld");
 }
 
-// STUB: PLAYER 0x008d4c10
-// STUB: STUDIO 0x00700200
+// FUNCTION: PLAYER 0x008d4c10
+// FUNCTION: STUDIO 0x00700200
 shared_ptr<MouseCommand> AdvArrowToolBase::onMouseUp(const UIEvent& uiEvent)
 {
 	

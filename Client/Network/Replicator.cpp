@@ -391,8 +391,8 @@ void Replicator::onPropertyChanged(Instance* instance, const Reflection::Propert
 	STUB(0x005a4de0);
 }
 
-// FUNCTION: PLAYER 0x005a5e70
-// FUNCTION: STUDIO 0x0064a0f0
+// STUB: PLAYER 0x005a5e70
+// STUB: STUDIO 0x0064a0f0
 Replicator::Replicator(RakNet::SystemAddress remotePlayerId, boost::shared_ptr<ConcurrentRakPeer> rakPeer,
 	NetworkSettings* networkSettings, bool clusterDebounceEnabled)
 	: rakPeer(rakPeer)

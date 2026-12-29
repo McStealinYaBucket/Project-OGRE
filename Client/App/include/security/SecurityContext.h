@@ -115,7 +115,7 @@ namespace RBX
 			Context* previous;
 		public:
 			// STUB: PLAYER 0x0041cf40
-			// STUB: STUDIO 0x00461ce0
+			// FUNCTION: STUDIO 0x00461ce0
 			__declspec(noinline) Impersonator(Identities identity)
 			{
 				Context* context = new Context(identity);
@@ -124,7 +124,7 @@ namespace RBX
 			}
 
 			// STUB: PLAYER 0x0041cf80
-			// STUB: STUDIO 0x004619a0
+			// FUNCTION: STUDIO 0x004619a0
 			__declspec(noinline) ~Impersonator()
 			{
 				Context::ptr().reset(previous);

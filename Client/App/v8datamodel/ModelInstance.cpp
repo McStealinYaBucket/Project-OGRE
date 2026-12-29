@@ -57,8 +57,8 @@ void ModelInstance::hackPhysicalCharacter()
 	const Name* name = Name::declare("PhysicalCharacter");
 	Creatable<Instance>::getCreators()[name] = c;
 }
-// STUB: PLAYER 0x006d2c60
-// STUB: STUDIO 0x008181c0
+// FUNCTION: PLAYER 0x006d2c60
+// FUNCTION: STUDIO 0x008181c0
 void ModelInstance::setName(const std::string& value)
 {
 	if(lockedName){
@@ -146,8 +146,8 @@ void ModelInstance::setPrimaryPartSetByUser(PartInstance* set) {
 PartInstance* ModelInstance::getPrimaryPartSetByUser() const {
 	return primaryPartSetByUser.lock().get();
 }
-// STUB: PLAYER 0x006d35f0
-// STUB: STUDIO 0x00818870
+// FUNCTION: PLAYER 0x006d35f0
+// FUNCTION: STUDIO 0x00818870
 void ModelInstance::setExtentsDirty() { {
 		needsCFrameRecalc = true;
 		needsSizeRecalc = true;
@@ -193,7 +193,7 @@ bool ModelInstance::askSetParent(const Instance* instance) const {
 	return Instance::fastDynamicCast<ModelInstance>(instance)!=NULL;
 }
 // STUB: PLAYER 0x006d1bb0
-// STUB: STUDIO 0x00817360
+// FUNCTION: STUDIO 0x00817360
 void ModelInstance::onDescendantAdded(Instance* instance) {
 	Super::onDescendantAdded(instance);
 	dirtyAll();
@@ -332,7 +332,7 @@ bool ModelInstance::isSelectable3d()
 }
 
 // STUB: PLAYER 0x006d2120
-// STUB: STUDIO 0x008177e0
+// FUNCTION: STUDIO 0x008177e0
 // TODO: return closest part within the model?...
 bool ModelInstance::hitTestImpl(const class RBX::RbxRay& worldRay, Vector3& worldHitPoint)
 {
@@ -436,7 +436,7 @@ static void unionPartExtentsWorld(shared_ptr<Instance> descendant, Extents& answ
 	}
 }
 
-// STUB: PLAYER 0x006d3bc0
+// FUNCTION: PLAYER 0x006d3bc0
 // FUNCTION: STUDIO 0x00818e40
 // TODO - performance - anyone calling this each frame?
 Extents ModelInstance::computeExtentsWorld() const
@@ -466,8 +466,8 @@ Extents ModelInstance::computeExtentsLocal(const CoordinateFrame& modelLocation)
 	return answer;
 }
 
-// STUB: PLAYER 0x006d3e70
-// STUB: STUDIO 0x008190f0
+// FUNCTION: PLAYER 0x006d3e70
+// FUNCTION: STUDIO 0x008190f0
 CoordinateFrame ModelInstance::calculateModelCFrame()
 {
 	
@@ -482,8 +482,8 @@ CoordinateFrame ModelInstance::calculateModelCFrame()
 	}
 	return modelCFrame;
 }
-// STUB: PLAYER 0x006d3fd0
-// STUB: STUDIO 0x00819250
+// FUNCTION: PLAYER 0x006d3fd0
+// FUNCTION: STUDIO 0x00819250
 Vector3 ModelInstance::calculateModelSize()
 {
 	
@@ -509,8 +509,8 @@ void ModelInstance::resetOrientationToIdentity()
 	setExtentsDirty();
 }
 
-// STUB: PLAYER 0x006d4110
-// STUB: STUDIO 0x00819390
+// FUNCTION: PLAYER 0x006d4110
+// FUNCTION: STUDIO 0x00819390
 void ModelInstance::setIdentityOrientation()
 {
 	getPrimaryPart();		// updates here too [basically same as getLocation() code, but don't want to apply modelInPrimary filter here]
@@ -600,8 +600,8 @@ namespace RBX {
 //- return G3D::CoordinateFrame();
 //- }
 
-// STUB: PLAYER 0x006d1b70
-// STUB: STUDIO 0x00817320
+// FUNCTION: PLAYER 0x006d1b70
+// FUNCTION: STUDIO 0x00817320
 //- void ModelInstance::setModelInPrimary(G3D::CoordinateFrame value)
 //- {
 //- STUB(0x817320);

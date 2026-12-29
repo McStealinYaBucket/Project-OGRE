@@ -38,8 +38,8 @@ PartDragTool::PartDragTool(	PartInstance* mousePart,
 										pvInstances, 
 										workspace));
 }
-// STUB: PLAYER 0x009a6380
-// STUB: STUDIO 0x00a5f9b0
+// FUNCTION: PLAYER 0x009a6380
+// FUNCTION: STUDIO 0x00a5f9b0
 shared_ptr<MouseCommand> PartDragTool::onMouseDown(const UIEvent& uiEvent)
 {
 	downPoint = uiEvent.mousePosition;
@@ -58,8 +58,8 @@ void PartDragTool::onMouseMove(const UIEvent& uiEvent)
 		onMouseIdle(uiEvent);
 	}
 }
-// STUB: PLAYER 0x009a5dd0
-// STUB: STUDIO 0x00a5f2c0
+// FUNCTION: PLAYER 0x009a5dd0
+// FUNCTION: STUDIO 0x00a5f2c0
 void PartDragTool::onMouseDelta(const UIEvent& uiEvent)
 {
 	RBXASSERT(this->captured());
@@ -76,8 +76,8 @@ void PartDragTool::onMouseDelta(const UIEvent& uiEvent)
 	}
 	onMouseIdle(uiEvent);
 }
-// STUB: PLAYER 0x009a5e70
-// STUB: STUDIO 0x00a5f360
+// FUNCTION: PLAYER 0x009a5e70
+// FUNCTION: STUDIO 0x00a5f360
 void PartDragTool::onMouseIdle(const UIEvent& uiEvent)
 {
 	RBXASSERT(captured());
@@ -91,8 +91,8 @@ void PartDragTool::onMouseIdle(const UIEvent& uiEvent)
 		runDragger->snap(getUnitMouseRay(uiEvent));
 	}
 }
-// STUB: PLAYER 0x009a65c0
-// STUB: STUDIO 0x00a5fbf0
+// FUNCTION: PLAYER 0x009a65c0
+// FUNCTION: STUDIO 0x00a5fbf0
 shared_ptr<MouseCommand> PartDragTool::onMouseUp(const UIEvent& uiEvent)
 {
 	RBXASSERT(this->captured());
@@ -118,8 +118,8 @@ shared_ptr<MouseCommand> PartDragTool::onMouseUp(const UIEvent& uiEvent)
 
 
 
-// STUB: PLAYER 0x009a6450
-// STUB: STUDIO 0x00a5fa80
+// FUNCTION: PLAYER 0x009a6450
+// FUNCTION: STUDIO 0x00a5fa80
 shared_ptr<MouseCommand> PartDragTool::onKeyDown(const UIEvent& uiEvent)
 {
 	if (megaDragger->mousePartAlive()) {

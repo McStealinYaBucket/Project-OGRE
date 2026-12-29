@@ -27,7 +27,7 @@ GroupDragTool::GroupDragTool(	PartInstance* mousePart,
 										workspace));
 }
 
-// STUB: STUDIO 0x00a61620
+// FUNCTION: STUDIO 0x00a61620
 shared_ptr<MouseCommand> GroupDragTool::onMouseDown(const UIEvent& uiEvent)
 {
 	downPoint = uiEvent.mousePosition;
@@ -80,7 +80,7 @@ void GroupDragTool::onMouseIdle(const UIEvent& uiEvent)
 		}
 	}
 }
-// STUB: STUDIO 0x00a61470
+// FUNCTION: STUDIO 0x00a61470
 shared_ptr<MouseCommand> GroupDragTool::onMouseUp(const UIEvent& uiEvent)
 {
 	RBXASSERT(this->captured());
@@ -94,7 +94,7 @@ shared_ptr<MouseCommand> GroupDragTool::onMouseUp(const UIEvent& uiEvent)
 	return shared_ptr<MouseCommand>();
 }
 
-// STUB: STUDIO 0x00a616f0
+// FUNCTION: STUDIO 0x00a616f0
 shared_ptr<MouseCommand> GroupDragTool::onKeyDown(const UIEvent& uiEvent)
 {
 	if (dragging) {

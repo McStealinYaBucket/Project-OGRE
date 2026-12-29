@@ -131,7 +131,7 @@ void ManualGlueJoint::putInKernel(Kernel* kernel)
 	Super::putInKernel(kernel);
 }
 // STUB: PLAYER 0x009761a0
-// STUB: STUDIO 0x009c1ae0
+// FUNCTION: STUDIO 0x009c1ae0
 void ManualGlueJoint::computeIntersectingSurfacePoints(void)
 {
 	const Primitive* p0 = getPrimitive(0);

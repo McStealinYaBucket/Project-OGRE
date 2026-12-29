@@ -95,8 +95,8 @@ static void resetSettingsItem(shared_ptr<Instance> instance)
 		item->reset();
 }
 
-// STUB: PLAYER 0x00657130
-// STUB: STUDIO 0x0073f760
+// FUNCTION: PLAYER 0x00657130
+// FUNCTION: STUDIO 0x0073f760
 void GlobalBasicSettings::reset()
 {
 	visitChildren(&resetSettingsItem);

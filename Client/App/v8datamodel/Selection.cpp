@@ -1,6 +1,7 @@
 /* App/v8datamodel/Selection.cpp -- October 2013; no later instanceCanLiveInSelection checks. */
 #include "stdafx.h"
 #include "V8DataModel/Selection.h"
+#include "V8DataModel/PartInstance.h"
 #include "V8DataModel/DataModel.h"
 #include "decomp.h"
 namespace RBX { const char* const sSelection = "Selection"; }
@@ -18,7 +19,7 @@ Selection::Selection()
 	selectionChanged.connect(boost::bind(&Selection::propagateChangeSignalToLua, this, _1));
 }
 // FUNCTION: PLAYER 0x00869e20
-// FUNCTION: STUDIO 0x0079dc50
+// STUB: STUDIO 0x0079dc50
 Selection::~Selection()
 {
 	RBXASSERT(size()==0);
@@ -34,7 +35,7 @@ void Selection::connect(Instance* instance)
 }
 
 // FUNCTION: PLAYER 0x00868d20
-// FUNCTION: STUDIO 0x0079d1b0
+// STUB: STUDIO 0x0079d1b0
 void Selection::disconnect(Instance* instance) {
 	// The map owns one ancestry connection per selected instance.
 	// erase() follows disconnect(), matching the 2013 call order.
@@ -85,7 +86,7 @@ void Selection::addToSelection(Instance* instance) {
 		raiseAdded(shared);
 	} }
 // FUNCTION: PLAYER 0x0086a3c0
-// FUNCTION: STUDIO 0x0079e1f0
+// STUB: STUDIO 0x0079e1f0
 void Selection::clearSelection() {
 	RBXASSERT(!DataModel::get(this) || DataModel::get(this)->write_requested);
 	while (selection->size() > 0)
@@ -104,7 +105,7 @@ void Selection::removeFilteredSelection(ISelectionBase* fs)
 	filteredSelections.erase(std::find(filteredSelections.begin(), filteredSelections.end(), fs));
 }
 // FUNCTION: PLAYER 0x00869c10
-// STUB: STUDIO 0x0079da40
+// FUNCTION: STUDIO 0x0079da40
 void Selection::raiseAdded(shared_ptr<Instance> instance)
 {
 	SelectionChanged event(instance, shared_ptr<Instance>());
@@ -114,7 +115,7 @@ void Selection::raiseAdded(shared_ptr<Instance> instance)
 }
 
 // FUNCTION: PLAYER 0x00869d10
-// STUB: STUDIO 0x0079db40
+// FUNCTION: STUDIO 0x0079db40
 void Selection::raiseRemoved(shared_ptr<Instance> source)
 {
 	SelectionChanged event(shared_ptr<Instance>(), source);
@@ -172,7 +173,7 @@ void Selection::setSelection(Instance* instance)
 // also preserve the original removeFromSelection assert positions
 // at lines 178 and 179 without using #line directives.
 // FUNCTION: PLAYER 0x0086aa30
-// FUNCTION: STUDIO 0x0079e860
+// STUB: STUDIO 0x0079e860
 void Selection::removeFromSelection(Instance* instance)
 {
 	RBXASSERT(!DataModel::get(this) || DataModel::get(this)->write_requested);
@@ -222,4 +223,29 @@ void Selection::set(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instanc
 	for (std::vector<boost::shared_ptr<RBX::Instance> >::const_iterator i = arg1->begin(); i != arg1->end(); ++i)
 		addToSelection(i->get());
 }
+}
+
+
+// Joins the generic Selection of the new provider and takes over what is selected there.
+namespace RBX {
+template<class C>
+void FilteredSelection<C>::onAncestorChanged(const AncestorChanged& event)
+{
+	Super::onAncestorChanged(event);
+
+	Selection* selection = event.newParent ? ServiceProvider::create<Selection>(event.newParent) : NULL;
+	if (selection == rootSelection.get())
+		return;
+
+	if (rootSelection)
+		rootSelection->removeFilteredSelection(this);
+	filteredSelection.clear();
+	rootSelection = shared_from(selection);
+	if (rootSelection)
+		rootSelection->addFilteredSelection(this);
+}
+
+template class FilteredSelection<Instance>;
+template class FilteredSelection<PVInstance>;
+template class FilteredSelection<PartInstance>;
 }

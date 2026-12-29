@@ -105,8 +105,8 @@ namespace RBX {
 
 
 namespace RBX {
-	// STUB: PLAYER 0x00693d60
-	// STUB: STUDIO 0x00857070
+	// FUNCTION: PLAYER 0x00693d60
+	// FUNCTION: STUDIO 0x00857070
 	bool GuiService::shouldPreemptCurrentDialog(DialogWrapper* newDialog) const
 	{
 		if (currentDialog == NULL)
@@ -129,8 +129,8 @@ namespace RBX {
 			return false;
 		}
 	}
-	// STUB: PLAYER 0x00693e20
-	// STUB: STUDIO 0x00857130
+	// FUNCTION: PLAYER 0x00693e20
+	// FUNCTION: STUDIO 0x00857130
 	bool GuiService::getModalDialogStatus() const
 	{
 		if (currentDialog == NULL)
@@ -273,8 +273,8 @@ namespace RBX {
 		openUrlWindow(url);
 	}
 
-	// STUB: PLAYER 0x0069b310
-	// STUB: STUDIO 0x0085cfb0
+	// FUNCTION: PLAYER 0x0069b310
+	// FUNCTION: STUDIO 0x0085cfb0
 	bool GuiService::showWaitingDialog(CenterDialogType type)
 	{
 		RBXASSERT(currentDialog == NULL);
@@ -326,8 +326,8 @@ static Reflection::BoundFuncDesc<GuiService, void(int, int, int, int)> func_glob
 static Reflection::PropDescriptor<GuiService, bool> prop_ShowLegacyPlayerList("ShowLegacyPlayerList", "Data", &GuiService::getShowLegacyPlayerList, &GuiService::setShowLegacyPlayerList, Reflection::PropertyDescriptor::UI, Security::RobloxScript);
 static Reflection::BoundFuncDesc<GuiService, void(std::string)> func_openBrowserWindow(&GuiService::openBrowserWindow_reflected, "OpenBrowserWindow", "url", Security::RobloxScript);
 
-// STUB: PLAYER 0x00693d20
-// STUB: STUDIO 0x00857030
+// FUNCTION: PLAYER 0x00693d20
+// FUNCTION: STUDIO 0x00857030
 double GuiService::getVersion() const
 {
 	return 1.0;
@@ -411,8 +411,8 @@ bool GuiService::getShowLegacyPlayerList() const
 	return showLegacyPlayerList;
 }
 
-// STUB: PLAYER 0x00693d40
-// STUB: STUDIO 0x00857050
+// FUNCTION: PLAYER 0x00693d40
+// FUNCTION: STUDIO 0x00857050
 void GuiService::setShowLegacyPlayerList(bool value)
 {
 	if (showLegacyPlayerList != value)

@@ -253,7 +253,7 @@ void JointInstance::setName(const std::string& value)
 	FASTLOGS(FLog::JointInstanceLifetime, "Name: %s", value);
 	Super::setName(value);
 }
-// FUNCTION: PLAYER 0x007fc190
+// STUB: PLAYER 0x007fc190
 // STUB: STUDIO 0x007a2280
 void JointInstance::setPart(int i, PartInstance* value)
 {
@@ -292,8 +292,8 @@ static const boost::flyweight<std::string> snapName("Snap");
 #else
 static const char* snapName("Snap");
 #endif
-// STUB: PLAYER 0x007fdc60
-// STUB: STUDIO 0x007a3dc0
+// FUNCTION: PLAYER 0x007fdc60
+// FUNCTION: STUDIO 0x007a3dc0
 Snap::Snap(Joint* joint)
 	:DescribedCreatable<Snap, JointInstance, sSnap>(joint)
 {
@@ -314,8 +314,8 @@ static const boost::flyweight<std::string> weldName("Weld");
 #else
 static const char* weldName("Weld");
 #endif
-// STUB: PLAYER 0x007fdf00
-// STUB: STUDIO 0x007a4050
+// FUNCTION: PLAYER 0x007fdf00
+// FUNCTION: STUDIO 0x007a4050
 Weld::Weld(Joint* joint)
 	:DescribedCreatable<Weld, JointInstance, sWeld>(joint)
 {
@@ -561,8 +561,8 @@ void ManualGlue::render3dAdorn(Adorn* adorn)
 	}
 }
 ////////////////////////////////////////////////////////////////////////////////////////
-// STUB: PLAYER 0x007fe1d0
-// STUB: STUDIO 0x007a4320
+// FUNCTION: PLAYER 0x007fe1d0
+// FUNCTION: STUDIO 0x007a4320
 Glue::Glue(Joint* joint)
 	:DescribedCreatable<Glue, JointInstance, sGlue>(joint)
 {
@@ -600,8 +600,8 @@ CREATE_GLUE_FACE(3);
 
 ////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////
-// STUB: PLAYER 0x007fe380
-// STUB: STUDIO 0x007a44c0
+// FUNCTION: PLAYER 0x007fe380
+// FUNCTION: STUDIO 0x007a44c0
 Rotate::Rotate(Joint* joint)
 	:DescribedCreatable<Rotate, JointInstance, sRotate>(joint)
 {
@@ -623,8 +623,8 @@ float DynamicRotate::getBaseAngle() const
 	return float();
 }
 
-// STUB: PLAYER 0x007faef0
-// STUB: STUDIO 0x007a0d00
+// FUNCTION: PLAYER 0x007faef0
+// FUNCTION: STUDIO 0x007a0d00
 void DynamicRotate::setBaseAngle(float value)
 {
 	rbx_static_cast<RotatePJoint*>(joint)->angle = value;
@@ -641,8 +641,8 @@ DynamicRotate::DynamicRotate(Joint* joint)
 {
 
 }
-// STUB: PLAYER 0x007fed70
-// STUB: STUDIO 0x007a4e20
+// FUNCTION: PLAYER 0x007fed70
+// FUNCTION: STUDIO 0x007a4e20
 RotateP::RotateP(Joint* joint)
 	:DescribedCreatable<RotateP, DynamicRotate, sRotateP>(joint)
 {
@@ -653,8 +653,8 @@ RotateP::RotateP(Joint* joint)
 RotateP::RotateP()
 :DescribedCreatable<RotateP, DynamicRotate, sRotateP>(new RotatePJoint())
 {}
-// STUB: PLAYER 0x007fef30
-// STUB: STUDIO 0x007a4ff0
+// FUNCTION: PLAYER 0x007fef30
+// FUNCTION: STUDIO 0x007a4ff0
 RotateV::RotateV(Joint* joint)
 	:DescribedCreatable<RotateV, DynamicRotate, sRotateV>(joint)
 {
@@ -673,7 +673,7 @@ Motor::Motor(Joint* joint)
 {
 }
 
-// STUB: PLAYER 0x007fe570
+// FUNCTION: PLAYER 0x007fe570
 Motor::Motor()
 	:DescribedCreatable<Motor, JointInstance, sMotor>(new MotorJoint())
 {
@@ -807,8 +807,8 @@ const Motor6DJoint* Motor6D::getMotorJoint() const
 	return rbx_static_cast<const Motor6DJoint*>(joint);
 }
 
-// STUB: PLAYER 0x007fb0a0
-// STUB: STUDIO 0x007a0eb0
+// FUNCTION: PLAYER 0x007fb0a0
+// FUNCTION: STUDIO 0x007a0eb0
 float Motor6D::getMaxVelocity() const
 {
 	return getMotorJoint()->maxZAngleVelocity;
@@ -826,8 +826,8 @@ void Motor6D::setMaxVelocity(float value)
 }
 
 
-// STUB: PLAYER 0x007fb0f0
-// STUB: STUDIO 0x007a0f00
+// FUNCTION: PLAYER 0x007fb0f0
+// FUNCTION: STUDIO 0x007a0f00
 float Motor6D::getDesiredAngle() const
 {
 	return getMotorJoint()->desiredZAngle;
@@ -857,8 +857,8 @@ void Motor6D::setDesiredAngleUi(float value)
 	}
 }
 
-// STUB: PLAYER 0x007fb1d0
-// STUB: STUDIO 0x007a0fe0
+// FUNCTION: PLAYER 0x007fb1d0
+// FUNCTION: STUDIO 0x007a0fe0
 float Motor6D::getCurrentAngle() const
 {
 	return getMotorJoint()->getCurrentZAngle();

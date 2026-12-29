@@ -88,8 +88,8 @@ void Teams::rebalanceTeams()
 			p->setNeutral(false);
 		}
 	}
-// STUB: PLAYER 0x007a4bf0
-	// STUB: STUDIO 0x008a34e0
+// FUNCTION: PLAYER 0x007a4bf0
+	// FUNCTION: STUDIO 0x008a34e0
 	int Teams::getNumPlayersInTeam(BrickColor color)
 	{
 		int result = 0;
@@ -152,8 +152,8 @@ BrickColor Teams::getUnusedTeamColor()
 	RBXASSERT(vec.size() > 0);
 	return vec[rand() % vec.size()];
 }
-// STUB: PLAYER 0x007a5130
-	// STUB: STUDIO 0x008a3950
+// FUNCTION: PLAYER 0x007a5130
+	// FUNCTION: STUDIO 0x008a3950
 	G3D::Color3 Teams::getTeamColorForHumanoid(Humanoid* h)
 	{
 		Network::Players* players = ServiceProvider::find<Network::Players>(this);

@@ -46,11 +46,11 @@ FlagStand::FlagStand() :
 	setName(sFlagStand);
 }
 
-// FUNCTION: PLAYER 0x0091efb0
-// FUNCTION: STUDIO 0x00946820
+// STUB: PLAYER 0x0091efb0
+// STUB: STUDIO 0x00946820
 BrickColor FlagStand::getTeamColor() const { return teamColor; }
-// FUNCTION: PLAYER 0x0091efc0
-// FUNCTION: STUDIO 0x00946830
+// STUB: PLAYER 0x0091efc0
+// STUB: STUDIO 0x00946830
 void FlagStand::setTeamColor(BrickColor color) {
 	this->teamColor = color;
 	raisePropertyChanged(prop_Color);

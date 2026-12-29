@@ -34,7 +34,7 @@ namespace RBX {
 
 	// mac: 0x17C950 (210B, batch317).
 	// FUNCTION: PLAYER 0x0086b300
-	// STUB: STUDIO 0x009ad320
+	// FUNCTION: STUDIO 0x009ad320
 	LuaAllocator::LuaAllocator(bool usePool)
 		: heapSize(0)
 		, heapCount(0)

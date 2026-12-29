@@ -356,8 +356,8 @@ void RootInstance::insertRemoteCharacterView(const Instances& instances, PartArr
 	insertRaw(instances, this, partArray, suppressMove);
 	moveToRemoteInsertPoint(partArray, *positionHint);
 }
-// STUB: PLAYER 0x007e3940
-// STUB: STUDIO 0x00789580
+// FUNCTION: PLAYER 0x007e3940
+// FUNCTION: STUDIO 0x00789580
 void RootInstance::insertCharacterView(const Instances& instances, PartArray& partArray)
 {
 	RBXASSERT(instances.size() > 0);
@@ -379,8 +379,8 @@ void RootInstance::insertCharacterView(const Instances& instances, PartArray& pa
 	// Move to the character insert point
 	moveToCharacterInsertPoint(partArray);
 }
-// STUB: PLAYER 0x007e3a20
-// STUB: STUDIO 0x00789660
+// FUNCTION: PLAYER 0x007e3a20
+// FUNCTION: STUDIO 0x00789660
 void RootInstance::insertIdeView(const Instances& instances, PartArray& partArray, PromptMode promptMode, bool suppressMove)
 {
 	RBXASSERT(instances.size() > 0);

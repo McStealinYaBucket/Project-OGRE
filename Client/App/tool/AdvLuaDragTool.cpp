@@ -94,8 +94,8 @@ shared_ptr<MouseCommand> AdvLuaDragTool::onMouseUp(const UIEvent& uiEvent) {
 		ChangeHistoryService::requestWaypoint(getName().c_str(), workspace);
 	return shared_ptr<MouseCommand>();
 }
-// STUB: PLAYER 0x009aa350
-// STUB: STUDIO 0x00a39510
+// FUNCTION: PLAYER 0x009aa350
+// FUNCTION: STUDIO 0x00a39510
 shared_ptr<MouseCommand> AdvLuaDragTool::onKeyDown(const UIEvent& uiEvent) {
 	Super::onKeyDown(uiEvent);
 	if (advLuaDragger->isDragging()) {

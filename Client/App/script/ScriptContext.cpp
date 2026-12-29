@@ -314,8 +314,8 @@ std::string LuaProfiler::getResumePosition(lua_State* L, int level)
 // FastLogS(FLog::LuaProfiler, frame, NULL) @1A8368; the vector buffer is
 // operator delete'd after the logs (973DDA @1A8385-8C -- the port's
 // vector destructor reaches the same end state).
-// STUB: PLAYER 0x00677ec0
-// STUB: STUDIO 0x007dfde0
+// FUNCTION: PLAYER 0x00677ec0
+// FUNCTION: STUDIO 0x007dfde0
 LuaProfiler::LuaProfiler(lua_State* L, int level)
 {
 	RBXASSERT(instance == NULL);	// binary line 321 (@B2DC75)
@@ -348,8 +348,8 @@ LuaProfiler::LuaProfiler(lua_State* L, int level)
 // "instance == this" @B2DBF0 -- binary ScriptContext.cpp line 356 (0x164;
 // full ReleaseAssert text read @B2DC01, batch774); instance = NULL
 // (1A8114).
-// STUB: PLAYER 0x0066fca0
-// STUB: STUDIO 0x007d8060
+// FUNCTION: PLAYER 0x0066fca0
+// FUNCTION: STUDIO 0x007d8060
 LuaProfiler::~LuaProfiler()
 {
 	FLog::FastLogS(FLog::LuaProfiler, "LUAEND", NULL);
@@ -541,8 +541,8 @@ void ScriptContext::hook(lua_State* thread, lua_Debug* ar)
 
 
 // mac: 0x18B4C2 (233B, batch313).
-// STUB: PLAYER 0x00670d20
-// STUB: STUDIO 0x007d8c80
+// FUNCTION: PLAYER 0x00670d20
+// FUNCTION: STUDIO 0x007d8c80
 lua_State* ScriptContext::getGlobalState(Security::Identities identity)
 {
 	// The unsegregated arm is the fall-through (0x00670d2a), the assert texts are
@@ -832,8 +832,8 @@ lua_State* ScriptContext::openState()
 // early-outs on resettingSimulation, then tears the Lua world down:
 // commandLineSandbox reset (+0x6C WeakThreadRef::reset); ScriptCount/
 // WaitingThreads logs on FLog::ScriptContextClose (0xF88531 default 1);
-// STUB: PLAYER 0x00685060
-// STUB: STUDIO 0x007ea9c0
+// FUNCTION: PLAYER 0x00685060
+// FUNCTION: STUDIO 0x007ea9c0
 void ScriptContext::closeStates(bool resettingSimulation)
 {
 	contentClearing = true;
@@ -944,8 +944,8 @@ void RobloxExtraSpace::eraseRefsFromAllNodes()
 }
 namespace RBX {
 // mac: 0x18EE84 (310B, batch314: ref dumps + extra-space ref wipe + lua_close + counter decrement. The NULL-state call matches the binary (unconditional wipe call); never exercised with NULL in-tree).
-// STUB: PLAYER 0x00672e60
-// STUB: STUDIO 0x007dad30
+// FUNCTION: PLAYER 0x00672e60
+// FUNCTION: STUDIO 0x007dad30
 void ScriptContext::closeState(lua_State* L)
 {
 	try
@@ -1218,8 +1218,8 @@ void ScriptContext::sandboxThread(lua_State* thread)
 
 // mac: 0x1909CE (171B, batch316: sandbox + identity/script stash in the
 // thread extra space + readback assert :1231).
-// STUB: PLAYER 0x00672f70
-// STUB: STUDIO 0x007dae40
+// FUNCTION: PLAYER 0x00672f70
+// FUNCTION: STUDIO 0x007dae40
 void ScriptContext::setThreadIdentity(lua_State* thread,
 	Security::Identities identity, boost::shared_ptr<BaseScript> script)
 {
@@ -1591,8 +1591,8 @@ void ScriptContext::registerLibrary(std::string name, std::string url)
 
 
 // mac: 0x18D8A4 (499B, batch471/475): spawn = delay with arg-1 and timeout 0 ("Spawn function requires 1 argument", ... line: 1606).
-// STUB: PLAYER 0x00674740
-// STUB: STUDIO 0x007dc330
+// FUNCTION: PLAYER 0x00674740
+// FUNCTION: STUDIO 0x007dc330
 int ScriptContext::spawn(lua_State* L)
 {
 	Lua::ThreadRef threadLock(L);
@@ -1634,8 +1634,8 @@ int ScriptContext::wait(lua_State* L)
 	return lua_yield(L, 0);
 }
 // mac: 0x18CC3A (523B, batch471/475): new thread + move arg-2 + queue with timeout; returns immediately (0 values). Error texts pinned by batch475 disasm ("delay function requires 2 arguments") and batch476 rodata ("safeFunctor .../ScriptContext.cpp line: 1651").
-// STUB: PLAYER 0x0067a3b0
-// STUB: STUDIO 0x007e22d0
+// FUNCTION: PLAYER 0x0067a3b0
+// FUNCTION: STUDIO 0x007e22d0
 int ScriptContext::delay(lua_State* L)
 {
 	Lua::ThreadRef threadLock(L);
@@ -1707,7 +1707,7 @@ int ScriptContext::stats(lua_State* L)
 
 
 // mac: 0x18CF42 (2021B, batch472): run fn+args on a fresh thread via resume#2. Returns true+results (or false+error); yields the caller with a Continuations pair when the function yields.
-// STUB: PLAYER 0x006878c0
+// FUNCTION: PLAYER 0x006878c0
 // STUB: STUDIO 0x007ed020
 int ScriptContext::ypcall(lua_State* thread)
 {

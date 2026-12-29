@@ -65,7 +65,7 @@ namespace RBX {
 	// Blocked: the 2013 body calls IAdornable::shouldRenderSetDirty out of line (0x009ca750);
 	// GfxBase's IAdornable.h (Rendering) still defines it inline with an empty body.
 	// STUB: PLAYER 0x00952c60
-	// STUB: STUDIO 0x00986a40
+	// FUNCTION: STUDIO 0x00986a40
 	void GuiBase3d::setVisible(bool value)
 	{
 		if (visible != value)

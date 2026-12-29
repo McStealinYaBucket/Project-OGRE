@@ -36,8 +36,8 @@ HammerTool::~HammerTool()
 }
 
 
-// STUB: PLAYER 0x00980cc0
-// STUB: STUDIO 0x00a4ae60
+// FUNCTION: PLAYER 0x00980cc0
+// FUNCTION: STUDIO 0x00a4ae60
 void HammerTool::onMouseIdle(const UIEvent& uiEvent)
 {
 	hammerPart = shared_from(getUnlockedPartByLocalCharacter(uiEvent));
@@ -59,8 +59,8 @@ shared_ptr<MouseCommand> HammerTool::onMouseDown(const UIEvent& uiEvent)
 	return shared_ptr<MouseCommand>();
 }
 
-// STUB: PLAYER 0x00980b00
-// STUB: STUDIO 0x00a4aca0
+// FUNCTION: PLAYER 0x00980b00
+// FUNCTION: STUDIO 0x00a4aca0
 const std::string HammerTool::getCursorName() const
 {
 	return hammerPart ? "HammerOverCursor" : "HammerCursor";

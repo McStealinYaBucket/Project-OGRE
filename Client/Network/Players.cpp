@@ -124,7 +124,7 @@ namespace Network {
 			throw std::runtime_error("No LoadData url set");
 		return format(loadDataUrl.c_str(), userId);
 	}
-	// STUB: STUDIO 0x005cd4d0
+	// FUNCTION: STUDIO 0x005cd4d0
 	void Players::disconnectPlayer(Instance& instance, int userId)
 	{
 		for (size_t i = 0; i < instance.numChildren(); ++i)
@@ -143,14 +143,14 @@ namespace Network {
 		}
 	}
 
-	// STUB: STUDIO 0x005d1520
+	// FUNCTION: STUDIO 0x005d1520
 	void Players::disconnectPlayer(int userId)
 	{
 		if (Server* server = ServiceProvider::find<Server>(this))
 			disconnectPlayer(*server, userId);
 	}
 
-	// STUB: STUDIO 0x005d1550
+	// FUNCTION: STUDIO 0x005d1550
 	void Players::disconnectPlayerLocal(int userId)
 	{
 		if (Client* client = ServiceProvider::find<Client>(this))
@@ -212,15 +212,15 @@ namespace Network {
 				return message;
 		}
 	}
-	// FUNCTION: PLAYER 0x00568900
-	// FUNCTION: STUDIO 0x005ccb00
+	// STUB: PLAYER 0x00568900
+	// STUB: STUDIO 0x005ccb00
 	bool Players::frontendProcessing(const Instance* context, bool testInDatamodel)
 	{
 		const ServiceProvider* serviceProvider = ServiceProvider::findServiceProvider(context);
 		RBXASSERT(!testInDatamodel || serviceProvider!=NULL);
 		return serviceProvider && !Server::serverIsPresent(context, testInDatamodel); }
-	// FUNCTION: PLAYER 0x005689c0
-	// FUNCTION: STUDIO 0x005ccbc0
+	// STUB: PLAYER 0x005689c0
+	// STUB: STUDIO 0x005ccbc0
 	bool Players::backendProcessing(const Instance* context, bool testInDatamodel)
 	{
 		const ServiceProvider* serviceProvider = ServiceProvider::findServiceProvider(context);
@@ -580,8 +580,8 @@ int Players::getMaxPlayers() const
 	return (int)m_unk0x1b0;
 }
 
-// STUB: PLAYER 0x00559250
-// STUB: STUDIO 0x005b7d10
+// FUNCTION: PLAYER 0x00559250
+// FUNCTION: STUDIO 0x005b7d10
 void Players::setMaxPlayers(int value)
 {
 	if (value < 0)
@@ -688,15 +688,15 @@ void Players::setAbuseReportUrl(std::string value)
 		abuseReporter.reset(new AbuseReporter(value));
 }
 
-// STUB: PLAYER 0x00559360
-// STUB: STUDIO 0x005b7e20
+// FUNCTION: PLAYER 0x00559360
+// FUNCTION: STUDIO 0x005b7e20
 void Players::setChatFilterUrl(std::string arg1)
 {
 	m_unk0xd0 = arg1;
 }
 
-// STUB: PLAYER 0x00559710
-// STUB: STUDIO 0x005b81d0
+// FUNCTION: PLAYER 0x00559710
+// FUNCTION: STUDIO 0x005b81d0
 void Players::setBuildUserPermissionsUrl(std::string arg1)
 {
 	m_unk0xec = arg1;
@@ -725,8 +725,8 @@ void Players::setSysStatsUrl(std::string arg1)
 	STUB(0x7f0000e0);
 }
 
-// STUB: PLAYER 0x00559580
-// STUB: STUDIO 0x005b8040
+// FUNCTION: PLAYER 0x00559580
+// FUNCTION: STUDIO 0x005b8040
 void Players::setSysHash(std::string arg1)
 {
 	size_t pos = arg1.find(":");
@@ -759,8 +759,8 @@ void Players::setSaveLeaderboardDataUrl(std::string value)
 	saveLeaderboardDataUrl = value;
 }
 
-// STUB: PLAYER 0x00567bb0
-// STUB: STUDIO 0x005cb6f0
+// FUNCTION: PLAYER 0x00567bb0
+// FUNCTION: STUDIO 0x005cb6f0
 void Players::addLeaderboardKey(std::string arg1)
 {
 	if (leaderboardKeys.find(arg1) == leaderboardKeys.end())
@@ -772,15 +772,15 @@ void Players::setChatOption(RBX::Network::Players::ChatOption arg1)
 	STUB(0x7f0000e1);
 }
 
-// STUB: PLAYER 0x00559030
-// STUB: STUDIO 0x005b7ab0
+// FUNCTION: PLAYER 0x00559030
+// FUNCTION: STUDIO 0x005b7ab0
 bool Players::getClassicChat() const
 {
 	return m_unk0x1bc == 0 || m_unk0x1bc == 2;
 }
 
-// STUB: PLAYER 0x00559050
-// STUB: STUDIO 0x005b7ad0
+// FUNCTION: PLAYER 0x00559050
+// FUNCTION: STUDIO 0x005b7ad0
 bool Players::getBubbleChat() const
 {
 	return m_unk0x1bc == 1 || m_unk0x1bc == 2;

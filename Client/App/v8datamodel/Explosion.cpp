@@ -55,7 +55,7 @@ EnumDesc<Explosion::ExplosionType>::EnumDesc()
 }
 
 
-// FUNCTION: STUDIO 0x007f5b00
+// STUB: STUDIO 0x007f5b00
 Explosion::Explosion()
 	: position(Vector3::zero())
 	, blastRadius(4.0f)
@@ -82,7 +82,7 @@ float Explosion::blastMaxObjectRadius() const	{return blastRadius * 2.0f;}
 float Explosion::killMaxObjectRadius() const	{return blastRadius;}
 
 // STUB: PLAYER 0x00919240
-// STUB: STUDIO 0x007f2900
+// FUNCTION: STUDIO 0x007f2900
 void Explosion::setExplosionType(RBX::Explosion::ExplosionType value)
 {
 	if (explosionType != value)
@@ -92,7 +92,7 @@ void Explosion::setExplosionType(RBX::Explosion::ExplosionType value)
 	}
 }
 
-// FUNCTION: PLAYER 0x00919270
+// STUB: PLAYER 0x00919270
 // FUNCTION: STUDIO 0x007f2930
 void Explosion::setBlastRadius(float _blastRadius)
 {

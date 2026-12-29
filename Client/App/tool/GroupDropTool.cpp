@@ -31,7 +31,7 @@ GroupDropTool::GroupDropTool(	PartInstance* mousePart,
 		megaDragger->cleanParts();
 	lastHit = mousePart->getLocation().translation;
 }
-// STUB: STUDIO 0x00a57980
+// FUNCTION: STUDIO 0x00a57980
 /*override*/ shared_ptr<MouseCommand> GroupDropTool::onMouseDown(const UIEvent& uiEvent)
 {
 	RBXASSERT(0);
@@ -48,7 +48,7 @@ shared_ptr<MouseCommand> GroupDropTool::onMouseUp(const UIEvent& uiEvent)
 
 
 
-// STUB: STUDIO 0x00a57640
+// FUNCTION: STUDIO 0x00a57640
 shared_ptr<MouseCommand> GroupDropTool::onKeyDown(const UIEvent& uiEvent)
 {
 	switch (uiEvent.key)

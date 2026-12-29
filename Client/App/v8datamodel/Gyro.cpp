@@ -666,7 +666,7 @@ void BodyVelocity::onPChanged(const Reflection::PropertyDescriptor&)
 }
 
 
-// FUNCTION: PLAYER 0x00927500
+// STUB: PLAYER 0x00927500
 // FUNCTION: STUDIO 0x0094f8e0
 BodyAngularVelocity::BodyAngularVelocity(void)
 	:DescribedCreatable<BodyAngularVelocity, BodyMover, sBodyAngularVelocity>(sBodyAngularVelocity)
@@ -756,7 +756,7 @@ void BodyAngularVelocity::onPChanged(const Reflection::PropertyDescriptor&)
 }
 
 
-// FUNCTION: PLAYER 0x00927640
+// STUB: PLAYER 0x00927640
 // FUNCTION: STUDIO 0x0094fa00
 BodyForce::BodyForce(void)
 	:DescribedCreatable<BodyForce, BodyMover, sBodyForce>(sBodyForce)
@@ -784,7 +784,7 @@ void BodyForce::setBodyForce(Vector3 value)
 }
 
 
-// FUNCTION: PLAYER 0x00927780
+// STUB: PLAYER 0x00927780
 // FUNCTION: STUDIO 0x0094fb20
 BodyThrust::BodyThrust(void)
 	:DescribedCreatable<BodyThrust, BodyMover, sBodyThrust>(sBodyThrust)

@@ -60,8 +60,8 @@ namespace RBX {
 
 
 
-	// FUNCTION: PLAYER 0x008e7160
-	// FUNCTION: STUDIO 0x00a053a0
+	// STUB: PLAYER 0x008e7160
+	// STUB: STUDIO 0x00a053a0
 	SleepStage::~SleepStage()
 	{
 		RBXASSERT(numContactsInStage == 0);
@@ -501,8 +501,8 @@ namespace RBX {
 
 
 	// A contact affects its assemblies only while it touches; a joint always does.
-	// FUNCTION: PLAYER 0x008e6790
-	// FUNCTION: STUDIO 0x00a04a90
+	// STUB: PLAYER 0x008e6790
+	// STUB: STUDIO 0x00a04a90
 	bool SleepStage::isAffecting(Edge* e)
 	{
 		RBXASSERT(e->inOrDownstreamOfStage(this));
@@ -515,8 +515,8 @@ namespace RBX {
 
 
 
-	// FUNCTION: PLAYER 0x008e9030
-	// FUNCTION: STUDIO 0x00a07260
+	// STUB: PLAYER 0x008e9030
+	// STUB: STUDIO 0x00a07260
 	void SleepStage::wakeEdge(Edge* e)
 	{
 		RBXASSERT(e->inOrDownstreamOfStage(this));
@@ -672,8 +672,8 @@ namespace RBX {
 
 	// Single (batch257: stepping/touching IndexArrays + kernel + wake +
 	// signal; 2016 text).
-	// FUNCTION: PLAYER 0x008e8cc0
-	// FUNCTION: STUDIO 0x00a06ef0
+	// STUB: PLAYER 0x008e8cc0
+	// STUB: STUDIO 0x00a06ef0
 	void SleepStage::changeContactState(Contact* contact, Sim::EdgeState newState)
 	{
 		Sim::EdgeState currentState = contact->getEdgeState();
@@ -764,8 +764,8 @@ namespace RBX {
 	}
 
 
-	// FUNCTION: PLAYER 0x008e7980
-	// FUNCTION: STUDIO 0x00a05bb0
+	// STUB: PLAYER 0x008e7980
+	// STUB: STUDIO 0x00a05bb0
 	void SleepStage::changeAssemblyState(Assembly* a, Sim::AssemblyState newState)
 	{
 		RBXASSERT(!debugReentrant);  // :768
@@ -811,8 +811,8 @@ namespace RBX {
 		}
 		debugReentrant = false;
 	}
-	// FUNCTION: PLAYER 0x008e6860
-	// FUNCTION: STUDIO 0x00a04b60
+	// STUB: PLAYER 0x008e6860
+	// STUB: STUDIO 0x00a04b60
 	SleepStage::AssemblySet& SleepStage::stateToSet(Sim::AssemblyState state)
 	{
 		switch (state)
@@ -887,8 +887,8 @@ namespace RBX {
 
 
 
-	// FUNCTION: PLAYER 0x008e6e60
-	// FUNCTION: STUDIO 0x00a050a0
+	// STUB: PLAYER 0x008e6e60
+	// STUB: STUDIO 0x00a050a0
 	void SleepStage::onAssemblyAdded(Assembly* assembly)
 	{
 		RBXASSERT(!assembly->computeIsGrounded());
@@ -913,8 +913,8 @@ namespace RBX {
 			RBXASSERT(ok);
 			RBXASSERT(assembly->getAssemblyState() == Sim::WAKE_PENDING); }
 	}
-	// FUNCTION: PLAYER 0x008e7c90
-	// FUNCTION: STUDIO 0x00a05ec0
+	// STUB: PLAYER 0x008e7c90
+	// STUB: STUDIO 0x00a05ec0
 	void SleepStage::onAssemblyRemoving(Assembly* assembly)
 	{
 		RBXASSERT(assembly->inOrDownstreamOfStage(this));
@@ -928,8 +928,8 @@ namespace RBX {
 		assembly->removeFromStage(this);
 		assembly->reset(Sim::ANCHORED);
 	}
-	// FUNCTION: PLAYER 0x008e7e00
-	// FUNCTION: STUDIO 0x00a06030
+	// STUB: PLAYER 0x008e7e00
+	// STUB: STUDIO 0x00a06030
 	void SleepStage::onEdgeAdded(Edge* e)
 	{
 		RBXASSERT(!e->inOrDownstreamOfStage(this));  // :932
@@ -1358,8 +1358,8 @@ Sim::AssemblyState SleepStage::computeStateFromNeighbors(Assembly* assembly)
 	return hasAwakeNeighbor ? Sim::SLEEPING_CHECKING : Sim::SLEEPING_DEEPLY;
 }
 
-// STUB: PLAYER 0x008e6bd0
-// STUB: STUDIO 0x00a04ed0
+// FUNCTION: PLAYER 0x008e6bd0
+// FUNCTION: STUDIO 0x00a04ed0
 int SleepStage::getMetric(IWorldStage::MetricType metricType)
 {
 	switch (metricType)

@@ -29,8 +29,8 @@ DECOMP_SIZE_ASSERT(RBX::OverlayDataModel::DualLegacyLock, 0xc);
 namespace RBX {
 
 	// Not written yet (weak_ptr store at +0xe58). STUB body so callers pair.
-	// STUB: PLAYER 0x00652f00
-	// STUB: STUDIO 0x007cba50
+	// FUNCTION: PLAYER 0x00652f00
+	// FUNCTION: STUDIO 0x007cba50
 	void OverlayDataModel::FUN_00652f00(weak_ptr<DataModel> dataModel)
 	{
 		gameDataModel = dataModel;
@@ -73,15 +73,15 @@ static Reflection::BoundYieldFuncDesc<OverlayDataModel, void(int)> func_FollowUs
 static Reflection::BoundYieldFuncDesc<OverlayDataModel, void()> func_UnloadGame(&OverlayDataModel::unloadGame, "UnloadGame", Security::None);
 static Reflection::BoundYieldFuncDesc<OverlayDataModel, int(std::string, std::string, int)> func_CreatePlace(&OverlayDataModel::createPlace, "CreatePlace", "placeName", "actionName", "templatePlaceID", Security::None);
 
-// STUB: PLAYER 0x0068be20
-// STUB: STUDIO 0x0084ae10
+// FUNCTION: PLAYER 0x0068be20
+// FUNCTION: STUDIO 0x0084ae10
 int OverlayDataModel::getId() const
 {
 	return appId;
 }
 
-// STUB: PLAYER 0x0068be30
-// STUB: STUDIO 0x0084ae30
+// FUNCTION: PLAYER 0x0068be30
+// FUNCTION: STUDIO 0x0084ae30
 void OverlayDataModel::setAppId(int arg1)
 {
 	if (arg1 != appId)

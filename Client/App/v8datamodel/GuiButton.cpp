@@ -211,7 +211,7 @@ namespace RBX {
 namespace RBX {
 static Reflection::BoundFuncDesc<GuiButton, void(std::string)> func_setVerb(&GuiButton::setVerb, "SetVerb", "verb", Security::RobloxScript);
 
-// STUB: PLAYER 0x007c5830
+// FUNCTION: PLAYER 0x007c5830
 // STUB: STUDIO 0x008e23d0
 void GuiButton::setVerb(std::string arg1)
 {
@@ -230,8 +230,8 @@ namespace RBX {
 
 
 
-// STUB: PLAYER 0x007c8b00
-// STUB: STUDIO 0x008e55e0
+// FUNCTION: PLAYER 0x007c8b00
+// FUNCTION: STUDIO 0x008e55e0
 void GuiButton::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
 {
 	Super::onServiceProvider(oldProvider, newProvider);

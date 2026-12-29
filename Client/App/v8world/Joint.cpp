@@ -67,8 +67,8 @@ namespace RBX {
 
 
 
-	// STUB: PLAYER 0x00821410
-	// STUB: STUDIO 0x00914ae0
+	// FUNCTION: PLAYER 0x00821410
+	// FUNCTION: STUDIO 0x00914ae0
 	Joint::Joint()
 		: Edge(NULL, NULL)
 		, jointOwner(NULL)
@@ -514,7 +514,7 @@ void Joint::setJointCoord(int i, const CoordinateFrame& c)
 //- STUB(0x7d000010);
 //- }
 
-// FUNCTION: PLAYER 0x0081fd30
+// STUB: PLAYER 0x0081fd30
 // FUNCTION: STUDIO 0x009133e0
 bool Joint::FaceVerticesOverlapped( const Primitive* p0, size_t face0Id, const Primitive* p1, size_t face1Id, float adjustPartTolerance )
 {
@@ -547,7 +547,7 @@ bool Joint::FaceVerticesOverlapped( const Primitive* p0, size_t face0Id, const P
 
 }
 
-// FUNCTION: PLAYER 0x00820110
+// STUB: PLAYER 0x00820110
 // FUNCTION: STUDIO 0x009137c0
 bool Joint::FaceEdgesOverlapped( const Primitive* p0, size_t face0Id, const Primitive* p1, size_t face1Id, float adjustPartTolerance )
 {

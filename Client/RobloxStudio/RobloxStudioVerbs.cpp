@@ -919,7 +919,7 @@ StartPlayerVerb::StartPlayerVerb(RBX::VerbContainer* pVerbContainer)
 , m_pDataModel(dynamic_cast<RBX::DataModel*>(pVerbContainer))
 {
 }
-// STUB: STUDIO 0x004675b0
+// FUNCTION: STUDIO 0x004675b0
 void StartPlayerVerb::doIt(RBX::IDataState*)
 {
 	const QString script = QString("loadfile(\"%1/game/join.ashx?UserID=0&serverPort=53640\")()\n").arg(RobloxSettings::getBaseURL());

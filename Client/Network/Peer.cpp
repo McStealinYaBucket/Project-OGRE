@@ -160,8 +160,8 @@ public:
 		bufferHealth = item->createChildItem("Send Buffer Health");
 	}
 
-	// STUB: PLAYER 0x005ba060
-	// STUB: STUDIO 0x0064bcc0
+	// FUNCTION: PLAYER 0x005ba060
+	// FUNCTION: STUDIO 0x0064bcc0
 	/*override*/ void update()
 	{
 		double dutyCycle = peer->rakDutyCycle.dutyCycle();

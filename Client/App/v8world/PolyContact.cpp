@@ -6,8 +6,8 @@
 #include "V8Kernel/Kernel.h"
 #include "V8World/Primitive.h"
 namespace RBX {
-// STUB: PLAYER 0x009a5a70
-// STUB: STUDIO 0x00a5d520
+// FUNCTION: PLAYER 0x009a5a70
+// FUNCTION: STUDIO 0x00a5d520
 PolyContact::~PolyContact()
 {
 	deleteConnectors(polyConnectors);
@@ -91,8 +91,8 @@ bool PolyContact::computeIsColliding(float overlapIgnored)
 	}
 	return false;
 }
-// STUB: PLAYER 0x009a5b20
-// STUB: STUDIO 0x00a5d5d0
+// FUNCTION: PLAYER 0x009a5b20
+// FUNCTION: STUDIO 0x00a5d5d0
 void PolyContact::updateClosestFeatures()
 {
 	ConnectorArray newConnectors;

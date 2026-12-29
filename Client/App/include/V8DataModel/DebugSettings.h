@@ -78,8 +78,8 @@ namespace RBX {
 		// Pushed by ScriptContext::version (0x18E942, section 249).
 		// 2016-carry ("?" default); the RobloxVersion property queues
 		static std::string robloxVersion;
-		// STUB: PLAYER 0x00658b40
-		// STUB: STUDIO 0x007735a0
+		// FUNCTION: PLAYER 0x00658b40
+		// FUNCTION: STUDIO 0x007735a0
 		std::string getRobloxVersion() const
 		{
 			RBXASSERT(!robloxVersion.empty());

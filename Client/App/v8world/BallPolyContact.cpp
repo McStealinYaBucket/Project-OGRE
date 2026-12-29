@@ -81,8 +81,8 @@ void BallPolyContact::findClosestFeatures(ConnectorArray& newConnectors)
 	    }
     }
 }		
-// STUB: PLAYER 0x009680f0
-// STUB: STUDIO 0x00a2c780
+// FUNCTION: PLAYER 0x009680f0
+// FUNCTION: STUDIO 0x00a2c780
 const POLY::Face* BallPolyContact::getFarthestPlane(float& planeToCenter, const Vector3& ballInPoly)
 {
 	planeToCenter = -FLT_MAX;			// deep inside to start
@@ -99,8 +99,8 @@ const POLY::Face* BallPolyContact::getFarthestPlane(float& planeToCenter, const 
 	RBXASSERT(answer);
 	return answer;
 }
-// STUB: PLAYER 0x00967e70
-// STUB: STUDIO 0x00a2c630
+// FUNCTION: PLAYER 0x00967e70
+// FUNCTION: STUDIO 0x00a2c630
 const POLY::Edge* BallPolyContact::getClosestEdge(const POLY::Face* face, float& edgeToCenter, const Vector3& ballInPoly) {
 	edgeToCenter = FLT_MAX;
 	POLY::Edge* answer = NULL;

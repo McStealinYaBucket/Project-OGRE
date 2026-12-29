@@ -77,7 +77,7 @@ namespace RBX
 		MegaClusterInstance* mci = boost::polymorphic_downcast<MegaClusterInstance*>(p0->getOwner());
 		voxelGrid = mci->getVoxelGrid();
 	}
-	// STUB: PLAYER 0x00961240
+	// FUNCTION: PLAYER 0x00961240
 	// STUB: STUDIO 0x00a25610
 	BuoyancyContact::~BuoyancyContact() {
 		deleteConnectors();
@@ -447,7 +447,7 @@ namespace RBX
 			connectors[0]->setSubMergeRatio( normalizedDepth * normalizedDepth * (3 - 2 * normalizedDepth) );
 		}
 	}
-	// FUNCTION: PLAYER 0x0095ff20
+	// STUB: PLAYER 0x0095ff20
 	// FUNCTION: STUDIO 0x00a242c0
 	RBX::Vector3 BuoyancyBallContact::getWaterVelocity( int )
 	{

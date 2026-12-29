@@ -98,8 +98,8 @@ void Pose::invalidate()
 }
 
 
-// STUB: PLAYER 0x008ba9f0
-// STUB: STUDIO 0x00965610
+// FUNCTION: PLAYER 0x008ba9f0
+// FUNCTION: STUDIO 0x00965610
 void Pose::setCoordinateFrame(const CoordinateFrame& value)
 {
 	if(coordinateFrame != value){

@@ -106,8 +106,8 @@ int BackpackItem::getBinId() const
 	}
 }
 
-// STUB: PLAYER 0x006c8f30
-// STUB: STUDIO 0x007b1260
+// FUNCTION: PLAYER 0x006c8f30
+// FUNCTION: STUDIO 0x007b1260
 void BackpackItem::setTextureId(const TextureId& value)
 {
 	if (value != textureId) {
@@ -117,8 +117,8 @@ void BackpackItem::setTextureId(const TextureId& value)
 	}
 }
 
-// STUB: PLAYER 0x006c88c0
-// STUB: STUDIO 0x007b0f30
+// FUNCTION: PLAYER 0x006c88c0
+// FUNCTION: STUDIO 0x007b0f30
 const TextureId BackpackItem::getTextureId() const
 {
 	return textureId;
@@ -173,8 +173,8 @@ void HopperBin::reverseSelectedConnectionShimFunction(shared_ptr<Instance>& inst
 
 
 
-// STUB: PLAYER 0x006cb490
-// STUB: STUDIO 0x007b3480
+// FUNCTION: PLAYER 0x006cb490
+// FUNCTION: STUDIO 0x007b3480
 void HopperBin::onAncestorChanged(const AncestorChanged& event)
 {
 	const ServiceProvider* newProvider = ServiceProvider::findServiceProvider(event.newParent);

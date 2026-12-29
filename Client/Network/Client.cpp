@@ -74,8 +74,8 @@ namespace Network {
 
 
 	// mac: 0x844AEC: provider lookup + assert, then find<Client> (or NULL).
-	// STUB: PLAYER 0x005adbd0
-	// STUB: STUDIO 0x0060c610
+	// FUNCTION: PLAYER 0x005adbd0
+	// FUNCTION: STUDIO 0x0060c610
 	Client* Client::findClient(const Instance* context, bool testInDatamodel)
 	{
 		const ServiceProvider* serviceProvider = ServiceProvider::findServiceProvider(context);

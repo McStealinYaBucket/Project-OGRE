@@ -327,8 +327,8 @@ namespace RBX {
 		// mac: 0x5F7460 (batch298: :334 root assert + rootSim updateIfDirty +
 		// force add; 2016 spells the tail as accumulateForceCofm).
 		// Defined here as in 2013 (assert Body.h:334; the prior tree had it in Body.cpp).
-		// STUB: PLAYER 0x00920bc0
-		// STUB: STUDIO 0x00948dc0
+		// FUNCTION: PLAYER 0x00920bc0
+		// FUNCTION: STUDIO 0x00948dc0
 		void accumulateForceAtBranchCofm(const G3D::Vector3& force)
 		{
 			RBXASSERT(getRoot() == this);  // Body.h:334

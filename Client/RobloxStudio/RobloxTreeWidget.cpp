@@ -2321,7 +2321,7 @@ void RobloxTreeWidget::goToStart(QTextDocument::FindFlags flags)
 	clearSelection();
 }
 
-// STUB: STUDIO 0x004f2c90
+// FUNCTION: STUDIO 0x004f2c90
 QTreeWidgetItem* RobloxTreeWidget::findCurrentItem()
 {
 	QTreeWidgetItem* item = currentItem();
@@ -2340,7 +2340,7 @@ QTreeWidgetItem* RobloxTreeWidget::findCurrentItem()
 }
 
 // Depth first order, backwards. The root has no previous item.
-// STUB: STUDIO 0x004f2d40
+// FUNCTION: STUDIO 0x004f2d40
 QTreeWidgetItem* RobloxTreeWidget::previousItem(QTreeWidget* tree, QTreeWidgetItem* item)
 {
 	if (!item)

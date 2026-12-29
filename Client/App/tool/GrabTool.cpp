@@ -57,8 +57,8 @@ void GrabTool::onMouseHover(const UIEvent& uiEvent)
 	}
 }
 
-// STUB: PLAYER 0x00981140
-// STUB: STUDIO 0x00a4b2e0
+// FUNCTION: PLAYER 0x00981140
+// FUNCTION: STUDIO 0x00a4b2e0
 shared_ptr<MouseCommand> GrabTool::onMouseDown(const UIEvent& uiEvent)
 {
 	Vector3 hitPointWorld;

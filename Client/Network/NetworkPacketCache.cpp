@@ -58,8 +58,8 @@ ClusterPacketCache::ClusterPacketCache()
 } // namespace Network
 } // namespace RBX
 namespace RBX { namespace Network {
-// STUB: PLAYER 0x005d5c80
-// STUB: STUDIO 0x00667150
+// FUNCTION: PLAYER 0x005d5c80
+// FUNCTION: STUDIO 0x00667150
 void PhysicsPacketCache::removeChildAssembly(const Assembly* assembly)
 {
 	RBXASSERT(assembly);

@@ -283,8 +283,8 @@ void InsertService::backendApproveAssetVersionId(int arg1)
 	STUB(0x7f0000b2);
 }
 
-// STUB: PLAYER 0x007d9a90
-// STUB: STUDIO 0x00875830
+// FUNCTION: PLAYER 0x007d9a90
+// FUNCTION: STUDIO 0x00875830
 void InsertService::getFreeModels(std::string arg1, int arg2, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
 	if (freeModelUrl.empty())
@@ -303,8 +303,8 @@ void InsertService::getFreeDecals(std::string arg1, int arg2, boost::function<vo
 		dispatchRequest(RBX::format(freeDecalUrl.c_str(), arg1.c_str(), arg2, 21), resumeFunction, errorFunction);
 }
 
-// STUB: PLAYER 0x007d9f10
-// STUB: STUDIO 0x00875cb0
+// FUNCTION: PLAYER 0x007d9f10
+// FUNCTION: STUDIO 0x00875cb0
 void InsertService::getBaseSets(boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
 	if (baseSetsUrl.empty())
@@ -313,8 +313,8 @@ void InsertService::getBaseSets(boost::function<void(boost::shared_ptr<std::vect
 		dispatchRequest(baseSetsUrl, resumeFunction, errorFunction);
 }
 
-// STUB: PLAYER 0x007da0b0
-// STUB: STUDIO 0x00875e50
+// FUNCTION: PLAYER 0x007da0b0
+// FUNCTION: STUDIO 0x00875e50
 void InsertService::getUserSets(int arg1, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
 	if (userSetsUrl.empty())
@@ -338,8 +338,8 @@ void InsertService::setAdvancedResults(bool arg1, bool arg2)
 	STUB(0x7f0000b7);
 }
 
-// STUB: PLAYER 0x007da2c0
-// STUB: STUDIO 0x00876060
+// FUNCTION: PLAYER 0x007da2c0
+// FUNCTION: STUDIO 0x00876060
 void InsertService::getCollection(int arg1, boost::function<void(boost::shared_ptr<std::vector<RBX::Reflection::Variant> const>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
 	if (collectionUrl.empty())
@@ -358,8 +358,8 @@ void InsertService::loadAsset_2013(int arg1, boost::function<void(boost::shared_
 	STUB(0x7f0000b8);
 }
 
-// STUB: PLAYER 0x007d7db0
-// STUB: STUDIO 0x00873860
+// FUNCTION: PLAYER 0x007d7db0
+// FUNCTION: STUDIO 0x00873860
 void InsertService::loadAssetVersion(int id, boost::function<void(boost::shared_ptr<RBX::Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
 	privateLoadAsset(id, true, resumeFunction, errorFunction);

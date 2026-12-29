@@ -390,7 +390,7 @@ namespace RBX {
 	}
 
 	// FUNCTION: PLAYER 0x0064d850
-	// FUNCTION: STUDIO 0x0076a340
+	// STUB: STUDIO 0x0076a340
 	DataModel::~DataModel()
 	{
 		count--;
@@ -1923,7 +1923,7 @@ RBXASSERT(dataModel->onlyJobsLeftForThisArbiterAreGenericJobs());
 
 	/* onRunTransition handler (bound in initializeContents 0x2D3336). 2013 body 0x0062ef20:
 	   no RunService mirror store and no workspace NULL checks. */
-	// FUNCTION: PLAYER 0x0062ef20
+	// STUB: PLAYER 0x0062ef20
 	// STUB: STUDIO 0x0074ecb0
 	void DataModel::onRunTransition(RunTransition event)
 	{
@@ -2170,7 +2170,7 @@ workspace->setAndLockParent(this);
 
 	/* mac: 0x2CD928 — server-gated world replace: clear terrain + service
 	   children, SerializerV2::load, re-join physics. */
-	// FUNCTION: PLAYER 0x00640430
+	// STUB: PLAYER 0x00640430
 	// FUNCTION: STUDIO 0x0075dcc0
 	void DataModel::loadWorld(int assetID)
 	{
@@ -2426,7 +2426,7 @@ workspace->setAndLockParent(this);
 
 	/* mac: 0x2D038C — Lua-armed shutdown runs a workspace verb: ShutdownClientAndSave
 	   when saving, else ShutdownClient. doIt direct with NULL (like close()). */
-	// STUB: PLAYER 0x00641c90
+	// FUNCTION: PLAYER 0x00641c90
 	// STUB: STUDIO 0x0075f480
 	void DataModel::completeShutdown(bool saveLocal)
 	{
@@ -3262,7 +3262,7 @@ static Reflection::BoundFuncDesc<DataModel, void(std::string, std::string)> addS
 static Reflection::BoundFuncDesc<DataModel, void(std::string)> removeStatFunction(&DataModel::removeStat, "RemoveStat", "stat", Security::LocalUser);
 static Reflection::BoundFuncDesc<DataModel, void()> writeStatSettingsFunction(&DataModel::saveStats, "SaveStats", Security::LocalUser);
 
-// STUB: PLAYER 0x006367c0
+// FUNCTION: PLAYER 0x006367c0
 // STUB: STUDIO 0x004d5760
 void DataModel::loadPlugins_reflected()
 {

@@ -101,13 +101,13 @@ namespace RBX {
 		// +0x20 isBroken: Joint itself never breaks; World::doBreakJoints dispatches this slot.
 		// +0x24 joinsFace: PLAYER 0x00927840 (`xor al,al; ret 8`, folded). +0x28 isAligned: 0x006be550, folded.
 		// +0x2c align: asserts "0" at Joint.h:111 and returns an identity frame (ret 0xc).
-		// STUB: PLAYER 0x008210d0
-		// STUB: STUDIO 0x009147a0
+		// FUNCTION: PLAYER 0x008210d0
+		// FUNCTION: STUDIO 0x009147a0
 		virtual JointType getJointType() const { RBXASSERT(0); return NO_JOINT; }
 		virtual bool isBreakable() const { return false; }  virtual bool isBroken() const { return false; }
 		virtual bool joinsFace(Primitive* p, NormalId faceId) const { return false; }  virtual bool isAligned() { return true; }
-		// STUB: PLAYER 0x006d5230
-		// STUB: STUDIO 0x007a0650
+		// FUNCTION: PLAYER 0x006d5230
+		// FUNCTION: STUDIO 0x007a0650
 		virtual G3D::CoordinateFrame align(Primitive* pMove, Primitive* pStay) { RBXASSERT(0); return G3D::CoordinateFrame(); }
 		// clang-format on
 		virtual void setPhysics() {}	// vtable+0x30, PLAYER 0x00528720 (empty, folded)
@@ -178,8 +178,8 @@ namespace RBX {
 		const G3D::CoordinateFrame& getJointCoord1() const { return jointCoord1; }
 		// vtable+0x44. mac: 0x3D73A8 (batch271: base asserts !"Not Implemented"
 		// (Joint.h:183) and returns NULL; motor joints override).
-		// STUB: PLAYER 0x006d5280
-		// STUB: STUDIO 0x007a0570
+		// FUNCTION: PLAYER 0x006d5280
+		// FUNCTION: STUDIO 0x007a0570
 		virtual Link* resetLink() { RBXASSERT(!"Not Implemented"); return NULL; }
 
 

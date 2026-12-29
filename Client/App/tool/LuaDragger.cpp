@@ -60,7 +60,7 @@ static void copyParts(shared_ptr<const Instances> inputParts, std::vector<weak_p
 	std::for_each(inputParts->begin(), inputParts->end(), boost::bind(&addPart, _1, &outputParts));
 }
 // FUNCTION: PLAYER 0x009501a0
-// STUB: STUDIO 0x0097e430
+// FUNCTION: STUDIO 0x0097e430
 void LuaDragger::mouseDownPublic(shared_ptr<Instance> _mousePart,
 				 				 Vector3 _pointOnMousePart,
 								 shared_ptr<const Instances> _dragParts)
@@ -172,8 +172,8 @@ void LuaDragger::tryStartDragging(const RbxRay& unitMouseRay)
 		}
 	}
 }
-// STUB: PLAYER 0x0094eda0
-// STUB: STUDIO 0x0097d090
+// FUNCTION: PLAYER 0x0094eda0
+// FUNCTION: STUDIO 0x0097d090
 void LuaDragger::startDragging() {
 	if(shared_ptr<PartInstance> safeMousePart = mousePart.lock()){
 		RBXASSERT(Workspace::getWorkspaceIfInWorkspace(safeMousePart.get()));
@@ -198,8 +198,8 @@ void LuaDragger::startDragging() {
 		}
 	}
 }
-// STUB: PLAYER 0x0094f050
-// STUB: STUDIO 0x0097d340
+// FUNCTION: PLAYER 0x0094f050
+// FUNCTION: STUDIO 0x0097d340
 void LuaDragger::doDrag(const RbxRay& unitMouseRay)
 {
 	RBXASSERT(dragPhase == DRAGGING);
@@ -250,8 +250,8 @@ bool LuaDragger::getSnapHitPoint(PartInstance* part, const RbxRay& unitMouseRay,
 		return false;
 	}
 }
-// STUB: PLAYER 0x0094f790
-// STUB: STUDIO 0x0097da20
+// FUNCTION: PLAYER 0x0094f790
+// FUNCTION: STUDIO 0x0097da20
 void LuaDragger::axisRotate(Vector3::Axis axis)
 {
 	switch(axis)

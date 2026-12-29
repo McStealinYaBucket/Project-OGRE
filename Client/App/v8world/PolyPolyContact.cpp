@@ -165,7 +165,7 @@ PolyPair* FaceFacePair::allocateClone()
 	return new FaceFacePair(*this);
 }
 // Find best face - i.e. face with the greatest distance (least penetration)
-// FUNCTION: PLAYER 0x00969970
+// STUB: PLAYER 0x00969970
 // FUNCTION: STUDIO 0x00a2dfd0
 float FaceFacePair::test()
 {
@@ -500,7 +500,7 @@ PolyPair* EdgeEdgePair::allocateClone()
 }
 
 
-// FUNCTION: PLAYER 0x00969380
+// STUB: PLAYER 0x00969380
 // FUNCTION: STUDIO 0x00a2d9e0
 float EdgeEdgePair::test()
 {

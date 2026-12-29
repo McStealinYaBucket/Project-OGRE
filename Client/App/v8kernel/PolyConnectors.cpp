@@ -83,8 +83,8 @@ void FaceVertexConnector::updateContactPoint()
 	contactPoint.length = planeInWorld.distance(contactPoint.position);
 	ContactConnector::updateContactPoint();
 }
-// STUB: PLAYER 0x009a4f70
-// STUB: STUDIO 0x00a5ca20
+// FUNCTION: PLAYER 0x009a4f70
+// FUNCTION: STUDIO 0x00a5ca20
 void EdgeEdgeConnector::updateContactPoint()
 {
 	const CoordinateFrame& c0 = geoPair.body0->getCoordinateFrameFast();

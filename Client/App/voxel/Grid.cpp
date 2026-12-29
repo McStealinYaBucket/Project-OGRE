@@ -123,7 +123,7 @@ void Grid::setCell(const Vector3int16& location, Cell newCell, CellMaterial inpu
         }
 	}
 }
-// STUB: PLAYER 0x00793030
+// FUNCTION: PLAYER 0x00793030
 // STUB: STUDIO 0x0089d1e0
 Grid::Region Grid::getRegion(
 		const Vector3int16& minCoord, const Vector3int16& maxCoord) const {
@@ -244,3 +244,4 @@ std::vector<SpatialRegion::Id> Grid::getNonEmptyChunksInRegion(const Region3int1
 }
 }}
 // --- end of 2016 members ---
+

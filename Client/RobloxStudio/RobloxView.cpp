@@ -522,7 +522,7 @@ void RobloxView::handleMouseInside(bool inside)
 	}
 }
 
-// STUB: STUDIO 0x004f7520
+// FUNCTION: STUDIO 0x004f7520
 void RobloxView::handleMouseCursorChange()
 {
 	if (FFlag::QtHardwareMouse && !m_rightMouseDown && m_pUserInput)
@@ -645,7 +645,7 @@ void RobloxView::processWrapMouse()
 	STUB(0x7d0000f4);
 }
 
-// STUB: STUDIO 0x004f7d20
+// FUNCTION: STUDIO 0x004f7d20
 void RobloxView::getCursorPos(G3D::Vector2 *pPos)
 {
 	if (!m_pQtWrapperWidget || !pPos)
@@ -769,7 +769,7 @@ bool RobloxView::hasApplicationFocus()
 	return false;
 }
 
-// STUB: STUDIO 0x004f8250
+// FUNCTION: STUDIO 0x004f8250
 bool RobloxView::isValidCursorPos(G3D::Vector2 *pPos, bool isLMB, bool force)
 {
 	if (force)

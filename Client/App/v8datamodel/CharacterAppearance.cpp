@@ -141,8 +141,8 @@ Skin::Skin()
 	setName("Skin");
 }
 
-// STUB: PLAYER 0x0076b080
-// STUB: STUDIO 0x008a02a0
+// FUNCTION: PLAYER 0x0076b080
+// FUNCTION: STUDIO 0x008a02a0
 void Skin::applyByMyself(Humanoid* humanoid)
 {
 	if (PartInstance* head = humanoid->getHeadSlow())

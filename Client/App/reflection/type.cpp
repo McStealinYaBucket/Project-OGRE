@@ -101,7 +101,7 @@ namespace RBX { namespace Reflection {
 	}
 	static std::vector<const Type*>* allTypes;	// 0x00e0dd04, set by addToAllTypes
 	// FUNCTION: PLAYER 0x0079f930
-	// STUB: STUDIO 0x0073e150
+	// FUNCTION: STUDIO 0x0073e150
 	void Type::addToAllTypes()
 	{
 		static std::vector<const Type*> types;

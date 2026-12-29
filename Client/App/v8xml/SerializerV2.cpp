@@ -192,7 +192,7 @@ namespace G3D {
 }
 
 // FUNCTION: PLAYER 0x006fc990
-// STUB: STUDIO 0x0074af20
+// FUNCTION: STUDIO 0x0074af20
 void SerializerV2::loadInstances(const XmlElement* root, Instances& result, IReferenceBinder& binder, CreatorRole creatorRole)
 {
 	if (root->getTag() == *tag_roblox)

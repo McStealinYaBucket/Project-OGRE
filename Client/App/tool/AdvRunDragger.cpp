@@ -430,8 +430,8 @@ bool AdvRunDragger::pushDragPart(const Vector3& snapNormal)
 	drag->setCoordinateFrame(original);
 	return false;
 }
-// STUB: PLAYER 0x0099fbf0
-// STUB: STUDIO 0x00a3e8a0
+// FUNCTION: PLAYER 0x0099fbf0
+// FUNCTION: STUDIO 0x00a3e8a0
 bool AdvRunDragger::notTried(Primitive* check, const G3D::Array<Primitive*>& tried)
 {
 	RBXASSERT(check != drag);

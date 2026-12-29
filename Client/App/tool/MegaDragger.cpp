@@ -63,16 +63,16 @@ void MegaDragger::startDragging()
 
 
 
-// STUB: PLAYER 0x0096a6d0
-// STUB: STUDIO 0x009b6770
+// FUNCTION: PLAYER 0x0096a6d0
+// FUNCTION: STUDIO 0x009b6770
 void MegaDragger::continueDragging()
 {
 	RBXASSERT(!joined);
 	DragUtilities::unJoinFromOutsiders(dragParts);
 	DragUtilities::setDragging(dragParts);		// do this every time - multiplayer
 }
-// STUB: PLAYER 0x0096a7b0
-// STUB: STUDIO 0x009b68c0
+// FUNCTION: PLAYER 0x0096a7b0
+// FUNCTION: STUDIO 0x009b68c0
 void MegaDragger::finishDragging()
 {
 	RBXASSERT(!joined);
@@ -114,23 +114,23 @@ void MegaDragger::cleanParts()
 	RBXASSERT(!joined);
 	DragUtilities::clean(dragParts);
 }
-// STUB: PLAYER 0x0096a730
-// STUB: STUDIO 0x009b6840
+// FUNCTION: PLAYER 0x0096a730
+// FUNCTION: STUDIO 0x009b6840
 Vector3 MegaDragger::safeMoveYDrop(const Vector3& tryDrag)
 {
 	RBXASSERT(!joined);	
 	return DragUtilities::safeMoveYDrop(dragParts, tryDrag, contactManager);
 }
-// STUB: PLAYER 0x0096a8a0
-// STUB: STUDIO 0x009b69b0
+// FUNCTION: PLAYER 0x0096a8a0
+// FUNCTION: STUDIO 0x009b69b0
 void MegaDragger::getPartsForDrag(G3D::Array<Primitive*>& primitives)
 {
 	RBXASSERT(!joined);
 	DragUtilities::partsToPrimitives(dragParts, primitives);
 	RBXASSERT(primitives.size() > 0);
 }
-// STUB: PLAYER 0x0096ab20
-// STUB: STUDIO 0x009b6cf0
+// FUNCTION: PLAYER 0x0096ab20
+// FUNCTION: STUDIO 0x009b6cf0
 Vector3 MegaDragger::safeMoveNoDrop(const Vector3& tryDrag)				// Moves down until collision - if necessary, moves up
 {
 	G3D::Array<Primitive*> primitives;

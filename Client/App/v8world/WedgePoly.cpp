@@ -46,8 +46,8 @@ Vector3 WedgePoly::getCofmOffset( void ) const
 	Vector3 ans(0.0f, -getSize().y/6.0f, getSize().z/6.0f);
 	return ans;
 }
-// STUB: PLAYER 0x00900330
-// STUB: STUDIO 0x00a141f0
+// FUNCTION: PLAYER 0x00900330
+// FUNCTION: STUDIO 0x00a141f0
 CoordinateFrame WedgePoly::getSurfaceCoordInBody( const size_t surfaceId ) const
 {
     RBXASSERT( surfaceId != (size_t)-1 );

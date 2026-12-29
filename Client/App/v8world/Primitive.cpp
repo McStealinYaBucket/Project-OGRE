@@ -220,8 +220,8 @@ namespace RBX {
 	{
 		return static_cast<Joint*>(joints.getNext(this, prev));
 	}
-	// STUB: PLAYER 0x007546b0
-	// STUB: STUDIO 0x008939e0
+	// FUNCTION: PLAYER 0x007546b0
+	// FUNCTION: STUDIO 0x008939e0
 	Edge* EdgeList::getNext(const Primitive* p, Edge* e) const {
 		RBXASSERT(e);
 		RBXASSERT(e->links(p));
@@ -229,8 +229,8 @@ namespace RBX {
 		return idx < edges.size() ? edges[idx] : NULL;
 	}
 	// mac: 0x59027E.
-	// STUB: PLAYER 0x007563f0
-	// STUB: STUDIO 0x00895710
+	// FUNCTION: PLAYER 0x007563f0
+	// FUNCTION: STUDIO 0x00895710
 	void EdgeList::insertEdge(Edge* e)
 	{
 		RBXASSERT(e->getIndex(owner) == -1);
@@ -285,8 +285,8 @@ namespace RBX {
 	// inlines); getEdgeType (vtbl+20) routes foreign edges to both prims'
 	// contacts lists (+128) and real joints to the joints lists (+164).
 	// Single-prim joints (p1 NULL) take the :301 Anchor/Free assert arm.
-	// STUB: PLAYER 0x007564b0
-	// STUB: STUDIO 0x008957d0
+	// FUNCTION: PLAYER 0x007564b0
+	// FUNCTION: STUDIO 0x008957d0
 	void Primitive::insertEdge(Edge* e)
 	{
 		Primitive* p0 = e->getPrim0();
@@ -310,8 +310,8 @@ namespace RBX {
 
 
 	// mac: 0x59061A (259B). Mirror of insertEdge (:326 assert arm).
-	// STUB: PLAYER 0x00756160
-	// STUB: STUDIO 0x00895480
+	// FUNCTION: PLAYER 0x00756160
+	// FUNCTION: STUDIO 0x00895480
 	void Primitive::removeEdge(Edge* e)
 	{
 		Primitive* p0 = e->getPrim0();
@@ -581,16 +581,16 @@ namespace RBX {
 			- cf.rotation.column(2) * half.z;
 		return result;
 	}
-	// STUB: PLAYER 0x00753cb0
-	// STUB: STUDIO 0x00893060
+	// FUNCTION: PLAYER 0x00753cb0
+	// FUNCTION: STUDIO 0x00893060
 	int Primitive::getGeometryType() const
 	{
 		RBXASSERT(geometry);
 		return geometry ? geometry->getGeometryType() : GEOMETRY_UNDEFINED;
 	}
 
-	// STUB: PLAYER 0x00753d20
-	// STUB: STUDIO 0x008930d0
+	// FUNCTION: PLAYER 0x00753d20
+	// FUNCTION: STUDIO 0x008930d0
 	int Primitive::getCollideType() const
 	{
 		RBXASSERT(geometry);
@@ -765,7 +765,7 @@ void Primitive::setSpecificGravity(float value)
 		world->onPrimitiveExtentsChanged(this);
 }
 
-	// FUNCTION: PLAYER 0x00753ff0
+	// STUB: PLAYER 0x00753ff0
 	// FUNCTION: STUDIO 0x008933a0
 	void Primitive::setFriction(float value)
 	{
@@ -777,7 +777,7 @@ void Primitive::setSpecificGravity(float value)
 		}
 	}
 
-	// FUNCTION: PLAYER 0x00754030
+	// STUB: PLAYER 0x00754030
 	// FUNCTION: STUDIO 0x008933e0
 	void Primitive::setElasticity(float value)
 	{
@@ -789,21 +789,21 @@ void Primitive::setSpecificGravity(float value)
 		}
 	}
 
-	// FUNCTION: PLAYER 0x00754cb0
+	// STUB: PLAYER 0x00754cb0
 	// FUNCTION: STUDIO 0x00893fe0
 	void Primitive::setDragging(bool value)
 	{
 		setFixed(anchoredProperty, value);
 	}
 
-	// FUNCTION: PLAYER 0x00754cd0
+	// STUB: PLAYER 0x00754cd0
 	// FUNCTION: STUDIO 0x00894000
 	void Primitive::setAnchoredProperty(bool value)
 	{
 		setFixed(value, dragging);
 	}
 
-	// FUNCTION: PLAYER 0x00755f00
+	// STUB: PLAYER 0x00755f00
 	// FUNCTION: STUDIO 0x00895220
 	const G3D::CoordinateFrame& Primitive::getCoordinateFrame() const
 	{

@@ -791,8 +791,8 @@ void Mesh::addFace( int numVerts, int vertIndexList[], bool reverseOrder = false
 
 	face->initPlane(); 
 }
-// STUB: PLAYER 0x0097c660
-// STUB: STUDIO 0x00a468d0
+// FUNCTION: PLAYER 0x0097c660
+// FUNCTION: STUDIO 0x00a468d0
 Edge* Mesh::findOrMakeEdge(size_t v0, size_t v1)
 {
 	Vertex* vert0 = &vertices[v0];
@@ -988,8 +988,8 @@ Face::Face( size_t id, std::vector<Edge*>& edgeList )
 
 // TODO _ turn back on after identifying bug here
 #pragma optimize( "", off )
-	// FUNCTION: PLAYER 0x0097a220
-	// FUNCTION: STUDIO 0x00a44830
+	// STUB: PLAYER 0x0097a220
+	// STUB: STUDIO 0x00a44830
 	bool Face::pointInFaceBorders(const Vector3& point) const
 	{
 		for (size_t i = 0; i < numEdges(); ++i) {

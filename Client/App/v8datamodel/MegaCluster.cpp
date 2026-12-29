@@ -235,8 +235,11 @@ MegaClusterInstance::MegaClusterInstance()
     , waterTransparency(0.3f)
     , waterWaveSize(0.15f)
     , waterWaveSpeed(10.f)
+	, voxelGrid(new Voxel::Grid())
 {
-	STUB(0x7d000199);
+	// Partial: STUDIO 0x0086aa30 also sets the primitive's geometry, size and anchoring.
+	FASTLOG1(FLog::MegaClusterInit, "MegaCluster created - %p", this);
+	setName("Terrain");
 }
 
 // STUB: PLAYER 0x00767c40
@@ -252,7 +255,7 @@ MegaClusterInstance::~MegaClusterInstance()
     getPartPrimitive()->setGeometryType(Geometry::GEOMETRY_BLOCK);
 }
 
-// FUNCTION: PLAYER 0x0075f390
+// STUB: PLAYER 0x0075f390
 // FUNCTION: STUDIO 0x00861af0
 void MegaClusterInstance::setAnchored(bool value)
 {
@@ -279,8 +282,8 @@ void MegaClusterInstance::setTranslationUi(const Vector3& set)
 	// do nothing. this property should be essentially read only
 }
 
-// FUNCTION: PLAYER 0x0075f3a0
-// FUNCTION: STUDIO 0x00861b00
+// STUB: PLAYER 0x0075f3a0
+// STUB: STUDIO 0x00861b00
 void MegaClusterInstance::setCoordinateFrame(const CoordinateFrame& value)
 {
 	// Disregard any input coordinate frame. Instead, send a fixed cluster

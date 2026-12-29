@@ -235,8 +235,8 @@ namespace RBX {
 	// parent NULL -- removeFromSpanningTree cleared it); tail
 	// setParent(NULL) via prim+240 body + sendmsg + :291-:294.
 	// 2016-statics dispatch identically; _DEBUG/SLOW parts compile out.
-	// STUB: PLAYER 0x008eca80
-	// STUB: STUDIO 0x00a0acb0
+	// FUNCTION: PLAYER 0x008eca80
+	// FUNCTION: STUDIO 0x00a0acb0
 	void TreeStage::onSpanningEdgeRemoved(SpanningEdge* edge, SpanningNode* childNode)
 	{
 		Joint* joint = static_cast<Joint*>(edge);
@@ -335,8 +335,8 @@ namespace RBX {
 		delete m;
 	}
 	// mac: 0x5A5A52 (batch295).
-	// FUNCTION: PLAYER 0x008ec030
-	// FUNCTION: STUDIO 0x00a0a260
+	// STUB: PLAYER 0x008ec030
+	// STUB: STUDIO 0x00a0a260
 	void TreeStage::removeFromPipeline(Mechanism* m)
 	{
 		if (m->inPipeline()) {
@@ -349,8 +349,8 @@ namespace RBX {
 		}
 		RBXASSERT(noAssembliesInPipeline(m));
 	}
-	// FUNCTION: PLAYER 0x008ec0f0
-	// FUNCTION: STUDIO 0x00a0a320
+	// STUB: PLAYER 0x008ec0f0
+	// STUB: STUDIO 0x00a0a320
 	void TreeStage::dirtyMechanism(Mechanism* m) {
 		RBXASSERT(m);
 		removeFromPipeline(m);

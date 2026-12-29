@@ -67,7 +67,7 @@ boost::shared_ptr<RBX::Instance> DebuggerManager::addDebugger_Reflection(boost::
 }
 
 // STUB: PLAYER 0x0088fab0
-// STUB: STUDIO 0x006dd280
+// FUNCTION: STUDIO 0x006dd280
 void DebuggerManager::enableDebugging()
 {
 	debuggingEnabled = true;

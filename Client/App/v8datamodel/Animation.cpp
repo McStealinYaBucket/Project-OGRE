@@ -19,7 +19,7 @@ namespace RBX {
 
 const char* const sAnimation = "Animation";
 
-// STUB: PLAYER 0x0081ef20
+// FUNCTION: PLAYER 0x0081ef20
 //const Reflection::PropDescriptor<Animation, bool> prop_Loop("Loop", category_Data, &Animation::getLoop, &Animation::setLoop);
 //const Reflection::EnumPropDescriptor<Animation, Animation::Priority> prop_Priority("Priority", category_Data, &Animation::getPriority, &Animation::setPriority);
 

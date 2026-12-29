@@ -145,7 +145,7 @@ namespace RBX {
 
 	// iOS 10-29 setupDataModel(std::string const&); the camera verbs' ctors are inline (Commands.h).
 	// FUNCTION: PLAYER 0x00655630
-	// STUB: STUDIO 0x007cd6d0
+	// FUNCTION: STUDIO 0x007cd6d0
 	void Game::setupDataModel(const std::string& baseUrl)
 	{
 		dataModel->create<ScriptInformationProvider>()->setAssetUrl(baseUrl + "/asset/");

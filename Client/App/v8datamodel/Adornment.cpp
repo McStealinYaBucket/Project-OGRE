@@ -27,7 +27,7 @@ PartAdornment::PartAdornment(const char* name)
 	:DescribedNonCreatable<PartAdornment, GuiBase3d, sPartAdornment>(name)
 {}
 // FUNCTION: PLAYER 0x00953560
-// STUB: STUDIO 0x00987270
+// FUNCTION: STUDIO 0x00987270
 void PartAdornment::setAdornee(PartInstance* value)
 {
 	if(adornee.lock().get() != value){

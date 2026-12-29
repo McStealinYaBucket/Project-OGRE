@@ -98,7 +98,7 @@ RobloxPluginHost::~RobloxPluginHost()
 {
 }
 
-// STUB: STUDIO 0x0048e2f0
+// FUNCTION: STUDIO 0x0048e2f0
 void RobloxPluginHost::setNotifier(RBX::IHostNotifier *notifier)
 { 
     m_pNotifier = notifier; 
@@ -497,7 +497,7 @@ void RobloxPluginHost::onSetButtonActive(int buttonID, bool active)
 	QTimer::singleShot(1, &UpdateUIManager::Instance(), SLOT(updateToolBars()));
 }
 
-// STUB: STUDIO 0x0048ef40
+// FUNCTION: STUDIO 0x0048ef40
 bool RobloxPluginHost::event(QEvent* evt)
 {
     if ( evt->type() != PLUGIN_LOAD )
@@ -631,7 +631,7 @@ QString RobloxPluginHost::builtInPluginPath()
     return RobloxSettings::getBuiltInPluginsFolder();
 }
 
-// STUB: STUDIO 0x0048f740
+// FUNCTION: STUDIO 0x0048f740
 QString RobloxPluginHost::userPluginPath()
 {
 	return AuthoringSettings::singleton().pluginsDir.absolutePath();

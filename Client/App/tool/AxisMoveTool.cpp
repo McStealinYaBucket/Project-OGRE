@@ -36,8 +36,8 @@ void AxisToolBase::onMouseHover(const UIEvent& uiEvent)
 {
 	onMouseIdle(uiEvent);
 }
-// STUB: PLAYER 0x00988e90
-// STUB: STUDIO 0x00a53060
+// FUNCTION: PLAYER 0x00988e90
+// FUNCTION: STUDIO 0x00a53060
 void AxisToolBase::onMouseIdle(const UIEvent& uiEvent)
 {
 	Super::onMouseIdle(uiEvent);
@@ -51,8 +51,8 @@ void AxisToolBase::onMouseIdle(const UIEvent& uiEvent)
 		cursor = Super::getCursorName();
 	}
 }
-// STUB: PLAYER 0x009889a0
-// STUB: STUDIO 0x00a52b70
+// FUNCTION: PLAYER 0x009889a0
+// FUNCTION: STUDIO 0x00a52b70
 shared_ptr<MouseCommand> AxisToolBase::onMouseDown(const UIEvent& uiEvent)
 {
 	NormalId normalId;
@@ -110,8 +110,8 @@ void AxisToolBase::onMouseMove(const UIEvent& uiEvent)
 	}
 }
 
-// STUB: PLAYER 0x00988180
-// STUB: STUDIO 0x00a52530
+// FUNCTION: PLAYER 0x00988180
+// FUNCTION: STUDIO 0x00a52530
 shared_ptr<MouseCommand> AxisToolBase::onMouseUp(const UIEvent& uiEvent)
 {
 	if (dragging) 
@@ -186,8 +186,8 @@ bool AxisToolBase::getOverHandle(const UIEvent& uiEvent) const
 	NormalId tempN;
 	return getOverHandle(uiEvent, tempV, tempN);
 }
-// STUB: PLAYER 0x00988820
-// STUB: STUDIO 0x00a529f0
+// FUNCTION: PLAYER 0x00988820
+// FUNCTION: STUDIO 0x00a529f0
 bool AxisToolBase::getOverHandle(const UIEvent& uiEvent, Vector3& hitPointWorld, NormalId& normalId) const
 {
 	RBXASSERT(!captured());

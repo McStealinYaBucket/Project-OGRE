@@ -311,15 +311,15 @@ void PhysicsSettings::setShowAssemblies(bool value)
 	}
 }
 
-// STUB: PLAYER 0x0085ced0
-// STUB: STUDIO 0x009419c0
+// FUNCTION: PLAYER 0x0085ced0
+// FUNCTION: STUDIO 0x009419c0
 bool PhysicsSettings::getShowSpanningTree() const
 {
 	return PartInstance::showSpanningTree;
 }
 
-// STUB: PLAYER 0x0085d240
-// STUB: STUDIO 0x00941d30
+// FUNCTION: PLAYER 0x0085d240
+// FUNCTION: STUDIO 0x00941d30
 void PhysicsSettings::setShowSpanningTree(bool value)
 {
 	if (PartInstance::showSpanningTree != value)
@@ -330,7 +330,7 @@ void PhysicsSettings::setShowSpanningTree(bool value)
 }
 
 // STUB: PLAYER 0x0085cee0
-// STUB: STUDIO 0x009419d0
+// FUNCTION: STUDIO 0x009419d0
 bool PhysicsSettings::getAllowSleep() const
 {
 	return gAllowSleep_unk0x00ef1b44;
@@ -347,15 +347,15 @@ void PhysicsSettings::setAllowSleep(bool value)
 	}
 }
 
-// STUB: PLAYER 0x0085cef0
-// STUB: STUDIO 0x009419e0
+// FUNCTION: PLAYER 0x0085cef0
+// FUNCTION: STUDIO 0x009419e0
 bool PhysicsSettings::getParallelPhysics() const
 {
 	return RunService::parallelPhysicsUserEnabled;
 }
 
-// STUB: PLAYER 0x0085d2a0
-// STUB: STUDIO 0x00941d90
+// FUNCTION: PLAYER 0x0085d2a0
+// FUNCTION: STUDIO 0x00941d90
 void PhysicsSettings::setParallelPhysics(bool value)
 {
 	if (RunService::parallelPhysicsUserEnabled != value)

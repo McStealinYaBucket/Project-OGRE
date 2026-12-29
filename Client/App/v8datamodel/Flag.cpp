@@ -51,8 +51,8 @@ Flag::~Flag()
 }
 
 
-// FUNCTION: PLAYER 0x008d99c0
-// FUNCTION: STUDIO 0x009456e0
+// STUB: PLAYER 0x008d99c0
+// STUB: STUDIO 0x009456e0
 RBX::BrickColor Flag::getTeamColor() const
 {
 	return teamColor;
@@ -88,8 +88,8 @@ void Flag::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newP
 }
 
 
-// FUNCTION: PLAYER 0x008d99f0
-// FUNCTION: STUDIO 0x00945710
+// STUB: PLAYER 0x008d99f0
+// STUB: STUDIO 0x00945710
 bool Flag::canBePickedUpByPlayer(Player *p)
 {
 	if (p->getNeutral()) return false; // neutral players can't interfere

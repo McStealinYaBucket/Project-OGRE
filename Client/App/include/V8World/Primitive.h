@@ -47,14 +47,14 @@ namespace RBX {
 			RBXASSERT(edges.size() == 0);
 			RBXASSERT(others.size() == 0);
 		}
-		// STUB: PLAYER 0x00754560
-		// STUB: STUDIO 0x00893910
+		// FUNCTION: PLAYER 0x00754560
+		// FUNCTION: STUDIO 0x00893910
 		Edge* getEdge(int i) const {
 			RBXASSERT(i < size());
 			RBXASSERT(edges[i]->otherPrimitive(owner) == others[i]);
 			return edges[i]; }
-		// STUB: PLAYER 0x0071b6f0
-		// STUB: STUDIO 0x007b7170
+		// FUNCTION: PLAYER 0x0071b6f0
+		// FUNCTION: STUDIO 0x007b7170
 		Primitive* getOther(int i) const {
 			RBXASSERT(i < size());
 			RBXASSERT(edges[i]->otherPrimitive(owner) == others[i]);

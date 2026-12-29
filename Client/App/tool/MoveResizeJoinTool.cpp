@@ -252,8 +252,8 @@ void MoveResizeJoinTool::render2d(Adorn* adorn)
 
 
 
-// STUB: PLAYER 0x00984550
-// STUB: STUDIO 0x00a4e600
+// FUNCTION: PLAYER 0x00984550
+// FUNCTION: STUDIO 0x00a4e600
 void MoveResizeJoinTool::onMouseHover(const UIEvent& uiEvent)
 {
 	RBXASSERT(!captured());

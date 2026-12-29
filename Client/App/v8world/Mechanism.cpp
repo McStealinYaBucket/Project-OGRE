@@ -76,8 +76,8 @@ namespace RBX {
 	}
 
 
-	// FUNCTION: PLAYER 0x007f9f90
-	// FUNCTION: STUDIO 0x00915520
+	// STUB: PLAYER 0x007f9f90
+	// STUB: STUDIO 0x00915520
 	const Primitive* Mechanism::getConstRootMovingPrimitive(const Primitive* p)
 	{
 		const Assembly* a = p->getConstAssembly();
@@ -115,8 +115,8 @@ namespace RBX {
 
 
 	// mac: 0x57E11E (batch281: lower-mesh -8 container + :127 answer assert).
-	// FUNCTION: PLAYER 0x007fa020
-	// FUNCTION: STUDIO 0x009155b0
+	// STUB: PLAYER 0x007fa020
+	// STUB: STUDIO 0x009155b0
 	Assembly* Mechanism::getRootAssembly()
 	{
 		Assembly* answer = getMesh()->getTypedLower<Assembly>();

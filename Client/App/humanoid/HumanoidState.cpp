@@ -203,14 +203,14 @@ StateType HumanoidState::stateFromAssembly() {
 		return DEAD;		// Hack - using the assemblies to transmit state information to prevent broadcast
 	}
 }
-// FUNCTION: PLAYER 0x008bf360
-// FUNCTION: STUDIO 0x009f4540
+// STUB: PLAYER 0x008bf360
+// STUB: STUDIO 0x009f4540
 const Humanoid* HumanoidState::getHumanoidConst() const {
 	RBXASSERT(humanoid);
 	return humanoid;
 }
-// FUNCTION: PLAYER 0x008bf650
-// FUNCTION: STUDIO 0x009f4770
+// STUB: PLAYER 0x008bf650
+// STUB: STUDIO 0x009f4770
 void HumanoidState::setCanThrottleState(bool canThrottle) {
 	if (humanoid) {
 		if (humanoid->getHeadSlow())		{humanoid->getHeadSlow()->getPartPrimitive()->setCanThrottle(canThrottle);}
@@ -725,8 +725,8 @@ bool HumanoidState::computeUpright() const {
 		return false;
 	}
 }
-// STUB: PLAYER 0x008c1db0
-// STUB: STUDIO 0x009f6ec0
+// FUNCTION: PLAYER 0x008c1db0
+// FUNCTION: STUDIO 0x009f6ec0
 bool HumanoidState::computeHasGyro() const {
 	const ModelInstance* character = Humanoid::getConstCharacterFromHumanoid(humanoid);
 	RBXASSERT(character);
@@ -1371,8 +1371,8 @@ void HumanoidState::setLegsCanCollide(bool canCollide)
 		rightLeg->getPartPrimitive()->setPreventCollide(!canCollide);
 }
 
-// FUNCTION: PLAYER 0x008bfb00
-// FUNCTION: STUDIO 0x009f4c20
+// STUB: PLAYER 0x008bfb00
+// STUB: STUDIO 0x009f4c20
 void HumanoidState::setArmsCanCollide(bool canCollide)
 {
 	// TODO: put somewhere else, only when leg added/removed

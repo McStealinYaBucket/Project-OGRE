@@ -146,7 +146,7 @@ float Camera::CameraKeyMoveFactor = 1.5f;
 float Camera::CameraMouseWheelMoveFactor = 15.0f;
 float Camera::CameraShiftKeyMoveFactor = .2f;
 
-// FUNCTION: STUDIO 0x006ff1a0
+// STUB: STUDIO 0x006ff1a0
 Camera::Camera()
 	: camInterpolation(CAM_INTERPOLATION_NONE)
 	, cameraFocus(CoordinateFrame(Vector3(0, 0, -5)))
@@ -425,8 +425,8 @@ void Camera::fixedSpeedInterpolateCamera(double elapsedTime)
 	else if(cameraFocus != cameraFocusGoal)
 		setCameraFocusOnly(cameraFocusGoal);
 }
-// FUNCTION: PLAYER 0x006b3de0
-// FUNCTION: STUDIO 0x006f7590
+// STUB: PLAYER 0x006b3de0
+// STUB: STUDIO 0x006f7590
 // begin moving the camera from the current coordinates to endPos and focused on endFocus while taking duration seconds to move there
 void Camera::beginCameraInterpolation(CoordinateFrame endPos, CoordinateFrame endFocus, float duration)
 {
@@ -503,7 +503,7 @@ void Camera::tryZoomExtents(const Extents& extents)
 	Vector3 lookDir = (cameraCoord.translation - cameraFocus.translation).unit();
     setCameraCoordinateFrame(CoordinateFrame(cameraCoord.rotation,extents.center() + (lookDir * largestSize)));
 }
-// STUB: PLAYER 0x006b8a40
+// FUNCTION: PLAYER 0x006b8a40
 void Camera::zoomExtents(const ModelInstance* model, ZoomType zoomType)
 {
 	Extents extents = model->computeExtentsWorld();
@@ -789,7 +789,7 @@ void Camera::setCameraType(Camera::CameraType value)
 	if (cameraType != Camera::LOCKED_CAMERA)
 		roll = 0; // no rolling for most camera types for now
 }
-// FUNCTION: PLAYER 0x006b9970
+// STUB: PLAYER 0x006b9970
 // FUNCTION: STUDIO 0x006fcef0
 void Camera::setCameraSubject(Instance* newSubject)
 {
@@ -895,7 +895,7 @@ void Camera::setFieldOfViewDegrees(float value)
 	}
 }
 
-// FUNCTION: PLAYER 0x006b4300
+// STUB: PLAYER 0x006b4300
 // FUNCTION: STUDIO 0x006f7ab0
 float Camera::getRollSlow()
 {
@@ -929,8 +929,8 @@ void Camera::setRoll(float value)
 	}
 }
 
-// STUB: PLAYER 0x006b5090
-// STUB: STUDIO 0x006f8810
+// FUNCTION: PLAYER 0x006b5090
+// FUNCTION: STUDIO 0x006f8810
 void Camera::setCameraCoordinateFrame(const CoordinateFrame& value)
 {
 	if ((cameraCoord != value) && legalCameraCoord(value))
@@ -1144,7 +1144,7 @@ bool Camera::tiltRadians(float tilt)
 
 
 
-// STUB: PLAYER 0x006b54c0
+// FUNCTION: PLAYER 0x006b54c0
 // STUB: STUDIO 0x006f8c40
 void Camera::panRadians(float angle)
 {
@@ -1170,7 +1170,7 @@ void Camera::setCameraPanMode(Camera::CameraPanMode mode)
 	cameraPanMode = mode;
 }
 
-// FUNCTION: PLAYER 0x006b7a80
+// STUB: PLAYER 0x006b7a80
 // FUNCTION: STUDIO 0x006fb0c0
 bool Camera::tiltUnits(int up)
 {

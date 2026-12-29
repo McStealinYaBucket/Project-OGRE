@@ -12,8 +12,8 @@ namespace RBX {
 		: iMovingManager(NULL)
 		, stepsToSleep(0) {
 	}
-	// STUB: PLAYER 0x00822e00
-	// STUB: STUDIO 0x00916d20
+	// FUNCTION: PLAYER 0x00822e00
+	// FUNCTION: STUDIO 0x00916d20
 	void IMoving::makeMoving() {
 		RBXASSERT(stepsToSleep > 0);  // IMoving.cpp:18
 		onSleepingChanged(false);
@@ -33,8 +33,8 @@ namespace RBX {
 	}
 
 
-	// STUB: PLAYER 0x00822bc0
-	// STUB: STUDIO 0x00916960
+	// FUNCTION: PLAYER 0x00822bc0
+	// FUNCTION: STUDIO 0x00916960
 	bool IMoving::checkSleep()
 	{
 		RBXASSERT(stepsToSleep > 0);  // IMoving.cpp:40

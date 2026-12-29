@@ -65,8 +65,8 @@ namespace RBX {
 	}
 
 	// Not written yet: returns the first field of the video-card info struct (callee PLAYER 0x009eebb0).
-	// STUB: PLAYER 0x00659910
-	// STUB: STUDIO 0x00774340
+	// FUNCTION: PLAYER 0x00659910
+	// FUNCTION: STUDIO 0x00774340
 	int DebugSettings::videoMemory() const
 	{
 		return SystemInfo_unk0x009eebb0().videoMemory;
@@ -305,15 +305,15 @@ int DebugSettings::getVideoMemory() const
 	return int();
 }
 
-// STUB: PLAYER 0x00658f20
-// STUB: STUDIO 0x007739a0
+// FUNCTION: PLAYER 0x00658f20
+// FUNCTION: STUDIO 0x007739a0
 int DebugSettings::cpuSpeed() const
 {
 	return SystemInfo_unk0x009eebb0().cpuSpeed;
 }
 
-// STUB: PLAYER 0x00658f80
-// STUB: STUDIO 0x00773a00
+// FUNCTION: PLAYER 0x00658f80
+// FUNCTION: STUDIO 0x00773a00
 int DebugSettings::cpuCount() const
 {
 	return SystemInfo_unk0x009eebb0().cpuCount;
@@ -325,8 +325,8 @@ int DebugSettings::osPlatformId() const
 	return int();
 }
 
-// STUB: PLAYER 0x00659050
-// STUB: STUDIO 0x00773ad0
+// FUNCTION: PLAYER 0x00659050
+// FUNCTION: STUDIO 0x00773ad0
 std::string DebugSettings::osPlatform() const
 {
 	return "Win32";
@@ -342,8 +342,8 @@ std::string DebugSettings::osVer() const
 	return RBX::format("%d.%d.%d.%d", osvi.dwMajorVersion, osvi.dwMinorVersion, osvi.dwBuildNumber, osvi.dwPlatformId);
 }
 
-// STUB: PLAYER 0x00659080
-// STUB: STUDIO 0x00773b00
+// FUNCTION: PLAYER 0x00659080
+// FUNCTION: STUDIO 0x00773b00
 bool DebugSettings::osIs64Bit() const
 {
 	BOOL isWow64 = FALSE;
@@ -366,8 +366,8 @@ std::string DebugSettings::getGfxCard() const
 	return std::string();
 }
 
-// STUB: PLAYER 0x006595b0
-// STUB: STUDIO 0x00774030
+// FUNCTION: PLAYER 0x006595b0
+// FUNCTION: STUDIO 0x00774030
 std::string DebugSettings::cpu() const
 {
 	std::string result = SystemInfo_unk0x009eebb0().cpu;
@@ -393,15 +393,15 @@ int DebugSettings::totalPhysicalMemory() const
 	return 0;
 }
 
-// STUB: PLAYER 0x006596e0
-// STUB: STUDIO 0x00774160
+// FUNCTION: PLAYER 0x006596e0
+// FUNCTION: STUDIO 0x00774160
 int DebugSettings::getTotalPhysicalMemory() const
 {
 	return SystemInfo_unk0x009eebb0().totalPhysicalMemory;
 }
 
-// STUB: PLAYER 0x006597a0
-// STUB: STUDIO 0x00774220
+// FUNCTION: PLAYER 0x006597a0
+// FUNCTION: STUDIO 0x00774220
 std::string DebugSettings::resolution() const
 {
 	return SystemInfo_unk0x009eebb0().resolution;
@@ -421,99 +421,99 @@ int DebugSettings::nameDatabaseBytes() const
 	return Name::approximateMemoryUsage();
 }
 
-// STUB: PLAYER 0x00659740
-// STUB: STUDIO 0x007741c0
+// FUNCTION: PLAYER 0x00659740
+// FUNCTION: STUDIO 0x007741c0
 int DebugSettings::availablePhysicalMemory() const
 {
 	return SystemInfo_unk0x009eebb0().availablePhysicalMemory;
 }
 
-// STUB: PLAYER 0x0065bcc0
-// STUB: STUDIO 0x00775580
+// FUNCTION: PLAYER 0x0065bcc0
+// FUNCTION: STUDIO 0x00775580
 double DebugSettings::getElapsedTime() const
 {
 	return CProcessPerfCounter::getInstance()->GetElapsedTime();
 }
 
-// STUB: PLAYER 0x0065bc30
-// STUB: STUDIO 0x007754f0
+// FUNCTION: PLAYER 0x0065bc30
+// FUNCTION: STUDIO 0x007754f0
 double DebugSettings::processCores() const
 {
 	return CProcessPerfCounter::getInstance()->GetProcessCores();
 }
 
-// STUB: PLAYER 0x0065bd50
-// STUB: STUDIO 0x00775610
+// FUNCTION: PLAYER 0x0065bd50
+// FUNCTION: STUDIO 0x00775610
 int DebugSettings::totalProcessorTime() const
 {
 	return CProcessPerfCounter::getInstance()->GetTotalProcessorTime();
 }
 
-// STUB: PLAYER 0x0065bde0
-// STUB: STUDIO 0x007756a0
+// FUNCTION: PLAYER 0x0065bde0
+// FUNCTION: STUDIO 0x007756a0
 int DebugSettings::processorTime() const
 {
 	return CProcessPerfCounter::getInstance()->GetProcessorTime();
 }
 
-// STUB: PLAYER 0x0065be70
-// STUB: STUDIO 0x00775730
+// FUNCTION: PLAYER 0x0065be70
+// FUNCTION: STUDIO 0x00775730
 int DebugSettings::privateBytes() const
 {
 	return CProcessPerfCounter::getInstance()->GetPrivateBytes();
 }
 
-// STUB: PLAYER 0x0065bf00
-// STUB: STUDIO 0x007757c0
+// FUNCTION: PLAYER 0x0065bf00
+// FUNCTION: STUDIO 0x007757c0
 int DebugSettings::privateWorkingSetBytes() const
 {
 	return CProcessPerfCounter::getInstance()->GetPrivateWorkingSetBytes();
 }
 
-// STUB: PLAYER 0x0065bf90
-// STUB: STUDIO 0x00775850
+// FUNCTION: PLAYER 0x0065bf90
+// FUNCTION: STUDIO 0x00775850
 int DebugSettings::GetVirtualBytes() const
 {
 	return CProcessPerfCounter::getInstance()->GetVirtualBytes();
 }
 
-// STUB: PLAYER 0x0065c020
-// STUB: STUDIO 0x007758e0
+// FUNCTION: PLAYER 0x0065c020
+// FUNCTION: STUDIO 0x007758e0
 int DebugSettings::GetPageFileBytes() const
 {
 	return CProcessPerfCounter::getInstance()->GetPageFileBytes();
 }
 
-// STUB: PLAYER 0x0065c0b0
-// STUB: STUDIO 0x00775970
+// FUNCTION: PLAYER 0x0065c0b0
+// FUNCTION: STUDIO 0x00775970
 int DebugSettings::GetPageFaultsPerSecond() const
 {
 	return CProcessPerfCounter::getInstance()->GetPageFaultsPerSecond();
 }
 
-// STUB: PLAYER 0x00659870
-// STUB: STUDIO 0x007742a0
+// FUNCTION: PLAYER 0x00659870
+// FUNCTION: STUDIO 0x007742a0
 int DebugSettings::instanceCount() const
 {
 	return Diagnostics::Countable<Instance>::getCount();
 }
 
-// STUB: PLAYER 0x00659900
-// STUB: STUDIO 0x00774330
+// FUNCTION: PLAYER 0x00659900
+// FUNCTION: STUDIO 0x00774330
 int DebugSettings::getPlayerCount() const
 {
 	return Diagnostics::Countable<Network::Player>::getCount();
 }
 
-// STUB: PLAYER 0x006598f0
-// STUB: STUDIO 0x00774320
+// FUNCTION: PLAYER 0x006598f0
+// FUNCTION: STUDIO 0x00774320
 int DebugSettings::getDataModelCount() const
 {
 	return Diagnostics::Countable<DataModel>::getCount();
 }
 
-// STUB: PLAYER 0x00659880
-// STUB: STUDIO 0x007742b0
+// FUNCTION: PLAYER 0x00659880
+// FUNCTION: STUDIO 0x007742b0
 int DebugSettings::jobCount() const
 {
 	return Diagnostics::Countable<TaskScheduler::Job>::getCount();
@@ -632,8 +632,8 @@ RBX::DebugSettings::ErrorReporting DebugSettings::getErrorReporting() const
 	return (RBX::DebugSettings::ErrorReporting)m_unk0x74;
 }
 
-// STUB: PLAYER 0x00658e80
-// STUB: STUDIO 0x007738f0
+// FUNCTION: PLAYER 0x00658e80
+// FUNCTION: STUDIO 0x007738f0
 void DebugSettings::setErrorReporting(RBX::DebugSettings::ErrorReporting value)
 {
 	if (m_unk0x74 != value)
@@ -648,15 +648,15 @@ void DebugSettings::noOpt()
 	STUB(0x7f000032);
 }
 
-// STUB: PLAYER 0x00658b10
-// STUB: STUDIO 0x00773570
+// FUNCTION: PLAYER 0x00658b10
+// FUNCTION: STUDIO 0x00773570
 void DebugSettings::setBlockingRemove(bool arg1)
 {
 	m_unk0x78 = arg1;
 }
 
-// STUB: PLAYER 0x00658e40
-// STUB: STUDIO 0x007738b0
+// FUNCTION: PLAYER 0x00658e40
+// FUNCTION: STUDIO 0x007738b0
 bool DebugSettings::getIsProfilingEnabled() const
 {
 	return Profiling::isEnabled();

@@ -217,8 +217,8 @@ void NetworkSettings::setReceiveRate(double value)
 	}
 }
 
-// STUB: PLAYER 0x005b5970
-// STUB: STUDIO 0x00607c40
+// FUNCTION: PLAYER 0x005b5970
+// FUNCTION: STUDIO 0x00607c40
 std::string NetworkSettings::getReportStatURL() const
 {
 	return "";
@@ -283,8 +283,8 @@ void NetworkSettings::setPhysicsSendPriority(PacketPriority value)
 	}
 }
 
-// STUB: PLAYER 0x005b5da0
-// STUB: STUDIO 0x00608020
+// FUNCTION: PLAYER 0x005b5da0
+// FUNCTION: STUDIO 0x00608020
 void NetworkSettings::setPhysicsMtuAdjust(int value)
 {
 	value = std::max(-1000, std::min(value, 0));
@@ -302,8 +302,8 @@ int NetworkSettings::getDataMtuAdjust() const
 	return replicationMtuAdjust;
 }
 
-// STUB: PLAYER 0x005b5e00
-// STUB: STUDIO 0x00608080
+// FUNCTION: PLAYER 0x005b5e00
+// FUNCTION: STUDIO 0x00608080
 void NetworkSettings::setReplicationMtuAdjust(int value)
 {
 	value = std::max(-1000, std::min(value, 0));
@@ -332,8 +332,8 @@ int NetworkSettings::getExtraMemoryUsedInMB() const
 	return m_unk0x118;
 }
 
-// STUB: PLAYER 0x005b5ab0
-// STUB: STUDIO 0x00607dc0
+// FUNCTION: PLAYER 0x005b5ab0
+// FUNCTION: STUDIO 0x00607dc0
 void NetworkSettings::setExtraMemoryUsedInMB(int value)
 {
 	if (value < 0)

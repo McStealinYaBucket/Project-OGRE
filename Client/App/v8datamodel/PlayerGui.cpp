@@ -53,7 +53,7 @@ namespace RBX {
 namespace RBX {
 
 	// STUB: PLAYER 0x007083d0
-	// STUB: STUDIO 0x007951b0
+	// FUNCTION: STUDIO 0x007951b0
 	void BasePlayerGui::onDescendantAdded(Instance* instance)
 	{
 		Super::onDescendantAdded(instance);
@@ -62,7 +62,7 @@ namespace RBX {
 	}
 
 	// STUB: PLAYER 0x00708410
-	// STUB: STUDIO 0x007951f0
+	// FUNCTION: STUDIO 0x007951f0
 	void BasePlayerGui::onDescendantRemoving(const shared_ptr<Instance>& instance)
 	{
 		if (IAdornable* iR = dynamic_cast<IAdornable*>(instance.get()))
@@ -71,7 +71,7 @@ namespace RBX {
 	}
 
 	// STUB: PLAYER 0x00708460
-	// STUB: STUDIO 0x00795240
+	// FUNCTION: STUDIO 0x00795240
 	void BasePlayerGui::append3dSortedAdorn(std::vector<IAdornable*>& sortedAdorn, const Camera* camera) const
 	{
 		adornableCollector->append3dSortedAdornItems(sortedAdorn, camera);
@@ -263,8 +263,8 @@ bool StarterGuiService::getShowGui() const
 	return showGui;
 }
 
-// STUB: PLAYER 0x00708260
-// STUB: STUDIO 0x00795040
+// FUNCTION: PLAYER 0x00708260
+// FUNCTION: STUDIO 0x00795040
 void StarterGuiService::setShowDevelopmentGui(bool value)
 {
 	if (showGui != value)
@@ -281,8 +281,8 @@ bool StarterGuiService::getResetPlayerGui() const
 	return resetPlayerGui;
 }
 
-// STUB: PLAYER 0x00708290
-// STUB: STUDIO 0x00795070
+// FUNCTION: PLAYER 0x00708290
+// FUNCTION: STUDIO 0x00795070
 void StarterGuiService::setResetPlayerGuiOnSpawn(bool value)
 {
 	if (resetPlayerGui != value)

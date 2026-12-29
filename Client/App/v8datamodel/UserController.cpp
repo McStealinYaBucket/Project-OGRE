@@ -65,8 +65,8 @@ bool RBX::StringConverter<Controller::Button>::convertToValue(const std::string&
 	}
 	return false;
 }
-// STUB: PLAYER 0x006e8360
-// STUB: STUDIO 0x00815330
+// FUNCTION: PLAYER 0x006e8360
+// FUNCTION: STUDIO 0x00815330
 const UserInputBase* Controller::getHardwareDevice() const
 {
 	const ControllerService* controllerService = Instance::fastDynamicCast<ControllerService>(getParent());
@@ -117,8 +117,8 @@ ButtonBindingWidget::ButtonBindingWidget(Controller::Button button, Controller* 
 {
 	this->controller = shared_from(controller);
 }
-// STUB: PLAYER 0x006e6f80
-// STUB: STUDIO 0x00814010
+// FUNCTION: PLAYER 0x006e6f80
+// FUNCTION: STUDIO 0x00814010
 void ButtonBindingWidget::onClick(const UIEvent& uiEvent)
 {
 	shared_ptr<Controller> sp = controller.lock();
@@ -380,7 +380,7 @@ VehicleController::VehicleController()
 
 
 
-// STUB: PLAYER 0x006e6110
+// FUNCTION: PLAYER 0x006e6110
 // STUB: STUDIO 0x00813c30
 void VehicleController::setVehicleSeat(VehicleSeat* value)
 {
@@ -444,8 +444,8 @@ void VehicleController::onSteppedTouchInput(shared_ptr<VehicleSeat> seat)
         }
     }
 }
-// STUB: PLAYER 0x006e8e50
-// STUB: STUDIO 0x00815e50
+// FUNCTION: PLAYER 0x006e8e50
+// FUNCTION: STUDIO 0x00815e50
 void VehicleController::onStepped(const Stepped& uiEvent)
 {
 	shared_ptr<VehicleSeat> sharedSeat = vehicleSeat.lock();

@@ -24,8 +24,8 @@ namespace RBX {
 namespace RBX {
 
 	// Not written yet (assigns the string member at +0xac). STUB body so callers pair.
-	// STUB: PLAYER 0x00652d70
-	// STUB: STUDIO 0x007cb930
+	// FUNCTION: PLAYER 0x00652d70
+	// FUNCTION: STUDIO 0x007cb930
 	void ScriptInformationProvider::setAssetUrl(std::string url)
 	{
 		assetUrl = url;
@@ -50,8 +50,8 @@ void ScriptInformationProvider::setAssetUrl_reflected(std::string arg1)
 	STUB(0x7f0000d5);
 }
 
-// STUB: PLAYER 0x007de4f0
-// STUB: STUDIO 0x008a3ae0
+// FUNCTION: PLAYER 0x007de4f0
+// FUNCTION: STUDIO 0x008a3ae0
 void ScriptInformationProvider::setAccessKey(std::string arg1)
 {
 	accessKey = arg1;

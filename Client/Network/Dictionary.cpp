@@ -67,8 +67,8 @@ void ReceiverStringDictionary::learn(unsigned char id, const std::string& value)
 	}
 }
 
-// STUB: PLAYER 0x005d84c0
-// STUB: STUDIO 0x0066c440
+// FUNCTION: PLAYER 0x005d84c0
+// FUNCTION: STUDIO 0x0066c440
 bool ReceiverStringDictionary::get(unsigned char id, std::string& value)
 {
 	value = dictionary[id];

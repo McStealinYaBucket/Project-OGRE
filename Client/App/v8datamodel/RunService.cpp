@@ -309,7 +309,7 @@ void RunService::run_reflected()
 	setRunState(RS_RUNNING);
 }
 
-// STUB: PLAYER 0x0072dbd0
+// FUNCTION: PLAYER 0x0072dbd0
 // STUB: STUDIO 0x004a0c30
 void RunService::pause_reflected()
 {

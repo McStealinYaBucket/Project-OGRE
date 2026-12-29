@@ -64,8 +64,8 @@ shared_ptr<MouseCommand> CloneTool::onMouseDown(const UIEvent& uiEvent)
 }
 
 
-// STUB: PLAYER 0x00981300
-// STUB: STUDIO 0x00a4b4a0
+// FUNCTION: PLAYER 0x00981300
+// FUNCTION: STUDIO 0x00a4b4a0
 const std::string CloneTool::getCursorName() const
 {
 	if (clonePart) {

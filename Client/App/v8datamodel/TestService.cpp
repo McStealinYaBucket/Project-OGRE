@@ -228,15 +228,15 @@ void TestService::doCommand(std::string name)
 	getVerb(name)->doIt(DataModel::get(this));
 }
 
-// STUB: PLAYER 0x0080ee90
-// STUB: STUDIO 0x009042e0
+// FUNCTION: PLAYER 0x0080ee90
+// FUNCTION: STUDIO 0x009042e0
 bool TestService::isCommandEnabled(std::string name)
 {
 	return getVerb(name)->isEnabled();
 }
 
-// STUB: PLAYER 0x0080ef00
-// STUB: STUDIO 0x00904350
+// FUNCTION: PLAYER 0x0080ef00
+// FUNCTION: STUDIO 0x00904350
 bool TestService::isCommandChecked(std::string name)
 {
 	return getVerb(name)->isChecked();

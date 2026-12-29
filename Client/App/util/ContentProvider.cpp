@@ -978,29 +978,29 @@ void ContentProvider::setAssetUrl(std::string arg1)
 	STUB(0x7f0000d4);
 }
 
-// STUB: PLAYER 0x00660200
-// STUB: STUDIO 0x0078a6b0
+// FUNCTION: PLAYER 0x00660200
+// FUNCTION: STUDIO 0x0078a6b0
 void ContentProvider::setThreadPool_reflected(int arg1)
 {
 	contentCache->setThreadPool(arg1);
 }
 
-// STUB: PLAYER 0x00664080
-// STUB: STUDIO 0x0078e690
+// FUNCTION: PLAYER 0x00664080
+// FUNCTION: STUDIO 0x0078e690
 void ContentProvider::setCacheSize_reflected(int arg1)
 {
 	contentCache->setCacheSize(arg1);
 }
 
-// STUB: PLAYER 0x00666430
-// STUB: STUDIO 0x00790970
+// FUNCTION: PLAYER 0x00666430
+// FUNCTION: STUDIO 0x00790970
 void ContentProvider::preloadContent(RBX::ContentId arg1)
 {
 	privateLoadContent(arg1, AsyncHttpRequest, 2147483648.0f, NULL, NULL, AsyncHttpQueue::AsyncInline);
 }
 
-// STUB: PLAYER 0x00660210
-// STUB: STUDIO 0x0078a6c0
+// FUNCTION: PLAYER 0x00660210
+// FUNCTION: STUDIO 0x0078a6c0
 int ContentProvider::getRequestQueueSize() const
 {
 	return contentCache->getRequestQueueSize();

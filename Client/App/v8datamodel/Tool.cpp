@@ -791,7 +791,7 @@ void Tool::deactivate()
 	event_Deactivated.fireAndReplicateEvent(this);
 }
 // STUB: PLAYER 0x006cff50
-// STUB: STUDIO 0x007af1b0
+// FUNCTION: STUDIO 0x007af1b0
 void Tool::onLocalClicked()
 {
 	RBXASSERT(Network::Players::frontendProcessing(this));
@@ -817,7 +817,7 @@ void Tool::onLocalClicked()
 	RBXASSERT(this->getNumToolsInCharacter() < 2);
 }
 // STUB: PLAYER 0x006d0050
-// STUB: STUDIO 0x007af2b0
+// FUNCTION: STUDIO 0x007af2b0
 void Tool::onLocalOtherClicked() {
 	RBXASSERT(Network::Players::frontendProcessing(this));
 
@@ -856,7 +856,7 @@ void cleanUpZeroColumn(Matrix3& r)
 
 
 // STUB: PLAYER 0x006cbea0
-// STUB: STUDIO 0x007aa680
+// FUNCTION: STUDIO 0x007aa680
 void Tool::setGrip(const CoordinateFrame& value)
 {
 	if (value != grip)
@@ -884,36 +884,36 @@ const Vector3 Tool::getGripPos() const
 	return grip.translation;
 }
 
-// STUB: PLAYER 0x006cbc50
-// STUB: STUDIO 0x007aa230
+// FUNCTION: PLAYER 0x006cbc50
+// FUNCTION: STUDIO 0x007aa230
 const Vector3 Tool::getGripForward() const
 {
 	return grip.lookVector();
 }
 
-// STUB: PLAYER 0x006cbca0
-// STUB: STUDIO 0x007aa280
+// FUNCTION: PLAYER 0x006cbca0
+// FUNCTION: STUDIO 0x007aa280
 const Vector3 Tool::getGripUp() const
 {
 	return grip.upVector();
 }
 
-// STUB: PLAYER 0x006cbcc0
-// STUB: STUDIO 0x007aa2a0
+// FUNCTION: PLAYER 0x006cbcc0
+// FUNCTION: STUDIO 0x007aa2a0
 const Vector3 Tool::getGripRight() const
 {
 	return grip.rightVector();
 }
 
-// STUB: PLAYER 0x006cbfa0
-// STUB: STUDIO 0x007aa780
+// FUNCTION: PLAYER 0x006cbfa0
+// FUNCTION: STUDIO 0x007aa780
 void Tool::setGripPos(const Vector3& v)
 {
 	setGrip(CoordinateFrame(grip.rotation, v));
 }
 
-// STUB: PLAYER 0x006cbff0
-// STUB: STUDIO 0x007aa7d0
+// FUNCTION: PLAYER 0x006cbff0
+// FUNCTION: STUDIO 0x007aa7d0
 void Tool::setGripForward(const Vector3& v)
 {
 	CoordinateFrame c(grip);
@@ -936,8 +936,8 @@ void Tool::setGripForward(const Vector3& v)
 	setGrip(c);
 }
 
-// STUB: PLAYER 0x006cc1a0
-// STUB: STUDIO 0x007aa980
+// FUNCTION: PLAYER 0x006cc1a0
+// FUNCTION: STUDIO 0x007aa980
 void Tool::setGripUp(const Vector3& v)
 {
 	CoordinateFrame c(grip);
@@ -960,8 +960,8 @@ void Tool::setGripUp(const Vector3& v)
 	setGrip(c);
 }
 
-// STUB: PLAYER 0x006cc330
-// STUB: STUDIO 0x007aab10
+// FUNCTION: PLAYER 0x006cc330
+// FUNCTION: STUDIO 0x007aab10
 void Tool::setGripRight(const Vector3& v)
 {
 	CoordinateFrame c(grip);
@@ -1049,8 +1049,8 @@ namespace RBX {
 //- return G3D::CoordinateFrame();
 //- }
 
-// STUB: PLAYER 0x006cba30
-// STUB: STUDIO 0x007aa010
+// FUNCTION: PLAYER 0x006cba30
+// FUNCTION: STUDIO 0x007aa010
 //- std::string Tool::getToolTip() const
 //- {
 //- STUB(0x7aa010);

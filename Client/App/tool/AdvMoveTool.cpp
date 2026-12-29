@@ -56,8 +56,8 @@ void AdvMoveToolBase::onMouseHover(const UIEvent& uiEvent)
 	Super::onMouseHover(uiEvent);
 	onMouseIdle(uiEvent);
 }
-// STUB: PLAYER 0x00984d10
-// STUB: STUDIO 0x00a4edc0
+// FUNCTION: PLAYER 0x00984d10
+// FUNCTION: STUDIO 0x00a4edc0
 void AdvMoveToolBase::onMouseIdle(const UIEvent& uiEvent)
 {	
 	Super::onMouseIdle(uiEvent);
@@ -263,8 +263,8 @@ void AdvMoveToolBase::onMouseMove(const UIEvent& uiEvent)
         }
 	}
 }
-// STUB: PLAYER 0x009854c0
-// STUB: STUDIO 0x00a4f5d0
+// FUNCTION: PLAYER 0x009854c0
+// FUNCTION: STUDIO 0x00a4f5d0
 shared_ptr<MouseCommand> AdvMoveToolBase::onMouseUp(const UIEvent& uiEvent)
 {
 	//restore transparency

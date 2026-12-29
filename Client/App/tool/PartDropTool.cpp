@@ -32,7 +32,7 @@ PartDropTool::PartDropTool(	PartInstance* mousePart,
 							megaDragger->getMousePart(), 
 							hitLocal );
 }
-// STUB: STUDIO 0x00a57450
+// FUNCTION: STUDIO 0x00a57450
 /*override*/ shared_ptr<MouseCommand> PartDropTool::onMouseDown(const UIEvent& uiEvent)
 {
 	RBXASSERT(0);
@@ -44,7 +44,7 @@ PartDropTool::PartDropTool(	PartInstance* mousePart,
 //	releaseCapture();
 //	return NULL;
 //}
-// STUB: STUDIO 0x00a57350
+// FUNCTION: STUDIO 0x00a57350
 void PartDropTool::onMouseDelta(const UIEvent& uiEvent)
 {
 	RBXASSERT(this->captured());
@@ -64,7 +64,7 @@ void PartDropTool::onMouseDelta(const UIEvent& uiEvent)
 }
 
 
-// STUB: STUDIO 0x00a57070
+// FUNCTION: STUDIO 0x00a57070
 shared_ptr<MouseCommand> PartDropTool::onKeyDown(const UIEvent& uiEvent)
 {
 	switch (uiEvent.key)

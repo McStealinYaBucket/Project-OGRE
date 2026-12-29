@@ -47,7 +47,7 @@ void SequenceBase::onRemoved(TaskScheduler::Job* job)
 }
 
 // STUB: PLAYER 0x009bb9e0
-// FUNCTION: STUDIO 0x00a72940
+// STUB: STUDIO 0x00a72940
 void SequenceBase::onAdded(TaskScheduler::Job* job)
 {
 	RBX::mutex::scoped_lock lock(mutex);

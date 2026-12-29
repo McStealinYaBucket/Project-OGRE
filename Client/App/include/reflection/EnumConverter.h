@@ -266,8 +266,8 @@ template<typename Enum> class EnumRegistrar;
 				return enumToString[value];
 			}
 
-			// STUB: PLAYER 0x007761a0
-			// STUB: STUDIO 0x0071dfb0
+			// FUNCTION: PLAYER 0x007761a0
+			// FUNCTION: STUDIO 0x0071dfb0
 			const Item* convertToItem(const Enum& value) const
 			{
 				RBXASSERT(value>=0);

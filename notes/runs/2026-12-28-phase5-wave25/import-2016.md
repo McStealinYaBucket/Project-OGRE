@@ -88,3 +88,15 @@ against 55.90% for this one at the same point; the difference has not been expla
 - `tools/recon/safestubs.py` gives 199 unwritten callees a body that does nothing but pop its arguments. They are not decompiled code.
 - A function written by hand keeps scoring against its old `ogre_stub_*` until that stub leaves `Client/_generated/*/stubs_00.cpp`.
 - Do not run the two targets' builds at once: a link hung for 1.5 hours with both sharing one Wine prefix.
+
+## Dec 29 morning: constructors, collector, New Place
+
+- `Workspace` (STUDIO 0x008357b0) has a `GuiTarget` base at 0x14c, `Service` at 0x17c, a `UIEvent idleMouseEvent` at 0x1d0 and none of 2016's
+  solver, filtering or middle-mouse members. `Camera`, `PartInstance`, `Explosion`, `Hopper`, plugin `Button`/`Toolbar`, `HttpService` ctors written.
+- `IAdornableCollector` is not an interface: 0x30 bytes, three `IndexArray`s, no vtable. All of it is in GfxBase/IAdornableCollector.cpp.
+- `OnDemandPartInstance` caches a `ComputeProp<Part>` at 0x4c that the part setters mark dirty; `buoyancyChangedSignal` is PartInstance's own (0x154).
+- `FWValue::set` takes the instance's `fwRef()`; the temporaries used before wrote to a copy and changed nothing.
+- An empty body with a marker folds with every other empty function and takes their name (cost 547 matches): leave such bodies unmarked.
+- A line added above the asserts in `Util/Object.h` costs about 770 matches; keep `wasConstructed()` asserts at 231/236.
+- New Place: the game, Workspace and core GUI build; opening stops at 57%. Missing: terrain primitive set-up, `Surface` property descriptors, rendering.
+- PLAYER was linked at 07:12, before the last PartInstance/Workspace/collector edits; its next build picks them up.

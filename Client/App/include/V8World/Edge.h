@@ -31,8 +31,8 @@ namespace RBX {
 
 		typedef enum { JOINT = 0, CONTACT = 1 } EdgeType;
 		Edge(Primitive* p0, Primitive* p1);
-		// STUB: PLAYER 0x0081f840
-		// STUB: STUDIO 0x00912ee0
+		// FUNCTION: PLAYER 0x0081f840
+		// FUNCTION: STUDIO 0x00912ee0
 		virtual ~Edge() {
 			RBXASSERT(index0 == -1);
 			RBXASSERT(index1 == -1);

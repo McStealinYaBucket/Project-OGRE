@@ -50,7 +50,7 @@ namespace RBX {
 //- }
 
 // FUNCTION: PLAYER 0x00911cc0
-// STUB: STUDIO 0x0093cfd0
+// FUNCTION: STUDIO 0x0093cfd0
 //- boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> CustomEvent::getAttachedReceivers()
 //- {
 //- STUB(0x93cfd0);

@@ -111,8 +111,8 @@ void ToolMouseCommand::onMouseHover(const UIEvent& uiEvent)
 	return Super::onMouseHover(uiEvent);
 }
 
-// STUB: PLAYER 0x008b8120
-// STUB: STUDIO 0x009c6e10
+// FUNCTION: PLAYER 0x008b8120
+// FUNCTION: STUDIO 0x009c6e10
 void ToolMouseCommand::onMouseIdle(const UIEvent& uiEvent) 
 {
 	updateTargetPoint(uiEvent, mouseIsDown);
@@ -139,8 +139,8 @@ shared_ptr<MouseCommand> ToolMouseCommand::onRightMouseUp(const UIEvent& uiEvent
 	return Super::onRightMouseUp(uiEvent);
 }
 
-// STUB: PLAYER 0x008b8160
-// STUB: STUDIO 0x009c6e30
+// FUNCTION: PLAYER 0x008b8160
+// FUNCTION: STUDIO 0x009c6e30
 shared_ptr<MouseCommand> ToolMouseCommand::onMouseUp(const UIEvent& uiEvent) 
 {
 	mouseIsDown = false;

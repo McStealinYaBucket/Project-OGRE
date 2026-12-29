@@ -85,7 +85,7 @@ namespace RBX {
 				for (Instances::const_iterator it = instances->begin(); it != instances->end(); ++it)
 					addToSelection(it->get());
 		}
-		// STUB: STUDIO 0x0042acd0
+		// FUNCTION: STUDIO 0x0042acd0
 		template<class Iterator>
 		void setSelection(Iterator begin, Iterator end)
 		{

@@ -463,7 +463,7 @@ namespace RBX {
 		return Rect2D::xyxy(rect.left, rect.top, rect.right, rect.bottom);
 	}
 
-	// STUB: PLAYER 0x004603e0
+	// FUNCTION: PLAYER 0x004603e0
 	TextureProxyBaseRef UserInput::getGameCursor(Adorn* adorn)
 	{
 		if (isMouseAcquired)
@@ -770,13 +770,13 @@ namespace RBX {
 
 
 
-	// FUNCTION: PLAYER 0x00460510
+	// STUB: PLAYER 0x00460510
 	G3D::Vector2 UserInput::getGameCursorPositionInternal()
 	{
 		RBXASSERT(isMouseAcquired);
 		return getWindowRect().center() + wrapMousePosition;
 	}
-	// FUNCTION: PLAYER 0x004605f0
+	// STUB: PLAYER 0x004605f0
 	G3D::Vector2 UserInput::getGameCursorPositionExpandedInternal()
 	{
 		RBXASSERT(isMouseAcquired);
@@ -784,7 +784,7 @@ namespace RBX {
 	}
 
 	// Called for every WM_MOUSEMOVE. Against 2016: no UserInputService mouse wrap mode.
-	// FUNCTION: PLAYER 0x004606e0
+	// STUB: PLAYER 0x004606e0
 	void UserInput::onMouseInside()
 	{
 		if (isMouseInside)
@@ -820,7 +820,7 @@ namespace RBX {
 
 
 
-	// FUNCTION: PLAYER 0x00460780
+	// STUB: PLAYER 0x00460780
 	G3D::Vector2 UserInput::getWindowsCursorPositionInternal()
 	{
 		RBXASSERT(!isMouseAcquired);

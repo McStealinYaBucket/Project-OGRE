@@ -122,8 +122,8 @@ void AdvLuaDragger::mouseMove(RbxRay mouseRay)
 		doDrag(unitRay);
 	}
 }
-// STUB: PLAYER 0x009515f0
-// STUB: STUDIO 0x0097f880
+// FUNCTION: PLAYER 0x009515f0
+// FUNCTION: STUDIO 0x0097f880
 void AdvLuaDragger::mouseUp()
 {
 	if (dragPhase == DRAGGING) {
@@ -407,8 +407,8 @@ void AdvLuaDragger::toggleRunDraggerJointCreateMode( void )
 
 
 
-// STUB: PLAYER 0x00951990
-// STUB: STUDIO 0x0097fc20
+// FUNCTION: PLAYER 0x00951990
+// FUNCTION: STUDIO 0x0097fc20
 void AdvLuaDragger::alignPartToGrid( void )
 {
 	// only for single part dragging

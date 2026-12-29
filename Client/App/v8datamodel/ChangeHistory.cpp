@@ -793,7 +793,7 @@ ChangeHistoryService::~ChangeHistoryService()
 	if (recording)
 		delete recording;
 }
-// STUB: STUDIO 0x006da750
+// FUNCTION: STUDIO 0x006da750
 void ChangeHistoryService::setEnabled(bool state)
 {
 	if (state==enabled)

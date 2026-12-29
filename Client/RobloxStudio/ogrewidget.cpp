@@ -81,7 +81,7 @@ QOgreWidget::QOgreWidget(const QString& name,QWidget *parent)
     setContextMenuPolicy(Qt::PreventContextMenu);
 }
 
-// STUB: STUDIO 0x004e58b0
+// FUNCTION: STUDIO 0x004e58b0
 void QOgreWidget::setRobloxView(RobloxView *rbxView)
 {	
 	m_pRobloxView = rbxView;
@@ -113,7 +113,7 @@ void QOgreWidget::deActivate()
 	qApp->removeEventFilter(this);
 }
 
-// STUB: STUDIO 0x004e5960
+// FUNCTION: STUDIO 0x004e5960
 bool QOgreWidget::eventFilter(QObject * watched, QEvent * evt)
 {
 	QEvent::Type eventType = evt->type();
@@ -187,7 +187,7 @@ bool QOgreWidget::event(QEvent * evt)
 	return true;
 }
 
-// STUB: STUDIO 0x004e5af0
+// FUNCTION: STUDIO 0x004e5af0
 void QOgreWidget::closeEvent(QCloseEvent *)
 {
 	if (m_pRobloxView) 
@@ -195,7 +195,7 @@ void QOgreWidget::closeEvent(QCloseEvent *)
 	m_pRobloxView = NULL;
 }
 
-// STUB: STUDIO 0x004e5b10
+// FUNCTION: STUDIO 0x004e5b10
 void QOgreWidget::enterEvent(QEvent *)
 {	
 	m_pMouseMoveTimer->start(16);
@@ -348,7 +348,7 @@ void QOgreWidget::wheelEvent(QWheelEvent *evt)
 	evt->accept();
 }
 
-// STUB: STUDIO 0x004e6050
+// FUNCTION: STUDIO 0x004e6050
 void QOgreWidget::paintEvent(QPaintEvent *evt)
 {
 	if (!m_pRobloxView)
@@ -426,7 +426,7 @@ void QOgreWidget::dropEvent(QDropEvent *evt)
 		QWidget::dropEvent(evt);
 }
 
-// STUB: STUDIO 0x004e6450
+// FUNCTION: STUDIO 0x004e6450
 void QOgreWidget::dragLeaveEvent(QDragLeaveEvent *evt)
 {
 	if(!m_pRobloxView) 

@@ -133,8 +133,8 @@ static const PartInstance* getConstMechanismRootMovingPart(const PartInstance* p
 // Accept physics from the client only for a root part it owns. The three checkDistributed*
 // bodies require the original PartInstance::primitive offset (+0xb8); the App-side ownership
 // and GUID fixes are in place, with Rendering's IAdornable +0x14 depth still cross-owned.
-// FUNCTION: PLAYER 0x00572050
-// FUNCTION: STUDIO 0x00654490
+// STUB: PLAYER 0x00572050
+// STUB: STUDIO 0x00654490
 bool ServerReplicator::checkDistributedReceive(PartInstance* part)
 {
 	PartInstance* rootMoving = getMechanismRootMovingPart(part);
@@ -224,8 +224,8 @@ bool ServerReplicator::checkDistributedReceive(PartInstance* part)
 
 
 // 2013 tests the owner itself (no call to checkDistributedSendFast) and allows a NULL root.
-// FUNCTION: PLAYER 0x005720c0
-// FUNCTION: STUDIO 0x00654500
+// STUB: PLAYER 0x005720c0
+// STUB: STUDIO 0x00654500
 bool ServerReplicator::checkDistributedSend(const PartInstance* part)
 {
 	RBXASSERT(part);
@@ -236,8 +236,8 @@ bool ServerReplicator::checkDistributedSend(const PartInstance* part)
 	return (isRootPart && !toOwner);
 }
 // assumes part is root
-// FUNCTION: PLAYER 0x00572190
-// FUNCTION: STUDIO 0x006545d0
+// STUB: PLAYER 0x00572190
+// STUB: STUDIO 0x006545d0
 bool ServerReplicator::checkDistributedSendFast(const PartInstance* part)
 {
 	RBXASSERT(part);

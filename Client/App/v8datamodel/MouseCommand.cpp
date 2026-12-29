@@ -27,8 +27,8 @@ MouseCommand::~MouseCommand()
 {}
 
 
-// STUB: PLAYER 0x0082d010
-// STUB: STUDIO 0x007caac0
+// FUNCTION: PLAYER 0x0082d010
+// FUNCTION: STUDIO 0x007caac0
 Instance* MouseCommand::getTopSelectable3d(PartInstance* part) const
 {
 	RBXASSERT(part);
@@ -57,8 +57,8 @@ TextureId MouseCommand::getCursorId() const
 	}
 	return ContentId::fromAssets(asset.c_str());
 }
-// STUB: PLAYER 0x0082d600
-// STUB: STUDIO 0x007cb090
+// FUNCTION: PLAYER 0x0082d600
+// FUNCTION: STUDIO 0x007cb090
 void MouseCommand::capture() 
 {
 	RBXASSERT(!workspace->getCurrentMouseCommand()->captured());

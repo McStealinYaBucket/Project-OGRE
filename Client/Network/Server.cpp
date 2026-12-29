@@ -90,8 +90,8 @@ namespace Network {
 
 
 	// mac: 0x87D908: provider lookup + assert, present iff find<Server> hits.
-	// FUNCTION: PLAYER 0x005b34f0
-	// FUNCTION: STUDIO 0x006134f0
+	// STUB: PLAYER 0x005b34f0
+	// STUB: STUDIO 0x006134f0
 	bool Server::serverIsPresent(const Instance* context, bool testInDatamodel)
 	{
 		const ServiceProvider* serviceProvider = ServiceProvider::findServiceProvider(context);
@@ -218,8 +218,8 @@ int Server::getPort() const
 	return (int)m_unk0xac4;
 }
 
-// STUB: PLAYER 0x005b0c50
-// STUB: STUDIO 0x0060f560
+// FUNCTION: PLAYER 0x005b0c50
+// FUNCTION: STUDIO 0x0060f560
 void Server::setIsPlayerAuthenticationRequired(bool arg1)
 {
 	m_unk0xadc = arg1;

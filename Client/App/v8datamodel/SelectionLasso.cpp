@@ -75,7 +75,7 @@ SelectionPartLasso::SelectionPartLasso()
 {}
 
 // STUB: PLAYER 0x00938600
-// STUB: STUDIO 0x00961b30
+// FUNCTION: STUDIO 0x00961b30
 void SelectionPartLasso::setPart(PartInstance* value)
 {
 	if(part.lock().get() != value){
@@ -94,8 +94,8 @@ bool SelectionPartLasso::shouldRender3dAdorn() const
 }
 
 
-// STUB: PLAYER 0x00938360
-// STUB: STUDIO 0x00961890
+// FUNCTION: PLAYER 0x00938360
+// FUNCTION: STUDIO 0x00961890
 bool SelectionPartLasso::getPosition(Vector3& output) const
 {
 	if(shared_ptr<PartInstance> safePart = part.lock()){

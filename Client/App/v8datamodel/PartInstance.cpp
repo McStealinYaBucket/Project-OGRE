@@ -99,7 +99,7 @@ static Reflection::PropDescriptor<PartInstance, RBX::Faces> prop_ResizeableFaces
 static Reflection::PropDescriptor<PartInstance, int> prop_ResizeIncrement("ResizeIncrement", "Behavior", &PartInstance::getResizeIncrement, NULL, Reflection::PropertyDescriptor::UI);
 static Reflection::BoundFuncDesc<PartInstance, bool(RBX::NormalId, int)> desc_resize(&PartInstance::resize_reflected, "Resize", "normalId", "deltaAmount", Security::None);
 static Reflection::BoundFuncDesc<PartInstance, bool(RBX::NormalId, int)> desc_dep_resize(&PartInstance::resize_reflected_2013, "resize", "normalId", "deltaAmount", Security::None, Reflection::Descriptor::Attributes::deprecated(desc_resize));
-static Reflection::PropDescriptor<PartInstance, RBX::SystemAddress> prop_NetworkOwner("NetworkOwnerV3", "Data", &PartInstance::getNetworkOwnerV3, &PartInstance::setNetworkOwner, Reflection::PropertyDescriptor::REPLICATE_ONLY);
+const Reflection::PropDescriptor<PartInstance, RBX::SystemAddress> PartInstance::prop_NetworkOwner("NetworkOwnerV3", "Data", &PartInstance::getNetworkOwnerV3, &PartInstance::setNetworkOwner, Reflection::PropertyDescriptor::REPLICATE_ONLY);
 static Reflection::PropDescriptor<PartInstance, float> prop_ReceiveAge("ReceiveAge", "Part ", &PartInstance::getReceiveInterval, NULL, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING);
 }
 
@@ -203,8 +203,8 @@ bool StringConverter<PartMaterial>::convertToValue(const std::string& text, Part
 {
 	return Reflection::EnumDesc<PartMaterial>::singleton().convertToValue(text.c_str(),value);
 }
-// FUNCTION: PLAYER 0x0071b7a0
-// FUNCTION: STUDIO 0x007b7220
+// STUB: PLAYER 0x0071b7a0
+// STUB: STUDIO 0x007b7220
 // Network Ownership API
 // shape, size, form factor - both UI and streaming
 // color, transparency, reflectance, anchored, canCollide, locked
@@ -396,8 +396,8 @@ bool PartInstance::networkOwnerTimeUp() const
 {
 	return Time::now<Time::Fast>() > networkOwnerTime;
 }
-// FUNCTION: PLAYER 0x0071b800
-// FUNCTION: STUDIO 0x007b7280
+// STUB: PLAYER 0x0071b800
+// STUB: STUDIO 0x007b7280
 // Super Hack - any PartInstance named "Torso" tries to be the assembly root - somewhat consistent with the humanoid code
 void PartInstance::setName(const std::string& value)
 {
@@ -470,8 +470,8 @@ bool PartInstance::aligned(bool useGlobalGridSetting) const
 	return isAligned;
 }
 
-// FUNCTION: PLAYER 0x0071b8b0
-// FUNCTION: STUDIO 0x007b7330
+// STUB: PLAYER 0x0071b8b0
+// STUB: STUDIO 0x007b7330
 bool PartInstance::lockedInPlace() const		// true if you could not normally "pull" this part out
 {
 	bool weldTop = false;
@@ -566,8 +566,8 @@ Vector3 PartInstance::xmlToUiSize(const Vector3& xmlSize) const
 	}
 	return uiSize;
 }
-// STUB: PLAYER 0x0071d2e0
-// STUB: STUDIO 0x007b8d30
+// FUNCTION: PLAYER 0x0071d2e0
+// FUNCTION: STUDIO 0x007b8d30
 Vector3 PartInstance::uiToXmlSize(const Vector3& uiSize) const
 {
 	Vector3 gridUiSize, newRbxSize;
@@ -639,12 +639,12 @@ void PartInstance::onBuoyancyChanged( bool value )
 bool PartInstance::isInContinousMotion() {
 	return false;	// 2013 reads a flag at +0xa9, which has no member yet
 }
-// FUNCTION: PLAYER 0x006de360
+// STUB: PLAYER 0x006de360
 // FUNCTION: STUDIO 0x007c08d0
 bool PartInstance::askSetParent(const Instance* instance) const {
 	return Instance::fastDynamicCast<ModelInstance>(instance)!=NULL;
 }
-// FUNCTION: PLAYER 0x0071b970
+// STUB: PLAYER 0x0071b970
 	// FUNCTION: STUDIO 0x007b8f90
 	PartInstance* PartInstance::fromPrimitive(Primitive* p) {
 		return p ? static_cast<PartInstance*>(p->getOwner()) : NULL;
@@ -703,8 +703,8 @@ void PartInstance::destroyImplicitJoints()
 	}
 }
 
-// FUNCTION: PLAYER 0x0071bac0
-// FUNCTION: STUDIO 0x007b7520
+// STUB: PLAYER 0x0071bac0
+// STUB: STUDIO 0x007b7520
 void PartInstance::join()
 {
 	if (World* world = Workspace::getWorldIfInWorkspace(this)) {
@@ -726,7 +726,7 @@ bool PartInstance::computeSurfacesNeedAdorn() const
 	return false;
 }
 
-// FUNCTION: STUDIO 0x007ba620
+// STUB: STUDIO 0x007ba620
 Part PartInstance::OnDemandPartInstance::getPart()
 {
 	PartInstance* p = touchedSignal.part;
@@ -1374,8 +1374,8 @@ void PartInstance::setTranslationUi(const Vector3& set)
 		join();
 	}
 }
-// FUNCTION: PLAYER 0x0071bc70
-// FUNCTION: STUDIO 0x007b76d0
+// STUB: PLAYER 0x0071bc70
+// STUB: STUDIO 0x007b76d0
 const Vector3& PartInstance::getTranslationUi() const
 {
 	return getConstPartPrimitive()->getCoordinateFrame().translation;		// getBody()->getPos();
@@ -1398,8 +1398,8 @@ void PartInstance::setRotationUi(const Vector3& set)
 		join();
     }
 }
-// FUNCTION: PLAYER 0x0071bc80
-// FUNCTION: STUDIO 0x007b76e0
+// STUB: PLAYER 0x0071bc80
+// STUB: STUDIO 0x007b76e0
 /**
  * Gets the rotation of the part using euler angles (in degrees).
  */
@@ -1486,7 +1486,7 @@ const Vector3& PartInstance::getPartSizeXml() const
 {
 	return getConstPartPrimitive()->getSize();
 }
-// FUNCTION: STUDIO 0x007b77a0
+// STUB: STUDIO 0x007b77a0
 Vector3 PartInstance::getPartSizeUi() const
 {
 	return getConstPartPrimitive()->getSize();
@@ -1515,7 +1515,7 @@ void PartInstance::refreshPartSizeUi()
 	STUB(0x7d0000fd);
 }
 // STUB: PLAYER 0x00720f50
-// STUB: STUDIO 0x007bca70
+// FUNCTION: STUDIO 0x007bca70
 void PartInstance::setPartSizeUnjoined(const Vector3& uiSize)
 {
 	RBXASSERT_VERY_FAST(!getPartPrimitive()->hasAutoJoints());
@@ -1616,8 +1616,8 @@ bool PartInstance::getCanCollide() const
 {
 	return !getConstPartPrimitive()->getPreventCollide();
 }
-// FUNCTION: PLAYER 0x0071c0a0
-// FUNCTION: STUDIO 0x007b7b00
+// STUB: PLAYER 0x0071c0a0
+// STUB: STUDIO 0x007b7b00
 void PartInstance::setCanCollide(bool value)
 {
 	bool preventCollide = !value;
@@ -1636,8 +1636,8 @@ void PartInstance::setAnchored(bool value)
 {
 	if (value != getPartPrimitive()->getAnchoredProperty()) { getPartPrimitive()->setAnchoredProperty(value); raisePropertyChanged(prop_Anchored); }
 }
-// FUNCTION: PLAYER 0x0071c120
-// FUNCTION: STUDIO 0x007b7b80
+// STUB: PLAYER 0x0071c120
+// STUB: STUDIO 0x007b7b80
 bool PartInstance::isGrounded()
 {
     return (primitive != NULL) && primitive->computeIsGrounded();
@@ -1733,7 +1733,7 @@ void PartInstance::updateResetOwnershipSettingsOnUnAnchor()
 {
 	STUB(0x7d000218);
 }
-// FUNCTION: PLAYER 0x00725790
+// STUB: PLAYER 0x00725790
 // STUB: STUDIO 0x007c0d10
 shared_ptr<const Instances> PartInstance::getConnectedParts(bool recursive)
 {
@@ -1907,8 +1907,8 @@ float PartInstance::getFriction() const
 {
 	return getConstPartPrimitive()->getFriction();
 }
-// FUNCTION: PLAYER 0x0071c1b0
-// FUNCTION: STUDIO 0x007b7c10
+// STUB: PLAYER 0x0071c1b0
+// STUB: STUDIO 0x007b7c10
 void PartInstance::setElasticity(float elasticity) 
 {
 	float newVal = G3D::clamp(elasticity, 0.0f, 1.0f);
@@ -1928,7 +1928,7 @@ float PartInstance::getSpecificGravity() const
 // mac: 0x44917A (67B, batch304: slot-61 destroyJoints + resizeImpl +
 	// slot-60 join, by name per the IMoving-call precedent).
 	// STUB: PLAYER 0x00720810
-	// STUB: STUDIO 0x007bc260
+	// FUNCTION: STUDIO 0x007bc260
 	bool PartInstance::resize(NormalId normal, int increment)
 	{
 		destroyJoints();
@@ -1937,7 +1937,7 @@ float PartInstance::getSpecificGravity() const
 		return ok;
 	}
 // STUB: PLAYER 0x007280b0
-// STUB: STUDIO 0x007c3570
+// FUNCTION: STUDIO 0x007c3570
 bool PartInstance::resizeFloat(NormalId localNormalId, float amount, bool checkIntersection)
 {
 	destroyJoints();
@@ -2108,8 +2108,8 @@ float PartInstance::getMinimumXOrZDimension(void) const
 		}
 	}
 }
-// FUNCTION: PLAYER 0x0071c220
-// FUNCTION: STUDIO 0x007b7c80
+// STUB: PLAYER 0x0071c220
+// STUB: STUDIO 0x007b7c80
 // This is in Grid Location units - parts have their corner at 0,0,0
 Surface PartInstance::getSurface(const RBX::RbxRay& gridRay, int& surfaceId)
 {
@@ -2449,7 +2449,7 @@ namespace RBX {
 //- }
 
 // [52] +0xD0 getRenderSize 0x280400 (31B). 2013: CameraSubject slot +0x10.
-	// FUNCTION: PLAYER 0x00723560
+	// STUB: PLAYER 0x00723560
 	// FUNCTION: STUDIO 0x0079f410
 //- G3D::Vector3 PartInstance::getRenderSize()
 //- {

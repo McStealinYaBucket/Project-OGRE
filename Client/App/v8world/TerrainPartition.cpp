@@ -239,3 +239,4 @@ void TerrainPartitionSmooth::fillChunkIfTouchingExtents(const Vector3int32& chun
 }
 
 } // namespace
+

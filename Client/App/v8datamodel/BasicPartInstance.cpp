@@ -50,7 +50,7 @@ FormFactorPart::~FormFactorPart()
 {}
 
 // STUB: PLAYER 0x00794460
-// STUB: STUDIO 0x0079fb50
+// FUNCTION: STUDIO 0x0079fb50
 void FormFactorPart::readProperty(const XmlElement* propertyElement, IReferenceBinder& binder)
 {
 	std::string name;
@@ -61,8 +61,8 @@ void FormFactorPart::readProperty(const XmlElement* propertyElement, IReferenceB
 		Super::readProperty(propertyElement, binder);
 }
 
-// FUNCTION: PLAYER 0x00793bf0
-// FUNCTION: STUDIO 0x0079f160
+// STUB: PLAYER 0x00793bf0
+// STUB: STUDIO 0x0079f160
 void FormFactorPart::setFormFactorXml(FormFactor value)
 {
 	if (value != formFactor) {
@@ -108,8 +108,8 @@ void BasicPartInstance::validateFormFactor(FormFactor& formFactor)
 		formFactor = PartInstance::SYMETRIC;
 	}
 }
-// FUNCTION: PLAYER 0x00793c40
-// FUNCTION: STUDIO 0x0079f1b0
+// STUB: PLAYER 0x00793c40
+// STUB: STUDIO 0x0079f1b0
 PartType BasicPartInstance::getPartType() const
 {
 	switch(legacyPartType){

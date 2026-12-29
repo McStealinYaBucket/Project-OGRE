@@ -862,7 +862,7 @@ namespace Network {
 
 
 
-	// FUNCTION: PLAYER 0x005276b0
+	// STUB: PLAYER 0x005276b0
 	void Player::registerLocalPlayerNotIdle()
 	{
 		RBXASSERT(Players::frontendProcessing(this));
@@ -1043,8 +1043,8 @@ void Player::setWebPersonalServerRank(int arg1, boost::function<void(bool)> resu
 		errorFunction("Player is not in Workspace");
 }
 
-// STUB: PLAYER 0x00529160
-// STUB: STUDIO 0x005d9980
+// FUNCTION: PLAYER 0x00529160
+// FUNCTION: STUDIO 0x005d9980
 int Player::getDataComplexity() const
 {
 	if (m_unk0x12c)
@@ -1052,8 +1052,8 @@ int Player::getDataComplexity() const
 	return 0;
 }
 
-// STUB: PLAYER 0x00529130
-// STUB: STUDIO 0x005d9950
+// FUNCTION: PLAYER 0x00529130
+// FUNCTION: STUDIO 0x005d9950
 void Player::setDataComplexityLimit(int value)
 {
 	if (dataComplexityLimit != value)
@@ -1225,8 +1225,8 @@ void Player::setAccountAge_reflected(int arg1)
 	STUB(0x7f0000fa);
 }
 
-// STUB: PLAYER 0x0054b9e0
-// STUB: STUDIO 0x005f80c0
+// FUNCTION: PLAYER 0x0054b9e0
+// FUNCTION: STUDIO 0x005f80c0
 void Player::kick()
 {
 	if (character)
@@ -1251,8 +1251,8 @@ RBX::ModelInstance* Player::getDangerousCharacter() const
 	return NULL;
 }
 
-// STUB: PLAYER 0x00529ce0
-// STUB: STUDIO 0x005da500
+// FUNCTION: PLAYER 0x00529ce0
+// FUNCTION: STUDIO 0x005da500
 void Player::setCharacterAppearance(const std::string& value)
 {
 	std::string appearance(value);
@@ -1289,8 +1289,8 @@ static void removeAppearanceChild(shared_ptr<Instance> child)
 	child->setParent(NULL);
 }
 
-// STUB: PLAYER 0x00549e90
-// STUB: STUDIO 0x005f6570
+// FUNCTION: PLAYER 0x00549e90
+// FUNCTION: STUDIO 0x005f6570
 void Player::removeCharacterAppearanceScript()
 {
 	if (character)
@@ -1304,8 +1304,8 @@ void Player::loadCharacterAppearanceScript(boost::shared_ptr<RBX::Instance> arg1
 	STUB(0x5fd600);
 }
 
-// STUB: PLAYER 0x00549f30
-// STUB: STUDIO 0x005f6610
+// FUNCTION: PLAYER 0x00549f30
+// FUNCTION: STUDIO 0x005f6610
 float Player::distanceFromCharacter(G3D::Vector3 point)
 {
 	if(character){
@@ -1319,7 +1319,7 @@ float Player::distanceFromCharacter(G3D::Vector3 point)
 }
 
 // STUB: PLAYER 0x0054ac70
-// STUB: STUDIO 0x005f7350
+// FUNCTION: STUDIO 0x005f7350
 RBX::FriendService::FriendStatus Player::getFriendStatus(boost::shared_ptr<RBX::Instance> arg1)
 {
 	shared_ptr<Player> otherPlayer = Instance::fastSharedDynamicCast<Player>(arg1);
@@ -1353,8 +1353,8 @@ void Player::isBestFriendsWith(int otherUserId, boost::function<void(bool)> resu
 	isFriendsWith(otherUserId, resumeFunction, errorFunction);
 }
 
-// STUB: PLAYER 0x0054b270
-// STUB: STUDIO 0x005f7950
+// FUNCTION: PLAYER 0x0054b270
+// FUNCTION: STUDIO 0x005f7950
 void Player::isInGroup(int groupId, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
 	if (SocialService* service = ServiceProvider::create<SocialService>(this))
@@ -1363,8 +1363,8 @@ void Player::isInGroup(int groupId, boost::function<void(bool)> resumeFunction, 
 		errorFunction("Player not in Workspace");
 }
 
-// STUB: PLAYER 0x0054b420
-// STUB: STUDIO 0x005f7b00
+// FUNCTION: PLAYER 0x0054b420
+// FUNCTION: STUDIO 0x005f7b00
 void Player::getRankInGroup(int groupId, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
 	if (SocialService* service = ServiceProvider::create<SocialService>(this))
@@ -1373,8 +1373,8 @@ void Player::getRankInGroup(int groupId, boost::function<void(int)> resumeFuncti
 		errorFunction("Player not in Workspace");
 }
 
-// STUB: PLAYER 0x0054b5d0
-// STUB: STUDIO 0x005f7cb0
+// FUNCTION: PLAYER 0x0054b5d0
+// FUNCTION: STUDIO 0x005f7cb0
 void Player::getRoleInGroup(int groupId, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
 	if (SocialService* service = ServiceProvider::create<SocialService>(this))
@@ -1454,8 +1454,8 @@ void Player::checkContextReadyToSpawnCharacter()
 namespace RBX { namespace Network {
 static Reflection::RemoteEventDesc<Player, void (bool, int)> event_RemoteFriendServiceSignal(&Player::remoteFriendServiceSignal, "RemoteFriendServiceSignal", "makeFriends", "userId", Security::RobloxScript, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
 static Reflection::BoundProp<std::string> prop_OsPlatform("OsPlatform", "Data", &Player::osPlatform, Reflection::PropertyDescriptor::REPLICATE_ONLY, Security::RobloxScript);
-// STUB: PLAYER 0x0054a870
-// STUB: STUDIO 0x005f6f50
+// FUNCTION: PLAYER 0x0054a870
+// FUNCTION: STUDIO 0x005f6f50
 void Player::requestFriendship(boost::shared_ptr<RBX::Instance> arg1)
 {
 	shared_ptr<Player> otherPlayer;
@@ -1464,8 +1464,8 @@ void Player::requestFriendship(boost::shared_ptr<RBX::Instance> arg1)
 	event_RemoteFriendServiceSignal.fireAndReplicateEvent(this, true, otherPlayer->userId);
 }
 
-// STUB: PLAYER 0x0054a9e0
-// STUB: STUDIO 0x005f70c0
+// FUNCTION: PLAYER 0x0054a9e0
+// FUNCTION: STUDIO 0x005f70c0
 void Player::revokeFriendship(boost::shared_ptr<RBX::Instance> arg1)
 {
 	shared_ptr<Player> otherPlayer;

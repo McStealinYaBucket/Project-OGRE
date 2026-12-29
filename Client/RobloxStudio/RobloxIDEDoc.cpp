@@ -617,7 +617,7 @@ void RobloxIDEDoc::openUrl(const std::string url)
 	QDesktopServices::openUrl(QUrl(url.c_str()));
 }
 
-// STUB: STUDIO 0x004c8a10
+// FUNCTION: STUDIO 0x004c8a10
 QString RobloxIDEDoc::displayName() const
 {
 	if (m_fileName.isEmpty())
@@ -626,7 +626,7 @@ QString RobloxIDEDoc::displayName() const
 	return QFileInfo(m_fileName).fileName();
 }
 
-// STUB: STUDIO 0x004c8ac0
+// FUNCTION: STUDIO 0x004c8ac0
 QWidget* RobloxIDEDoc::getViewer()
 {
 	return m_WrapperWidget;
@@ -816,7 +816,7 @@ void RobloxIDEDoc::setDockViewsEnabled(bool state)
 	uiManager.getViewWidget<InsertObjectWidget>(eDW_BASIC_OBJECTS).setDataModel(dataModel);
 }
 
-// STUB: STUDIO 0x004c9af0
+// FUNCTION: STUDIO 0x004c9af0
 void RobloxIDEDoc::onWaypointChanged()
 {
 	QMetaObject::invokeMethod(this, "updateUndoRedo", Qt::QueuedConnection);
@@ -1393,7 +1393,7 @@ bool RobloxIDEDoc::isObjectRenameEnabled()
 	return m_pTreeWidget->selectedItems().size() == 1;
 }
 
-// STUB: STUDIO 0x004cf240
+// FUNCTION: STUDIO 0x004cf240
 void RobloxIDEDoc::onObjectRename()
 {
 	if (m_pTreeWidget->currentItem())

@@ -12,8 +12,8 @@
 
 namespace RBX {
 
-	// STUB: PLAYER 0x007b8eb0
-	// STUB: STUDIO 0x009bf480
+	// FUNCTION: PLAYER 0x007b8eb0
+	// FUNCTION: STUDIO 0x009bf480
 	void MultiJoint::putInKernel(Kernel* kernel)
 	{
 		IPipelined::putInKernel(kernel);
@@ -36,8 +36,8 @@ namespace RBX {
 
 	// D2 0x587A2A (+ Joint D2 via base). STUDIO emits it before putInKernel
 	// (0x009bf480); placed here for PLAYER's order, where putInKernel is folded onto Contact's copy.
-	// FUNCTION: PLAYER 0x009741c0
-	// FUNCTION: STUDIO 0x009bf3a0
+	// STUB: PLAYER 0x009741c0
+	// STUB: STUDIO 0x009bf3a0
 	MultiJoint::~MultiJoint()
 	{
 		RBXASSERT(connector[0] == NULL);

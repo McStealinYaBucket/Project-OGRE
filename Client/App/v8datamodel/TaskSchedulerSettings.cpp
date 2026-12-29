@@ -62,50 +62,50 @@ static Reflection::EnumPropDescriptor<TaskSchedulerSettings, RBX::DataModelArbit
 static Reflection::PropDescriptor<TaskSchedulerSettings, bool> prop_IsArbiterThrottled("AreArbitersThrottled", "Configuration", &TaskSchedulerSettings::getIsArbiterThrottled, &TaskSchedulerSettings::setIsArbiterThrottled);
 static Reflection::PropDescriptor<TaskSchedulerSettings, double> prop_ThrottledJobSleepTime("ThrottledJobSleepTime", "Configuration", &TaskSchedulerSettings::getThrottledJobSleepTime, &TaskSchedulerSettings::setThrottledJobSleepTime);
 
-// STUB: PLAYER 0x00659890
-// STUB: STUDIO 0x007742c0
+// FUNCTION: PLAYER 0x00659890
+// FUNCTION: STUDIO 0x007742c0
 int TaskSchedulerSettings::threadPoolSize() const
 {
 	return TaskScheduler::singleton().threadPoolSize();
 }
 
-// STUB: PLAYER 0x006598b0
-// STUB: STUDIO 0x007742e0
+// FUNCTION: PLAYER 0x006598b0
+// FUNCTION: STUDIO 0x007742e0
 double TaskSchedulerSettings::threadAffinity() const
 {
 	return TaskScheduler::singleton().threadAffinity();
 }
 
-// STUB: PLAYER 0x006598c0
-// STUB: STUDIO 0x007742f0
+// FUNCTION: PLAYER 0x006598c0
+// FUNCTION: STUDIO 0x007742f0
 double TaskSchedulerSettings::numSleepingJobs() const
 {
 	return TaskScheduler::singleton().numSleepingJobs();
 }
 
-// STUB: PLAYER 0x006598d0
-// STUB: STUDIO 0x00774300
+// FUNCTION: PLAYER 0x006598d0
+// FUNCTION: STUDIO 0x00774300
 double TaskSchedulerSettings::numWaitingJobs() const
 {
 	return TaskScheduler::singleton().numWaitingJobs();
 }
 
-// STUB: PLAYER 0x006598e0
-// STUB: STUDIO 0x00774310
+// FUNCTION: PLAYER 0x006598e0
+// FUNCTION: STUDIO 0x00774310
 double TaskSchedulerSettings::numRunningJobs() const
 {
 	return TaskScheduler::singleton().numRunningJobs();
 }
 
-// STUB: PLAYER 0x0065a7e0
-// STUB: STUDIO 0x00775130
+// FUNCTION: PLAYER 0x0065a7e0
+// FUNCTION: STUDIO 0x00775130
 double TaskSchedulerSettings::schedulerRate() const
 {
 	return TaskScheduler::singleton().schedulerRate();
 }
 
-// STUB: PLAYER 0x00658bd0
-// STUB: STUDIO 0x00773630
+// FUNCTION: PLAYER 0x00658bd0
+// FUNCTION: STUDIO 0x00773630
 double TaskSchedulerSettings::schedulerDutyCyclePerThread() const
 {
 	return TaskScheduler::singleton().getSchedulerDutyCyclePerThread();

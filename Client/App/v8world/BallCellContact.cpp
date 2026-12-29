@@ -141,7 +141,7 @@ const POLY::Face* BallCellContact::getFarthestPlane(float& planeToCenter, const 
 	RBXASSERT(answer);
 	return answer;
 }
-// STUB: PLAYER 0x00966750
+// FUNCTION: PLAYER 0x00966750
 // STUB: STUDIO 0x00a2ada0
 const POLY::Edge* BallCellContact::getClosestEdge(const POLY::Face* face, float& edgeToCenter, const Vector3& ballInMC) {
 	edgeToCenter = FLT_MAX;

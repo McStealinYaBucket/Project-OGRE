@@ -353,8 +353,8 @@ bool RunDragger::snapDragPart()
 		return false;
 	}
 }
-// STUB: PLAYER 0x0099c2f0
-// STUB: STUDIO 0x00a3af50
+// FUNCTION: PLAYER 0x0099c2f0
+// FUNCTION: STUDIO 0x00a3af50
 bool RunDragger::notTried(Primitive* check, const G3D::Array<Primitive*>& tried)
 {
 	RBXASSERT(check != drag);

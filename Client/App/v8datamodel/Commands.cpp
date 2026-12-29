@@ -1061,8 +1061,8 @@ namespace RBX {
 	const Camera* CameraVerb::getCamera() const { return workspace->getConstCamera(); }
 
 	// The asserts sit on their 2013 lines (PLAYER 1073, STUDIO 1066).
-	// FUNCTION: PLAYER 0x008565a0
-	// FUNCTION: STUDIO 0x00780bd0
+	// STUB: PLAYER 0x008565a0
+	// STUB: STUDIO 0x00780bd0
 	void CameraVerb::doIt(IDataState* dataState)
 	{
 #ifdef OGRE_TARGET_STUDIO
@@ -1307,7 +1307,7 @@ namespace RBX {
 		bool value;
 		SetBoolProperty(const Name* propertyName, bool value) : propertyName(propertyName), value(value) {}
 
-		// STUB: PLAYER 0x00857690
+		// FUNCTION: PLAYER 0x00857690
 		__declspec(noinline) void operator()(shared_ptr<Instance> instance) const
 		{
 			if (Reflection::PropertyDescriptor* descriptor = instance->findPropertyDescriptor(propertyName->toString().c_str()))
@@ -1319,7 +1319,7 @@ namespace RBX {
 		}
 	};
 
-	// STUB: PLAYER 0x00856e20
+	// FUNCTION: PLAYER 0x00856e20
 	void SelectAllCommand::doIt(IDataState* dataState)
 	{
 		FASTLOG(FLog::Verbs, "Gui:SelectAll");
@@ -1372,13 +1372,13 @@ namespace RBX {
 		return selected.get() == instance || instance->isDescendantOf(selected.get());
 	}
 
-	// STUB: STUDIO 0x00782940
+	// FUNCTION: STUDIO 0x00782940
 	static bool isInScope(Selection* selection, Instance* instance)
 	{
 		return std::find_if(selection->begin(), selection->end(), boost::bind(&isInSelection, _1, instance)) != selection->end();
 	}
 
-	// STUB: STUDIO 0x00781be0
+	// FUNCTION: STUDIO 0x00781be0
 	static void addInstanceToRoot(XmlElement* root, shared_ptr<Instance> instance, const boost::function<bool(Instance*)>& isInScope, CreatorRole creatorRole)
 	{
 		if (XmlElement* element = instance->writeXml(isInScope, creatorRole))
@@ -1520,7 +1520,7 @@ namespace RBX {
 		}
 	}
 
-	// STUB: PLAYER 0x008593d0
+	// FUNCTION: PLAYER 0x008593d0
 	void RotateAxisCommand::doIt(IDataState* dataState)
 	{
 		FASTLOG(FLog::Verbs, "Gui:RotateAxis");
@@ -1609,7 +1609,7 @@ namespace RBX {
 		}
 	}
 
-	// STUB: PLAYER 0x0085a490
+	// FUNCTION: PLAYER 0x0085a490
 	void SummaryStatsCommand::doIt(IDataState* dataState)
 	{
 		FASTLOG(FLog::Verbs, "Gui:SummaryStats");
@@ -1618,7 +1618,7 @@ namespace RBX {
 		itemVisible(stats) = !stats->isVisible();
 	}
 
-	// STUB: PLAYER 0x0085a6c0
+	// FUNCTION: PLAYER 0x0085a6c0
 	void CustomStatsCommand::doIt(IDataState* dataState)
 	{
 		FASTLOG(FLog::Verbs, "Gui:CustomStats");
@@ -1645,16 +1645,16 @@ namespace RBX {
 		STUB(0x0085afc0);
 	}
 
-	// STUB: PLAYER 0x0085b2a0
-	// STUB: STUDIO 0x00785d10
+	// FUNCTION: PLAYER 0x0085b2a0
+	// FUNCTION: STUDIO 0x00785d10
 	CameraCenterCommand::CameraCenterCommand(Workspace* workspace)
 		: CameraVerb("CameraCenter", workspace)
 	{
 		ServiceProvider::create<FilteredSelection<PVInstance> >(workspace);
 	}
 
-	// STUB: PLAYER 0x0085b310
-	// STUB: STUDIO 0x00785d80
+	// FUNCTION: PLAYER 0x0085b310
+	// FUNCTION: STUDIO 0x00785d80
 	CameraZoomExtentsCommand::CameraZoomExtentsCommand(Workspace* workspace)
 		: CameraVerb("CameraZoomExtents", workspace)
 	{
@@ -1675,7 +1675,7 @@ namespace RBX {
 			boost::bind(&HasTrueProperty, propertyName->c_str(), _1)) != selection->end();
 	}
 
-	// STUB: PLAYER 0x0085bc60
+	// FUNCTION: PLAYER 0x0085bc60
 	void BoolPropertyVerb::doIt(IDataState* dataState)
 	{
 		requireEdit(dataModel);
@@ -1699,7 +1699,7 @@ namespace RBX {
 		STUB(0x0085be30);
 	}
 
-	// STUB: PLAYER 0x0085c180
+	// FUNCTION: PLAYER 0x0085c180
 	void CanNotSelectCommand::doIt(IDataState* dataState)
 	{
 		requireEdit(dataModel);
@@ -1744,7 +1744,7 @@ namespace RBX {
 		return selection->size() > 0;
 	}
 
-	// STUB: PLAYER 0x0085c530
+	// FUNCTION: PLAYER 0x0085c530
 	void SnapSelectionVerb::doIt(IDataState* dataState)
 	{
 		FASTLOG(FLog::Verbs, "Gui:SnapSelection");

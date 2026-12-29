@@ -61,8 +61,8 @@ void ServerScriptService::setLoadStringEnabled(bool value)
 	STUB(0x7d00010b);
 }
 
-// STUB: PLAYER 0x0070c640
-// STUB: STUDIO 0x0081a4d0
+// FUNCTION: PLAYER 0x0070c640
+// FUNCTION: STUDIO 0x0081a4d0
 bool ServerScriptService::askAddChild(const Instance* instance) const
 {
 	return Instance::fastDynamicCast<Script>(instance) && !Instance::fastDynamicCast<LocalScript>(instance);

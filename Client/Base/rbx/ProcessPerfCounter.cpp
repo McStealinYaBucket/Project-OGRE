@@ -66,7 +66,7 @@ double CProcessPerfCounter::GetProcessCores()
 #define NEXT_COUNTER(text) where.szCounterName = text; pathLength = 1024
 
 // FUNCTION: PLAYER 0x009b85e0
-// FUNCTION: STUDIO 0x00a6d840
+// STUB: STUDIO 0x00a6d840
 void CProcessPerfCounter::init(int pid)
 {
 	::GetSystemInfo(&systemInfo);

@@ -66,7 +66,7 @@ PartByLocalCharacter::PartByLocalCharacter(Instance* root)
 }
 
 
-// FUNCTION: PLAYER 0x008b5960
+// STUB: PLAYER 0x008b5960
 // FUNCTION: STUDIO 0x009d04e0
 HitTestFilter::Result PartByLocalCharacter::filterResult(const Primitive* testMe) const
 {
@@ -104,7 +104,7 @@ FilterDescendents::FilterDescendents(shared_ptr<Instance> i)
 	inst = i;
 }
 
-// FUNCTION: PLAYER 0x008b5a00
+// STUB: PLAYER 0x008b5a00
 // FUNCTION: STUDIO 0x009d0580
 HitTestFilter::Result FilterDescendents::filterResult(const RBX::Primitive *testMe) const
 {
@@ -124,7 +124,7 @@ FilterDescendentsList::FilterDescendentsList(const Instances* i)
 	instances = i;
 }
 
-// FUNCTION: PLAYER 0x008b5b10
+// STUB: PLAYER 0x008b5b10
 // FUNCTION: STUDIO 0x009d0690
 HitTestFilter::Result FilterDescendentsList::filterResult(const RBX::Primitive *testMe) const
 {
@@ -173,7 +173,7 @@ HitTestFilter::Result FilterCharacterOcclusion::filterResult(const RBX::Primitiv
 	return HitTestFilter::INCLUDE_PRIM;
 }
 
-// FUNCTION: PLAYER 0x008b5830
+// STUB: PLAYER 0x008b5830
 // FUNCTION: STUDIO 0x009d03b0
 HitTestFilter::Result FilterHumanoidParts::filterResult(const RBX::Primitive* testMe) const
 {

@@ -44,102 +44,102 @@ static Reflection::BoundFuncDesc<RenderHooksService, double()> func_GetDeltaAve(
 static Reflection::BoundFuncDesc<RenderHooksService, void(bool)> func_EnableAdorns(&RenderHooksService::enableAdorns, "EnableAdorns", "enabled", Security::LocalUser);
 static Reflection::BoundFuncDesc<RenderHooksService, void()> func_PrintScene(&RenderHooksService::printScene, "PrintScene", Security::LocalUser);
 
-// STUB: PLAYER 0x00737600
-// STUB: STUDIO 0x00882ba0
+// FUNCTION: PLAYER 0x00737600
+// FUNCTION: STUDIO 0x00882ba0
 void RenderHooksService::reloadShaders()
 {
 	reloadShadersSignal();
 }
 
-// STUB: PLAYER 0x00737610
-// STUB: STUDIO 0x00882bb0
+// FUNCTION: PLAYER 0x00737610
+// FUNCTION: STUDIO 0x00882bb0
 void RenderHooksService::enableQueue(int arg1)
 {
 	enableQueueSignal(arg1);
 }
 
-// STUB: PLAYER 0x00737620
-// STUB: STUDIO 0x00882bc0
+// FUNCTION: PLAYER 0x00737620
+// FUNCTION: STUDIO 0x00882bc0
 void RenderHooksService::disableQueue(int arg1)
 {
 	disableQueueSignal(arg1);
 }
 
-// STUB: PLAYER 0x00737300
-// STUB: STUDIO 0x00882b20
+// FUNCTION: PLAYER 0x00737300
+// FUNCTION: STUDIO 0x00882b20
 void RenderHooksService::captureMetrics()
 {
 	if (renderHooks)
 		renderHooks->captureMetrics(metrics);
 }
 
-// STUB: PLAYER 0x007372e0
-// STUB: STUDIO 0x00882b00
+// FUNCTION: PLAYER 0x007372e0
+// FUNCTION: STUDIO 0x00882b00
 void RenderHooksService::resizeWindow(int arg1, int arg2)
 {
 	if (windowHooks)
 		windowHooks->resizeWindow(arg1, arg2);
 }
 
-// STUB: PLAYER 0x00737270
-// STUB: STUDIO 0x00882a90
+// FUNCTION: PLAYER 0x00737270
+// FUNCTION: STUDIO 0x00882a90
 double RenderHooksService::getPresentTime()
 {
 	return metrics.presentTime;
 }
 
-// STUB: PLAYER 0x00737280
-// STUB: STUDIO 0x00882aa0
+// FUNCTION: PLAYER 0x00737280
+// FUNCTION: STUDIO 0x00882aa0
 double RenderHooksService::getGPUDelay()
 {
 	return metrics.gpuDelay;
 }
 
-// STUB: PLAYER 0x00737290
-// STUB: STUDIO 0x00882ab0
+// FUNCTION: PLAYER 0x00737290
+// FUNCTION: STUDIO 0x00882ab0
 double RenderHooksService::getRenderAve()
 {
 	return metrics.renderAve;
 }
 
-// STUB: PLAYER 0x007372a0
-// STUB: STUDIO 0x00882ac0
+// FUNCTION: PLAYER 0x007372a0
+// FUNCTION: STUDIO 0x00882ac0
 double RenderHooksService::getRenderConfMin()
 {
 	return metrics.renderConfMin;
 }
 
-// STUB: PLAYER 0x007372b0
-// STUB: STUDIO 0x00882ad0
+// FUNCTION: PLAYER 0x007372b0
+// FUNCTION: STUDIO 0x00882ad0
 double RenderHooksService::getRenderConfMax()
 {
 	return metrics.renderConfMax;
 }
 
-// STUB: PLAYER 0x007372c0
-// STUB: STUDIO 0x00882ae0
+// FUNCTION: PLAYER 0x007372c0
+// FUNCTION: STUDIO 0x00882ae0
 double RenderHooksService::getRenderStd()
 {
 	return metrics.renderStd;
 }
 
-// STUB: PLAYER 0x007372d0
-// STUB: STUDIO 0x00882af0
+// FUNCTION: PLAYER 0x007372d0
+// FUNCTION: STUDIO 0x00882af0
 double RenderHooksService::getDeltaAve()
 {
 	return metrics.deltaAve;
 }
 
-// STUB: PLAYER 0x00737340
-// STUB: STUDIO 0x00882b60
+// FUNCTION: PLAYER 0x00737340
+// FUNCTION: STUDIO 0x00882b60
 void RenderHooksService::enableAdorns(bool arg1)
 {
 	if (renderHooks)
 		renderHooks->enableAdorns(arg1);
 }
 
-// STUB: PLAYER 0x00737320
-// STUB: STUDIO 0x00882b40
+// FUNCTION: PLAYER 0x00737320
+// FUNCTION: STUDIO 0x00882b40
 void RenderHooksService::printScene()
 {
 	if (renderHooks)

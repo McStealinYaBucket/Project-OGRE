@@ -89,7 +89,7 @@ void TaskScheduler::endAllThreads()
 {
 	std::for_each(threads.begin(), threads.end(), boost::bind(&Thread::join, _1));
 }
-// STUB: PLAYER 0x009b7ec0
+// FUNCTION: PLAYER 0x009b7ec0
 // FUNCTION: STUDIO 0x00a70670
 void TaskScheduler::setThreadCount(ThreadPoolConfig threadConfig)
 {
@@ -203,7 +203,7 @@ void TaskScheduler::dropThread(Thread* thread)
 	}
 }
 // FUNCTION: PLAYER 0x009b7140
-// STUB: STUDIO 0x00a6f8f0
+// FUNCTION: STUDIO 0x00a6f8f0
 void TaskScheduler::disableThreads(int count, Threads& threads)
 {
 	for (Threads::const_iterator iter = this->threads.begin(); count>0 && iter != this->threads.end(); ++iter)
@@ -320,7 +320,7 @@ void TaskScheduler::Thread::loop()
 }
 
 
-// STUB: PLAYER 0x009b75f0
+// FUNCTION: PLAYER 0x009b75f0
 // FUNCTION: STUDIO 0x00a6fda0
 void TaskScheduler::getJobsInfo(std::vector<shared_ptr<const Job> >& result)
 {
@@ -340,7 +340,7 @@ static void setJobExtendedStatsWindow(shared_ptr<TaskScheduler::Job> job, double
 
 RBX::Time::Interval maxDutyCycleWindow(0.0);
 
-// STUB: PLAYER 0x009b7760
+// FUNCTION: PLAYER 0x009b7760
 // FUNCTION: STUDIO 0x00a6ff10
 void TaskScheduler::setJobsExtendedStatsWindow(double seconds)
 {

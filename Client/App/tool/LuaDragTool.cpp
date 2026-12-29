@@ -10,8 +10,8 @@
 LOGGROUP(MouseCommandLifetime)
 namespace RBX {
 const char* const sLuaDragTool = "LuaDragTool";
-// STUB: PLAYER 0x009a9480
-// STUB: STUDIO 0x00a38650
+// FUNCTION: PLAYER 0x009a9480
+// FUNCTION: STUDIO 0x00a38650
 const std::string LuaDragTool::getCursorName() const 
 {
 	return (luaDragger->isDragging()) ? "GrabRotateCursor" : "DragCursor";
@@ -60,7 +60,7 @@ void LuaDragTool::onMouseIdle(const UIEvent& uiEvent)
 	RBXASSERT(this->captured());
 	luaDragger->mouseMove(MouseCommand::getUnitMouseRay(uiEvent, workspace));
 }
-// STUB: PLAYER 0x009a9ac0
+// FUNCTION: PLAYER 0x009a9ac0
 // STUB: STUDIO 0x00a38c90
 shared_ptr<MouseCommand> LuaDragTool::onMouseUp(const UIEvent& uiEvent)
 {
@@ -82,8 +82,8 @@ shared_ptr<MouseCommand> LuaDragTool::onMouseUp(const UIEvent& uiEvent)
 		ChangeHistoryService::requestWaypoint("Drag", workspace);
 	return shared_ptr<MouseCommand>();
 }
-// STUB: PLAYER 0x009a99b0
-// STUB: STUDIO 0x00a38b80
+// FUNCTION: PLAYER 0x009a99b0
+// FUNCTION: STUDIO 0x00a38b80
 shared_ptr<MouseCommand> LuaDragTool::onKeyDown(const UIEvent& uiEvent)
 {
 	if (luaDragger->isDragging()) {

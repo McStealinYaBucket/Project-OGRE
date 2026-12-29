@@ -51,8 +51,8 @@ IMPLEMENT_EVENT_REPLICATOR(ArcHandles,event_MouseButton1Up,	"MouseButton1Up",	Mo
 //- STUB(0x7d0002f7);
 //- }
 
-// STUB: PLAYER 0x0092bd00
-// STUB: STUDIO 0x00953ed0
+// FUNCTION: PLAYER 0x0092bd00
+// FUNCTION: STUDIO 0x00953ed0
 void ArcHandles::setAxes(Axes value)
 {
 	if(axes != value){
@@ -76,8 +76,8 @@ int ArcHandles::getHandlesNormalIdMask() const
 	return faces.normalIdMask;
 }
 
-// STUB: PLAYER 0x0092e030
-// STUB: STUDIO 0x00956270
+// FUNCTION: PLAYER 0x0092e030
+// FUNCTION: STUDIO 0x00956270
 void ArcHandles::setServerGuiObject()
 {
 	Super::setServerGuiObject();
@@ -90,8 +90,8 @@ void ArcHandles::setServerGuiObject()
 }
 
 
-// STUB: PLAYER 0x009281e0
-// STUB: STUDIO 0x00950490
+// FUNCTION: PLAYER 0x009281e0
+// FUNCTION: STUDIO 0x00950490
 void ArcHandles::onPropertyChanged(const Reflection::PropertyDescriptor& descriptor)
 {
 	Super::onPropertyChanged(descriptor);

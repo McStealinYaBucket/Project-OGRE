@@ -252,14 +252,14 @@ void Accoutrement::upTo_HasHandle()
 {
 	connectTouchEvent();
 }
-// STUB: PLAYER 0x00750720
-// STUB: STUDIO 0x0088fb40
+// FUNCTION: PLAYER 0x00750720
+// FUNCTION: STUDIO 0x0088fb40
 void Accoutrement::downFrom_HasHandle()
 {
 	handleTouched.disconnect();
 }
-// STUB: PLAYER 0x00752100
-// STUB: STUDIO 0x008914e0
+// FUNCTION: PLAYER 0x00752100
+// FUNCTION: STUDIO 0x008914e0
 void Accoutrement::upTo_InWorkspace()
 {
 	RBXASSERT(ServiceProvider::findServiceProvider(this));
@@ -268,8 +268,8 @@ void Accoutrement::upTo_InWorkspace()
 void Accoutrement::downFrom_InWorkspace()
 {
 }
-// STUB: PLAYER 0x00752fa0
-// STUB: STUDIO 0x00892380
+// FUNCTION: PLAYER 0x00752fa0
+// FUNCTION: STUDIO 0x00892380
 void Accoutrement::upTo_InCharacter()
 {
 	RBXASSERT(Humanoid::modelIsCharacter(getParent()));
@@ -296,8 +296,8 @@ void Accoutrement::UnequipThis(shared_ptr<Instance> instance)
 }
 
 // TODO: This code is the nearly the same as Tool::upTo_Equipped.  That's evil!
-// STUB: PLAYER 0x007527e0
-// STUB: STUDIO 0x00891bc0
+// FUNCTION: PLAYER 0x007527e0
+// FUNCTION: STUDIO 0x00891bc0
 void Accoutrement::upTo_Equipped()
 {
 	// Unequip other hats
@@ -382,8 +382,8 @@ void Accoutrement::downFrom_Equipped()
 // Character: RightArm, Tool
 // Torso: Shoulder?
 //
-// STUB: PLAYER 0x00752c90
-// STUB: STUDIO 0x00892070
+// FUNCTION: PLAYER 0x00752c90
+// FUNCTION: STUDIO 0x00892070
 void Accoutrement::onEvent_AddedBackend(shared_ptr<Instance> child)
 {
 	if (child.get() != this)	// tool parent changed is handled in ancestor stuff, because this might not be hooked up
@@ -393,8 +393,8 @@ void Accoutrement::onEvent_AddedBackend(shared_ptr<Instance> child)
 		rebuildBackendState();
 	}
 }
-// STUB: PLAYER 0x00752db0
-// STUB: STUDIO 0x00892190
+// FUNCTION: PLAYER 0x00752db0
+// FUNCTION: STUDIO 0x00892190
 void Accoutrement::onEvent_RemovedBackend(shared_ptr<Instance> child) {
 	if (child.get() != this)	// tool parent changed is handled in ancestor stuff, because this might not be hooked up
 	{
@@ -428,8 +428,8 @@ void Accoutrement::onChildRemoved(Instance* child)
 	}
 }
 // This is a backend event
-// STUB: PLAYER 0x00752360
-// STUB: STUDIO 0x00891740
+// FUNCTION: PLAYER 0x00752360
+// FUNCTION: STUDIO 0x00891740
 void Accoutrement::onEvent_HandleTouched(shared_ptr<Instance> other)
 {
 	RBXASSERT(Network::Players::backendProcessing(this));
@@ -450,8 +450,8 @@ void Accoutrement::onEvent_AttachmentAdjusted(const RBX::Reflection::PropertyDes
 {
 	STUB(0x7d000052);
 }
-// STUB: PLAYER 0x00753420
-// STUB: STUDIO 0x008927d0
+// FUNCTION: PLAYER 0x00753420
+// FUNCTION: STUDIO 0x008927d0
 void Accoutrement::onAncestorChanged(const AncestorChanged& event)
 {
 	const ServiceProvider* oldProvider = ServiceProvider::findServiceProvider(event.oldParent);

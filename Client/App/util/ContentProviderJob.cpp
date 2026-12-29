@@ -72,7 +72,7 @@ ContentProviderJob::ContentProviderJob(shared_ptr<DataModel> dataModel, const ch
 }
 
 // FUNCTION: PLAYER 0x008f0110
-// STUB: STUDIO 0x00a0df00
+// FUNCTION: STUDIO 0x00a0df00
 void ContentProviderJob::addTask(const std::string& id,
 								 AsyncHttpQueue::RequestResult result, std::istream* filestream, shared_ptr<const std::string> data)
 {

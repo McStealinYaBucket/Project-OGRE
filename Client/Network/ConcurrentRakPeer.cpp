@@ -185,7 +185,7 @@ TaskScheduler::StepResult ConcurrentRakPeer::PacketJob::stepDataModelJob(const S
 
 
 // FUNCTION: PLAYER 0x005c6580
-// STUB: STUDIO 0x006217e0
+// FUNCTION: STUDIO 0x006217e0
 void ConcurrentRakPeer::addStats(RakNet::SystemAddress address, boost::function<void(const ConcurrentRakPeerStats&)> callback)
 {
 	RBXASSERT(dataModel->write_requested);

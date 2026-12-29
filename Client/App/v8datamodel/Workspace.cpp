@@ -158,7 +158,7 @@ ContactManager* Workspace::getContactManagerIfInWorkspace(Instance* context)
 	}
 	return NULL;
 }
-// STUB: PLAYER 0x00712390
+// FUNCTION: PLAYER 0x00712390
 // STUB: STUDIO 0x0082f1e0
 bool Workspace::contextInWorkspace(const Instance* context)
 {
@@ -185,7 +185,7 @@ bool Workspace::contextInWorkspace(const Instance* context)
 
 
 
-// FUNCTION: STUDIO 0x008357b0
+// STUB: STUDIO 0x008357b0
 Workspace::Workspace(IDataState* dataState)
 	: Service(true)
 	, VerbContainer(NULL)
@@ -395,7 +395,7 @@ void Workspace::onHeartbeat(const Heartbeat& heartbeat)
 	}
 }
 
-// FUNCTION: PLAYER 0x0070d700
+// STUB: PLAYER 0x0070d700
 // FUNCTION: STUDIO 0x0082acb0
 bool Workspace::askAddChild(const Instance* instance) const
 {
@@ -575,7 +575,7 @@ void Workspace::setTerrain(Instance* terrain)
 	}
 }
 
-// FUNCTION: STUDIO 0x0082b2b0
+// STUB: STUDIO 0x0082b2b0
 Instance* Workspace::getTerrain() const
 {
 	return terrain.get();
@@ -717,8 +717,8 @@ void Workspace::selectAllTopLevelRenderable()
 	}
 }
 
-// FUNCTION: PLAYER 0x0070ebd0
-// FUNCTION: STUDIO 0x0082bfa0
+// STUB: PLAYER 0x0070ebd0
+// STUB: STUDIO 0x0082bfa0
 void Workspace::joinAllHack()			// Joins all primitives - called after a file read
 {
 	world->joinAll();
@@ -738,14 +738,14 @@ static void wrapper(shared_ptr<Instance> instance)
 }
 
 
-// FUNCTION: PLAYER 0x00712bc0
+// STUB: PLAYER 0x00712bc0
 // FUNCTION: STUDIO 0x0082fa10
 void Workspace::makeJoints(shared_ptr<const Instances> instances)
 {
 	std::for_each(instances->begin(), instances->end(), &wrapper<true>);
 }
 
-// FUNCTION: PLAYER 0x00712c50
+// STUB: PLAYER 0x00712c50
 // FUNCTION: STUDIO 0x0082faa0
 void Workspace::breakJoints(shared_ptr<const Instances> instances)
 {
@@ -827,8 +827,8 @@ void Workspace::stop()
 }
 
 
-// FUNCTION: PLAYER 0x00719510
-// FUNCTION: STUDIO 0x00835eb0
+// STUB: PLAYER 0x00719510
+// STUB: STUDIO 0x00835eb0
 void Workspace::reset() 
 {
 	stop();
@@ -1067,8 +1067,8 @@ double Workspace::getRealPhysicsFPS(void)
 	return getWorld()->getEThrottle().getEnvironmentSpeed() * runService->getPhysicsStepsPerSecond();
 }
 
-// FUNCTION: PLAYER 0x0070df50
-// FUNCTION: STUDIO 0x0082b420
+// STUB: PLAYER 0x0070df50
+// STUB: STUDIO 0x0082b420
 int Workspace::getPhysicsThrottling(void)
 {
 	return (int)(100 * getWorld()->getEnvironmentSpeed());
@@ -1381,7 +1381,7 @@ boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<b
 	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
 }
 
-// STUB: PLAYER 0x00716660
+// FUNCTION: PLAYER 0x00716660
 // STUB: STUDIO 0x00833410
 //- bool Workspace::isRegion3Empty(RBX::Region3 arg1, boost::shared_ptr<RBX::Instance> arg2)
 //- {
@@ -1401,7 +1401,7 @@ boost::shared_ptr<const RBX::Reflection::Tuple> Workspace::findPartOnRay_2013(RB
 	return boost::shared_ptr<const RBX::Reflection::Tuple>();
 }
 
-// STUB: PLAYER 0x00712410
+// FUNCTION: PLAYER 0x00712410
 // STUB: STUDIO 0x0082f260
 boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Workspace::findPartsInRegion3WithIgnoreList(RBX::Region3 arg1, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg2, int arg3)
 {

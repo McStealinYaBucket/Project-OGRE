@@ -52,7 +52,7 @@ namespace
 	STUB(0x7d000128);
 }
 }
-// FUNCTION: STUDIO 0x007f8c20
+// STUB: STUDIO 0x007f8c20
 Button::Button()
 	: active(false)
 {
@@ -106,7 +106,7 @@ void Toolbar::markDeleted() {
 	}
 	isDeleted = true;
 }
-// FUNCTION: PLAYER 0x008a2f00
+// STUB: PLAYER 0x008a2f00
 Plugin::Plugin()
 	: tool(false) {
 }
@@ -126,7 +126,7 @@ shared_ptr<Instance> Plugin::createToolbar(std::string name) {
 void Plugin::saveSelectedToRoblox() {
     pluginManager->getStudioHost()->uiAction("saveToRobloxAction");
 }
-// FUNCTION: PLAYER 0x0089f680
+// STUB: PLAYER 0x0089f680
 // FUNCTION: STUDIO 0x007f6040
 shared_ptr<Instance> Plugin::getMouseLua() {
 	return luaMouse;
@@ -346,7 +346,7 @@ void PluginManager::StateDataEntry::disableStudioUI(bool hide, IStudioPluginHost
 }
 
 // STUB: PLAYER 0x008a0cd0
-// STUB: STUDIO 0x007f7360
+// FUNCTION: STUDIO 0x007f7360
 void PluginManager::StateDataEntry::hideStudioUI(bool hide, IStudioPluginHost *host)
 {
 	FASTLOG(FLog::Plugins, "PluginManager::StateDataEntry::hideStudioUI");
