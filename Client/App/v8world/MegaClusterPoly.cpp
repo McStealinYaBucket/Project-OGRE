@@ -15,11 +15,11 @@ using namespace Voxel;
 MegaClusterPoly::MegaClusterPoly(Primitive* p)
     : myPrim(p)
 {
-	STUB(0x7d000030);
+	MegaClusterInstance* terrain = static_cast<MegaClusterInstance*>(PartInstance::fromPrimitive(p));
+	myTerrainPartition.reset(new TerrainPartitionMega(terrain->getVoxelGrid()));
 }
 MegaClusterPoly::~MegaClusterPoly(void)
 {
-	STUB(0x7d00002f);
 }
 // STUB: PLAYER 0x009097b0
 // STUB: STUDIO 0x00a04100

@@ -363,32 +363,100 @@ void Surface::registerSurfaceDescriptors()
 }
 bool Surface::isSurfaceDescriptor(const Reflection::PropertyDescriptor& desc)
 {
-	STUB(0x7d000189);
-	return bool();
+	for (int i = 0; i < 6; ++i)
+	{
+		NormalId face = static_cast<NormalId>(i);
+		if (&desc == &getSurfaceTypeStatic(face) || &desc == &getSurfaceInputStatic(face) || &desc == &getParamAStatic(face) || &desc == &getParamBStatic(face))
+			return true;
+	}
+	return false;
 }
 
-//- const Reflection::PropertyDescriptor& Surface::getSurfaceTypeStatic(NormalId face)
-//- {
-//- STUB(0x7d000143);
-//- static Reflection::PropertyDescriptor value; return value;
-//- }
+// Four descriptors a face, in the order of the 2013 initializers (STUDIO 0x00b31bc0..0x00b32460).
+static SurfaceEnumPropDescriptor<NORM_Y, SurfaceType> prop_TopSurface("TopSurface", "Surface", &PartInstance::getSurfaceType, &PartInstance::setSurfaceType, Reflection::PropertyDescriptor::STANDARD);
+static SurfaceEnumPropDescriptor<NORM_Y, LegacyController::InputType> prop_TopSurfaceInput("TopSurfaceInput", "Surface Inputs", &PartInstance::getInput, &PartInstance::setSurfaceInput, Reflection::PropertyDescriptor::STANDARD);
+static SurfacePropDescriptor<NORM_Y, float> prop_TopParamA("TopParamA", "Surface Inputs", &PartInstance::getParamA, &PartInstance::setParamA, Reflection::PropertyDescriptor::STANDARD);
+static SurfacePropDescriptor<NORM_Y, float> prop_TopParamB("TopParamB", "Surface Inputs", &PartInstance::getParamB, &PartInstance::setParamB, Reflection::PropertyDescriptor::STANDARD);
+static SurfaceEnumPropDescriptor<NORM_Y_NEG, SurfaceType> prop_BottomSurface("BottomSurface", "Surface", &PartInstance::getSurfaceType, &PartInstance::setSurfaceType, Reflection::PropertyDescriptor::STANDARD);
+static SurfaceEnumPropDescriptor<NORM_Y_NEG, LegacyController::InputType> prop_BottomSurfaceInput("BottomSurfaceInput", "Surface Inputs", &PartInstance::getInput, &PartInstance::setSurfaceInput, Reflection::PropertyDescriptor::STANDARD);
+static SurfacePropDescriptor<NORM_Y_NEG, float> prop_BottomParamA("BottomParamA", "Surface Inputs", &PartInstance::getParamA, &PartInstance::setParamA, Reflection::PropertyDescriptor::STANDARD);
+static SurfacePropDescriptor<NORM_Y_NEG, float> prop_BottomParamB("BottomParamB", "Surface Inputs", &PartInstance::getParamB, &PartInstance::setParamB, Reflection::PropertyDescriptor::STANDARD);
+static SurfaceEnumPropDescriptor<NORM_X_NEG, SurfaceType> prop_LeftSurface("LeftSurface", "Surface", &PartInstance::getSurfaceType, &PartInstance::setSurfaceType, Reflection::PropertyDescriptor::STANDARD);
+static SurfaceEnumPropDescriptor<NORM_X_NEG, LegacyController::InputType> prop_LeftSurfaceInput("LeftSurfaceInput", "Surface Inputs", &PartInstance::getInput, &PartInstance::setSurfaceInput, Reflection::PropertyDescriptor::STANDARD);
+static SurfacePropDescriptor<NORM_X_NEG, float> prop_LeftParamA("LeftParamA", "Surface Inputs", &PartInstance::getParamA, &PartInstance::setParamA, Reflection::PropertyDescriptor::STANDARD);
+static SurfacePropDescriptor<NORM_X_NEG, float> prop_LeftParamB("LeftParamB", "Surface Inputs", &PartInstance::getParamB, &PartInstance::setParamB, Reflection::PropertyDescriptor::STANDARD);
+static SurfaceEnumPropDescriptor<NORM_X, SurfaceType> prop_RightSurface("RightSurface", "Surface", &PartInstance::getSurfaceType, &PartInstance::setSurfaceType, Reflection::PropertyDescriptor::STANDARD);
+static SurfaceEnumPropDescriptor<NORM_X, LegacyController::InputType> prop_RightSurfaceInput("RightSurfaceInput", "Surface Inputs", &PartInstance::getInput, &PartInstance::setSurfaceInput, Reflection::PropertyDescriptor::STANDARD);
+static SurfacePropDescriptor<NORM_X, float> prop_RightParamA("RightParamA", "Surface Inputs", &PartInstance::getParamA, &PartInstance::setParamA, Reflection::PropertyDescriptor::STANDARD);
+static SurfacePropDescriptor<NORM_X, float> prop_RightParamB("RightParamB", "Surface Inputs", &PartInstance::getParamB, &PartInstance::setParamB, Reflection::PropertyDescriptor::STANDARD);
+static SurfaceEnumPropDescriptor<NORM_Z_NEG, SurfaceType> prop_FrontSurface("FrontSurface", "Surface", &PartInstance::getSurfaceType, &PartInstance::setSurfaceType, Reflection::PropertyDescriptor::STANDARD);
+static SurfaceEnumPropDescriptor<NORM_Z_NEG, LegacyController::InputType> prop_FrontSurfaceInput("FrontSurfaceInput", "Surface Inputs", &PartInstance::getInput, &PartInstance::setSurfaceInput, Reflection::PropertyDescriptor::STANDARD);
+static SurfacePropDescriptor<NORM_Z_NEG, float> prop_FrontParamA("FrontParamA", "Surface Inputs", &PartInstance::getParamA, &PartInstance::setParamA, Reflection::PropertyDescriptor::STANDARD);
+static SurfacePropDescriptor<NORM_Z_NEG, float> prop_FrontParamB("FrontParamB", "Surface Inputs", &PartInstance::getParamB, &PartInstance::setParamB, Reflection::PropertyDescriptor::STANDARD);
+static SurfaceEnumPropDescriptor<NORM_Z, SurfaceType> prop_BackSurface("BackSurface", "Surface", &PartInstance::getSurfaceType, &PartInstance::setSurfaceType, Reflection::PropertyDescriptor::STANDARD);
+static SurfaceEnumPropDescriptor<NORM_Z, LegacyController::InputType> prop_BackSurfaceInput("BackSurfaceInput", "Surface Inputs", &PartInstance::getInput, &PartInstance::setSurfaceInput, Reflection::PropertyDescriptor::STANDARD);
+static SurfacePropDescriptor<NORM_Z, float> prop_BackParamA("BackParamA", "Surface Inputs", &PartInstance::getParamA, &PartInstance::setParamA, Reflection::PropertyDescriptor::STANDARD);
+static SurfacePropDescriptor<NORM_Z, float> prop_BackParamB("BackParamB", "Surface Inputs", &PartInstance::getParamB, &PartInstance::setParamB, Reflection::PropertyDescriptor::STANDARD);
 
-//- const Reflection::PropertyDescriptor& Surface::getSurfaceInputStatic(NormalId face)
-//- {
-//- STUB(0x7d000142);
-//- static Reflection::PropertyDescriptor value; return value;
-//- }
+// STUB: STUDIO 0x00917210
+const Reflection::PropertyDescriptor& Surface::getSurfaceTypeStatic(NormalId face)
+{
+	switch (face)
+	{
+	case NORM_Y_NEG:	return prop_BottomSurface;
+	case NORM_Z:	return prop_BackSurface;
+	case NORM_Z_NEG:	return prop_FrontSurface;
+	case NORM_X:	return prop_RightSurface;
+	case NORM_X_NEG:	return prop_LeftSurface;
+	default:	RBXASSERT(false);
+	case NORM_Y:	return prop_TopSurface;
+	}
+}
 
-//- const Reflection::PropertyDescriptor& Surface::getParamAStatic(NormalId face)
-//- {
-//- STUB(0x7d000141);
-//- static Reflection::PropertyDescriptor value; return value;
-//- }
+// STUB: STUDIO 0x009172a0
+const Reflection::PropertyDescriptor& Surface::getSurfaceInputStatic(NormalId face)
+{
+	switch (face)
+	{
+	case NORM_Y_NEG:	return prop_BottomSurfaceInput;
+	case NORM_Z:	return prop_BackSurfaceInput;
+	case NORM_Z_NEG:	return prop_FrontSurfaceInput;
+	case NORM_X:	return prop_RightSurfaceInput;
+	case NORM_X_NEG:	return prop_LeftSurfaceInput;
+	default:	RBXASSERT(false);
+	case NORM_Y:	return prop_TopSurfaceInput;
+	}
+}
 
-//- const Reflection::PropertyDescriptor& Surface::getParamBStatic(NormalId face)
-//- {
-//- STUB(0x7d000140);
-//- static Reflection::PropertyDescriptor value; return value;
-//- }
+// STUB: STUDIO 0x00917330
+const Reflection::PropertyDescriptor& Surface::getParamAStatic(NormalId face)
+{
+	switch (face)
+	{
+	case NORM_Y_NEG:	return prop_BottomParamA;
+	case NORM_Z:	return prop_BackParamA;
+	case NORM_Z_NEG:	return prop_FrontParamA;
+	case NORM_X:	return prop_RightParamA;
+	case NORM_X_NEG:	return prop_LeftParamA;
+	default:	RBXASSERT(false);
+	case NORM_Y:	return prop_TopParamA;
+	}
+}
+
+// STUB: STUDIO 0x009173c0
+const Reflection::PropertyDescriptor& Surface::getParamBStatic(NormalId face)
+{
+	switch (face)
+	{
+	case NORM_Y_NEG:	return prop_BottomParamB;
+	case NORM_Z:	return prop_BackParamB;
+	case NORM_Z_NEG:	return prop_FrontParamB;
+	case NORM_X:	return prop_RightParamB;
+	case NORM_X_NEG:	return prop_LeftParamB;
+	default:	RBXASSERT(false);
+	case NORM_Y:	return prop_TopParamB;
+	}
+}
+
 
 } // namespace

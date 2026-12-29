@@ -230,16 +230,22 @@ shared_ptr<const Instances> MegaClusterInstance::getTouchingParts()
 }
 
 MegaClusterInstance::MegaClusterInstance()
-    : smoothReplicate(-1)
+    : clusterCoordinateFrame(Vector3(-2.0f, 126.0f, -2.0f))
+	, smoothReplicate(-1)
     , waterColor(0.05f, 0.33f, 0.36f)
     , waterTransparency(0.3f)
     , waterWaveSize(0.15f)
     , waterWaveSpeed(10.f)
 	, voxelGrid(new Voxel::Grid())
 {
-	// Partial: STUDIO 0x0086aa30 also sets the primitive's geometry, size and anchoring.
+	// Partial: STUDIO 0x0086aa30 makes a TerrainPartition(this, 6, 2) itself; here MegaClusterPoly owns the partition, as in 2016.
 	FASTLOG1(FLog::MegaClusterInit, "MegaCluster created - %p", this);
 	setName("Terrain");
+	PartInstance::setPartSizeXml(Vector3(2044.0f, 252.0f, 2044.0f));
+	PartInstance::setAnchored(true);
+	getPartPrimitive()->setGeometryType(Geometry::GEOMETRY_MEGACLUSTER);
+	PartInstance::setPartLocked(true);
+	Voxel::initBlockOrientationFaceMap();
 }
 
 // STUB: PLAYER 0x00767c40
