@@ -1425,20 +1425,18 @@ namespace RBX {
 	// STUB: PLAYER 0x00857810
 	// STUB: STUDIO 0x00781f70
 	CameraVerb::CameraVerb(std::string name, Workspace* workspace)
-		: Verb(NULL, name)	// 2013 passes the Workspace's VerbContainer base (+0x150); our Workspace lacks it yet
+		: Verb(workspace, name)
 		, workspace(workspace)
 		, selection(workspace)
 	{
-		STUB(0x00857810);
 	}
 
 	// STUB: PLAYER 0x00858b70
 	// STUB: STUDIO 0x00783430
 	NetworkStatsCommand::NetworkStatsCommand(DataModel* dataModel)
-		: Verb(NULL, "NetworkStatsCommand")
+		: Verb(dataModel, "NetworkStats")
 		, dataModel(dataModel)
 	{
-		STUB(0x00858b70);
 	}
 
 	// FUNCTION: PLAYER 0x00858c10
@@ -1553,7 +1551,7 @@ namespace RBX {
 	// STUB: PLAYER 0x00859730
 	// STUB: STUDIO 0x00784160
 	UngroupSelectionVerb::UngroupSelectionVerb(DataModel* dataModel)
-		: EditSelectionVerb("UngroupSelectionVerb", dataModel)
+		: EditSelectionVerb("UnGroup", dataModel)
 	{
 		ServiceProvider::create<FilteredSelection<Instance> >(dataModel);
 	}
@@ -1567,7 +1565,7 @@ namespace RBX {
 	// STUB: PLAYER 0x00859aa0
 	// STUB: STUDIO 0x007844d0
 	SelectChildrenVerb::SelectChildrenVerb(DataModel* dataModel)
-		: EditSelectionVerb("SelectChildrenVerb", dataModel)
+		: EditSelectionVerb("SelectChildrenOfSelection", dataModel)
 	{
 		ServiceProvider::create<FilteredSelection<Instance> >(dataModel);
 	}

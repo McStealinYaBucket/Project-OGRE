@@ -1185,18 +1185,20 @@ RecordToggleVerb::RecordToggleVerb(RBX::DataModel* pDataModel, RBX::ViewBase* pV
 , m_bStop(false)
 , m_bIsBusy(false)
 {
-	STUB(0x7d00012d);
+	// Partial: the video control and the thread that runs m_job are not made yet, so recording stays off.
 }
 
 RecordToggleVerb::~RecordToggleVerb()
 {
+	if (!m_helperThread)
+		return;
 	m_bStop = true;
 	m_jobWait.Set();
 	m_threadDone.Wait();
 }
 
 bool RecordToggleVerb::isEnabled() const
-{	return (RBX::GameSettings::singleton().videoCaptureEnabled && !StudioUtilities::isVideoUploading() && !m_bIsBusy); }
+{	return (m_pVideoControl && RBX::GameSettings::singleton().videoCaptureEnabled && !StudioUtilities::isVideoUploading() && !m_bIsBusy); }
 
 bool RecordToggleVerb::isChecked() const
 {	return isRecording(); }
@@ -1234,7 +1236,7 @@ void RecordToggleVerb::stopRecording(bool showUploadDialog)
 }
 
 bool RecordToggleVerb::isRecording() const
-{ return m_pVideoControl->isVideoRecording(); }
+{ return m_pVideoControl && m_pVideoControl->isVideoRecording(); }
 
 // STUB: STUDIO 0x00469460
 void RecordToggleVerb::doIt(RBX::IDataState*)

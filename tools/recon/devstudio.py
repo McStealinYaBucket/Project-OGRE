@@ -44,7 +44,7 @@ def build(o, shell):
     c = cmds[o]
     src = re.search(r" -c (\S+)", c)[1]
     out = D + "/" + os.path.basename(o) if shell else B + "/" + o
-    if not (stale(out, src) if shell else os.path.getmtime(out) < os.path.getmtime(src)):
+    if not (stale(out, src) if shell else not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(src)):
         return out, None
     if shell:
         c = c.replace(" /GL ", " ").replace(" /O2 ", " /O1 ")

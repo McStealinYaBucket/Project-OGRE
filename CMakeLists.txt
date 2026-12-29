@@ -418,7 +418,16 @@ if(OGRE_PRIOR_APP)
     target_include_directories(Network PRIVATE "${PROJECT_SOURCE_DIR}/Client/Network/raknet/Source")
     ogre_prior_sources(GfxBase GLOBS Rendering/GfxBase/*.cpp)
     ogre_prior_sources(RbxG3D GLOBS Rendering/RbxG3D/*.cpp)
-    ogre_prior_sources(RbxOgre GLOBS Rendering/RbxOgre/*.cpp)
+    # RbxOgre's view needs Ogre 1.8's headers (tools/fetch_ogre.sh). Without them the exes link do-nothing stubs for it, as before.
+    set(OGRE18_INCLUDE "${OGRE_DL}/ogre-1.8.1/include")
+    if(EXISTS "${OGRE18_INCLUDE}/Ogre.h")
+        ogre_prior_sources(RbxOgre GLOBS Rendering/RbxOgre/*.cpp)
+        target_include_directories(RbxOgre PRIVATE "${OGRE18_INCLUDE}")
+        target_compile_definitions(RbxOgre PRIVATE OGRE_HAVE_VIEW)
+        target_compile_definitions(GfxBase PRIVATE OGRE_HAVE_VIEW)
+    else()
+        ogre_prior_sources(RbxOgre GLOBS Rendering/RbxOgre/*.cpp EXCLUDE "/(ViewRbxGfx|RbxGraphics|RbxSceneUpdater)\\.cpp$")
+    endif()
     # The shells see App's headers too: their own Instance subclasses (ClientBase/RenderSettingsItem.cpp)
     # make the /GL shell emit Instance's inline virtuals, which the original keeps as separate LTCG
     # copies (PLAYER verifyAddChild 0x004027c0 beside the engine's 0x00575d00; CLAUDE.md Gotchas).
@@ -464,6 +473,12 @@ add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/VMProtectSDK32.lib"
     COMMAND "${CMAKE_AR}" /nologo "/def:${CMAKE_BINARY_DIR}/VMProtectSDK32.def" /machine:x86
         "/out:${CMAKE_BINARY_DIR}/VMProtectSDK32.lib"
     DEPENDS "${PROJECT_SOURCE_DIR}/tools/dll_implib.py" VERBATIM)
+# OgreMain.dll: from the export names in 3rdparty/ogre-1.8/OgreMain.def (the 2013 clients' own build of Ogre 1.8.0).
+add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/OgreMain.lib"
+    COMMAND "${CMAKE_AR}" /nologo "/def:${PROJECT_SOURCE_DIR}/3rdparty/ogre-1.8/OgreMain.def" /machine:x86
+        "/out:${CMAKE_BINARY_DIR}/OgreMain.lib"
+    DEPENDS "${PROJECT_SOURCE_DIR}/3rdparty/ogre-1.8/OgreMain.def" VERBATIM)
+add_custom_target(ogremain_implib DEPENDS "${CMAKE_BINARY_DIR}/OgreMain.lib")
 add_custom_target(vmprotect_implib DEPENDS "${CMAKE_BINARY_DIR}/VMProtectSDK32.lib")
 
 # Both originals: base 0x400000, no ASLR, no .reloc. The recompiled exes keep .reloc (/FIXED:NO):
@@ -518,7 +533,8 @@ function(ogre_executable NAME OUTPUT_NAME)
     target_link_libraries(${NAME} PRIVATE boost ws2_32)  # boost.dll (PLAYER imports 18 names); RakNet's winsock
     if(OGRE_PRIOR_APP)
         target_link_libraries(${NAME} PRIVATE Log "${CMAKE_BINARY_DIR}/tbb.lib")
-        add_dependencies(${NAME} tbb_implib vmprotect_implib)
+        add_dependencies(${NAME} tbb_implib vmprotect_implib ogremain_implib)
+        target_link_libraries(${NAME} PRIVATE "${CMAKE_BINARY_DIR}/OgreMain.lib")
         if(NAME STREQUAL "studio" AND EXISTS "${OGRE_QT}/lib/QtCore4.lib")
             foreach(q qtmain QtCore4 QtGui4 QtNetwork4 QtXml4 QtWebKit4)
                 target_link_libraries(${NAME} PRIVATE ${q}.lib)

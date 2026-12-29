@@ -369,7 +369,8 @@ bool RobloxIDEDoc::open(RobloxMainWindow* pMainWindow, const QString& fileName)
 			UpdateUIManager::Instance().updateProgress(progressBar, 5);
 
 		RBX::Log::current()->writeEntry(RBX::Log::Information, "\tLoading Plugins");
-		RBX::DataModel::loaderFunc(m_pGame->getDataModel().get());
+		if (RBX::DataModel::loaderFunc)	// main sets it in 2013 (RobloxPluginHost::loadPlugins); not yet, as plugins need a working Lua VM
+			RBX::DataModel::loaderFunc(m_pGame->getDataModel().get());
 
 		if (progressBar)
 			UpdateUIManager::Instance().updateProgress(progressBar, 6);

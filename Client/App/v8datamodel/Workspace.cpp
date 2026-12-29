@@ -12,6 +12,7 @@
 #include "V8DataModel/PhysicsSettings.h"
 #include "Network/Players.h"
 #include "FastLog.h"
+LOGGROUP(AdornRenderStats)
 LOGGROUP(MouseCommand)
 LOGGROUP(UserInputProfile)
 #include "FastLog.h"
@@ -1093,8 +1094,24 @@ int Workspace::getNumAwakeParts(void)
 // STUB: PLAYER 0x00713b20
 // STUB: STUDIO 0x00830970
 void Workspace::render3dAdorn(Adorn* adorn)
+{
+	viewPort = adorn->getViewport();
+
+	if (Selection* selection = ServiceProvider::create<Selection>(this))
 	{
-	STUB(0x7d000063);
+		FASTLOG1(FLog::AdornRenderStats, "Rendering 3D adorn for selection, %u items", selection->size());
+		for (std::vector<shared_ptr<Instance> >::const_iterator it = selection->begin(); it != selection->end(); ++it)
+			if (IAdornable* adornable = dynamic_cast<IAdornable*>(it->get()))
+				adornable->render3dSelect(adorn, SELECT_NORMAL);
+	}
+
+	adornableCollector->render3dAdornItems(adorn);
+
+	if (showWorldCoordinateFrame)
+	{
+		adorn->setObjectToWorldMatrix(CoordinateFrame());
+		adorn->axes(Color3::red(), Color3::green(), Color3::blue(), 1000.0f);
+	}
 }
 
 bool Workspace::hasModalGuiObjects()

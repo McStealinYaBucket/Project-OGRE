@@ -27,7 +27,6 @@ NewNullTool::NewNullTool(Workspace* workspace)
 	, cursor("ArrowCursor")
 	, hasWaypoint(false)
 {
-	STUB(0x7d00001b);
 }
 
 

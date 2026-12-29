@@ -96,8 +96,7 @@ FASTFLAGVARIABLE(QtRightClickContextMenu, false)
 
 bool g_studioAvatarMode = false;	// STUDIO 0x00fa500b, set by the "-avatar" command line option
 
-// no rendering library is linked yet, so ViewBase's statics have no definition to call
-static volatile bool s_renderingLinked = false;
+static volatile bool s_renderingLinked = true;
 
 // CRenderSettings' latched graphics mode (STUDIO 0x00f65698)
 static RBX::CRenderSettings::GraphicsMode s_latchedGraphicsMode = RBX::CRenderSettings::UnknownGraphicsMode;
@@ -136,13 +135,14 @@ public:
 	, m_pQOgreWidget(pQOgreWidget)
 	, m_bIsAwake(false)
 	{
-	STUB(0x7d000082);
+		m_timestamp = RBX::Time::nowFastSec();
+
+		// With isSynchronizedWithPhysics set (off by default) 2013 also puts this job and the physics job in one Tasks::Sequence.
 }
 	
 	~RenderRequestJob()
-{
-	STUB(0x7d000081);
-}
+	{
+	}
 	
 	void wake()
 	{
@@ -152,17 +152,17 @@ public:
 	
 	virtual RBX::Time::Interval sleepTime(const Stats& stats)
 	{
-	STUB(0x7d000080);
-	return RBX::Time::Interval();
-}
+		if (!m_bIsAwake)
+			return RBX::Time::Interval::max();
+		return computeStandardSleepTime(stats, 60);
+	}
 	
-	//- virtual Job::Error error(const Stats& stats)
-//- {
-//- if (m_bIsAwake)
-//- return computeStandardError(stats, RBX::DataModel::throttleAt30Fps ? CRenderSettingsItem::singleton().getMinFrameRate() : 1000);
-			
-//- return Job::Error();
-//- }
+	virtual Job::Error error(const Stats& stats)
+	{
+		if (!m_bIsAwake)
+			return Job::Error();
+		return computeStandardError(stats, 60);
+	}
 
 	double getTimestamp() {
 		return m_timestamp;
@@ -195,7 +195,6 @@ public:
 	, updateView(false)
 	, viewUpdated(false)
 	{
-	STUB(0x7d00007f);
 }
 
 	RBX::CEvent updateView;
@@ -219,9 +218,10 @@ public:
 	
 	virtual Job::Error error(const Stats& stats)
 	{
-	STUB(0x7d00007e);
-	return Job::Error();
-}
+		if (!m_bIsAwake)
+			return Job::Error();
+		return computeStandardError(stats, 60);
+	}
 	
 	virtual RBX::TaskScheduler::StepResult stepDataModelJob(const Stats&)
 	{
@@ -231,7 +231,7 @@ public:
 		if (!pDataModel)
 			return RBX::TaskScheduler::Done;
 		
-		RBX::DataModel::scoped_write_request request(pDataModel.get());
+		RBX::DataModel::scoped_read_request request(pDataModel.get());
 		m_bIsAwake = false;
 		
 		//start view update
@@ -255,7 +255,6 @@ public:
 	, m_pRbxView(pRbxView)
 	, m_pDataModel(pDataModel.get())
 	{
-	STUB(0x7d00007d);
 }
 	
 	virtual RBX::Time::Interval sleepTime(const Stats& stats)
@@ -283,8 +282,6 @@ public:
 
 static RBX::ViewBase* createGameWindow(QOgreWidget *pQtWrapperWindow);
 
-// Partial: the render request, render and wrap mouse jobs the constructor starts (from 0x004f65bb) are not
-// written, so nothing draws yet.
 // STUB: STUDIO 0x004f6320
 RobloxView::RobloxView(QOgreWidget *pQtWrapperWidget, boost::shared_ptr<RBX::Game> game)
 	: m_pDataModel(game->getDataModel())
@@ -315,6 +312,25 @@ RobloxView::RobloxView(QOgreWidget *pQtWrapperWidget, boost::shared_ptr<RBX::Gam
 
 	RBX::Log::current()->writeEntry(RBX::Log::Information, "			BindToWorkspace");
 	bindToWorkspace();
+
+	if (m_pViewBase)	// NULL without a rendering library: the jobs would wait on a view for ever
+	{
+		RBX::Log::current()->writeEntry(RBX::Log::Information, "			RenderRequestJob");
+		m_pRenderRequestJob.reset(new RenderRequestJob(this, m_pDataModel, m_pQtWrapperWidget));
+
+		RBX::Log::current()->writeEntry(RBX::Log::Information, "			RenderJob");
+		m_pRenderJob.reset(new RenderJob(this, m_pDataModel));
+
+		RBX::Log::current()->writeEntry(RBX::Log::Information, "			WrapMouseJob");
+		m_pWrapMouseJob.reset(new WrapMouseJob(this, m_pDataModel));
+
+		RBX::Log::current()->writeEntry(RBX::Log::Information, "			ConfigureStats");
+		configureStats();
+
+		RBX::TaskScheduler::singleton().add(m_pRenderJob);
+		RBX::TaskScheduler::singleton().add(m_pRenderRequestJob);
+		RBX::TaskScheduler::singleton().add(m_pWrapMouseJob);
+	}
 
 	m_cursorIdChangedConnection = m_pUserInput->cursorIdChangedSignal.connect(boost::bind(&RobloxView::handleMouseCursorChange, this));
 }
@@ -420,7 +436,12 @@ void RobloxView::buildGui(bool buildInGameGui)
 
 void RobloxView::configureStats()
 {
-	STUB(0x7d000079);
+	RBX::Stats::StatsService* stats = RBX::ServiceProvider::create<RBX::Stats::StatsService>(m_pDataModel.get());
+
+	m_renderStatsItem = RenderStatsItem::create(m_pViewBase->getRenderStats());
+	m_renderStatsItem->setName("Render");
+	m_renderStatsItem->setParent(stats);
+	// 2013 then adds m_profilingSection's bucket and, given a frame rate manager, a "FrameRateManager" item.
 }
 
 void RobloxView::setBounds(unsigned int width, unsigned int height)
@@ -798,7 +819,53 @@ void RobloxView::doRender(const double timeStamp)
 // STUB: STUDIO 0x004f8350
 void RobloxView::updateView()
 {
-	STUB(0x7d0000f3);
+	m_pQtWrapperWidget->checkForMouseMove();
+
+	if (!m_pRenderJob || !m_pRenderRequestJob)
+		return;
+
+	if (UpdateUIManager::Instance().getMainWindow().isMinimized() || !m_pQtWrapperWidget->isVisible())
+	{
+		m_pViewBase->skipFrame();
+		return;
+	}
+
+	// The render job holds the data model while this thread prepares the frame.
+	m_pRenderJob->wake();
+	m_pRenderJob->updateView.Wait();
+
+	bool released = false;
+	try
+	{
+		updateHoverOver();
+		m_pViewBase->startFrame();
+		if (m_pViewBase->needsPreRender())
+			m_pViewBase->preRender();
+
+		const double timeStamp = m_pRenderRequestJob->getTimestamp();
+		doRender(timeStamp);
+
+		m_pRenderJob->viewUpdated.Set();
+		released = true;
+
+		m_pViewBase->renderPerform(timeStamp);
+		m_pViewBase->getAndClearDoScreenshot();
+		m_pViewBase->update();
+	}
+	catch (std::exception& e)
+	{
+		RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, e.what());
+	}
+	catch (...)
+	{
+		RBX::StandardOut::singleton()->print(RBX::MESSAGE_ERROR, "Unknown exception occurred during view update");
+	}
+
+	if (!released)
+		m_pRenderJob->viewUpdated.Set();
+	m_pRenderRequestJob->wake();
+
+	m_pQtWrapperWidget->checkForMouseMove();
 }
 
 /**

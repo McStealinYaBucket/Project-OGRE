@@ -315,7 +315,8 @@ void MegaClusterInstance::verifySetParent(const Instance* instance) const
 
 void MegaClusterInstance::initialize()
 {
-	STUB(0x7d000198);
+	if (!voxelGrid)
+		voxelGrid.reset(new Voxel::Grid());
 }
 
 PartType MegaClusterInstance::getPartType() const
@@ -326,8 +327,7 @@ PartType MegaClusterInstance::getPartType() const
 
 bool MegaClusterInstance::isAllocated() const
 {
-	STUB(0x7d000197);
-	return bool();
+	return voxelGrid.get() != NULL;
 }
 
 // STUB: PLAYER 0x0075f4d0
@@ -376,24 +376,44 @@ void MegaClusterInstance::onAncestorChanged(const AncestorChanged& event)
 
 shared_ptr<const Reflection::Tuple> MegaClusterInstance::getCellScript(int x, int y, int z)
 {
-	STUB(0x7d000196);
-	return shared_ptr<const Reflection::Tuple>();
+	const Vector3int16 pos(x, y, z);
+	const Cell cell = voxelGrid->getCell(pos);
+
+	shared_ptr<Reflection::Tuple> result(new Reflection::Tuple(3));
+	if (cell.solid.getBlock() == CELL_BLOCK_Empty)
+	{
+		const CellMaterial material = voxelGrid->getWaterCell(pos).isEmpty() ? CELL_MATERIAL_Deprecated_Empty : CELL_MATERIAL_Water;
+		result->values[0] = material;
+		result->values[1] = CELL_BLOCK_Solid;
+		result->values[2] = CELL_ORIENTATION_NegZ;
+	}
+	else
+	{
+		result->values[0] = voxelGrid->getCellMaterial(pos);
+		result->values[1] = cell.solid.getBlock();
+		result->values[2] = cell.solid.getOrientation();
+	}
+	return result;
 }
 
 void MegaClusterInstance::setCellsScript(Region3int16 region, CellMaterial material, CellBlock block, CellOrientation orientation )
 {
-	STUB(0x7d000195);
+	const Vector3int16 minPos = region.getMinPos();
+	const Vector3int16 maxPos = region.getMaxPos();
+	for (int y = minPos.y; y <= maxPos.y; ++y)
+		for (int z = minPos.z; z <= maxPos.z; ++z)
+			for (int x = minPos.x; x <= maxPos.x; ++x)
+				setCellScript(x, y, z, material, block, orientation);
 }
 
 bool MegaClusterInstance::autoWedgeCellScript(int scriptX, int scriptY, int scriptZ)
 {
-	STUB(0x7d000194);
-	return bool();
+	return autowedgeCell(scriptX, scriptY, scriptZ);
 }
 
 void MegaClusterInstance::autoWedgeCellsScript(Region3int16 region)
 {
-	STUB(0x7d000193);
+	autowedgeCells(region);
 }
 
 void MegaClusterInstance::autoWedgeCellsInternal(Region3int16 region)
@@ -1015,18 +1035,59 @@ void MegaClusterInstance::setCellInternalV1_Deprecated(
 
 shared_ptr<const Reflection::Tuple> MegaClusterInstance::getWaterCellScript(int x, int y, int z)
 {
-	STUB(0x7d00018f);
-	return shared_ptr<const Reflection::Tuple>();
+	const Cell water = voxelGrid->getWaterCell(Vector3int16(x, y, z));
+
+	shared_ptr<Reflection::Tuple> result(new Reflection::Tuple(3));
+	if (water.isEmpty())
+	{
+		result->values[0] = false;
+		result->values[1] = WATER_CELL_FORCE_None;
+		result->values[2] = WATER_CELL_DIRECTION_NegX;
+	}
+	else
+	{
+		result->values[0] = true;
+		result->values[1] = water.water.getForce();
+		result->values[2] = water.water.getDirection();
+	}
+	return result;
 }
 
 void MegaClusterInstance::setWaterCellScript( int x, int y, int z, WaterCellForce force, WaterCellDirection direction )
 {
-	STUB(0x7d00018e);
+	const Vector3int16 pos(x, y, z);
+	if (!getMaxExtents().contains(pos))
+		return;
+
+	Cell cell;
+	cell.solid.setBlock(CELL_BLOCK_Empty);
+	cell.water.setForceAndDirection(force, direction);
+	voxelGrid->setCell(pos, cell, CELL_MATERIAL_Water);
 }
 
 void MegaClusterInstance::setCellScript(int x, int y, int z, CellMaterial material, CellBlock block, CellOrientation orientation )
 {
-	STUB(0x7d00018d);
+	const Vector3int16 pos(x, y, z);
+	if (!getMaxExtents().contains(pos))
+		return;
+
+	Cell cell;
+	if (material == CELL_MATERIAL_Deprecated_Empty)
+	{
+		cell = Constants::kUniqueEmptyCellRepresentation;
+		material = CELL_MATERIAL_Water;
+	}
+	else if (material == CELL_MATERIAL_Water)
+	{
+		setWaterCellScript(x, y, z, WATER_CELL_FORCE_None, WATER_CELL_DIRECTION_NegX);
+		return;
+	}
+	else
+	{
+		cell.solid.setBlock(block);
+		cell.solid.setOrientation(orientation);
+	}
+	voxelGrid->setCell(pos, cell, material);
 }
 
 bool MovePosition(Vector3int16& pos, FaceDirection dir)
@@ -1133,8 +1194,26 @@ struct WorldToCellCandidate
 
 Vector3int16 MegaClusterInstance::worldToCellWithPreference(const Vector3& worldPos, bool preferSolid)
 {
-	STUB(0x7d00018c);
-	return Vector3int16();
+	const Vector3int16 center = Voxel::worldToCell_floor(worldPos);
+	if (isCellIdealForPreference(center, voxelGrid->getCell(center), preferSolid))
+		return center;
+
+	// Nearest neighbour first
+	std::vector<WorldToCellCandidate> candidates;
+	candidates.reserve(27);
+	for (int x = -1; x <= 1; ++x)
+		for (int y = -1; y <= 1; ++y)
+			for (int z = -1; z <= 1; ++z)
+				candidates.push_back(WorldToCellCandidate(worldPos, x, y, z));
+	std::sort(candidates.begin(), candidates.end());
+
+	for (size_t i = 0; i < candidates.size(); ++i)
+		if (isCellIdealForPreference(candidates[i].pos, voxelGrid->getCell(candidates[i].pos), preferSolid))
+			return candidates[i].pos;
+	for (size_t i = 0; i < candidates.size(); ++i)
+		if (isCellAcceptablePreferenceWaterAlternative(candidates[i].pos, voxelGrid->getCell(candidates[i].pos), preferSolid))
+			return candidates[i].pos;
+	return center;
 }
 
 inline Vector3int16 floorToInt(const Vector3& vec)
@@ -1156,7 +1235,17 @@ Vector3 MegaClusterInstance::cellCenterToWorldScript( int x, int y, int z )
 // STUB: STUDIO 0x00865b30
 void MegaClusterInstance::clear()
 {
-	STUB(0x7d00006a);
+	const std::vector<SpatialRegion::Id> chunks = voxelGrid->getNonEmptyChunks();
+	for (size_t i = 0; i < chunks.size(); ++i)
+	{
+		const Region3int16 region = SpatialRegion::inclusiveVoxelExtentsOfRegion(chunks[i]);
+		const Vector3int16 minPos = region.getMinPos();
+		const Vector3int16 maxPos = region.getMaxPos();
+		for (int y = minPos.y; y <= maxPos.y; ++y)
+			for (int z = minPos.z; z <= maxPos.z; ++z)
+				for (int x = minPos.x; x <= maxPos.x; ++x)
+					voxelGrid->setCell(Vector3int16(x, y, z), Constants::kUniqueEmptyCellRepresentation, CELL_MATERIAL_Water);
+	}
 }
 
 int MegaClusterInstance::countCellsScript()
@@ -1183,8 +1272,7 @@ Extents MegaClusterInstance::cellToWorldExtents( const Vector3int16& cellpos )
 
 Extents MegaClusterInstance::computeExtentsWorld() const
 {
-	STUB(0x7d00018a);
-	return Extents();
+	return PartInstance::computeExtentsWorld();
 }
 
 shared_ptr<Instance> MegaClusterInstance::copyRegion(Region3int16 region)
@@ -1217,8 +1305,7 @@ void MegaClusterInstance::setSmoothReplicate(int value)
 
 unsigned int MegaClusterInstance::getNonEmptyCellCount() const
 {
-	STUB(0x7d00022a);
-	return 0;
+	return voxelGrid ? voxelGrid->getNonEmptyCellCount() : 0;
 }
 
 void MegaClusterInstance::convertToSmooth()
@@ -1228,7 +1315,7 @@ void MegaClusterInstance::convertToSmooth()
 
 void MegaClusterInstance::initializeGridMega()
 {
-	STUB(0x7d000228);
+	initialize();
 }
 
 void MegaClusterInstance::initializeGridSmooth()
@@ -1355,46 +1442,176 @@ namespace RBX {
 // STUB: STUDIO 0x008649c0
 std::string MegaClusterInstance::getClusterGridV2() const
 {
-	STUB(0x8649c0);
-	return std::string();
+	if (getNonEmptyCellCount() == 0)
+		return "";
+
+	StringWriteBuffer stream;
+	for (int i = 0; i < kLegacyChunkCount.x; ++i)
+		for (int j = 0; j < kLegacyChunkCount.y; ++j)
+			for (int k = 0; k < kLegacyChunkCount.z; ++k)
+			{
+				const SpatialRegion::Id id(Vector3int16(i, j, k) - kLegacyChunkOffset);
+				const Region3int16 region = SpatialRegion::inclusiveVoxelExtentsOfRegion(id);
+				encodeChunkDataIntoStream(voxelGrid->getRegion(region.getMinPos(), region.getMaxPos()), stream);
+			}
+	return stream.str();
 }
 
 // STUB: PLAYER 0x00764030
 // STUB: STUDIO 0x00866a90
 void MegaClusterInstance::setClusterGridV2(std::string value)
 {
-	STUB(0x866a90);
+	FASTLOG1(FLog::MegaClusterInit, "Loading from packaged data, size: %u", value.size());
+	if (value.size() > 0)
+		setPackagedClusterGridV2(value);
 }
 
 // STUB: PLAYER 0x007650e0
 // STUB: STUDIO 0x00867c40
 boost::shared_ptr<const RBX::Reflection::Tuple> MegaClusterInstance::getCell(int arg1, int arg2, int arg3)
 {
-	STUB(0x867c40);
-	return boost::shared_ptr<const RBX::Reflection::Tuple>();
+	return getCellScript(arg1, arg2, arg3);
 }
 
 // STUB: PLAYER 0x00765390
 // STUB: STUDIO 0x00867f00
 boost::shared_ptr<const RBX::Reflection::Tuple> MegaClusterInstance::getWaterCell(int arg1, int arg2, int arg3)
 {
-	STUB(0x867f00);
-	return boost::shared_ptr<const RBX::Reflection::Tuple>();
+	return getWaterCellScript(arg1, arg2, arg3);
+}
+
+static bool isSolidCell(const Voxel::Grid& grid, const Vector3int16& pos, int dx, int dy, int dz)
+{
+	return grid.getCell(pos + Vector3int16(dx, dy, dz)).solid.getBlock() != CELL_BLOCK_Empty;
 }
 
 // STUB: PLAYER 0x0075fe40
 // STUB: STUDIO 0x00866080
 bool MegaClusterInstance::autowedgeCell(int arg1, int arg2, int arg3)
 {
-	STUB(0x866080);
-	return bool();
+	const Vector3int16 pos(arg1, arg2, arg3);
+	Cell cell = voxelGrid->getCell(pos);
+	if (cell.solid.getBlock() == CELL_BLOCK_Empty)
+		return false;
+	const CellMaterial material = voxelGrid->getCellMaterial(pos);
+
+	const bool below = isSolidCell(*voxelGrid, pos, 0, -1, 0);
+	const bool above = isSolidCell(*voxelGrid, pos, 0, 1, 0);
+
+	// Sides run -X, +Z, +X, -Z; corner i lies between sides i-1 and i.
+	static const int kSide[4][2] = { {-1, 0}, {0, 1}, {1, 0}, {0, -1} };
+	static const int kCorner[4][2] = { {-1, -1}, {-1, 1}, {1, 1}, {1, -1} };
+	bool side[4], corner[4], sideAbove[4], cornerAbove[4];
+	int sides = 0, corners = 0;
+	for (int i = 0; i < 4; ++i)
+	{
+		side[i] = isSolidCell(*voxelGrid, pos, kSide[i][0], 0, kSide[i][1]);
+		corner[i] = isSolidCell(*voxelGrid, pos, kCorner[i][0], 0, kCorner[i][1]);
+		sideAbove[i] = isSolidCell(*voxelGrid, pos, kSide[i][0], 1, kSide[i][1]);
+		cornerAbove[i] = isSolidCell(*voxelGrid, pos, kCorner[i][0], 1, kCorner[i][1]);
+		sides += side[i];
+		corners += corner[i];
+	}
+
+	CellBlock block = CELL_BLOCK_Solid;
+	int orientation = 0;
+
+	if (!above)
+	{
+		if (sides == 1 && below)
+		{
+			for (int i = 0; i < 4 && block == CELL_BLOCK_Solid; ++i)
+				if (side[i])
+				{
+					block = CELL_BLOCK_VerticalWedge;
+					orientation = i + 1;
+				}
+		}
+		else if (sides == 3)
+		{
+			for (int i = 0; i < 4 && block == CELL_BLOCK_Solid; ++i)
+				if (side[i] && corner[(i + 1) & 3] && side[(i + 1) & 3] && corner[(i + 2) & 3] && side[(i + 2) & 3])
+				{
+					block = CELL_BLOCK_VerticalWedge;
+					orientation = i + 2;
+				}
+		}
+
+		for (int i = 0; i < 4 && block == CELL_BLOCK_Solid; ++i)
+		{
+			const int next = (i + 1) & 3, across = (i + 2) & 3, last = (i + 3) & 3;
+			if (!side[i] || !corner[next] || !side[next])
+				continue;
+			if (sides == 2 || (sides == 3 && (corner[last] || (side[across] && corner[across]) || (side[last] && corner[i]))))
+			{
+				block = CELL_BLOCK_CornerWedge;
+				orientation = i + 2;
+			}
+		}
+	}
+
+	if (block == CELL_BLOCK_Solid)
+	{
+		if (sides == 3)
+		{
+			if (above && corners > 1)
+				for (int i = 0; i < 4 && block == CELL_BLOCK_Solid; ++i)
+				{
+					if ((corner[i] && cornerAbove[i]) || (side[(i + 3) & 3] && side[i]))
+						continue;
+					if (!sideAbove[i] && sideAbove[(i + 1) & 3] && sideAbove[(i + 2) & 3] && !sideAbove[(i + 3) & 3])
+					{
+						block = CELL_BLOCK_InverseCornerWedge;
+						orientation = i + 3;
+					}
+				}
+		}
+		else if (sides == 4)
+		{
+			if (corners == 3)
+				for (int i = 0; i < 4 && block == CELL_BLOCK_Solid; ++i)
+				{
+					if (corner[i])
+						continue;
+					if (!above || (!sideAbove[i] && sideAbove[(i + 1) & 3] && cornerAbove[(i + 2) & 3] && sideAbove[(i + 2) & 3] && !sideAbove[(i + 3) & 3]))
+					{
+						block = CELL_BLOCK_InverseCornerWedge;
+						orientation = i + 3;
+					}
+				}
+		}
+		else if (sides == 2 && corners < 4)
+		{
+			for (int i = 0; i < 4 && block == CELL_BLOCK_Solid; ++i)
+			{
+				const int next = (i + 1) & 3;
+				if (side[i] || side[next])
+					continue;
+				if (!above || (!sideAbove[i] && !sideAbove[next] && sideAbove[(i + 2) & 3] && sideAbove[(i + 3) & 3]))
+				{
+					block = CELL_BLOCK_HorizontalWedge;
+					orientation = i;
+				}
+			}
+		}
+	}
+
+	cell.solid.setBlock(block);
+	cell.solid.setOrientation(static_cast<CellOrientation>(orientation & 3));
+	voxelGrid->setCell(pos, cell, material);
+	return block != CELL_BLOCK_Solid;
 }
 
 // STUB: PLAYER 0x00760500
 // STUB: STUDIO 0x00866790
 void MegaClusterInstance::autowedgeCells(RBX::Region3int16 arg1)
 {
-	STUB(0x866790);
+	const Vector3int16 minPos = arg1.getMinPos();
+	const Vector3int16 maxPos = arg1.getMaxPos();
+	for (int y = maxPos.y; y >= minPos.y; --y)
+		for (int z = maxPos.z; z >= minPos.z; --z)
+			for (int x = maxPos.x; x >= minPos.x; --x)
+				autowedgeCell(x, y, z);
 }
 
 // STUB: PLAYER 0x00761630
@@ -1409,39 +1626,34 @@ void MegaClusterInstance::autowedgeCells(RBX::Region3int16 arg1)
 // STUB: STUDIO 0x00863db0
 G3D::Vector3 MegaClusterInstance::cellCenterToWorld(int arg1, int arg2, int arg3)
 {
-	STUB(0x863db0);
-	return G3D::Vector3();
+	return cellCenterToWorldScript(arg1, arg2, arg3);
 }
 
 // STUB: PLAYER 0x00762170
 // STUB: STUDIO 0x00864f40
 G3D::Vector3 MegaClusterInstance::worldToCellPreferSolid(G3D::Vector3 arg1)
 {
-	STUB(0x864f40);
-	return G3D::Vector3();
+	return worldToCellPreferSolidScript(arg1);
 }
 
 // STUB: PLAYER 0x007621f0
 // STUB: STUDIO 0x00864fc0
 G3D::Vector3 MegaClusterInstance::worldToCellPreferEmpty(G3D::Vector3 arg1)
 {
-	STUB(0x864fc0);
-	return G3D::Vector3();
+	return worldToCellPreferEmptyScript(arg1);
 }
 
 // STUB: PLAYER 0x00761680
 // STUB: STUDIO 0x00863d20
 G3D::Vector3 MegaClusterInstance::worldToCell(G3D::Vector3 arg1)
 {
-	STUB(0x863d20);
-	return G3D::Vector3();
+	return worldToCellScript(arg1);
 }
 
 // STUB: PLAYER 0x0075f8e0
 // STUB: STUDIO 0x00861e00
 int MegaClusterInstance::countCells()
 {
-	STUB(0x861e00);
-	return int();
+	return countCellsScript();
 }
 }

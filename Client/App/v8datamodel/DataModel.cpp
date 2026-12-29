@@ -37,6 +37,7 @@
 #include "V8DataModel/DataModelJob.h"
 #include "V8DataModel/Visit.h"
 #include "V8DataModel/Workspace.h"
+#include "GfxBase/IAdornableCollector.h"
 #include "V8DataModel/Lighting.h"
 #include "V8DataModel/GuiRoot.h"
 #include "Gui/GuiEvent.h"
@@ -554,7 +555,53 @@ namespace RBX {
 	// STUB: STUDIO 0x00762730
 	void DataModel::renderPass2d(Adorn* adorn, IMetric* graphicsMetric)
 	{
-		STUB(0x00645770);
+		RBXASSERT(isInitialized);
+		if (!isInitialized || !adorn || !graphicsMetric)
+			return;
+
+		tempMetric = graphicsMetric;
+		static_cast<IAdornable*>(workspace.get())->render2d(adorn);
+		// 2013 then draws the player's gui, the core gui, the message box and the gui root (0x00761f60, 0x00795250, 0x00762440, 0x0074ebc0).
+		renderMouse(adorn);
+		tempMetric = NULL;
+	}
+
+	// 2013 compares the depth calculateDepth left in each item (STUDIO 0x0074d950).
+	struct IsDeeper
+	{
+		const Camera* camera;
+		explicit IsDeeper(const Camera* camera) : camera(camera) {}
+		bool operator()(const IAdornable* a, const IAdornable* b) const
+		{
+			return camera->dot(a->render3dSortedPosition()) > camera->dot(b->render3dSortedPosition());
+		}
+	};
+
+
+	// STUB: STUDIO 0x00767690
+	void DataModel::renderPass3dAdorn(Adorn* adorn)
+	{
+		RBXASSERT(isInitialized);
+		if (!isInitialized)
+			return;
+
+		++drawId;
+		if (!adorn)
+		{
+			RBXASSERT(0);
+			return;
+		}
+
+		static_cast<IAdornable*>(workspace.get())->render3dAdorn(adorn);
+
+		std::vector<IAdornable*> sortedAdorn;
+		workspace->getAdornableCollector()->append3dSortedAdornItems(sortedAdorn, workspace->getConstCamera());
+		std::sort(sortedAdorn.begin(), sortedAdorn.end(), IsDeeper(workspace->getConstCamera()));
+		for (size_t i = 0; i < sortedAdorn.size(); ++i)
+			sortedAdorn[i]->render3dSortedAdorn(adorn);
+
+		if (MouseCommand* command = workspace->getCurrentMouseCommand())
+			command->render3dAdorn(adorn);
 	}
 
 	// STUB: PLAYER 0x0064ae00
@@ -2314,13 +2361,17 @@ workspace->setAndLockParent(this);
 	}
 	}
 
+	// Off until ScriptContext can run a script: the start script (game/studio.ashx) crashes in the Lua VM.
+	static volatile bool s_runCoreScripts = false;
+
 	/* mac: 0x2D617A — build the in-game GUI, then load core scripts. */
 	// FUNCTION: PLAYER 0x006400f0
 	// FUNCTION: STUDIO 0x0075d980
 	void DataModel::startCoreScripts(Adorn* adorn, bool buildInGameGui)
 	{
 		guiBuilder.buildGui(adorn, workspace.get(), buildInGameGui);
-		loadCoreScripts();
+		if (s_runCoreScripts)
+			loadCoreScripts();
 	}
 
 	/* mac: 0x2E2906 — first call sets +3108 and fires the loaded signal. */

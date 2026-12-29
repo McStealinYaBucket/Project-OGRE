@@ -160,6 +160,7 @@ Camera::Camera()
 	, tiltSpeed(0.0f)
 	, cameraPanMode(CAMERAPANMODE_CLASSIC)
 	, imagePlaneDepth(1.0f / (2.0f * tanf(defaultFieldOfView * 0.5f)))
+	, currentCameraHistoryPosition(-1)
 	, lastHistoryPushTime(0.0)
 {
 	setName("Camera");
