@@ -178,10 +178,7 @@ void RBX::GlueJoint::setFacePoint(int,G3D::Vector3 const&)
 	STUB(0x7f25001a);
 }
 
-void RBX::UserInputBase::getNavKeys(RBX::NavKeys&,bool)const
-{
-	STUB(0x7f25001b);
-}
+
 
 G3D::Vector2 RBX::GuiService::getScreenResolution()
 {
@@ -545,11 +542,7 @@ RBX::RunDragger::SnapInfo RBX::RunDragger::bestProximatePart(G3D::Array<RBX::Pri
 	return RBX::RunDragger::SnapInfo();
 }
 
-bool RBX::UserInputService::isKeyDown(RBX::KeyCode)
-{
-	STUB(0x7f25005f);
-	return bool();
-}
+
 
 RBX::SystemAddress RBX::Network::Players::findLocalSimulatorAddress(RBX::Instance const*)
 {

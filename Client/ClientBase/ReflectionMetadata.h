@@ -123,6 +123,22 @@ namespace RBX
 				static BoundProp<int> prop_ExplorerImageIndex;
 				static BoundProp<std::string> prop_PreferredParent;
 
+				// An unspecified order or image is the enclosing class entry's (STUDIO 0x004e4bf0).
+				int getExplorerOrder() const
+				{
+					if (explorerOrder != 0)
+						return explorerOrder;
+					const Class* outer = dynamic_cast<const Class*>(getParent());
+					return outer ? outer->getExplorerOrder() : 0;
+				}
+				int getExplorerImageIndex() const
+				{
+					if (explorerImageIndex != 0)
+						return explorerImageIndex;
+					const Class* outer = dynamic_cast<const Class*>(getParent());
+					return outer ? outer->getExplorerImageIndex() : 0;
+				}
+
 				// PLAYER 0x00402e20 (out of line in the shell).
 				Class() : explorerOrder(-1), explorerImageIndex(0), preferredParent("") {}
 			};

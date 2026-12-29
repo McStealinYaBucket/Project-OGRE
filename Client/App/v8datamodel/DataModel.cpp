@@ -540,8 +540,15 @@ namespace RBX {
 	// STUB: STUDIO 0x0074eda0
 	GuiResponse DataModel::processCameraCommands(const GuiEvent& event)
 	{
-		STUB(0x0062f010);
-		return GuiResponse();
+		Verb* verb = NULL;
+		if (event.eventType == UIEvent::MOUSE_WHEEL_FORWARD)
+			verb = workspace->getVerb("CameraZoomIn");
+		else if (event.eventType == UIEvent::MOUSE_WHEEL_BACKWARD)
+			verb = workspace->getVerb("CameraZoomOut");
+
+		if (verb && verb->isEnabled())
+			verb->doIt(this);
+		return GuiResponse::notSunk();
 	}
 
 	// STUB: PLAYER 0x00640970
@@ -608,8 +615,40 @@ namespace RBX {
 	// STUB: STUDIO 0x007679f0
 	bool DataModel::processEvent(const UIEvent& event)
 	{
-		STUB(0x0064ae00);
-		return false;
+		RBXASSERT(event.eventType != UIEvent::NO_EVENT);
+		if (!isInitialized)
+			return false;
+
+		if (event.eventType == UIEvent::MOUSE_RIGHT_BUTTON_UP)
+			workspace->cancelRightMousePan();
+
+		// Partial: 2013 first offers the event to the gui hooks, gui root, core gui, backpack, player hud and player gui.
+		GuiEvent guiEvent;
+		guiEvent.eventType = event.eventType;
+		guiEvent.mouseX = event.mousePosition.x;
+		guiEvent.mouseY = event.mousePosition.y;
+		guiEvent.canvasX = event.windowSize.x;
+		guiEvent.canvasY = event.windowSize.y;
+
+		mouseOverGui = false;
+		GuiResponse response = processAccelerators(guiEvent);
+		if (!response.wasSunk())
+			response = processCameraCommands(guiEvent);
+		if (!response.wasSunk())
+			response = workspace->process(event);
+		return response.wasSunk() || mouseOverGui;
+	}
+
+	// STUB: STUDIO 0x0075be00
+	bool DataModel::processUiEvent(const UIEvent& event)
+	{
+		RBXASSERT(isInitialized);
+		if (!isInitialized)
+			return false;
+
+		const bool sunk = event.eventType != UIEvent::NO_EVENT && processEvent(event);
+		m_unk0xae0(event);
+		return sunk;
 	}
 
 	// STUB: PLAYER 0x0064fce0

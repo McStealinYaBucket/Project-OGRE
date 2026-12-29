@@ -24,6 +24,41 @@ namespace RBX {
 
 namespace RBX {
 
+	UserInputService::UserInputService()
+		: touchEnabled(false)
+		, keyboardEnabled(false)
+		, mouseEnabled(false)
+		, gamepadEnabled(false)
+		, modalEnabled(false)
+		, localCharacterClickToWalkEnabled(false)
+		, processToolCommandsSeparately(false)
+		, wrapMode(WRAP_AUTO)
+	{
+		setName("UserInputService");
+		resetKeyState();
+	}
+
+	UserInputService::WrapMode UserInputService::getMouseWrapMode() const
+	{
+		return static_cast<WrapMode>(wrapMode);
+	}
+
+	void UserInputService::setKeyState(KeyCode keyCode, ModCode m, char key, bool isDown)
+	{
+		if (keyCode >= 0 && keyCode < 0x200)
+			keyState[keyCode] = isDown;
+	}
+
+	bool UserInputService::isKeyDown(KeyCode keyCode)
+	{
+		return keyCode >= 0 && keyCode < 0x200 && keyState[keyCode];
+	}
+
+	void UserInputService::resetKeyState()
+	{
+		std::fill(keyState, keyState + 0x200, false);
+	}
+
 	// STUB: PLAYER 0x0069ff10
 	// STUB: STUDIO 0x0083c6d0
 	void UserInputService::setProcessToolCommandsSeparately(bool value)

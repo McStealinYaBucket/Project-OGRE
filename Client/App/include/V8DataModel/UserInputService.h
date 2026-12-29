@@ -35,7 +35,7 @@ namespace RBX {
 			DIRECTION_DOWN = 3,
 		};
 
-		UserInputService() {}
+		UserInputService();
 
 		/*override*/ void onStepped(const Stepped& event);	// STUDIO vftable+0x60
 
@@ -53,7 +53,10 @@ namespace RBX {
 		bool localCharacterClickToWalkEnabled;	// +0x7e
 		char unk_7f;
 		bool processToolCommandsSeparately;		// +0x80
-		char unk_81[0x21f];
+		char unk_81[0x17];
+		int wrapMode;							// +0x98 WrapMode (UserInput's message handler 0x00489140)
+		bool keyState[0x200];					// +0x9c by KeyCode (DataModel::processEvent reads the Ctrl keys at 0x1cd, 0x1ce)
+		char unk_29c[4];
 		rbx::signal<void (G3D::Vector2)> tapGestureEvent;	// +0x2a0
 		rbx::signal<void (float, float)> pinchGestureEvent;	// +0x2a4
 		rbx::signal<void (RBX::UserInputService::SwipeDirection)> swipeGestureEvent;	// +0x2a8
@@ -171,9 +174,7 @@ namespace RBX {
 		void fireRotationEvent(const RBX::Vector3& newRotation, const RBX::Vector4& quaternion);
 		void fireGravityEvent(const RBX::Vector3& newGravity);
 		void onRenderStep();
-		void setMouseWrapMode(WrapMode set) {
-	STUB(0x7d00006d);
-}
+		void setMouseWrapMode(WrapMode set) { wrapMode = set; }
 		WrapMode getMouseWrapMode() const;
 		shared_ptr<InputObject> getCurrentMousePosition() const {
 	STUB(0x7d00006c);

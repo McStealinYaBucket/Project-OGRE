@@ -601,6 +601,7 @@ public:
 		void setRenderGuisActive(bool value) {
 	STUB(0x7d00002d);
 }
+		bool processUiEvent(const UIEvent& event);		// STUDIO 0x0075be00
 		static void setLoaderFunction(boost::function<void(RBX::DataModel*)> loader) { loaderFunc = loader; }
 		bool getSharedSuppressNavKeys() const {
 	STUB(0x7d00002c);

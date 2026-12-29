@@ -24,6 +24,7 @@ LOGGROUP(MegaClusterInit)
 #include "rbx/TaskScheduler.Job.h"
 #include "V8DataModel/PlayerGui.h"
 #include "V8DataModel/UserInputService.h"
+#include "Util/NavKeys.h"
 #include "Tool/NullTool.h"
 #include "V8DataModel/Accoutrement.h"
 #include "V8DataModel/ToolsSurface.h"
@@ -391,8 +392,27 @@ void Workspace::onHeartbeat(const Heartbeat& heartbeat)
 
 	if (MouseCommand* command = getCurrentMouseCommand())
 	{
-		if (idleMouseEvent.eventType == UIEvent::MOUSE_MOVE)
+		if (idleMouseEvent.eventType == UIEvent::MOUSE_IDLE)
 			command->onMouseIdle(idleMouseEvent);
+	}
+
+	// Without a character, the keys fly the camera
+	if (Network::Players::findConstLocalCharacter(this))
+		return;
+	ControllerService* controllerService = ServiceProvider::find<ControllerService>(this);
+	const UserInputBase* hardwareDevice = controllerService ? controllerService->getHardwareDevice() : NULL;
+	if (!hardwareDevice)
+		return;
+
+	NavKeys navKeys;
+	hardwareDevice->getNavKeys(navKeys, false);
+	if (navKeys.navKeyDown())
+		getCamera()->doFly(navKeys, flySteps++);
+	else
+	{
+		if (flySteps > 0)
+			getCamera()->pushCameraHistoryStack();
+		flySteps = 0;
 	}
 }
 
@@ -1190,8 +1210,76 @@ GuiResponse Workspace::handleSurfaceGui(const UIEvent& uiEvent)
 // STUB: STUDIO 0x00830d60
 GuiResponse Workspace::process(const UIEvent& uiEvent)
 {
-	STUB(0x7d000062);
-	return GuiResponse();
+	RBXASSERT(currentCommand.get() != NULL);
+	shared_ptr<MouseCommand> command = currentCommand;
+	if (!command)
+		return GuiResponse::notSunk();
+
+	if (uiEvent.isMouseEvent())
+	{
+		// Repeated on the heartbeat as an idle event
+		idleMouseEvent = uiEvent;
+		idleMouseEvent.eventType = UIEvent::MOUSE_IDLE;
+	}
+
+	switch (uiEvent.eventType)
+	{
+	case UIEvent::NO_EVENT:
+		cancelRightMousePan();
+		break;
+	case UIEvent::KEY_DOWN:
+		command->onPeekKeyDown(uiEvent);
+		if (!command->captured())
+			return GuiResponse::notSunk();
+		setMouseCommand(command->onKeyDown(uiEvent));
+		break;
+	case UIEvent::KEY_UP:
+		command->onPeekKeyUp(uiEvent);
+		if (!command->captured())
+			return GuiResponse::notSunk();
+		setMouseCommand(command->onKeyUp(uiEvent));
+		break;
+	case UIEvent::MOUSE_RIGHT_BUTTON_DOWN:
+		setRightMousePan();
+		if (!command->captured())
+			setMouseCommand(command->onRightMouseDown(uiEvent));
+		break;
+	case UIEvent::MOUSE_RIGHT_BUTTON_UP:
+		cancelRightMousePan();
+		if (Camera* camera = getCamera())
+			camera->pushCameraHistoryStack();
+		setMouseCommand(command->onRightMouseUp(uiEvent));
+		break;
+	case UIEvent::MOUSE_LEFT_BUTTON_DOWN:
+		leftMouseDown = true;
+		if (!command->captured())
+			setMouseCommand(command->onMouseDown(uiEvent));
+		break;
+	case UIEvent::MOUSE_LEFT_BUTTON_UP:
+		leftMouseDown = false;
+		setMouseCommand(command->onMouseUp(uiEvent));
+		break;
+	case UIEvent::MOUSE_WHEEL_FORWARD:
+		command->onMouseWheelForward(uiEvent);
+		break;
+	case UIEvent::MOUSE_WHEEL_BACKWARD:
+		command->onMouseWheelBackward(uiEvent);
+		break;
+	case UIEvent::MOUSE_MOVE:
+		if (command->captured())
+			command->onMouseMove(uiEvent);
+		else
+			command->onMouseHover(uiEvent);
+		break;
+	case UIEvent::MOUSE_DELTA:
+		if (command->captured())
+			command->onMouseDelta(uiEvent);
+		break;
+	default:
+		return GuiResponse::notSunk();
+	}
+
+	return command->captured() ? GuiResponse::sunkWithTarget(this) : GuiResponse::sunk();
 }
 
 

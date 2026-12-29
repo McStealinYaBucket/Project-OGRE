@@ -21,6 +21,9 @@ LOGGROUP(UserInputProfile)
 
 // Roblox Studio Headers
 #include "RobloxView.h"
+#include "v8datamodel/DataModel.h"
+#include "v8datamodel/RunService.h"
+#include "Util/UIEvent.h"
 #include "UpdateUIManager.h"
 #include "UserInputUtil.h"
 #include "RobloxMainWindow.h"
@@ -49,17 +52,137 @@ UserInput::UserInput(RobloxView *wnd, shared_ptr<RBX::DataModel> dataModel)
 	setDataModel(dataModel);
 }
 
-// Unwritten: it also makes the input job. dataModel stays null until then, because UserInputService's key and
-// wrap mode methods have no definition and every path to them finds the service through dataModel.
+// Drains the messages the window posts (2013: UserInputJob, vftable STUDIO 0x00d19ad0).
+class UserInput::InputJob : public RBX::SleepingJob
+{
+	struct Message
+	{
+		int eventType;
+		unsigned int wParam;
+		unsigned int lParam;
+	};
+
+	UserInput* userInput;
+	boost::mutex mutex;
+	std::vector<Message> queue;
+
+public:
+	InputJob(UserInput* userInput, const shared_ptr<RBX::DataModel>& dataModel)
+		: RBX::SleepingJob("UserInput", RBX::DataModelJob::Write, false, dataModel, RBX::Time::Interval(0.003), 60)
+		, userInput(userInput)
+	{
+	}
+
+	void push(int eventType, unsigned int wParam, unsigned int lParam)
+	{
+		{
+			boost::mutex::scoped_lock lock(mutex);
+			const Message message = { eventType, wParam, lParam };
+			queue.push_back(message);
+		}
+		wake();
+	}
+
+	virtual RBX::TaskScheduler::StepResult stepDataModelJob(const Stats&)
+	{
+		sleep();
+
+		std::vector<Message> messages;
+		{
+			boost::mutex::scoped_lock lock(mutex);
+			messages.swap(queue);
+		}
+
+		RBX::DataModel::scoped_write_request request(userInput->dataModel.get());
+		for (size_t i = 0; i < messages.size(); ++i)
+			userInput->processUserInputMessage(messages[i].eventType, messages[i].wParam, messages[i].lParam);
+		return RBX::TaskScheduler::Stepped;
+	}
+};
+
 // STUB: STUDIO 0x00488d70
 void UserInput::setDataModel(shared_ptr<RBX::DataModel>  dataModel)
 {
-	STUB(0x00488d70);
+	this->dataModel = dataModel;
+	runService = shared_from(RBX::ServiceProvider::create<RBX::RunService>(dataModel.get()));
+	inputJob.reset(new InputJob(this, dataModel));
+	RBX::TaskScheduler::singleton().add(inputJob);
 }
 
+// STUB: STUDIO 0x00488f10
 UserInput::~UserInput()
 {
-	STUB(0x7d000096);
+	RBX::TaskScheduler::singleton().removeBlocking(inputJob);
+	runService.reset();
+	inputJob.reset();
+}
+
+void UserInput::sendMouseEvent(int eventType, const G3D::Vector2& position)
+{
+	const RBX::UIEvent event(static_cast<RBX::UIEvent::EventType>(eventType), G3D::Vector2int16((G3D::int16) position.x, (G3D::int16) position.y), getWindowSize());
+	dataModel->processUiEvent(event);
+}
+
+// Partial: 2013 (STUDIO 0x00489140) also moves the cursor back to its place while the camera pans, and wraps it for the mouse lock modes.
+void UserInput::processUserInputMessage(int eventType, unsigned int wParam, unsigned int lParam)
+{
+	const G3D::Vector2 position((short) (wParam & 0xffff), (short) (wParam >> 16));
+
+	switch (eventType)
+	{
+	case RobloxView::KeyDown:
+	case RobloxView::KeyUp:
+		{
+			const bool isDown = eventType == RobloxView::KeyDown;
+			const RBX::KeyCode key = static_cast<RBX::KeyCode>(lParam);
+			setKeyState(key, static_cast<RBX::ModCode>(wParam), 0, isDown);
+
+			RBX::UIEvent event;
+			event.eventType = isDown ? RBX::UIEvent::KEY_DOWN : RBX::UIEvent::KEY_UP;
+			event.windowSize = getWindowSize();
+			event.key = key;
+			event.mod = static_cast<RBX::ModCode>(wParam);
+			event.modifiedKey = 0;
+			dataModel->processUiEvent(event);
+		}
+		break;
+	case RobloxView::MouseLeftDown:
+		isMouseCaptured = leftMouseButtonDown = true;
+		wrapMousePosition = position - getWindowRect().center();
+		sendMouseEvent(eventType, position);
+		break;
+	case RobloxView::MouseLeftUp:
+		isMouseCaptured = leftMouseButtonDown = false;
+		wrapMousePosition = position - getWindowRect().center();
+		sendMouseEvent(eventType, position);
+		break;
+	case RobloxView::MouseRightDown:
+		rightMouseDown = true;
+		wrapMousePosition = position - getWindowRect().center();
+		sendMouseEvent(eventType, position);
+		break;
+	case RobloxView::MouseRightUp:
+		rightMouseDown = false;
+		wrapMousePosition = position - getWindowRect().center();
+		sendMouseEvent(eventType, position);
+		break;
+	case RobloxView::MouseMove:	// position is how far it moved
+		if (rightMouseDown)
+		{
+			if (position != G3D::Vector2::zero())
+				dataModel->getWorkspace()->onWrapMouse(position);
+		}
+		else
+		{
+			wrapMousePosition += position;
+			sendMouseEvent(RBX::UIEvent::MOUSE_MOVE, getGameCursorPositionInternal());
+		}
+		break;
+	case RBX::UIEvent::MOUSE_WHEEL_FORWARD:
+	case RBX::UIEvent::MOUSE_WHEEL_BACKWARD:
+		sendMouseEvent(eventType, position);
+		break;
+	}
 }
 
 //- void UserInput::mouseEventWasProcessed(bool datamodelSunkEvent, void* nativeEventObject, const UIEvent& uiEvent)
@@ -188,11 +311,10 @@ void UserInput::onMouseLeave()
 	}
 }
 
-// Partial: the 2013 input job that drains these messages into DataModel::processUiEvent is not written.
 // STUB: STUDIO 0x004890b0
 void UserInput::PostUserInputMessage(int eventType, unsigned int wParam, unsigned int lParam)
 {
-	STUB(0x004890b0);
+	inputJob->push(eventType, wParam, lParam);
 }
 
 G3D::Vector2 UserInput::getWindowsCursorPositionInternal()

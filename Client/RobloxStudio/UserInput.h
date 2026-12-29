@@ -69,6 +69,8 @@ class UserInput
 {
 private:
 	int debugI;
+	class InputJob;
+	boost::shared_ptr<InputJob> inputJob;		// 0x3c
 
 	mutable RobloxCriticalSection diSection;
 
@@ -139,6 +141,10 @@ private:
 	//- void mouseEventWasProcessed(bool datamodelSunkEvent, void* nativeEventObject, const UIEvent& uiEvent);
 
 	void renderStepped();
+
+	// Called by the input job, which holds the data model
+	void processUserInputMessage(int eventType, unsigned int wParam, unsigned int lParam);
+	void sendMouseEvent(int eventType, const G3D::Vector2& position);
 
 public:
 	shared_ptr<RBX::DataModel> dataModel;

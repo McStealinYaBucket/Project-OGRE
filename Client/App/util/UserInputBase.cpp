@@ -5,6 +5,7 @@
 #include "stdafx.h"
 
 #include "Util/UserInputBase.h"
+#include "Util/NavKeys.h"
 #include "decomp.h"
 
 namespace RBX {
@@ -37,6 +38,27 @@ namespace RBX {
 			return true;
 		}
 		return false;
+	}
+
+	// STUB: STUDIO 0x0082a2c0
+	void UserInputBase::getNavKeys(NavKeys& navKeys, bool shouldSuppressNavKeys) const
+	{
+		if (shouldSuppressNavKeys)
+			return;
+
+		navKeys.forward_arrow = keyDown(SDLK_UP);
+		navKeys.backward_arrow = keyDown(SDLK_DOWN);
+		navKeys.left_arrow = keyDown(SDLK_LEFT);
+		navKeys.right_arrow = keyDown(SDLK_RIGHT);
+		navKeys.strafe_right_e = keyDown(SDLK_e);
+		navKeys.strafe_left_q = keyDown(SDLK_q);
+		navKeys.forward_asdw = keyDown(SDLK_w);
+		navKeys.backward_asdw = keyDown(SDLK_s);
+		navKeys.left_asdw = keyDown(SDLK_a);
+		navKeys.right_asdw = keyDown(SDLK_d);
+		navKeys.space = keyDown(SDLK_SPACE);
+		navKeys.backspace = keyDown(SDLK_BACKSPACE);
+		navKeys.shift = keyDown(SDLK_LSHIFT) || keyDown(SDLK_RSHIFT);
 	}
 
 	// FUNCTION: PLAYER 0x0072af80

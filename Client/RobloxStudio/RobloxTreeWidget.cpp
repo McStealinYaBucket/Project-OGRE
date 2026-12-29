@@ -7,6 +7,7 @@
 #include "stdafx.h"
 #include "decomp.h"
 #include "RobloxTreeWidget.h"
+#include "ReflectionMetadata.h"
 
 // Qt Headers
 #include <QApplication>
@@ -439,7 +440,6 @@ RobloxTreeWidgetItem::RobloxTreeWidgetItem(int index, RobloxTreeWidgetItem *pPar
 
 RobloxTreeWidgetItem::~RobloxTreeWidgetItem()
 {
-	STUB(0x7d000072);
 }
 
 void RobloxTreeWidgetItem::setData(int column, int role, const QVariant & value)
@@ -845,22 +845,30 @@ int RobloxTreeWidgetItem::getIndexToInsertAt(shared_ptr<RBX::Instance> pInstance
 	return nearestIndex;
 }
 
+// The class's entry in ReflectionMetadata.xml, or its nearest base's.
+static RBX::Reflection::Metadata::Class* getClassMetadata(const shared_ptr<RBX::Instance>& pInstance)
+{
+	boost::shared_ptr<RBX::Reflection::Metadata::Reflection> reflection = RBX::Reflection::Metadata::Reflection::singleton();
+	return reflection && pInstance ? reflection->get(pInstance->getDescriptor(), true) : NULL;
+}
+
+// STUB: STUDIO 0x004ef390
 bool RobloxTreeWidgetItem::isExplorerItem(const shared_ptr<RBX::Instance>& pInstance)
 {
-	STUB(0x7d00006f);
-	return bool();
+	RBX::Reflection::Metadata::Class* metadata = getClassMetadata(pInstance);
+	return metadata && metadata->getExplorerOrder() >= 0;
 }
 
 int RobloxTreeWidgetItem::getImageIndex(const shared_ptr<RBX::Instance>& pInstance)
 {
-	STUB(0x7d00006e);
-	return int();
+	RBX::Reflection::Metadata::Class* metadata = getClassMetadata(pInstance);
+	return metadata ? metadata->getExplorerImageIndex() : 0;
 }
 
 int RobloxTreeWidgetItem::getItemType(const shared_ptr<RBX::Instance>& pInstance)
 {
-	STUB(0x7d00006d);
-	return int();
+	RBX::Reflection::Metadata::Class* metadata = getClassMetadata(pInstance);
+	return metadata ? metadata->getExplorerOrder() : 0;
 }
 
 RobloxTreeWidget::RobloxTreeWidget(boost::shared_ptr<RBX::DataModel> pDataModel)
@@ -1680,7 +1688,9 @@ void RobloxTreeWidget::onItemDoubleClicked(QTreeWidgetItem *pWidgetItem, int)
 
 void RobloxTreeWidget::addToUpdateList(RobloxTreeWidgetItem *pTreeWidgetItem)
 {
-	STUB(0x7d0000eb);
+	QMutexLocker lock(treeWidgetMutex());
+	m_itemsToUpdate.insert(pTreeWidgetItem);
+	requestUpdate();
 }
 
 void RobloxTreeWidget::removeFromUpdateList(RobloxTreeWidgetItem *pTreeWidgetItem)
@@ -1710,7 +1720,6 @@ void RobloxTreeWidget::requestViewportUpdate()
 
 void RobloxTreeWidget::updateSelectionState(RBX::Instance *pInstance)
 {
-	STUB(0x7d00006b);
 }
 
 bool RobloxTreeWidget::event(QEvent* evt)
