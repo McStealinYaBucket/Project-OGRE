@@ -7,6 +7,7 @@
      (batch756 disasm + batch763:125-217 disasm). */
 
 #include "stdafx.h"
+#include "V8DataModel/ContentIdProperty.h"
 
 #include "V8DataModel/BaseScript.h"
 #include "V8DataModel/IScriptFilter.h"

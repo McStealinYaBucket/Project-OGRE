@@ -15,7 +15,7 @@ namespace RBX {
 	{
 	private:
 		typedef DescribedCreatable<Animation, Instance, sAnimation> Super;
-		ContentId assetId;
+		AnimationId assetId;
 	public:
 		Animation();
 
@@ -23,7 +23,8 @@ namespace RBX {
 
 		shared_ptr<const KeyframeSequence> getKeyframeSequence(const Instance* context) const;
 
-		ContentId getAssetId() const { return assetId; }
+		AnimationId getAssetId() const { return assetId; }
+		void setAssetId(AnimationId value);
 
 		bool isEmbeddedAsset() const;
 

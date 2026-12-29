@@ -1,5 +1,6 @@
 /* CharacterMesh.cpp -- October 2013. Starts from the March 2016 source; 2013 bytes decide what stays (wave 25). */
 #include "stdafx.h"
+#include "V8DataModel/ContentIdProperty.h"
 
 #include "V8DataModel/CharacterMesh.h"
 #include "Humanoid/Humanoid.h"

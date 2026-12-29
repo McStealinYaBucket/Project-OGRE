@@ -1,6 +1,7 @@
 /* App/v8datamodel/ImageLabel.cpp -- October 2013. No 2013 assert names this file; the 2016 path. */
 
 #include "stdafx.h"
+#include "V8DataModel/ContentIdProperty.h"
 #include "decomp.h"
 
 #include "V8DataModel/ImageLabel.h"

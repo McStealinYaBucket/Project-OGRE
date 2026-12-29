@@ -11,6 +11,7 @@ LOGGROUP(Asserts)
    Queued: Parent +476-guard audit.
    Original file: Client/App/script/LuaInstanceBridge.cpp. */
 #include "stdafx.h"
+#include "V8DataModel/ContentIdProperty.h"
 #include "script/LuaInstanceBridge.h"
 #include "script/LuaSignal.h"
 #include "script/LuaEnum.h"
@@ -739,20 +740,33 @@ namespace RBX { namespace Lua {
 					prop)->set(described, *value);
 				return;
 			}
-			// DELTA (Id-type arms): SoundId/MeshId/AnimationId are
-			// undeclared in-tree, so their dynamic_casts are unwritable;
-			// the TextureId arm (== ContentId, which exists) is ported
-			// below. All four set from a Lua string via ContentId.
+			if (const Reflection::TypedPropertyDescriptor<ContentId>* idProp =
+				dynamic_cast<const Reflection::TypedPropertyDescriptor<ContentId>*>(prop))
 			{
-				const Reflection::TypedPropertyDescriptor<TextureId>* idProp =
-					dynamic_cast<const Reflection::TypedPropertyDescriptor<TextureId>*>(prop);
-				if (idProp != NULL)
-				{
-					checkValueTypeForSet<TextureId>(prop);
-					idProp->set(described, TextureId(
-						throwable_lua_tostring(L, 3)));
-					return;
-				}
+				checkValueTypeForSet<ContentId>(prop);
+				idProp->set(described, ContentId(throwable_lua_tostring(L, 3)));
+				return;
+			}
+			if (const Reflection::TypedPropertyDescriptor<TextureId>* idProp =
+				dynamic_cast<const Reflection::TypedPropertyDescriptor<TextureId>*>(prop))
+			{
+				checkValueTypeForSet<ContentId>(prop);
+				idProp->set(described, TextureId(throwable_lua_tostring(L, 3)));
+				return;
+			}
+			if (const Reflection::TypedPropertyDescriptor<MeshId>* idProp =
+				dynamic_cast<const Reflection::TypedPropertyDescriptor<MeshId>*>(prop))
+			{
+				checkValueTypeForSet<ContentId>(prop);
+				idProp->set(described, MeshId(throwable_lua_tostring(L, 3)));
+				return;
+			}
+			if (const Reflection::TypedPropertyDescriptor<AnimationId>* idProp =
+				dynamic_cast<const Reflection::TypedPropertyDescriptor<AnimationId>*>(prop))
+			{
+				checkValueTypeForSet<ContentId>(prop);
+				idProp->set(described, AnimationId(throwable_lua_tostring(L, 3)));
+				return;
 			}
 			{
 				const Reflection::EnumPropertyDescriptor* enumProp =

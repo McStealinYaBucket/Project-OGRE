@@ -75,15 +75,34 @@ namespace RBX
 
 	std::size_t hash_value(const ContentId& id);
 
-	// GuiImageButton::setImage 0x3F4F90 takes RBX::TextureId but operates on
-	// it with ContentId ops (operator!= + assign + Name* copy at +4) --
-	// layout-identical ({string, Name*}), so TextureId aliases ContentId.
-	// Offset-0 corroboration (ChatOutput arc, Oct 2013 client): the four
-	// bubble factories call __ZN3RBX9ContentIdC2ERKSs on the SAME temp
-	// (0x5C1192/0x5C1707/0x5C1C01/0x5C1DDB) they then push to the
-	// vtable+0xC4 slot (ImageLabel::setImage(TextureId) 0x3F6A4A), and no
-	// out-of-line TextureId ctors exist in the symbol table.
-	typedef ContentId TextureId;
-	typedef ContentId MeshId;
+	// 2013 RTTI has each of these as a class of its own (.?AVTextureId@RBX@@ ...), laid out as the ContentId it is.
+	// Properties are typed by them; a Variant holds the plain ContentId (V8DataModel/ContentIdProperty.h).
+	class TextureId : public ContentId
+	{
+	public:
+		TextureId() {}
+		TextureId(const ContentId& id) : ContentId(id) {}
+		explicit TextureId(const char* id) : ContentId(id) {}
+		explicit TextureId(const std::string& id) : ContentId(id) {}
+	};
+
+	class MeshId : public ContentId
+	{
+	public:
+		MeshId() {}
+		MeshId(const ContentId& id) : ContentId(id) {}
+		explicit MeshId(const char* id) : ContentId(id) {}
+		explicit MeshId(const std::string& id) : ContentId(id) {}
+	};
+
+	class AnimationId : public ContentId
+	{
+	public:
+		AnimationId() {}
+		AnimationId(const ContentId& id) : ContentId(id) {}
+		explicit AnimationId(const char* id) : ContentId(id) {}
+		explicit AnimationId(const std::string& id) : ContentId(id) {}
+	};
+
 
 }// namespace
