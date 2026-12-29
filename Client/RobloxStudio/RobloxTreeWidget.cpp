@@ -1602,6 +1602,7 @@ void RobloxTreeWidget::onItemSelectionChanged()
 	}
 
 	RBX::ScopedAssign<bool> ignoreSelectionEvent(m_bIgnoreInstanceSelectionChanged, true);
+	{
 	RBX::DataModel::LegacyLock lock(m_pDataModel, RBX::DataModelJob::Write);
 
 	QList<QTreeWidgetItem *> selectedItems = this->selectedItems();
@@ -1626,6 +1627,8 @@ void RobloxTreeWidget::onItemSelectionChanged()
 		Q_EMIT(helpTopicChanged(className));
 	}
 	
+	} // actionState takes the Read lock, which would wait on this Write lock forever
+
 	//HACK: to get toolbars updated for object selection
 	UpdateUIManager::Instance().updateToolBars();
 }

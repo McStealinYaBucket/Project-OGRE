@@ -778,8 +778,39 @@ Primitive* ContactManager::getHit(	const RbxRay& worldRay,
                                     Vector3& surfaceNormal,
                                     PartMaterial& surfaceMaterial) const
 {
-	STUB(0x7d0001f6);
-	return 0;
+	// Partial: tests every primitive. 2013 walks the spatial hash along the ray (getFastHit, STUDIO 0x008d13f0) and cuts terrain cells.
+	const G3D::Array<Primitive*>& primitives = world->getPrimitives();
+	Primitive* best = NULL;
+	float bestDistance = worldRay.direction().squaredLength();
+
+	for (int i = 0; i < primitives.size(); ++i)
+	{
+		Primitive* primitive = primitives[i];
+		if (primitive->getGeometryType() == Geometry::GEOMETRY_MEGACLUSTER)
+			continue;
+		if (ignorePrim && std::find(ignorePrim->begin(), ignorePrim->end(), primitive) != ignorePrim->end())
+			continue;
+
+		HitTestFilter::Result result = filter ? filter->filterResult(primitive) : HitTestFilter::INCLUDE_PRIM;
+		if (result == HitTestFilter::IGNORE_PRIM)
+			continue;
+
+		Vector3 point, normal;
+		if (!primitive->hitTest(worldRay, point, normal))
+			continue;
+		const float distance = (point - worldRay.origin()).squaredLength();
+		if (distance < bestDistance)
+		{
+			bestDistance = distance;
+			best = result == HitTestFilter::STOP_TEST ? NULL : primitive;
+			hitPoint = point;
+			surfaceNormal = normal;
+		}
+	}
+
+	if (!best)
+		hitPoint = Vector3::zero();
+	return best;
 }
 
 // TODO: Refactor to user std::vector, begin/end iterators

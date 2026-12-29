@@ -134,10 +134,7 @@ void RBX::ScreenGui::render2dContext(RBX::Adorn*,RBX::Instance const*)
 	STUB(0x7f250010);
 }
 
-void RBX::Draw::selectionBox(RBX::Part const&,RBX::Adorn*,G3D::Color4 const&,float)
-{
-	STUB(0x7f250011);
-}
+
 
 bool RBX::HandleHitTest::hitTestHandleLocal(RBX::Extents const&,G3D::CoordinateFrame const&,RBX::HandleType,RBX::RbxRay const&,G3D::Vector3&,RBX::NormalId&,int)
 {
@@ -186,10 +183,7 @@ G3D::Vector2 RBX::GuiService::getScreenResolution()
 	return G3D::Vector2();
 }
 
-void RBX::Draw::selectionBox(RBX::Part const&,RBX::Adorn*,RBX::SelectState,float)
-{
-	STUB(0x7f25001d);
-}
+
 
 //- RBX::TextBox::TextBox()
 //- {
@@ -616,9 +610,6 @@ namespace RBX {
 #include "V8DataModel/Decal.h"
 #include "V8DataModel/TerrainRegion.h"
 #include "V8DataModel/JointInstance.h"
-bool RBX::Draw::m_showHoverOver = true;
-G3D::Color4 RBX::Draw::m_hoverOverColor(0.7f, 0.9f, 1.0f, 1.0f);
-G3D::Color4 RBX::Draw::m_selectColor(0.1f, 0.6f, 1.0f, 1.0f);
 RBX_REGISTER_CLASS(RBX::LegacyHopperService);
 RBX_REGISTER_CLASS(RBX::LocalWorkspace);
 RBX_REGISTER_CLASS(RBX::DecalTexture);
