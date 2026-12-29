@@ -52,7 +52,7 @@ namespace RBX {
 
 namespace RBX {
 
-	// STUB: PLAYER 0x007083d0
+	// FUNCTION: PLAYER 0x007083d0
 	// FUNCTION: STUDIO 0x007951b0
 	void BasePlayerGui::onDescendantAdded(Instance* instance)
 	{
@@ -61,7 +61,7 @@ namespace RBX {
 			adornableCollector->onRenderableDescendantAdded(iR);
 	}
 
-	// STUB: PLAYER 0x00708410
+	// FUNCTION: PLAYER 0x00708410
 	// FUNCTION: STUDIO 0x007951f0
 	void BasePlayerGui::onDescendantRemoving(const shared_ptr<Instance>& instance)
 	{
@@ -70,7 +70,7 @@ namespace RBX {
 		Super::onDescendantRemoving(instance);
 	}
 
-	// STUB: PLAYER 0x00708460
+	// FUNCTION: PLAYER 0x00708460
 	// FUNCTION: STUDIO 0x00795240
 	void BasePlayerGui::append3dSortedAdorn(std::vector<IAdornable*>& sortedAdorn, const Camera* camera) const
 	{

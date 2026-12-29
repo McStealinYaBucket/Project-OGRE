@@ -259,7 +259,7 @@ void BillboardGui::setActive(bool value)
 	STUB(0x7d000078);
 }
 
-	// STUB: PLAYER 0x0090e900
+	// FUNCTION: PLAYER 0x0090e900
 	// FUNCTION: STUDIO 0x00938d80
 	void BillboardGui::onAncestorChanged(const AncestorChanged& uiEvent)
 	{

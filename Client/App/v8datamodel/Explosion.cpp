@@ -81,7 +81,7 @@ float Explosion::blastMaxObjectRadius() const	{return blastRadius * 2.0f;}
 
 float Explosion::killMaxObjectRadius() const	{return blastRadius;}
 
-// STUB: PLAYER 0x00919240
+// FUNCTION: PLAYER 0x00919240
 // FUNCTION: STUDIO 0x007f2900
 void Explosion::setExplosionType(RBX::Explosion::ExplosionType value)
 {
@@ -92,7 +92,7 @@ void Explosion::setExplosionType(RBX::Explosion::ExplosionType value)
 	}
 }
 
-// STUB: PLAYER 0x00919270
+// FUNCTION: PLAYER 0x00919270
 // FUNCTION: STUDIO 0x007f2930
 void Explosion::setBlastRadius(float _blastRadius)
 {

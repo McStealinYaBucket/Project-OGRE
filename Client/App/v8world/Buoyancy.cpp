@@ -447,7 +447,7 @@ namespace RBX
 			connectors[0]->setSubMergeRatio( normalizedDepth * normalizedDepth * (3 - 2 * normalizedDepth) );
 		}
 	}
-	// STUB: PLAYER 0x0095ff20
+	// FUNCTION: PLAYER 0x0095ff20
 	// FUNCTION: STUDIO 0x00a242c0
 	RBX::Vector3 BuoyancyBallContact::getWaterVelocity( int )
 	{

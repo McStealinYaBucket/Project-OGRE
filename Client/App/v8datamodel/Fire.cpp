@@ -137,7 +137,7 @@ namespace RBX {
 //- }
 
 // STUB: PLAYER 0x004fa4a0
-// STUB: STUDIO 0x0058a590
+// FUNCTION: STUDIO 0x0058a590
 //- G3D::Color3 Fire::getSecondaryColor() const
 //- {
 //- STUB(0x7d000094);

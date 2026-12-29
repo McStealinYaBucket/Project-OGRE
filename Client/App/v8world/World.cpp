@@ -151,7 +151,7 @@ namespace RBX {
 			return 1.0f / usedSkip;
 	}
 
-	// STUB: PLAYER 0x0074ae30
+	// FUNCTION: PLAYER 0x0074ae30
 	// FUNCTION: STUDIO 0x0088b780
 	World::World()
 		: frmThrottle(1)
@@ -674,7 +674,7 @@ namespace RBX {
 	// FUNCTION: STUDIO 0x00887ca0
 	void AppendFallen(Primitive* p, G3D::Array<Primitive*>* fallen) { fallen->append(p); }
 
-	// STUB: PLAYER 0x00747ca0
+	// FUNCTION: PLAYER 0x00747ca0
 	// FUNCTION: STUDIO 0x008885f0
 	void World::computeFallen(G3D::Array<Primitive*>& fallen) const
 	{

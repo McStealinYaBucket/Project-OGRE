@@ -87,7 +87,7 @@ void Jumping::onComputeForceImpl()
 		}
 	}
 }
-// STUB: PLAYER 0x00995ef0
+// FUNCTION: PLAYER 0x00995ef0
 // FUNCTION: STUDIO 0x00a56720
 bool Jumping::findCeiling()
 {

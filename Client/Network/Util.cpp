@@ -7,7 +7,7 @@ namespace Network {
 
 // MSVC evaluates the arguments right to left: GetPort is called first (iOS calls GetBinaryAddress first).
 // FUNCTION: PLAYER 0x005c6c50
-// FUNCTION: STUDIO 0x0064c350
+// STUB: STUDIO 0x0064c350
 const RBX::SystemAddress RakNetToRbxAddress(const RakNet::SystemAddress& raknetAddress)
 {
 	return RBX::SystemAddress(raknetAddress.GetBinaryAddress(), raknetAddress.GetPort());

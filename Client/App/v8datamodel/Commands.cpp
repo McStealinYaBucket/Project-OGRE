@@ -1282,7 +1282,7 @@ namespace RBX {
 			throw std::runtime_error("Insufficient permissions");
 	}
 
-	// STUB: PLAYER 0x00856e60
+	// FUNCTION: PLAYER 0x00856e60
 	static void lockInstance(shared_ptr<Instance> instance)
 	{
 		PartInstance::setLocked(instance.get(), true);
@@ -1334,7 +1334,7 @@ namespace RBX {
 		dataModel->getWorkspace()->getCamera()->getCameraSubject()->onCameraWrapMouse();
 	}
 
-	// STUB: PLAYER 0x00856f20
+	// FUNCTION: PLAYER 0x00856f20
 	void UnlockAllVerb::doIt(IDataState* dataState)
 	{
 		requireEdit(dataModel);
@@ -1562,8 +1562,8 @@ namespace RBX {
 		STUB(0x008597a0);
 	}
 
-	// STUB: PLAYER 0x00859aa0
-	// STUB: STUDIO 0x007844d0
+	// FUNCTION: PLAYER 0x00859aa0
+	// FUNCTION: STUDIO 0x007844d0
 	SelectChildrenVerb::SelectChildrenVerb(DataModel* dataModel)
 		: EditSelectionVerb("SelectChildrenOfSelection", dataModel)
 	{

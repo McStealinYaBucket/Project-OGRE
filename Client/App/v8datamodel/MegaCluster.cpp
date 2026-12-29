@@ -261,7 +261,7 @@ MegaClusterInstance::~MegaClusterInstance()
     getPartPrimitive()->setGeometryType(Geometry::GEOMETRY_BLOCK);
 }
 
-// STUB: PLAYER 0x0075f390
+// FUNCTION: PLAYER 0x0075f390
 // FUNCTION: STUDIO 0x00861af0
 void MegaClusterInstance::setAnchored(bool value)
 {

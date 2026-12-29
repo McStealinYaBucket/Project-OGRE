@@ -106,7 +106,7 @@ void Toolbar::markDeleted() {
 	}
 	isDeleted = true;
 }
-// STUB: PLAYER 0x008a2f00
+// FUNCTION: PLAYER 0x008a2f00
 Plugin::Plugin()
 	: tool(false) {
 }
@@ -126,7 +126,7 @@ shared_ptr<Instance> Plugin::createToolbar(std::string name) {
 void Plugin::saveSelectedToRoblox() {
     pluginManager->getStudioHost()->uiAction("saveToRobloxAction");
 }
-// STUB: PLAYER 0x0089f680
+// FUNCTION: PLAYER 0x0089f680
 // FUNCTION: STUDIO 0x007f6040
 shared_ptr<Instance> Plugin::getMouseLua() {
 	return luaMouse;

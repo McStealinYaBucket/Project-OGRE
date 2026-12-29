@@ -171,7 +171,7 @@ bool QOgreWidget::eventFilter(QObject * watched, QEvent * evt)
 	return QWidget::eventFilter(watched, evt);
 }
 
-// STUB: STUDIO 0x004e5ab0
+// FUNCTION: STUDIO 0x004e5ab0
 bool QOgreWidget::event(QEvent * evt)
 {
 	if ((evt->type() != OGRE_VIEW_UPDATE) || !m_pRobloxView)
@@ -234,7 +234,7 @@ void QOgreWidget::focusOutEvent(QFocusEvent* focusEvent)
 		m_pRobloxView->resetKeyState();
 }
 
-// STUB: STUDIO 0x004e5c50
+// FUNCTION: STUDIO 0x004e5c50
 void QOgreWidget::resizeEvent(QResizeEvent *evt)
 {
 	if (!m_pRobloxView) 

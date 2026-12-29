@@ -18,7 +18,7 @@ Selection::Selection()
 	setName("Selection");
 	selectionChanged.connect(boost::bind(&Selection::propagateChangeSignalToLua, this, _1));
 }
-// FUNCTION: PLAYER 0x00869e20
+// STUB: PLAYER 0x00869e20
 // STUB: STUDIO 0x0079dc50
 Selection::~Selection()
 {
@@ -34,7 +34,7 @@ void Selection::connect(Instance* instance)
 	connections[instance] = instance->ancestryChangedSignal.connect(boost::bind(&Selection::onAncestryChanged, this, instance));
 }
 
-// FUNCTION: PLAYER 0x00868d20
+// STUB: PLAYER 0x00868d20
 // STUB: STUDIO 0x0079d1b0
 void Selection::disconnect(Instance* instance) {
 	// The map owns one ancestry connection per selected instance.
@@ -48,7 +48,7 @@ void Selection::disconnect(Instance* instance) {
 // FUNCTION: STUDIO 0x0079da30
 void Selection::propagateChangeSignalToLua(const RBX::SelectionChanged& event) { luaSelectionChanged(); }
 
-// FUNCTION: PLAYER 0x00869ff0
+// STUB: PLAYER 0x00869ff0
 // STUB: STUDIO 0x0079de20
 void Selection::toggleSelection(Instance* instance)
 {
@@ -70,7 +70,7 @@ void Selection::toggleSelection(Instance* instance)
 		raiseRemoved(shared);
 	}
 }
-// FUNCTION: PLAYER 0x0086a1d0
+// STUB: PLAYER 0x0086a1d0
 // STUB: STUDIO 0x0079e000
 void Selection::addToSelection(Instance* instance) {
 	RBXASSERT(!DataModel::get(this) || DataModel::get(this)->write_requested);
@@ -85,7 +85,7 @@ void Selection::addToSelection(Instance* instance) {
 		connect(shared.get());
 		raiseAdded(shared);
 	} }
-// FUNCTION: PLAYER 0x0086a3c0
+// STUB: PLAYER 0x0086a3c0
 // STUB: STUDIO 0x0079e1f0
 void Selection::clearSelection() {
 	RBXASSERT(!DataModel::get(this) || DataModel::get(this)->write_requested);
@@ -124,7 +124,7 @@ void Selection::raiseRemoved(shared_ptr<Instance> source)
 	selectionChanged(boost::cref(event));
 }
 
-// FUNCTION: PLAYER 0x0086a5c0
+// STUB: PLAYER 0x0086a5c0
 // STUB: STUDIO 0x0079e3f0
 void Selection::setSelection(Instance* instance)
 {
@@ -172,7 +172,7 @@ void Selection::setSelection(Instance* instance)
 // additional root-ancestor predicate.  These thirteen comment lines
 // also preserve the original removeFromSelection assert positions
 // at lines 178 and 179 without using #line directives.
-// FUNCTION: PLAYER 0x0086aa30
+// STUB: PLAYER 0x0086aa30
 // STUB: STUDIO 0x0079e860
 void Selection::removeFromSelection(Instance* instance)
 {

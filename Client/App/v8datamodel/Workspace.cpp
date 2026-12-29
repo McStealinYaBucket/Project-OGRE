@@ -161,7 +161,7 @@ ContactManager* Workspace::getContactManagerIfInWorkspace(Instance* context)
 	return NULL;
 }
 // FUNCTION: PLAYER 0x00712390
-// STUB: STUDIO 0x0082f1e0
+// FUNCTION: STUDIO 0x0082f1e0
 bool Workspace::contextInWorkspace(const Instance* context)
 {
 	const Workspace* workspace = findConstWorkspace(context);
@@ -416,7 +416,7 @@ void Workspace::onHeartbeat(const Heartbeat& heartbeat)
 	}
 }
 
-// STUB: PLAYER 0x0070d700
+// FUNCTION: PLAYER 0x0070d700
 // FUNCTION: STUDIO 0x0082acb0
 bool Workspace::askAddChild(const Instance* instance) const
 {
@@ -759,14 +759,14 @@ static void wrapper(shared_ptr<Instance> instance)
 }
 
 
-// STUB: PLAYER 0x00712bc0
+// FUNCTION: PLAYER 0x00712bc0
 // FUNCTION: STUDIO 0x0082fa10
 void Workspace::makeJoints(shared_ptr<const Instances> instances)
 {
 	std::for_each(instances->begin(), instances->end(), &wrapper<true>);
 }
 
-// STUB: PLAYER 0x00712c50
+// FUNCTION: PLAYER 0x00712c50
 // FUNCTION: STUDIO 0x0082faa0
 void Workspace::breakJoints(shared_ptr<const Instances> instances)
 {
@@ -1486,7 +1486,7 @@ boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<b
 	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
 }
 
-// FUNCTION: PLAYER 0x00716660
+// STUB: PLAYER 0x00716660
 // STUB: STUDIO 0x00833410
 //- bool Workspace::isRegion3Empty(RBX::Region3 arg1, boost::shared_ptr<RBX::Instance> arg2)
 //- {
@@ -1506,7 +1506,7 @@ boost::shared_ptr<const RBX::Reflection::Tuple> Workspace::findPartOnRay_2013(RB
 	return boost::shared_ptr<const RBX::Reflection::Tuple>();
 }
 
-// FUNCTION: PLAYER 0x00712410
+// STUB: PLAYER 0x00712410
 // STUB: STUDIO 0x0082f260
 boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Workspace::findPartsInRegion3WithIgnoreList(RBX::Region3 arg1, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg2, int arg3)
 {

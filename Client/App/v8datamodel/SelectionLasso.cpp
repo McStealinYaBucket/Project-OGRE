@@ -31,7 +31,7 @@ SelectionLasso::SelectionLasso(const char* name)
 {}
 
 
-// STUB: PLAYER 0x00938500
+// FUNCTION: PLAYER 0x00938500
 // STUB: STUDIO 0x00961a30
 void SelectionLasso::setHumanoid(Humanoid* value)
 {
@@ -74,7 +74,7 @@ SelectionPartLasso::SelectionPartLasso()
 	:DescribedCreatable<SelectionPartLasso, SelectionLasso, sSelectionPartLasso>(sSelectionPartLasso)
 {}
 
-// STUB: PLAYER 0x00938600
+// FUNCTION: PLAYER 0x00938600
 // FUNCTION: STUDIO 0x00961b30
 void SelectionPartLasso::setPart(PartInstance* value)
 {

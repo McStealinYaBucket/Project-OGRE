@@ -504,7 +504,7 @@ void Camera::tryZoomExtents(const Extents& extents)
 	Vector3 lookDir = (cameraCoord.translation - cameraFocus.translation).unit();
     setCameraCoordinateFrame(CoordinateFrame(cameraCoord.rotation,extents.center() + (lookDir * largestSize)));
 }
-// FUNCTION: PLAYER 0x006b8a40
+// STUB: PLAYER 0x006b8a40
 void Camera::zoomExtents(const ModelInstance* model, ZoomType zoomType)
 {
 	Extents extents = model->computeExtentsWorld();
@@ -790,7 +790,7 @@ void Camera::setCameraType(Camera::CameraType value)
 	if (cameraType != Camera::LOCKED_CAMERA)
 		roll = 0; // no rolling for most camera types for now
 }
-// STUB: PLAYER 0x006b9970
+// FUNCTION: PLAYER 0x006b9970
 // FUNCTION: STUDIO 0x006fcef0
 void Camera::setCameraSubject(Instance* newSubject)
 {
@@ -896,7 +896,7 @@ void Camera::setFieldOfViewDegrees(float value)
 	}
 }
 
-// STUB: PLAYER 0x006b4300
+// FUNCTION: PLAYER 0x006b4300
 // FUNCTION: STUDIO 0x006f7ab0
 float Camera::getRollSlow()
 {
@@ -1154,7 +1154,7 @@ bool Camera::tiltRadians(float tilt)
 
 
 
-// FUNCTION: PLAYER 0x006b54c0
+// STUB: PLAYER 0x006b54c0
 // STUB: STUDIO 0x006f8c40
 void Camera::panRadians(float angle)
 {
@@ -1180,7 +1180,7 @@ void Camera::setCameraPanMode(Camera::CameraPanMode mode)
 	cameraPanMode = mode;
 }
 
-// STUB: PLAYER 0x006b7a80
+// FUNCTION: PLAYER 0x006b7a80
 // FUNCTION: STUDIO 0x006fb0c0
 bool Camera::tiltUnits(int up)
 {
@@ -1538,7 +1538,7 @@ G3D::Vector3 Camera::project(const G3D::Vector3& worldPoint,
 	const float rhw = getImagePlaneDepth(rect) / -local.z;
 	return G3D::Vector3(rect.width() * 0.5f + local.x * rhw, rect.height() * 0.5f - local.y * rhw, rhw);
 }
-// FUNCTION: STUDIO 0x006f7e20
+// STUB: STUDIO 0x006f7e20
 RbxRay Camera::worldRay(float x, float y, const Rect2D& viewport) const
 {
 	const Vector3 origin = cameraCoord.translation;

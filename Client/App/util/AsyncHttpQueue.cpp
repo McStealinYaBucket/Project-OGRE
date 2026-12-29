@@ -152,7 +152,7 @@ static void checkContentUrl(std::string url)
 }
 
 // FUNCTION: PLAYER 0x0086bad0
-// FUNCTION: STUDIO 0x009b8db0
+// STUB: STUDIO 0x009b8db0
 void AsyncHttpQueue::setThreadPool(int count)
 {
 	if(!threadPool || (threadPool->getThreadCount() != count)){

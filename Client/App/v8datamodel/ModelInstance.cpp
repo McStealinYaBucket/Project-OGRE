@@ -192,7 +192,7 @@ void ModelInstance::dirtyAll() {
 bool ModelInstance::askSetParent(const Instance* instance) const {
 	return Instance::fastDynamicCast<ModelInstance>(instance)!=NULL;
 }
-// STUB: PLAYER 0x006d1bb0
+// FUNCTION: PLAYER 0x006d1bb0
 // FUNCTION: STUDIO 0x00817360
 void ModelInstance::onDescendantAdded(Instance* instance) {
 	Super::onDescendantAdded(instance);
@@ -331,7 +331,7 @@ bool ModelInstance::isSelectable3d()
     return !FFlag::StudioDE6194FixEnabled || getPrimaryPart() != NULL;
 }
 
-// STUB: PLAYER 0x006d2120
+// FUNCTION: PLAYER 0x006d2120
 // FUNCTION: STUDIO 0x008177e0
 // TODO: return closest part within the model?...
 bool ModelInstance::hitTestImpl(const class RBX::RbxRay& worldRay, Vector3& worldHitPoint)

@@ -639,12 +639,12 @@ void PartInstance::onBuoyancyChanged( bool value )
 bool PartInstance::isInContinousMotion() {
 	return false;	// 2013 reads a flag at +0xa9, which has no member yet
 }
-// STUB: PLAYER 0x006de360
+// FUNCTION: PLAYER 0x006de360
 // FUNCTION: STUDIO 0x007c08d0
 bool PartInstance::askSetParent(const Instance* instance) const {
 	return Instance::fastDynamicCast<ModelInstance>(instance)!=NULL;
 }
-// STUB: PLAYER 0x0071b970
+// FUNCTION: PLAYER 0x0071b970
 	// FUNCTION: STUDIO 0x007b8f90
 	PartInstance* PartInstance::fromPrimitive(Primitive* p) {
 		return p ? static_cast<PartInstance*>(p->getOwner()) : NULL;
@@ -1514,7 +1514,7 @@ void PartInstance::refreshPartSizeUi()
 {
 	STUB(0x7d0000fd);
 }
-// STUB: PLAYER 0x00720f50
+// FUNCTION: PLAYER 0x00720f50
 // FUNCTION: STUDIO 0x007bca70
 void PartInstance::setPartSizeUnjoined(const Vector3& uiSize)
 {
@@ -1927,7 +1927,7 @@ float PartInstance::getSpecificGravity() const
 }
 // mac: 0x44917A (67B, batch304: slot-61 destroyJoints + resizeImpl +
 	// slot-60 join, by name per the IMoving-call precedent).
-	// STUB: PLAYER 0x00720810
+	// FUNCTION: PLAYER 0x00720810
 	// FUNCTION: STUDIO 0x007bc260
 	bool PartInstance::resize(NormalId normal, int increment)
 	{
@@ -1936,7 +1936,7 @@ float PartInstance::getSpecificGravity() const
 		join();
 		return ok;
 	}
-// STUB: PLAYER 0x007280b0
+// FUNCTION: PLAYER 0x007280b0
 // FUNCTION: STUDIO 0x007c3570
 bool PartInstance::resizeFloat(NormalId localNormalId, float amount, bool checkIntersection)
 {

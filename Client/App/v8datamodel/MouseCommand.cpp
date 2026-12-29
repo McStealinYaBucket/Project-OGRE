@@ -98,7 +98,7 @@ Surface MouseCommand::getSurface(Workspace* workspace, const UIEvent& uiEvent, c
 	return getSurface(workspace, uiEvent, filter, part, surfaceId);
 }
 
-// FUNCTION: STUDIO 0x007cb310
+// STUB: STUDIO 0x007cb310
 RbxRay MouseCommand::getUnitMouseRay(const UIEvent& uiEvent, ICameraOwner* _workspace)
 {
 	return _workspace->getConstCamera()->worldRay(
@@ -109,8 +109,8 @@ RbxRay MouseCommand::getUnitMouseRay(const UIEvent& uiEvent, ICameraOwner* _work
 
 
 
-// FUNCTION: PLAYER 0x0082d3d0
-// FUNCTION: STUDIO 0x007cae80
+// STUB: PLAYER 0x0082d3d0
+// STUB: STUDIO 0x007cae80
 RbxRay MouseCommand::getSearchRay(const RbxRay& unitRay)
 {
 	RBXASSERT(unitRay.direction().isUnit());

@@ -765,7 +765,7 @@ void Primitive::setSpecificGravity(float value)
 		world->onPrimitiveExtentsChanged(this);
 }
 
-	// STUB: PLAYER 0x00753ff0
+	// FUNCTION: PLAYER 0x00753ff0
 	// FUNCTION: STUDIO 0x008933a0
 	void Primitive::setFriction(float value)
 	{
@@ -777,7 +777,7 @@ void Primitive::setSpecificGravity(float value)
 		}
 	}
 
-	// STUB: PLAYER 0x00754030
+	// FUNCTION: PLAYER 0x00754030
 	// FUNCTION: STUDIO 0x008933e0
 	void Primitive::setElasticity(float value)
 	{
@@ -789,21 +789,21 @@ void Primitive::setSpecificGravity(float value)
 		}
 	}
 
-	// STUB: PLAYER 0x00754cb0
+	// FUNCTION: PLAYER 0x00754cb0
 	// FUNCTION: STUDIO 0x00893fe0
 	void Primitive::setDragging(bool value)
 	{
 		setFixed(anchoredProperty, value);
 	}
 
-	// STUB: PLAYER 0x00754cd0
+	// FUNCTION: PLAYER 0x00754cd0
 	// FUNCTION: STUDIO 0x00894000
 	void Primitive::setAnchoredProperty(bool value)
 	{
 		setFixed(value, dragging);
 	}
 
-	// STUB: PLAYER 0x00755f00
+	// FUNCTION: PLAYER 0x00755f00
 	// FUNCTION: STUDIO 0x00895220
 	const G3D::CoordinateFrame& Primitive::getCoordinateFrame() const
 	{

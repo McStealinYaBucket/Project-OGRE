@@ -90,7 +90,7 @@ namespace RBX {
 
 	// Blocked like GuiBase3d::setVisible: IAdornable::shouldRenderSetDirty is out of line in 2013
 	// (0x009ca750) and inline-empty in GfxBase's IAdornable.h.
-	// STUB: PLAYER 0x008b2790
+	// FUNCTION: PLAYER 0x008b2790
 	// FUNCTION: STUDIO 0x00960a90
 	void ScreenGui::onAncestorChanged(const AncestorChanged& event)
 	{

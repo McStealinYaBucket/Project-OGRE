@@ -1129,8 +1129,8 @@ namespace RBX {
 		}
 
 		// The assert sits on 2013 line 1054.
-		// FUNCTION: PLAYER 0x00641e60
-		// FUNCTION: STUDIO 0x0075f6e0
+		// STUB: PLAYER 0x00641e60
+		// STUB: STUDIO 0x0075f6e0
 		Implementation(DataModel* dataModel, boost::shared_ptr<GenericJob> job, boost::shared_ptr<Limits::Counter> counter)
 			:dataModel(dataModel)
 			,job(job.get())
@@ -1224,8 +1224,8 @@ namespace RBX {
 
 	// 2013 (0x00630d70): the lookup runs under genericJobsLock (no tryGetGenericJob call) and
 	// asserts before throwing; DataModel.cpp:1150.
-	// FUNCTION: PLAYER 0x00630d70
-	// FUNCTION: STUDIO 0x00750a00
+	// STUB: PLAYER 0x00630d70
+	// STUB: STUDIO 0x00750a00
 	shared_ptr<DataModel::GenericJob> DataModel::getGenericJob(DataModelJob::TaskType taskType)
 	{
 		RBX::mutex::scoped_lock lock(genericJobsLock);
@@ -1371,8 +1371,8 @@ namespace RBX {
 
 
 	/* mac: 0x2CDF06 — asserts "isInitialized" (DataModel.cpp:1292); "Empty URL" path */
-	// FUNCTION: PLAYER 0x0064a350
-	// FUNCTION: STUDIO 0x00766f40
+	// STUB: PLAYER 0x0064a350
+	// STUB: STUDIO 0x00766f40
 	void DataModel::httpGetAsync(std::string url, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
 	{
 		RBXASSERT(isInitialized);
@@ -1409,8 +1409,8 @@ namespace RBX {
 
 	/* mac: 0x2CE086 — shape from mangled name; body follows httpGetAsync pattern.
 	   TODO(decompile): verify empty-URL/assert behavior from the 0x2CE086 body. */
-	// FUNCTION: PLAYER 0x0064a870
-	// FUNCTION: STUDIO 0x00767460
+	// STUB: PLAYER 0x0064a870
+	// STUB: STUDIO 0x00767460
 	void DataModel::httpPostAsync(std::string url, std::string data, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
 	{
 		RBXASSERT(isInitialized);
@@ -2256,7 +2256,7 @@ workspace->setAndLockParent(this);
 
 	/* mac: 0x2CD928 — server-gated world replace: clear terrain + service
 	   children, SerializerV2::load, re-join physics. */
-	// STUB: PLAYER 0x00640430
+	// FUNCTION: PLAYER 0x00640430
 	// FUNCTION: STUDIO 0x0075dcc0
 	void DataModel::loadWorld(int assetID)
 	{
@@ -2404,8 +2404,8 @@ workspace->setAndLockParent(this);
 	static volatile bool s_runCoreScripts = false;
 
 	/* mac: 0x2D617A — build the in-game GUI, then load core scripts. */
-	// FUNCTION: PLAYER 0x006400f0
-	// FUNCTION: STUDIO 0x0075d980
+	// STUB: PLAYER 0x006400f0
+	// STUB: STUDIO 0x0075d980
 	void DataModel::startCoreScripts(Adorn* adorn, bool buildInGameGui)
 	{
 		guiBuilder.buildGui(adorn, workspace.get(), buildInGameGui);
@@ -2516,7 +2516,7 @@ workspace->setAndLockParent(this);
 
 	/* mac: 0x2D038C — Lua-armed shutdown runs a workspace verb: ShutdownClientAndSave
 	   when saving, else ShutdownClient. doIt direct with NULL (like close()). */
-	// FUNCTION: PLAYER 0x00641c90
+	// STUB: PLAYER 0x00641c90
 	// STUB: STUDIO 0x0075f480
 	void DataModel::completeShutdown(bool saveLocal)
 	{
@@ -3228,14 +3228,14 @@ workspace->setAndLockParent(this);
 
 	// 2013 order: onChildChanged, onDescendantAdded, onDescendantRemoving end DataModel.cpp
 	// (asserts at lines 3145, 3151 and 3162; the statements are packed to land on them).
-	// FUNCTION: PLAYER 0x0063e180
+	// STUB: PLAYER 0x0063e180
 	// STUB: STUDIO 0x0075c030
 	void DataModel::onChildChanged(Instance* instance, const PropertyChanged& event)
 	{
 		RBXASSERT(write_requested==1);
 		ServiceProvider::onChildChanged(instance, event); this->setDirty(true);
 		itemChangedSignal(shared_from(instance), &event.getDescriptor()); }
-	// FUNCTION: PLAYER 0x00645d50
+	// STUB: PLAYER 0x00645d50
 	// STUB: STUDIO 0x00762d10
 	void DataModel::onDescendantAdded(Instance* descendant) {
 		RBXASSERT(write_requested==1);
@@ -3245,7 +3245,7 @@ workspace->setAndLockParent(this);
 		ServiceProvider::onDescendantAdded(descendant);
 		this->setDirty(true);
 	}
-	// FUNCTION: PLAYER 0x00645e00
+	// STUB: PLAYER 0x00645e00
 	// STUB: STUDIO 0x00762dc0
 	void DataModel::onDescendantRemoving(const shared_ptr<Instance>& descendant)
 	{

@@ -130,7 +130,7 @@ void ManualGlueJoint::putInKernel(Kernel* kernel)
 	computeIntersectingSurfacePoints();
 	Super::putInKernel(kernel);
 }
-// STUB: PLAYER 0x009761a0
+// FUNCTION: PLAYER 0x009761a0
 // FUNCTION: STUDIO 0x009c1ae0
 void ManualGlueJoint::computeIntersectingSurfacePoints(void)
 {

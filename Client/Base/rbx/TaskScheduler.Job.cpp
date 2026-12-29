@@ -58,7 +58,7 @@ void TaskScheduler::Job::removeCoordinator(class boost::shared_ptr<class RBX::Ta
 	}
 }
 // FUNCTION: PLAYER 0x009baa80
-// STUB: STUDIO 0x00a718d0
+// FUNCTION: STUDIO 0x00a718d0
 void TaskScheduler::Job::addCoordinator(class boost::shared_ptr<class RBX::Tasks::Coordinator> coordinator)
 {
 	{
