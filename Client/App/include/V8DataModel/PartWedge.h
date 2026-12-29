@@ -23,7 +23,9 @@ namespace PART {
 	public:
 		// STUB: PLAYER 0x009302b0
 		// STUB: STUDIO 0x00958710
-		Wedge() {}
+		Wedge();
+
+		/*override*/ virtual PartType getPartType() const { return WEDGE_PART; }
 	};
 
 } // namespace PART

@@ -4,10 +4,17 @@
 #include "stdafx.h"
 
 #include "V8DataModel/PartWedge.h"
+#include "V8World/Primitive.h"
 
 namespace RBX {
 namespace PART {
 	const char* const sWedge = "WedgePart";
+
+	Wedge::Wedge()
+	{
+		Instance::setName("Wedge");
+		getPartPrimitive()->setGeometryType(Geometry::GEOMETRY_WEDGE);
+	}
 }
 }
 

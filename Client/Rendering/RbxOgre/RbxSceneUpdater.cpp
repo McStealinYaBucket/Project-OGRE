@@ -196,12 +196,6 @@ namespace Ogre
 		updateLighting();
 		visit(mDataModel->getWorkspace());
 
-		if (mFrame == 100 || mFrame == 400) {	//DBG
-			char b[600]; const RBX::Camera* c = mDataModel->getWorkspace()->getConstCamera(); const G3D::CoordinateFrame& f = c->getCameraCoordinateFrame(); const G3D::Vector3 l = f.lookVector();	//DBG
-			_snprintf(b, 600, "DBG frame %d parts %d children %d cam %f %f %f look %f %f %f fov %f", mFrame, (int)mParts.size(), (int)mDataModel->getWorkspace()->numChildren(), f.translation.x, f.translation.y, f.translation.z, l.x, l.y, l.z, c->getFieldOfView()); LogManager::getSingleton().logMessage(b);	//DBG
-			for (PartMap::iterator it = mParts.begin(); it != mParts.end(); ++it) { G3D::Vector3 z = it->first->getPartSizeXml(); Vector3 q = it->second.node->getPosition(); _snprintf(b, 600, "DBG part shape %d color %08x size %f %f %f pos %f %f %f type %d", it->second.shape, it->second.color, z.x, z.y, z.z, q.x, q.y, q.z, (int)it->first->getPartType()); LogManager::getSingleton().logMessage(b); }	//DBG
-			for (size_t i = 0; i < mDataModel->getWorkspace()->numChildren(); ++i) { RBX::Instance* k = mDataModel->getWorkspace()->getChild(i); _snprintf(b, 600, "DBG child %s %s", k->getName().c_str(), k->getClassName().c_str()); LogManager::getSingleton().logMessage(b); }	//DBG
-		}	//DBG
 		for (PartMap::iterator it = mParts.begin(); it != mParts.end();)
 		{
 			if (it->second.frame != mFrame)
@@ -229,21 +223,22 @@ namespace Ogre
 
 	void RbxSceneUpdater::updateLighting()
 	{
-		RBX::Lighting* lighting = RBX::ServiceProvider::find<RBX::Lighting>(mDataModel);
-		if (!lighting)
-			return;
+		mVisualEngine->getViewport()->setBackgroundColour(ColourValue(0.53f, 0.70f, 0.92f));
 
-		const G3D::LightingParameters& sky = lighting->getSkyParameters();
-		G3D::Vector3 toSun = sky.lightDirection;
-		if (toSun.squaredMagnitude() < 0.01f)
-			toSun = G3D::Vector3(0.4f, 1.0f, 0.6f);
+		G3D::Vector3 toSun(0.4f, 1.0f, 0.6f);
+		G3D::Color3 ambient(0.5f, 0.5f, 0.5f);
+		if (RBX::Lighting* lighting = RBX::ServiceProvider::find<RBX::Lighting>(mDataModel))
+		{
+			const G3D::Vector3 direction = lighting->getSkyParameters().lightDirection;
+			if (direction.squaredMagnitude() > 0.01f)
+				toSun = direction.y < 0.0f ? -direction : direction;	// the moon lights the night from the other side
+			ambient = lighting->getGlobalAmbient().max(lighting->getGlobalOutdoorAmbient());
+		}
+
 		mSun->setDirection(-toSun.x, -toSun.y, -toSun.z);
 		mSun->setDiffuseColour(0.7f, 0.7f, 0.7f);
 		mSun->setSpecularColour(ColourValue::Black);
-
-		const G3D::Color3 ambient = lighting->getGlobalAmbient().max(lighting->getGlobalOutdoorAmbient());
 		mSceneManager->setAmbientLight(ColourValue(ambient.r, ambient.g, ambient.b));
-		mVisualEngine->getViewport()->setBackgroundColour(ColourValue(0.53f, 0.70f, 0.92f));
 	}
 
 	void RbxSceneUpdater::visit(RBX::Instance* instance)
