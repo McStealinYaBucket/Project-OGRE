@@ -112,3 +112,11 @@ against 55.90% for this one at the same point; the difference has not been expla
 - **Properties**: the rows come from `PropertyItem::createItem`. Sound ids have no typed row yet, and numbers have a spin box but no slider.
 - **Wheel**: a positive delta posts event 8 (forward), STUDIO 0x004f7560.
 - **Blocked**: Studio's start script crashes in the Lua VM, so core scripts are off (`s_runCoreScripts = false`) and plugins wait on it.
+
+## Dec 29, evening
+
+- **`tools/ida/pair_init.py`** pairs static initialisers by the CRT table (`.CRT$XCU`): both exes list them object by object in definition order, so the longest common run between known pairs is safe. 4,262 in Studio, 4,097 in Player. `/tmp/init_<T>.txt` from its gap listing shows what a file is missing.
+- **Import and adjustor stubs don't count** in reccmp's total (`studio-function-size.csv` drops them): pairing them gains nothing.
+- **Build tools**: every `TToolVerb<T>::doIt` folds into STUDIO 0x009d3bc0; `newMouseCommand` is the slot after it (vtable+0x1c) and creates the tool.
+- **`TextureId`, `MeshId`, `AnimationId`** are classes derived from `ContentId` (RTTI). A Variant holds the plain `ContentId`; their property code is in `ContentIdProperty.cpp`.
+- **Reflection members** missing from the initialiser table are missing from scripts too (Humanoid had 30). Still to write: Replicator, ScriptDebugger, DebuggerManager, RemoteEvent, LoginService, HttpService's GetAsync/PostAsync, TeleportService, terrain SetCell/SetCells/SetWaterCell, GuiObject tweens.

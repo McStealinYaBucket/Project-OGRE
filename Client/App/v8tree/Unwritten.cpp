@@ -320,12 +320,12 @@ G3D::Vector2 RBX::ScreenGui::getAbsolutePosition()const
 	return G3D::Vector2();
 }
 
-void RBX::UserInputService::popMouseIcon(RBX::ContentId)
+void RBX::UserInputService::popMouseIcon(RBX::TextureId)
 {
 	STUB(0x7f250039);
 }
 
-void RBX::UserInputService::pushMouseIcon(RBX::ContentId)
+void RBX::UserInputService::pushMouseIcon(RBX::TextureId)
 {
 	STUB(0x7f25003a);
 }
@@ -354,7 +354,7 @@ int RBX::World::updateStepsRequiredForCyclicExecutive(float)
 }
 
 
-RBX::ContentId RBX::UserInputService::getCurrentMouseIcon()
+RBX::TextureId RBX::UserInputService::getCurrentMouseIcon()
 {
 	STUB(0x7f250040);
 	return RBX::ContentId();
