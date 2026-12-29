@@ -103,6 +103,7 @@ namespace RBX {
 		bool isEditState() const			{return runState == RS_STOPPED;}
 		bool isRunState() const				{return runState == RS_RUNNING;}
 		bool isPauseState() const			{return runState == RS_PAUSED;}
+		double getPhysicsStepsPerSecond() const;		// STUDIO 0x00798e60; name unknown
 		double wallTime() const {return totalWallTime;}
 		double gameTime() const {return totalGameTime;}
 

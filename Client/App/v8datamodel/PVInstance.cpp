@@ -52,7 +52,23 @@ namespace RBX {
 	// STUB: STUDIO 0x0086adc0
 	void PVInstance::readProperty(const XmlElement* propertyElement, IReferenceBinder& binder)
 	{
-		STUB(0x0076a8e0);
+		if (propertyElement->getTag() == "Feature")
+		{
+			const RBX::Name* featureType = NULL;
+			bool foundNameAttribute = propertyElement->findAttributeValue(*name_name, featureType);
+			RBXASSERT(foundNameAttribute);
+			if (*featureType == "Part")
+			{
+				readProperties(propertyElement, binder);
+				return;
+			}
+			if (*featureType == "Item")
+			{
+				readProperties(propertyElement, binder);
+				return;
+			}
+		}
+		Instance::readProperty(propertyElement, binder);
 	}
 
 } // namespace RBX

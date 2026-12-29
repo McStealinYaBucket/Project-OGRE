@@ -466,8 +466,9 @@ namespace RBX {
 	// STUB: PLAYER 0x004603e0
 	TextureProxyBaseRef UserInput::getGameCursor(Adorn* adorn)
 	{
-		STUB(0x004603e0);
-		return UserInputBase::getGameCursor(adorn);
+		if (isMouseAcquired)
+			return UserInputBase::getGameCursor(adorn);
+		return TextureProxyBaseRef();
 	}
 
 

@@ -102,7 +102,19 @@ JointsService::JointsService()
 // STUB: STUDIO 0x008ef1f0
 void JointsService::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
 {
-	STUB(0x7d000032);
+	autoJoinConnection.disconnect();
+	autoDestroyConnection.disconnect();
+	world = NULL;
+
+	Super::onServiceProvider(oldProvider, newProvider);
+
+	if (Workspace* workspace = ServiceProvider::find<Workspace>(newProvider))
+	{
+		world = workspace->getWorld();
+		adornableCollector = workspace->getAdornableCollector();
+		autoJoinConnection = world->autoJoinSignal.connect(boost::bind(&JointsService::onAutoJoin, this, _1));
+		autoDestroyConnection = world->autoDestroySignal.connect(boost::bind(&JointsService::onAutoDestroy, this, _1));
+	}
 }
 // STUB: PLAYER 0x007ff2c0
 // STUB: STUDIO 0x008ee490

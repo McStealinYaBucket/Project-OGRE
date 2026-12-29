@@ -275,7 +275,8 @@ void PartInstance::onChildRemoved(Instance* child)
 
 PartInstance::OnDemandPartInstance::OnDemandPartInstance(PartInstance* owner) 
 	: touchTransmitter(NULL)
-    , isCurrentlyStreamRemovingPart(false)
+	, part(this, &OnDemandPartInstance::getPart)
+	, isCurrentlyStreamRemovingPart(false)
 {
 	touchedSlotCount = 0;
 	touchedSignal.part = owner;
@@ -611,12 +612,10 @@ void PartInstance::onCameraNear(float distance)
 // STUB: PLAYER 0x007228d0
 // STUB: STUDIO 0x007be040
 void PartInstance::onClumpChanged() {
+	if (onDemandRead())
+		onDemandWrite()->clumpChangedSignal();
 	if (getGfxPart())
 		getGfxPart()->onClumpChanged(this);
-    if (onDemandRead())
-    	onDemandWrite()->clumpChangedSignal(shared_from(this));
-	if (true)
-		interpolatedCFrame.clearHistory();
 }
 // STUB: PLAYER 0x00722910
 // STUB: STUDIO 0x007be080
@@ -633,14 +632,12 @@ void PartInstance::onSleepingChanged(bool sleeping) {
 // STUB: STUDIO 0x007be1f0
 void PartInstance::onBuoyancyChanged( bool value )
 {
-    if (onDemandRead())
-    	onDemandWrite()->buoyancyChangedSignal(value);
+	buoyancyChangedSignal(value);
 }
 // STUB: PLAYER 0x0071aff0
 // STUB: STUDIO 0x007b6b30
 bool PartInstance::isInContinousMotion() {
-	STUB(0x7d00004d);
-	return bool();
+	return false;	// 2013 reads a flag at +0xa9, which has no member yet
 }
 // FUNCTION: PLAYER 0x006de360
 // FUNCTION: STUDIO 0x007c08d0
@@ -694,7 +691,8 @@ const PartInstance* PartInstance::fromConstAssembly(const Assembly* a)
 // destroy explicit (manual) joints and implicit (auto) joints 
 void PartInstance::destroyJoints()
 {
-	STUB(0x7d00004c);
+	if (World* world = Workspace::getWorldIfInWorkspace(this))
+		world->destroyAutoJoints(getPartPrimitive(), true);
 }
 
 // only destroy auto joints
@@ -728,6 +726,19 @@ bool PartInstance::computeSurfacesNeedAdorn() const
 	return false;
 }
 
+// FUNCTION: STUDIO 0x007ba620
+Part PartInstance::OnDemandPartInstance::getPart()
+{
+	PartInstance* p = touchedSignal.part;
+	const Primitive* primitive = p->getConstPartPrimitive();
+	Vector6<SurfaceType> surfaces;
+	for (int i = 0; i < 6; ++i)
+		surfaces[i] = primitive->getSurfaceType(static_cast<NormalId>(i));
+
+	float alpha = 1.0f - (1.0f - (1.0f - p->partFw()->transparency) * p->partFw()->alphaModifier);
+	return Part(p->getPartType(), primitive->getSize(), Color4(Color3(p->partFw()->brickColor.color3()), alpha), surfaces, p->calcRenderingCoordinateFrame());
+}
+
 Part PartInstance::getPart()
 {
 	Vector6<SurfaceType> surf6;
@@ -754,7 +765,47 @@ void PartInstance::onServiceProvider(ServiceProvider* oldProvider, ServiceProvid
 // STUB: STUDIO 0x007becd0
 void PartInstance::updatePrimitiveState()
 {
-	STUB(0x7d00004b);
+	Workspace* workspace = Workspace::getWorkspaceIfInWorkspace(this);
+	World* newWorld = workspace ? workspace->getWorld() : NULL;
+
+	if (newWorld != myWorld())
+	{
+		RBXASSERT(myWorld() || (getPartPrimitive()->getClump()==NULL));
+		if (myWorld())
+		{
+			Primitive* p = getPartPrimitive();
+			for (int i = 0; i < p->getNumContacts(); ++i)
+			{
+				if (p->getContact(i)->getEdgeState() > 0)
+				{
+					Primitive* otherPrim = p->getContactOther(i);
+					shared_ptr<PartInstance> other = shared_from(otherPrim ? PartInstance::fromPrimitive(otherPrim) : NULL);
+					reportUntouch(other);
+				}
+			}
+			setMovingManager(NULL);
+			myWorld()->removePrimitive(getPartPrimitive(), onDemandRead() && onDemandRead()->isCurrentlyStreamRemovingPart);
+		}
+
+		setMyWorld(newWorld);
+
+		if (myWorld())
+		{
+			myWorld()->insertPrimitive(getPartPrimitive());
+			setMovingManager(workspace);
+
+			RBX::SystemAddress localAddress = Network::Players::findLocalSimulatorAddress(this);
+			if (getNetworkOwner() == Network::NetworkOwner::Unassigned())
+			{
+				if (!Network::Players::findLocalPlayer(this))
+				{
+					getPartPrimitive()->setNetworkOwner(Network::NetworkOwner::Server());
+					unk151 = false;
+				}
+			}
+			cachedNetworkOwnerIsSomeoneElse = (getNetworkOwner() != localAddress);
+		}
+	}
 }
 
 // STUB: PLAYER 0x007239f0
@@ -859,6 +910,8 @@ bool PartInstance::hitTestImpl(const RBX::RbxRay& worldRay, Vector3& worldHitPoi
 
 void PartInstance::onSurfaceChanged(NormalId surfId)
 {
+	if (onDemandRead())
+		onDemandWrite()->part.setDirty();
 	shouldRenderSetDirty();
 }
 
@@ -869,7 +922,11 @@ void PartInstance::onSurfaceChanged(NormalId surfId)
 // Server side - any pv change sets network owner to Server and resets the clock
 void PartInstance::onPVChangedFromReflection()
 {
-	STUB(0x7d000109);
+	if (getNetworkOwner() != Network::NetworkOwner::Server() && Workspace::serverIsPresent(this))
+	{
+		resetNetworkOwnerTime(3.0);
+		setNetworkOwner(Network::NetworkOwner::Server());
+	}
 }
 
 shared_ptr<const Instances> PartInstance::getTouchingParts()
@@ -1190,9 +1247,9 @@ void PartInstance::setPhysics(const CoordinateFrame& value)
 {
 	if (value != getPartPrimitive()->getCoordinateFrame())
 	{
-		RBXASSERT_IF_VALIDATING(Math::isOrthonormal(value.rotation));
-
 		getPartPrimitive()->setCoordinateFrame(value);
+		if (onDemandRead())
+			onDemandWrite()->part.setDirty();
 	}
 }
 
@@ -1206,7 +1263,24 @@ void PartInstance::setPhysics(const PV& pv)
 // STUB: STUDIO 0x007c09b0
 void PartInstance::setCoordinateFrame(const CoordinateFrame& value)
 {
-	STUB(0x7d000048);
+	if (value != getPartPrimitive()->getCoordinateFrame())
+	{
+		CoordinateFrame legal = value;
+		if (Math::hasNanOrInf(legal))
+			legal = CoordinateFrame(Vector3(0.0f, -FLT_MAX, 0.0f));
+		else
+			Math::orthonormalizeIfNecessary(legal.rotation);
+
+		interpolatedCFrame.clearHistory();
+		interpolatedCFrame.setRenderedFrame(legal);
+		setPhysics(legal);
+		onPVChangedFromReflection();
+		raisePropertyChanged(prop_CFrame);
+		raisePropertyChanged(prop_Position);
+		raisePropertyChanged(prop_Rotation);
+		if (onDemandRead())
+			onDemandWrite()->cframeChangedFromReflectionSignal();
+	}
 }
 
 CoordinateFrame PartInstance::computeRenderingCoordinateFrame(PartInstance* mechanismRootPart, const Time& t)
@@ -1219,9 +1293,9 @@ CoordinateFrame PartInstance::computeRenderingCoordinateFrame(PartInstance* mech
 // STUB: STUDIO 0x007b9420
 CoordinateFrame PartInstance::calcRenderingCoordinateFrame()
 {
-	
-	
-	return calcRenderingCoordinateFrame(Time::nowFast());
+	const CoordinateFrame& answer = getPartPrimitive()->getCoordinateFrame();
+	interpolatedCFrame.setRenderedFrame(answer);
+	return answer;
 }
 
 CoordinateFrame PartInstance::calcRenderingCoordinateFrame(const Time& t)
@@ -1284,7 +1358,7 @@ const CoordinateFrame& PartInstance::getCoordinateFrame() const
 }
 void PartInstance::setCoordinateFrameRoot(const CoordinateFrame& value)
 {
-	STUB(0x7d000103);
+	setCoordinateFrame(value);
 }
 // STUB: PLAYER 0x00720db0
 // STUB: STUDIO 0x007bc8d0
@@ -1375,13 +1449,11 @@ int PartInstance::getMassScript(lua_State* L)
 }
 const Velocity& PartInstance::getVelocity() const
 {
-	STUB(0x7d000101);
-	static Velocity value; return value;
+	return getConstPartPrimitive()->getPV()->velocity;
 }
 const Vector3& PartInstance::getLinearVelocity() const
 {
-	STUB(0x7d000100);
-	static Vector3 value; return value;
+	return getConstPartPrimitive()->getPV()->velocity.linear;
 }
 // STUB: PLAYER 0x00721dd0
 // STUB: STUDIO 0x007bd920
@@ -1408,8 +1480,7 @@ void PartInstance::setRotationalVelocity(const Vector3& set)
 }
 const Vector3& PartInstance::getRotationalVelocity() const
 {
-	STUB(0x7d0000fe);
-	static Vector3 value; return value;
+	return getConstPartPrimitive()->getPV()->velocity.rotational;
 }
 const Vector3& PartInstance::getPartSizeXml() const
 {
@@ -1511,7 +1582,17 @@ void PartInstance::setNetworkOwnerNotifyIfServer(const RBX::SystemAddress value,
 // STUB: STUDIO 0x007b79e0
 void PartInstance::setNetworkOwner(const RBX::SystemAddress value)
 {
-	STUB(0x7d000043);
+	const RBX::SystemAddress oldOwner = getPartPrimitive()->getNetworkOwner();
+	if (value != oldOwner)
+	{
+		RBXASSERT(value != Network::NetworkOwner::Unassigned());
+		RBX::SystemAddress localAddress = Network::Players::findLocalSimulatorAddress(this);
+		if (oldOwner == localAddress)
+			interpolatedCFrame.clearHistory();
+		cachedNetworkOwnerIsSomeoneElse = (value != localAddress);
+		getPartPrimitive()->setNetworkOwner(value);
+		raisePropertyChanged(prop_NetworkOwner);
+	}
 }
 void PartInstance::setNetworkOwnerAndNotify(const RBX::SystemAddress value)
 {
@@ -1704,9 +1785,7 @@ void PartInstance::setPartLocked(bool value)
 {
 	if (value != partFw()->locked)
 	{
-		FWRef ref;
-		ref.fwPtr = partFw()->sharedSelf();
-		FWValue<bool>::set(partFw()->locked, value, &ref);
+		FWValue<bool>::set(partFw()->locked, value, fwRef());
 		raisePropertyChanged(prop_Locked);
 	}
 }
@@ -1781,9 +1860,7 @@ void PartInstance::setTransparency(float value)
 {
 	if (value != partFw()->transparency)
 	{
-		FWRef ref;
-		ref.fwPtr = partFw()->sharedSelf();
-		FWValue<float>::set(partFw()->transparency, value, &ref);
+		FWValue<float>::set(partFw()->transparency, value, fwRef());
 		raisePropertyChanged(prop_Transparency);
 		shouldRenderSetDirty();
 	}
@@ -1792,9 +1869,7 @@ void PartInstance::setLocalTransparencyModifier(float value)
 {
 	if (value != partFw()->alphaModifier)
 	{
-		FWRef ref;
-		ref.fwPtr = partFw()->sharedSelf();
-		FWValue<float>::set(partFw()->alphaModifier, value, &ref);
+		FWValue<float>::set(partFw()->alphaModifier, value, fwRef());
 	}
 }
 // STUB: PLAYER 0x00720790
@@ -1803,9 +1878,7 @@ void PartInstance::setReflectance(float value)
 {
 	if (value != partFw()->reflectance)
 	{
-		FWRef ref;
-		ref.fwPtr = partFw()->sharedSelf();
-		FWValue<float>::set(partFw()->reflectance, value, &ref);
+		FWValue<float>::set(partFw()->reflectance, value, fwRef());
 		raisePropertyChanged(prop_Reflectance);
 	}
 }
@@ -1815,9 +1888,7 @@ void PartInstance::setColor(BrickColor value)
 {
 	if (value != partFw()->brickColor)
 	{
-		FWRef ref;
-		ref.fwPtr = partFw()->sharedSelf();
-		FWValue<BrickColor>::set(partFw()->brickColor, value, &ref);
+		FWValue<BrickColor>::set(partFw()->brickColor, value, fwRef());
 		raisePropertyChanged(prop_BrickColor);
 		raisePropertyChanged(prop_Color);
 	}
@@ -2401,22 +2472,22 @@ G3D::Vector3 PartInstance::getRotVelocity() const
 
 void PartInstance::breakJoints()
 {
-	STUB(0x7f000098);
+	destroyJoints();
 }
 
 void PartInstance::breakJoints_2013()
 {
-	STUB(0x7f000099);
+	destroyJoints();
 }
 
 void PartInstance::makeJoints()
 {
-	STUB(0x7f00009a);
+	join();
 }
 
 void PartInstance::makeJoints_2013()
 {
-	STUB(0x7f00009b);
+	join();
 }
 
 //- float PartInstance::getMassScript()
@@ -2427,8 +2498,7 @@ void PartInstance::makeJoints_2013()
 
 float PartInstance::getMass_2013()
 {
-	STUB(0x7f00009d);
-	return float();
+	return getMass();
 }
 
 // STUB: PLAYER 0x0071bd30
@@ -2440,18 +2510,17 @@ G3D::Vector3 PartInstance::getSize() const
 
 void PartInstance::setSize(G3D::Vector3 value)
 {
-	STUB(0x7f00009e);
+	setPartSizeUi(value);
 }
 
 RBX::BrickColor PartInstance::getBrickColor() const
 {
-	STUB(0x7f00009f);
-	return RBX::BrickColor();
+	return getColor();
 }
 
 void PartInstance::setBrickColor(RBX::BrickColor value)
 {
-	STUB(0x7f0000a0);
+	setColor(value);
 }
 
 RBX::Faces PartInstance::getResizeableFaces() const

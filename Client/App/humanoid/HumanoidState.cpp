@@ -133,13 +133,13 @@ HumanoidState::HumanoidState(Humanoid* humanoid, StateType priorState)
 	setCanThrottleState(false);
 	PartInstance* torso = getHumanoid()->getVisibleTorsoSlow();
 	if (torso)
-		buoyancyConnections.push_back( torso->onDemandWrite()->buoyancyChangedSignal.connect( boost::bind(&HumanoidState::setTorsoHasBuoyancy, this, _1 ) ) );
+		buoyancyConnections.push_back( torso->buoyancyChangedSignal.connect( boost::bind(&HumanoidState::setTorsoHasBuoyancy, this, _1 ) ) );
 	PartInstance* leftLeg = humanoid->getLeftLegSlow();
 	if (leftLeg)
-		buoyancyConnections.push_back( leftLeg->onDemandWrite()->buoyancyChangedSignal.connect( boost::bind(&HumanoidState::setLeftLegHasBuoyancy, this, _1 ) ) );
+		buoyancyConnections.push_back( leftLeg->buoyancyChangedSignal.connect( boost::bind(&HumanoidState::setLeftLegHasBuoyancy, this, _1 ) ) );
 	PartInstance* rightLeg = humanoid->getRightLegSlow();
 	if (rightLeg)
-		buoyancyConnections.push_back( rightLeg->onDemandWrite()->buoyancyChangedSignal.connect( boost::bind(&HumanoidState::setRightLegHasBuoyancy, this, _1 ) ) );
+		buoyancyConnections.push_back( rightLeg->buoyancyChangedSignal.connect( boost::bind(&HumanoidState::setRightLegHasBuoyancy, this, _1 ) ) );
 }
 HumanoidState::~HumanoidState()
 {

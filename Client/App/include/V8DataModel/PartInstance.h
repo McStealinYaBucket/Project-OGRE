@@ -2,6 +2,9 @@
 /* Copyright 2003-2005 ROBLOX Corporation, All Rights Reserved */
 
 #pragma once
+
+#include "Util/ComputeProp.h"
+#include "GfxBase/Part.h"
 #include "Util/G3DCore.h"
 #include "V8Tree/Instance.h"
 #include "V8Tree/Service.h"
@@ -149,10 +152,13 @@ private:
 	Time						networkOwnerTime;				// 0x148 prevent too much chatter
 	bool cachedNetworkOwnerIsSomeoneElse;						// 0x150
 	bool unk151;												// 0x151
-	rbx::signal<void(bool)>		unkSignal154;					// 0x154
+public:
+	rbx::signal<void(bool)>		buoyancyChangedSignal;			// 0x154
 
 protected:
 	FWPartInstance* partFw() const { return static_cast<FWPartInstance*>(fw()); }
+	World* myWorld() const { return reinterpret_cast<World*>(partFw()->fw52); }
+	void setMyWorld(World* world) { FWValue<int>::set(partFw()->fw52, reinterpret_cast<int>(world), fwRef()); }
 
 private:
 	bool computeSurfacesNeedAdorn() const;
@@ -266,10 +272,11 @@ public:
 		}
 
 		rbx::signal<void(bool)> sleepingChangedSignal;
-        rbx::signal<void(shared_ptr<Instance>)> clumpChangedSignal;
+		rbx::signal<void()> clumpChangedSignal;						// 0x1c
 
 		// Fired for humanoid state when CFrame changed from reflection
-		rbx::signal<void()> cframeChangedFromReflectionSignal;
+		rbx::signal<void()> cframeChangedFromReflectionSignal;		// 0x20
+		rbx::signal<void()> sizeChangedSignal;						// 0x24 (setPartSizeUi)
 
 		TouchTransmitter* touchTransmitter;
 		rbx::atomic<int> touchedSlotCount;
@@ -280,12 +287,12 @@ public:
 		rbx::signal<void()> outfitChangedSignal;
 
 		rbx::signal<void(shared_ptr<Instance>)> localSimulationTouchedSignal;
-        rbx::signal<void(bool)> buoyancyChangedSignal;
 
-        rbx::signal<void(PartInstance* , CoordinateFrame&, RBX::Velocity&, float&)> onPositionUpdatedByNetworkSignal;
+		// What the part looks like now; the setters mark it dirty (STUDIO ctor 0x007c1be0).
+		Part getPart();
+		ComputeProp<Part, OnDemandPartInstance> part;				// 0x4c
 
-		bool isCurrentlyStreamRemovingPart;
-		std::vector< weak_ptr<SurfaceGui> > surfaceGuiCookies;
+		bool isCurrentlyStreamRemovingPart;							// 0xc8
 	};
 
 	void reportTouch(const shared_ptr<PartInstance>& other);
@@ -331,8 +338,6 @@ public:
 
     Humanoid* findAncestorModelWithHumanoid();
 
-	const std::vector< weak_ptr<SurfaceGui> >* getSurfaceGuiCookiesRead() const  { return onDemandRead()? &onDemandRead()->surfaceGuiCookies : 0; }
-	std::vector< weak_ptr<SurfaceGui> >* getSurfaceGuiCookiesWrite()             { return &onDemandWrite()->surfaceGuiCookies; }
 
 	static Primitive* getPrimitive(PartInstance* p)						{return p ? p->getPartPrimitive() : NULL;}
 	static const Primitive* getConstPrimitive(const PartInstance* p)	{return p ? p->getConstPartPrimitive() : NULL;}

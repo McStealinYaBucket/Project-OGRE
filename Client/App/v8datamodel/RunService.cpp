@@ -147,6 +147,12 @@ namespace RBX {
 		}
 	}
 
+	// FUNCTION: STUDIO 0x00798e60
+	double RunService::getPhysicsStepsPerSecond() const
+	{
+		return physicsJob->averageStepsPerSecond();
+	}
+
 	// 2013: no Super call survives (Instance::onServiceProvider is empty and inline).
 	// FUNCTION: PLAYER 0x0072bc30
 	// FUNCTION: STUDIO 0x00799740

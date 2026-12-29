@@ -53,7 +53,12 @@ FormFactorPart::~FormFactorPart()
 // STUB: STUDIO 0x0079fb50
 void FormFactorPart::readProperty(const XmlElement* propertyElement, IReferenceBinder& binder)
 {
-	STUB(0x7d000069);
+	std::string name;
+	const XmlAttribute* attribute = propertyElement->findAttribute(*name_name);
+	if (attribute && attribute->getValue(name) && name == "FormFactor")
+		prop_FormFactorData.readValue(this, propertyElement, binder);
+	else
+		Super::readProperty(propertyElement, binder);
 }
 
 // FUNCTION: PLAYER 0x00793bf0

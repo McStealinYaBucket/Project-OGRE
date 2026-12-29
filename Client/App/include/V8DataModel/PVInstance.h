@@ -54,7 +54,9 @@ namespace RBX {
 		// computeExtentsWorld); legacyTraverseState is gone by 2016.
 	protected:
 		/*override*/ virtual void readProperty(const XmlElement* propertyElement, IReferenceBinder& binder);  // vtable+0x6c
+	public:
 		virtual bool hitTestImpl(const RbxRay& worldRay, G3D::Vector3& worldHitPoint) = 0;
+	protected:
 	public:
 		virtual Extents computeExtentsWorld() const = 0;
 		virtual void legacyTraverseState(const G3D::CoordinateFrame& cf) = 0;

@@ -2346,7 +2346,6 @@ address,name,symbol,type
 0076ed90,RBX::Name const& RBX::Name::doDeclare<RBX::sIntValue>(),??$doDeclare@$E?sIntValue@RBX@@3QBDB@Name@RBX@@SAABV01@XZ,
 0076ee00,RBX::Name const& RBX::Name::doDeclare<RBX::sDoubleValue>(),??$doDeclare@$E?sDoubleValue@RBX@@3QBDB@Name@RBX@@SAABV01@XZ,
 0076ee70,RBX::Name const& RBX::Name::doDeclare<RBX::sVector3Value>(),??$doDeclare@$E?sVector3Value@RBX@@3QBDB@Name@RBX@@SAABV01@XZ,
-0076eee0,RBX::Name const& RBX::Name::doDeclare<RBX::sRayValue>(),,
 0076ef50,RBX::Name const& RBX::Name::doDeclare<RBX::sCFrameValue>(),??$doDeclare@$E?sCFrameValue@RBX@@3QBDB@Name@RBX@@SAABV01@XZ,
 0076efc0,RBX::Name const& RBX::Name::doDeclare<RBX::sColor3Value>(),??$doDeclare@$E?sColor3Value@RBX@@3QBDB@Name@RBX@@SAABV01@XZ,
 0076f030,RBX::Name const& RBX::Name::doDeclare<RBX::sBrickColorValue>(),??$doDeclare@$E?sBrickColorValue@RBX@@3QBDB@Name@RBX@@SAABV01@XZ,

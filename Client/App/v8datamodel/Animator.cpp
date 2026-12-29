@@ -102,7 +102,7 @@ void Animator::setupClumpChangedListener(Instance* rootInstance)
 	if (PartInstance* p = rootInstance->findFirstDescendantOfType<PartInstance>())
 	{
 		if (shared_ptr<PartInstance> rootPart = Instance::fastSharedDynamicCast<PartInstance>(p->getRootPart()))
-			clumpChangedConnection = rootPart->onDemandWrite()->clumpChangedSignal.connect(boost::bind(&Animator::onEvent_ClumpChanged, this, _1));
+			clumpChangedConnection = rootPart->onDemandWrite()->clumpChangedSignal.connect(boost::bind(&Animator::onEvent_ClumpChanged, this, shared_from<Instance>(rootPart.get())));
 	}
 }
 
@@ -382,7 +382,7 @@ void Animator::onEvent_ClumpChanged(shared_ptr<Instance> instance)
 			// check for new root assembly part	
 			PartInstance* rootPart = PartInstance::fromAssembly(assembly);
 			if ((rootPart != part) && rootPart->isDescendantOf(getRootInstance()))
-				clumpChangedConnection = rootPart->onDemandWrite()->clumpChangedSignal.connect(boost::bind(&Animator::onEvent_ClumpChanged, this, _1));
+				clumpChangedConnection = rootPart->onDemandWrite()->clumpChangedSignal.connect(boost::bind(&Animator::onEvent_ClumpChanged, this, shared_from<Instance>(rootPart)));
 
 			assembly->setAnimationControlled(true);
 		}

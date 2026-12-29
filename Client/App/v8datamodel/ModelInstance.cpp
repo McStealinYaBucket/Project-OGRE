@@ -336,8 +336,13 @@ bool ModelInstance::isSelectable3d()
 // TODO: return closest part within the model?...
 bool ModelInstance::hitTestImpl(const class RBX::RbxRay& worldRay, Vector3& worldHitPoint)
 {
-	STUB(0x7d00003e);
-	return bool();
+	for (size_t i = 0; i < numChildren(); ++i)
+	{
+		PVInstance* pv = queryTypedChild<PVInstance>(i);
+		if (pv && pv->hitTestImpl(worldRay, worldHitPoint))
+			return true;
+	}
+	return false;
 }
 
 static bool isTopLevelPVInstance(const Instance* instance)

@@ -96,14 +96,12 @@ const char* const sWorkspace = "Workspace";
 // static			
 bool Workspace::serverIsPresent(const Instance* context)				// shortcut for RBX::Network::Players::serverIsPresent
 {
-	STUB(0x7d000187);
-	return bool();
+	return Network::Players::serverIsPresent(context);
 }
 // static
 bool Workspace::clientIsPresent(const Instance* context)				// shortcut for RBX::Network::Players::clientIsPresent
 {
-	STUB(0x7d000186);
-	return bool();
+	return Network::Players::clientIsPresent(context);
 }
 const Workspace* Workspace::findConstWorkspace(const Instance* context)
 {
@@ -385,7 +383,16 @@ namespace {
 // STUB: STUDIO 0x008328c0
 void Workspace::onHeartbeat(const Heartbeat& heartbeat)
 {
-	STUB(0x7d000067);
+	onMovingHeartbeat();
+	replenishCamera();
+	if (terrain && terrain->getParent() != this)
+		terrain->setAndLockParent(this);
+
+	if (MouseCommand* command = getCurrentMouseCommand())
+	{
+		if (idleMouseEvent.eventType == UIEvent::MOUSE_MOVE)
+			command->onMouseIdle(idleMouseEvent);
+	}
 }
 
 // FUNCTION: PLAYER 0x0070d700
@@ -1031,7 +1038,8 @@ void Workspace::updatePlayerMouseCommand()
 
 void Workspace::render2d(Adorn* adorn)
 {
-	STUB(0x7d00017a);
+	getCurrentMouseCommand()->render2d(adorn);
+	adornableCollector->render2dItems(adorn);
 }
 
 ContentId Workspace::getCursor()
@@ -1055,8 +1063,8 @@ ContentId Workspace::getCursor()
 // STUB: STUDIO 0x00830930
 double Workspace::getRealPhysicsFPS(void)
 {
-	STUB(0x7d000064);
-	return double();
+	RunService* runService = ServiceProvider::create<RunService>(this);
+	return getWorld()->getEThrottle().getEnvironmentSpeed() * runService->getPhysicsStepsPerSecond();
 }
 
 // FUNCTION: PLAYER 0x0070df50
@@ -1262,7 +1270,26 @@ public:
 // STUB: STUDIO 0x00836bb0
 void Workspace::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
 {
-	STUB(0x7d00008b);
+	if (oldProvider)
+	{
+		heartbeatConnection.disconnect();
+		setDefaultMouseCommandConnection.disconnect();
+		if (statsItem)
+		{
+			statsItem->setParent(NULL);
+			statsItem.reset();
+		}
+	}
+
+	Super::onServiceProvider(oldProvider, newProvider);
+
+	if (newProvider)
+	{
+		RunService* runService = ServiceProvider::create<RunService>(newProvider);
+		RBXASSERT(runService);
+		heartbeatConnection = runService->heartbeatSignal.connect(boost::bind(&Workspace::onHeartbeat, this, _1));
+		setDefaultMouseCommandConnection = PluginManager::singleton()->allPluginsDeactivatedSignal.connect(boost::bind(&Workspace::setDefaultMouseCommand, this));
+	}
 }
 
 
@@ -1277,8 +1304,13 @@ void Workspace::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider*
 // STUB: STUDIO 0x00832f50
 bool Workspace::scriptShouldRun(BaseScript* script)
 {
-	STUB(0x7d000061);
-	return bool();
+	RBXASSERT(isAncestorOf(script));
+	if (LocalScript* localScript = Instance::fastDynamicCast<LocalScript>(script))
+	{
+		const Instance* character = Network::Players::findConstLocalCharacter(this);
+		return character && (character == localScript->getParent() || localScript->isDescendantOf(character));
+	}
+	return Network::Players::backendProcessing(this);
 }
 
 std::size_t hash_value(const TouchPair& p)
