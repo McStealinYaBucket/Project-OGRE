@@ -21,6 +21,10 @@
 LOGGROUP(DragProfile)
 DYNAMIC_FASTFLAGVARIABLE(UnifyDragGridSizes, true)
 
+LOGGROUP(DragProfile)
+FASTFLAG(PhysicsLockGroupDraggerHitPointOntoSurface_DE6174)
+FASTFLAG(PhysicsPreventGroupDraggerPlacementToMinus400_DE6267)
+
 namespace RBX {
 
 const char* const sAdvLuaDragger = "AdvancedDragger";
@@ -204,7 +208,47 @@ void AdvLuaDragger::startDragging() {
 // STUB: STUDIO 0x0097f460
 void AdvLuaDragger::doDrag(const RbxRay& unitMouseRay)
 {
-	STUB(0x7d000001);
+	FASTLOG(FLog::DragProfile, "AdvLuaDragger - doDrag");
+	RBXASSERT(dragPhase == DRAGGING);
+
+	shared_ptr<PartInstance> safeMousePart = mousePart.lock();
+	if (!safeMousePart || !Workspace::getWorkspaceIfInWorkspace(safeMousePart.get()))
+		return;
+
+	if (dragParts.size() == 1)
+	{
+		if (advRunDragger.get())
+			advRunDragger->snap(unitMouseRay);
+		return;
+	}
+
+	FASTLOG1(FLog::DragProfile, "Group drag, part: %p", safeMousePart.get());
+
+	Vector3 snapHit = Vector3::zero();
+	if (!getSnapHitPoint(safeMousePart.get(), unitMouseRay, snapHit))
+		return;
+
+	Vector3 partHit = safeMousePart->getCoordinateFrame().translation;
+	if (FFlag::PhysicsLockGroupDraggerHitPointOntoSurface_DE6174)
+		partHit = safeMousePart->getCoordinateFrame().pointToWorldSpace(pointOnMousePart);
+
+	// hitPointHeight: how far the group was lifted above where the mouse alone would have it
+	const float oldY = partHit.y;
+	Vector3 delta = DragUtilities::toGrid(snapHit - Vector3(partHit.x, partHit.y - hitPointHeight, partHit.z));
+	if (delta == Vector3::zero())
+		return;
+
+	Vector3 objectHit = Vector3::zero();
+	ContactManager& contactManager = getContactManager(safeMousePart.get());
+	float planeHeight = 0.0f;
+	if (DragUtilities::hitObject(dragParts, unitMouseRay, contactManager, objectHit, true))
+		planeHeight = FFlag::PhysicsPreventGroupDraggerPlacementToMinus400_DE6267 ? objectHit.y : Dragger::groundPlaneDepth();
+
+	DragUtilities::safeMoveYDrop(dragParts, delta, contactManager, planeHeight);
+
+	const float extra = safeMousePart->getCoordinateFrame().translation.y - oldY - delta.y;
+	if (extra != 0.0f)
+		hitPointHeight += extra;
 }
 
 bool AdvLuaDragger::getSnapHitPoint(PartInstance* part, const RbxRay& unitMouseRay, Vector3& hitPoint)

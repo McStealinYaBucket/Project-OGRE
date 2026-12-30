@@ -496,12 +496,25 @@ AdvRunDragger::SnapInfo AdvRunDragger::rayHitsPart(const G3D::Array<Primitive*>&
 
 
 
-//- AdvRunDragger::SnapInfo AdvRunDragger::bestProximatePart(
-//- const G3D::Array<Primitive*>& triedSnap,
-//- Contact::ProximityTest proximityTest)
-//- {
-//- STUB(0x7d000195);
-//- }
+// STUB: STUDIO 0x00a3e930
+AdvRunDragger::SnapInfo AdvRunDragger::bestProximatePart(const G3D::Array<Primitive*>& triedSnap, Contact::ProximityTest proximityTest)
+{
+	SnapInfo answer;
+	for (Contact* contact = drag->getFirstContact(); contact; contact = drag->getNextContact(contact))
+	{
+		if (!(contact->*proximityTest)(Tolerance::maxOverlapOrGap()))
+			continue;
+
+		Primitive* other = contact->getPrimitive(0) == drag ? contact->getPrimitive(1) : contact->getPrimitive(0);
+		if (notTried(other, triedSnap))
+		{
+			SnapInfo snap = createSnapSurface(other);
+			if (snap.snap && snap.hitOutsideExtents() < FLT_MAX)
+				answer = snap;
+		}
+	}
+	return answer;
+}
 
 bool AdvRunDragger::fallOffEdge()
 {
@@ -537,8 +550,10 @@ bool AdvRunDragger::fallOffPart(bool& snapped)
 
 bool AdvRunDragger::colliding()
 {
-	STUB(0x7d000008);
-	return bool();
+	for (Contact* contact = drag->getFirstContact(); contact; contact = drag->getNextContact(contact))
+		if (contact->computeIsCollidingUi(Tolerance::maxOverlapOrGap()))
+			return true;
+	return false;
 }
 
 bool AdvRunDragger::rayHitsCloserPart()

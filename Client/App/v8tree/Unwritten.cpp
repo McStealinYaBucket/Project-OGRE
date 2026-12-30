@@ -506,11 +506,6 @@ G3D::Vector3int16 RBX::ManualWeldJoint::getCell()const
 	return G3D::Vector3int16();
 }
 
-RBX::AdvRunDragger::SnapInfo RBX::AdvRunDragger::bestProximatePart(G3D::Array<RBX::Primitive*,10,32> const&,bool (RBX::Contact::*)(float))
-{
-	STUB(0x7f25005a);
-	return RBX::AdvRunDragger::SnapInfo();
-}
 
 bool RBX::HandleHitTest::hitTestHandleWorld(RBX::Extents const&,RBX::HandleType,RBX::RbxRay const&,G3D::Vector3&,RBX::NormalId&,int)
 {

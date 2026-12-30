@@ -987,9 +987,7 @@ bool RobloxIDEDoc::doHandleAction(const QString& actionID, bool isChecked)
 
 			// These show dialogs or start other processes, so they take the lock themselves.
 			static const QString unlockedVerbs =
-				"insertModelAction insertIntoFileAction selectionSaveToFileAction playSoloAction startServerAction "
-				"startPlayerAction publishToRobloxAction publishToRobloxAsAction publishSelectionToRobloxAction "
-				"saveToRobloxAction screenShotAction toggleVideoRecordAction ";
+				"insertModelAction insertIntoFileAction selectionSaveToFileAction playSoloAction startServerAction startPlayerAction publishToRobloxAction publishToRobloxAsAction publishSelectionToRobloxAction saveToRobloxAction undoAction redoAction ";
 
 			if (unlockedVerbs.contains(actionID))
 			{
