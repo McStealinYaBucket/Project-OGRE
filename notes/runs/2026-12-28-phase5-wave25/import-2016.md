@@ -120,3 +120,11 @@ against 55.90% for this one at the same point; the difference has not been expla
 - **Build tools**: every `TToolVerb<T>::doIt` folds into STUDIO 0x009d3bc0; `newMouseCommand` is the slot after it (vtable+0x1c) and creates the tool.
 - **`TextureId`, `MeshId`, `AnimationId`** are classes derived from `ContentId` (RTTI). A Variant holds the plain `ContentId`; their property code is in `ContentIdProperty.cpp`.
 - **Reflection members** missing from the initialiser table are missing from scripts too (Humanoid had 30). Still to write: Replicator, ScriptDebugger, DebuggerManager, RemoteEvent, LoginService, HttpService's GetAsync/PostAsync, TeleportService, terrain SetCell/SetCells/SetWaterCell, GuiObject tweens.
+
+## Dec 29, night
+
+- **Script debugger** (`ScriptDebugger`, `DebuggerManager`, `DebuggerBreakpoint`, `DebuggerWatch`) is written from STUDIO 0x006dd1e0..0x006ed6a0. To read locals from a yielded thread it resumes it with `hookFunction` set and yields again at the next hook (`withPausedThread`). Untested: scripts don't run yet.
+- **Unlocked actions**: `RobloxIDEDoc::doHandleAction` keeps a list of actions that take the DataModel lock themselves. Undo and Redo are on it (they work on another thread); without that Studio hangs. The 2013 string is at file offset 0x9231e8.
+- **Dragging**: `AdvLuaDragger::doDrag` was the missing step (one part: `AdvRunDragger::snap`; several: `safeMoveYDrop`). `ContactManager::intersectingOthers` and `RunDragger::bestProximatePart` are still placeholders.
+- **boost::format** is used by the 2013 Replicator range only (0x00622490..0x0062d030), next to `Voxel::Serializer` and `SendClusterJob`, the terrain replication code: a connected chunk of about 250 functions to write next.
+- **Marker edits** (`STUB`/`FUNCTION`) in a common header rebuild everything. `push.sh` now resets the time of files where only markers changed.
