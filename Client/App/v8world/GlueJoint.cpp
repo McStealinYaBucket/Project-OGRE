@@ -54,6 +54,9 @@ FASTFLAG(PGSGlueJoint)
  * writes the natural calls.
  * Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8world/GlueJoint.cpp */
 #include "stdafx.h"
+#include "V8World/Primitive.h"
+#include "V8Kernel/Body.h"
+
 #include "V8World/MultiJoint.h"
 #include "V8World/Primitive.h"
 #include "Util/Math.h"
@@ -174,3 +177,42 @@ void ManualGlueJoint::computeIntersectingSurfacePoints(void)
 }
 }
 // --- end of 2016 members ---
+
+#include "Util/Units.h"
+#include "Util/NormalId.h"
+
+namespace RBX {
+
+// STUB: STUDIO 0x009c1660
+float GlueJoint::getMaxForce()
+{
+	G3D::Vector3 edge1 = f3 - f0;
+	G3D::Vector3 edge0 = f1 - f0;
+
+	return Units::kmsForceToRbx(Constants::getKmsMaxJointForce(edge0.magnitude(), edge1.magnitude()));
+}
+
+// STUB: STUDIO 0x009c2080
+void GlueJoint::putInKernel(Kernel* kernel)
+{
+	MultiJoint::putInKernel(kernel);
+
+	Body* b0 = getPrimitive(0)->getBody();
+	Body* b1 = getPrimitive(1)->getBody();
+
+	NormalId normalId0 = Matrix3ToNormalId(getJointCoord0().rotation);
+
+	const Face& face = *reinterpret_cast<const Face*>(&f0);
+	Face face0 = face.toWorldSpace(getJointCoord0());
+	Face face1 = face.toWorldSpace(getJointCoord1());
+
+	for (int i = 0; i < 4; ++i)
+	{
+		Point* point0 = getKernel()->newPointLocal(b0, face0[i]);
+		Point* point1 = getKernel()->newPointLocal(b1, face1[i]);
+
+		addToMultiJoint(point0, point1, new NormalBreakConnector(point0, point1, getJointK(), getMaxForce(), normalId0));
+	}
+}
+
+} // namespace RBX

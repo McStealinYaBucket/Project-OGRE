@@ -60,6 +60,8 @@ namespace RBX {
 
 	public:
 		D6Link() {}
+
+		void setJointOffsetCFrame(const G3D::CoordinateFrame& value);	// STUDIO 0x009c2ba0
 	};
 
 } // namespace RBX

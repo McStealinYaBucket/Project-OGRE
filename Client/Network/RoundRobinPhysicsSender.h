@@ -27,8 +27,8 @@ namespace RBX {
 	public:
 		RoundRobinPhysicsSender(Replicator& replicator);
 
-		//- virtual int sendPacket(int maxPackets, PacketPriority packetPriority,
-//- ReplicatorStats::PhysicsSenderStats* stats);
+		virtual int sendPacket(int maxPackets, PacketPriority packetPriority,
+			ReplicatorStats::PhysicsSenderStats* stats); // not written yet
 		
 		virtual void step();
 		void sendPhysicsData(RakNet::BitStream& bitStream, const Assembly* assembly);

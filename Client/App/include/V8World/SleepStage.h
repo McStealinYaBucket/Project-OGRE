@@ -34,6 +34,17 @@
 
 namespace RBX {
 
+	// Not in the tree yet; SleepStage::stepSleepStage marks its phases with it when the profiler is on.
+	class OnScreenProfiler
+	{
+	public:
+		static OnScreenProfiler* GetInst();	// STUDIO 0x00514150
+		void BeginMarker(const char* name);	// STUDIO 0x0087c800
+		void EndMarker();					// STUDIO 0x0087c950
+		char m_unk0x00[0x11];
+		bool m_unk0x11;
+	};
+
 	class World;
 	class Edge;
 	class Assembly;
@@ -115,7 +126,7 @@ namespace RBX {
 		typedef AssemblySet::const_iterator CAssemblySetIt;
 		void stepAssembliesRecursiveWakePending();
 		void stepAssembliesWakePending();
-		//- void doContacts(ContactLists& contactLists);
+		void doContacts(ContactList (&contactLists)[Sim::NUM_THROTTLE_TYPE]);
 		void stepContacts(ContactList& contactList);
 		void stepAssembliesAwake();
 		void stepAssembliesSleepingChecking();

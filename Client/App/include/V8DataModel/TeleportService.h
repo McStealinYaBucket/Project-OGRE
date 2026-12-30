@@ -28,18 +28,12 @@ namespace RBX {
 		static std::string _baseUrl;
 		static std::string _browserTrackerId;
         static bool _waitingForUserInput;
-        bool requestingTeleport;
-        std::string url;
-        RBX::Timer<RBX::Time::Fast> retryTimer;
-        boost::scoped_ptr<boost::thread> teleportThread;
-
         static HeapValue<int> previousPlaceId;
 		static HeapValue<int> previousCreatorType;
 		static HeapValue<int> previousCreatorId;
 		static bool teleported;
 		static boost::shared_ptr<Instance> customTeleportLoadingGui;
 		static Reflection::Variant dataTable;
-		boost::shared_ptr<Instance> tempCustomTeleportLoadingGui;
 
 		typedef boost::unordered_map<std::string, Reflection::Variant> SettingsMap;
 		static SettingsMap settingsTable;
@@ -64,7 +58,6 @@ namespace RBX {
 
         boost::function<bool(std::string,int,std::string)> confirmationCallback;
 		boost::function<void(std::string)> showErrorCallback;
-        bool customizedTeleportUI;
 
 		TeleportService();
 
@@ -101,26 +94,19 @@ namespace RBX {
 		void SetTeleportSetting(std::string key, Reflection::Variant value);
 		Reflection::Variant GetTeleportSetting(std::string key);
 
-        bool attemptingTeleport()
-        {
-            return requestingTeleport;
-        }
-
 		static Reflection::EventDesc<TeleportService, void(shared_ptr<Instance>, Reflection::Variant)> event_playerArrivedFromTeleport;
-		void sendPlayerArrivedFromTeleportSignal(shared_ptr<Instance> loadingGui, Reflection::Variant teleportDataTable) { playerArrivedFromTeleportSignal(loadingGui, teleportDataTable); }
-		rbx::signal<void(shared_ptr<Instance>, Reflection::Variant)> playerArrivedFromTeleportSignal;
         static int getPreviousPlaceId() {return previousPlaceId;}
 		static int getPreviousCreatorType() {return previousCreatorType;}
 		static int getPreviousCreatorId() {return previousCreatorId;}
 		static boost::shared_ptr<Instance> getCustomTeleportLoadingGui()	{return customTeleportLoadingGui;}
 		static void setCustomTeleportLoadingGui(shared_ptr<Instance> value) {customTeleportLoadingGui = value;}
-		boost::shared_ptr<Instance> getTempCustomTeleportLoadingGui()		{return tempCustomTeleportLoadingGui;}
-		void setTempCustomTeleportLoadingGui(shared_ptr<Instance> value)	{tempCustomTeleportLoadingGui = value;}
 		static bool didTeleport() {return teleported;}
 		static Reflection::Variant getDataTable() {return dataTable;}
 		Reflection::Variant getLocalPlayerTeleportData();
 
 	public:	// 2013 has these too
-		void teleportImpl(int arg1, std::string arg2);
+		void teleportImpl(int placeId, std::string spawnName);
+		void TeleportToSpawnByName(int placeId, std::string spawnName);
+		void Teleport(int placeId);
 	};
 }

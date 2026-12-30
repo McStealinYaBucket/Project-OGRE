@@ -1,7 +1,7 @@
 #include "ViewRbxGfx.h"
 #include "AdornRbxGfx.h"
 #include "RbxGraphics.h"
-#include "RbxSceneUpdater.h"
+#include "InterimSceneUpdater.h"
 
 #include "FastLog.h"
 #include "GfxBase/RenderStats.h"
@@ -147,7 +147,7 @@ namespace RBX
 		const double start = Time::nowFastSec();
 		if (!lightingValid)
 			updateLighting();
-		if (Ogre::RbxSceneUpdater* updater = visualEngine->getSceneUpdater())
+		if (Ogre::InterimSceneUpdater* updater = visualEngine->getSceneUpdater())
 			updater->update();
 
 		adorn->preSubmitPass();

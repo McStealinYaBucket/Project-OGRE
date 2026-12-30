@@ -23,6 +23,8 @@ namespace RBX {
 	{
 		friend class KernelData;
 		friend class Kernel;
+		friend class PointToPointBreakConnector;
+		friend class NormalBreakConnector;
 
 	public:
 		Point(Body* body = NULL);

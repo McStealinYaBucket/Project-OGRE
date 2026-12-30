@@ -276,7 +276,7 @@ namespace RBX {
 		/*override*/ virtual void legacyTraverseState(const G3D::CoordinateFrame& cf);	// 2013 only
 
 	private:
-		char m_unplaced[4];		// 2013 size (operator new); fields not placed
+		// ends at 0x128 (STUDIO 0x00819a4c; RootInstance continues there, 0x007892cb)
 	};
 
 } // namespace

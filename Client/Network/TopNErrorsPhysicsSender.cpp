@@ -256,10 +256,10 @@ void TopNErrorsPhysicsSender::onRemovedAssembly(shared_ptr<Instance> assembly)
 bool TopNErrorsPhysicsSender::sendPhysicsData(RakNet::BitStream& bitStream, const Nugget& nugget, CoordinateFrame& outLastSendCFrame, float& accumulatedError, const PartInstance* playerHead)
 {
 	sendDetailed = nugget.sendDetailed;
-	return PhysicsSender::sendPhysicsData(bitStream, nugget.part.get(), sendDetailed, nugget.lastSendTime, outLastSendCFrame, accumulatedError, playerHead);
+	return PhysicsSender::sendPhysicsData(bitStream, nugget.part.get(), sendDetailed);
 }
 
-void TopNErrorsPhysicsSender::writeAssembly(RakNet::BitStream& bitStream, const Assembly* assembly, Compressor::CompressionType compressionType, bool crossPacketCompression)
+void TopNErrorsPhysicsSender::writeAssembly(RakNet::BitStream& bitStream, const Assembly* assembly)
 {
 	STUB(0x7d000098);
 }

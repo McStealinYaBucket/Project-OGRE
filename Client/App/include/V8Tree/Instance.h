@@ -136,14 +136,14 @@ public:
 	rbx::signal<void(shared_ptr<Instance>)> childRemovedSignal;
 	rbx::signal<void(shared_ptr<Instance>)> descendantAddedSignal;
 	rbx::signal<void(shared_ptr<Instance>)> descendantRemovingSignal;
-	rbx::signal<void(shared_ptr<Instance>)> instanceClonedSignal;
-	
-	struct ThreadWaitingForChild
-	{
-		std::string childName;
-		boost::function<void(shared_ptr<Instance>)> resumeFunction;
-	};
-	std::vector<ThreadWaitingForChild> threadsWaitingForChildren;
+	// 0x14 bytes (STUDIO 0x006f4266).
+
+
+
+
+
+
+
 
 	virtual ~OnDemandInstance(){};
 };
@@ -471,7 +471,7 @@ public:
 	const Instance* getChild(size_t index) const	{return (*children)[index].get();}
 
 	void waitForChild(std::string childName, boost::function<void(shared_ptr<Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction);
-	void checkParentWaitingForChildren();
+
 
 	// Find the first ancestor of a given descendant
 	shared_ptr<Instance> findFirstAncestorOf(const Instance* descendant) const;

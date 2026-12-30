@@ -98,6 +98,7 @@ static Reflection::EventDesc<Humanoid, void (std::string)> event_CustomStatusRem
 static Reflection::RemoteEventDesc<Humanoid, void (boost::shared_ptr<RBX::Instance>)> desc_serverEquipTool(&Humanoid::serverEquipToolSignal, "ServerEquipTool", "tool", Security::Roblox, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
 }
 LOGGROUP(HumanoidFloorProcess)
+LOGVARIABLE(HumanoidWalk, 0)	// STUDIO 0x00f84e1d; name is ours
 LOGGROUP(UserInputProfile)
 LOGGROUP(DistanceMetricP1)
 DYNAMIC_FASTFLAG(UseR15Character)
@@ -162,21 +163,15 @@ static const std::string kAppendageNames[] =
 {
     "HumanoidRootPart", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg", "Torso"
 };
-static const std::string  kAppendageNamesR15[] =
-{
-	"HumanoidRootPart", "Head", "RightArm", "LeftArm", "RightLeg", "LeftLeg", "UpperTorso"
-};
-static const std::string& getAppendageString(size_t appendage, bool R15)
+static const std::string& getAppendageString(size_t appendage)
 {
     if (appendage < sizeof(kAppendageNames) / sizeof(kAppendageNames[0]))
 	{
-		if (R15)
-			return kAppendageNamesR15[appendage];
-		else
-	        return kAppendageNames[appendage];
+		return kAppendageNames[appendage];
 	}
     else
     {
+#line 153
         RBXASSERT(!"Unknown appendage type");
         static std::string dummy;
         return dummy;
@@ -186,7 +181,6 @@ static const std::string& getAppendageString(size_t appendage, bool R15)
 Humanoid::Humanoid()
 	: DescribedCreatable<Humanoid, Instance, sHumanoid>()
 	, world(NULL)
-	, walkToPart(NULL)
 	, walkToPoint(Vector3::zero())
 	, walkDirection(Vector3::zero())
 	, targetPoint(Vector3::zero())
@@ -293,13 +287,31 @@ void Humanoid::setDisplayDistanceType(HumanoidDisplayDistanceType value)
 // STUB: STUDIO 0x00824420
 void Humanoid::onDescendantAdded(Instance* instance)
 {
-	STUB(0x7d00007f);
+	if (instance->getParent() == getStatusFast())
+	{
+		Status newStatus;
+		if (Reflection::EnumDesc<Humanoid::Status>::singleton().convertToValue(*Name::lookup(instance->getName().c_str()), newStatus))
+			statusAddedSignal(newStatus);
+
+		customStatusAddedSignal(instance->getName());
+	}
+
+	Super::onDescendantAdded(instance);
 }
 // STUB: PLAYER 0x006e1ec0
 // STUB: STUDIO 0x008244e0
 void Humanoid::onDescendantRemoving(const shared_ptr<Instance>& instance)
 {
-	STUB(0x7d00007e);
+	if (instance->getParent() == getStatusFast())
+	{
+		Status oldStatus;
+		if (Reflection::EnumDesc<Humanoid::Status>::singleton().convertToValue(*Name::lookup(instance->getName().c_str()), oldStatus))
+			statusRemovedSignal(oldStatus);
+
+		customStatusRemovedSignal(instance->getName());
+	}
+
+	Super::onDescendantRemoving(instance);
 }
 
 void Humanoid::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
@@ -684,8 +696,22 @@ ModelInstance* Humanoid::getCharacterFromHumanoid(Humanoid* humanoid)
 // STUB: STUDIO 0x00820bd0
 bool Humanoid::hasWalkToPoint(Vector3& worldPosition) const
 {
-	STUB(0x7d00007d);
-	return bool();
+	const ModelInstance* character = Instance::fastDynamicCast<ModelInstance>(getParent());
+
+	if (Network::Players::getPlayerFromCharacter(const_cast<ModelInstance*>(character)))
+	{
+		int mode = GameBasicSettings::singleton().getControlMode();
+		if (mode == 2 || mode == 4)
+			return false;
+	}
+
+	if (walkToPart && ServiceProvider::find<Workspace>(this) && Workspace::contextInWorkspace(walkToPart.get()))
+	{
+		worldPosition = walkToPart->getCoordinateFrame().pointToWorldSpace(walkToPoint);
+		return true;
+	}
+
+	return false;
 }
 
 HUMAN::StateType Humanoid::getCurrentStateType()
@@ -760,8 +786,44 @@ void Humanoid::unequipTools()
 // STUB: STUDIO 0x00825ed0
 Velocity Humanoid::calcDesiredWalkVelocity() const
 {
-	STUB(0x7d00007b);
-	return Velocity();
+	Velocity velocity;
+
+	Vector3 direction = walkDirection;
+
+	if (!(currentState && currentState->getStateType() == RBX::HUMAN::SWIMMING))
+		direction.y = 0.0f;
+
+	if (direction != Vector3::zero())
+		direction = Math::safeDirection(direction);
+
+	Network::Player* player = Network::Players::getPlayerFromCharacter(Instance::fastDynamicCast<ModelInstance>(const_cast<Instance*>(getParent())));
+
+	if (walkMode == WALK_TO_GOAL && canClickToWalk() && (!player || GameBasicSettings::singleton().getControlMode() == 0))
+	{
+		if (G3D::fuzzyEq(getDeltaToGoal().squaredMagnitude(), 0.0))
+			direction = Vector3::zero();
+		else
+			direction = Math::safeDirection(getDeltaToGoal());
+	}
+
+	velocity.linear = direction * walkSpeed * percentWalkSpeed;
+
+	if (player && (isFirstPerson()
+		|| GameBasicSettings::singleton().getControlMode() == 3
+		|| (GameBasicSettings::singleton().getControlMode() == 1 && GameBasicSettings::singleton().isMouseLocked())))
+	{
+		velocity.rotational.y = walkAngleError * 4.0f;
+	}
+	else if (!G3D::fuzzyEq(velocity.linear.squaredMagnitude(), 0.0))
+	{
+		float heading = static_cast<float>(atan2(-velocity.linear.x, -velocity.linear.z));
+		velocity.rotational.y = Math::radWrap(heading - getTorsoHeading()) * 8.0f;
+	}
+
+	if (FLog::HumanoidWalk && velocity.linear.squaredMagnitude() > 0.0001)
+		FASTLOG3F(FLog::HumanoidWalk, "Moving velocity: %f %f %f", velocity.linear.x, velocity.linear.y, velocity.linear.z);
+
+	return velocity;
 }
 
 // STUB: PLAYER 0x006e28b0
@@ -784,17 +846,43 @@ bool Humanoid::canClickToWalk() const
 	return true;
 }
 
-void Humanoid::stepWalkMode(double gameDt)
+// STUB: STUDIO 0x00826260
+void Humanoid::stepWalkMode()
 {
-	STUB(0x7d000079);
+	Network::Player* player = Network::Players::getPlayerFromCharacter(Instance::fastDynamicCast<ModelInstance>(const_cast<Instance*>(getParent())));
+
+	if (walkMode == WALK_TO_GOAL && canClickToWalk() && (!player || GameBasicSettings::singleton().getControlMode() == 0))
+	{
+		if (--walkTimer <= 0 || getDeltaToGoal().squaredMagnitude() < 4.0f)
+		{
+			walkMode = WALK_DIRECTION;
+			walkTimer = 0;
+		}
+	}
 }
 
 // STUB: PLAYER 0x006e2960
 // STUB: STUDIO 0x00824f80
 Vector3 Humanoid::getDeltaToGoal() const
 {
-	STUB(0x7d000078);
-	return Vector3();
+	Network::Player* player = Network::Players::getPlayerFromCharacter(Instance::fastDynamicCast<ModelInstance>(const_cast<Instance*>(getParent())));
+
+	if (walkMode == WALK_TO_GOAL && canClickToWalk() && (!player || GameBasicSettings::singleton().getControlMode() == 0))
+	{
+		const PartInstance* torso = getTorsoSlow();
+		Vector3 goal(0.0f, 0.0f, 0.0f);
+
+		if (torso && hasWalkToPoint(goal))
+		{
+			const Vector3& position = torso->getCoordinateFrame().translation;
+			Vector3 delta(goal.x - position.x, 0.0f, goal.z - position.z);
+
+			if (delta.magnitude() >= 0.3f)
+				return delta;
+		}
+	}
+
+	return Vector3::zero();
 }
 
 float Humanoid::getYAxisRotationalVelocity() const
@@ -813,7 +901,29 @@ void Humanoid::setWalkDirectionInternal(const Vector3& value, bool raiseSignal)
 // STUB: STUDIO 0x0081a760
 void Humanoid::setWalkDirection(const Vector3& value)
 {
-	setWalkDirectionInternal(value, true);
+#line 798
+	RBXASSERT(value.x <= 1.0f && value.z <= 1.0f);
+
+	if (fabsf(value.x - walkDirection.x) > 1e-6f || fabsf(value.z - walkDirection.z) > 1e-6f)
+	{
+		FASTLOG3F(FLog::HumanoidWalk, "Setting walking direction: %f %f %f", value.x, value.y, value.z);
+
+		if (value != Vector3::zero())
+		{
+			if (value.squaredMagnitude() > 1.0f)
+				walkDirection = Math::safeDirection(value);
+			else
+				walkDirection = value;
+
+			walkMode = WALK_DIRECTION;
+			raisePropertyChanged(prop_WalkDirection);
+		}
+		else
+		{
+			walkDirection = value;
+			raisePropertyChanged(prop_WalkDirection);
+		}
+	}
 }
 
 void Humanoid::setLuaMoveDirection(const Vector3& value)
@@ -843,22 +953,56 @@ void Humanoid::setWalkMode(bool walking)
 // STUB: STUDIO 0x0081a960
 void Humanoid::setWalkToPoint(const Vector3& value)
 {
+	if (walkToPoint != value)
 	{
-		if (walkToPoint != value) {
-			walkToPoint = value;
-		}
-
-		setWalkMode(true);
+		walkToPoint = value;
+		raisePropertyChanged(prop_WalkToPoint);
 	}
-	// make sure we aren't moving according to a unit vector at the same time
-	setLuaMoveDirection(Vector3(0,0,0));
+
+	switch (walkMode)
+	{
+	case WALK_DIRECTION:
+	case WALK_HAS_POINT:
+		walkTimer = 0;
+		walkMode = WALK_HAS_POINT;
+		break;
+	case WALK_HAS_PART:
+	case WALK_TO_GOAL:
+		walkTimer = 240;
+		walkMode = WALK_TO_GOAL;
+		break;
+	default:
+#line 861
+		RBXASSERT(0);
+	}
 }
 
 // STUB: PLAYER 0x006d9320
 // STUB: STUDIO 0x0081d110
 void Humanoid::setWalkToPart(PartInstance* value)
 {
-	STUB(0x7d000077);
+	if (walkToPart.get() != value)
+	{
+		walkToPart = shared_from<PartInstance>(value);
+		raisePropertyChanged(prop_WalkToPart);
+	}
+
+	switch (walkMode)
+	{
+	case WALK_DIRECTION:
+	case WALK_HAS_PART:
+		walkTimer = 0;
+		walkMode = WALK_HAS_PART;
+		break;
+	case WALK_HAS_POINT:
+	case WALK_TO_GOAL:
+		walkTimer = 240;
+		walkMode = WALK_TO_GOAL;
+		break;
+	default:
+#line 881
+		RBXASSERT(0);
+	}
 }
 
 void Humanoid::setSeatPart(PartInstance* value)
@@ -1065,9 +1209,10 @@ void Humanoid::updateBaseInstance()
 
 const PartInstance* Humanoid::getConstAppendageSlow(AppendageType appendage) const
 {
-	return appendageCache[appendage].get();
+	return getParent() ? Instance::fastDynamicCast<PartInstance>(getParent()->findConstFirstChildByName(getAppendageString(appendage))) : NULL;
 }
 
+// STUB: STUDIO 0x00820e60
 PartInstance* Humanoid::getAppendageSlow(AppendageType appendage)           
 {
 	return const_cast<PartInstance*>(getConstAppendageSlow(appendage));
@@ -1078,7 +1223,7 @@ PartInstance* Humanoid::getAppendageFast(AppendageType appendage, shared_ptr<Par
 	PartInstance* answer = appendagePart.get();
 
 	RBXASSERT_FISHING(		!answer 
-						||	(answer == Instance::fastDynamicCast<PartInstance>(getParent()->findFirstChildByName(getAppendageString(appendage, getUseR15()))))	);
+						||	(answer == Instance::fastDynamicCast<PartInstance>(getParent()->findFirstChildByName(getAppendageString(appendage))))	);
 
 	return answer;
 }
@@ -1091,7 +1236,7 @@ PartInstance* Humanoid::getRightLegDangerous() const	{return const_cast<PartInst
 // STUB: STUDIO 0x00820eb0
 PartInstance* Humanoid::getTorsoSlow() 		
 {
-	PartInstance *retval = getAppendageSlow(TORSO);
+	PartInstance* retval = getParent() ? Instance::fastDynamicCast<PartInstance>(const_cast<Instance*>(getParent()->findConstFirstChildByName(getAppendageString(TORSO)))) : NULL;
 
 	if (!retval)
 		retval = getAppendageSlow(VISIBLE_TORSO);
@@ -1132,19 +1277,34 @@ PartInstance* Humanoid::getRightLegFast() 	{return getAppendageFast(RIGHT_LEG, a
 PartInstance* Humanoid::getLeftLegFast() 	{return getAppendageFast(LEFT_LEG, appendageCache[LEFT_LEG]);}
 
 
-//- const Status* Humanoid::getStatusSlow() const
+// STUB: STUDIO 0x00821100
+RBX::Status* Humanoid::getStatusSlow()
+{
+	return getParent() ? Instance::fastDynamicCast<RBX::Status>(const_cast<Instance*>(getParent()->findConstFirstChildByName("Status"))) : NULL;
+}
+
+// STUB: STUDIO 0x00821190
+RBX::Status* Humanoid::getStatusFast()
+{
+	if (!status)
+		status = shared_from<RBX::Status>(getStatusSlow());
+
+	return status.get();
+}
+
+//- const RBX::Status* Humanoid::getStatusSlow() const
 //- {
 //- STUB(0x7d000162);
 //- return 0;
 //- }
 
-//- Status* Humanoid::getStatusSlow()
+//- RBX::Status* Humanoid::getStatusSlow()
 //- {
 //- STUB(0x7d000161);
 //- return 0;
 //- }
 
-//- Status* Humanoid::getStatusFast()
+//- RBX::Status* Humanoid::getStatusFast()
 //- {
 //- STUB(0x7d000160);
 //- return 0;
@@ -1178,8 +1338,8 @@ JointInstance* Humanoid::getRightShoulder()
 // STUB: STUDIO 0x00821350
 Joint* Humanoid::getNeck()
 {
-	PartInstance* head = getParent() ? Instance::fastDynamicCast<PartInstance>(getParent()->findFirstChildByName(getAppendageString(HEAD, false))) : NULL;
-	PartInstance* torso = getParent() ? Instance::fastDynamicCast<PartInstance>(getParent()->findFirstChildByName(getAppendageString(VISIBLE_TORSO, false))) : NULL;
+	PartInstance* head = getParent() ? Instance::fastDynamicCast<PartInstance>(getParent()->findFirstChildByName(getAppendageString(HEAD))) : NULL;
+	PartInstance* torso = getParent() ? Instance::fastDynamicCast<PartInstance>(getParent()->findFirstChildByName(getAppendageString(VISIBLE_TORSO))) : NULL;
 
 	if (head && torso)
 		return Primitive::getJoint(head->getPartPrimitive(), torso->getPartPrimitive(), 0);
@@ -1272,7 +1432,7 @@ void Humanoid::onEvent_ChildModified(shared_ptr<Instance> child)
 		// see if this is a humanoid part
 		for (int i = TORSO; i < APPENDAGE_COUNT; i++) 
 		{
-			if (pChild->getName() == getAppendageString(i, getUseR15()))
+			if (pChild->getName() == getAppendageString(i))
 			{
 				if (pChild->getParent() == getParent()) 
 				{
@@ -1324,7 +1484,7 @@ void Humanoid::onAncestorChanged(const AncestorChanged& event)
 			// update all cache entries
 			for (int i = TORSO; i < APPENDAGE_COUNT; i++)
 			{
-				appendageCache[i] = Instance::fastSharedDynamicCast<PartInstance>(shared_from(getParent()->findFirstChildByName(getAppendageString(i, getUseR15()))));
+				appendageCache[i] = Instance::fastSharedDynamicCast<PartInstance>(shared_from(getParent()->findFirstChildByName(getAppendageString(i))));
 				updateSiblingPropertyListener(appendageCache[i]);
 			}
 			updateBaseInstance();
@@ -1418,7 +1578,7 @@ void Humanoid::onStepped(const Stepped& event)
     }
     RBXPROFILER_SCOPE("Physics", "Humanoid::onStepped");
 	if (event.longStep) {
-		stepWalkMode(event.gameStep);
+		stepWalkMode();
 	}
 	updateLocalSimulating();
 	if (localSimulating || ownedByLocalPlayer) {

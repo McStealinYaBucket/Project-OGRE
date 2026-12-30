@@ -66,7 +66,7 @@ LOGGROUP(FWUpdate)
 namespace RBX {
 
 	class FWBase;
-	class FWRef;
+	class FWRef; class World;
 	class FWDictionnaryBase;
 
 	// Raw-pointer entry for flyweight dict sets (mirrors the
@@ -154,7 +154,7 @@ namespace RBX {
 		FWValue() {}	// trivial in 2013: FWBase ctor 0x00619740 leaves 0x18..0x1a alone
 		FWValue(const T& v) : value(v) {}
 		operator const T&() const { return value; }
-		void set(const T& v, FWRef* ref);
+		const T& get() const { return value; } void set(const T& v, FWRef* ref);
 		static void set(T& holder, const T& value, FWRef* ref);
 	};
 
@@ -221,7 +221,7 @@ namespace RBX {
 			return t;
 		}
 
-		shared_ptr<FWDictionnaryBase> holder;	// 0x0c (compared in operator==)
+		FWDictionnaryBase* getHolder() const { return holder.get(); } shared_ptr<FWDictionnaryBase> holder;	// 0x0c (compared in operator==)
 		bool flag;								// 0x14 (FWValue re-entrancy guard; set 0x0052c139)
 		// FWBase ends at 0x18 (ctor 0x00619740 stores 0x4..0x14).
 	};
@@ -316,7 +316,7 @@ namespace RBX {
 			, reflectance(0.0f)
 			, alphaModifier(1.0f)
 			, locked(false)
-			, fw52(0)
+			, myWorld(NULL)
 		{
 		}
 
@@ -327,13 +327,13 @@ namespace RBX {
 		{
 			if (!FWInstance::operator==(other))
 				return false;
-			return material == other.material
-				&& brickColor == other.brickColor
-				&& transparency == other.transparency
-				&& reflectance == other.reflectance
-				&& locked == other.locked
-				&& alphaModifier == other.alphaModifier
-				&& fw52 == other.fw52;
+			return material.value == other.material.value
+				&& brickColor.value == other.brickColor.value
+				&& transparency.value == other.transparency.value
+				&& reflectance.value == other.reflectance.value
+				&& locked.value == other.locked.value
+				&& alphaModifier.value == other.alphaModifier.value
+				&& myWorld.value == other.myWorld.value;
 		}
 
 		// Field identities from the property setters (Mach-O offsets kept as
@@ -348,14 +348,14 @@ namespace RBX {
 		// +52 int in ==/hash with no FWValue writer found — TODO identity.
 		// (Friction/elasticity/anchored/dragging live on Primitive, not FW —
 		// mac: 0x4490B6/0x449118/0x448AC4/0x442A12; specificGravity is derived.)
-		Material material;			// +28 (FWValue<Material>; Plastic default)
-		BrickColor brickColor;		// +32
-		float transparency;			// +36
-		float reflectance;			// +40
-		float alphaModifier;		// +44
-		bool locked;				// +48
-		unsigned char _pad49[3];
-		int fw52;					// +52
+		FWValue<Material> material;	// 0x38
+		FWValue<BrickColor> brickColor;	// 0x3c
+		FWValue<float> transparency;	// 0x40
+		FWValue<float> reflectance;	// 0x44
+		FWValue<float> alphaModifier;	// 0x48
+		FWValue<bool> locked;	// 0x4c
+
+		FWValue<World*> myWorld;	// 0x50 "fw()->myWorld.get()" (assert, STUDIO 0x007b89f8)
 	};
 
 	// Leaf class every flyweight is created as (init<T>, valueUpdate's copy): its destructor
@@ -410,35 +410,35 @@ namespace RBX {
 	{
 		const int k = -1640531527;
 		size_t seed = hash_value(static_cast<const FWInstance&>(fw));
-		seed ^= ((seed >> 2) + (unsigned int)fw.material + (seed << 6) + (size_t)k);
-		seed ^= ((seed >> 2) + (seed << 6) + hash_value(fw.brickColor.asInt()) + (size_t)k);
+		seed ^= ((seed >> 2) + (unsigned int)fw.material.value + (seed << 6) + (size_t)k);
+		seed ^= ((seed >> 2) + (seed << 6) + hash_value(fw.brickColor.value.asInt()) + (size_t)k);
 		int transparencyMix = k;
-		if (fw.transparency != 0.0f)
+		if (fw.transparency.value != 0.0f)
 		{
 			int bits = 0;
-			memcpy(&bits, &fw.transparency, sizeof(bits));
+			memcpy(&bits, &fw.transparency.value, sizeof(bits));
 			transparencyMix = bits + k;
 		}
 		int reflectanceMix = k;
-		if (fw.reflectance != 0.0f)
+		if (fw.reflectance.value != 0.0f)
 		{
 			int bits = 0;
-			memcpy(&bits, &fw.reflectance, sizeof(bits));
+			memcpy(&bits, &fw.reflectance.value, sizeof(bits));
 			reflectanceMix = bits + k;
 		}
 		seed ^= (transparencyMix + (seed << 6) + (seed >> 2));
 		seed ^= (reflectanceMix + (seed << 6) + (seed >> 2));
 		int alphaMix = k;
-		if (fw.alphaModifier != 0.0f)
+		if (fw.alphaModifier.value != 0.0f)
 		{
 			int bits = 0;
-			memcpy(&bits, &fw.alphaModifier, sizeof(bits));
+			memcpy(&bits, &fw.alphaModifier.value, sizeof(bits));
 			alphaMix = bits + k;
 		}
-		seed ^= ((seed >> 2) + (seed << 6) + (size_t)fw.locked + (size_t)k);
+		seed ^= ((seed >> 2) + (seed << 6) + (size_t)fw.locked.value + (size_t)k);
 		seed ^= (alphaMix + (seed << 6) + (seed >> 2));
-		seed ^= ((seed >> 2) + (unsigned int)fw.fw52
-			+ ((unsigned int)fw.fw52 >> 3) + (seed << 6) + (size_t)k);
+		seed ^= ((seed >> 2) + (unsigned int)reinterpret_cast<int>(fw.myWorld.value)
+			+ ((unsigned int)reinterpret_cast<int>(fw.myWorld.value) >> 3) + (seed << 6) + (size_t)k);
 		return seed;
 	}
 

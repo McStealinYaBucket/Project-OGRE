@@ -239,8 +239,6 @@ shared_ptr<const Reflection::Tuple> Workspace::getRayHit(RbxRay ray, shared_ptr<
 		Vector3 point = geometryService->getHitLocationPartFilterDescendents(ignoreInstance.get(), ray, found, surfaceNormal, surfaceMaterial, terrainCellsAreCubes, ignoreWaterCells);
 		result->values.push_back(shared_static_cast<Instance>(found));
 		result->values.push_back(point);
-        result->values.push_back(surfaceNormal);
-		result->values.push_back(surfaceMaterial);
 	}
 	return result;
 }
@@ -915,30 +913,33 @@ void Workspace::clearEmptiedModels(shared_ptr<Instance>& test)
 // STUB: STUDIO 0x0082fc10
 void Workspace::handleFallenParts()
 {
-	STUB(0x7d000066);
+	RBXASSERT(fallenParts.size() == 0);
+	RBXASSERT(fallenPrimitives.size() == 0);
+	world->computeFallen(fallenPrimitives);
+	PartInstance::primitivesToParts(fallenPrimitives, fallenParts);
+	if (Network::Players::frontendProcessing(this) && !Network::Players::backendProcessing(this))	// game mode 3 in 2013
+	{
+		// only the server removes parts, so hand them back to it
+		for (size_t i = 0; i < fallenParts.size(); ++i)
+		{
+			shared_ptr<PartInstance> part = fallenParts[i];
+			part->resetNetworkOwnerTime(3.0);
+			part->setNetworkOwner(Network::NetworkOwner::Server());
+		}
+	}
+	else
+	{
+		for (size_t i = 0; i < fallenParts.size(); ++i)
+		{
+			shared_ptr<PartInstance> part = fallenParts[i];
+			shared_ptr<Instance> oldParent = shared_from(part->getParent());
+			part->setParent(NULL);
+			clearEmptiedModels(oldParent);
+		}
+	}
+	fallenParts.resize(0);
+	fallenPrimitives.fastClear();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // STUB: PLAYER 0x0070ebe0
 // STUB: STUDIO 0x0082bfb0
@@ -969,8 +970,44 @@ int Workspace::updatePhysicsStepsRequiredForCyclicExecutive(float timeInterval)
 // STUB: STUDIO 0x0082ffa0
 float Workspace::physicsStep(bool longStep, float timeInterval, int numThreads)
 {
-	STUB(0x7d000065);
-	return float();
+	RBXASSERT(world->isAssembled());
+	if (longStep)
+	{
+		updateDistributedGameTime();
+		world->getContactManager()->applyDeferredTerrainChanges();
+	}
+	float stepped = world->step(longStep, distributedGameTime, timeInterval, numThreads);
+
+	// Handlers can remove parts, so hold on to every pair before any of them runs.
+	std::vector<TouchPair> touches;
+	const G3D::Array<World::TouchInfo>& infos = world->getTouchInfoFromLastStep();
+	touches.resize(infos.size());
+	for (int i = 0; i < infos.size(); ++i)
+	{
+		touches[i].p1 = shared_from(PartInstance::fromPrimitive(infos[i].reportingPrim));
+		touches[i].p2 = shared_from(PartInstance::fromPrimitive(infos[i].otherPrim));
+		touches[i].type = infos[i].flag ? TouchPair::Untouch : TouchPair::Touch;
+	}
+	world->clearTouchInfoFromLastStep();
+	RBXASSERT(world->isAssembled());
+	handleFallenParts();
+	for (size_t i = 0; i < touches.size(); ++i)
+	{
+		const TouchPair& touch = touches[i];
+		if (touch.type == TouchPair::Touch)
+		{
+			touch.p1->reportTouch(touch.p2);
+			if (touch.p1->onDemandRead())
+				touch.p1->onDemandWrite()->localSimulationTouchedSignal(touch.p2);
+		}
+		else
+		{
+			touch.p1->reportUntouch(touch.p2);
+			if (touch.p1->onDemandRead())
+				touch.p1->onDemandWrite()->deprecatedStoppedTouchingSignal(touch.p2);
+		}
+	}
+	return stepped;
 }
 
 // Undo any stickiness here
@@ -1482,8 +1519,7 @@ boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<b
 
 boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Workspace::findPartsInRegion3_2013(RBX::Region3 arg1, boost::shared_ptr<RBX::Instance> arg2, int arg3)
 {
-	STUB(0x7f00006e);
-	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
+	return findPartsInRegion3(arg1, arg2, arg3);
 }
 
 // STUB: PLAYER 0x00716660
@@ -1496,38 +1532,33 @@ boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<b
 
 boost::shared_ptr<const RBX::Reflection::Tuple> Workspace::findPartOnRay(RBX::RbxRay arg1, boost::shared_ptr<RBX::Instance> arg2, bool arg3)
 {
-	STUB(0x7f00006f);
-	return boost::shared_ptr<const RBX::Reflection::Tuple>();
+	return getRayHit(arg1, arg2, arg3);
 }
 
 boost::shared_ptr<const RBX::Reflection::Tuple> Workspace::findPartOnRay_2013(RBX::RbxRay arg1, boost::shared_ptr<RBX::Instance> arg2, bool arg3)
 {
-	STUB(0x7f000070);
-	return boost::shared_ptr<const RBX::Reflection::Tuple>();
+	return getRayHit(arg1, arg2, arg3);
 }
 
 // STUB: PLAYER 0x00712410
 // STUB: STUDIO 0x0082f260
 boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> Workspace::findPartsInRegion3WithIgnoreList(RBX::Region3 arg1, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg2, int arg3)
 {
-	STUB(0x82f260);
-	return boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const>();
+	return findPartsInRegion3(arg1, arg2, arg3);
 }
 
 // STUB: PLAYER 0x007157c0
 // STUB: STUDIO 0x008324d0
 bool Workspace::isRegion3EmptyWithIgnoreList(RBX::Region3 arg1, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg2)
 {
-	STUB(0x8324d0);
-	return bool();
+	return isRegion3Empty(arg1, arg2);
 }
 
 // STUB: PLAYER 0x00714c90
 // STUB: STUDIO 0x00831a30
 boost::shared_ptr<const RBX::Reflection::Tuple> Workspace::findPartOnRayWithIgnoreList(RBX::RbxRay arg1, boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> arg2, bool arg3)
 {
-	STUB(0x831a30);
-	return boost::shared_ptr<const RBX::Reflection::Tuple>();
+	return getRayHit(arg1, arg2, arg3);
 }
 
 //- void Workspace::doNothing(bool arg1)

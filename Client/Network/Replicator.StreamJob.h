@@ -78,6 +78,8 @@ private:
 	bool readyToWork;                            // +0x2a5
 	int numPacketsPerStep;                       // +0x2a8
 	RBX::Timer<RBX::Time::Fast> networkHealthCheckTimer; // +0x2b0
+	// pendingItems, its connections and counters: not declared yet (onServiceProvider news 0x398, STUDIO)
+	undefined m_unk0x2b8[0x398 - 0x2b8];
 
 	bool setStreamCenter(const G3D::Vector3& worldPos, bool force);
 	void sendNRegions(unsigned int numRegions);                 // PLAYER 0x005d2760

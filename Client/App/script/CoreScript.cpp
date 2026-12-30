@@ -174,7 +174,7 @@ namespace RBX {
 		buffer << file.rdbuf();
 		file.close();
 		std::string content = buffer.str();
-		return Code(true, ProtectedString::fromTrustedSource(content));
+		return Code(true, boost::flyweight<ProtectedString>(ProtectedString::fromTrustedSource(content)));
 	}
 
 } // namespace RBX

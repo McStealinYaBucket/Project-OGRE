@@ -179,7 +179,7 @@ namespace RBX {
 	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
 		float getUpdateExpectedStepDelta();
 		void uiStep(bool longStep, double distributedGameTime);
-		void doWorldStep(bool throttling, int uiStepId, int numThreads, boost::uint64_t debugTime);
+		void doWorldStep(bool throttling, int uiStepId, int numThreads);
 		void notifyMovingAssemblies();
 		const class SpatialFilter*		getSpatialFilter() const;
 		//- const AssemblyStage*			getAssemblyStage() const;

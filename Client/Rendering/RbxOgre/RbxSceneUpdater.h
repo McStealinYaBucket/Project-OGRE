@@ -1,57 +1,50 @@
+// Ogre::RbxSceneUpdater (STUDIO vftable 0x00bbdd6c): the Ogre side of RBX::SceneUpdater. It puts parts into
+// FastClusters (one per humanoid, the rest by cell of a spatial grid), and keeps the light grid up to date.
+// Not used by the view yet: InterimSceneUpdater draws until FastCluster and its mesh generator are written.
 #pragma once
 
-#include <Ogre.h>
-#include <map>
+#include "../GfxAdapters/SceneUpdater.h"
+#include "RbxFastCluster.h"
 
-namespace RBX
-{
-	class DataModel;
-	class Instance;
-	class PartInstance;
-}
+#include <boost/circular_buffer.hpp>
+#include <boost/scoped_ptr.hpp>
+#include <map>
+#include <vector>
 
 namespace Ogre
 {
 	class VisualEngine;
 
-	// Interim. The 2013 renderer batches parts into FastClusters with generated materials (RbxFastCluster.cpp,
-	// RbxMaterialGenerator.cpp and SceneUpdater.cpp, none written yet). Until then this keeps one entity a part, drawn from a
-	// shared unit mesh in the part's own colour, so a place can be seen.
-	class RbxSceneUpdater
+	class RbxSceneUpdater : public RBX::SceneUpdater
 	{
 	public:
-		RbxSceneUpdater(VisualEngine* visualEngine, RBX::DataModel* dataModel);
+		RbxSceneUpdater(boost::shared_ptr<RBX::DataModel> dataModel, VisualEngine* visualEngine);
 		~RbxSceneUpdater();
 
-		// Matches the scene to the workspace. The caller holds the data model.
-		void update();
+		/*override*/ void terrainCellChanged(const RBX::Voxel::CellChangeInfo& info);
+		/*override*/ void bind();
+		/*override*/ void unbind();
+		/*override*/ void addMegaCluster(const boost::shared_ptr<RBX::PartInstance>& part);
+		/*override*/ void addFastPart(const boost::shared_ptr<RBX::PartInstance>& part, bool isFW, bool priority);
+		/*override*/ void createAttachement(const boost::shared_ptr<RBX::Instance>& instance);
+		/*override*/ void checkFastClusters();
+		/*override*/ void computeLighting(bool bulkExecution);
 
-		size_t getPartCount() const { return mParts.size(); }
+		void destroyFastCluster(RBX::FastCluster* cluster);
 
 	private:
-		struct PartEntry
-		{
-			SceneNode* node;
-			Entity* entity;
-			int shape;
-			unsigned int color;		// RGBA
-			unsigned int frame;		// the update that last saw the part
-		};
-		typedef std::map<RBX::PartInstance*, PartEntry> PartMap;
+		static const unsigned int FAST_CLUSTER_PRIORITY_INVALIDATE_BUDGET = 4;
 
-		void updateLighting();
-		void updateCamera();
-		void visit(RBX::Instance* instance);
-		void updatePart(RBX::PartInstance* part);
-		void createEntity(PartEntry& entry, int shape);
-		void destroyEntity(PartEntry& entry);
+		typedef std::map<RBX::Humanoid*, RBX::FastCluster*> HumanoidClusterMap;
 
-		VisualEngine* mVisualEngine;
-		RBX::DataModel* mDataModel;
-		SceneManager* mSceneManager;
-		Light* mSun;
-		PartMap mParts;
-		unsigned int mFrame;
-		unsigned int mEntityCount;
+		VisualEngine* mVisualEngine;											// 0x1c8
+		HumanoidClusterMap mHumanoidClusters;									// 0x1cc
+		boost::scoped_ptr<RBX::SpatialGrid<RBX::FastCluster> > mSpatialGrid;	// 0x1d8
+		std::vector<RBX::SpatialGridIndex> mSeenFastClusters;					// 0x1dc
+		boost::circular_buffer<double> m_unk0x1ec;								// 0x1ec, 15 entries
+		unsigned int mOccupancyUpdates;											// 0x204
+		unsigned int m_unk0x208;
+		unsigned int m_unk0x20c;
+		bool mLightingActive;													// 0x210
 	};
 }

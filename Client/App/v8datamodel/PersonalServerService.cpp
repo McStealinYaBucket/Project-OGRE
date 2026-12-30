@@ -229,3 +229,31 @@ namespace RBX { namespace Reflection {
 template<> EnumRegistrar<PersonalServerService::PrivilegeType> EnumRegistrar<PersonalServerService::PrivilegeType>::registrar(0);
 template<> TypeRegistrar<PersonalServerService::PrivilegeType> TypeRegistrar<PersonalServerService::PrivilegeType>::registrar(0);
 } }
+
+// Template bodies this object emits that are the 2013 instructions (compared one by one, operands masked).
+
+// TEMPLATE: PLAYER 0x008217f0
+// TEMPLATE: STUDIO 0x00914ec0
+// ?addPair@?$EnumDesc@W4PrivilegeType@PersonalServerService@RBX@@@Reflection@RBX@@AAEXW4PrivilegeType@PersonalServerService@3@PBD@Z
+
+// TEMPLATE: STUDIO 0x00a61f60
+// ?erase@?$_Tree@V?$_Tmap_traits@PBVName@RBX@@W4PrivilegeType@PersonalServerService@2@U?$less@PBVName@RBX@@@std@@V?$allocator@U?$pair@QBVName@RBX@@W4PrivilegeType@PersonalServerService@2@@std@@@6@$0A@@std@@@std@@QAE?AViterator@12@Vconst_iterator@12@0@Z
+
+// TEMPLATE: STUDIO 0x00a623c0
+// ?convertToValue@?$EnumDesc@W4PrivilegeType@PersonalServerService@RBX@@@Reflection@RBX@@UBE_NIAAVVariant@23@@Z
+
+// TEMPLATE: PLAYER 0x009ac530
+// TEMPLATE: STUDIO 0x00a635f0
+// ?insert@?$_Tree@V?$_Tmap_traits@PBVName@RBX@@W4PrivilegeType@PersonalServerService@2@U?$less@PBVName@RBX@@@std@@V?$allocator@U?$pair@QBVName@RBX@@W4PrivilegeType@PersonalServerService@2@@std@@@6@$0A@@std@@@std@@QAE?AU?$pair@Viterator@?$_Tree@V?$_Tmap_traits@PBVName@RBX@@W4PrivilegeType@PersonalServerService@2@U?$less@PBVName@RBX@@@std@@V?$allocator@U?$pair@QBVName@RBX@@W4PrivilegeType@PersonalServerService@2@@std@@@6@$0A@@std@@@std@@_N@2@ABU?$pair@QBVName@RBX@@W4PrivilegeType@PersonalServerService@2@@2@@Z
+
+// TEMPLATE: PLAYER 0x009ac5f0
+// TEMPLATE: STUDIO 0x00a636b0
+// ?insert@?$_Tree@V?$_Tmap_traits@PBVName@RBX@@W4PrivilegeType@PersonalServerService@2@U?$less@PBVName@RBX@@@std@@V?$allocator@U?$pair@QBVName@RBX@@W4PrivilegeType@PersonalServerService@2@@std@@@6@$0A@@std@@@std@@QAE?AViterator@12@Vconst_iterator@12@ABU?$pair@QBVName@RBX@@W4PrivilegeType@PersonalServerService@2@@2@@Z
+
+// TEMPLATE: PLAYER 0x009ac760
+// TEMPLATE: STUDIO 0x00a63850
+// ??A?$map@PBVName@RBX@@W4PrivilegeType@PersonalServerService@2@U?$less@PBVName@RBX@@@std@@V?$allocator@U?$pair@QBVName@RBX@@W4PrivilegeType@PersonalServerService@2@@std@@@6@@std@@QAEAAW4PrivilegeType@PersonalServerService@RBX@@ABQBVName@4@@Z
+
+// TEMPLATE: PLAYER 0x009aca10
+// TEMPLATE: STUDIO 0x00a63b00
+// ?push_back@?$vector@W4PrivilegeType@PersonalServerService@RBX@@V?$allocator@W4PrivilegeType@PersonalServerService@RBX@@@std@@@std@@QAEXABW4PrivilegeType@PersonalServerService@RBX@@@Z

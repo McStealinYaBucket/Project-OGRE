@@ -928,9 +928,10 @@ void ContactManager::checkTerrainContact(Primitive* otherPrim)
 //- STUB(0x7d00020f);
 //- }
 
+// STUB: STUDIO 0x008d03f0
 Voxel::Grid* ContactManager::getVoxelGrid()
 {
-	return boost::polymorphic_downcast<MegaClusterInstance*>(myMegaClusterPrim->getOwner())->getVoxelGrid();
+	return getMegaClusterInstance()->getVoxelGrid();
 }
 
 //- Voxel2::Grid* ContactManager::getSmoothGrid()
@@ -952,3 +953,13 @@ void ContactManager::applyDeferredTerrainChanges()
 }
 }
 // --- end of 2016 members ---
+
+namespace RBX {
+
+// STUB: STUDIO 0x008d03d0
+MegaClusterInstance* ContactManager::getMegaClusterInstance() const
+{
+	return static_cast<MegaClusterInstance*>(PartInstance::fromPrimitive(myMegaClusterPrim));
+}
+
+} // namespace

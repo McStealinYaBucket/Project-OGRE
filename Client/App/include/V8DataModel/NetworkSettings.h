@@ -73,7 +73,7 @@ namespace RBX {
 		public: bool m_unk0xc8; private:					// 0xc8  true
 		PhysicsSendMethod physicsSendMethod;	// 0xcc  ErrorComputation (2016 name; ServerReplicator::onSentMarker 0x00572270)
 		int m_unk0xd0;					// 0xd0  1
-		int m_unk0xd4;					// 0xd4  1
+		public: int m_unk0xd4; private:				// 0xd4  1 (physics send priority)
 	public:
 		// ItemSender ctor 0x005da3f0 reads 0xd8 (2016: PacketPriority dataSendPriority).
 		int dataSendPriority;			// 0xd8  2
@@ -92,7 +92,7 @@ namespace RBX {
 		int physicsMtuAdjust;			// 0xfc  -200 (assert Replicator.cpp:3424)
 		int replicationMtuAdjust;		// 0x100 -200 (assert Replicator.cpp:3418)
 		float m_unk0x104;				// 0x104 30.0f
-		float m_unk0x108;				// 0x108 (0x00b1ec54)
+		public: float m_unk0x108; private:			// 0x108 (0x00b1ec54) (physics send rate)
 		float m_unk0x10c;				// 0x10c (0x00b1ec54)
 		double receiveRate;				// 0x110 (0x00b1ec60)
 		int m_unk0x118;					// 0x118 0

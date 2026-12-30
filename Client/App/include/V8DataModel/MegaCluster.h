@@ -157,6 +157,14 @@ public:
 
     void reloadMaterialTable();
 
+	// 2013 cell access used by TerrainPartition (STUDIO 0x00865580, 0x00863c50, 0x00861d50); not written yet.
+	void connectListener(Voxel::CellChangeListener* listener);
+	Voxel::Cell getCellInternal(const Vector3int16& pos) const;
+	Voxel::Cell getWaterCellInternal(const Vector3int16& pos) const;	// STUDIO 0x00864120
+	Vector3int16 getUnk00861d50() const;
+	// STUDIO 0x00865600 (the terrain decoder's write); not written yet.
+	void setCellInternal(const Vector3int16& pos, const Voxel::Cell& newCell, const Voxel::CellMaterial& material, bool unk);
+
 #define CLUSTER_CONST_PROP_OVERRIDE(ConstType, ArgType, FieldName, Ancestor, SetMethod) \
 	static const ConstType kConst ## FieldName; \
 	virtual void SetMethod(ArgType arg) { \

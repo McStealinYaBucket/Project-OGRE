@@ -83,6 +83,80 @@ void FaceVertexConnector::updateContactPoint()
 	contactPoint.length = planeInWorld.distance(contactPoint.position);
 	ContactConnector::updateContactPoint();
 }
+// Closest points of two lines; false (and the lines' own points) when they are parallel. Name is ours.
+// STUB: STUDIO 0x00a5c470
+bool closestPointsOnLines(const Line& line0, const Line& line1, Vector3& point0, Vector3& point1)
+{
+	Vector3 pa = line0.point();
+	Vector3 pb = line1.point();
+
+	Vector3 ua = line0.direction();
+	Vector3 ub = line1.direction();
+
+	Vector3 p = pb - pa;
+	float uaub = ua.dot(ub);
+	float q1 = ua.dot(p);
+	float q2 = -ub.dot(p);
+	float d = 1 - uaub*uaub;
+
+	if (d > 1e-6f)
+	{
+		d = 1.0f / d;
+		float alpha = (q1 + uaub*q2)*d;
+		float beta = (uaub*q1 + q2)*d;
+		point0 = pa + alpha * ua;
+		point1 = pb + beta * ub;
+		return true;
+	}
+
+	point0 = pa;
+	point1 = pb;
+	return false;
+}
+
+// STUB: PLAYER 0x009a4be0
+// STUB: STUDIO 0x00a5c690
+void FaceEdgeConnector::updateContactPoint()
+{
+	const CoordinateFrame& c0 = geoPair.body0->getCoordinateFrameFast();
+	const CoordinateFrame& c1 = geoPair.body1->getCoordinateFrameFast();
+
+	Line faceLineWorld = c0.toWorldSpace(faceLine);
+	Line edgeLineWorld = c1.toWorldSpace(edgeLine);
+
+	Vector3 pa(0.0f, 0.0f, 0.0f);
+	Vector3 pb(0.0f, 0.0f, 0.0f);
+	bool crossing = closestPointsOnLines(faceLineWorld, edgeLineWorld, pa, pb);
+
+	contactPoint.position = pa;
+
+	if (crossing)
+	{
+		contactPoint.normal = pa - pb;
+		contactPoint.length = -contactPoint.normal.unitize(1e-20f);
+
+		if (contactPoint.normal.dot(c0.vectorToWorldSpace(facePlane.normal())) > 0.0f)
+		{
+#line 146
+			RBXASSERT(contactPoint.length <= 0.0);
+		}
+		else
+		{
+			contactPoint.normal = -contactPoint.normal;
+			contactPoint.length = -contactPoint.length;
+#line 151
+			RBXASSERT(contactPoint.length >= 0.0);
+		}
+	}
+	else
+	{
+		contactPoint.normal = c0.vectorToWorldSpace(facePlane.normal());
+		contactPoint.length = 0.0f;
+	}
+
+	ContactConnector::updateContactPoint();
+}
+
 // FUNCTION: PLAYER 0x009a4f70
 // FUNCTION: STUDIO 0x00a5ca20
 void EdgeEdgeConnector::updateContactPoint()

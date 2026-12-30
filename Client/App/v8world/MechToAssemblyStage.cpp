@@ -10,6 +10,7 @@
 #include "V8World/AssemblyStage.h"
 #include "V8World/Assembly.h"
 #include "V8World/World.h"
+#include "V8World/MovingAssemblyStage.h"
 
 namespace RBX {
 
@@ -37,36 +38,98 @@ namespace RBX {
 		static_cast<AssemblyStage*>(getDownstreamWS())->onFixedAssemblyRootAdded(assembly);
 	}
 
-	// Stepper-era LOUD STUBS (EAs queued; reached only for
-	// simulating/nosimulating assemblies -- none in-tree yet).
+	// The AssemblyStage halves (STUDIO 0x00a08590-0x00a08690) as file statics.
+	static MovingAssemblyStage* movingStageOf(AssemblyStage* stage)
+	{
+		return static_cast<MovingAssemblyStage*>(stage->getDownstreamWS());
+	}
+
+	static void simulateChildAdded(AssemblyStage* stage, Assembly* a)
+	{
+		a->putInPipeline(stage);
+		movingStageOf(stage)->onSimulateAssemblyAdded(a);
+		stage->afterAssemblyAdded(a);
+	}
+
+	static void simulateChildRemoving(AssemblyStage* stage, Assembly* a)
+	{
+		stage->beforeAssemblyRemoving(a);
+		movingStageOf(stage)->onSimulateAssemblyRemoving(a);
+		a->removeFromPipeline(stage);
+	}
+
+	static void noSimulateChildAdded(AssemblyStage* stage, Assembly* a)
+	{
+		a->putInPipeline(stage);
+		stage->afterAssemblyAdded(a);
+	}
+
+	static void noSimulateChildRemoving(AssemblyStage* stage, Assembly* a)
+	{
+		stage->beforeAssemblyRemoving(a);
+		a->removeFromPipeline(stage);
+	}
+
+	// every assembly below the root, parents before children
+	static void visitChildAssemblies(Assembly* a, void (*f)(AssemblyStage*, Assembly*), AssemblyStage* stage)
+	{
+		for (int i = 0; i < a->numChildren(); ++i)
+		{
+			Assembly* child = a->getTypedChild<Assembly>(i);
+			f(stage, child);
+			visitChildAssemblies(child, f, stage);
+		}
+	}
+
+	// STUB: STUDIO 0x00a4a120
 	void MechToAssemblyStage::onSimulateAssemblyRootAdded(Assembly* assembly)
 	{
-		(void)assembly;
-		RBXASSERT(false && "onSimulateAssemblyRootAdded: stepper era");
+		assembly->putInStage(this);
+		AssemblyStage* stage = static_cast<AssemblyStage*>(getDownstreamWS());
+		assembly->putInStage(stage);
+		movingStageOf(stage)->onSimulateAssemblyAdded(assembly);
+		stage->afterAssemblyAdded(assembly);
+		visitChildAssemblies(assembly, &simulateChildAdded, stage);
 	}
 
+	// STUB: STUDIO 0x00a4a180
 	void MechToAssemblyStage::onNoSimulateAssemblyRootAdded(Assembly* assembly)
 	{
-		(void)assembly;
-		RBXASSERT(false && "onNoSimulateAssemblyRootAdded: stepper era");
+		assembly->putInStage(this);
+		AssemblyStage* stage = static_cast<AssemblyStage*>(getDownstreamWS());
+		assembly->putInStage(stage);
+		stage->afterAssemblyAdded(assembly);
+		visitChildAssemblies(assembly, &noSimulateChildAdded, stage);
 	}
 
+	// STUB: STUDIO 0x00a4a150
 	void MechToAssemblyStage::onSimulateAssemblyRootRemoving(Assembly* assembly)
 	{
-		(void)assembly;
-		RBXASSERT(false && "onSimulateAssemblyRootRemoving: stepper era");
+		AssemblyStage* stage = static_cast<AssemblyStage*>(getDownstreamWS());
+		visitChildAssemblies(assembly, &simulateChildRemoving, stage);
+		stage->beforeAssemblyRemoving(assembly);
+		movingStageOf(stage)->onSimulateAssemblyRemoving(assembly);
+		assembly->removeFromStage(stage);
+		assembly->removeFromStage(this);
 	}
 
+	// STUB: STUDIO 0x00a4a1b0
 	void MechToAssemblyStage::onNoSimulateAssemblyRootRemoving(Assembly* assembly)
 	{
-		(void)assembly;
-		RBXASSERT(false && "onNoSimulateAssemblyRootRemoving: stepper era");
+		AssemblyStage* stage = static_cast<AssemblyStage*>(getDownstreamWS());
+		visitChildAssemblies(assembly, &noSimulateChildRemoving, stage);
+		stage->beforeAssemblyRemoving(assembly);
+		assembly->removeFromStage(stage);
+		assembly->removeFromStage(this);
 	}
 
+	// STUB: STUDIO 0x00a4a020
 	void MechToAssemblyStage::onFixedAssemblyRemoving(Assembly* assembly)
 	{
-		(void)assembly;
-		RBXASSERT(false && "onFixedAssemblyRemoving: stepper era");
+		AssemblyStage* stage = static_cast<AssemblyStage*>(getDownstreamWS());
+		stage->beforeAssemblyRemoving(assembly);
+		assembly->removeFromStage(stage);
+		assembly->removeFromStage(this);
 	}
 
 } // namespace RBX

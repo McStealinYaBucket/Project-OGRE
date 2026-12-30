@@ -477,8 +477,22 @@ void FaceFacePair::vertexInside(Primitive* pFace,
 // STUB: STUDIO 0x00a2e3c0
 FaceEdgeConnector* FaceFacePair::newFaceEdgeConnector(size_t mainFaceEdgeId, const Vertex* v0, const Vertex* v1)
 {
-	STUB(0x7d000006);
-	return 0;
+	const POLY::Edge* edge = POLY::Vertex::recoverEdge(v0, v1);
+
+	FaceEdgeConnector* answer = new FaceEdgeConnector(
+		primitive[0]->getBody(),
+		primitive[1]->getBody(),
+		contactParams,
+		mainFace->plane(),
+		mainFace->getSidePlane(mainFaceEdgeId),
+		mainFace->getEdge(mainFaceEdgeId)->computeLine(),
+		edge->computeLine(),
+		mainFaceEdgeId,
+		edge->getId());
+
+#line 496
+	RBXASSERT(!Math::isNanInf(answer->computeOverlap()));
+	return answer;
 }	
 
 ///////////////////////////////////////////////////////////////////////////////////////////

@@ -1041,3 +1041,5 @@ void Replicator::StreamJob::addInstanceAndDescendantsToRegularQueue(shared_ptr<I
 //- }
 }}
 // --- end of 2016 members ---
+
+DECOMP_SIZE_ASSERT(RBX::Network::Replicator::StreamJob, 0x398);

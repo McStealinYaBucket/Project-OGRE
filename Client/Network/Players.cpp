@@ -829,3 +829,22 @@ Player* Players::getPlayerFromCharacter(Instance* character)
 	return NULL;
 }
 } }
+
+#include "Network/NetworkOwner.h"
+#include "V8DataModel/NetworkSettings.h"
+namespace RBX { namespace Network {
+// STUB: STUDIO 0x005c6d00
+bool Players::getDistributedPhysicsEnabled()
+{
+	return NetworkSettings::singleton().distributedPhysicsEnabled;
+}
+
+// STUB: STUDIO 0x005c6d10
+SystemAddress Players::findLocalSimulatorAddress(const Instance* context)
+{
+	if (NetworkSettings::singleton().distributedPhysicsEnabled && Server::serverIsPresent(context, false))
+		return NetworkOwner::Server();
+	// 2013 asks the client for its RakNet address here (0x0060ddc0, not written yet).
+	return NetworkOwner::Unassigned();
+}
+} }

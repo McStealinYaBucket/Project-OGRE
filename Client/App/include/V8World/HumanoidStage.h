@@ -28,6 +28,7 @@ namespace RBX {
 
 	class HumanoidStage : public IWorldStage
 	{
+		friend class World;
 	public:
 		HumanoidStage(IStage* upstream, World* world);
 		virtual ~HumanoidStage();

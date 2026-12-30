@@ -16,6 +16,10 @@
 #include "V8Tree/Instance.h"
 #include "V8Tree/Service.h"
 #include "reflection/Type.h"
+#include <boost/unordered_map.hpp>
+#include <sstream>
+#include "rbx/signal.h"
+#include "rbx/rbxtime.h"
 #include "rbx/TaskScheduler.Job.h"
 
 namespace RBX {
@@ -31,25 +35,24 @@ namespace Stats {
 		StatsService();
 		~StatsService();
 
-		// ScriptContext::reportError 0x196093 calls the 3-arg overload
-		// (mangled __ZN3RBX5Stats12StatsService6reportESsN5boost10shared_ptrIKNS2_9unordered13unordered_mapISsNS_10Reflection7VariantENS2_4hashISsEESt8equal_toISsESaISt4pairIKSsS7_EEEEEEi
-		// @0x4A1974, batch718): report(std::string, shared_ptr<const
-		// ValueTable>, int).  2-arg overload 0x49F572 exists too.
-		// DELTA: the binary body (throttle + checkLastReport +
-		// addHeader/addCategoryAndTable + the postReport network send)
-		// queues with the Stats-report era -- no-op here, so the call is
-		// exercised but nothing is sent (tests must never hit network).
-		// STUB: PLAYER 0x00741320
-		// STUB: STUDIO 0x007c9230
+		// ScriptContext::reportError reports through this. The 2013 Windows body takes two
+		// arguments (ret 0x24); the third one here is what the caller still passes.
 		void report(std::string name,
 			boost::shared_ptr<const Reflection::ValueTable> values,
 			int throttlePercentage)
 		{
-			(void)name; (void)values; (void)throttlePercentage;
+			(void)throttlePercentage;
+			report(name, values);
 		}
+
+		void report(std::string name, boost::shared_ptr<const Reflection::ValueTable> values);
+		static void report_BypassThrottlingAndCustomUrl(std::string category,
+			const Reflection::ValueTable& values, const char* shard);
 	public:
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
-		char unk_64[0x38];
+		std::string reportUrl;		// +0x64
+		boost::unordered_map<std::string, RBX::Time> lastReportTime;	// +0x80
+		rbx::signals::connection heartbeatConnection;	// +0x98
 		std::string reporterType;	// +0x9c
 		double minReportInterval;	// +0xb8
 
@@ -58,7 +61,12 @@ namespace Stats {
 		void reportJobsStepWindow();
 		void setReportUrl(std::string arg1);
 	public:
-		std::string getDefaultReportUrl(const std::string& baseUrlInput, const std::string& shard);
+		static std::string getDefaultReportUrl(const std::string& baseUrlInput, const std::string& shard);
+		std::string getReportUrl() const;
+		void postReport(boost::shared_ptr<std::stringstream> data);
+		static void postReportWithUrl(const std::string& url, boost::shared_ptr<std::stringstream> data);
+		bool checkLastReport(const std::string& name);
+		bool addHeader(boost::shared_ptr<std::stringstream> data);
 	};
 
 } // namespace Stats

@@ -3138,7 +3138,7 @@ int ScriptContext::loadfile(lua_State* L)
 	Security::Context::current().requirePermission((Security::Permissions)2);
 	ContentId contentId(Lua::throwable_lua_tostring(L, -1));
 
-	std::string content(*provider->getContentString(contentId));
+	std::string content(*ServiceProvider::create<ContentProvider>(RobloxExtraSpace::get(L)->context())->getContentString(contentId));
 	std::string verified(ContentProvider::verifyScriptSignature(content.c_str(), true));
 	if (verified.empty())
 	{

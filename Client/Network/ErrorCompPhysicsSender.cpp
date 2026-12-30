@@ -289,10 +289,10 @@ bool ErrorCompPhysicsSender::sendPhysicsData(RakNet::BitStream& bitStream, const
 	sendDetailed = nugget.sendDetailed;
     CoordinateFrame cFrame = nugget.lastSent;
     float accumulatedError;
-	return PhysicsSender::sendPhysicsData(bitStream, nugget.part.get(), sendDetailed, currentStepTimestamp, cFrame, accumulatedError, NULL);
+	return PhysicsSender::sendPhysicsData(bitStream, nugget.part.get(), sendDetailed);
 }
 
-void ErrorCompPhysicsSender::writeAssembly(RakNet::BitStream& bitStream, const Assembly* assembly, Compressor::CompressionType compressionType, bool crossPacketCompression)
+void ErrorCompPhysicsSender::writeAssembly(RakNet::BitStream& bitStream, const Assembly* assembly)
 {
 	STUB(0x7d000039);
 }

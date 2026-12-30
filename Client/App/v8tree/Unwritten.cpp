@@ -533,11 +533,11 @@ RBX::RunDragger::SnapInfo RBX::RunDragger::bestProximatePart(G3D::Array<RBX::Pri
 
 
 
-RBX::SystemAddress RBX::Network::Players::findLocalSimulatorAddress(RBX::Instance const*)
-{
-	STUB(0x7f250060);
-	return RBX::SystemAddress();
-}
+
+
+
+
+
 
 
 

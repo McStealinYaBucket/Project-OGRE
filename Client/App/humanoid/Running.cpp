@@ -32,7 +32,21 @@ void Running::fireEvents()
 // STUB: STUDIO 0x00a53190
 void Running::onComputeForceImpl()
 {
-	STUB(0x7d000008);
+	const Humanoid* humanoid = getHumanoidConst();
+
+	if (humanoid->getTouchedHard())
+		return;
+
+	float criteria = humanoid->getRagdollCriteria() * 6000.0f;
+
+	if ((lastForce.squaredMagnitude() > criteria * criteria || lastTorque.squaredMagnitude() > criteria * criteria)
+		&& computeHitByHighImpactObject())
+	{
+		const_cast<Humanoid*>(humanoid)->setTouchedHard(true);
+		return;
+	}
+
+	RunningBase::onComputeForceImpl();
 }
 
 RunningSlave::RunningSlave(Humanoid* humanoid, StateType priorState) : Named<Running, sRunningSlave>(humanoid, priorState)

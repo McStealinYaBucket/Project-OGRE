@@ -11,6 +11,7 @@
 #include "V8World/Mechanism.h"
 #include "Replicator.StreamJob.h"
 #include "Util/standardout.h"
+#include "V8DataModel/Workspace.h"
 
 // FLog::JoinSendExtraItemCount is App's (script/ScriptContext.cpp).
 LOGGROUP(JoinSendExtraItemCount)
@@ -18,6 +19,7 @@ LOGGROUP(Network)
 
 // DFLog::NetworkJoin is App's too (dynamic, kind 1; ScriptContext.obj initializer PLAYER 0x00a66270).
 DYNAMIC_LOGGROUP(NetworkJoin)
+DYNAMIC_FASTFLAG(PartsStreamingEnabled)
 
 namespace RBX {
 namespace Network {
@@ -370,6 +372,30 @@ void ServerReplicator::dataOutStep()
 	Super::dataOutStep();
 }
 
+// STUB: STUDIO 0x00656730
+void ServerReplicator::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
+{
+	if (streamJob)
+	{
+		TaskScheduler::singleton().remove(streamJob);
+		streamJob.reset();
+	}
+	if (newProvider)
+	{
+		Workspace* workspace = newProvider->find<Workspace>();
+		if (!workspace)
+			throw std::runtime_error("ServerReplicator unable to find workspace.");
+		// Workspace::networkStreamingEnabled (+0x248) is private and has no getter here
+		if (reinterpret_cast<const bool*>(workspace)[0x248] && DFFlag::PartsStreamingEnabled)
+		{
+			m_unk0x2250 = true;
+			streamJob = shared_ptr<StreamJob>(new StreamJob(*this));
+			TaskScheduler::singleton().add(streamJob);
+		}
+	}
+	Super::onServiceProvider(oldProvider, newProvider);
+}
+
 // STUB: PLAYER 0x00579410
 // STUB: STUDIO 0x006586b0
 FilterResult ServerReplicator::filterPhysics(PartInstance* instance)
@@ -452,7 +478,7 @@ void ServerReplicator::setBasicFilteringEnabled_reflected(bool arg1)
 // STUB: STUDIO 0x00654040
 void ServerReplicator::preventTerrainChanges()
 {
-	STUB(0x654040);
+	acceptsTerrainChanges = false;
 }
 }}
 

@@ -10,6 +10,8 @@
 #include "security/ApiSecurity.h"
 #include "V8DataModel/HackDefines.h"
 #include "Util/FastFlags.h"
+#include "V8DataModel/DataModel.h"
+#include "V8DataModel/ScriptService.h"
 /* 2013: no VMProtectSDK.h include, no DYNAMIC_FASTFLAG system (0 hits in the Oct 2013
    function list); 2016-era includes (ScriptService/DataModel) removed pending the
    2013 decompile of their use sites. */
@@ -49,11 +51,9 @@ static Reflection::PropDescriptor<Instance, std::string> prop_classNameDeprecate
 static Reflection::PropDescriptor<Instance, int> prop_dataCost("DataCost", category_Data, &Instance::getPersistentDataCost, NULL, Reflection::PropertyDescriptor::UI, Security::RobloxPlace);
 
 static Reflection::BoundYieldFuncDesc<Instance, shared_ptr<Instance>(std::string)> func_WaitForChild(&Instance::waitForChild, "WaitForChild", "childName", Security::None);
-
 const Reflection::PropDescriptor<Instance, std::string> Instance::desc_Name("Name", category_Data, &Instance::getName, &Instance::setName);
 const Reflection::RefPropDescriptor<Instance, Instance> Instance::propParent("Parent", category_Data, &Instance::getParentDangerous, &Instance::setParent, Reflection::PropertyDescriptor::UI);
 const Reflection::PropDescriptor<Instance, bool> Instance::propRobloxLocked("RobloxLocked", category_Data, &Instance::getRobloxLocked, &Instance::setRobloxLocked, Reflection::PropertyDescriptor::SCRIPTING, Security::LocalUser);
-
 Reflection::EventDesc<
 	Instance, 
 	void(shared_ptr<Instance>), 
@@ -294,6 +294,8 @@ int Instance::findChildIndex(const Instance* instance) const
 	return (it - c.begin());
 }
 
+
+
 void Instance::waitForChild(std::string childName, boost::function<void(shared_ptr<Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
 	if (childName == "")
@@ -307,35 +309,33 @@ void Instance::waitForChild(std::string childName, boost::function<void(shared_p
 		return;
 	}
 
-	OnDemandInstance* onDemand = onDemandWrite();
-	OnDemandInstance::ThreadWaitingForChild thread;
-	thread.childName = childName;
-	thread.resumeFunction = resumeFunction;
-	onDemand->threadsWaitingForChildren.push_back(thread);
-}
-
-void Instance::checkParentWaitingForChildren()
-{
-	if (!parent || !parent->onDemandRead())
-		return;
-
-	const std::string name = getName();
-	std::vector<OnDemandInstance::ThreadWaitingForChild>& waitingThreads = parent->onDemandWrite()->threadsWaitingForChildren;
-	std::vector<OnDemandInstance::ThreadWaitingForChild>::iterator iter = waitingThreads.begin();
-
-	for (;iter != waitingThreads.end();)
+	DataModel* dataModel = DataModel::get(this);
+	if (!dataModel)
 	{
-		if (iter->childName == name)
-		{
-			iter->resumeFunction(shared_from(this));
-			iter = waitingThreads.erase(iter);
-		}
-		else
-		{
-			++iter;
-		}
+		errorFunction("WaitForChild called on an Instance that is not in a DataModel.");
+		return;
 	}
+	ServiceProvider::create<ScriptService>(dataModel)->waitForChild(weak_from(this), childName, resumeFunction, errorFunction);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 Instance* Instance::findFirstChildByNameRecursive(const std::string& findName)
 {
@@ -589,7 +589,7 @@ oldParent->onChildRemoved(this);
 		newParent->combinedSignal(CHILD_ADDED, &data);
 		newParent->childAddedSignal(self);
 
-		checkParentWaitingForChildren();
+
 	}
 
 
@@ -692,7 +692,7 @@ public:
 		// Now that all properties are copied, re-create the Instance tree
 		setParent(source);
 		// Notify cloning
-		std::for_each(map.begin(), map.end(), boost::bind(&Cloner::notifyCloning, this, _1));
+
 	}
 	shared_ptr<Instance> getClone() const
 	{
@@ -779,12 +779,12 @@ private:
 		destination->setParent(parent);
 	}
 
-	void notifyCloning(const Map::value_type& value)
-	{
-		const Instance* source = value.first;
-		if(source->onDemandRead())
-			const_cast<RBX::Instance*>(source)->onDemandWrite()->instanceClonedSignal(value.second);
-	}
+
+
+
+
+
+
 };
 
 shared_ptr<Instance> Instance::clone(CreatorRole creatorRole)

@@ -48,6 +48,7 @@ namespace RBX {
 	class Primitive;
 	class Contact;
 	class ContactManagerSpatialHash;
+	class MegaClusterInstance;
 
 	// 2013 layout from the ctor 0x007b63a0 (World news 0x6c): CellChangeListener vptr 0x00,
 	// ConcurrencyValidator 0x04, spatialHash 0x28 (new 0xdc), myMegaClusterPrim 0x2c, world 0x30,
@@ -210,6 +211,8 @@ float& distanceToHit,
 const float& maxSearchDepth,
 bool ignoreWater) const;
 		Primitive* getMegaClusterPrimitive( void ) const { return myMegaClusterPrim; }
+		// The terrain behind myMegaClusterPrim (STUDIO 0x008d03d0, 0x008d03f0; names are ours).
+		MegaClusterInstance* getMegaClusterInstance() const;
 		bool terrainCellsInRegion3(Region3 region) const;
 		Vector3 findUpNearestLocationWithSpaceNeeded(const float maxSearchDepth, const Vector3 &startCenter, const Vector3 &spaceNeededToCorner);
 	// --- end of 2016 members ---

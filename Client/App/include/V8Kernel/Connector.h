@@ -21,6 +21,7 @@
 #include "Util/NormalId.h"
 
 namespace RBX {
+	class Point;
 
 	class Body;
 	class Kernel;
@@ -116,8 +117,8 @@ namespace RBX {
 		: public JointConnector 
 	{
 	protected:
-		//- Point*		point0;
-//- Point*		point1;
+		Point*		point0;			// 0x18
+		Point*		point1;			// 0x1c
 		float		k;		// spring constant			
 		float		breakForce;
 
@@ -129,6 +130,9 @@ namespace RBX {
 		/*override*/ Body* getBody(BodyIndex id);
 
 	public:
+		PointToPointBreakConnector(Point* point0, Point* point1, float k, float breakForce)
+			: point0(point0), point1(point1), k(k), breakForce(breakForce), broken(false) {}
+
 		// initialize 
 //- PointToPointBreakConnector(Point* point0, Point* point1, float k, float breakForce) :
 //- point0(point0),
@@ -167,6 +171,11 @@ namespace RBX {
 		NormalId	normalIdBody0;
 
 	public:
+		NormalBreakConnector(Point* point0, Point* point1, float k, float breakForce, NormalId normalIdBody0)
+			: PointToPointBreakConnector(point0, point1, k, breakForce)
+			, normalIdBody0(normalIdBody0)
+		{}
+
 		//- NormalBreakConnector(
 //- Point* point0,
 //- Point* point1,

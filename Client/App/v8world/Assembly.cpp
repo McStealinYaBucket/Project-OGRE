@@ -336,15 +336,14 @@ namespace RBX {
 namespace RBX {
 bool Assembly::sampleAndNotMoving()
 {
-	STUB(0x7d000088);
-	return bool();
+	RBXASSERT(history);
+	return history->sampleAndNotMoving(this);
 }
 
 // STUB: STUDIO 0x008cd410
 bool Assembly::preventNeighborSleep()
 {
-	STUB(0x7d000087);
-	return bool();
+	return history->preventNeighborSleep();
 }
 
 // STUB: PLAYER 0x007b13f0

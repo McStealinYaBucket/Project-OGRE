@@ -14,7 +14,7 @@
 #ifndef CONTACT_ARRAY_SIZE
 #define CONTACT_ARRAY_SIZE 40	// FixedArray<..., 40ul> in the iOS names
 #endif
-namespace RBX { class ContactConnector; class GeoPairConnector; class Ball; class Block; class Poly; }
+namespace RBX { class ContactConnector; class GeoPairConnector; class BallBallConnector; class BallBlockConnector; class Ball; class Block; class Poly; }
 #include "V8World/Edge.h"
 #include "decomp.h"
 #include "V8Kernel/ContactConnector.h"
@@ -119,7 +119,13 @@ namespace RBX {
 	{
 		char unknown0[76];
 		FixedArray<GeoPairConnector*, 8> connectors;
-		char unknown112[32];
+		int separatingBody;			// 0x70  getBestPlaneEdge's separating face: which body,
+		int separatingAxis;			// 0x74  and which of its axes
+		int feature[2];				// 0x78  face or edge of each body in contact, -1 for none
+		int planeBody;				// 0x80  set by computePlaneContact
+		int otherBody;				// 0x84
+		int planeID;				// 0x88  NormalId of the face in planeBody
+		int otherPlaneID;			// 0x8c  NormalId of the face in otherBody
 		BlockBlockContact* owner;  // +144 (owner+44 = ContactParams).
 		// mac: 0x55EC88 (389B, batch308: match-hit fastRemove + rebind,
 		// else pool-new + ContactConnector C2 + kernel insert).
@@ -130,10 +136,10 @@ namespace RBX {
 	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
 		void clearConnectors( void );
 		bool stepContact();
-		void loadGeoPairEdgeEdgePlane( int edgeBody, int planeBody, int edge0, int edge1 );
+		void loadGeoPairEdgeEdgePlane( FixedArray<GeoPairConnector*, 8>& out, int edgeBody, int planeBody, int edge0, int edge1 );
 		bool getBestPlaneEdge(float overlapIgnored, bool& planeContact);
-		int computePlaneContact(void);
-		int intersectRectQuad(Vector2& planeRect, Vector2 (&otherQuad)[4]);
+		int computePlaneContact(FixedArray<GeoPairConnector*, 8>& out);
+		int intersectRectQuad(FixedArray<GeoPairConnector*, 8>& out, Vector2& planeRect, Vector2 (&otherQuad)[4]);
 	// --- end of 2016 members ---
 	};
 
@@ -164,7 +170,7 @@ namespace RBX {
 		// mac: 0x55E228 (42B, batch584: deleteConnector(+48) + null).
 		virtual void deleteAllConnectors();
 	private:
-		GeoPairConnector* connector48;  // +48 (NULL).
+		BallBallConnector* connector48;  // +48 (NULL).
 	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
 		Ball* ball(int i);
 		bool computeIsColliding(float overlapIgnored);
@@ -196,7 +202,7 @@ namespace RBX {
 		// mac: 0x55E4D0 (42B, batch584: identical twin of BallBall's).
 		virtual void deleteAllConnectors();
 	private:
-		GeoPairConnector* connector48;  // +48 (NULL).
+		BallBlockConnector* connector48;  // +48 (NULL).
 	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
 		Primitive* ballPrim();
 		Primitive* blockPrim();
@@ -269,17 +275,18 @@ namespace RBX {
 		typedef RBX::FixedArray<GeoPairConnector*, 8> ConnectorArray;
 		Block* block(int i);
 		void loadGeoPairEdgeEdge(
+			ConnectorArray& out,
 			int b0, 
 			int b1, 
 			int edge0, 
 			int edge1);
 		void loadGeoPairPointPlane(
+			ConnectorArray& out,
 			int pointBody, 
 			int planeBody, int pointID, 
 			NormalId pointFaceID, 
 			NormalId planeFaceID);
 		bool getBestPlaneEdge(float overlapIgnored, bool& planeContact);
-		int intersectRectQuad(Vector2& planeRect, Vector2 (&otherQuad)[4]);
 		bool computeIsColliding(float overlapIgnored, bool& planeContact);
 		bool computeIsColliding(float overlapIgnored);
 		bool stepContact();

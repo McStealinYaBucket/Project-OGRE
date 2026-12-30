@@ -34,6 +34,7 @@ namespace RBX {
 	class Edge;
 	class Joint;
 	class Primitive;
+	class CompactCFrame;
 	class AssemblyHistory;
 	class SimJob;
 
@@ -253,7 +254,8 @@ namespace RBX {
 }
 		const G3D::Array<Edge*>& getAssemblyEdges();
 		//- void setPhysics(const G3D::Array<CompactCFrame>& motorAngles, const PV& pv);
-		//- void getPhysics(G3D::Array<CompactCFrame>& motorAngles) const;
+		// STUDIO 0x008ce9d0 (PhysicsSender::writeMotorAngles)
+		void getPhysics(G3D::Array<CompactCFrame>& motorAngles) const;
 		bool isAnimationControlled() const {
 	STUB(0x7d000012);
 	return bool();

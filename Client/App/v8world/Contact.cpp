@@ -658,15 +658,39 @@ bool BallBallContact::computeIsColliding(float overlapIgnored)
 
 	float radSumOverlapIgnored = radSum - overlapIgnored;
 
-	return radSumOverlapIgnored > 0 && delta.squaredMagnitude() < radSumOverlapIgnored * radSumOverlapIgnored;
+	if (radSum > Math::longestVector3Component(delta))
+		return radSumOverlapIgnored > delta.magnitude();
+
+	return false;
 }
 
 // STUB: PLAYER 0x00852d30
 // STUB: STUDIO 0x009aa9e0
 bool BallBallContact::stepContact() 
 {
-	STUB(0x7d000097);
-	return bool();
+	if (!getContactData())
+		return false;
+
+	if (computeIsColliding(0.0f))
+	{
+		if (inKernel())
+		{
+			if (!connector48)
+			{
+				connector48 = new BallBallConnector(getPrimitive(0)->getBody(), getPrimitive(1)->getBody(),
+					reinterpret_cast<const ContactParams&>(*getContactData()));
+				getKernel()->insertConnector(connector48);
+			}
+
+			connector48->setRadius(getPrimitive(0)->getGeometry()->getRadius(), getPrimitive(1)->getGeometry()->getRadius());
+			connector48->updateContactPoint();
+		}
+
+		return true;
+	}
+
+	deleteAllConnectors();
+	return false;
 }
 
 //- void BallBallContact::generateDataForMovingAssemblyStage(void)
@@ -694,6 +718,25 @@ Block* BallBlockContact::block() {
 //- return 0;
 //- }
 
+// STUB: PLAYER 0x00850d50
+// STUB: STUDIO 0x009a8a60
+bool BallBlockContact::computeIsColliding(int& onBorder, Vector3int16& clip, Vector3& projectionInBlock, float overlapIgnored)
+{
+	if (!Extents::overlapsOrTouches(getPrimitive(0)->getFastFuzzyExtents(), getPrimitive(1)->getFastFuzzyExtents()))
+		return false;
+
+	const CoordinateFrame& ballFrame = getPrimitive(0)->getBody()->getCoordinateFrameFast();
+	const CoordinateFrame& blockFrame = getPrimitive(1)->getBody()->getCoordinateFrameFast();
+
+	projectionInBlock = blockFrame.rotation.transpose() * (ballFrame.translation - blockFrame.translation);
+	block()->projectToFace(projectionInBlock, clip, onBorder);
+
+	Vector3 delta = blockFrame.pointToWorldSpace(projectionInBlock) - ballFrame.translation;
+	float distance = delta.magnitude();
+
+	return getPrimitive(0)->getGeometry()->getRadius() - overlapIgnored > distance;
+}
+
 // STUB: PLAYER 0x00851c40
 // STUB: STUDIO 0x009a98b0
 bool BallBlockContact::computeIsColliding(float overlapIgnored)	
@@ -708,8 +751,39 @@ bool BallBlockContact::computeIsColliding(float overlapIgnored)
 // STUB: STUDIO 0x009aab00
 bool BallBlockContact::stepContact() 
 {
-	STUB(0x7d000094);
-	return bool();
+	if (!getContactData())
+		return false;
+
+	int onBorder;
+	Vector3int16 clip(0, 0, 0);
+	Vector3 projectionInBlock(0.0f, 0.0f, 0.0f);
+
+	if (computeIsColliding(onBorder, clip, projectionInBlock, 0.0f))
+	{
+		if (inKernel())
+		{
+			if (!connector48)
+			{
+				connector48 = new BallBlockConnector(getPrimitive(0)->getBody(), getPrimitive(1)->getBody(),
+					reinterpret_cast<const ContactParams&>(*getContactData()));
+				getKernel()->insertConnector(connector48);
+			}
+
+			const Vector3* offset;
+			NormalId normalID;
+			GeoPairType geoPairType = onBorder
+				? block()->getBallBlockInfo(onBorder, clip, offset, normalID)
+				: block()->getBallInsideInfo(projectionInBlock, offset, normalID);
+
+			connector48->setBallBlock(ball()->getRadius(), offset, normalID, geoPairType);
+			connector48->updateContactPoint();
+		}
+
+		return true;
+	}
+
+	deleteAllConnectors();
+	return false;
 }
 
 //- void BallBlockContact::generateDataForMovingAssemblyStage(void)
@@ -740,31 +814,76 @@ bool BlockBlockContact::computeIsColliding(float overlapIgnored)
 // STUB: STUDIO 0x009acfb0
 bool BlockBlockContact::stepContact() 
 {
-	STUB(0x7d000092);
-	return bool();
+#define myData (myData())
+#line 454
+	RBXASSERT(myData);
+	if (myData != NULL)
+		return myData->stepContact();
+	return false;
+#undef myData
+}
+
+// STUB: PLAYER 0x008520b0
+// STUB: STUDIO 0x009a9e70
+bool BlockBlockContact::computeIsColliding(float overlapIgnored, bool& planeContact)
+{
+	if (myData() == NULL)
+		generateDataForMovingAssemblyStage();
+
+	if (Extents::overlapsOrTouches(getPrimitive(0)->getFastFuzzyExtents(), getPrimitive(1)->getFastFuzzyExtents()))
+	{
+		if (myData() != NULL && myData()->getBestPlaneEdge(overlapIgnored, planeContact))
+			return true;
+	}
+
+	return false;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////
 
+// STUB: STUDIO 0x009ac230
 void BlockBlockContact::loadGeoPairEdgeEdge(
+											ConnectorArray& out,
 											int b0, 
 											int b1, 
 											int edge0, 
 											int edge1) 
 {
-	STUB(0x7d000091);
+	NormalId normal0 = block(0)->getEdgeNormal(edge0);
+	NormalId normal1 = block(0)->getEdgeNormal(edge1);
+
+	GeoPairConnector* connector = findGeoPairConnector(getPrimitive(b0)->getBody(), getPrimitive(b1)->getBody(), EDGE_EDGE_PAIR, normal0, normal1);
+
+	connector->setEdgeEdge(*block(b0)->getEdgeVertex(edge0), *block(b1)->getEdgeVertex(edge1), normal0, normal1);
+	connector->updateContactPoint();
+
+	out.push_back(connector);
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////
 
-
-void BlockBlockContact::loadGeoPairPointPlane(	int pointBody,
+// STUB: STUDIO 0x009ac370
+void BlockBlockContact::loadGeoPairPointPlane(	ConnectorArray& out,
+												int pointBody,
 												int planeBody, 
 												int pointID, 
 												NormalId pointFaceID, 
 												NormalId planeFaceID) 
 {
-	STUB(0x7d000090);
+	GeoPairConnector* connector = findGeoPairConnector(getPrimitive(pointBody)->getBody(), getPrimitive(planeBody)->getBody(), POINT_PLANE_PAIR, pointID, planeFaceID);
+
+	connector->setPointPlane(*block(pointBody)->getFaceVertex(pointFaceID, pointID), *block(planeBody)->getFaceVertex(planeFaceID, 0), pointID, planeFaceID);
+	connector->updateContactPoint();
+
+	if (connector->isIntersecting())
+	{
+		out.push_back(connector);
+	}
+	else
+	{
+		getKernel()->removeConnector(connector);
+		delete connector;
+	}
 }
 
 bool BlockBlockContact::geoFeaturesOverlap(	int pointBody,
@@ -821,26 +940,188 @@ void BlockBlockContactData::clearConnectors()
 // STUB: STUDIO 0x009acf00
 bool BlockBlockContactData::stepContact() 
 {
-	STUB(0x7d00008a);
-	return bool();
+	bool planeContact = false;
+
+	if (!owner->computeIsColliding(0.0f, planeContact))
+	{
+		owner->deleteAllConnectors();
+		feature[0] = -1;
+		feature[1] = -1;
+		return false;
+	}
+
+	if (owner->inKernel())
+	{
+		BlockBlockContact::ConnectorArray newConnectors;
+
+		if (planeContact)
+			computePlaneContact(newConnectors);
+		else
+			owner->loadGeoPairEdgeEdge(newConnectors, 0, 1, feature[0] - 6, feature[1] - 6);
+
+		owner->deleteAllConnectors();
+		connectors = newConnectors;
+	}
+
+	return true;
 }
 
+// STUB: STUDIO 0x009ab750
 void BlockBlockContactData::loadGeoPairEdgeEdgePlane(
+													FixedArray<GeoPairConnector*, 8>& out,
 													int edgeBody, 
 													int planeBody, 
 													int edge0, 
 													int edge1) 
 {
-	STUB(0x7d000089);
+	NormalId normal0 = owner->block(0)->getEdgeNormal(edge0);
+	NormalId normal1 = owner->block(0)->getEdgeNormal(edge1);
+
+	GeoPairConnector* connector = findGeoPairConnector(owner->getPrimitive(edgeBody)->getBody(), owner->getPrimitive(planeBody)->getBody(), EDGE_EDGE_PLANE_PAIR, normal0, normal1);
+
+	const Vector3& planeSize = owner->getPrimitive(planeBody)->getSize();
+	const Vector3& edgeSize = owner->getPrimitive(edgeBody)->getSize();
+
+	Block* planeBlock = owner->block(planeBody);
+	Block* edgeBlock = owner->block(edgeBody);
+
+	connector->setEdgeEdgePlane(*edgeBlock->getEdgeVertex(edge0), *planeBlock->getEdgeVertex(edge1), normal0, normal1, planeID,
+		edgeSize[normal0 % 3], planeSize[normal1 % 3]);
+	connector->updateContactPoint();
+
+	out.push_back(connector);
 }
+
+// Two statistics counters (STUDIO 0x00f9b720, 0x00f9b724).
+static int separatingFaceCount;
+static int faceTestsPassedCount;
 
 // returns true if in contact
 // STUB: PLAYER 0x00851200
 // STUB: STUDIO 0x009a8f10
 bool BlockBlockContactData::getBestPlaneEdge(float overlapIgnored, bool& planeContact)
 {
-	STUB(0x7d000110);
-	return bool();
+#line 931
+	RBXASSERT(planeContact == false);
+
+	float bestFaceOverlap = Math::inf();
+	float bestEdgeOverlap = Math::inf();
+	float lastFeatureOverlap = Math::inf();
+
+	int oldFeature[2] = { feature[0], feature[1] };
+	bool wasFaceContact = (oldFeature[0] >= 0 && oldFeature[0] < 6) || (oldFeature[1] >= 0 && oldFeature[1] < 6);
+
+	// Face axes, starting with the one that separated the blocks last time.
+	for (int b = separatingBody; b < separatingBody + 2; ++b)
+	{
+		int i0 = b % 2;
+		int i1 = (b + 1) % 2;
+
+		const CoordinateFrame& c0 = owner->getPrimitive(i0)->getBody()->getCoordinateFrameFast();
+		const CoordinateFrame& c1 = owner->getPrimitive(i1)->getBody()->getCoordinateFrameFast();
+
+		Vector3 p0p1 = Math::vectorToObjectSpace(c1.translation - c0.translation, c0.rotation);
+
+		const Vector3& extent0 = owner->block(i0)->getExtent();
+		const Vector3& extent1 = owner->block(i1)->getExtent();
+
+		for (int a = separatingAxis; a < separatingAxis + 3; ++a)
+		{
+			int axis = a % 3;
+
+			float projected1;
+			BlockBlockContact::boxProjection(c0.rotation.column(axis), c1.rotation, extent1, projected1);
+
+			float overlap;
+			if (!BlockBlockContact::updateBestAxis(extent0[axis], p0p1[axis], projected1, overlap, overlapIgnored))
+			{
+				separatingBody = i0;
+				separatingAxis = axis;
+				++separatingFaceCount;
+				return false;
+			}
+
+			if (wasFaceContact && oldFeature[i0] % 3 == axis)
+				lastFeatureOverlap = overlap;
+
+			if (bestFaceOverlap > overlap)
+			{
+				bestFaceOverlap = overlap;
+				feature[i0] = p0p1[axis] > 0.0f ? axis : axis + 3;
+				feature[i1] = -1;
+				separatingBody = i0;
+				separatingAxis = axis;
+				planeContact = true;
+			}
+		}
+	}
+
+	++faceTestsPassedCount;
+
+	// Keep the previous face unless the new one is clearly better.
+	if (wasFaceContact && (feature[0] != oldFeature[0] || feature[1] != oldFeature[1]))
+	{
+		if (lastFeatureOverlap <= bestFaceOverlap * 1.01f)
+		{
+			bestFaceOverlap = lastFeatureOverlap;
+			feature[0] = oldFeature[0];
+			feature[1] = oldFeature[1];
+		}
+	}
+
+	const CoordinateFrame& c0 = owner->getPrimitive(0)->getBody()->getCoordinateFrameFast();
+	const CoordinateFrame& c1 = owner->getPrimitive(1)->getBody()->getCoordinateFrameFast();
+
+	Vector3 p0p1 = c1.translation - c0.translation;
+
+	const Vector3& extent0 = owner->block(0)->getExtent();
+	const Vector3& extent1 = owner->block(1)->getExtent();
+
+	// Edge-edge axes.
+	for (int i = 0; i < 3; ++i)
+	{
+		for (int j = 0; j < 3; ++j)
+		{
+			Vector3 cross = c0.rotation.column(i).cross(c1.rotation.column(j));
+
+			if (cross.unitize() <= 0.001f)
+				return planeContact;
+
+			float projected0;
+			BlockBlockContact::boxProjection(cross, c0.rotation, extent0, projected0);
+			float projected1;
+			BlockBlockContact::boxProjection(cross, c1.rotation, extent1, projected1);
+
+			float distance = p0p1.dot(cross);
+
+			float overlap;
+			if (!BlockBlockContact::updateBestAxis(projected0, distance, projected1, overlap, overlapIgnored))
+				return false;
+
+			if (bestEdgeOverlap > overlap)
+			{
+				bestEdgeOverlap = overlap;
+
+				if (bestFaceOverlap > overlap * 10.0f)
+				{
+					if (distance > 0.0f)
+					{
+						feature[0] = owner->block(0)->getClosestEdge(c0.rotation, static_cast<NormalId>(i), cross) + 6;
+						feature[1] = owner->block(1)->getClosestEdge(c1.rotation, static_cast<NormalId>(j), -cross) + 6;
+					}
+					else
+					{
+						feature[0] = owner->block(0)->getClosestEdge(c0.rotation, static_cast<NormalId>(i), -cross) + 6;
+						feature[1] = owner->block(1)->getClosestEdge(c1.rotation, static_cast<NormalId>(j), cross) + 6;
+					}
+
+					planeContact = false;
+				}
+			}
+		}
+	}
+
+	return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////
@@ -851,19 +1132,170 @@ bool BlockBlockContactData::getBestPlaneEdge(float overlapIgnored, bool& planeCo
 //
 
 // returns number of contact points
-int BlockBlockContactData::computePlaneContact(void) 
+// STUB: STUDIO 0x009acc50
+int BlockBlockContactData::computePlaneContact(FixedArray<GeoPairConnector*, 8>& out) 
 {
-	STUB(0x7d00010f);
-	return int();
+	if (feature[0] >= 0)
+	{
+		planeBody = 0;
+		otherBody = 1;
+		planeID = feature[0];
+	}
+	else
+	{
+		planeBody = 1;
+		otherBody = 0;
+		planeID = feature[1];
+	}
+
+	const CoordinateFrame& otherFrame = owner->getPrimitive(otherBody)->getBody()->getCoordinateFrameFast();
+	const CoordinateFrame& planeFrame = owner->getPrimitive(planeBody)->getBody()->getCoordinateFrameFast();
+
+	CoordinateFrame otherInPlane = planeFrame.inverse() * otherFrame;
+
+	Block* otherBlock = owner->block(otherBody);
+	Block* planeBlock = owner->block(planeBody);
+
+	otherPlaneID = Math::getClosestObjectNormalId(-Math::getWorldNormal(static_cast<NormalId>(planeID), planeFrame), otherFrame.rotation);
+
+	Vector2 planeRect = planeBlock->getProjectedVertex(*planeBlock->getFaceVertex(static_cast<NormalId>(planeID), 0), static_cast<NormalId>(planeID));
+
+	Vector2 otherQuad[4];
+	for (int i = 0; i < 4; ++i)
+	{
+		Vector3 vertex = otherInPlane.pointToWorldSpace(*otherBlock->getFaceVertex(static_cast<NormalId>(otherPlaneID), i));
+		otherQuad[i] = planeBlock->getProjectedVertex(vertex, static_cast<NormalId>(planeID));
+	}
+
+	return intersectRectQuad(out, planeRect, otherQuad);
 }
 
 ///////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////
 
-int BlockBlockContactData::intersectRectQuad(Vector2& planeRect, Vector2 (&otherQuad)[4])
+// STUB: STUDIO 0x009ac730
+int BlockBlockContactData::intersectRectQuad(FixedArray<GeoPairConnector*, 8>& out, Vector2& planeRect, Vector2 (&otherQuad)[4])
 {
-	STUB(0x7d000150);
-	return int();
+	bool quadInside[4] = { true, true, true, true };
+	bool insideRectSide[4][4];
+
+	for (int i = 3; i >= 0; --i)
+	{
+		if (otherQuad[i].y <= planeRect.y)
+		{
+			insideRectSide[0][i] = true;
+		}
+		else
+		{
+			insideRectSide[0][i] = false;
+			quadInside[i] = false;
+		}
+		if (otherQuad[i].x >= -planeRect.x)
+		{
+			insideRectSide[1][i] = true;
+		}
+		else
+		{
+			insideRectSide[1][i] = false;
+			quadInside[i] = false;
+		}
+		if (otherQuad[i].y >= -planeRect.y)
+		{
+			insideRectSide[2][i] = true;
+		}
+		else
+		{
+			insideRectSide[2][i] = false;
+			quadInside[i] = false;
+		}
+		if (otherQuad[i].x <= planeRect.x)
+		{
+			insideRectSide[3][i] = true;
+		}
+		else
+		{
+			insideRectSide[3][i] = false;
+			quadInside[i] = false;
+		}
+	}
+
+	int found = 0;
+
+	for (int i = 3; i >= 0; --i)
+	{
+		if (quadInside[i])
+		{
+			owner->loadGeoPairPointPlane(out, otherBody, planeBody, i, static_cast<NormalId>(otherPlaneID), static_cast<NormalId>(planeID));
+			++found;
+		}
+	}
+
+	if (found == 4)
+		return 4;
+
+	Vector2 rect[4];
+	rect[0] = Vector2(planeRect.x, planeRect.y);
+	rect[1] = Vector2(-planeRect.x, planeRect.y);
+	rect[2] = Vector2(-planeRect.x, -planeRect.y);
+	rect[3] = Vector2(planeRect.x, -planeRect.y);
+
+	bool rectInside[4] = { true, true, true, true };
+	bool insideQuadSide[4][4];
+
+	for (int i = 3; i >= 0; --i)
+	{
+		Vector2 edge = otherQuad[(i + 3) % 4] - otherQuad[i];
+
+		for (int j = 0; j < 4; ++j)
+		{
+			Vector2 delta = rect[j] - otherQuad[i];
+
+			if (delta.y * edge.x - delta.x * edge.y >= 0.0f)
+			{
+				insideQuadSide[i][j] = true;
+			}
+			else
+			{
+				insideQuadSide[i][j] = false;
+				rectInside[j] = false;
+			}
+		}
+	}
+
+	bool noQuadPoints = (found == 0);
+
+	for (int j = 0; j < 4; ++j)
+	{
+		if (rectInside[j])
+		{
+			owner->loadGeoPairPointPlane(out, planeBody, otherBody, j, static_cast<NormalId>(planeID), static_cast<NormalId>(otherPlaneID));
+			++found;
+		}
+	}
+
+	if (noQuadPoints && found == 4)
+		return 4;
+
+	for (int i = 0; i < 4; ++i)
+	{
+		for (int v = 3; v >= 0; --v)
+		{
+			int k = (v + 3) % 4;
+
+			if (insideRectSide[i][v] != insideRectSide[i][k] &&
+				insideQuadSide[v][i] != insideQuadSide[v][(i + 1) % 4])
+			{
+				loadGeoPairEdgeEdgePlane(out, otherBody, planeBody,
+					owner->block(otherBody)->faceVertexToEdge(static_cast<NormalId>(otherPlaneID), k),
+					owner->block(planeBody)->faceVertexToEdge(static_cast<NormalId>(planeID), i));
+				++found;
+			}
+		}
+	}
+
+#line 1250
+	RBXASSERT(found <= 8);
+	return found;
 }
 }
 // --- end of 2016 members ---

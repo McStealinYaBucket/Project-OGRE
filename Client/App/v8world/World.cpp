@@ -23,9 +23,17 @@
 #include "V8World/IMoving.h"
 #include "V8World/RigidJoint.h"
 #include "V8Kernel/Body.h"
+#include "V8World/SimulateStage.h"
+#include "V8World/HumanoidStage.h"
+#include "V8World/SpatialFilter.h"
+#include "Util/Profiling.h"
+#include <algorithm>
+#include "Util/FastFlags.h"
+#include <cmath>
 #include <boost/bind.hpp>
 #include <set>
 #include <vector>
+
 
 // The 2013 flag macro registers only the flag (initializer PLAYER 0x00a658c0: no PlaceFilter string).
 namespace FFlag {
@@ -34,18 +42,16 @@ namespace FFlag {
 	bool ConsistentThrottlingIncrements = true;
 	int ConsistentThrottlingIncrementsIniter = FLog::RegisterFlag("ConsistentThrottlingIncrements", &ConsistentThrottlingIncrements, NULL, FASTVARTYPE_STATIC);
 }
-
 namespace RBX {
-
+	extern int g_onScreenProfiler_unk0x00f91334;	// SleepStage.cpp
+	void notifyAssemblyPrimitiveMoved(Primitive* prim, bool resetContacts);
 	// GLOBAL: PLAYER 0x00df72a8
 	// GLOBAL: STUDIO 0x00f918d4
 	EThrottle::EThrottleType EThrottle::globalDebugEThrottle = EThrottle::ThrottleDefaultAuto;
-
 	// 0/8, 1/8, 1/4, 1/3, 1/2, 2/3, 3/4, 7/8, 15/16 of the steps throttled
 	// GLOBAL: PLAYER 0x00b52860
 	// GLOBAL: STUDIO 0x00c240f0
 	const int EThrottle::throttleSetting[] = {100000000, 8, 4, 3, 2, -3, -4, -8, -16};
-
 	// inline: World::World 0x0074ae30 carries this body and no out-of-line copy exists.
 	inline EThrottle::EThrottle()
 		: requestedSkip(1)
@@ -56,7 +62,6 @@ namespace RBX {
 		else
 			usedSkip = 1;
 	}
-
 	// FUNCTION: PLAYER 0x00745590
 	// FUNCTION: STUDIO 0x008863d0
 	bool EThrottle::increaseLoad(bool increase)
@@ -101,7 +106,6 @@ namespace RBX {
 		}
 		return false;
 	}
-
 	// FUNCTION: PLAYER 0x00745600
 	// FUNCTION: STUDIO 0x00886440
 	bool EThrottle::computeThrottle(int step)
@@ -140,7 +144,6 @@ namespace RBX {
 			return false;
 		}
 	}
-
 	// FUNCTION: PLAYER 0x00745720
 	// FUNCTION: STUDIO 0x00886560
 	float EThrottle::getEnvironmentSpeed() const
@@ -150,7 +153,6 @@ namespace RBX {
 		else
 			return 1.0f / usedSkip;
 	}
-
 	// FUNCTION: PLAYER 0x0074ae30
 	// FUNCTION: STUDIO 0x0088b780
 	World::World()
@@ -174,11 +176,9 @@ namespace RBX {
 		groundPrimitive->setAnchoredProperty(true);
 		groundPrimitive->setWorld(this);
 		cleanStage->onPrimitiveAdded(groundPrimitive);
-
 		std::vector<Profiling::CodeProfiler*> worldProfilers;
 		loadProfilers(worldProfilers);
 	}
-
 	// FUNCTION: PLAYER 0x00749ae0
 	// STUB: STUDIO 0x0088a430
 	World::~World()
@@ -470,10 +470,23 @@ namespace RBX {
 		return worldStepId / Constants::worldStepsPerUiStep();
 	}
 
-	// mac: 0x5AAD81..0x5AAE9A: the four expand-tests.  getEdgeType() is 0 for every
-	// real Joint, so in practice only a foreign edge satisfies them.
+	// stage 0x005 (TreeStage) holds the assembly work still queued
+	static void updateAssemblyExtents(ContactManager* cm, Assembly* a)
+	{
+		a->visitPrimitives(boost::bind(&ContactManager::onPrimitiveExtentsChanged, cm, _1));
+	}
 
+	static void notifyAssemblyMoved(Assembly& a)
+	{
+		a.visitPrimitives(boost::bind(&notifyAssemblyPrimitiveMoved, _1, false));
+	}
 
+#define WORLD_PROFILE_BEGIN(name) \
+	if (g_onScreenProfiler_unk0x00f91334 && OnScreenProfiler::GetInst()->m_unk0x11) \
+		OnScreenProfiler::GetInst()->BeginMarker(name)
+#define WORLD_PROFILE_END() \
+	if (g_onScreenProfiler_unk0x00f91334 && OnScreenProfiler::GetInst()->m_unk0x11) \
+		OnScreenProfiler::GetInst()->EndMarker()
 
 
 
@@ -495,26 +508,83 @@ namespace RBX {
 
 
 
+	// STUB: STUDIO 0x0088a760
+	void World::uiStep(bool longStep, double distributedGameTime)
+	{
+		RBXASSERT(isAssembled());
 
+		RBXASSERT(!inStepCode);
 
+		if (longStep)
+		{
+			Profiling::Mark mark(*profilingBreak, false, false);
+			doBreakJoints();
+		}
 
+		inStepCode = true;
 
+		if (longStep)
+		{
+			Profiling::Mark mark(*profilingAssembly, false, false);
+			static_cast<TreeStage*>(const_cast<IStage*>(cleanStage->findStage(IStage::TREE_STAGE)))->assemble();
+		}
 
+		{
+			Profiling::Mark mark(*profilingFilter, false, false);
+			getSpatialFilter()->filterStep();
+		}
 
+		{
+			Profiling::Mark mark(*profilingUiStep, false, false);
+			static_cast<MovingAssemblyStage*>(const_cast<IStage*>(cleanStage->findStage(IStage::MOVING_ASSEMBLY_STAGE)))->jointsStepUi(distributedGameTime);
+		}
 
+		inStepCode = false;
+		RBXASSERT(isAssembled());
+	}
 
 
 
+	// STUB: STUDIO 0x008881f0
+	void World::doWorldStep(bool throttling, int uiStepId, int numThreads)
+	{
+		inStepCode = true;
+		RBXASSERT(isAssembled());
 
+		WORLD_PROFILE_BEGIN("Sleeping");
+		getSleepStage()->stepSleepStage(worldStepId, uiStepId, throttling);
+		WORLD_PROFILE_END();
 
+		WORLD_PROFILE_BEGIN("Joint");
+		static_cast<StepJointsStage*>(const_cast<IStage*>(cleanStage->findStage(IStage::STEP_JOINTS_STAGE)))->jointsStepWorld();
+		WORLD_PROFILE_END();
 
+		WORLD_PROFILE_BEGIN("Kernel");
+		getKernel()->step(throttling, numThreads);
+		WORLD_PROFILE_END();
 
+		inStepCode = false;
 
+		WORLD_PROFILE_BEGIN("Broadphase");
+		{
+			Profiling::Mark mark(*contactManager->profiler, false, false);
+			SimulateStage* simulate = static_cast<SimulateStage*>(const_cast<IStage*>(cleanStage->findStage(IStage::SIMULATE_STAGE)));
 
+			for (SimulateStage::Assemblies::iterator it = simulate->realTimeAssemblies.begin(); it != simulate->realTimeAssemblies.end(); ++it)
+				updateAssemblyExtents(contactManager, &*it);
 
+			if (!(FFlag::SkipBroadPhaseWhenThrottling && throttling))
+			{
+				for (SimulateStage::Assemblies::iterator it = simulate->movingDynamicAssemblies.begin(); it != simulate->movingDynamicAssemblies.end(); ++it)
+					updateAssemblyExtents(contactManager, &*it);
+			}
+		}
+		WORLD_PROFILE_END();
 
 
 
+		RBXASSERT(isAssembled());
+	}
 
 
 
@@ -525,6 +595,11 @@ namespace RBX {
 
 
 
+	// STUB: STUDIO 0x0088aa10
+	float World::step(bool longStep, double distributedGameTime, float desiredInterval, int numThreads)
+	{
+		RBXASSERT(!inStepCode);
+		RBXASSERT(isAssembled());
 
 
 
@@ -532,142 +607,60 @@ namespace RBX {
 
 
 
+		RBXASSERT(desiredInterval > 0.01);
+		RBXASSERT(desiredInterval < 0.10);
+		RBXASSERT((worldStepId % Constants::worldStepsPerUiStep()) == 0);
 
+		Profiling::Mark mark(*profilingWorldStep, true, true);
+		int worldSteps = static_cast<int>(floorf(Constants::worldStepsPerSec() * desiredInterval));
+		worldSteps = std::max(1, worldSteps);
+		uiStep(longStep, distributedGameTime);
+		if (longStep)
+		{
+			MovingAssemblyStage* movingStage = static_cast<MovingAssemblyStage*>(const_cast<IStage*>(cleanStage->findStage(IStage::MOVING_ASSEMBLY_STAGE)));
+			for (std::set<Assembly*>::iterator i = movingStage->movingGroundedAssemblies.begin(); i != movingStage->movingGroundedAssemblies.end(); ++i)
+			{
+				Profiling::Mark broadphaseMark(*contactManager->profiler, false, false);
+				RBXASSERT(!((*i)->SimulateStageHook::is_linked()));
+				RBXASSERT((*i)->getCurrentStage()->getStageType() != IStage::HUMANOID_STAGE);
+				updateAssemblyExtents(contactManager, *i);
+			}
+		}
 
+		const int longUiStepId = worldStepId / Constants::worldStepsPerLongUiStep();
 
+		for (int s = 0; s < worldSteps; ++s)
+		{
+			const bool throttling = eThrottle.computeThrottle(worldStepId);
+			WORLD_PROFILE_BEGIN("PhysStart");
+			doWorldStep(throttling, longUiStepId, numThreads);
+			WORLD_PROFILE_END();
+			++worldStepId;
+		}
 
+		if (longStep)
+			notifyMovingAssemblies();
 
+		return Constants::worldDt() * worldSteps;
+	}
 
+	// STUB: STUDIO 0x00888030
+	void World::notifyMovingAssemblies()
+	{
+		Profiling::Mark mark(*profilingAssembly, false, false);
 
+		SimulateStage* simulate = static_cast<SimulateStage*>(const_cast<IStage*>(cleanStage->findStage(IStage::SIMULATE_STAGE)));
+		std::for_each(simulate->realTimeAssemblies.begin(), simulate->realTimeAssemblies.end(), &notifyAssemblyMoved);
+		std::for_each(simulate->movingDynamicAssemblies.begin(), simulate->movingDynamicAssemblies.end(), &notifyAssemblyMoved);
 
+		MovingAssemblyStage* movingStage = static_cast<MovingAssemblyStage*>(const_cast<IStage*>(cleanStage->findStage(IStage::MOVING_ASSEMBLY_STAGE)));
+		for (std::set<Assembly*>::iterator i = movingStage->movingGroundedAssemblies.begin(); i != movingStage->movingGroundedAssemblies.end(); ++i)
+			notifyAssemblyMoved(**i);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		HumanoidStage* humanoid = static_cast<HumanoidStage*>(const_cast<IStage*>(cleanStage->findStage(IStage::HUMANOID_STAGE)));
+		for (std::set<Assembly*>::iterator i = humanoid->movingHumanoidAssemblies.begin(); i != humanoid->movingHumanoidAssemblies.end(); ++i)
+			notifyAssemblyMoved(**i);
+	}
 
 
 	// FUNCTION: PLAYER 0x007471e0
@@ -678,6 +671,13 @@ namespace RBX {
 	// FUNCTION: STUDIO 0x008885f0
 	void World::computeFallen(G3D::Array<Primitive*>& fallen) const
 	{
+
+
+
+
+
+
+
 
 		RBXASSERT(fallen.size() == 0);
 		const SleepStage::AssemblySet& awake = getSleepStage()->getAwakeAssemblies();
@@ -1130,6 +1130,11 @@ namespace RBX {
 		return ts->isAssembled();
 	}
 
+	// STUB: STUDIO 0x00886b40
+	SpatialFilter* World::getSpatialFilter()
+	{
+		return static_cast<SpatialFilter*>(const_cast<IStage*>(cleanStage->findStage(IStage::SPATIAL_FILTER)));
+	}
 } // namespace RBX
 
 // 2013 has these too (named by the iOS build; bodies start from the 2016 source).

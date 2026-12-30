@@ -50,7 +50,13 @@ int Motor6DJoint::getParentId() const
 // STUB: STUDIO 0x009c2c30
 void Motor6DJoint::setJointOffsetCFrame(const Vector3 offset, const Vector3 axisAngle)
 {
-	STUB(0x7d000002);
+#line 51
+	RBXASSERT(link);
+
+	Vector3 axis = axisAngle;
+	float angle = axis.unitize();
+
+	link->setJointOffsetCFrame(CoordinateFrame(Matrix3::fromAxisAngleFast(axis, angle), offset));
 }
 
 
@@ -180,5 +186,20 @@ bool Motor6DJoint::isAligned()
 			&&	Math::fuzzyEq(baseWorld.rotation.column(2), rotorWorld.rotation.column(2))	);
 }	
 
+
+} // namespace
+
+namespace RBX {
+
+// STUB: STUDIO 0x009c2ba0
+void D6Link::setJointOffsetCFrame(const G3D::CoordinateFrame& value)
+{
+	offsetCFrame = value;
+
+#line 80
+	RBXASSERT(!Math::hasNanOrInf(value));
+
+	dirty();
+}
 
 } // namespace

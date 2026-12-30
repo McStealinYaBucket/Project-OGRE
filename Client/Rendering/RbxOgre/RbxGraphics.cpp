@@ -1,5 +1,5 @@
 #include "RbxGraphics.h"
-#include "RbxSceneUpdater.h"
+#include "InterimSceneUpdater.h"
 
 #include "GfxBase/RenderSettings.h"
 #include "GfxBase/RenderStats.h"
@@ -119,7 +119,7 @@ namespace Ogre
 		if (view)
 		{
 			RBXASSERT(mState == Full);
-			mSceneUpdater = new RbxSceneUpdater(this, view->getDataModel());
+			mSceneUpdater = new InterimSceneUpdater(this, view->getDataModel());
 		}
 	}
 }

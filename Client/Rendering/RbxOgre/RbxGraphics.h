@@ -20,7 +20,7 @@ namespace Ogre
 		GraphicsAPI_GL = 1
 	};
 
-	class RbxSceneUpdater;
+	class InterimSceneUpdater;
 
 	// Owns the Ogre root, window, scene and camera. The 2013 class is 0xac bytes (STUDIO ctor 0x0052dfa0) and also owns the
 	// light grid, texture compositor, font factory and frame rate manager, none of which exist here yet: its scene
@@ -44,7 +44,7 @@ namespace Ogre
 		RenderWindow* getRenderWindow() const { return mRenderWindow; }
 		Viewport* getViewport() const { return mViewport; }
 		RBX::RenderStats* getRenderStats() const { return mRenderStats.get(); }
-		RbxSceneUpdater* getSceneUpdater() const { return mSceneUpdater; }
+		InterimSceneUpdater* getSceneUpdater() const { return mSceneUpdater; }
 
 	private:
 		void setupScene(int width, int height);
@@ -57,6 +57,6 @@ namespace Ogre
 		Viewport* mViewport;
 		RBX::CRenderSettings* mSettings;
 		boost::scoped_ptr<RBX::RenderStats> mRenderStats;
-		RbxSceneUpdater* mSceneUpdater;
+		InterimSceneUpdater* mSceneUpdater;
 	};
 }

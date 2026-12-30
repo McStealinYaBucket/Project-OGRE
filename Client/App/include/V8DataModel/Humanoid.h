@@ -77,14 +77,22 @@ namespace RBX {
 
 		typedef DescribedCreatable<Humanoid, Instance, sHumanoid> Super;
 
+	public:
+		enum Status
+		{
+			POISON_STATUS = 0,
+			CONFUSION_STATUS = 1,
+		};
+	private:
+
 		/////////////////////////////////////////////
 		// REFLECTED DATA
 	// 2013 fields, in the order the constructor (STUDIO 0x00823c60) stores them. Offsets are read from it; names are
 	// 2016's by type and default value.
 	World* world;							// 0x188
 	std::string unkString18c;				// 0x18c
-	shared_ptr<PartInstance> seatPart;		// 0x1a8 seat the humanoid is sitting in
-	PartInstance* walkToPart;				// 0x1b0 if null, then use the walk speed control
+	PartInstance* seatPart;					// 0x1a8 seat the humanoid is sitting in
+	shared_ptr<PartInstance> walkToPart;	// 0x1ac if null, then use the walk speed control
 	Vector3 walkToPoint;					// 0x1b4 in part coordinate Frame
 	Vector3 walkDirection;					// 0x1c0 x == xvalue, y == 0, z== zvalue
 	Vector3 targetPoint;					// 0x1cc
@@ -109,7 +117,10 @@ namespace RBX {
 	NameOcclusion nameOcclusion;			// 0x20c
 	std::string displayText;				// 0x210
 	ContentFilter::FilterResult filterState;	// 0x22c
-	shared_ptr<Animator> animator;			// 0x230
+	// 0x230: how much of a walk-to goal is set; the humanoid walks to it only with both (names are ours).
+	enum WalkMode { WALK_DIRECTION = 0, WALK_HAS_PART = 1, WALK_HAS_POINT = 2, WALK_TO_GOAL = 3 };
+	WalkMode walkMode;						// 0x230
+	int walkTimer;							// 0x234 steps left to reach the goal
 	bool clickToWalkEnabled;				// 0x238 true
 	bool hadNeck;							// 0x239 has this humanoid ever had a neck?  Only break joints on death if so
 	bool hadHealth;							// 0x23a has this humanoid ever had health > 0?  Only break joints on death if so
@@ -117,7 +128,7 @@ namespace RBX {
 	shared_ptr<PartInstance> baseInstance;	// 0x274
 	rbx::signals::scoped_connection characterChildAdded;	// 0x27c
 	rbx::signals::scoped_connection characterChildRemoved;	// 0x280
-	shared_ptr<Status> status;				// 0x284
+	shared_ptr<Animator> animator;			// position not read from the bytes
 	shared_ptr<HUMAN::HumanoidState> currentState;	// 0x28c
 	HUMAN::StateType previousState;			// 0x294
 public:
@@ -155,7 +166,7 @@ private:
 		// Controller interface - server side
 		Vector3 getDeltaToGoal() const;
 		void setWalkMode(bool walking);
-		void stepWalkMode(double gameDt);
+		void stepWalkMode();
 		
 
 
@@ -284,11 +295,6 @@ private:
 		bool isLegalForClientToChange(const Reflection::PropertyDescriptor& desc) const;
 		int getPlayerId();
 
-		enum Status
-		{
-			POISON_STATUS = 0,
-			CONFUSION_STATUS = 1,
-		};
 		bool hasStatus(Status status);
 		bool addStatus(Status status);
 		bool removeStatus(Status status);
@@ -440,7 +446,7 @@ private:
 }
 
 		void setSeatPart(PartInstance* value);
-		PartInstance* getSeatPart() const {return seatPart.get();}
+		PartInstance* getSeatPart() const {return seatPart;}
 
 		void setJump(bool value);
 		bool getJump() const { return jump; }
@@ -458,6 +464,7 @@ private:
 }
 
 		void setTouchedHard(bool hit) { touchedHard = hit; }
+		bool getTouchedHard() const { return touchedHard; }
 
 		void setActivatePhysics(bool flag, const Vector3& impulse) 
 		{
@@ -580,7 +587,7 @@ private:
 		PartInstance* getRightLegSlow();
 		PartInstance* getLeftArmSlow();
 		PartInstance* getRightArmSlow();
-		Status* getStatusSlow();
+		RBX::Status* getStatusSlow();
 
 		const PartInstance* getTorsoSlow() const;		// no internal buffering
 		const PartInstance* getVisibleTorsoSlow() const;
@@ -589,7 +596,7 @@ private:
 		const PartInstance* getRightLegSlow() const;
 		const PartInstance* getLeftArmSlow() const;
 		const PartInstance* getRightArmSlow() const;
-		const Status* getStatusSlow() const;
+		const RBX::Status* getStatusSlow() const;
 
 		Primitive* getTorsoPrimitiveSlow();
 		Primitive* getHeadPrimitiveSlow();
@@ -602,7 +609,10 @@ private:
 		PartInstance* getRightLegFast();
 		PartInstance* getLeftArmFast();
 		PartInstance* getRightArmFast();
-		Status* getStatusFast();
+		RBX::Status* getStatusFast();
+	private:
+		shared_ptr<RBX::Status> status;		// 2013 keeps it after the appendages (0x274); position here is not
+	public:
 
 		Primitive* getTorsoPrimitiveFast();
 

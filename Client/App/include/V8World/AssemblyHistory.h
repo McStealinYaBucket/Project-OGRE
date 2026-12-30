@@ -35,6 +35,8 @@ namespace RBX {
 		~AssemblyHistory();
 
 		void wakeUp();
+		bool preventNeighborSleep();	// STUDIO 0x00a236e0
+		bool sampleAndNotMoving(Assembly* assembly);	// STUDIO 0x00a23700
 
 	private:
 		Average<PhysicsCoord> average;		// 0x00

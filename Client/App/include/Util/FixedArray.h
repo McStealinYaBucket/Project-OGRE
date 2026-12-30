@@ -26,14 +26,16 @@ namespace RBX {
 		{}
 
 		void push_back(const T& x) {
-			RBXASSERT_VERY_FAST(num < N);
+#line 26
+			RBXASSERT(num < N);
 			data[num] = x;
 			++num;
 		}
 
 		void fastRemove(size_t i) {
-			RBXASSERT_VERY_FAST(i < num);
-			RBXASSERT_VERY_FAST(num <= N);
+#line 32
+			RBXASSERT(i < num);
+			RBXASSERT(num <= N);
 			data[i] = data[num - 1];
 			--num;
 		}
@@ -49,12 +51,14 @@ namespace RBX {
 		}
 
 		T operator[](size_t i) {
-			RBXASSERT_VERY_FAST(i < num);
+#line 49
+			RBXASSERT(i < num);
 			return data[i];
 		}
 
 		const T operator[](size_t i) const {
-			RBXASSERT_VERY_FAST(i < num);
+#line 49
+			RBXASSERT(i < num);
 			return data[i];
 		}
 

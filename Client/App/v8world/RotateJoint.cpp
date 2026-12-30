@@ -12,6 +12,10 @@
  *         return j;
  * Original file: /Applications/buildAgent/work/fa0a2141fe3d2f4d/Client/App/v8world/RotateJoint.cpp */
 #include "stdafx.h"
+#include "V8Kernel/Kernel.h"
+#include "V8Kernel/Connector.h"
+#include "V8Kernel/Point.h"
+
 #include "V8World/MultiJoint.h"
 #include "V8World/RotateConnector.h"
 #include "V8World/Primitive.h"
@@ -200,3 +204,38 @@ namespace RBX {
 namespace RBX {
 
 }
+
+namespace RBX {
+
+// STUB: STUDIO 0x009c1050
+void RotateJoint::putInKernel(Kernel* kernel)
+{
+	MultiJoint::putInKernel(kernel);
+
+	Body* b0 = getPrimitive(0)->getBody();
+	Body* b1 = getPrimitive(1)->getBody();
+
+	for (int i = 0; i < 2; ++i)
+	{
+		float sign = i == 0 ? -1.0f : 1.0f;
+
+		G3D::Vector3 p0 = getJointCoord0().pointToWorldSpace(G3D::Vector3::unitZ() * sign);
+		G3D::Vector3 p1 = getJointCoord1().pointToWorldSpace(G3D::Vector3::unitZ() * sign);
+
+		Point* point0 = getKernel()->newPointLocal(b0, p0);
+		Point* point1 = getKernel()->newPointLocal(b1, p1);
+
+		addToMultiJoint(point0, point1, new PointToPointBreakConnector(point0, point1, getJointK(), Math::inf()));
+	}
+}
+
+// STUB: STUDIO 0x009c0250
+void RotateJoint::removeFromKernel()
+{
+#line 187
+	RBXASSERT(getKernel());
+
+	MultiJoint::removeFromKernel();
+}
+
+} // namespace RBX

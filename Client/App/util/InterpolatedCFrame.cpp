@@ -258,21 +258,21 @@ namespace RBX {
 
 	// STUB: PLAYER 0x008dc230
 	// STUB: STUDIO 0x009c9030
-	void InterpolatedCFrame::computeValue(G3D::CoordinateFrame& out, PartInstance* part)
+	G3D::CoordinateFrame InterpolatedCFrame::computeValue(PartInstance* part)
 	{
 		Time now = Time::nowFast();
 		RBXASSERT(now >= prevLocal);  // :264 (prevFrame.localTime).
 		needsCompute = false;
 		if ((int)frameInfos.size() <= 1)
 		{
-			out = renderedFrame;
-			return;
+			return renderedFrame;
+
 		}
 		Time target = computeSampleTargetTime(now);
 		if (prevRemote > target)
 		{
-			out = renderedFrame;
-			return;
+			return renderedFrame;
+
 		}
 		int upper = (int)frameInfos.size();
 		for (int i = 0; i < (int)frameInfos.size(); ++i)
@@ -287,15 +287,15 @@ namespace RBX {
 		{
 			rateAdjust *= 0.9;
 			prevLocal = now;
-			out = renderedFrame;
-			return;
+			return renderedFrame;
+
 		}
 		if (upper == 0)
 			rateAdjust *= 0.5;
 		else if (rateAdjust < 1000.0)
 			rateAdjust *= 1.1;
 		interpolate(now, target, upper);
-		out = renderedFrame;
+		return renderedFrame;
 	}
 
 	Time InterpolatedCFrame::computeSampleTargetTime(const Time& now) const

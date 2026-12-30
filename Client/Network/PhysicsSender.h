@@ -2,6 +2,7 @@
 #pragma once
 
 #include "Compressor.h"
+#include "decomp.h"
 #include "rbx/Declarations.h"
 #include "Util/G3DCore.h"
 #include "Util/PV.h"
@@ -42,60 +43,69 @@ namespace RBX {
 
 		std::list<TouchPair> touchPairs;
 		int touchPairsId;
+		undefined4 m_unk0x28[2];                               // 0x28
+		rbx::signals::scoped_connection touchConnection;       // 0x30 connectTouchSignal
 
 	private:
 
-		G3D::Array<CompactCFrame> tempMotorAngles;
+		G3D::Array<CompactCFrame> tempMotorAngles;          // 0x34
+		Compressor::CompressionType compressionType;       // 0x44 writeAssembly 0x00678ab0
 
 		void writeMechanismAttributes(RakNet::BitStream& bitStream, const Assembly* assembly);
 
-		void sendChildAssembly(RakNet::BitStream* bitStream, const Assembly* assembly, Compressor::CompressionType compressionType);
-		void sendChildPrimitiveCoordinateFrame(Primitive *prim, RakNet::BitStream* bitStream, Replicator *replicator, Compressor::CompressionType compressionType);
+		void sendChildAssembly(RakNet::BitStream* bitStream, const Assembly* assembly);
+		void sendChildPrimitiveCoordinateFrame(Primitive *prim, RakNet::BitStream* bitStream, Replicator *replicator);
 		
-		void writeCompactCFrame(RakNet::BitStream& bitStream, const CompactCFrame& cFrame, Compressor::CompressionType compressionType);
-        void writeCoordinateFrame(RakNet::BitStream& bitStream, const CoordinateFrame& cFrame, Compressor::CompressionType compressionType);
+		void writeCompactCFrame(RakNet::BitStream& bitStream, const CompactCFrame& cFrame);
+        void writeCoordinateFrame(RakNet::BitStream& bitStream, const CoordinateFrame& cFrame);
 
 		Compressor::CompressionType getCompressionType(const Assembly* assembly, bool detailed);
 
         void addChildRotationError(const Assembly* assembly, float& accumulatedError);
 
 	protected:
-		Replicator& replicator;
+		Replicator& replicator;                            // 0x48
+		undefined4 m_unk0x4c;                              // 0x4c
         //- ReplicatorStats::PhysicsSenderStats* senderStats;
 
 		shared_ptr<PhysicsService> physicsService;
 
-		RunningAverage<int> itemsPerPacket;
+		// 0x58..0x80 of the ctor's writes: weight, last, mean, variance, unsampled (RunningAverage<int>
+		// without the sample buffer ours has).
+		double m_unk0x58[5];                               // 0x58
 		int sendPacketsPerStep;
 
         Time currentStepTimestamp;
 
 		bool canSend(const PartInstance* part, const Assembly* assembly, RakNet::BitStream& bitStream);
-		bool sendPhysicsData(RakNet::BitStream& bitStream, const PartInstance* part, bool detailed, const Time& lastSendTime, CoordinateFrame& lastSendCFrame, float& accumulatedError, const PartInstance* playerHead);
+		bool sendPhysicsData(RakNet::BitStream& bitStream, const PartInstance* part, bool detailed);
 		
-		void sendMechanism(RakNet::BitStream& bitStream, const PartInstance* part, bool detailed, const Time& lastSendTime, CoordinateFrame& lastSendCFrame, float& accumulatedError, const PartInstance* playerHead);
+		void sendMechanism(RakNet::BitStream& bitStream, const PartInstance* part, bool detailed);
 		void sendMechanismCFrames(RakNet::BitStream& bitStream, const PartInstance* part, bool detailed);
         void writeVelocity(RakNet::BitStream& bitStream, const Velocity& velocity);
-        void writeMotorAngles(RakNet::BitStream& bitStream, const Assembly* assembly, Compressor::CompressionType compressionType);
+        void writeMotorAngles(RakNet::BitStream& bitStream, const Assembly* assembly);
 
-        virtual void writePV(RakNet::BitStream& bitStream, const Assembly* assembly, Compressor::CompressionType compressionType, bool crossPacketCompression);
+        void writePV(RakNet::BitStream& bitStream, const Assembly* assembly, Compressor::CompressionType compressionType, bool crossPacketCompression);
 
-		virtual void writeAssembly(RakNet::BitStream& bitStream, const Assembly* assembly, Compressor::CompressionType compressionType, bool crossPacketCompression = false);
-        virtual bool writeMovementHistory(RakNet::BitStream& bitStream, const MovementHistory& history, const Assembly* assembly, const Time& lastSendTime, CoordinateFrame& lastSendCFrame, bool& hasMovement, Compressor::CompressionType compressionType, float& accumulatedError, const PartInstance* playerHead);
+		virtual void writeAssembly(RakNet::BitStream& bitStream, const Assembly* assembly);
+        bool writeMovementHistory(RakNet::BitStream& bitStream, const MovementHistory& history, const Assembly* assembly, const Time& lastSendTime, CoordinateFrame& lastSendCFrame, bool& hasMovement, Compressor::CompressionType compressionType, float& accumulatedError, const PartInstance* playerHead);
 		
+		// STUDIO 0x00678c30: hooks the Workspace's touch signal; not written yet.
+		void connectTouchSignal();
+
 	public:
 		PhysicsSender(Replicator& replicator);
 		static void start(shared_ptr<PhysicsSender> physicsSender);
 		virtual ~PhysicsSender();
 
 		virtual void step() = 0;
-		void sendTouches(PacketPriority packetPriority);
+		virtual void sendTouches(PacketPriority packetPriority);
+		virtual int sendPacket(int maxPackets, PacketPriority packetPriority,
+			ReplicatorStats::PhysicsSenderStats* stats) = 0;
 		
 		template <typename T> 
 		void writeTouches(RakNet::BitStream& bitstream, unsigned int maxBitStreamSize, T& touchPairList);
 
-		//- virtual int sendPacket(int maxPackets, PacketPriority packetPriority,
-//- ReplicatorStats::PhysicsSenderStats* stats) = 0;
 
 		size_t pendingTouchCount();
 	};

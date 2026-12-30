@@ -80,6 +80,9 @@ namespace RBX {
 		void backendInsertRequested(std::string key, ContentId contentId);
 		void backendInsertAssetVersionRequested(std::string key, int assetVersionId, int userId);
 		void backendInsertAssetRequested(std::string key, int assetId, int userId);
+		static void backendInsertReadyHelper(boost::weak_ptr<InsertService> weakSelf, std::string key, shared_ptr<Instance> container);
+		void backendInsertReady(std::string key, shared_ptr<Instance> container);
+		void safeInsert(ContentId asset, boost::function<void(shared_ptr<Instance>)> callback);	// STUDIO 0x00879950
 
 		rbx::signals::connection backendInsertConnection;				// 0x154 insertRequestSignal
 		rbx::signals::connection backendInsertAssetConnection;			// 0x158 insertRequestAssetSignal
@@ -122,7 +125,6 @@ namespace RBX {
 		void loadAsset(int arg1, boost::function<void(boost::shared_ptr<RBX::Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction);
 		void loadAsset_2013(int arg1, boost::function<void(boost::shared_ptr<RBX::Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction);
 		void loadAssetVersion(int arg1, boost::function<void(boost::shared_ptr<RBX::Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction);
-		void insert_reflected(boost::shared_ptr<RBX::Instance> arg1);
 	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
 		void getLatestAssetVersion(int id, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction);
 		void internalDelete(shared_ptr<Instance> instance);

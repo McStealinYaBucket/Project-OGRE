@@ -60,6 +60,9 @@ namespace RBX {
 		/*override*/ virtual void removeFromKernel();
 		/*override*/ virtual bool isBroken() const;
 
+		void addToMultiJoint(Point* point0, Point* point1, Connector* connector);
+		float getJointK();		// STUDIO 0x009bf7d0
+
 	protected:
 		int numConnector;      // 0x94 (D2 0x009741c0 reads it; Mac +152)
 		Point* point[8];       // 0x98 two per connector (removeFromKernel STUDIO 0x009bf530)
@@ -79,6 +82,8 @@ namespace RBX {
 		{}
 
 		virtual JointType getJointType() const { return ROTATE_JOINT; }
+		/*override*/ virtual void putInKernel(Kernel* kernel);
+		/*override*/ virtual void removeFromKernel();
 
 		// mac: 0x59833E (542B).  STATIC factory (no `this` in the mangling):
 		// ROTATE -> RotateJoint, ROTATE_V -> RotateVJoint (+208 = the st0
@@ -194,6 +199,8 @@ namespace RBX {
 		{}
 
 		virtual JointType getJointType() const { return GLUE_JOINT; }
+		/*override*/ virtual void putInKernel(Kernel* kernel);
+		float getMaxForce();
 		// FUNCTION: PLAYER 0x006be550 FOLDED
 		// FUNCTION: STUDIO 0x0078ad10 FOLDED
 		virtual bool isBreakable() const { return true; }

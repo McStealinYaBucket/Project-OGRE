@@ -4,6 +4,8 @@
    applyContactPointForSymmetryDetection 0x529422 (batch256). */
 
 #include "stdafx.h"
+#include "V8Kernel/BuoyancyConnector.h"
+#include "Util/PV.h"
 
 #include "V8Kernel/ContactConnector.h"
 #include "V8Kernel/Body.h"
@@ -563,3 +565,28 @@ void BallBlockConnector::computeBallPoint(PairParams& params)
 }
 }
 // --- end of 2016 members ---
+
+namespace RBX {
+
+// STUB: PLAYER 0x009a34b0
+// STUB: STUDIO 0x00a5b080
+void BuoyancyConnector::computeForce(bool throttling)
+{
+	G3D::Vector3 worldPosition = getBody(body1)->getPV_Spin_Lock()->position.pointToWorldSpace(position);
+
+	getBody(body1)->accumulateForce(force, worldPosition);
+	getBody(body1)->accumulateTorque(torque);
+}
+
+// STUB: PLAYER 0x009a3600
+// STUB: STUDIO 0x00a5b1d0
+void BuoyancyConnector::updateContactPoint()
+{
+	Body* body = getBody(body1);
+
+	contactPoint.position = body->getCoordinateFrame().pointToWorldSpace(position);
+	contactPoint.normal = force.direction();
+	contactPoint.length = force.magnitude() * (-1.0f / 3000.0f);
+}
+
+} // namespace RBX

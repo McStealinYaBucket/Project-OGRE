@@ -6,6 +6,7 @@
 
 #include "V8DataModel/InsertService.h"
 #include "V8DataModel/DataModel.h"
+#include "reflection/Event.h"
 #include "V8DataModel/Workspace.h"
 #include "security/SecurityContext.h"
 #include "Network/Players.h"
@@ -19,6 +20,9 @@
 #include "script/LuaSourceContainer.h"
 #include "V8Kernel/Point.h"
 #include "V8DataModel/value.h"
+#include "Network/Player.h"
+#include <sstream>
+#include "V8DataModel/ModelInstance.h"
 DYNAMIC_FASTFLAG(GASendInsertRequestFail)
 DYNAMIC_FASTFLAG(GetLastestAssetVersionEnabled)
 DYNAMIC_FASTFLAG(InfluxSendInsertRequestFail)
@@ -104,6 +108,7 @@ namespace RBX {
 
 	// 2013 passes two bools to publicInsertRaw and requires permission 2 (2016: Plugin).
 	// STUB: PLAYER 0x007d6a20
+	// STUB: STUDIO 0x008724d0
 	void InsertService::insert(shared_ptr<Instance> instance)
 	{
 		if (DataModel* dataModel = (DataModel*)getParent())
@@ -134,38 +139,73 @@ namespace RBX {
 	}
 
 
-	// The three backend handlers fire the remote insert events; their bodies wait on the
-	// InsertService reflection block (RemoteEventDesc statics, e.g. 0x00e0fd3c).
+static Reflection::RemoteEventDesc<InsertService, void (std::string, RBX::ContentId)> event_InsertRequest(&InsertService::insertRequestSignal, "InsertRequest", "key", "contentId", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
+static Reflection::RemoteEventDesc<InsertService, void (std::string, int, int)> event_InsertRequestAsset(&InsertService::insertRequestAssetSignal, "InsertRequestAsset", "key", "assetId", "userId", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
+static Reflection::RemoteEventDesc<InsertService, void (std::string, int, int)> event_InsertRequestAssetVersion(&InsertService::insertRequestAssetVersionSignal, "InsertRequestAssetVersion", "key", "assetVersionId", "userId", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
+static Reflection::RemoteEventDesc<InsertService, void (std::string, boost::shared_ptr<RBX::Instance>)> event_InsertReady(&InsertService::insertReadySignal, "InsertReady", "key", "instance", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
+static Reflection::RemoteEventDesc<InsertService, void (std::string, std::string)> event_InsertError(&InsertService::insertErrorSignal, "InsertError", "key", "message", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
+
+	__declspec(noinline) void InsertService::safeInsert(ContentId asset, boost::function<void(shared_ptr<Instance>)> callback)
+	{
+		STUB(0x00879950);
+	}
+
+	// STUB: PLAYER 0x007d7650
+	// STUB: STUDIO 0x00873100
+	void InsertService::backendInsertReady(std::string key, shared_ptr<Instance> container)
+	{
+		try
+		{
+			container->setParent(this);
+		}
+		catch (...)
+		{
+			container = Creatable<Instance>::create<ModelInstance>();
+			container->setParent(this);
+		}
+		event_InsertReady.fireAndReplicateEvent(this, key, container);
+	}
+
+	// STUB: PLAYER 0x007d7780
+	// STUB: STUDIO 0x00873230
+	void InsertService::backendInsertReadyHelper(boost::weak_ptr<InsertService> weakSelf, std::string key, shared_ptr<Instance> container)
+	{
+		if (shared_ptr<InsertService> self = weakSelf.lock())
+			self->backendInsertReady(key, container);
+	}
+
 	// STUB: PLAYER 0x007ddf70
 	// STUB: STUDIO 0x00879ba0
 	void InsertService::backendInsertRequested(std::string key, ContentId contentId)
 	{
-		STUB(0x007ddf70);
+		safeInsert(contentId, boost::bind(&InsertService::backendInsertReadyHelper, weak_from(this), key, _1));
 	}
 
 	// STUB: PLAYER 0x007de070
 	// STUB: STUDIO 0x00879ca0
 	void InsertService::backendInsertAssetVersionRequested(std::string key, int assetVersionId, int userId)
 	{
-		STUB(0x007de070);
+		if (assetVersionUrl.size() == 0)
+			event_InsertError.fireAndReplicateEvent(this, key, "No assetVersionUrl set");
+		else
+		{
+			ContentId contentId(RBX::format(assetVersionUrl.c_str(), assetVersionId));
+			backendInsertRequested(key, contentId);
+		}
 	}
 
 	// STUB: PLAYER 0x007de1c0
 	// STUB: STUDIO 0x00879df0
 	void InsertService::backendInsertAssetRequested(std::string key, int assetId, int userId)
 	{
-		STUB(0x007de1c0);
+		if (assetUrl.size() == 0)
+			event_InsertError.fireAndReplicateEvent(this, key, "No assetUrl set");
+		else
+		{
+			ContentId contentId(RBX::format(assetUrl.c_str(), assetId));
+			backendInsertRequested(key, contentId);
+		}
 	}
-
-
-
-
-
-
-
-
-
-
 
 	// Only the backend (server) listens for insert requests. Instance::onServiceProvider is empty
 	// and inline, so Super adds no call.
@@ -221,7 +261,7 @@ static Reflection::BoundYieldFuncDesc<InsertService, boost::shared_ptr<std::vect
 static Reflection::BoundYieldFuncDesc<InsertService, boost::shared_ptr<RBX::Instance>(int)> func_LoadAsset(&InsertService::loadAsset, "LoadAsset", "assetId", Security::None);
 static Reflection::BoundYieldFuncDesc<InsertService, boost::shared_ptr<RBX::Instance>(int)> func_LoadAssetDep(&InsertService::loadAsset_2013, "loadAsset", "assetId", Security::None, Reflection::Descriptor::Attributes::deprecated(func_LoadAsset));
 static Reflection::BoundYieldFuncDesc<InsertService, boost::shared_ptr<RBX::Instance>(int)> func_LoadAssetVersion(&InsertService::loadAssetVersion, "LoadAssetVersion", "assetVersionId", Security::None);
-static Reflection::BoundFuncDesc<InsertService, void(boost::shared_ptr<RBX::Instance>)> func_Insert(&InsertService::insert_reflected, "Insert", "instance", Security::None);
+static Reflection::BoundFuncDesc<InsertService, void(boost::shared_ptr<RBX::Instance>)> func_Insert(&InsertService::insert, "Insert", "instance", Security::None);
 
 void InsertService::setBaseCategoryUrl(std::string arg1)
 {
@@ -365,11 +405,6 @@ void InsertService::loadAssetVersion(int id, boost::function<void(boost::shared_
 	privateLoadAsset(id, true, resumeFunction, errorFunction);
 }
 
-// STUB: STUDIO 0x008724d0
-void InsertService::insert_reflected(boost::shared_ptr<RBX::Instance> arg1)
-{
-	insert(arg1);
-}
 }
 
 // 2013 has these too (named by the iOS build; bodies start from the 2016 source).
@@ -379,17 +414,11 @@ namespace RBX {
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX {
-static Reflection::RemoteEventDesc<InsertService, void (std::string, RBX::ContentId)> event_InsertRequest(&InsertService::insertRequestSignal, "InsertRequest", "key", "contentId", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
-static Reflection::RemoteEventDesc<InsertService, void (std::string, int, int)> event_InsertRequestAsset(&InsertService::insertRequestAssetSignal, "InsertRequestAsset", "key", "assetId", "userId", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
-static Reflection::RemoteEventDesc<InsertService, void (std::string, int, int)> event_InsertRequestAssetVersion(&InsertService::insertRequestAssetVersionSignal, "InsertRequestAssetVersion", "key", "assetVersionId", "userId", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
-static Reflection::RemoteEventDesc<InsertService, void (std::string, boost::shared_ptr<RBX::Instance>)> event_InsertReady(&InsertService::insertReadySignal, "InsertReady", "key", "instance", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
-static Reflection::RemoteEventDesc<InsertService, void (std::string, std::string)> event_InsertError(&InsertService::insertErrorSignal, "InsertError", "key", "message", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
 
 }
 
 // --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---
 #include "V8DataModel/PartInstance.h"
-#include "V8DataModel/ModelInstance.h"
 
 #include "V8DataModel/RootInstance.h"
 #include "Util/LuaWebService.h"
@@ -474,7 +503,50 @@ void InsertService::getLatestAssetVersion(int id, boost::function<void(int)> res
 // STUB: STUDIO 0x00872cd0
 void InsertService::privateLoadAsset(int id, bool isAssetVersion, boost::function<void(shared_ptr<Instance>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
-	STUB(0x7d0001d0);
+	std::stringstream stream;
+
+	int userId = -1;
+	if (Network::Player* player = Network::Players::findLocalPlayer(this))
+	{
+		userId = player->getUserID();
+		stream << userId << '+';
+	}
+	stream << id << '+' << loadCount++;
+	std::string key = stream.str();
+
+	{
+		boost::recursive_mutex::scoped_lock lock(callbackSync);
+		callbackLibrary[key].resumeFunction = resumeFunction;
+		callbackLibrary[key].errorFunction = errorFunction;
+	}
+
+	if (!frontendInsertReadyConnection.connected())
+	{
+		frontendInsertReadyConnection = insertReadySignal.connect(boost::bind(&InsertService::insertResultsReady, this, _1, _2));
+		frontendInsertErrorConnection = insertErrorSignal.connect(boost::bind(&InsertService::insertResultsError, this, _1, _2));
+	}
+
+	if (Network::Players::frontendProcessing(this) && !Network::Players::backendProcessing(this))
+	{
+		if (isAssetVersion)
+			event_InsertRequestAssetVersion.replicateEvent(this, key, id, userId);
+		else
+			event_InsertRequestAsset.replicateEvent(this, key, id, userId);
+	}
+	else if (isAssetVersion)
+	{
+		if (assetVersionUrl.size() == 0)
+			errorFunction("No assetVersionUrl set");
+		else
+			event_InsertRequestAssetVersion.fireAndReplicateEvent(this, key, id, userId);
+	}
+	else
+	{
+		if (assetUrl.size() == 0)
+			errorFunction("No assetUrl set");
+		else
+			event_InsertRequestAsset.fireAndReplicateEvent(this, key, id, userId);
+	}
 }
 
 void InsertService::internalDelete(shared_ptr<Instance> instance)
@@ -555,3 +627,98 @@ void InsertService::setAllowInsertFreeModels(bool value)
 }
 }
 // --- end of 2016 members ---
+
+// Template bodies this object emits that are the 2013 instructions (compared one by one, operands masked).
+
+// TEMPLATE: STUDIO 0x00516c90
+// ??0?$storage2@V?$value@V?$weak_ptr@VInsertService@RBX@@@boost@@@_bi@boost@@V?$value@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@23@@_bi@boost@@QAE@V?$value@V?$weak_ptr@VInsertService@RBX@@@boost@@@12@V?$value@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@12@@Z
+
+// TEMPLATE: PLAYER 0x0058aeb0
+// TEMPLATE: STUDIO 0x0062f520
+// ??_G_Node@?$_Tree_nod@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@@std@@@2@$0A@@std@@@std@@QAEPAXI@Z
+
+// TEMPLATE: STUDIO 0x007c7a20
+// ??0?$BoundYieldFuncDesc@VInsertService@RBX@@$$A6A?AV?$shared_ptr@$$CBV?$vector@VVariant@Reflection@RBX@@V?$allocator@VVariant@Reflection@RBX@@@std@@@std@@@boost@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@ZV34@$01@Reflection@RBX@@QAE@P8InsertService@2@AEXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HV?$function@$$A6AXV?$shared_ptr@$$CBV?$vector@VVariant@Reflection@RBX@@V?$allocator@VVariant@Reflection@RBX@@@std@@@std@@@boost@@@Z@boost@@V?$function@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z@7@@ZPBD44W4Permissions@Security@2@UAttributes@Descriptor@12@@Z
+
+// TEMPLATE: STUDIO 0x007d4880
+// ??0?$YieldFuncDesc@VInsertService@RBX@@@Reflection@RBX@@IAE@PBDW4Permissions@Security@2@UAttributes@Descriptor@12@@Z
+
+// TEMPLATE: PLAYER 0x007d0060
+// TEMPLATE: STUDIO 0x0086ba20
+// ?_Dec@const_iterator@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@@std@@@2@$0A@@std@@@std@@QAEXXZ
+
+// TEMPLATE: PLAYER 0x007d0890
+// TEMPLATE: STUDIO 0x0086c2c0
+// ??R?$mf2@XVInsertService@RBX@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@@_mfi@boost@@QBEXPAVInsertService@RBX@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@2@@Z
+
+// TEMPLATE: PLAYER 0x007d0970
+// TEMPLATE: STUDIO 0x0086c3a0
+// ??R?$mf2@XVInsertService@RBX@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V34@@_mfi@boost@@QBEXPAVInsertService@RBX@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@1@Z
+
+// TEMPLATE: PLAYER 0x007d0a90
+// TEMPLATE: STUDIO 0x0086c4c0
+// ??$?RV?$mf2@XVInsertService@RBX@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@@_mfi@boost@@V?$list2@AAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAV?$shared_ptr@VInstance@RBX@@@boost@@@_bi@2@@?$list3@V?$value@PAVInsertService@RBX@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@@_bi@boost@@QAEXV?$type@X@12@AAV?$mf2@XVInsertService@RBX@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@@_mfi@2@AAV?$list2@AAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAV?$shared_ptr@VInstance@RBX@@@boost@@@12@H@Z
+
+// TEMPLATE: PLAYER 0x007d0b20
+// TEMPLATE: STUDIO 0x0086c550
+// ??$?RV?$mf2@XVInsertService@RBX@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V34@@_mfi@boost@@V?$list2@AAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAV12@@_bi@2@@?$list3@V?$value@PAVInsertService@RBX@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@@_bi@boost@@QAEXV?$type@X@12@AAV?$mf2@XVInsertService@RBX@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V34@@_mfi@2@AAV?$list2@AAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAV12@@12@H@Z
+
+// TEMPLATE: PLAYER 0x007d0ed0
+// TEMPLATE: STUDIO 0x0086ca30
+// ??0?$storage3@V?$value@V?$weak_ptr@VInsertService@RBX@@@boost@@@_bi@boost@@V?$value@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@23@U?$arg@$00@3@@_bi@boost@@QAE@V?$value@V?$weak_ptr@VInsertService@RBX@@@boost@@@12@V?$value@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@12@U?$arg@$00@2@@Z
+
+// TEMPLATE: PLAYER 0x007d1d20
+// TEMPLATE: STUDIO 0x0086d880
+// ?call@?$callable@Vslot@?$signal@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@@Z@signals@rbx@@V?$bind_t@XV?$mf2@XVInsertService@RBX@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@@_mfi@boost@@V?$list3@V?$value@PAVInsertService@RBX@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@@_bi@3@@_bi@boost@@$01$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@7@@Z@rbx@@UAEXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@@Z
+
+// TEMPLATE: PLAYER 0x007d1dd0
+// TEMPLATE: STUDIO 0x0086d930
+// ?call@?$callable@Vslot@?$signal@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z@signals@rbx@@V?$bind_t@XV?$mf2@XVInsertService@RBX@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V34@@_mfi@boost@@V?$list3@V?$value@PAVInsertService@RBX@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@@_bi@3@@_bi@boost@@$01$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z@rbx@@UAEXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z
+
+// TEMPLATE: PLAYER 0x007d1f70
+// TEMPLATE: STUDIO 0x0086dac0
+// ?_Buynode@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@@std@@@2@$0A@@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@@std@@@2@$0A@@std@@@2@PAU342@00ABU?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@@2@D@Z
+
+// TEMPLATE: PLAYER 0x007d2700
+// TEMPLATE: STUDIO 0x0086e0f0
+// ?_Insert@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@@std@@@2@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@@std@@@2@$0A@@std@@@2@ABU?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@@2@@Z
+
+// TEMPLATE: PLAYER 0x007d2990
+// TEMPLATE: STUDIO 0x0086e380
+// ??$bind@XV?$weak_ptr@VInsertService@RBX@@@boost@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@2@V12@V34@U?$arg@$00@2@@boost@@YA?AV?$bind_t@XP6AXV?$weak_ptr@VInsertService@RBX@@@boost@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@2@@ZV?$list3@V?$value@V?$weak_ptr@VInsertService@RBX@@@boost@@@_bi@boost@@V?$value@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@23@U?$arg@$00@3@@_bi@2@@_bi@0@P6AXV?$weak_ptr@VInsertService@RBX@@@0@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@0@@Z01U?$arg@$00@0@@Z
+
+// TEMPLATE: PLAYER 0x007d3700
+// TEMPLATE: STUDIO 0x0086f0f0
+// ?insert@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@@std@@@2@$0A@@std@@@std@@QAE?AU?$pair@Viterator@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@@std@@@2@$0A@@std@@@std@@_N@2@ABU?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@@2@@Z
+
+// TEMPLATE: PLAYER 0x007d4730
+// TEMPLATE: STUDIO 0x008700d0
+// ?insert@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@Vconst_iterator@12@ABU?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@@2@@Z
+
+// TEMPLATE: PLAYER 0x007d5550
+// TEMPLATE: STUDIO 0x00870ef0
+// ??A?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UCallback@InsertService@RBX@@@std@@@2@@std@@QAEAAUCallback@InsertService@RBX@@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
+
+// TEMPLATE: PLAYER 0x007d5710
+// TEMPLATE: STUDIO 0x008711c0
+// ?replicateEvent@?$RemoteEventDescImpl@$01VInsertService@RBX@@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@@ZV?$remote_signal@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@@Z@rbx@@@Reflection@RBX@@QAEXPAVDescribedBase@23@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@@Z
+
+// TEMPLATE: PLAYER 0x007d5850
+// TEMPLATE: STUDIO 0x00871300
+// ?fireEvent@?$EventDescImpl@$01VInsertService@RBX@@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@@ZV?$remote_signal@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@@Z@rbx@@PQ12@V78@@Reflection@RBX@@QBEXPAVInsertService@3@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@@Z
+
+// TEMPLATE: PLAYER 0x007d5930
+// TEMPLATE: STUDIO 0x008713e0
+// ?replicateEvent@?$RemoteEventDescImpl@$01VInsertService@RBX@@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@ZV?$remote_signal@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z@rbx@@@Reflection@RBX@@QAEXPAVDescribedBase@23@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@1@Z
+
+// TEMPLATE: PLAYER 0x007d5a40
+// TEMPLATE: STUDIO 0x008714f0
+// ?fireEvent@?$EventDescImpl@$01VInsertService@RBX@@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@ZV?$remote_signal@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z@rbx@@PQ12@V56@@Reflection@RBX@@QBEXPAVInsertService@3@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@1@Z
+
+// TEMPLATE: PLAYER 0x007d6b60
+// TEMPLATE: STUDIO 0x00872610
+// ?fireAndReplicateEvent@?$RemoteEventDescImpl@$01VInsertService@RBX@@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@@ZV?$remote_signal@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@@Z@rbx@@@Reflection@RBX@@QAEXPAVInsertService@3@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@@Z
+
+// TEMPLATE: PLAYER 0x007d6ca0
+// TEMPLATE: STUDIO 0x00872750
+// ?fireAndReplicateEvent@?$RemoteEventDescImpl@$01VInsertService@RBX@@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@ZV?$remote_signal@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z@rbx@@@Reflection@RBX@@QAEXPAVInsertService@3@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@1@Z

@@ -413,6 +413,7 @@ bool Http::isRobloxSite(const char* url)
 // CString/CUrl for trustCheck (included here, not at the top, so the line-100 assert stays put).
 #include <atlstr.h>
 #include <atlutil.h>
+#include <algorithm>
 #include "decomp.h"
 
 namespace RBX
@@ -420,19 +421,43 @@ namespace RBX
 
 // The three url tests trustCheck calls (cdecl, one argument). Not written yet; noinline keeps the
 // stand-in bodies out of line like the 2013 ones (288-1127 bytes).
+__declspec(noinline)
 // STUB: PLAYER 0x006238a0
 // STUB: STUDIO 0x006cc5f0
-__declspec(noinline) bool FUN_006238a0(const char* url)
+bool FUN_006238a0(const char* url)
 {
-	STUB(0x006238a0);
+	std::string lowered(url);
+	std::transform(lowered.begin(), lowered.end(), lowered.begin(), tolower);
+
+	CUrl crackedUrl;
+	crackedUrl.CrackUrl(lowered.c_str());
+	if (crackedUrl.GetScheme() == ATL_URL_SCHEME_HTTP || crackedUrl.GetScheme() == ATL_URL_SCHEME_HTTPS)
+	{
+		std::string host(crackedUrl.GetHostName());
+		if (host.find("roblox.com") != std::string::npos || host.find("robloxlabs.com") != std::string::npos)
+			return true;
+	}
 	return false;
 }
 
+__declspec(noinline)
 // STUB: PLAYER 0x00623a90
 // STUB: STUDIO 0x006cc910
-__declspec(noinline) bool FUN_00623a90(const char* url)
+bool FUN_00623a90(const char* url)
 {
-	STUB(0x00623a90);
+	CUrl crackedUrl;
+	crackedUrl.CrackUrl(url);
+	switch (crackedUrl.GetScheme())
+	{
+	case ATL_URL_SCHEME_FTP:
+	case ATL_URL_SCHEME_HTTP:
+	case ATL_URL_SCHEME_HTTPS:
+		return false;
+	}
+
+	CString text(url);
+	if (text.Find("javascript:") == 0 || text.Find("jscript:") == 0)
+		return true;
 	return false;
 }
 
@@ -464,11 +489,44 @@ bool Http::isMoneySite(const char* url)
 	return false;
 }
 
+__declspec(noinline)
 // STUB: PLAYER 0x00623da0
 // STUB: STUDIO 0x006ccc20
-__declspec(noinline) bool FUN_00623da0(const char* url)
+bool FUN_00623da0(const char* url)
 {
-	STUB(0x00623da0);
+	CUrl crackedUrl;
+	crackedUrl.CrackUrl(url);
+	switch (crackedUrl.GetScheme())
+	{
+	case ATL_URL_SCHEME_FTP:
+	case ATL_URL_SCHEME_HTTP:
+	case ATL_URL_SCHEME_HTTPS:
+		break;
+	default:
+		return false;
+	}
+
+	CString host(crackedUrl.GetHostName());
+	host.MakeLower();
+	CString path(crackedUrl.GetUrlPath());
+	path.MakeLower();
+
+	if (host.Right(10) == "roblox.com" || host.Right(14) == "robloxlabs.com")
+		return true;
+	if (host == "login.facebook.com" && path == "/login.php")
+		return true;
+	if (host == "ssl.facebook.com" && path == "/connect/uiserver.php")
+		return true;
+	if (host == "www.facebook.com" && (path == "/connect/uiserver.php" || path == "/logout.php"))
+		return true;
+	if (host == "www.youtube.com" && (path == "/auth_sub_request" || path == "/signin" || path == "/issue_auth_sub_token"))
+		return true;
+	if (host == "uploads.gdata.youtube.com")
+		return true;
+	if (host == "www.google.com" && path == "/accounts/serviceloginauth")
+		return true;
+	if (host == "accounts.google.com" && path == "/serviceloginauth")
+		return true;
 	return false;
 }
 

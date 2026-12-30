@@ -31,7 +31,7 @@ namespace RBX {
 			return val;
 		}
 
-		void setDirty() { dirty = true; }
+		Type& getLastValue() { return val; } void setDirty() { dirty = true; }
 
 	private:
 		Type val;

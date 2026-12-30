@@ -145,3 +145,26 @@ namespace RBX {
 //- }
 }
 // --- end of 2016 members ---
+
+namespace RBX {
+
+// STUB: STUDIO 0x009bf490
+void MultiJoint::addToMultiJoint(Point* point0, Point* point1, Connector* _connector)
+{
+#line 58
+	RBXASSERT(numConnector < 4);
+
+	point[2 * numConnector] = point0;
+	point[2 * numConnector + 1] = point1;
+	connector[numConnector] = _connector;
+	getKernel()->insertConnector(_connector);
+	++numConnector;
+}
+
+// STUB: STUDIO 0x009bf7d0
+float MultiJoint::getJointK()
+{
+	return std::min(getPrimitive(0)->getJointK(), getPrimitive(1)->getJointK());
+}
+
+} // namespace RBX

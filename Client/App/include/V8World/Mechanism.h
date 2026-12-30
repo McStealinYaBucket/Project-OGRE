@@ -65,7 +65,7 @@ namespace RBX {
 		IndexedMesh* getMesh() { return this; }
 		const IndexedMesh* getMesh() const { return this; }
 	public:
-		bool isComplexMovingMechanism(const Assembly* a);
+		static bool isComplexMovingMechanism(const Assembly* a); // 2013 calls it cdecl (STUDIO 0x009156e0)
 	};
 
 } // namespace RBX

@@ -1,4 +1,6 @@
 #include "stdafx.h"
+#include "FastLog.h"
+FASTFLAG(VoxelGridInsideMegaCluster)
 #include "decomp.h"
 #include "v8World/Buoyancy.h"
 #include "Util/Math.h"
@@ -70,12 +72,8 @@ namespace RBX
 		floaterPrim(p1),
 		Contact(p0, p1),
 		radius(floaterPrim->getRadius()),
-		fullSurfaceArea(0.0f),
-        voxelGrid(NULL),
-        smoothGrid(NULL) {
+		fullSurfaceArea(0.0f) {
 		updateBuoyancyFloatingForce();
-		MegaClusterInstance* mci = boost::polymorphic_downcast<MegaClusterInstance*>(p0->getOwner());
-		voxelGrid = mci->getVoxelGrid();
 	}
 	// FUNCTION: PLAYER 0x00961240
 	// STUB: STUDIO 0x00a25610
@@ -95,7 +93,7 @@ namespace RBX
 		if (hasDistanceSubmergedUnderWater(extents.min(), waterLevel, extents.max())) {
 			floatDistance = waterLevel - extents.min().y;
 			RBXASSERT(floatDistance >= -1e-5);
-			if (worldPosUnderWater(extents.max())) {
+			if (worldPosUnderWater(floaterPrim, extents.max())) {
 				// fully submerged
 				sinkDistance = -1.0f;
 			} else if (worldPosAboveWater(extents.max(), extents.min().y, waterLevel)) {
@@ -106,7 +104,7 @@ namespace RBX
 				// Degenerate case: no water found below the top point within the extent.
 				// Bottom side in the water while top side out of water.
 				// Let's test the center and approximate
-				if (worldPosUnderWater(extents.bottomCenter()))
+				if (worldPosUnderWater(floaterPrim, extents.bottomCenter()))
 					sinkDistance = floatDistance;     // receive 1/2 of the buoyancy
 				else
 					floatDistance = -1.0f;			  // receive no buoyancy
@@ -123,7 +121,7 @@ namespace RBX
 					// Degenerate case: No water found below the bottom point within extent.
 					// Top side in the water while bottom side out of water.
 					// Let's test the center and approximate
-					if (worldPosUnderWater(extents.bottomCenter()))
+					if (worldPosUnderWater(floaterPrim, extents.bottomCenter()))
 						sinkDistance = floatDistance;     // receive 1/2 of the buoyancy
 					else
 						floatDistance = -1.0f;			  // receive no buoyancy
@@ -133,17 +131,17 @@ namespace RBX
 				floatDistance = 0.0f;
 				for (unsigned int i = 0; i < 7; ++i) {
 					Vector3 corner = extents.getCorner(i);
-					if (corner != extents.min() && corner != extents.max() && worldPosUnderWater(corner))
+					if (corner != extents.min() && corner != extents.max() && worldPosUnderWater(floaterPrim, corner))
 						floatDistance += 1.0f;
 				}
 				if (floatDistance > 0.0f) {
 					// Aha, singular case, some middle corners are in the water.
 					// Sample more points to have a smoother approximation				
-					if (worldPosUnderWater(extents.center()))
+					if (worldPosUnderWater(floaterPrim, extents.center()))
 						floatDistance += 1.0f;
 					for (unsigned int i = 0; i < 7; ++i) {
 						Vector3 midCorner = (extents.getCorner(i) + extents.center()) / 2;
-						if (worldPosUnderWater(midCorner))
+						if (worldPosUnderWater(floaterPrim, midCorner))
 							floatDistance += 1.0f;
 					}
 					sinkDistance = 17.0f - floatDistance;
@@ -185,10 +183,34 @@ namespace RBX
 		
 	}
 
+	// Applies buoyancy and water drag to each submerged connector.
+	// STUB: STUDIO 0x00a25800
 	void BuoyancyContact::updateConnectors()
 	{
-	STUB(0x7d00002c);
-}
+		float perConnector = 1.0f / connectors.size();
+		Vector3 buoyancy = fullBuoyancy * perConnector;
+		float viscosity = -1.0f / RBX::Constants::kernelDt() * waterViscosity / connectors.size();
+
+		for (size_t i = 0; i < connectors.size(); ++i) {
+			float submergeRatio = connectors[i]->getSubMergeRatio();
+
+			if (submergeRatio > 0.0f) {
+				Vector3 relativeVelocity = floaterPrim->getPV()->velocity.linear - getWaterVelocity(i);
+
+				if (G3D::fuzzyEq(relativeVelocity.squaredMagnitude(), 0.0)) {
+					connectors[i]->setForce(buoyancy * submergeRatio);
+				} else {
+					Vector3 velocityInObject = floaterPrim->getCoordinateFrame().rotation.transpose() * relativeVelocity;
+					Vector3 areaVelocity = getCrossSections(i, velocityInObject) * velocityInObject;
+					Vector3 areaVelocityInWorld = floaterPrim->getCoordinateFrame().rotation * areaVelocity;
+
+					connectors[i]->setForce((areaVelocityInWorld * viscosity + buoyancy) * submergeRatio);
+				}
+			} else {
+				connectors[i]->setForce(Vector3::zero());
+			}
+		}
+	}
 
 
 	// STUB: PLAYER 0x00961830
@@ -214,32 +236,37 @@ namespace RBX
 		}
 	}
 
-	bool BuoyancyContact::cellHasWater( Vector3int16 pos )
+	// STUB: STUDIO 0x00a23d20
+	bool BuoyancyContact::cellHasWater( Primitive* prim, Vector3int16 pos )
 	{
-	STUB(0x7d00002b);
-	return bool();
-}
+		if (FFlag::VoxelGridInsideMegaCluster)
+			return !prim->getWorld()->getContactManager()->getVoxelGrid()->getWaterCell(pos).isEmpty();
 
-	bool BuoyancyContact::worldPosUnderWater( const Vector3& pos )
+		return !prim->getWorld()->getContactManager()->getMegaClusterInstance()->getWaterCellInternal(pos).isEmpty();
+	}
+
+	// STUB: STUDIO 0x00a23db0
+	bool BuoyancyContact::worldPosUnderWater( Primitive* prim, const Vector3& pos )
 	{
 		Vector3int16 internalPos(worldToCell_floor(pos));
-		return cellHasWater(internalPos);
+		return cellHasWater(prim, internalPos);
 	}
 
 	// Search water level above the specified world pos if under water
+	// STUB: STUDIO 0x00a23df0
 	bool BuoyancyContact::hasDistanceSubmergedUnderWater( const Vector3& worldpos, float& waterLevel, const Vector3& worldMaxSearch )
 	{
 		Vector3int16 pos(worldToCell_floor(worldpos));
-		if (!cellHasWater(pos))
+		if (!cellHasWater(floaterPrim, pos))
 			return false;
 
 		Vector3int16 endPos(worldToCell_floor(worldMaxSearch));
 		pos.y++;
 		// TODO: Optimization: Lazy eval material
-		while (pos.y <= endPos.y && cellHasWater(pos))
+		while (pos.y <= endPos.y && cellHasWater(floaterPrim, pos))
 			pos.y++;
 
-		waterLevel = cellToWorld_smallestCorner(pos).y;
+		waterLevel = static_cast<float>(pos.y * 4);
 		return true;
 	}
 
@@ -251,7 +278,7 @@ namespace RBX
 		do {
 			waterLevel = cellToWorld_smallestCorner(pos).y;
 			pos.y--;
-		} while (!cellHasWater(pos) && waterLevel >= minY);
+		} while (!cellHasWater(floaterPrim, pos) && waterLevel >= minY);
 
 		if (waterLevel >= minY)
 			return true;			// found water below the position
@@ -259,13 +286,16 @@ namespace RBX
 		return false;		// no water below the position and above minY
 	}
 
+	// STUB: STUDIO 0x00a23f50
 	Vector3 BuoyancyContact::cellVelocity( const Vector3& worldpos )
 	{
-        if (!voxelGrid)
-			return Vector3::zero();
-
 		Vector3int16 pos(worldToCell_floor(worldpos));
-		Cell cell = voxelGrid->getWaterCell(pos);
+		Cell cell;
+
+		if (FFlag::VoxelGridInsideMegaCluster)
+			cell = floaterPrim->getWorld()->getContactManager()->getVoxelGrid()->getWaterCell(pos);
+		else
+			cell = floaterPrim->getWorld()->getContactManager()->getMegaClusterInstance()->getWaterCellInternal(pos);
 
 		if (cell.isEmpty())
 			return Vector3::zero();
@@ -283,12 +313,12 @@ namespace RBX
 	{
 		Extents extents = prim->getExtentsWorld();
 		// check center
-		if (worldPosUnderWater(extents.center()))
+		if (worldPosUnderWater(floaterPrim, extents.center()))
 			return true;
 
 		// check circumscribing corners
 		for (int i = 0; i < 8; ++i)
-			if (worldPosUnderWater(extents.getCorner(i)))
+			if (worldPosUnderWater(floaterPrim, extents.getCorner(i)))
 				return true;
 
 		return false;
@@ -373,11 +403,11 @@ namespace RBX
 	bool BuoyancyBallContact::computeIsColliding( float overlapIgnored )
 	{
 		Vector3 center = floaterPrim->getPV()->position.translation;
-		if (worldPosUnderWater(center))
+		if (worldPosUnderWater(floaterPrim, center))
 			return true;
 		Extents extents = floaterPrim->getExtentsLocal();
 		for (int faceId = NORM_X; faceId <= NORM_Z_NEG; ++faceId)
-			if (worldPosUnderWater(center + extents.faceCenter(static_cast<NormalId>(faceId))))
+			if (worldPosUnderWater(floaterPrim, center + extents.faceCenter(static_cast<NormalId>(faceId))))
 				return true;
 		return false;
 	}
@@ -399,7 +429,7 @@ namespace RBX
 		if (hasDistanceSubmergedUnderWater(bottom, waterLevel, top)) {
 			floatDistance = waterLevel - bottom.y;
 			RBXASSERT(floatDistance >= -1e-5);
-			if (worldPosUnderWater(top)) {
+			if (worldPosUnderWater(floaterPrim, top)) {
 				// fully submerged
 				sinkDistance = -1.0f;
 			} else {
@@ -419,10 +449,10 @@ namespace RBX
 			} else {
 				// De-generate case : No water found at the top and bottom
 				// Just sample the 4 sides and give a rough estimate
-				float leftHasWater = worldPosUnderWater(center + Vector3(-radius, 0.0f, 0.0f)) ? 1.0f : 0.0f;
-				float rightHasWater = worldPosUnderWater(center + Vector3(radius, 0.0f, 0.0f)) ? 1.0f : 0.0f;
-				float frontHasWater = worldPosUnderWater(center + Vector3(0.0f, 0.0f, -radius)) ? 1.0f : 0.0f;
-				float backHasWater = worldPosUnderWater(center + Vector3(0.0f, 0.0f, radius)) ? 1.0f : 0.0f;
+				float leftHasWater = worldPosUnderWater(floaterPrim, center + Vector3(-radius, 0.0f, 0.0f)) ? 1.0f : 0.0f;
+				float rightHasWater = worldPosUnderWater(floaterPrim, center + Vector3(radius, 0.0f, 0.0f)) ? 1.0f : 0.0f;
+				float frontHasWater = worldPosUnderWater(floaterPrim, center + Vector3(0.0f, 0.0f, -radius)) ? 1.0f : 0.0f;
+				float backHasWater = worldPosUnderWater(floaterPrim, center + Vector3(0.0f, 0.0f, radius)) ? 1.0f : 0.0f;
 				floatDistance = leftHasWater + rightHasWater + frontHasWater + backHasWater;
 				sinkDistance = 4.0f - floatDistance;
 			}

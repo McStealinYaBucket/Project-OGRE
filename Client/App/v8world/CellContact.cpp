@@ -107,10 +107,19 @@ void CellMeshContact::updateClosestFeatures()
 	updateContactPoints();
 }
 
+// STUB: PLAYER 0x009a3bb0
+// STUB: STUDIO 0x00a5b7c0
 float CellMeshContact::worstFeatureOverlap()
 {
-	STUB(0x7d00002e);
-	return float();
+	float answer = -FLT_MAX;
+
+#line 115
+	RBXASSERT(polyConnectors.size() > 0);
+
+	for (size_t i = 0; i < polyConnectors.size(); ++i)
+		answer = std::max(answer, polyConnectors[i]->computeOverlap());
+
+	return answer;
 }
 
 // TODO - turn optimizer back on here after fixed

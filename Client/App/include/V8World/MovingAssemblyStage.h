@@ -21,6 +21,7 @@ namespace RBX {
 	// SIZE 0x28
 	class MovingAssemblyStage : public IWorldStage
 	{
+		friend class World;
 	public:
 		MovingAssemblyStage(IStage* upstream, World* world);
 		virtual ~MovingAssemblyStage();

@@ -68,7 +68,7 @@ namespace RBX {
 		void setValue(PartInstance* part, const G3D::CoordinateFrame& cf, const RemoteTime& remoteTime);
 		// mac: 0x207BAE: latch=0; size<=1 or stale-target copies rendered; else scan +
 		// rate adapt + interpolate; out=rendered. part syncs the latch (may be NULL).
-		void computeValue(G3D::CoordinateFrame& out, PartInstance* part);
+		G3D::CoordinateFrame computeValue(PartInstance* part);
 		// mac: 0x207AD4: now - (0.5*accum + lastDelta), full-buffer drift compensation.
 		Time computeSampleTargetTime(const Time& now) const;
 		// mac: 0x2075DE: two-stage lerp blend; latch=1; prevLocal=now; prevRemote=target.

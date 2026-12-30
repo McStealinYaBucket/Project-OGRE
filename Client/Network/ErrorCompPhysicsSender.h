@@ -97,11 +97,11 @@ namespace RBX {
 		~ErrorCompPhysicsSender();
 
 		virtual void step();
-		//- virtual int sendPacket(int maxPackets, PacketPriority packetPriority,
-//- ReplicatorStats::PhysicsSenderStats* stats);
+		virtual int sendPacket(int maxPackets, PacketPriority packetPriority,
+			ReplicatorStats::PhysicsSenderStats* stats); // not written yet
 	
 	protected:
-		virtual void writeAssembly(RakNet::BitStream& bitStream, const Assembly* assembly, Compressor::CompressionType compressionType, bool crossPacketCompression = false);
+		virtual void writeAssembly(RakNet::BitStream& bitStream, const Assembly* assembly);
 
 	private:
 		void updateErrors();

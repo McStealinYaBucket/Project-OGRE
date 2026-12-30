@@ -2,6 +2,7 @@
 
 #include "Replicator.h"
 #include "Replicator.PingJob.h"
+#include "Replicator.SendDataJob.h"
 #include "Replicator.ProcessPacketsJob.h"
 #include "Network/VMProtect.h"
 #include "Util.h"
@@ -15,6 +16,8 @@
 #include "decomp.h"
 #include <boost/bind.hpp>
 #include "Network/Player.h"
+#include "Voxel/Serializer.h"
+#include "V8DataModel/MegaCluster.h"
 
 // More descriptors read from the 2013 initializers
 namespace RBX { namespace Network {
@@ -123,7 +126,38 @@ std::string Replicator::getRakStatsString(int verbosityLevel)
 // STUB: STUDIO 0x00625cc0
 void Replicator::receiveCluster(RakNet::BitStream& inBitstream, Instance* instance)
 {
-	STUB(0x00583ad0);
+	if (instance == NULL)
+		return;
+#define megaClusterInstance reinterpret_cast<Instance*>(m_unk0x2108)
+	RBXASSERT(instance == megaClusterInstance);
+	if (instance != megaClusterInstance)
+		return;
+
+	int code;
+	RBX::operator>>(inBitstream, code);
+	Voxel::ClusterUpdateFilter filter = { &clusterReplicationData.updateBuffer, clusterDebounceEnabled };
+	while (code != 0xffff)
+	{
+		if (code != 0xfffe)
+		{
+			RBXASSERT(false);
+			throw std::runtime_error("should only send updates in same format for chunk and delta");
+		}
+		clusterDebounce = clusterDebounceEnabled;
+		// PLAYER writes the grid inside the part; STUDIO goes through MegaClusterInstance.
+#ifdef OGRE_TARGET_STUDIO
+		MegaClusterInstance* target = reinterpret_cast<MegaClusterInstance*>(megaClusterInstance);
+#else
+		Voxel::Grid* target = reinterpret_cast<Voxel::Grid*>(reinterpret_cast<char*>(megaClusterInstance) + 0x188);
+#endif
+		if (m_unk0x2250)
+			Voxel::Serializer().decodeCells<OneQuarterClusterChunkCellIterator>(target, inBitstream, filter);
+		else
+			Voxel::Serializer().decodeCells<ClusterCellIterator>(target, inBitstream, filter);
+		clusterDebounce = false;
+		RBX::operator>>(inBitstream, code);
+	}
+#undef megaClusterInstance
 }
 
 // STUB: PLAYER 0x005861a0
@@ -165,6 +199,87 @@ bool Replicator::sendClusterPacket()
 {
 	STUB(0x0058b970);
 	return false;
+}
+
+// STUB: STUDIO 0x00622510
+ReplicatorStats::PhysicsSenderStats& Replicator::physicsSenderStats()
+{
+#ifdef OGRE_TARGET_STUDIO
+	return replicatorStats.physicsSender;
+#else
+	// PLAYER's offset is not read yet
+	return *reinterpret_cast<ReplicatorStats::PhysicsSenderStats*>(&replicatorStats.m_unk0x948[0]);
+#endif
+}
+
+// STUB: STUDIO 0x00625be0
+int Replicator::getBufferCountAvailable(int bufferLimit, PacketPriority priority)
+{
+	const RakNet::RakNetStatistics* stats = getRakNetStats();
+	if (!stats)
+		return 0;
+	if (stats->isLimitedByOutgoingBandwidthLimit && settings().m_unk0xf4)
+		return 0;
+	if (stats->isLimitedByCongestionControl && settings().m_unk0xf5)
+		return 0;
+	int available = bufferLimit - static_cast<int>(stats->messageInSendBuffer[priority]);
+	return available < 0 ? 0 : available;
+}
+
+// STUB: PLAYER 0x00585ae0
+// STUB: STUDIO 0x00628c20
+bool ReplicatorJob::canSendPacket(shared_ptr<Replicator>& replicator, PacketPriority packetPriority)
+{
+	if (replicator)
+		return replicator->getBufferCountAvailable(replicator->settings().m_unk0xe8, packetPriority) > 0;
+	return false;
+}
+
+// STUB: STUDIO 0x00628f30
+Replicator::SendDataJob::Error Replicator::SendDataJob::error(const Stats& stats)
+{
+	Error result;
+	if (replicator && canSendPacket(replicator, packetPriority))
+	{
+		if (replicator->settings().isQueueErrorComputed)
+		{
+			result.error = dataSendRate * replicator->pendingItems.head_wait().seconds();
+			result.error = std::min(10, static_cast<int>(replicator->pendingItems.size()) + 1) * result.error * 0.5;
+		}
+		else if (!replicator->pendingItems.empty())
+			result.error = dataSendRate * stats.timespanSinceLastStep.seconds();
+	}
+	return result;
+}
+
+// STUB: STUDIO 0x00629010
+Replicator::SendClusterJob::Error Replicator::SendClusterJob::error(const Stats& stats)
+{
+	Error result = computeStandardError(stats, clusterSendRate);
+	if (replicator)
+	{
+		if (!canSendPacket(replicator, packetPriority))
+		{
+			result.error = 0;
+			return result;
+		}
+		if (replicator->settings().isQueueErrorComputed)
+		{
+			int mtu = replicator->getAdjustedMtuSize();
+			if (mtu)
+			{
+				const int sendable = std::max(1, mtu / 4);
+				const unsigned int deltas = replicator->approximateSizeOfPendingClusterDeltas;
+				RBXASSERT(deltas <= (512 * 512 * 64));
+				float multiplier = 1.0f;
+				if (deltas > static_cast<unsigned int>(sendable))
+					multiplier = static_cast<float>(deltas) / static_cast<unsigned int>(sendable);
+				RBXASSERT(multiplier <= std::max(1, (int)deltas));
+				result.error *= multiplier;
+			}
+		}
+	}
+	return result;
 }
 
 // FUNCTION: PLAYER 0x0058d3d0

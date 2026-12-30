@@ -138,7 +138,7 @@ public:
 	// 2013 layout, from the constructor (STUDIO 0x007c1e00). What 2016 keeps here as color, transparency,
 	// reflectance, localTransparencyModifier and locked is in the shared FWPartInstance; formFactor is FormFactorPart's
 	// and legacyPartType BasicPartInstance's.
-	int unkac;													// 0xac
+
 	// Used to - judiciously - extend data into PartInstance
 	boost::uint64_t raknetTime;									// 0xb0
 
@@ -156,9 +156,9 @@ public:
 	rbx::signal<void(bool)>		buoyancyChangedSignal;			// 0x154
 
 protected:
-	FWPartInstance* partFw() const { return static_cast<FWPartInstance*>(fw()); }
-	World* myWorld() const { return reinterpret_cast<World*>(partFw()->fw52); }
-	void setMyWorld(World* world) { FWValue<int>::set(partFw()->fw52, reinterpret_cast<int>(world), fwRef()); }
+	FWPartInstance* partFw() const { return static_cast<FWPartInstance*>(const_cast<PartInstance*>(this)->fwRef()->fwPtr.get()); }
+	FWPartInstance* fw() const { return partFw(); } World* myWorld() const { return partFw()->myWorld.get(); }
+	void setMyWorld(World* world) { partFw()->myWorld.set(world, fwRef()); }
 
 private:
 	bool computeSurfacesNeedAdorn() const;
@@ -258,7 +258,7 @@ public:
 		}
 	};
 
-	class OnDemandPartInstance : public OnDemandPVInstance, public Allocator<OnDemandPartInstance>
+	class OnDemandPartInstance : public OnDemandPVInstance	// not an Allocator base: sleepingChangedSignal is at 0x18
 	{
 	public:
 		OnDemandPartInstance(PartInstance* owner);
@@ -438,7 +438,7 @@ public:
 	const CoordinateFrame& getCoordinateFrame() const;
 
 	CoordinateFrame calcRenderingCoordinateFrame();		// calculates a new interpolated render position
-	CoordinateFrame calcRenderingCoordinateFrame(const Time& t);
+	CoordinateFrame getRenderingCoordinateFrame() const;		// the last one worked out
 
 	float getMass() const;
 	int getMassScript(lua_State* L);
@@ -552,7 +552,7 @@ public:
 	static void checkConsistentOwnerAndRuleResetRoots(RBX::SystemAddress& consistentAddress, bool& hasConsistentOwner, bool& hasConsistentManualOwnershipRule, std::vector<Primitive*>& primRoots);
 
 	// version of PartInstance used by Draw.cpp
-	Part getPart();
+	const Part& getPart();
 
 	static bool getLocked(Instance* instance);
 
@@ -643,8 +643,8 @@ private:
 	void onPVChangedFromReflection();
 
 	void createRenderingCoordinateFrame();
-	CoordinateFrame calcRenderingCoordinateFrameImpl(const Time& t);
-	CoordinateFrame computeRenderingCoordinateFrame(PartInstance* mechanismRootPart, const Time& t);
+	CoordinateFrame computeRenderingCoordinateFrame(PartInstance* mechanismRootPart);
+	CoordinateFrame getLastComputedRenderingCoordinateFrame(const PartInstance* mechanismRootPart) const;
 
 	bool getIsCurrentlyStreamRemovingPart() const;
 
@@ -664,14 +664,14 @@ private:
 	public:	// 2013 has these too
 		/* mac: 0x44B520 */ float getAlphaModifier() const;
 		/* mac: 0x4427A2 */ void setAlphaModifier(float value);
-		void setVelocity(G3D::Vector3 value);
-		G3D::Vector3 getRotVelocity() const;
+		void setVelocity(const G3D::Vector3& value);
+
 		void breakJoints();
 		void breakJoints_2013();
 		void makeJoints();
 		void makeJoints_2013();
 		float getMass_2013();
-		G3D::Vector3 getSize() const;
+	const G3D::Vector3& getSize() const { return getPartSizeXml(); }
 		void setSize(G3D::Vector3 value);
 		RBX::BrickColor getBrickColor() const;
 		void setBrickColor(RBX::BrickColor value);

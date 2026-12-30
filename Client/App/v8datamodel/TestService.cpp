@@ -189,6 +189,35 @@ void TestService::fail(std::string arg1, boost::shared_ptr<RBX::Instance> arg2, 
 	done();
 }
 
+// STUB: PLAYER 0x00812470
+// STUB: STUDIO 0x009077e0
+void TestService::onRemoteConditionalResult(bool condition, std::string description, shared_ptr<Instance> source, int line)
+{
+	++testCount;
+	raisePropertyChanged(TestCount);
+	if (!condition)
+	{
+		++errorCount;
+		raisePropertyChanged(ErrorCount);
+	}
+
+	onCheck(condition, description, source, line);
+}
+
+// STUB: PLAYER 0x008126c0
+// STUB: STUDIO 0x00907a30
+void TestService::stillWaiting(int count, double timeout)
+{
+	if (count != runCount || !running)
+		return;
+
+	if (onStillWaiting)
+		onStillWaiting(timeout);
+	else
+		StandardOut::singleton()->printf(MESSAGE_INFO, "TestService: Waiting a total of %g seconds for the test to end", timeout);
+}
+
+// STUB: PLAYER 0x00819e10
 // STUB: STUDIO 0x0090f080
 void TestService::onDone_unk0x0090f080()
 {
@@ -277,3 +306,21 @@ void TestService::output(MessageType type, shared_ptr<Instance> source, int line
 
 
 }
+
+// Template bodies this object emits that are the 2013 instructions (compared one by one, operands masked).
+
+// TEMPLATE: PLAYER 0x005b4b40
+// TEMPLATE: STUDIO 0x00614f90
+// ??0?$EventDesc@VTestService@RBX@@$$A6AX_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@H@ZV?$remote_signal@$$A6AX_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@H@Z@rbx@@PQ12@V78@@Reflection@RBX@@QAE@PQTestService@2@V?$remote_signal@$$A6AX_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@H@Z@rbx@@PBD1111W4Permissions@Security@2@UAttributes@Descriptor@12@@Z
+
+// TEMPLATE: STUDIO 0x00615c60
+// ?connectGeneric@?$EventDescImpl@$03VTestService@RBX@@$$A6AX_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@H@ZV?$remote_signal@$$A6AX_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@H@Z@rbx@@PQ12@V78@@Reflection@RBX@@UBE?AVconnection@signals@rbx@@PAVDescribedBase@23@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@Z
+
+// TEMPLATE: STUDIO 0x007400f0
+// ?call@?$Call0Helper@VTestService@RBX@@P812@AE?AV?$shared_ptr@$$CBV?$vector@VVariant@Reflection@RBX@@V?$allocator@VVariant@Reflection@RBX@@@std@@@std@@@boost@@XZV34@@Reflection@RBX@@SAXPAVTestService@3@P843@AE?AV?$shared_ptr@$$CBV?$vector@VVariant@Reflection@RBX@@V?$allocator@VVariant@Reflection@RBX@@@std@@@std@@@boost@@XZAAVVariant@23@@Z
+
+// TEMPLATE: STUDIO 0x00740190
+// ?execute@?$BoundFuncDesc@VTestService@RBX@@$$A6A?AV?$shared_ptr@$$CBV?$vector@VVariant@Reflection@RBX@@V?$allocator@VVariant@Reflection@RBX@@@std@@@std@@@boost@@XZ$0A@@Reflection@RBX@@UBEXPAVDescribedBase@23@AAVArguments@FunctionDescriptor@23@@Z
+
+// TEMPLATE: STUDIO 0x007d3e80
+// ?declareSignature@?$BoundFuncDesc@VTestService@RBX@@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$shared_ptr@VInstance@RBX@@@boost@@H@Z$02@Reflection@RBX@@AAEXPBDVVariant@23@0101@Z

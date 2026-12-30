@@ -426,7 +426,14 @@ if(OGRE_PRIOR_APP)
         target_compile_definitions(RbxOgre PRIVATE OGRE_HAVE_VIEW)
         target_compile_definitions(GfxBase PRIVATE OGRE_HAVE_VIEW)
     else()
-        ogre_prior_sources(RbxOgre GLOBS Rendering/RbxOgre/*.cpp EXCLUDE "/(ViewRbxGfx|RbxGraphics|RbxSceneUpdater)\\.cpp$")
+        ogre_prior_sources(RbxOgre GLOBS Rendering/RbxOgre/*.cpp EXCLUDE
+            "/(ViewRbxGfx|RbxGraphics|RbxSceneUpdater|InterimSceneUpdater|RbxFastCluster|RbxLightObject|RbxParticleEmitter|RbxArchive|RbxRenderNode)\\.cpp$")
+    endif()
+    # SceneUpdater.cpp, by its 2013 asserts. It includes RbxOgre's headers and Ogre's.
+    if(EXISTS "${OGRE18_INCLUDE}/Ogre.h")
+        ogre_prior_sources(GfxAdapters GLOBS Rendering/GfxAdapters/*.cpp)
+        target_include_directories(GfxAdapters PRIVATE "${OGRE18_INCLUDE}" "${PROJECT_SOURCE_DIR}/Client/Rendering/RbxOgre")
+        target_compile_definitions(GfxAdapters PRIVATE OGRE_HAVE_VIEW)
     endif()
     # The shells see App's headers too: their own Instance subclasses (ClientBase/RenderSettingsItem.cpp)
     # make the /GL shell emit Instance's inline virtuals, which the original keeps as separate LTCG

@@ -2,6 +2,8 @@
    Body: computeCanThrottle 0x526464 (batch257). */
 
 #include "stdafx.h"
+#include "V8Kernel/Point.h"
+#include "Util/Math.h"
 
 #include "V8Kernel/Connector.h"
 #include "V8Kernel/Body.h"
@@ -17,5 +19,38 @@ namespace RBX {
 
 
 	}
+
+} // namespace RBX
+
+namespace RBX {
+
+inline void PointToPointBreakConnector::forceToPoints(const G3D::Vector3& force)
+{
+	point0->force += -force;
+	point1->force += force;
+}
+
+// STUB: PLAYER 0x008ba260
+// STUB: STUDIO 0x009c3fb0
+void PointToPointBreakConnector::computeForce(bool throttling)
+{
+	G3D::Vector3 force = -k * (point1->worldPos - point0->worldPos);
+
+	forceToPoints(force);
+
+	broken = fabsf(force.x) + fabsf(force.y) + fabsf(force.z) > breakForce;
+}
+
+// STUB: PLAYER 0x008ba360
+// STUB: STUDIO 0x009c40b0
+void NormalBreakConnector::computeForce(bool throttling)
+{
+	G3D::Vector3 normal = Math::getWorldNormal(normalIdBody0, point0->body->getCoordinateFrameFast());
+	G3D::Vector3 force = -k * (point1->worldPos - point0->worldPos);
+
+	forceToPoints(force);
+
+	broken = -force.dot(normal) > breakForce;
+}
 
 } // namespace RBX

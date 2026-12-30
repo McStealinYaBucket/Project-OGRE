@@ -835,8 +835,54 @@ bool HumanoidState::computeActivatePhysics()
 // STUB: STUDIO 0x009f51d0
 bool HumanoidState::computeHitByHighImpactObject()
 {
-	STUB(0x7d000007);
-	return bool();
+	getHumanoid()->getRootBodyFast()->updatePV();
+
+	const PartInstance* torso = getHumanoid()->getTorsoSlow();
+	if (!torso)
+		return false;
+
+	Primitive* primitive = const_cast<Primitive*>(torso->getConstPartPrimitive());
+	if (!primitive)
+		return false;
+
+	for (int i = 0; i < primitive->getNumContacts(); ++i)
+	{
+		Contact* contact = static_cast<Contact*>(primitive->getContact(i));
+#line 840
+		RBXASSERT(contact);
+
+		for (int j = 0; j < contact->numConnectors(); ++j)
+		{
+			ContactConnector* connector = contact->getConnector(j);
+#line 845
+			RBXASSERT(connector);
+
+			lastContactVel = connector->computeRelativeVelocity();
+
+			if (getHumanoidConst()->getRagdollCriteria() >= lastContactVel)
+				continue;
+
+			Vector3 normal = connector->getContactPoint().normal;
+			Vector3 position = connector->getContactPoint().position;
+
+			float torsoVelocity = primitive->getPV()->linearVelocityAtPoint(position).dot(normal);
+			if (torsoVelocity < 0.0f)
+				torsoVelocity = -torsoVelocity;
+
+			Primitive* other = contact->getPrimitive(0);
+			if (other == primitive)
+				other = contact->getPrimitive(1);
+
+			float otherVelocity = other->getPV()->linearVelocityAtPoint(position).dot(normal);
+			if (otherVelocity < 0.0f)
+				otherVelocity = -otherVelocity;
+
+			if (otherVelocity > torsoVelocity)
+				return true;
+		}
+	}
+
+	return false;
 }
 
 

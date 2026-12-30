@@ -37,6 +37,13 @@ enum PacketType
 // SIZE 0xf68 (PLAYER), 0x7e8 (STUDIO)
 struct ReplicatorStats
 {
+	// PhysicsSender::Job::stepDataModelJob STUDIO 0x00677080 samples +0x80; the rest is unproven.
+	struct PhysicsSenderStats
+	{
+		undefined m_unk0x00[0x80];
+		RunningAverage<> m_unk0x80;
+	};
+
 	void incrementPacketsSent(PacketType type);
 	void samplePacketsSent(PacketType type, int size); // PLAYER 0x005d34d0; STUDIO has no size arrays
 	ReplicatorStats();
@@ -57,7 +64,9 @@ struct ReplicatorStats
 	undefined m_unk0x3a0[0x440 - 0x3a0];        // 0x3a0
 	int numberOfUnsplitMessages;                // 0x440 Replicator::OnInternalPacket STUDIO 0x00623b00 (2016 names)
 	int numberOfSplitMessages;                  // 0x444
-	undefined m_unk0x448[0x6d8 - 0x448];        // 0x448
+	undefined m_unk0x448[0x478 - 0x448];        // 0x448
+	PhysicsSenderStats physicsSender;           // 0x478
+	undefined m_unk0x528[0x6d8 - 0x478 - sizeof(PhysicsSenderStats)];
 	ConcurrentRakPeerStats rakStats;            // 0x6d8 Replicator::onStatisticsChanged STUDIO 0x00622520
 	RakNet::Time lastReceivedPingTime;          // 0x7c8 sendDataPing STUDIO 0x00640250
 	Time m_unk0xf50;                            // 0x7d0 (PLAYER placeholder name) dataOutStep: Time::now<Benchmark>

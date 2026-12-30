@@ -46,7 +46,7 @@ namespace RBX {
 	class ContactConnector : public Connector
 	{
 		friend class GeoPairConnector;
-		friend class PolyConnector; friend class FaceVertexConnector; friend class FaceEdgeConnector; friend class EdgeEdgeConnector; friend class BallBallConnector; friend class BallBlockConnector; friend class BallVertexConnector; friend class BallEdgeConnector; friend class BallPlaneConnector;
+		friend class PolyConnector; friend class FaceVertexConnector; friend class FaceEdgeConnector; friend class EdgeEdgeConnector; friend class BallBallConnector; friend class BallBlockConnector; friend class BallVertexConnector; friend class BallEdgeConnector; friend class BallPlaneConnector; friend class BuoyancyConnector;
 	public:
 		// C2 takes the contact params (12B copy at +172); defaulted so
 		// tests construct without material data (binary callers always

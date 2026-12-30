@@ -533,7 +533,7 @@ namespace RBX {
 		float friction;              // 0x11c (setFriction 0x00753ff0; C2 0)
 		float elasticity;            // 0x120 (setElasticity 0x00754030; C2 0.75)
 		SurfaceType surfaces[6];     // 0x124 (setter 0x007542a0)
-		void* surfaceData[6];        // 0x13c (D2 deletes each; setSurfaceData 0x00754170)
+		SurfaceData* surfaceData[6];        // 0x13c (D2 deletes each; setSurfaceData 0x00754170)
 		undefined4 m_unk0x154;       // 0x154
 		// ComputeProp<float, Primitive> {val 0x158, dirty 0x15c, object 0x160, getFunc 0x168}: the C2 loads
 		// &computeJointK first because the ctor takes it as an argument (0x00756bf0).
@@ -588,13 +588,13 @@ namespace RBX {
 			}
 		bool hitTest(const RbxRay& worldRay, Vector3& worldHitPoint, Vector3& surfaceNormal);
 		void setSurfaceData(NormalId id, const SurfaceData& newSurfaceData);
-		SurfaceData getSurfaceData(NormalId id) {
-	STUB(0x7d000006);
-	return SurfaceData();
+		SurfaceData getSurfaceData(NormalId id) {	// STUDIO 0x007b66f0
+	return getConstSurfaceData(id);
+
 }
 		const SurfaceData& getConstSurfaceData(NormalId id) const {
-	STUB(0x7d000005);
-	static SurfaceData value; return value;
+	return surfaceData[id] ? *surfaceData[id] : SurfaceData::empty();
+
 }
 		float getJointK();
 		bool hasAutoJoints() const;

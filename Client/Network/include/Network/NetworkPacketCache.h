@@ -16,6 +16,8 @@
 #include <boost/thread/shared_mutex.hpp>
 #include <list>
 
+namespace RakNet { class BitStream; }
+
 namespace RBX {
 	class Assembly;
 
@@ -32,8 +34,7 @@ namespace Network {
 	public:
 		class CachedBitStream;
 	private:
-		typedef boost::unordered_map<unsigned char, boost::shared_ptr<CachedBitStream> > InnerMap;
-		typedef boost::unordered_map<const Assembly*, InnerMap> StreamCacheMap;
+		typedef boost::unordered_map<const Assembly*, boost::shared_ptr<CachedBitStream> > StreamCacheMap;
 		StreamCacheMap streamCache;                                     // 0x64
 		boost::shared_mutex sharedMutex;                                // 0x7c
 		rbx::signals::scoped_connection addingAssemblyConnection;       // 0x8c
@@ -45,6 +46,13 @@ namespace Network {
 	public:
 		void removeChildAssembly(const Assembly* assembly);
 		void insertChildAssembly(const Assembly* assembly);
+		void insert(const Assembly* key);                               // STUDIO 0x00668aa0
+		void remove(const Assembly* key);
+		bool fetchIfUpToDate(const Assembly* key, RakNet::BitStream& outBitStream, bool detailed);
+		bool update(const Assembly* key, RakNet::BitStream& bitStream, unsigned int numBits, bool detailed);
+	private:
+		void onAddingAssembly(shared_ptr<Instance> assembly);
+		void onRemovedAssembly(shared_ptr<Instance> assembly);
 	};
 
 	// SIZE 0x98
@@ -60,6 +68,9 @@ namespace Network {
 		typedef DescribedNonCreatable<InstancePacketCache, Instance, sInstancePacketCache> Super;
 	public:
 		InstancePacketCache();
+		void remove(const Instance* key);                               // STUDIO 0x00667440
+		bool fetchIfUpToDate(const Instance* key, RakNet::BitStream& outBitStream, bool isJoinData);
+		bool update(const Instance* key, RakNet::BitStream& bitStream, unsigned int numBits, bool isJoinData);
 	protected:
 		/*override*/ void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider);
 	};

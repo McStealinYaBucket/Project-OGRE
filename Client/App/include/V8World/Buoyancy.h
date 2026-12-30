@@ -55,18 +55,16 @@ namespace RBX {
 		ConnectorArray connectors;
 		Primitive* floaterPrim;
 
-        Voxel::Grid* voxelGrid;
-        Voxel2::Grid* smoothGrid;
-
 		float radius;
 		float fullSurfaceArea;
 		Vector3 fullBuoyancy;
 
-		bool worldPosUnderWater( const Vector3& pos );
+		// 2013 asks the floater's world each time (STUDIO 0x00a23d20, 0x00a23db0, both static).
+		static bool worldPosUnderWater( Primitive* prim, const Vector3& pos );
 		bool isTouchingWater( Primitive* prim );
 
 		Voxel::Cell getWaterCell( Vector3int16 pos );
-		bool cellHasWater( Vector3int16 pos );
+		static bool cellHasWater( Primitive* prim, Vector3int16 pos );
 
 		bool hasDistanceSubmergedUnderWater( const Vector3& worldpos, float& waterLevel, const Vector3& searchEnd );
 		bool worldPosAboveWater( const Vector3& worldpos, int minY, float& waterLevel );

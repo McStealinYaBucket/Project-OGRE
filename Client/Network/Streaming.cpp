@@ -1225,3 +1225,22 @@ namespace RBX { namespace Network {
 //- }
 }}
 // --- end of 2016 members ---
+
+// Terrain codec constants (Voxel/Serializer.h); defined apart from the codec so that it loads them.
+#include "Voxel/Serializer.h"
+
+namespace RBX {
+namespace Voxel {
+const unsigned char Serializer::kSingleCellTag = 1;
+const unsigned char Serializer::kRepeatTag = 2;
+const unsigned int Serializer::kRegionXZBits = 4;
+const unsigned int Serializer::kRegionYBits = 2;
+const unsigned char Serializer::kEndOfRunTag = 3;
+const unsigned int Serializer::kHistoryIndexBits = 3;
+#ifdef OGRE_TARGET_STUDIO
+const int LegacyClusterStorage::kXOffsetMultiplier = 1;
+const int LegacyClusterStorage::kYOffsetMultiplier = 0x40000;
+const int LegacyClusterStorage::kZOffsetMultiplier = 512;
+#endif
+} // namespace Voxel
+} // namespace RBX

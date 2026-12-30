@@ -40,6 +40,7 @@ namespace RBX {
 
 	class SimulateStage : public IWorldStage
 	{
+		friend class World;
 	public:
 		SimulateStage(IStage* upstream, World* world);
 		virtual ~SimulateStage();

@@ -29,8 +29,8 @@
 
 // Reflection descriptors, from the 2013 initializers
 namespace RBX {
-//- static Reflection::BoundFuncDesc<TeleportService, void(int, std::string)> func_TeleportToSpawnByName(&TeleportService::TeleportToSpawnByName, "TeleportToSpawnByName", "placeId", "spawnName", Security::None);
-//- static Reflection::BoundFuncDesc<TeleportService, void(int)> func_Teleport(&TeleportService::Teleport, "Teleport", "placeId", Security::None);
+static Reflection::BoundFuncDesc<TeleportService, void(int, std::string)> func_TeleportToSpawnByName(&TeleportService::TeleportToSpawnByName, "TeleportToSpawnByName", "placeId", "spawnName", Security::None);
+static Reflection::BoundFuncDesc<TeleportService, void(int)> func_Teleport(&TeleportService::Teleport, "Teleport", "placeId", Security::None);
 static Reflection::BoundFuncDesc<TeleportService, void(int, std::string)> func_TeleportImpl(&TeleportService::teleportImpl, "TeleportImpl", "placeId", "spawnName", Security::RobloxScript);
 static Reflection::BoundFuncDesc<TeleportService, void()> func_TeleportCancel(&TeleportService::TeleportCancel, "TeleportCancel", Security::RobloxScript);
 }
@@ -71,11 +71,33 @@ static void sendTeleportStats(const char* label)
 }
 }
 
+// STUB: PLAYER 0x007282a0
+// STUB: STUDIO 0x007ce280
+static std::string readJsonString_unk0x007ce280(const std::string& json, std::string key)
+{
+	std::string result;
+	size_t pos = json.find(key);
+	if (pos != std::string::npos)
+	{
+		size_t start = pos + key.size() + 3;
+		size_t end = json.find(",", start);
+		result = json.substr(start, end - start - 1);
+	}
+
+	for (size_t i = result.find("\\/"); i != std::string::npos; i = result.find("\\/", i + 1))
+		result.replace(i, 2, "/");
+	return result;
+}
+
+// STUB: PLAYER 0x00728240
+// STUB: STUDIO 0x007ce220
 static bool defCallback(std::string message, int placeId, std::string spawnName)
 {
 	return false;
 }
 
+// STUB: PLAYER 0x00728290
+// STUB: STUDIO 0x007ce270
 static void defErrorCallback(std::string message)
 {
 }
@@ -83,11 +105,8 @@ static void defErrorCallback(std::string message)
 // STUB: PLAYER 0x0072a5a0
 // STUB: STUDIO 0x007d06f0
 TeleportService::TeleportService() :
-    confirmationCallback(defCallback),
-	showErrorCallback(defErrorCallback),
-    requestingTeleport(false),
-    url(""),
-    customizedTeleportUI(false)
+	confirmationCallback(defCallback),
+	showErrorCallback(defErrorCallback)
 {
 	setName("Teleport Service");
 }
@@ -159,7 +178,6 @@ void TeleportService::SetCallback(TeleportCallback *callback)
 void TeleportService::TeleportCancel()
 {
     _waitingForUserInput = false;
-    requestingTeleport = false;
 }
 
 void TeleportService::TeleportImpl(shared_ptr<const Reflection::ValueTable> teleportInfo, shared_ptr<Instance> customLoadingGUI)
@@ -361,22 +379,87 @@ namespace RBX{
 namespace RBX {
 // STUB: PLAYER 0x007287e0
 // STUB: STUDIO 0x007ce910
-//- void TeleportService::TeleportToSpawnByName(int arg1, std::string arg2)
-//- {
-//- STUB(0x7ce910);
-//- }
+void TeleportService::TeleportToSpawnByName(int placeId, std::string spawnName)
+{
+	if (confirmationCallback && !_waitingForUserInput)
+	{
+		if (_callback && !_callback->isTeleportEnabled())
+			showErrorCallback(getStringById(13));
+		else
+		{
+			confirmationCallback("Do you really want to teleport from this place?", placeId, spawnName);
+			_waitingForUserInput = true;
+		}
+	}
+}
 
 // STUB: PLAYER 0x007288d0
 // STUB: STUDIO 0x007cea00
-//- void TeleportService::Teleport(int arg1)
-//- {
-//- STUB(0x7cea00);
-//- }
+void TeleportService::Teleport(int placeId)
+{
+	TeleportToSpawnByName(placeId, "");
+}
 
 // STUB: PLAYER 0x007294f0
 // STUB: STUDIO 0x007cf6c0
-void TeleportService::teleportImpl(int arg1, std::string arg2)
+void TeleportService::teleportImpl(int placeId, std::string spawnName)
 {
-	STUB(0x7cf6c0);
+	try
+	{
+		if (_callback && !_callback->isTeleportEnabled())
+		{
+			showErrorCallback(getStringById(13));
+			return;
+		}
+
+#line 98
+		RBXASSERT(!_baseUrl.empty());
+		StandardOut::singleton()->printf(MESSAGE_INFO, "TeleportService::Teleport placeid = %d spawn name = %s",
+			placeId, spawnName.c_str());
+		_spawnName = spawnName;
+
+		char request[2048] = {0};
+		int retries = 5;
+		sprintf_s(request, "%s/Game/PlaceLauncher.ashx?request=RequestGame&placeId=%d&isPartyLeader=false&gender=&isTeleport=true",
+			_baseUrl.c_str(), placeId);
+
+		std::string url(request);
+		std::string response;
+		bool ready = false;
+		while (retries >= 0)
+		{
+			response = "";
+			Http(url).get(response);
+			if (response.find("\"status\":2") != std::string::npos)
+			{
+				ready = true;
+				break;
+			}
+
+			bool countRetry = response.find("\"status\":0") == std::string::npos
+				&& response.find("\"status\":1") == std::string::npos;
+			Sleep(1000);
+			if (countRetry)
+				--retries;
+		}
+
+		if (ready)
+		{
+			std::string authenticationUrl = readJsonString_unk0x007ce280(response, "authenticationUrl");
+			std::string authenticationTicket = readJsonString_unk0x007ce280(response, "authenticationTicket");
+			std::string joinScriptUrl = readJsonString_unk0x007ce280(response, "joinScriptUrl");
+			if (_callback)
+				_callback->doTeleport(authenticationUrl, authenticationTicket, joinScriptUrl);
+		}
+		else
+			showErrorCallback("Your teleport has failed! Either you do not have permission to enter the target place, or the target place is currently full.");
+
+		_waitingForUserInput = false;
+	}
+	catch (std::exception& e)
+	{
+		_waitingForUserInput = false;
+		throw e;
+	}
 }
 }

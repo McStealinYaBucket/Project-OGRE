@@ -84,6 +84,10 @@
 #include "V8DataModel/PartInstance.h"
 #include "V8DataModel/BaseScript.h"
 #include "Network/Players.h"
+#include "V8World/World.h"
+#include "V8World/SpatialFilter.h"
+#include "Util/GameMode.h"
+#include "Util/SystemAddress.h"
 #include "Util/SoundService.h"
 #include "Util/Http.h"
 #include "rbx/Thread.hpp"
@@ -1882,8 +1886,67 @@ RBXASSERT(dataModel->onlyJobsLeftForThisArbiterAreGenericJobs());
 	{
 		guiBuilder.saveCustomStats();
 	}
-	// One physics tick (PhysicsJob). Not written yet from the original: the PhysicsInstructions::setThrottles
-	// call, and updatePhysicsInstructions' GameMode argument and bool result (it skips the step when false).
+	// Players::getGameMode, 2013 PLAYER inline / STUDIO 0x006f7380. Kept here until Players.h declares it.
+	static Network::GameMode currentGameMode(DataModel* dataModel)
+	{
+		bool client = Network::Players::clientIsPresent(dataModel, true);
+		bool server = !Network::Players::frontendProcessing(dataModel);	// Server::serverIsPresent
+		bool localPlayer = Network::Players::findLocalPlayer(dataModel) != NULL;
+		bool dPhysics = Network::Players::getDistributedPhysicsEnabled();
+		RBXASSERT(!(server && (client || localPlayer)));
+		if (server)
+			return dPhysics ? Network::DPHYS_GAME_SERVER : Network::GAME_SERVER;
+		if (client)
+			return !localPlayer ? Network::WATCH_ONLINE : dPhysics ? Network::DPHYS_CLIENT : Network::CLIENT;
+		return localPlayer ? Network::VISIT_SOLO : Network::EDIT;
+	}
+
+	// The head of SpatialFilter, from +0x10 (STUDIO 0x00886ba0 returns its address).
+	struct SimSendFilterHead
+	{
+		int mode;						// 0 edit or solo, 1 watching, 2 server, 3 dPhysics client, 4 dPhysics server
+		SystemAddress networkAddress;
+	};
+
+	// updatePhysicsInstructions(GameMode), STUDIO 0x0075e2d0: which assemblies simulate, and whether to step at all.
+	static bool updateInstructions(DataModel* dataModel, Workspace* workspace, RunService* runService, PhysicsInstructions& instructions, Network::GameMode gameMode)
+	{
+		SpatialFilter* filter = workspace->getWorld()->getSpatialFilter();
+		SimSendFilterHead& simSendFilter = *reinterpret_cast<SimSendFilterHead*>(reinterpret_cast<char*>(filter) + 0x10);
+		simSendFilter.networkAddress = Network::Players::findLocalSimulatorAddress(dataModel);
+		instructions.requestedDutyPercent = 0.0;
+		instructions.bandwidthExceeded = false;
+		switch (gameMode)
+		{
+		case Network::VISIT_SOLO:
+		case Network::EDIT:
+			simSendFilter.mode = 0;
+			instructions.requestedDutyPercent = 0.5;
+			return runService->isRunState();
+		case Network::GAME_SERVER:
+			simSendFilter.mode = 2;
+			instructions.requestedDutyPercent = 0.25;
+			return runService->isRunState();
+		case Network::DPHYS_GAME_SERVER:
+			simSendFilter.mode = 4;
+			instructions.requestedDutyPercent = 0.6;
+			return runService->isRunState();
+		case Network::CLIENT:
+		case Network::WATCH_ONLINE:
+			simSendFilter.mode = 1;
+			return false;
+		case Network::DPHYS_CLIENT:
+			// 2013 also takes the player's region and the replicator's bandwidth here.
+			simSendFilter.mode = 3;
+			instructions.requestedDutyPercent = 0.6;
+			return true;
+		default:
+			RBXASSERT(0);
+			return false;
+		}
+	}
+
+	// One physics tick (PhysicsJob). Still missing: PhysicsInstructions::setThrottles before the step.
 	// STUB: PLAYER 0x00642850
 	// STUB: STUDIO 0x007600d0
 	void DataModel::physicsStep(float uiDt, double dt, double dutyDt, int allotedConcurrency)
@@ -1897,52 +1960,26 @@ RBXASSERT(dataModel->onlyJobsLeftForThisArbiterAreGenericJobs());
 		bool longStep = !throttleAt30Fps || (physicsStepID % 2 == 0);
 
 		Profiling::Mark mark(*workspace->profileDataModelStep, true, true);
+		if (updateInstructions(this, workspace.get(), runService.get(), physicsInstructions, currentGameMode(this)))
+		{
+			{
+				Profiling::Mark mark(*workspace->profileWorkspaceAssemble, true, false);
+				workspace->assemble();
+			}
+			{
+				Profiling::Mark mark(*workspace->profileWorkspaceStep, true, true);
+				workspace->physicsStep(longStep, uiDt, allotedConcurrency);
+			}
+			if (longStep)
+				runService->raiseStepped(Constants::uiDt());
+		}
+		else
 		{
 			Profiling::Mark mark(*workspace->profileWorkspaceAssemble, true, false);
 			workspace->assemble();
 		}
-		{
-			Profiling::Mark mark(*workspace->profileWorkspaceStep, true, true);
-			workspace->physicsStep(longStep, uiDt, allotedConcurrency);
-		}
-		if (longStep)
-			runService->raiseStepped(Constants::uiDt());
 
 		++physicsStepID;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 		RBXASSERT(isInitialized);
 	}
 
@@ -2400,8 +2437,8 @@ workspace->setAndLockParent(this);
 	}
 	}
 
-	// Off until ScriptContext can run a script: the start script (game/studio.ashx) crashes in the Lua VM.
-	static volatile bool s_runCoreScripts = false;
+	// On again: the Lua VM crash was MD5Hasher::toString returning a reference (see the Dec 30 notes).
+	static volatile bool s_runCoreScripts = true;
 
 	/* mac: 0x2D617A — build the in-game GUI, then load core scripts. */
 	// STUB: PLAYER 0x006400f0

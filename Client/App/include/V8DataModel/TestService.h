@@ -26,7 +26,9 @@ namespace RBX {
 		// Named from the reflection descriptors that bind them (offsets from the 2013 getters).
 		char unk_64[0x24];
 		bool running;				// +0x88
-		char unk_89[0xb];
+		char unk_89[0x3];
+		int runCount;				// +0x8c
+		char unk_90[0x4];
 		int testCount;	// +0x94
 		int warnCount;	// +0x98
 		int errorCount;	// +0x9c
@@ -46,7 +48,7 @@ namespace RBX {
 		boost::function<void(bool, std::string, boost::shared_ptr<RBX::Instance>, int)> onWarn;	// +0x108
 		boost::function<void(bool, std::string, boost::shared_ptr<RBX::Instance>, int)> onCheck;	// +0x128
 		boost::function<void(std::string, boost::shared_ptr<RBX::Instance>, int)> onCheckpoint;	// +0x148
-		char unk_168[0x20];
+		boost::function<void(double)> onStillWaiting;	// +0x168
 		boost::function<void()> resume;		// +0x188
 		rbx::remote_signal<void (std::string, boost::shared_ptr<RBX::Instance>, int)> serverCollectResultSignal;	// +0x1a8
 		rbx::remote_signal<void (bool, std::string, boost::shared_ptr<RBX::Instance>, int)> serverCollectConditionalResultSignal;	// +0x1b0
@@ -69,6 +71,9 @@ namespace RBX {
 	public:
 		Verb* getVerb(std::string name);
 		void onDone_unk0x0090f080();
+		void onRemoteResult(std::string text, shared_ptr<Instance> source, int line);
+		void onRemoteConditionalResult(bool condition, std::string description, shared_ptr<Instance> source, int line);
+		void stillWaiting(int runCount, double timeout);
 		void output(MessageType type, shared_ptr<Instance> source, int line, const std::string& message);
 	};
 

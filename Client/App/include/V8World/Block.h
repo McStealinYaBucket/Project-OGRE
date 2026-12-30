@@ -9,6 +9,7 @@
 //- #include "V8World/BulletGeometryPoolObjects.h"
 
 #include "V8Kernel/ContactParams.h"
+#include "V8Kernel/Pair.h"
 #include "Util/NormalID.h"
 #include "rbx/Debug.h"
 
@@ -72,6 +73,8 @@ namespace RBX {
 		// 
 		// Block Specific Collision Detection
 		void projectToFace(Vector3& ray, Vector3int16& clip, int& onBorder);
+		GeoPairType getBallBlockInfo(int onBorder, const Vector3int16 clip, const Vector3*& offset, NormalId& normalID);
+		GeoPairType getBallInsideInfo(const Vector3& ray, const Vector3*& offset, NormalId& normalID);
 		//- GeoPairType getBallInsideInfo(const Vector3& ray, const Vector3* &offset,
 //- NormalId& normalID);
 //- GeoPairType getBallBlockInfo(int onBorder, const Vector3int16 clip, const Vector3* &offset,

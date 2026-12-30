@@ -86,6 +86,7 @@ public:
 	class PingItem;
 	class MarkerItem;
 	class SendDataJob;
+	class SendClusterJob;
 	class ProcessPacketsJob;
 	class StreamJob;
 	class ItemSender;
@@ -146,6 +147,9 @@ public:
 
 	const NetworkSettings& settings() const { return *networkSettings; }
 
+	// STUDIO 0x00622510; PhysicsSender::Job samples it.
+	ReplicatorStats::PhysicsSenderStats& physicsSenderStats();
+
 	// PLAYER 0x0059cf00 / STUDIO 0x00640250.
 	void sendDataPing();
 
@@ -159,6 +163,7 @@ public:
 	// Inline in 2013 (getRakStatsString 0x00583a60, dataOutStep 0x0059c060); 2016 name.
 	const RakNet::RakNetStatistics* getRakNetStats() const { return rakPeer ? &replicatorStats.rakStats.rakStats : NULL; }
 
+	friend class PhysicsSender; // canSend STUDIO 0x00676490
 	friend class Players; // disconnectPlayer calls findTargetPlayer (STUDIO 0x005cd4d0)
 	// iOS: requestDisconnect() (no reason in 2013): submits scheduledRemove as a DataModel write task.
 	void requestDisconnect();
@@ -420,10 +425,7 @@ protected:
 		static bool isTopContainer(const Instance* instance);
 		bool isInStreamedRegions(const Extents& ext) const;
 		bool isAreaInStreamedRadius(const Vector3& center, float radius) const;
-		bool isStreamingEnabled() const {
-	STUB(0x7d000006);
-	return bool();
-}
+		bool isStreamingEnabled() const { return m_unk0x2250; }
 		bool isProtocolCompatible() const {return true;}
 		static void teachDictionaries(const Replicator* rep, RakNet::BitStream& bitStream, bool teachSchema, bool toBeCompressed);
 		void sendDictionaries();

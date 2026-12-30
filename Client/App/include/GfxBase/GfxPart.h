@@ -12,6 +12,8 @@
 namespace RBX { 
 	class PartInstance;
 	class AsyncResult;
+	class Extents;
+	class SceneUpdater;
 
 	class GfxBinding
 	{
@@ -23,7 +25,10 @@ namespace RBX {
 		GfxBinding()
 		{}
 
-		virtual ~GfxBinding();
+		// 2013 vftable 0x00bc3148 has no destructor slot: invalidateEntity is slot 0, unbind slot 7.
+		~GfxBinding();
+		friend class SceneUpdater;
+
 	public:
 
 		RBX::PartInstance* getPartInstance() { return partInstance.get(); };
@@ -92,10 +97,11 @@ namespace RBX {
 
 	public:
 		virtual void updateCoordinateFrame(bool recalcLocalBounds = false) {};
+		virtual Extents getFastFuzzyExtents();		// STUDIO 0x0057cb00
 		virtual unsigned int getPartCount() { return 1; }
 
 		virtual void onSleepingChanged(bool sleeping, PartInstance* part) {};
-		virtual void onClumpChanged(PartInstance* part) {};
+		virtual void onClumpChanged() {};
         
         virtual Vector3 getCenter() const { return Vector3(); }
 	};

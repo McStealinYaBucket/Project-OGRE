@@ -111,8 +111,15 @@ void PolyContact::updateClosestFeatures()
 // STUB: STUDIO 0x00a5d050
 float PolyContact::worstFeatureOverlap()
 {
-	STUB(0x7d000005);
-	return float();
+	float answer = -FLT_MAX;
+
+#line 113
+	RBXASSERT(polyConnectors.size() > 0);
+
+	for (size_t i = 0; i < polyConnectors.size(); ++i)
+		answer = std::max(answer, polyConnectors[i]->computeOverlap());
+
+	return answer;
 }
 
 // TODO - turn optimizer back on here after fixed

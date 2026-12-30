@@ -290,6 +290,7 @@ namespace RBX {
 	// 2016 shape (throttlenioskę gate for stepJoints).
 	static bool canThrottle(Edge* e)
 	{
+#line 290
 		RBXASSERT(e->getThrottleType() != Sim::UNDEFINED_THROTTLE);
 		return e->getThrottleType() == Sim::CAN_THROTTLE;
 	}
@@ -1081,11 +1082,92 @@ bool SleepStage::validate()
 //
 // 240 Hz
 //
+int g_onScreenProfiler_unk0x00f91334 = 0;
+
+#define PROFILE_BEGIN(name) \
+	if (g_onScreenProfiler_unk0x00f91334 && OnScreenProfiler::GetInst()->m_unk0x11) \
+		OnScreenProfiler::GetInst()->BeginMarker(name)
+#define PROFILE_END() \
+	if (g_onScreenProfiler_unk0x00f91334 && OnScreenProfiler::GetInst()->m_unk0x11) \
+		OnScreenProfiler::GetInst()->EndMarker()
+
 // STUB: PLAYER 0x008e9d90
 // STUB: STUDIO 0x00a07fc0
 void SleepStage::stepSleepStage(int worldStepId, int _longStepId, bool _throttling)
 {
-	STUB(0x7d00001d);
+	throttling = _throttling;
+	longStepId = _longStepId;
+
+	PROFILE_BEGIN("WakePending1");
+	wakeAssemblies(recursiveWakePending, 8, Sim::RECURSIVE_WAKE_PENDING);
+	wakeAssemblies(wakePending, 0, Sim::WAKE_PENDING);
+	PROFILE_END();
+
+#line 168
+	RBXASSERT(wakePending.empty());
+	RBXASSERT(recursiveWakePending.empty());
+
+	PROFILE_BEGIN("steppingContacts");
+	doContacts(steppingContacts);
+	PROFILE_END();
+
+	PROFILE_BEGIN("WakePending2");
+	wakeAssemblies(recursiveWakePending, 8, Sim::RECURSIVE_WAKE_PENDING);
+	wakeAssemblies(wakePending, 0, Sim::WAKE_PENDING);
+	PROFILE_END();
+
+#line 183
+	RBXASSERT(wakePending.empty());
+	RBXASSERT(recursiveWakePending.empty());
+
+	PROFILE_BEGIN("stepAssembliesAwake");
+	stepAssembliesAwake();
+	PROFILE_END();
+
+	if (worldStepId % 4 == 0)
+		stepAssembliesSleepingChecking();
+
+#line 200
+	RBXASSERT(recursiveWakePending.empty());
+
+	PROFILE_BEGIN("stepAssembliesWakePending");
+	wakeAssemblies(wakePending, 0, Sim::WAKE_PENDING);
+	PROFILE_END();
+
+#line 207
+	RBXASSERT(wakePending.empty());
+	RBXASSERT(recursiveWakePending.empty());
+
+	PROFILE_BEGIN("touchingContacts");
+	doContacts(touchingContacts);
+	PROFILE_END();
+
+	PROFILE_BEGIN("stepAssembliesRecursiveWakePending");
+	wakeAssemblies(recursiveWakePending, 8, Sim::RECURSIVE_WAKE_PENDING);
+	wakeAssemblies(wakePending, 0, Sim::WAKE_PENDING);
+	PROFILE_END();
+
+	PROFILE_BEGIN("stepJoints");
+	stepJoints();
+	PROFILE_END();
+
+#line 224
+	RBXASSERT(wakePending.empty());
+	RBXASSERT(recursiveWakePending.empty());
+}
+
+#undef PROFILE_BEGIN
+#undef PROFILE_END
+
+// STUB: STUDIO 0x00a07bf0
+void SleepStage::doContacts(ContactList (&contactLists)[Sim::NUM_THROTTLE_TYPE])
+{
+	Profiling::Mark mark(*profilingCollision, false);
+
+	stepContacts(contactLists[Sim::CAN_NOT_THROTTLE]);
+
+	if (!throttling)
+		stepContacts(contactLists[Sim::CAN_THROTTLE]);
 }
 
 //- void SleepStage::doContacts(ContactLists& contactLists)
@@ -1149,11 +1231,84 @@ bool SleepStage::atLeastOneAssemblyMoving(Assembly* a0, Assembly* a1)
 	return (a0->getAssemblyIsMovingState() || a1->getAssemblyIsMovingState());
 }
 
+Sim::EdgeState SleepStage::computeContactState(bool assembliesMoving, bool inContact, bool canCollide, bool wasTouching)
+{
+	if (assembliesMoving) {
+		if (inContact && canCollide) {
+			return Sim::CONTACTING;
+		}
+		else {
+			return Sim::STEPPING;
+		}
+	}
+	else {
+		if (wasTouching && inContact && canCollide) {
+			return Sim::CONTACTING_SLEEPING;
+		}
+		else {
+			return Sim::SLEEPING;
+		}
+	}
+}
+
 // STUB: PLAYER 0x008e9170
 // STUB: STUDIO 0x00a073a0
 void SleepStage::stepContacts(ContactList& contacts)
 {
-	STUB(0x7d00001b);
+#line 302
+	RBXASSERT(toSleeping.empty());
+	RBXASSERT(toStepping.empty());
+	RBXASSERT(toContacting.empty());
+	RBXASSERT(toContactingSleeping.empty());
+
+	int initialSize = contacts.size();
+
+	for (int i = 0; i < contacts.size(); ++i)
+	{
+		Contact* c = contacts[i];
+		Primitive* p0 = c->getPrimitive(0);
+		Primitive* p1 = c->getPrimitive(1);
+
+#line 317
+		RBXASSERT(initialSize == contacts.size());
+		RBXASSERT(!throttling || !canThrottle(c));
+		RBXASSERT(c->inOrDownstreamOfStage(this));
+		RBXASSERT(p0);
+		RBXASSERT(p1);
+		RBXASSERT(p0->getAssembly());
+		RBXASSERT(p1->getAssembly());
+
+		bool assembliesMoving = atLeastOneAssemblyMoving(Assembly::getPrimitiveAssemblyFast(p0), Assembly::getPrimitiveAssembly(p1));
+		bool inContact = c->step(longStepId);
+		bool canCollide = p0->getCanCollide() && p1->getCanCollide();
+		bool wasTouching = c->getEdgeState() == Sim::CONTACTING;
+		Sim::EdgeState newState = computeContactState(assembliesMoving, inContact, canCollide, wasTouching);
+
+#line 337
+		RBXASSERT(c->getEdgeState() != Sim::UNDEFINED);
+
+		if (newState != c->getEdgeState())
+		{
+			switch (newState)
+			{
+			case Sim::STEPPING:				toStepping.push_back(c);			break;
+			case Sim::SLEEPING:				toSleeping.push_back(c);			break;
+			case Sim::CONTACTING:			toContacting.push_back(c);			break;
+			case Sim::CONTACTING_SLEEPING:	toContactingSleeping.push_back(c);	break;
+			default:						break;
+			}
+		}
+	}
+
+	changeContactState(toSleeping, Sim::SLEEPING);
+	changeContactState(toStepping, Sim::STEPPING);
+	changeContactState(toContacting, Sim::CONTACTING);
+	changeContactState(toContactingSleeping, Sim::CONTACTING_SLEEPING);
+
+	toSleeping.resize(0);
+	toStepping.resize(0);
+	toContacting.resize(0);
+	toContactingSleeping.resize(0);
 }
 
 // STUB: PLAYER 0x008e8620
@@ -1302,25 +1457,6 @@ wasStepping (!touching)
 */
 
 
-Sim::EdgeState SleepStage::computeContactState(bool assembliesMoving, bool inContact, bool canCollide, bool wasTouching)
-{
-	if (assembliesMoving) {
-		if (inContact && canCollide) {
-			return Sim::CONTACTING;
-		}
-		else {
-			return Sim::STEPPING;
-		}
-	}
-	else {
-		if (wasTouching && inContact && canCollide) {
-			return Sim::CONTACTING_SLEEPING;
-		}
-		else {
-			return Sim::SLEEPING;
-		}
-	}
-}
 
 bool SleepStage::edgeIsAwake(Edge* e)
 {

@@ -403,3 +403,45 @@ CoordinateFrame Block::getSurfaceCoordInBody( const size_t surfaceId ) const
 
 
 } // namespace
+
+namespace RBX {
+
+// STUB: STUDIO 0x009d0b20
+GeoPairType Block::getBallBlockInfo(int onBorder, const Vector3int16 clip, const Vector3*& offset, NormalId& normalID)
+{
+	if (onBorder == 1)
+	{
+		offset = getPlanePoint(clip, normalID);
+		return BALL_PLANE_PAIR;
+	}
+
+	if (onBorder == 2)
+	{
+		offset = getEdgePoint(clip, normalID);
+		return BALL_EDGE_PAIR;
+	}
+
+	offset = getCornerPoint(clip);
+	return BALL_POINT_PAIR;
+}
+
+// STUB: STUDIO 0x009d0ba0
+GeoPairType Block::getBallInsideInfo(const Vector3& ray, const Vector3*& offset, NormalId& normalID)
+{
+	float min = FLT_MAX;
+
+	if (vertices[0].x - ray.x < min)	{ min = vertices[0].x - ray.x;	normalID = NORM_X; }
+	if (ray.x - vertices[0].x < min)	{ min = ray.x - vertices[0].x;	normalID = NORM_X_NEG; }
+	if (vertices[0].y - ray.y < min)	{ min = vertices[0].y - ray.y;	normalID = NORM_Y; }
+	if (ray.y - vertices[0].y < min)	{ min = ray.y - vertices[0].y;	normalID = NORM_Y_NEG; }
+	if (vertices[0].z - ray.z < min)	{ min = vertices[0].z - ray.z;	normalID = NORM_Z; }
+	if (ray.z - vertices[0].z < min)	{ min = ray.z - vertices[0].z;	normalID = NORM_Z_NEG; }
+
+#line 345
+	RBXASSERT(min != FLT_MAX);
+
+	offset = normalID > NORM_Z ? &vertices[7] : &vertices[0];
+	return BALL_PLANE_PAIR;
+}
+
+} // namespace

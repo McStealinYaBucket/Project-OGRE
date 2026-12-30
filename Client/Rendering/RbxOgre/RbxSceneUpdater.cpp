@@ -1,310 +1,499 @@
+// Ogre::RbxSceneUpdater. computeLighting (STUDIO 0x00545610) is not written yet.
 #include "RbxSceneUpdater.h"
-#include "RbxGraphics.h"
+#include "RbxLightGrid.h"
+#include "RbxLightObject.h"
+#include "RbxParticleEmitter.h"
 
-#include "V8DataModel/Camera.h"
+#include "Util/Object.h"
 #include "V8DataModel/DataModel.h"
-#include "V8DataModel/Lighting.h"
+#include "V8DataModel/Effect.h"
+#include "V8DataModel/ForceField.h"
+#include "V8DataModel/Humanoid.h"
+#include "V8DataModel/Light.h"
 #include "V8DataModel/PartInstance.h"
-#include "V8DataModel/Workspace.h"
+#include "V8DataModel/Accoutrement.h"
+#include "V8DataModel/Tool.h"
+#include "Voxel/CellChangeListener.h"
+#include "FastLog.h"
 
-#include <OgreManualObject.h>
-#include <math.h>
-#include <stdio.h>
+#include <OgreSceneManager.h>
+
+#include <algorithm>
+
+LOGGROUP(GfxClusters)
+#ifdef OGRE_TARGET_STUDIO
+FASTFLAG(VoxelGridInsideMegaCluster)
+#endif
+
+namespace FFlag
+{
+	extern bool RenderNewMegaCluster;
+}
+
+namespace RBX
+{
+	// Stand-ins for classes not written yet.
+	class MegaCluster : public GfxPart
+	{
+	public:
+		MegaCluster(Ogre::SceneManager* sceneManager, const boost::shared_ptr<PartInstance>& part);	// STUDIO 0x0057df70
+		char m_unk0x00[0x84 - sizeof(GfxPart)];
+	};
+
+	RbxParticleEmitter* createParticleEmitter_unk0x005429b0(Ogre::SceneManager* sceneManager);
+	GfxPart* createMegaClusterLegacy_unk0x00543180(Ogre::SceneManager* sceneManager, const boost::shared_ptr<PartInstance>& part);
+}
 
 namespace Ogre
 {
-	enum Shape { SHAPE_BLOCK, SHAPE_BALL, SHAPE_CYLINDER, SHAPE_WEDGE, SHAPE_COUNT };
-	static const char* const kShapeMesh[SHAPE_COUNT] = { "rbxBlock", "rbxBall", "rbxCylinder", "rbxWedge" };
-	static const float kPi = 3.14159265f;
-
-	static int shapeFromPart(RBX::PartInstance* part)
+	// The view's VisualEngine is still the interim one, so its 2013 members are read by offset.
+	static inline SceneManager* sceneManagerAt0x1c(VisualEngine* ve)
 	{
-		switch (part->getPartType())
-		{
-		case RBX::BALL_PART:		return SHAPE_BALL;
-		case RBX::CYLINDER_PART:	return SHAPE_CYLINDER;
-		case RBX::WEDGE_PART:		return SHAPE_WEDGE;
-		default:					return SHAPE_BLOCK;
-		}
+		return *reinterpret_cast<SceneManager**>(reinterpret_cast<char*>(ve) + 0x1c);
+	}
+	static inline RBX::LightGrid* lightGridAt0x70(VisualEngine* ve)
+	{
+		return *reinterpret_cast<RBX::LightGrid**>(reinterpret_cast<char*>(ve) + 0x70);
+	}
+	template<class T> static inline T* memberAt(VisualEngine* ve, int offset)
+	{
+		return *reinterpret_cast<T**>(reinterpret_cast<char*>(ve) + offset);
 	}
 
-	static void quad(ManualObject* o, unsigned int& base, const Vector3& a, const Vector3& b, const Vector3& c, const Vector3& d)
+	// STUB: STUDIO 0x00546630
+	RBX::Humanoid* getHumanoid(const RBX::PartInstance* part)
 	{
-		Vector3 normal = (b - a).crossProduct(c - a);
-		normal.normalise();
-		const Vector3 corners[4] = { a, b, c, d };
-		for (int i = 0; i < 4; ++i)
-		{
-			o->position(corners[i]);
-			o->normal(normal);
-		}
-		o->quad(base, base + 1, base + 2, base + 3);
-		base += 4;
+		RBX::Instance* parent = const_cast<RBX::Instance*>(part->getParent());
+		if (part->getCookie() & 2)
+			return RBX::Humanoid::modelIsCharacter(parent);
+
+		if (RBX::Instance::fastDynamicCast<RBX::Accoutrement>(parent) || RBX::Instance::fastDynamicCast<RBX::Tool>(parent))
+			return RBX::Humanoid::modelIsCharacter(parent->getParent());
+
+		return NULL;
 	}
 
-	static void triangle(ManualObject* o, unsigned int& base, const Vector3& a, const Vector3& b, const Vector3& c)
+	// STUB: STUDIO 0x005471f0
+	RbxSceneUpdater::RbxSceneUpdater(boost::shared_ptr<RBX::DataModel> dataModel, VisualEngine* visualEngine)
+		: RBX::SceneUpdater(dataModel, memberAt<RBX::CRenderSettings>(visualEngine, 0x74),
+			memberAt<RBX::FrameRateManager>(visualEngine, 0x8c), memberAt<RBX::RenderStats>(visualEngine, 0x90))
+		, mVisualEngine(visualEngine)
+		, m_unk0x1ec(15)
+		, mOccupancyUpdates(0)
+		, m_unk0x208(0)
+		, m_unk0x20c(0)
+		, mLightingActive(false)
 	{
-		Vector3 normal = (b - a).crossProduct(c - a);
-		normal.normalise();
-		const Vector3 corners[3] = { a, b, c };
-		for (int i = 0; i < 3; ++i)
-		{
-			o->position(corners[i]);
-			o->normal(normal);
-		}
-		o->triangle(base, base + 1, base + 2);
-		base += 3;
+		mSeenFastClusters.reserve(FAST_CLUSTER_PRIORITY_INVALIDATE_BUDGET);
 	}
 
-	// One stud a side, centred. The node scales it to the part.
-	static void buildShape(ManualObject* o, int shape)
-	{
-		const float h = 0.5f;
-		unsigned int base = 0;
-		switch (shape)
-		{
-		case SHAPE_BLOCK:
-			quad(o, base, Vector3(h, -h, h), Vector3(h, -h, -h), Vector3(h, h, -h), Vector3(h, h, h));
-			quad(o, base, Vector3(-h, -h, -h), Vector3(-h, -h, h), Vector3(-h, h, h), Vector3(-h, h, -h));
-			quad(o, base, Vector3(-h, h, h), Vector3(h, h, h), Vector3(h, h, -h), Vector3(-h, h, -h));
-			quad(o, base, Vector3(-h, -h, -h), Vector3(h, -h, -h), Vector3(h, -h, h), Vector3(-h, -h, h));
-			quad(o, base, Vector3(-h, -h, h), Vector3(h, -h, h), Vector3(h, h, h), Vector3(-h, h, h));
-			quad(o, base, Vector3(h, -h, -h), Vector3(-h, -h, -h), Vector3(-h, h, -h), Vector3(h, h, -h));
-			break;
-		case SHAPE_WEDGE:	// slopes up from the front (-Z) to the back
-			quad(o, base, Vector3(-h, -h, -h), Vector3(h, -h, -h), Vector3(h, -h, h), Vector3(-h, -h, h));
-			quad(o, base, Vector3(-h, -h, h), Vector3(h, -h, h), Vector3(h, h, h), Vector3(-h, h, h));
-			quad(o, base, Vector3(h, -h, -h), Vector3(-h, -h, -h), Vector3(-h, h, h), Vector3(h, h, h));
-			triangle(o, base, Vector3(h, -h, h), Vector3(h, -h, -h), Vector3(h, h, h));
-			triangle(o, base, Vector3(-h, -h, -h), Vector3(-h, -h, h), Vector3(-h, h, h));
-			break;
-		case SHAPE_BALL:
-			{
-				const int rings = 12, segments = 24;
-				for (int r = 0; r <= rings; ++r)
-					for (int s = 0; s <= segments; ++s)
-					{
-						const float v = kPi * r / rings, u = 2 * kPi * s / segments;
-						const Vector3 n(sinf(v) * cosf(u), cosf(v), sinf(v) * sinf(u));
-						o->position(n * h);
-						o->normal(n);
-					}
-				for (int r = 0; r < rings; ++r)
-					for (int s = 0; s < segments; ++s)
-					{
-						const unsigned int i = r * (segments + 1) + s, j = i + segments + 1;
-						o->triangle(i, i + 1, j);
-						o->triangle(i + 1, j + 1, j);
-					}
-			}
-			break;
-		case SHAPE_CYLINDER:	// along X
-			{
-				const int segments = 24;
-				for (int s = 0; s < segments; ++s)
-				{
-					const float a = 2 * kPi * s / segments, b = 2 * kPi * (s + 1) / segments;
-					const Vector3 na(0, cosf(a), sinf(a)), nb(0, cosf(b), sinf(b)), x(h, 0, 0);
-					const Vector3 corners[4] = { na * h - x, nb * h - x, nb * h + x, na * h + x };
-					const Vector3 normals[4] = { na, nb, nb, na };
-					for (int i = 0; i < 4; ++i)
-					{
-						o->position(corners[i]);
-						o->normal(normals[i]);
-					}
-					o->quad(base, base + 1, base + 2, base + 3);
-					base += 4;
-					triangle(o, base, x, na * h + x, nb * h + x);
-					triangle(o, base, -x, nb * h - x, na * h - x);
-				}
-			}
-			break;
-		}
-	}
-
-	static void createShapeMeshes(SceneManager* sceneManager)
-	{
-		if (MeshManager::getSingleton().resourceExists(kShapeMesh[0]))
-			return;
-		for (int shape = 0; shape < SHAPE_COUNT; ++shape)
-		{
-			ManualObject* o = sceneManager->createManualObject(String(kShapeMesh[shape]) + "Source");
-			o->begin("BaseWhite", RenderOperation::OT_TRIANGLE_LIST);
-			buildShape(o, shape);
-			o->end();
-			o->convertToMesh(kShapeMesh[shape]);
-			sceneManager->destroyManualObject(o);
-		}
-	}
-
-	static String materialForColor(unsigned int rgba)
-	{
-		char name[24];
-		_snprintf(name, sizeof(name), "rbxPart%08x", rgba);
-		if (!MaterialManager::getSingleton().resourceExists(name))
-		{
-			const ColourValue color(((rgba >> 24) & 0xff) / 255.0f, ((rgba >> 16) & 0xff) / 255.0f, ((rgba >> 8) & 0xff) / 255.0f, (rgba & 0xff) / 255.0f);
-			MaterialPtr material = MaterialManager::getSingleton().create(name, ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
-			material->setAmbient(color);
-			material->setDiffuse(color);
-			if (color.a < 1.0f)
-			{
-				material->setSceneBlending(SBT_TRANSPARENT_ALPHA);
-				material->setDepthWriteEnabled(false);
-			}
-		}
-		return name;
-	}
-
-	static unsigned int toByte(float value)
-	{
-		return static_cast<unsigned int>(std::min(std::max(value, 0.0f), 1.0f) * 255.0f + 0.5f);
-	}
-
-	static Quaternion toOgre(const G3D::Matrix3& m)
-	{
-		return Quaternion(Matrix3(m[0][0], m[0][1], m[0][2], m[1][0], m[1][1], m[1][2], m[2][0], m[2][1], m[2][2]));
-	}
-
-	RbxSceneUpdater::RbxSceneUpdater(VisualEngine* visualEngine, RBX::DataModel* dataModel)
-		: mVisualEngine(visualEngine)
-		, mDataModel(dataModel)
-		, mSceneManager(visualEngine->getSceneManager())
-		, mSun(NULL)
-		, mFrame(0)
-		, mEntityCount(0)
-	{
-		createShapeMeshes(mSceneManager);
-		mSun = mSceneManager->createLight("rbxlight0");
-		mSun->setType(Light::LT_DIRECTIONAL);
-	}
-
+	// STUB: STUDIO 0x00547360
 	RbxSceneUpdater::~RbxSceneUpdater()
 	{
-		for (PartMap::iterator it = mParts.begin(); it != mParts.end(); ++it)
-			destroyEntity(it->second);
-		mSceneManager->destroyLight(mSun);
 	}
 
-	void RbxSceneUpdater::update()
+	// STUB: STUDIO 0x00547470
+	void RbxSceneUpdater::bind()
 	{
-		if (!mDataModel || !mDataModel->getWorkspace())
-			return;
+		RBX::SceneUpdater::bind();
+		mSpatialGrid.reset(new RBX::SpatialGrid<RBX::FastCluster>(G3D::Vector3(128.f, 64.f, 128.f), 1.5f));
+	}
 
-		++mFrame;
-		updateCamera();
-		updateLighting();
-		visit(mDataModel->getWorkspace());
+	// STUB: STUDIO 0x00547520
+	void RbxSceneUpdater::unbind()
+	{
+		RBX::SceneUpdater::unbind();
 
-		for (PartMap::iterator it = mParts.begin(); it != mParts.end();)
+		for (HumanoidClusterMap::iterator it = mHumanoidClusters.begin(); it != mHumanoidClusters.end(); ++it)
+			delete it->second;
+		mHumanoidClusters.clear();
+		mSpatialGrid.reset();
+	}
+
+	// STUB: STUDIO 0x00543540
+	void RbxSceneUpdater::addMegaCluster(const boost::shared_ptr<RBX::PartInstance>& part)
+	{
+		RBX::GfxPart* gfxPart;
+#ifdef OGRE_TARGET_STUDIO
+		if (FFlag::RenderNewMegaCluster && FFlag::VoxelGridInsideMegaCluster)
+			gfxPart = new RBX::MegaCluster(sceneManagerAt0x1c(mVisualEngine), part);
+		else
+#endif
+			gfxPart = RBX::createMegaClusterLegacy_unk0x00543180(sceneManagerAt0x1c(mVisualEngine), part);
+
+		queueFullInvalidateMegaCluster(gfxPart);
+	}
+
+	// STUB: STUDIO 0x005436d0
+	void RbxSceneUpdater::terrainCellChanged(const RBX::Voxel::CellChangeInfo& info)
+	{
+		// The centre of the 4 stud cell; terrain cells start 1024 cells-of-one-stud below the origin in x and z.
+		const G3D::Vector3 corner(
+			(float)(info.position.x * 4 - 1024),
+			(float)(info.position.y * 4),
+			(float)(info.position.z * 4 - 1024));
+		const G3D::Vector3 position = corner + G3D::Vector3(2.f, 2.f, 2.f);
+
+		RBX::LightGrid* lightGrid = lightGridAt0x70(mVisualEngine);
+		if (lightGrid && mLightingActive)
+			lightGrid->invalidatePoint(position, 0xda);
+	}
+
+	// STUB: STUDIO 0x00547020
+	void RbxSceneUpdater::addFastPart(const boost::shared_ptr<RBX::PartInstance>& part, bool isFW, bool priority)
+	{
+		if (RBX::Humanoid* humanoid = getHumanoid(part.get()))
 		{
-			if (it->second.frame != mFrame)
+			RBX::FastCluster*& cluster = mHumanoidClusters[humanoid];
+			if (!cluster)
+				cluster = OGRE_NEW RBX::FastCluster(sceneManagerAt0x1c(mVisualEngine), humanoid, NULL,
+					RBX::SpatialGridIndex(), false);
+
+			cluster->addPart(part);
+			cluster->invalidateEntity();
+		}
+		else
+		{
+			const RBX::SpatialGridIndex index = mSpatialGrid->getIndexUnsafe(part.get(), isFW ? 2 : 0);
+
+			RBX::FastCluster*& cluster = mSpatialGrid->requestCluster(index);
+			if (!cluster)
+				cluster = OGRE_NEW RBX::FastCluster(sceneManagerAt0x1c(mVisualEngine), NULL, mSpatialGrid.get(),
+					index, isFW);
+
+			cluster->addPart(part);
+			if (priority)
+				cluster->priorityInvalidateEntity();
+			else
+				cluster->invalidateEntity();
+		}
+	}
+
+	// STUB: STUDIO 0x005466a0
+	void RbxSceneUpdater::createAttachement(const boost::shared_ptr<RBX::Instance>& instance)
+	{
+		SceneManager* sceneManager = sceneManagerAt0x1c(mVisualEngine);
+
+		RBX::PartInstance* part;
+		if (RBX::Instance::fastDynamicCast<RBX::ForceField>(instance.get()))
+		{
+			// A force field on a character surrounds its torso.
+			part = RBX::Instance::fastDynamicCast<RBX::PartInstance>(
+				instance->getParent()->findFirstChildByName2("Torso", false).get());
+		}
+		else
+		{
+			part = RBX::Instance::fastDynamicCast<RBX::PartInstance>(instance->getParent());
+		}
+
+		if (dynamic_cast<RBX::Effect*>(instance.get()))
+		{
+			boost::shared_ptr<RBX::PartInstance> partPtr = shared_from(part);
+
+			if (boost::shared_ptr<RBX::Light> light = boost::dynamic_pointer_cast<RBX::Light>(instance))
 			{
-				destroyEntity(it->second);
-				mParts.erase(it++);
+				RBX::LightObject* lightObject = new RBX::LightObject(sceneManager);
+				lightObject->bind(partPtr, light);
+			}
+			else if (part)
+			{
+				RBX::RbxParticleEmitter* emitter = RBX::createParticleEmitter_unk0x005429b0(sceneManager);
+				sceneManager->getRootSceneNode()->attachObject(reinterpret_cast<MovableObject*>(emitter));
+				emitter->bind(partPtr, instance);
+				emitter->invalidateEntity();
+			}
+		}
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// STUB: STUDIO 0x00546930
+	void RbxSceneUpdater::checkFastClusters()
+	{
+		mSeenFastClusters.resize(0);
+
+		if (!mFastClusterChecks.empty() || !mFastClusterChecksFW.empty())
+			FASTLOG3(FLog::GfxClusters, "Fast clusters to check for break: %u, fw: %u",
+				mFastClusterChecks.size(), mFastClusterChecksFW.size(), 0);
+
+		while (!mFastClusterChecks.empty() || !mFastClusterChecksFW.empty())
+		{
+			RBX::FastCluster* gfxcluster;
+			if (!mFastClusterChecksFW.empty())
+			{
+				gfxcluster = static_cast<RBX::FastCluster*>(*mFastClusterChecksFW.begin());
+				RBXASSERT(gfxcluster->isFW());
 			}
 			else
-				++it;
+			{
+				RBXASSERT(!mFastClusterChecks.empty());
+				gfxcluster = static_cast<RBX::FastCluster*>(*mFastClusterChecks.begin());
+			}
+
+			if (mSeenFastClusters.size() >= FAST_CLUSTER_PRIORITY_INVALIDATE_BUDGET)
+				break;
+			// The last of the budget only goes to a cell already seen this frame.
+			if (mSeenFastClusters.size() >= FAST_CLUSTER_PRIORITY_INVALIDATE_BUDGET - 1 &&
+				std::find(mSeenFastClusters.begin(), mSeenFastClusters.end(), gfxcluster->getSpatialIndex()) == mSeenFastClusters.end())
+				break;
+
+			if (gfxcluster->isFW())
+			{
+
+				RBXASSERT(!mFastClusterChecksFW.empty());
+				mFastClusterChecksFW.erase(mFastClusterChecksFW.begin());
+			}
+			else
+			{
+				RBXASSERT(!mFastClusterChecks.empty());
+				mFastClusterChecks.erase(mFastClusterChecks.begin());
+			}
+
+			gfxcluster->checkCluster();
 		}
+		RBXASSERT(mSeenFastClusters.size() <= FAST_CLUSTER_PRIORITY_INVALIDATE_BUDGET);
 	}
 
-	void RbxSceneUpdater::updateCamera()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// STUB: STUDIO 0x00546c90
+	void RbxSceneUpdater::destroyFastCluster(RBX::FastCluster* cluster)
 	{
-		const RBX::Camera* source = mDataModel->getWorkspace()->getConstCamera();
-		if (!source)
-			return;
-
-		const G3D::CoordinateFrame& frame = source->getCameraCoordinateFrame();
-		Camera* camera = mVisualEngine->getCamera();
-		camera->setPosition(frame.translation.x, frame.translation.y, frame.translation.z);
-		camera->setOrientation(toOgre(frame.rotation));
-		camera->setFOVy(Radian(source->getFieldOfView()));
-	}
-
-	void RbxSceneUpdater::updateLighting()
-	{
-		mVisualEngine->getViewport()->setBackgroundColour(ColourValue(0.53f, 0.70f, 0.92f));
-
-		G3D::Vector3 toSun(0.4f, 1.0f, 0.6f);
-		G3D::Color3 ambient(0.5f, 0.5f, 0.5f);
-		if (RBX::Lighting* lighting = RBX::ServiceProvider::find<RBX::Lighting>(mDataModel))
+		if (RBX::Humanoid* humanoid = cluster->getHumanoid())
 		{
-			const G3D::Vector3 direction = lighting->getSkyParameters().lightDirection;
-			if (direction.squaredMagnitude() > 0.01f)
-				toSun = direction.y < 0.0f ? -direction : direction;	// the moon lights the night from the other side
-			ambient = lighting->getGlobalAmbient().max(lighting->getGlobalOutdoorAmbient());
+			std::size_t count = mHumanoidClusters.erase(humanoid);
+
+
+
+
+
+			RBXASSERT(count == 1);
 		}
-
-		mSun->setDirection(-toSun.x, -toSun.y, -toSun.z);
-		mSun->setDiffuseColour(0.7f, 0.7f, 0.7f);
-		mSun->setSpecularColour(ColourValue::Black);
-		mSceneManager->setAmbientLight(ColourValue(ambient.r, ambient.g, ambient.b));
-	}
-
-	void RbxSceneUpdater::visit(RBX::Instance* instance)
-	{
-		for (size_t i = 0; i < instance->numChildren(); ++i)
+		else
 		{
-			RBX::Instance* child = instance->getChild(i);
-			if (RBX::PartInstance* part = RBX::Instance::fastDynamicCast<RBX::PartInstance>(child))
-				updatePart(part);
-			visit(child);
-		}
-	}
-
-	void RbxSceneUpdater::updatePart(RBX::PartInstance* part)
-	{
-		const float alpha = part->alpha();
-		if (alpha <= 0.0f || part->getPartType() == RBX::MEGACLUSTER_PART)
-			return;		// not marked as seen, so an entity it had goes
-
-		PartMap::iterator it = mParts.find(part);
-		if (it == mParts.end())
-		{
-			PartEntry fresh = { NULL, NULL, -1, 0, 0 };
-			it = mParts.insert(std::make_pair(part, fresh)).first;
-		}
-		PartEntry& entry = it->second;
-		entry.frame = mFrame;
-
-		const int shape = shapeFromPart(part);
-		if (entry.shape != shape)
-			createEntity(entry, shape);
-
-		const G3D::Color3 color = part->getColor3();
-		const unsigned int rgba = (toByte(color.r) << 24) | (toByte(color.g) << 16) | (toByte(color.b) << 8) | toByte(alpha);
-		if (entry.color != rgba)
-		{
-			entry.color = rgba;
-			entry.entity->setMaterialName(materialForColor(rgba), ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
+			std::size_t count = mSpatialGrid->removeCluster(cluster->getSpatialIndex());
+			RBXASSERT(count == 1);
 		}
 
-		const G3D::CoordinateFrame frame = part->calcRenderingCoordinateFrame();
-		const G3D::Vector3 size = part->getPartSizeXml();
-		entry.node->setPosition(frame.translation.x, frame.translation.y, frame.translation.z);
-		entry.node->setOrientation(toOgre(frame.rotation));
-		entry.node->setScale(size.x, size.y, size.z);
-	}
-
-	void RbxSceneUpdater::createEntity(PartEntry& entry, int shape)
-	{
-		destroyEntity(entry);
-		entry.entity = mSceneManager->createEntity("rbxPart" + StringConverter::toString(++mEntityCount), kShapeMesh[shape]);
-		entry.node = mSceneManager->getRootSceneNode()->createChildSceneNode();
-		entry.node->attachObject(entry.entity);
-		entry.shape = shape;
-		entry.color = 0;
-	}
-
-	void RbxSceneUpdater::destroyEntity(PartEntry& entry)
-	{
-		if (!entry.node)
-			return;
-		entry.node->detachAllObjects();
-		mSceneManager->destroyEntity(entry.entity);
-		mSceneManager->destroySceneNode(entry.node);
-		entry.node = NULL;
-		entry.entity = NULL;
-		entry.shape = -1;
+		delete cluster;
 	}
 }

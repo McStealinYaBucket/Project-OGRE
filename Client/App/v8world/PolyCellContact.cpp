@@ -520,8 +520,22 @@ void CellFaceFacePair::vertexInside(Primitive* pFace,
 // STUB: STUDIO 0x00a29e50
 FaceEdgeConnector* CellFaceFacePair::newFaceEdgeConnector(size_t mainFaceEdgeId, const Vertex* v0, const Vertex* v1)
 {
-	STUB(0x7d000004);
-	return 0;
+	const POLY::Edge* edge = POLY::Vertex::recoverEdge(v0, v1);
+
+	FaceEdgeConnector* answer = new FaceEdgeConnector(
+		primitive[0]->getBody(),
+		primitive[1]->getBody(),
+		contactParams,
+		mainFace->plane(),
+		mainFace->getSidePlane(mainFaceEdgeId),
+		mainFace->getEdge(mainFaceEdgeId)->computeLine(),
+		edge->computeLine(),
+		mainFaceEdgeId,
+		edge->getId());
+
+#line 562
+	RBXASSERT(!Math::isNanInf(answer->computeOverlap()));
+	return answer;
 }	
 
 ///////////////////////////////////////////////////////////////////////////////////////////

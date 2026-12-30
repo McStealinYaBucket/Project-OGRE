@@ -18,20 +18,17 @@ LOGGROUP(Asserts)
 #include <boost/filesystem.hpp>
 #include "decomp.h"
 namespace RBX {
-//- void TestService::onRemoteResult( std::string text, shared_ptr<Instance> source, int line )
-//- {
-//- STUB(0x7d000075);
-//- }
-
-//- void TestService::onRemoteConditionalResult( bool condition, std::string description, shared_ptr<Instance> source, int line )
-//- {
-//- STUB(0x7d000074);
-//- }
-
-//- void TestService::stillWaiting(int runCount, double timeout)
-//- {
-//- STUB(0x7d000073);
-//- }
+// STUB: PLAYER 0x008120a0
+// STUB: STUDIO 0x00907410
+void TestService::onRemoteResult(std::string text, shared_ptr<Instance> source, int line)
+{
+	if (!m_unk0xe0)
+	{
+#line 127
+		RBXASSERT(numberOfPlayers > 0);
+		onMessage(text, source, line);
+	}
+}
 
 //- void TestService::onTimeout(int runCount, double timeout)
 //- {
