@@ -29,7 +29,12 @@ REFLECTION_END();
 // Class registrar (see Instance.cpp/Service.cpp note).
 namespace RBX {
 RBX_REGISTER_CLASS(RBX::Stats::Item);
+RBX_REGISTER_CLASS(RunningAverageItemInt);
+RBX_REGISTER_CLASS(RunningAverageItemDouble);
 }
+
+const char* const sRunningAverageItemInt = "RunningAverageItemInt";
+const char* const sRunningAverageItemDouble = "RunningAverageItemDouble";
 
 namespace RBX {
 

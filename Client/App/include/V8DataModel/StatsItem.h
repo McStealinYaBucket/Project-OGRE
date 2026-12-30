@@ -26,6 +26,8 @@
 #include <boost/function.hpp>
 #include <string>
 
+class RunningAverageItemDouble;
+
 namespace RBX {
 
 	// 2013 names: RBX::Stats::Item and RBX::Stats::sStatsItem (RTTI
@@ -39,7 +41,6 @@ namespace RBX {
 	}
 	typedef Stats::Item StatsItem;
 
-	class RunningAverageItemDouble;
 
 namespace Stats {
 
@@ -67,7 +68,7 @@ namespace Stats {
 		// createBoundChildItem<double,double> 0x4A3478: same shape for a
 		// RunningAverage-fed child (non-template overload -- MSVC-safe;
 		// binary spells a (T,T0) template).
-		RunningAverageItemDouble* createBoundChildItem(const char* name,
+		::RunningAverageItemDouble* createBoundChildItem(const char* name,
 			const RunningAverage<double, double>& average);
 
 		// update() (PLAYER 0x0073ec00) refreshes the parent Stats::Item; TypedStatsItem<T>
@@ -102,7 +103,7 @@ namespace Stats {
 			return fastDynamicCast<Item>(instance) != NULL;
 		}
 
-	private:
+	protected:
 		double statValue;            // 0x60 (formatValue stores; getValue reads)
 		std::string displayString;   // 0x68 (format* writes; getStringValue2 reads)
 

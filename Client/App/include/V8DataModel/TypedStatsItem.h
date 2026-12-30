@@ -57,19 +57,48 @@ namespace Stats {
 
 } // namespace Stats
 
-	class RunningAverageItemDouble : public StatsItem
+} // namespace RBX
+
+// The global namespace again, as ProfilingItem (2013 RTTI)
+extern const char* const sRunningAverageItemInt;
+extern const char* const sRunningAverageItemDouble;
+
+template<class ValueType>
+class RunningAverageItem : public RBX::Stats::Item
+{
+	const RBX::RunningAverage<ValueType, double>* average;	// 0x88
+public:
+	RunningAverageItem(const RBX::RunningAverage<ValueType, double>* average) : average(average) {}
+
+	// STUB: STUDIO 0x007c8160
+	/*override*/ void update()
 	{
-	public:
-		explicit RunningAverageItemDouble(const RunningAverage<double, double>* average)
-			: average(average)
-		{}
-		double getValue() const
+		const double value = average->value();
+		if (value != statValue)
 		{
-			return average != NULL ? average->value() : 0.0;
+			statValue = value;
+			displayString = RBX::format("%g (%.0f%%CV)", average->value(), 100.0 * average->coefficient_of_variation());
 		}
-	private:
-		const RunningAverage<double, double>* average;
-	};
+	}
+};
+
+class RunningAverageItemInt
+	: public RBX::DescribedNonCreatable<RunningAverageItemInt, RunningAverageItem<int>, sRunningAverageItemInt>
+{
+	typedef RBX::DescribedNonCreatable<RunningAverageItemInt, RunningAverageItem<int>, sRunningAverageItemInt> Super;
+public:
+	RunningAverageItemInt(const RBX::RunningAverage<int, double>* average) : Super(average) {}
+};
+
+class RunningAverageItemDouble
+	: public RBX::DescribedNonCreatable<RunningAverageItemDouble, RunningAverageItem<double>, sRunningAverageItemDouble>
+{
+	typedef RBX::DescribedNonCreatable<RunningAverageItemDouble, RunningAverageItem<double>, sRunningAverageItemDouble> Super;
+public:
+	RunningAverageItemDouble(const RBX::RunningAverage<double, double>* average) : Super(average) {}
+};
+
+namespace RBX {
 
 	// StatsItem::create* template bodies (batch609 uniform shape:
 	// new+shared, setName, setParent(this), return raw
