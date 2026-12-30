@@ -100,7 +100,7 @@ void BackpackItem::setName(const std::string& value)
 	if (!ProfanityFilter::ContainsProfanity(value))
 		Instance::setName(value);	
 }
-// FUNCTION: PLAYER 0x006c8870
+// STUB: PLAYER 0x006c8870
 // STUB: STUDIO 0x007b0ee0
 int BackpackItem::getBinId() const
 {
@@ -180,7 +180,7 @@ void HopperBin::reverseSelectedConnectionShimFunction(shared_ptr<Instance>& inst
 
 
 
-// FUNCTION: PLAYER 0x006cb490
+// STUB: PLAYER 0x006cb490
 // STUB: STUDIO 0x007b3480
 void HopperBin::onAncestorChanged(const AncestorChanged& event)
 {
@@ -369,7 +369,7 @@ void HopperBin::setLegacyCommand(const std::string& text)
 }
 
 
-// STUB: PLAYER 0x006c8f70
+// FUNCTION: PLAYER 0x006c8f70
 // FUNCTION: STUDIO 0x007b12a0
 void HopperBin::setLegacyTextureName(const std::string& value)
 {

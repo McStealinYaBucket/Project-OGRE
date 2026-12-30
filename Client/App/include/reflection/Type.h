@@ -40,7 +40,7 @@ namespace RBX
 			bool operator==(const Type& right) const {
 				RBXASSERT((type==right.type) == (this==&right));
 				return this==&right; }
-			// STUB: PLAYER 0x00876ba0
+			// FUNCTION: PLAYER 0x00876ba0
 			// FUNCTION: STUDIO 0x009278d0
 			bool operator!=(const Type& right) const { RBXASSERT((type!=right.type) == (this!=&right));
 				return this!=&right; }

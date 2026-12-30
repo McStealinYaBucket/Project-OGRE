@@ -15,7 +15,7 @@ Keep in mind that this code reproduces the original release as it was, bugs incl
 <!-- scores -->
 | | Progress | Functions implemented | Accuracy | Exact matches |
 |---|---|---|---|---|
-| Player | **61.94%** | 26,743 of 40,552 (65.95%) | 93.92% | 22,578 (55.7%) |
+| Player | **63.09%** | 27,184 of 40,552 (67.03%) | 94.11% | 22,642 (55.8%) |
 | Studio | **65.91%** | 29,503 of 42,430 (69.53%) | 94.78% | 24,519 (57.8%) |
 <!-- /scores -->
 

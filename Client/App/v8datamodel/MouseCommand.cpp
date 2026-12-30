@@ -45,7 +45,7 @@ Instance* MouseCommand::getTopSelectable3d(PartInstance* part) const
 	}
 	return top;
 }
-// STUB: PLAYER 0x0082d0c0
+// FUNCTION: PLAYER 0x0082d0c0
 // FUNCTION: STUDIO 0x007cab70
 TextureId MouseCommand::getCursorId() const
 {

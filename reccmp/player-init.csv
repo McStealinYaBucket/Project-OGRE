@@ -65,6 +65,7 @@ address,type,size,symbol,name
 00a6a730,,,,??__Efunc_SendNotification@RBX@@YAXXZ
 00a6a810,,,,??__Efunc_globalGuiInset@RBX@@YAXXZ
 00a6b200,,,,??__Efunc_SetCreateFriendRequestUrl@RBX@@YAXXZ
+00a6ba20,,,,??__E?prop_Image@ImageLabel@RBX@@2V?$PropDescriptor@VImageLabel@RBX@@VTextureId@2@@Reflection@2@A@@YAXXZ
 00a6c1b0,,,,??__Eprop_MultiLine@RBX@@YAXXZ
 00a6c3b0,,,,??__Eprop_Font@RBX@@YAXXZ
 00a6c640,,,,??__Eprop_TextXAlignment@RBX@@YAXXZ
@@ -135,7 +136,6 @@ address,type,size,symbol,name
 00a7ee10,,,,??__Efunc_SetProductInfoUrl@RBX@@YAXXZ
 00a7ee50,,,,??__Efunc_SetPlayerOwnsAssetUrl@RBX@@YAXXZ
 00a7f3d0,,,,??__EdescPhysicsEnvironmentalThrottle@RBX@@YAXXZ
-00a8b9f0,library,,,??__Enative_ecat@system@boost@@YAXXZ
 00a8f2a0,,,,??__EpoolReleaseMemoryFuncList@RBX@@YAXXZ
 00a8f2b0,,,,??__EpoolAllocationList@RBX@@YAXXZ
 00a8f2e0,,,,??__E?creatorPrivate@?$FactoryProduct@VHumanoidController@RBX@@VController@2@$E?sHumanoidController@2@3QBDBVInstance@2@@RBX@@0VCreator@12@B@@YAXXZ
@@ -147,10 +147,10 @@ address,type,size,symbol,name
 00a93920,,,,??__F?robloxProductName@DebugSettings@RBX@@2V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@A@@YAXXZ
 00a94620,,,,??__F?emptyString@ProtectedString@RBX@@2V12@B@@YAXXZ
 00a94810,,,,??__F?creatorPrivate@?$FactoryProduct@VToolbar@RBX@@VInstance@2@$E?sToolbar@2@3QBDBV32@@RBX@@0VCreator@12@B@@YAXXZ
+00a95240,,,,??__F?prop_Image@ImageLabel@RBX@@2V?$PropDescriptor@VImageLabel@RBX@@VTextureId@2@@Reflection@2@A@@YAXXZ
 00a96120,,,,??__Fworkspace_RegionEmpty2@RBX@@YAXXZ
 00a97f30,,,,??__F?storage@?$singleton_pool@VWedgeMesh@POLY@RBX@@$0DA@Udefault_user_allocator_malloc_free@boost@@Vmutex@5@$0CA@$0A@@boost@@0V?$aligned_storage@$0CE@$03@2@A@@YAXXZ
 00a97f40,,,,??__F?storage@?$singleton_pool@VBody@RBX@@$0OM@Udefault_user_allocator_malloc_free@boost@@Vmutex@4@$0CA@$0A@@boost@@0V?$aligned_storage@$0CE@$03@2@A@@YAXXZ
-00a980f0,,,,??__Fprop_Color@RBX@@YAXXZ
 00a988c0,,,,??__F?registrar@?$ClassRegistrar@VReplicatedStorage@RBX@@@Reflection@RBX@@2V123@A@@YAXXZ
 00a9bec0,,,,??__F?storage@?$singleton_pool@VBallPolyContact@RBX@@$0NA@Udefault_user_allocator_malloc_free@boost@@Vmutex@4@$0CA@$0A@@boost@@0V?$aligned_storage@$0CE@$03@2@A@@YAXXZ
 00a9e180,,,,??__F?sNULL@IAnimatableJoint@RBX@@2V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@B@@YAXXZ

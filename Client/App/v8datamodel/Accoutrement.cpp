@@ -166,7 +166,7 @@ void Accoutrement::connectAttachmentAdjustedEvent()
 {
 	STUB(0x7d000054);
 }
-// FUNCTION: PLAYER 0x00752be0
+// STUB: PLAYER 0x00752be0
 // STUB: STUDIO 0x00891fc0
 void Accoutrement::rebuildBackendState()
 {
@@ -184,7 +184,7 @@ void Accoutrement::rebuildBackendState()
 	HAS_HANDLE				x	
 	NOTHING
 */
-// FUNCTION: PLAYER 0x00752740
+// STUB: PLAYER 0x00752740
 // STUB: STUDIO 0x00891b20
 Accoutrement::AccoutrementState Accoutrement::computeDesiredState()
 {
@@ -268,7 +268,7 @@ void Accoutrement::downFrom_HasHandle()
 {
 	handleTouched.disconnect();
 }
-// FUNCTION: PLAYER 0x00752100
+// STUB: PLAYER 0x00752100
 // STUB: STUDIO 0x008914e0
 void Accoutrement::upTo_InWorkspace()
 {
@@ -278,7 +278,7 @@ void Accoutrement::upTo_InWorkspace()
 void Accoutrement::downFrom_InWorkspace()
 {
 }
-// FUNCTION: PLAYER 0x00752fa0
+// STUB: PLAYER 0x00752fa0
 // STUB: STUDIO 0x00892380
 void Accoutrement::upTo_InCharacter()
 {
@@ -392,7 +392,7 @@ void Accoutrement::downFrom_Equipped()
 // Character: RightArm, Tool
 // Torso: Shoulder?
 //
-// FUNCTION: PLAYER 0x00752c90
+// STUB: PLAYER 0x00752c90
 // STUB: STUDIO 0x00892070
 void Accoutrement::onEvent_AddedBackend(shared_ptr<Instance> child)
 {
@@ -403,7 +403,7 @@ void Accoutrement::onEvent_AddedBackend(shared_ptr<Instance> child)
 		rebuildBackendState();
 	}
 }
-// FUNCTION: PLAYER 0x00752db0
+// STUB: PLAYER 0x00752db0
 // STUB: STUDIO 0x00892190
 void Accoutrement::onEvent_RemovedBackend(shared_ptr<Instance> child) {
 	if (child.get() != this)	// tool parent changed is handled in ancestor stuff, because this might not be hooked up
@@ -438,7 +438,7 @@ void Accoutrement::onChildRemoved(Instance* child)
 	}
 }
 // This is a backend event
-// FUNCTION: PLAYER 0x00752360
+// STUB: PLAYER 0x00752360
 // STUB: STUDIO 0x00891740
 void Accoutrement::onEvent_HandleTouched(shared_ptr<Instance> other)
 {

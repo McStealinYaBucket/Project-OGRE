@@ -35,7 +35,7 @@ namespace RBX {
 //- STUB(0x7d000082);
 //- }
 
-// STUB: PLAYER 0x00911990
+// FUNCTION: PLAYER 0x00911990
 // FUNCTION: STUDIO 0x0093cd20
 //- void CustomEvent::setPersistedCurrentValue(float newValue)
 //- {
