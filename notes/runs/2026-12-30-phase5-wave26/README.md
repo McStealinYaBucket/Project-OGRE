@@ -20,3 +20,14 @@ Worked file by file against the 2013 objects (`ocmp.py`, relocations masked). Se
 ## Tools (in tools/recon)
 - `ocmp.py`: compiles one file and scores its marked functions in seconds. `odis.py`, `vt.py`, `pair.py`, `todo.py`: disassembly with names, vftables,
   the twin address, what is unwritten in a range. `fnrep.py` swaps bodies and keeps line numbers. `layout.sh` prints a class layout.
+
+## Physics start
+- `DataModel::updatePhysicsInstructions(GameMode)` (STUDIO 0x0075e2d0) sets the spatial filter's mode and duty percent, and says whether to step.
+  The filter starts in mode 1 (nothing simulates), and nothing of ours changed it. Written in `DataModel.cpp` with `getGameMode` (0x006f7380).
+- `AssemblyHistory` samples the assembly's position every eighth call; it can sleep after 15 quiet samples (0x00a23700, 0x00a22e20).
+- Still missing: `PhysicsInstructions::setThrottles`, the client's RakNet address and its region.
+
+## State when pushed
+- Every engine file compiled for STUDIO on its own. No full link, no linked score, no PLAYER build and no run test yet, so the README and the progress
+  images still show the previous scores. Per-file figures quoted in these notes are not linked scores.
+- `s_runCoreScripts` is on again and untested. If Studio crashes at start, set it to false in `DataModel.cpp`.
