@@ -42,7 +42,7 @@ void DebuggerBreakpoint::verifySetParent(const Instance* newParent) const
 	if (newParent && !Instance::fastDynamicCast<ScriptDebugger>(newParent))
 		throw std::runtime_error("DebuggerBreakpoint must be a child of ScriptDebugger");
 }
-// STUB: STUDIO 0x00404490
+// FUNCTION: STUDIO 0x00404490
 int DebuggerBreakpoint::getLine() const
 {
 	return line;

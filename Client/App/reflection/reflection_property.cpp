@@ -43,8 +43,8 @@ std::vector< const EnumDescriptor* >::const_iterator EnumDescriptor::enumsBegin(
 std::vector< const EnumDescriptor* >::const_iterator EnumDescriptor::enumsEnd() { return allEnums().end(); }
 int EnumDescriptor::count = 0;
 // mac: 0x15CBB8: per-enum type_info into Type; append, then the name and type lookups. Asserts on 2013 lines 61, 91, 92.
-// FUNCTION: PLAYER 0x006fa1a0
-// FUNCTION: STUDIO 0x006dcae0
+// STUB: PLAYER 0x006fa1a0
+// STUB: STUDIO 0x006dcae0
 EnumDescriptor::EnumDescriptor(const char* typeName, const std::type_info& info)
 	:Type(typeName, "token", info, false, false)
 	,enumCount(0)

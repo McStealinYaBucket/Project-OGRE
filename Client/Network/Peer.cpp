@@ -195,8 +195,8 @@ public:
 
 
 
-// FUNCTION: PLAYER 0x005ba1d0
-// FUNCTION: STUDIO 0x0064be30
+// STUB: PLAYER 0x005ba1d0
+// STUB: STUDIO 0x0064be30
 void Peer::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
 {
 	Stats::StatsService* stats = ServiceProvider::find<Stats::StatsService>(oldProvider);

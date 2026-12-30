@@ -343,7 +343,7 @@ void HopperBin::disable()
 }
 
 // STUB: PLAYER 0x006cb040
-// STUB: STUDIO 0x007b3040
+// FUNCTION: STUDIO 0x007b3040
 void HopperBin::setBinType(const BinType value)
 {
 	if (value != binType) {

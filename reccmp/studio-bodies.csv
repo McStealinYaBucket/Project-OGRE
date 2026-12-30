@@ -279,7 +279,6 @@ address,type,size,symbol,name
 00936970,,,?onPartAncestryChanged@ManualJointHelper@RBX@@AAEXV?$shared_ptr@VInstance@RBX@@@boost@@0@Z,
 0093b1d0,,,??$findConstFirstChildOfType@VClickDetector@RBX@@@Instance@RBX@@QBEPBVClickDetector@1@XZ,
 0093ba30,,,?stopHover@ClickDetector@RBX@@SAXV?$shared_ptr@VPartInstance@RBX@@@boost@@PAVPlayer@Network@2@@Z,
-00945b40,,,??$getset@P8Flag@RBX@@BE?AVBrickColor@2@XZP812@AEXV32@@Z@?$PropDescriptor@VFlag@RBX@@VBrickColor@2@@Reflection@RBX@@SA?AV?$auto_ptr@VGetSet@?$TypedPropertyDescriptor@VBrickColor@RBX@@@Reflection@RBX@@@std@@P8Flag@2@BE?AVBrickColor@2@XZP852@AEXV62@@Z@Z,
 00945c60,,,?manage@?$functor_manager@V?$bind_t@XV?$mf1@XVFlag@RBX@@V?$shared_ptr@VInstance@RBX@@@boost@@@_mfi@boost@@V?$list2@V?$value@PAVFlag@RBX@@@_bi@boost@@U?$arg@$00@3@@_bi@3@@_bi@boost@@@function@detail@boost@@SAXABTfunction_buffer@234@AAT5234@W4functor_manager_operation_type@234@@Z,
 00946260,,,??$create@VFlagStandService@RBX@@@ServiceProvider@RBX@@SAPAVFlagStandService@1@PBVInstance@1@@Z,
 009467b0,,,?getJoinedStand@Flag@RBX@@QAEPAVFlagStand@2@XZ,

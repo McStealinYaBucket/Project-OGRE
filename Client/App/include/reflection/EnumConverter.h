@@ -256,7 +256,7 @@ template<typename Enum> class EnumRegistrar;
 			}
 
 			// STUB: PLAYER 0x006c8c60
-			// STUB: STUDIO 0x00719270
+			// FUNCTION: STUDIO 0x00719270
 			std::string convertToString(const Enum& value) const
 			{
 				RBXASSERT(value>=0);
@@ -331,7 +331,7 @@ template<typename Enum> class EnumRegistrar;
 				return result;
 			}
 			// STUB: PLAYER 0x00772590
-			// STUB: STUDIO 0x00719380
+			// FUNCTION: STUDIO 0x00719380
 			/*implement*/ bool convertToString(size_t index, std::string& stringValue) const
 			{
 				Enum enumValue;

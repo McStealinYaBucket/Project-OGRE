@@ -152,8 +152,8 @@ void SkateboardController::setSteer(float value)
 		axisChangedSignal("Steer");
 	}
 }
-// FUNCTION: PLAYER 0x00936d10
-// FUNCTION: STUDIO 0x0095f0e0
+// STUB: PLAYER 0x00936d10
+// STUB: STUDIO 0x0095f0e0
 void SkateboardController::setSkateboardPlatform(SkateboardPlatform* value)
 {
 	RBXASSERT(skateboardPlatform.expired());

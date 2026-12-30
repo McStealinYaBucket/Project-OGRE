@@ -58,7 +58,7 @@ namespace RBX {
 		~Selection();
 
 		// FUNCTION: PLAYER 0x0070eb00
-		// FUNCTION: STUDIO 0x00433740
+		// STUB: STUDIO 0x00433740
 		size_t size() const { return selection->size(); }
 
 		shared_ptr<Instance> front() const { return selection->size() > 0 ? selection->front() : shared_ptr<Instance>(); }

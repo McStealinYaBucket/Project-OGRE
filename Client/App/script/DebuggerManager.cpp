@@ -84,13 +84,13 @@ boost::shared_ptr<ScriptDebugger> DebuggerManager::addDebugger(Script* script)
 	return debugger;
 }
 
-// STUB: STUDIO 0x006e5dd0
+// FUNCTION: STUDIO 0x006e5dd0
 bool DebuggerManager::askForbidChild(const Instance* instance) const
 {
 	return Instance::fastDynamicCast<ScriptDebugger>(instance) == NULL;
 }
 
-// STUB: STUDIO 0x006e6090
+// FUNCTION: STUDIO 0x006e6090
 void DebuggerManager::onChildAdded(Instance* child)
 {
 	addScriptDebugger(child);
@@ -144,7 +144,7 @@ void DebuggerManager::enableDebugging()
 	raisePropertyChanged(prop_Enabled);
 }
 
-// STUB: STUDIO 0x004964b0
+// FUNCTION: STUDIO 0x004964b0
 bool DebuggerManager::getEnabled() const
 {
 	return debuggingEnabled;

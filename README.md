@@ -15,13 +15,13 @@ Keep in mind that this code reproduces the original release as it was, bugs incl
 <!-- scores -->
 | | Progress | Functions implemented | Accuracy | Exact matches |
 |---|---|---|---|---|
-| Player | **63.09%** | 27,184 of 40,552 (67.03%) | 94.11% | 22,642 (55.8%) |
-| Studio | **65.91%** | 29,503 of 42,430 (69.53%) | 94.78% | 24,519 (57.8%) |
+| Player | **63.84%** | 27,526 of 40,552 (67.88%) | 94.06% | 22,764 (56.1%) |
+| Studio | **66.54%** | 29,837 of 42,430 (70.32%) | 94.62% | 24,586 (57.9%) |
 <!-- /scores -->
 
 "Implemented" is the share of functions reccmp can pair with our code at any score, "accuracy" is how closely those match, and "progress" is the two combined, as in the images. A match means the same instructions as the original. About a quarter of the matches are third-party code, which is matched in full or nearly: Lua 5.1.4 with Roblox's changes, G3D 8.00 with its zlib and libzip, boost 1.53 and RakNet 4.036.
 
-Studio builds, opens a new place or a place file, and draws it live through the original `OgreMain.dll`. You can select parts in the view or the Explorer, see their properties and move the camera. The build tools (surfaces, paint, anchor, lock and so on) are written but untested. Scripts, plugins, textures, decals and terrain drawing don't work yet. The Player builds but hasn't been tried.
+Studio builds, opens a new place or a place file, and draws it live through the original `OgreMain.dll`. You can select parts in the view or the Explorer, see their properties and move the camera. Painting parts, undo, saving and reopening a place work too. Dragging parts does not yet, and the other build tools are untested. Scripts, plugins, textures, decals and terrain drawing don't work yet. The Player builds but hasn't been tried.
 
 VMProtect code is not counted. The Player was shipped with VMProtect, whose two sections (`.vmp0`, `.vmp1`) hold 6,884 more fragments, mostly the protector's own junk rather than Roblox code; no compiler output can match them, so they are left out of the 40,551 and do not cap the Player's score. Eleven small fragments of ordinary code that jump into those sections are still counted. Studio has no VMProtect sections.
 

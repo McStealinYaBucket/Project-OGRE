@@ -104,8 +104,8 @@ void AdvLuaDragger::mouseDown(shared_ptr<PartInstance> _mousePart,
 	}
 	dragPhase = MOUSE_DOWN;
 }
-// STUB: PLAYER 0x00952090
-// STUB: STUDIO 0x00980320
+// FUNCTION: PLAYER 0x00952090
+// FUNCTION: STUDIO 0x00980320
 void AdvLuaDragger::mouseMove(RbxRay mouseRay)
 {
 	FASTLOG3F(FLog::DragProfile, "AdvLuaDragger - received mouse ray, origin: %fx%fx%f", 
@@ -126,8 +126,8 @@ void AdvLuaDragger::mouseMove(RbxRay mouseRay)
 		doDrag(unitRay);
 	}
 }
-// FUNCTION: PLAYER 0x009515f0
-// FUNCTION: STUDIO 0x0097f880
+// STUB: PLAYER 0x009515f0
+// STUB: STUDIO 0x0097f880
 void AdvLuaDragger::mouseUp()
 {
 	if (dragPhase == DRAGGING) {
@@ -451,8 +451,8 @@ void AdvLuaDragger::toggleRunDraggerJointCreateMode( void )
 
 
 
-// FUNCTION: PLAYER 0x00951990
-// FUNCTION: STUDIO 0x0097fc20
+// STUB: PLAYER 0x00951990
+// STUB: STUDIO 0x0097fc20
 void AdvLuaDragger::alignPartToGrid( void )
 {
 	// only for single part dragging

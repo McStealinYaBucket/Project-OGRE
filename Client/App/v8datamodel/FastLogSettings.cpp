@@ -241,13 +241,13 @@ public:
 		FLog::SetValue(group, channel);
 	}
 
-	// STUB: STUDIO 0x00770300
+	// FUNCTION: STUDIO 0x00770300
 	void print(std::string message)
 	{
 		FASTLOGS(FLog::ScriptPrint, "%s", message);
 	}
 
-	// STUB: STUDIO 0x00770360
+	// FUNCTION: STUDIO 0x00770360
 	void dumpLogs(std::string filename)
 	{
 		FLog::WriteFastLogDump(filename.c_str(), 2000);

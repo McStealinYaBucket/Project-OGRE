@@ -327,19 +327,19 @@ ScriptDebugger::Stack ScriptDebugger::readStack(lua_State* L)
 	return stack;
 }
 
-// STUB: STUDIO 0x006ec5a0
+// FUNCTION: STUDIO 0x006ec5a0
 shared_ptr<const Reflection::ValueMap> ScriptDebugger::getLocals(int stackFrame)
 {
 	return withPausedThread<shared_ptr<const Reflection::ValueMap> >(boost::bind(&ScriptDebugger::readLocals, stackFrame, _1));
 }
 
-// STUB: STUDIO 0x006ec5e0
+// FUNCTION: STUDIO 0x006ec5e0
 shared_ptr<const Reflection::ValueMap> ScriptDebugger::getUpvalues(int stackFrame)
 {
 	return withPausedThread<shared_ptr<const Reflection::ValueMap> >(boost::bind(&ScriptDebugger::readUpvalues, stackFrame, _1));
 }
 
-// STUB: STUDIO 0x006ec620
+// FUNCTION: STUDIO 0x006ec620
 shared_ptr<const Reflection::ValueMap> ScriptDebugger::getGlobals()
 {
 	return withPausedThread<shared_ptr<const Reflection::ValueMap> >(boost::bind(&ScriptDebugger::readGlobals, _1));
@@ -403,7 +403,7 @@ bool ScriptDebugger::askForbidChild(const Instance* instance) const
 	return !Instance::fastDynamicCast<DebuggerWatch>(instance) && !Instance::fastDynamicCast<DebuggerBreakpoint>(instance);
 }
 
-// STUB: STUDIO 0x006e6130
+// FUNCTION: STUDIO 0x006e6130
 void ScriptDebugger::verifySetParent(const Instance* newParent) const
 {
 	if (newParent && !Instance::fastDynamicCast<DebuggerManager>(newParent))
@@ -664,7 +664,7 @@ void ScriptDebugger::debuggerBreak(lua_State* L, lua_Debug* ar)
 }
 
 // STUB: PLAYER 0x0089d250
-// STUB: STUDIO 0x006eb440
+// FUNCTION: STUDIO 0x006eb440
 boost::shared_ptr<RBX::Instance> ScriptDebugger::setBreakpoint_Reflection(int arg1)
 {
 	return setBreakpoint(arg1);
@@ -827,22 +827,22 @@ void ScriptDebugger::setScriptPath(std::string value)
 	STUB(0x6ecca0);
 }
 
-// STUB: PLAYER 0x00890680
-// STUB: STUDIO 0x004964d0
+// FUNCTION: PLAYER 0x00890680
+// FUNCTION: STUDIO 0x004964d0
 bool ScriptDebugger::isDebugging() const
 {
 	return !rootThread.empty();
 }
 
-// STUB: PLAYER 0x008906b0
-// STUB: STUDIO 0x00496500
+// FUNCTION: PLAYER 0x008906b0
+// FUNCTION: STUDIO 0x00496500
 bool ScriptDebugger::isPaused() const
 {
 	return !pausedThread.empty();
 }
 
-// STUB: PLAYER 0x0088fa00
-// STUB: STUDIO 0x00496530
+// FUNCTION: PLAYER 0x0088fa00
+// FUNCTION: STUDIO 0x00496530
 int ScriptDebugger::getCurrentLine() const
 {
 	return currentLine;

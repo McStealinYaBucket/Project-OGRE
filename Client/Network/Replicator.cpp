@@ -362,8 +362,8 @@ void Replicator::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider
 #define OGRE_PLAYER_ASSERT(e) RBXASSERT(e)
 #define OGRE_STUDIO_ASSERT(e)
 #endif
-// FUNCTION: PLAYER 0x005a55a0
-// FUNCTION: STUDIO 0x006497b0
+// STUB: PLAYER 0x005a55a0
+// STUB: STUDIO 0x006497b0
 Replicator::~Replicator()
 {
 	OGRE_PLAYER_ASSERT(replicationContainers.size()==0);
@@ -2737,8 +2737,8 @@ void Replicator::deserializePropertyValue(RakNet::BitStream& inBitstream, Reflec
 
 
 
-// FUNCTION: PLAYER 0x005a4b40
-// FUNCTION: STUDIO 0x00648860
+// STUB: PLAYER 0x005a4b40
+// STUB: STUDIO 0x00648860
 void Replicator::readItem(RakNet::BitStream& inBitstream, Item::ItemType itemType)
 {
 	FASTLOG3(FLog::NetworkReadItem, "readItem %d, bitStream %p, offset %d", (int)itemType, inBitstream.GetData(),
@@ -3432,15 +3432,15 @@ __declspec(noinline) void Replicator::readEventInvocation(RakNet::BitStream& bit
 
 
 
-// FUNCTION: PLAYER 0x00581c10
-// FUNCTION: STUDIO 0x00623bc0
+// STUB: PLAYER 0x00581c10
+// STUB: STUDIO 0x00623bc0
 size_t Replicator::getAdjustedMtuSize() const
 {
 	RBXASSERT(settings().getReplicationMtuAdjust() <= 0);
 	return std::max(0, settings().getReplicationMtuAdjust() + replicatorStats.rakStats.mtuSize);
 }
-// FUNCTION: PLAYER 0x00581ca0
-// FUNCTION: STUDIO 0x00623c50
+// STUB: PLAYER 0x00581ca0
+// STUB: STUDIO 0x00623c50
 size_t Replicator::getPhysicsMtuSize() const {
 	RBXASSERT(settings().getPhysicsMtuAdjust() <= 0);
 	return std::max(0, settings().getPhysicsMtuAdjust() + replicatorStats.rakStats.mtuSize);
@@ -3494,8 +3494,8 @@ void RBX::Network::Replicator::sendDataPing()
 
 
 // Points a reference property at the instance with this id, now or when it arrives.
-// FUNCTION: PLAYER 0x005929f0
-// FUNCTION: STUDIO 0x00638dd0
+// STUB: PLAYER 0x005929f0
+// STUB: STUDIO 0x00638dd0
 void RBX::Network::Replicator::assignRef(Reflection::Property& property, RBX::Guid::Data id)
 {
 	shared_ptr<Instance> referencer = shared_from(static_cast<Instance*>(property.getInstance()));

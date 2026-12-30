@@ -28,7 +28,7 @@ namespace RBX { namespace Scripting {
 static Reflection::BoundFuncDesc<DebuggerWatch, void()> func_CheckExpressionSyntax(&DebuggerWatch::checkExpressionSyntax, "CheckSyntax", Security::None);
 static Reflection::BoundProp<std::string> prop_Expression("Expression", "Data", &DebuggerWatch::expression);
 
-// STUB: STUDIO 0x006e6670
+// FUNCTION: STUDIO 0x006e6670
 void DebuggerWatch::verifySetParent(const Instance* newParent) const
 {
 	if (newParent && !Instance::fastDynamicCast<ScriptDebugger>(newParent))
