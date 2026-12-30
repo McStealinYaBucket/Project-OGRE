@@ -107,7 +107,7 @@ void SurfaceTool::render3dAdorn(Adorn* adorn)
 	}
 }
 
-// FUNCTION: STUDIO 0x009f9150
+// STUB: STUDIO 0x009f9150
 void FlatTool::doAction(Surface* surface)
 {
 	surface->getPartInstance()->destroyImplicitJoints();
@@ -115,7 +115,7 @@ void FlatTool::doAction(Surface* surface)
 	surface->getPartInstance()->join();
 }
 
-// FUNCTION: STUDIO 0x009f9750
+// STUB: STUDIO 0x009f9750
 void GlueTool::doAction(Surface* surface)
 {
 	surface->getPartInstance()->destroyImplicitJoints();
@@ -125,7 +125,7 @@ void GlueTool::doAction(Surface* surface)
 	ServiceProvider::create<Soundscape::SoundService>(workspace)->playStockSound(PING_SOUND);
 }
 
-// FUNCTION: STUDIO 0x009f97a0
+// STUB: STUDIO 0x009f97a0
 void WeldTool::doAction(Surface* surface)
 {
 	surface->getPartInstance()->destroyImplicitJoints();
@@ -135,7 +135,7 @@ void WeldTool::doAction(Surface* surface)
 	ServiceProvider::create<Soundscape::SoundService>(workspace)->playStockSound(PING_SOUND);
 }
 
-// FUNCTION: STUDIO 0x009f97f0
+// STUB: STUDIO 0x009f97f0
 void StudsTool::doAction(Surface* surface)
 {
 	surface->getPartInstance()->destroyImplicitJoints();
@@ -145,7 +145,7 @@ void StudsTool::doAction(Surface* surface)
 	ServiceProvider::create<Soundscape::SoundService>(workspace)->playStockSound(PING_SOUND);
 }
 
-// FUNCTION: STUDIO 0x009f9840
+// STUB: STUDIO 0x009f9840
 void InletTool::doAction(Surface* surface)
 {
 	surface->getPartInstance()->destroyImplicitJoints();
@@ -155,7 +155,7 @@ void InletTool::doAction(Surface* surface)
 	ServiceProvider::create<Soundscape::SoundService>(workspace)->playStockSound(PING_SOUND);
 }
 
-// FUNCTION: STUDIO 0x009f9890
+// STUB: STUDIO 0x009f9890
 void UniversalTool::doAction(Surface* surface)
 {
 	surface->getPartInstance()->destroyImplicitJoints();
@@ -165,7 +165,7 @@ void UniversalTool::doAction(Surface* surface)
 	ServiceProvider::create<Soundscape::SoundService>(workspace)->playStockSound(PING_SOUND);
 }
 
-// FUNCTION: STUDIO 0x009f98e0
+// STUB: STUDIO 0x009f98e0
 void SmoothNoOutlinesTool::doAction(Surface* surface)
 {
 	surface->getPartInstance()->destroyImplicitJoints();
@@ -175,7 +175,7 @@ void SmoothNoOutlinesTool::doAction(Surface* surface)
 	ServiceProvider::create<Soundscape::SoundService>(workspace)->playStockSound(PING_SOUND);
 }
 
-// FUNCTION: STUDIO 0x009f9180
+// STUB: STUDIO 0x009f9180
 void HingeTool::doAction(Surface* surface)
 {
 	surface->getPartInstance()->destroyImplicitJoints();
@@ -186,7 +186,7 @@ void HingeTool::doAction(Surface* surface)
 	surface->getPartInstance()->join();
 }
 
-// FUNCTION: STUDIO 0x009f91d0
+// STUB: STUDIO 0x009f91d0
 void LeftMotorTool::doAction(Surface* surface)
 {
 	surface->getPartInstance()->destroyImplicitJoints();
@@ -197,7 +197,7 @@ void LeftMotorTool::doAction(Surface* surface)
 	surface->getPartInstance()->join();
 }
 
-// FUNCTION: STUDIO 0x009f9220
+// STUB: STUDIO 0x009f9220
 void OscillateMotorTool::doAction(Surface* surface)
 {
 	surface->getPartInstance()->destroyImplicitJoints();

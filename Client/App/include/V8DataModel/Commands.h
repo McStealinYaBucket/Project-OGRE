@@ -67,9 +67,7 @@ namespace RBX {
 	{
 	public:
 		CameraPanLeftCommand(Workspace* workspace) : CameraVerb("CameraPanLeft", workspace) {}
-		/*override*/ bool isChecked() const;						// vtable+0x0c
 		/*override*/ virtual void doIt(IDataState* dataState);	// vtable+0x18
-		virtual shared_ptr<MouseCommand> newMouseCommand();		// vtable+0x1c
 	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
 		bool isEnabled() const;
 	// --- end of 2016 members ---

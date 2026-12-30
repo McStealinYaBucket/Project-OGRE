@@ -112,7 +112,7 @@ namespace RBX {
 
 namespace RBX {
 	// FUNCTION: PLAYER 0x00693d60
-	// FUNCTION: STUDIO 0x00857070
+	// STUB: STUDIO 0x00857070
 	bool GuiService::shouldPreemptCurrentDialog(DialogWrapper* newDialog) const
 	{
 		if (currentDialog == NULL)
@@ -136,7 +136,7 @@ namespace RBX {
 		}
 	}
 	// FUNCTION: PLAYER 0x00693e20
-	// FUNCTION: STUDIO 0x00857130
+	// STUB: STUDIO 0x00857130
 	bool GuiService::getModalDialogStatus() const
 	{
 		if (currentDialog == NULL)
@@ -280,7 +280,7 @@ namespace RBX {
 	}
 
 	// FUNCTION: PLAYER 0x0069b310
-	// FUNCTION: STUDIO 0x0085cfb0
+	// STUB: STUDIO 0x0085cfb0
 	bool GuiService::showWaitingDialog(CenterDialogType type)
 	{
 		RBXASSERT(currentDialog == NULL);

@@ -46,7 +46,7 @@ Instance* MouseCommand::getTopSelectable3d(PartInstance* part) const
 	return top;
 }
 // STUB: PLAYER 0x0082d0c0
-// STUB: STUDIO 0x007cab70
+// FUNCTION: STUDIO 0x007cab70
 TextureId MouseCommand::getCursorId() const
 {
 	std::string asset = "Textures/" + getCursorName() + ".png";

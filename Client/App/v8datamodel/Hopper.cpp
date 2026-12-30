@@ -101,7 +101,7 @@ void BackpackItem::setName(const std::string& value)
 		Instance::setName(value);	
 }
 // FUNCTION: PLAYER 0x006c8870
-// FUNCTION: STUDIO 0x007b0ee0
+// STUB: STUDIO 0x007b0ee0
 int BackpackItem::getBinId() const
 {
 	if (const Instance* parent = getParent()) {
@@ -181,7 +181,7 @@ void HopperBin::reverseSelectedConnectionShimFunction(shared_ptr<Instance>& inst
 
 
 // FUNCTION: PLAYER 0x006cb490
-// FUNCTION: STUDIO 0x007b3480
+// STUB: STUDIO 0x007b3480
 void HopperBin::onAncestorChanged(const AncestorChanged& event)
 {
 	const ServiceProvider* newProvider = ServiceProvider::findServiceProvider(event.newParent);
@@ -370,7 +370,7 @@ void HopperBin::setLegacyCommand(const std::string& text)
 
 
 // STUB: PLAYER 0x006c8f70
-// STUB: STUDIO 0x007b12a0
+// FUNCTION: STUDIO 0x007b12a0
 void HopperBin::setLegacyTextureName(const std::string& value)
 {
 	std::string asset = "Textures/" + value + ".png";

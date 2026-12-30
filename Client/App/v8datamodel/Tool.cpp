@@ -796,7 +796,7 @@ void Tool::deactivate()
 	event_Deactivated.fireAndReplicateEvent(this);
 }
 // STUB: PLAYER 0x006cff50
-// FUNCTION: STUDIO 0x007af1b0
+// STUB: STUDIO 0x007af1b0
 void Tool::onLocalClicked()
 {
 	RBXASSERT(Network::Players::frontendProcessing(this));
@@ -822,7 +822,7 @@ void Tool::onLocalClicked()
 	RBXASSERT(this->getNumToolsInCharacter() < 2);
 }
 // STUB: PLAYER 0x006d0050
-// FUNCTION: STUDIO 0x007af2b0
+// STUB: STUDIO 0x007af2b0
 void Tool::onLocalOtherClicked() {
 	RBXASSERT(Network::Players::frontendProcessing(this));
 
@@ -861,7 +861,7 @@ void cleanUpZeroColumn(Matrix3& r)
 
 
 // STUB: PLAYER 0x006cbea0
-// FUNCTION: STUDIO 0x007aa680
+// STUB: STUDIO 0x007aa680
 void Tool::setGrip(const CoordinateFrame& value)
 {
 	if (value != grip)

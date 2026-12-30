@@ -52,7 +52,7 @@ PartTool::~PartTool()
 	FASTLOG1(FLog::MouseCommandLifetime, "PartTool destroyed: %p", this);
 }
 
-// STUB: STUDIO 0x00851130
+// FUNCTION: STUDIO 0x00851130
 void PartTool::render3dAdorn(Adorn* adorn)
 {
 	if (partInstance)

@@ -167,7 +167,7 @@ void Accoutrement::connectAttachmentAdjustedEvent()
 	STUB(0x7d000054);
 }
 // FUNCTION: PLAYER 0x00752be0
-// FUNCTION: STUDIO 0x00891fc0
+// STUB: STUDIO 0x00891fc0
 void Accoutrement::rebuildBackendState()
 {
 	AccoutrementState desiredState = computeDesiredState();
@@ -185,7 +185,7 @@ void Accoutrement::rebuildBackendState()
 	NOTHING
 */
 // FUNCTION: PLAYER 0x00752740
-// FUNCTION: STUDIO 0x00891b20
+// STUB: STUDIO 0x00891b20
 Accoutrement::AccoutrementState Accoutrement::computeDesiredState()
 {
 	RBXASSERT(Network::Players::backendProcessing(this));
@@ -269,7 +269,7 @@ void Accoutrement::downFrom_HasHandle()
 	handleTouched.disconnect();
 }
 // FUNCTION: PLAYER 0x00752100
-// FUNCTION: STUDIO 0x008914e0
+// STUB: STUDIO 0x008914e0
 void Accoutrement::upTo_InWorkspace()
 {
 	RBXASSERT(ServiceProvider::findServiceProvider(this));
@@ -279,7 +279,7 @@ void Accoutrement::downFrom_InWorkspace()
 {
 }
 // FUNCTION: PLAYER 0x00752fa0
-// FUNCTION: STUDIO 0x00892380
+// STUB: STUDIO 0x00892380
 void Accoutrement::upTo_InCharacter()
 {
 	RBXASSERT(Humanoid::modelIsCharacter(getParent()));
@@ -393,7 +393,7 @@ void Accoutrement::downFrom_Equipped()
 // Torso: Shoulder?
 //
 // FUNCTION: PLAYER 0x00752c90
-// FUNCTION: STUDIO 0x00892070
+// STUB: STUDIO 0x00892070
 void Accoutrement::onEvent_AddedBackend(shared_ptr<Instance> child)
 {
 	if (child.get() != this)	// tool parent changed is handled in ancestor stuff, because this might not be hooked up
@@ -404,7 +404,7 @@ void Accoutrement::onEvent_AddedBackend(shared_ptr<Instance> child)
 	}
 }
 // FUNCTION: PLAYER 0x00752db0
-// FUNCTION: STUDIO 0x00892190
+// STUB: STUDIO 0x00892190
 void Accoutrement::onEvent_RemovedBackend(shared_ptr<Instance> child) {
 	if (child.get() != this)	// tool parent changed is handled in ancestor stuff, because this might not be hooked up
 	{
@@ -439,7 +439,7 @@ void Accoutrement::onChildRemoved(Instance* child)
 }
 // This is a backend event
 // FUNCTION: PLAYER 0x00752360
-// FUNCTION: STUDIO 0x00891740
+// STUB: STUDIO 0x00891740
 void Accoutrement::onEvent_HandleTouched(shared_ptr<Instance> other)
 {
 	RBXASSERT(Network::Players::backendProcessing(this));

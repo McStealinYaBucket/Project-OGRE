@@ -975,7 +975,7 @@ private:
 	}
 	// mac: 0x179B06 (batch725): same guard; in immediate mode on the executing thread the exception unwinds back into execute(), otherwise the write task carries the message to resumeThreadWithException.
 	// FUNCTION: PLAYER 0x0087b2f0
-	// FUNCTION: STUDIO 0x009df970
+	// STUB: STUDIO 0x009df970
 	void onRaiseException(std::string message)
 	{
 		RBXASSERT(!reentrancyCheck);

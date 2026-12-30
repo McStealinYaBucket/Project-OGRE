@@ -14,19 +14,7 @@ template<> const Type& Type::getSingleton<RBX::TextureId>()
 	return Type::getSingleton<RBX::ContentId>();
 }
 
-// STUB: STUDIO 0x007b1b20
-template<> void TypedPropertyDescriptor<RBX::TextureId>::getVariant(const DescribedBase* instance, Variant& value) const
-{
-	value = RBX::ContentId(getset->getValue(instance));
-}
-
-// STUB: STUDIO 0x007b1e70
-template<> void TypedPropertyDescriptor<RBX::TextureId>::setVariant(DescribedBase* instance, const Variant& value) const
-{
-	getset->setValue(instance, value.get<RBX::ContentId>());
-}
-
-// STUB: STUDIO 0x00803570
+// FUNCTION: STUDIO 0x00803570
 template<> int TypedPropertyDescriptor<RBX::TextureId>::getDataSize(const DescribedBase* instance) const
 {
 	return sizeof(RBX::TextureId) + getValue(instance).toString().size();
@@ -60,7 +48,7 @@ template<> void TypedPropertyDescriptor<RBX::TextureId>::readValue(DescribedBase
 	}
 }
 
-// STUB: STUDIO 0x007fb300
+// FUNCTION: STUDIO 0x007fb300
 template<> void TypedPropertyDescriptor<RBX::TextureId>::writeValue(const DescribedBase* instance, XmlElement* element) const
 {
 	element->setValue(static_cast<const RBX::ContentId&>(getValue(instance)));
@@ -69,18 +57,6 @@ template<> void TypedPropertyDescriptor<RBX::TextureId>::writeValue(const Descri
 template<> const Type& Type::getSingleton<RBX::MeshId>()
 {
 	return Type::getSingleton<RBX::ContentId>();
-}
-
-// STUB: STUDIO 0x007ff7b0
-template<> void TypedPropertyDescriptor<RBX::MeshId>::getVariant(const DescribedBase* instance, Variant& value) const
-{
-	value = RBX::ContentId(getset->getValue(instance));
-}
-
-// STUB: STUDIO 0x007ff920
-template<> void TypedPropertyDescriptor<RBX::MeshId>::setVariant(DescribedBase* instance, const Variant& value) const
-{
-	getset->setValue(instance, value.get<RBX::ContentId>());
 }
 
 template<> int TypedPropertyDescriptor<RBX::MeshId>::getDataSize(const DescribedBase* instance) const
@@ -122,18 +98,6 @@ template<> void TypedPropertyDescriptor<RBX::MeshId>::writeValue(const Described
 template<> const Type& Type::getSingleton<RBX::AnimationId>()
 {
 	return Type::getSingleton<RBX::ContentId>();
-}
-
-// STUB: STUDIO 0x007fa710
-template<> void TypedPropertyDescriptor<RBX::AnimationId>::getVariant(const DescribedBase* instance, Variant& value) const
-{
-	value = RBX::ContentId(getset->getValue(instance));
-}
-
-// STUB: STUDIO 0x007fa910
-template<> void TypedPropertyDescriptor<RBX::AnimationId>::setVariant(DescribedBase* instance, const Variant& value) const
-{
-	getset->setValue(instance, value.get<RBX::ContentId>());
 }
 
 template<> int TypedPropertyDescriptor<RBX::AnimationId>::getDataSize(const DescribedBase* instance) const

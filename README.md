@@ -15,13 +15,13 @@ Keep in mind that this code reproduces the original release as it was, bugs incl
 <!-- scores -->
 | | Progress | Functions implemented | Accuracy | Exact matches |
 |---|---|---|---|---|
-| Player | **62.06%** | 26,689 of 40,552 (65.81%) | 94.29% | 22,578 (55.7%) |
-| Studio | **64.92%** | 28,993 of 42,430 (68.33%) | 95.01% | 24,479 (57.7%) |
+| Player | **61.94%** | 26,743 of 40,552 (65.95%) | 93.92% | 22,578 (55.7%) |
+| Studio | **65.91%** | 29,503 of 42,430 (69.53%) | 94.78% | 24,519 (57.8%) |
 <!-- /scores -->
 
 "Implemented" is the share of functions reccmp can pair with our code at any score, "accuracy" is how closely those match, and "progress" is the two combined, as in the images. A match means the same instructions as the original. About a quarter of the matches are third-party code, which is matched in full or nearly: Lua 5.1.4 with Roblox's changes, G3D 8.00 with its zlib and libzip, boost 1.53 and RakNet 4.036.
 
-Studio builds, opens a new place or a place file, and draws it live through the original `OgreMain.dll`. You can select parts in the view or the Explorer, see their properties and move the camera. Scripts, plugins, textures, decals and terrain drawing don't work yet. The Player builds but hasn't been tried.
+Studio builds, opens a new place or a place file, and draws it live through the original `OgreMain.dll`. You can select parts in the view or the Explorer, see their properties and move the camera. The build tools (surfaces, paint, anchor, lock and so on) are written but untested. Scripts, plugins, textures, decals and terrain drawing don't work yet. The Player builds but hasn't been tried.
 
 VMProtect code is not counted. The Player was shipped with VMProtect, whose two sections (`.vmp0`, `.vmp1`) hold 6,884 more fragments, mostly the protector's own junk rather than Roblox code; no compiler output can match them, so they are left out of the 40,551 and do not cap the Player's score. Eleven small fragments of ordinary code that jump into those sections are still counted. Studio has no VMProtect sections.
 

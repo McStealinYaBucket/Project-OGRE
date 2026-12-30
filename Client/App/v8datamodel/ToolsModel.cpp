@@ -66,7 +66,7 @@ struct AnchorVisitor
 	}
 };
 
-// STUB: STUDIO 0x00a4a640
+// FUNCTION: STUDIO 0x00a4a640
 static void setAnchored(shared_ptr<Instance> instance, const bool& anchored)
 {
 	AnchorVisitor visitor;
@@ -97,7 +97,7 @@ void AnchorTool::onMouseHover(const UIEvent& uiEvent)
 		allAnchored = topInstance && !findUnanchoredPart(topInstance.get());
 }
 
-// STUB: STUDIO 0x00a4a8f0
+// FUNCTION: STUDIO 0x00a4a8f0
 shared_ptr<MouseCommand> AnchorTool::onMouseDown(const UIEvent& uiEvent)
 {
 	if (topInstance && !PartInstance::getLocked(topInstance.get()))
