@@ -15,6 +15,27 @@
 #include "decomp.h"
 #include <boost/bind.hpp>
 #include "Network/Player.h"
+
+// More descriptors read from the 2013 initializers
+namespace RBX { namespace Network {
+// Both are protected, and reflection only needs their addresses
+struct ReplicatorMembers : Replicator
+{
+	static void (Replicator::*requestCharacter())() { return &ReplicatorMembers::Replicator::requestCharacter; }
+	static void (Replicator::*setPropSyncExpiration())(double) { return &ReplicatorMembers::Replicator::setPropSyncExpiration; }
+};
+static Reflection::EventDesc<Replicator, void(std::string, bool)> event_Disconnection(&Replicator::disconnectionSignal, "Disconnection", "peer", "lostConnection", Security::LocalUser);
+static Reflection::BoundFuncDesc<Replicator, shared_ptr<Instance>()> func_SendMarker(&Replicator::sendMarker, "SendMarker", Security::LocalUser);
+static Reflection::BoundFuncDesc<Replicator, void()> func_RequestCharacter(ReplicatorMembers::requestCharacter(), "RequestCharacter", Security::LocalUser);
+static Reflection::BoundFuncDesc<Replicator, void()> func_CloseConnection(&Replicator::closeConnection, "CloseConnection", Security::LocalUser);
+static Reflection::BoundFuncDesc<Replicator, shared_ptr<Instance>()> func_GetPlayer(&Replicator::getPlayer, "GetPlayer", Security::None);
+static Reflection::BoundFuncDesc<Replicator, std::string(int)> func_GetRakStatsString(&Replicator::getRakStatsString, "GetRakStatsString", "verbosityLevel", Security::LocalUser);
+static Reflection::BoundFuncDesc<Replicator, void()> func_DisableProcessPackets(&Replicator::disableProcessPackets, "DisableProcessPackets", Security::LocalUser);
+static Reflection::BoundFuncDesc<Replicator, void()> func_EnableProcessPackets(&Replicator::enableProcessPackets, "EnableProcessPackets", Security::LocalUser);
+static Reflection::BoundFuncDesc<Replicator, void(double)> func_SetPropSyncExpiration(ReplicatorMembers::setPropSyncExpiration(), "SetPropSyncExpiration", "seconds", Security::LocalUser);
+static Reflection::PropDescriptor<Replicator, int> prop_Port("Port", "Data", &Replicator::getPort, NULL, Reflection::PropertyDescriptor::UI, Security::LocalUser);
+static Reflection::PropDescriptor<Replicator, std::string> prop_MachineAddress("MachineAddress", "Data", &Replicator::getIpAddress, NULL, Reflection::PropertyDescriptor::UI, Security::LocalUser);
+}}
 LOGGROUP(Network)
 
 namespace RBX {

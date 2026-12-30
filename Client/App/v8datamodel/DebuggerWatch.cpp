@@ -3,7 +3,7 @@
 #include "stdafx.h"
 
 #include "V8DataModel/DebuggerWatch.h"
-
+#include "V8DataModel/ScriptDebugger.h"
 namespace RBX { namespace Scripting {
 	const char* const sDebuggerWatch = "DebuggerWatch";
 } }
@@ -26,12 +26,26 @@ namespace RBX {
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX { namespace Scripting {
 static Reflection::BoundFuncDesc<DebuggerWatch, void()> func_CheckExpressionSyntax(&DebuggerWatch::checkExpressionSyntax, "CheckSyntax", Security::None);
+static Reflection::BoundProp<std::string> prop_Expression("Expression", "Data", &DebuggerWatch::expression);
 
+// STUB: STUDIO 0x006e6670
+void DebuggerWatch::verifySetParent(const Instance* newParent) const
+{
+	if (newParent && !Instance::fastDynamicCast<ScriptDebugger>(newParent))
+		throw std::runtime_error("DebuggerWatch must be a child of ScriptDebugger");
+}
 // STUB: PLAYER 0x00892070
 // STUB: STUDIO 0x006df780
 void DebuggerWatch::checkExpressionSyntax()
 {
-	STUB(0x6df780);
+	lua_State* L = luaL_newstate();
+	if (luaL_loadstring(L, ("return " + expression).c_str()) != 0)
+	{
+		const std::string message = Lua::safe_lua_tostring(L, -1);
+		lua_close(L);
+		throw std::runtime_error(message);
+	}
+	lua_close(L);
 }
 }}
 

@@ -25,6 +25,12 @@
 #include "Util/BrickColor.h"
 #include "decomp.h"
 
+// More descriptors read from the 2013 initializers
+namespace RBX {
+Reflection::BoundProp<TextureId> Clothing::prop_outfit1("Outfit1", "Appearance", &Clothing::outfit1, &Clothing::dataChanged);
+Reflection::BoundProp<TextureId> Clothing::prop_outfit2("Outfit2", "Appearance", &Clothing::outfit2, &Clothing::dataChanged);
+}
+
 
 // Reflection descriptors, from the 2013 initializers
 namespace RBX {

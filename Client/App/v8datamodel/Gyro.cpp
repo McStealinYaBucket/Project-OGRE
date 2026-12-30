@@ -26,6 +26,12 @@ LOGGROUP(ISteppedLifetime)
 #include "decomp.h"
 #include "decomp.h"
 
+// More descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::RemoteEventDesc<Rocket, void()> event_RocketReachedTarget(&Rocket::reachedTargetSignal, "ReachedTarget", Security::None, Reflection::RemoteEventCommon::SCRIPTING, Reflection::RemoteEventCommon::CLIENT_SERVER);
+static Reflection::RemoteEventDesc<BodyPosition, void()> event_PositionReachedTarget(&BodyPosition::reachedTargetSignal, "ReachedTarget", Security::None, Reflection::RemoteEventCommon::SCRIPTING, Reflection::RemoteEventCommon::CLIENT_SERVER);
+}
+
 // Descriptors read from the 2013 initializers
 namespace RBX {
 static Reflection::BoundProp<Vector3> prop_RocketTargetOffset("TargetOffset", "Goals", &Rocket::targetOffset);

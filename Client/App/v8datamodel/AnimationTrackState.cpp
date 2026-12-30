@@ -13,6 +13,12 @@
 #include "decomp.h"
 #include "decomp.h"
 
+// More descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::RemoteEventDesc<AnimationTrackState, void(float, float, float)> event_AdjustWeight(&AnimationTrackState::internalAdjustWeightSignal, "AdjustAnimation", "gameTime", "weight", "fadeTime", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
+static Reflection::RemoteEventDesc<AnimationTrackState, void(float, float)> event_AdjustSpeed(&AnimationTrackState::internalAdjustSpeedSignal, "AdjustAnimation", "gameTime", "speed", Security::None, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
+}
+
 
 // Reflection descriptors, from the 2013 initializers
 namespace RBX {

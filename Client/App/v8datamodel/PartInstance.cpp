@@ -62,6 +62,13 @@
 #include "V8Tree/Instance.h"
 #include "decomp.h"
 
+// More descriptors read from the 2013 initializers
+namespace RBX {
+typedef PartInstance::TouchedSignal PartTouchedSignal;
+static Reflection::EventDesc<PartInstance, void(shared_ptr<Instance>), PartTouchedSignal, PartTouchedSignal* (PartInstance::*)(bool)> event_Touched(&PartInstance::getOrCreateTouchedSignal, "Touched", "otherPart", Security::None);
+static Reflection::EventDesc<PartInstance, void(shared_ptr<Instance>), PartTouchedSignal, PartTouchedSignal* (PartInstance::*)(bool)> event_touchedDeprecated(&PartInstance::getOrCreateTouchedSignal, "touched", "otherPart", Security::None, Reflection::Descriptor::Attributes::deprecated(event_Touched));
+}
+
 // Descriptors read from the 2013 initializers
 namespace RBX {
 static Reflection::EventDesc<PartInstance, void(shared_ptr<Instance>), rbx::signal<void(shared_ptr<Instance>)>, rbx::signal<void(shared_ptr<Instance>)>* (PartInstance::*)(bool)> event_LocalSimulationTouched(&PartInstance::getOrCreateLocalSimulationTouchedSignal, "LocalSimulationTouched", "part", Security::None);

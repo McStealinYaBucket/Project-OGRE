@@ -3,7 +3,8 @@
 #include "stdafx.h"
 
 #include "V8DataModel/DebuggerBreakpoint.h"
-
+#include "V8DataModel/ScriptDebugger.h"
+#include "rbx/Log.h"
 namespace RBX { namespace Scripting {
 	const char* const sDebuggerBreakpoint = "DebuggerBreakpoint";
 } }
@@ -23,7 +24,24 @@ namespace RBX {
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX { namespace Scripting {
 static Reflection::PropDescriptor<DebuggerBreakpoint, int> prop_Line("Line", "Data", &DebuggerBreakpoint::getLine, NULL, Reflection::PropertyDescriptor::UI);
+static Reflection::BoundProp<bool> prop_IsEnabled("IsEnabled", "Data", &DebuggerBreakpoint::isEnabled);
+static Reflection::BoundProp<std::string> prop_Condition("Condition", "Data", &DebuggerBreakpoint::condition);
 
+// STUB: STUDIO 0x006e9860
+DebuggerBreakpoint::DebuggerBreakpoint(int line)
+	: isEnabled(true)
+	, line(line)
+{
+	RBXASSERT(line > 0);
+	setName(RBX::format("Breakpoint%d", line));
+}
+
+// STUB: STUDIO 0x006e65e0
+void DebuggerBreakpoint::verifySetParent(const Instance* newParent) const
+{
+	if (newParent && !Instance::fastDynamicCast<ScriptDebugger>(newParent))
+		throw std::runtime_error("DebuggerBreakpoint must be a child of ScriptDebugger");
+}
 // STUB: STUDIO 0x00404490
 int DebuggerBreakpoint::getLine() const
 {

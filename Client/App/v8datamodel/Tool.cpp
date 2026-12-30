@@ -27,6 +27,11 @@ LOGGROUP(TouchedSignal)
 #include "decomp.h"
 #include "decomp.h"
 
+// More descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::RemoteEventDesc<Tool, void()> event_Activated(&Tool::activatedSignal, "Activated", Security::None, Reflection::RemoteEventCommon::SCRIPTING, Reflection::RemoteEventCommon::CLIENT_SERVER);
+}
+
 // Descriptors read from the 2013 initializers
 namespace RBX {
 static Reflection::EventDesc<Tool, void()> event_Unequipped(&Tool::unequippedSignal, "Unequipped", Security::None);

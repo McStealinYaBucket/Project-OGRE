@@ -18,10 +18,12 @@ namespace RBX { namespace Scripting {
 	public:
 		DebuggerWatch() {}
 
+		std::string expression;	// 0x60
 	public:
 		void checkExpressionSyntax();
 	public:
 		void verifyAddChild(const Instance* newChild) const;
+		void verifySetParent(const Instance* newParent) const;
 		bool askForbidChild(const Instance* instance) const;
 	};
 

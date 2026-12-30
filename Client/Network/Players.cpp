@@ -11,6 +11,11 @@ LOGGROUP(Network)
 LOGGROUP(GoldenHashes)
 #include "V8DataModel/FriendService.h"
 #include <sstream>
+
+// More descriptors read from the 2013 initializers
+namespace RBX { namespace Network {
+static Reflection::EventDesc<Players, void(Players::PlayerChatType, shared_ptr<Instance>, std::string, shared_ptr<Instance>)> event_PlayerChatted(&Players::playerChattedSignal, "PlayerChatted", "chatType", "player", "message", "targetPlayer", Security::LocalUser);
+}}
 DECOMP_SIZE_ASSERT(RBX::Network::Players, 0x1f8);
 namespace RBX {
 namespace Network {

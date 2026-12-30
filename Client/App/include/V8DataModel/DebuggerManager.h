@@ -8,8 +8,12 @@
 
 #include "V8Tree/Instance.h"
 
-namespace RBX { namespace Scripting {
+#include <boost/unordered_map.hpp>
 
+namespace RBX {
+class Script;
+namespace Scripting {
+	class ScriptDebugger;
 	extern const char* const sDebuggerManager;
 
 	class DebuggerManager
@@ -26,8 +30,23 @@ namespace RBX { namespace Scripting {
 		boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<boost::shared_ptr<RBX::Instance> > > const> getDebuggers_Reflection();
 	public:
 		void verifyAddChild(const Instance* newChild) const;
+		bool askForbidChild(const Instance* instance) const;
+		void onChildAdded(Instance* child);
+		void onChildRemoved(Instance* child);
+		void onChildChanged(Instance* instance, const PropertyChanged& event);
+
+		ScriptDebugger* findDebugger(Script* script);
+		boost::shared_ptr<ScriptDebugger> addDebugger(Script* script);
 	private:
 		bool debuggingEnabled;	// 0x60
+		typedef boost::unordered_map<Script*, ScriptDebugger*> Debuggers;
+		Debuggers debuggers;	// 0x64
+
+		void addScriptDebugger(Instance* child);
+
+	public:
+		rbx::signal<void(shared_ptr<Instance>)> debuggerAdded;		// 0x80
+		rbx::signal<void(shared_ptr<Instance>)> debuggerRemoved;	// 0x84
 	};
 
 }} // namespace RBX::Scripting

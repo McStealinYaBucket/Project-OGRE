@@ -16,15 +16,18 @@ namespace RBX { namespace Scripting {
 		: public DescribedCreatable<DebuggerBreakpoint, Instance, sDebuggerBreakpoint, Reflection::ClassDescriptor::PERSISTENT_HIDDEN, (Security::Permissions)2>
 	{
 	public:
-		DebuggerBreakpoint() {}
+		DebuggerBreakpoint() : isEnabled(true), line(0) {}
+		DebuggerBreakpoint(int line);
 
+		bool isEnabled;			// 0x60
 	private:
-		int line;	// 0x64
-
+		int line;				// 0x64
 	public:
+		std::string condition;	// 0x68
 		int getLine() const;
 	public:
 		void verifyAddChild(const Instance* newChild) const;
+		void verifySetParent(const Instance* newParent) const;
 	};
 
 }} // namespace RBX::Scripting

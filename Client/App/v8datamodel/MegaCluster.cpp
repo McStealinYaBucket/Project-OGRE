@@ -39,6 +39,13 @@ LOGGROUP(MegaClusterInit)
 #include "decomp.h"
 #include "FastLog.h"
 
+// More descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::BoundFuncDesc<MegaClusterInstance, void(int, int, int, Voxel::CellMaterial, Voxel::CellBlock, Voxel::CellOrientation)> func_SetCell(&MegaClusterInstance::setCellScript, "SetCell", "x", "y", "z", "material", "block", "orientation", Security::None);
+static Reflection::BoundFuncDesc<MegaClusterInstance, void(Region3int16, Voxel::CellMaterial, Voxel::CellBlock, Voxel::CellOrientation)> func_SetCells(&MegaClusterInstance::setCellsScript, "SetCells", "region", "material", "block", "orientation", Security::None);
+static Reflection::BoundFuncDesc<MegaClusterInstance, void(int, int, int, Voxel::WaterCellForce, Voxel::WaterCellDirection)> func_SetWaterCell(&MegaClusterInstance::setWaterCellScript, "SetWaterCell", "x", "y", "z", "force", "direction", Security::None);
+}
+
 // Descriptors read from the 2013 initializers
 namespace RBX {
 static Reflection::BoundFuncDesc<MegaClusterInstance, Vector3(int, int, int)> func_CellCornerToWorld(&MegaClusterInstance::cellCornerToWorldScript, "CellCornerToWorld", "x", "y", "z", Security::None);

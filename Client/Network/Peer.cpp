@@ -18,6 +18,11 @@
 #include "FastLog.h"
 #include "decomp.h"
 
+// More descriptors read from the 2013 initializers
+namespace RBX { namespace Network {
+static Reflection::BoundFuncDesc<Peer, void(int)> func_SetOutgoingKBPSLimit(&Peer::setOutgoingKBPSLimit, "SetOutgoingKBPSLimit", "limit", Security::LocalUser);
+}}
+
 namespace RBX {
 namespace Network {
 

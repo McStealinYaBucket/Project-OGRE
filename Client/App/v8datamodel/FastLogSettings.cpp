@@ -7,6 +7,7 @@
 
 #include "stdafx.h"
 #include "FastLog.h"
+#include "V8DataModel/GlobalSettings.h"
 
 LOGVARIABLE(VideoCapture, 0)
 namespace FLog {
@@ -216,3 +217,54 @@ LOGVARIABLE(ScriptPrint, 3)
 LOGVARIABLE(ClientSettings, 1)
 // GLOBAL: PLAYER 0x00de3f92
 LOGVARIABLE(PlayerShutdownLuaTimeoutSeconds, 0)
+
+// The settings' page of these: fast variables by name, the log and its dump (STUDIO 0x00770290..0x00772100)
+namespace RBX {
+extern const char* const sFastLogSettings;
+const char* const sFastLogSettings = "FastLogSettings";
+}
+
+namespace FLog {
+
+class FastLogSettingsItem : public RBX::GlobalAdvancedSettingsItem<FastLogSettingsItem, RBX::sFastLogSettings>
+{
+public:
+	// STUB: STUDIO 0x00771f90
+	FastLogSettingsItem()
+	{
+		setName("FastLogSettings");
+	}
+
+	// STUB: STUDIO 0x00770290
+	void setVariable(std::string group, std::string channel)
+	{
+		FLog::SetValue(group, channel);
+	}
+
+	// STUB: STUDIO 0x00770300
+	void print(std::string message)
+	{
+		FASTLOGS(FLog::ScriptPrint, "%s", message);
+	}
+
+	// STUB: STUDIO 0x00770360
+	void dumpLogs(std::string filename)
+	{
+		FLog::WriteFastLogDump(filename.c_str(), 2000);
+	}
+};
+
+static RBX::Reflection::BoundFuncDesc<FastLogSettingsItem, void(std::string, std::string)> func_SetVariable(&FastLogSettingsItem::setVariable, "SetVariable", "group", "channel", std::string("ext"), RBX::Security::RobloxScript);
+static RBX::Reflection::BoundFuncDesc<FastLogSettingsItem, void(std::string)> func_Print(&FastLogSettingsItem::print, "Print", "message", RBX::Security::LocalUser);
+static RBX::Reflection::BoundFuncDesc<FastLogSettingsItem, void(std::string)> func_DumpLogs(&FastLogSettingsItem::dumpLogs, "DumpLogs", "filename", RBX::Security::LocalUser);
+
+} // namespace FLog
+
+namespace RBX {
+RBX_REGISTER_CLASS(FLog::FastLogSettingsItem);
+
+GlobalAdvancedSettings::Item& FastLogSettingsInstance()
+{
+	return FLog::FastLogSettingsItem::singleton();
+}
+}

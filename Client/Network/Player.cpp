@@ -14,6 +14,13 @@
 #include "V8DataModel/PlayerGui.h"
 #include "V8DataModel/StarterGuiService.h"
 
+// More descriptors read from the 2013 initializers
+namespace RBX { namespace Network {
+static Reflection::RemoteEventDesc<Player, void()> event_Kill(&Player::killPlayerSignal, "Kill", Security::LocalUser, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
+static Reflection::RemoteEventDesc<Player, void()> event_ConnectDiedSignalBackend(&Player::connectDiedSignalBackend, "ConnectDiedSignalBackend", Security::Roblox, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
+static Reflection::BoundYieldFuncDesc<Player, shared_ptr<const Reflection::ValueArray>(int)> func_GetFriendsOnline(&Player::getFriendsOnline, "GetFriendsOnline", "maxFriends", 200, Security::None);
+}}
+
 DECOMP_SIZE_ASSERT(RBX::Network::Player, 0x1d8);
 
 // Registration 0x00a5f330 (kind 0, static); the flag byte is PLAYER 0x00dd8bfb.

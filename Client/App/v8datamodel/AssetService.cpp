@@ -20,6 +20,12 @@
 #include "decomp.h"
 #include "decomp.h"
 
+// More descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::BoundYieldFuncDesc<AssetService, shared_ptr<const Reflection::ValueTable>(int)> func_GetPlacePermissions(&AssetService::getPlacePermissions, "GetPlacePermissions", "placeId", Security::None);
+static Reflection::BoundYieldFuncDesc<AssetService, shared_ptr<const Reflection::ValueTable>(int, int)> func_GetAssetVersions(&AssetService::getAssetVersions, "GetAssetVersions", "placeId", "pageNum", 1, Security::None);
+}
+
 
 // Reflection descriptors, from the 2013 initializers
 namespace RBX {

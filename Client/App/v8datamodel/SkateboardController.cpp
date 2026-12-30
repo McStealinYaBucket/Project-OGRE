@@ -19,6 +19,11 @@
 #include "decomp.h"
 #include "decomp.h"
 
+// More descriptors read from the 2013 initializers
+namespace RBX {
+static Reflection::EventDesc<SkateboardController, void(std::string)> event_AxisChanged(&SkateboardController::axisChangedSignal, "AxisChanged", "axis", Security::None);
+}
+
 
 // Reflection descriptors, from the 2013 initializers
 namespace RBX {
