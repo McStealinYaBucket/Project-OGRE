@@ -12,7 +12,7 @@ import sys
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 B, D = R + "/build-studio", R + "/build-dev"
 os.makedirs(D, exist_ok=True)
-env = dict(os.environ, OGRE_TARGET="STUDIO", OGRE_WINEPREFIX="/workspace/wp_run")
+env = dict(os.environ, OGRE_TARGET="STUDIO")
 J = int(os.environ.get("J", "4"))
 
 

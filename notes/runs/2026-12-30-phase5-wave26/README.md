@@ -27,7 +27,10 @@ Worked file by file against the 2013 objects (`ocmp.py`, relocations masked). Se
 - `AssemblyHistory` samples the assembly's position every eighth call; it can sleep after 15 quiet samples (0x00a23700, 0x00a22e20).
 - Still missing: `PhysicsInstructions::setThrottles`, the client's RakNet address and its region.
 
-## State when pushed
-- Every engine file compiled for STUDIO on its own. No full link, no linked score, no PLAYER build and no run test yet, so the README and the progress
-  images still show the previous scores. Per-file figures quoted in these notes are not linked scores.
+## State when pushed (6 PM EST)
+- The engine compiles for STUDIO. A trial link of the engine alone (`tools/recon/enginelink.py`, no shell) leaves 70 symbols undefined:
+  `undefined.txt` beside this file. `_main`, `sRenderSettings` and `CRenderSettingsItem` come from the shell or its absence. Most of the rest are calls from the
+  new rendering, terrain and physics-sender code to functions nobody has written yet. **Studio does not link until they are written or stubbed.**
+- No shell build, PLAYER build, linked score or run test. The README and the progress images still show the previous scores.
 - `s_runCoreScripts` is on again and untested. If Studio crashes at start, set it to false in `DataModel.cpp`.
+- Next: clear `undefined.txt`, run `tools/recon/devstudio.py`, test Run, scripts and dragging, then full links and scores for both targets.
