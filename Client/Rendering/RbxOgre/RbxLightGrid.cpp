@@ -4,6 +4,7 @@
 
 #include "Util/Extents.h"
 #include "FastLog.h"
+#include "rbx/Debug.h"
 
 LOGGROUP(RenderLightGrid)
 
@@ -97,5 +98,13 @@ namespace RBX
 
 		if (LightGridChunk* chunk = getChunk(index))
 			chunk->invalidate(status);
+	}
+
+	// STUB: STUDIO 0x005599b0
+	LightGridChunk* LightGrid::getChunkUnsafe(const Vector3int32& index)
+	{
+		const unsigned int offset = (mChunkCount.z * index.y + index.z) * mChunkCount.x + index.x;
+		RBXASSERT(offset < mChunks.size());
+		return mChunks[offset];
 	}
 }

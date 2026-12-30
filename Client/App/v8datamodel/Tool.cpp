@@ -770,9 +770,14 @@ void Tool::onUnequipped()
 
 
 
-void Tool::activate(bool manuallyActivated)
+// 2013 takes no argument.
+// STUB: PLAYER 0x006ce4b0
+// STUB: STUDIO 0x007ad490
+void Tool::activate(bool)
 {
-	STUB(0x7d000059);
+	FASTLOG(FLog::UserInputProfile, "Tool::activate");
+	RBXASSERT(Network::Players::frontendProcessing(this));
+	event_Activated.fireAndReplicateEvent(this);
 }
 
 

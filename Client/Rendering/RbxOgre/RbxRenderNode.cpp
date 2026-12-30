@@ -1,4 +1,7 @@
 // RBX::RenderEntity, RBX::RenderNode and RBX::VertexDeclarationManager (STUDIO 0x00589930..0x0058a500).
+#include "RbxLightGrid.h"
+#include "Util/Extents.h"
+#include <OgreAxisAlignedBox.h>
 #include "RbxRenderNode.h"
 
 #include "rbx/Debug.h"
@@ -30,6 +33,7 @@ namespace RBX
 	{
 		float getDetailDistance_unk0x006c3b20();
 	};
+
 
 	static Ogre::SceneNode* ogreNode(const RenderNode* node)
 	{
@@ -181,5 +185,60 @@ namespace RBX
 
 		declaration = Ogre::HardwareBufferManager::getSingleton().createVertexDeclaration();
 		return std::make_pair(declaration, true);
+	}
+}
+
+namespace Ogre
+{
+	// STUB: STUDIO 0x005b1970
+	RbxCullableSceneNode::RbxCullableSceneNode(SceneManager* manager, const std::string& name)
+	{
+		// 2013 passes both on to Ogre::SceneNode; SceneNode2013 only keeps the manager.
+		sceneManager = reinterpret_cast<char*>(manager);
+
+		char* self = reinterpret_cast<char*>(this);
+		*reinterpret_cast<int*>(self + 0x1d8) = 1;
+		*reinterpret_cast<int*>(self + 0x1dc) = 1;
+		*reinterpret_cast<float*>(self + 0x1e0) = 0.0f;
+		*reinterpret_cast<int*>(self + 0x1e4) = 3;
+	}
+
+	RbxCullableSceneNode::~RbxCullableSceneNode()
+	{
+	}
+
+	// STUB: STUDIO 0x005b2c50
+	void RbxCullableSceneNode::setWorldAABB_unk0x005b2c50(const void* box)
+	{
+		const AxisAlignedBox& bounds = *static_cast<const AxisAlignedBox*>(box);
+		char* visualEngine = *reinterpret_cast<char**>(sceneManager + 0x4740);
+		if (bounds.isFinite())
+		{
+			const Vector3& low = bounds.getMinimum();
+			const Vector3& high = bounds.getMaximum();
+			const RBX::Extents extents(G3D::Vector3(low.x, low.y, low.z), G3D::Vector3(high.x, high.y, high.z));
+
+			// The updater's part of it (STUDIO 0x00543a10).
+			char* updater = reinterpret_cast<char*>(
+				reinterpret_cast<RBX::VisualEngine2013*>(visualEngine)->getSceneUpdater());
+			char* updaterEngine = *reinterpret_cast<char**>(updater + 0x1c8);
+			if (RBX::LightGrid* lightGrid = *reinterpret_cast<RBX::LightGrid**>(updaterEngine + 0x70))
+			{
+				bool& lightGridStarted = *reinterpret_cast<bool*>(updater + 0x210);
+				if (!lightGridStarted)
+				{
+					lightGridStarted = true;
+					lightGrid->invalidateAll(0x40);
+				}
+				lightGrid->invalidateExtents(extents, 4);
+			}
+		}
+	}
+
+	// The 2013 body (STUDIO 0x005b15e0) asks the FrameRateManager at the scene manager's +0x4630, through functions not
+	// written yet. Until then every node is drawn.
+	bool RbxCullableSceneNode::cull_unk0x005b15e0(Camera* camera, bool onlyShadowCasters)
+	{
+		return false;
 	}
 }

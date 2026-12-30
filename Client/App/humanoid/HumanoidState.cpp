@@ -1062,6 +1062,8 @@ void HumanoidState::AverageFloorRayCast(shared_ptr<PartInstance> &floorPart, Vec
 		}
 	}
 }
+// STUB: PLAYER 0x008c0500
+// STUB: STUDIO 0x009f5620
 shared_ptr<PartInstance> HumanoidState::tryFloor(const RbxRay& ray, Vector3& hitLocation, Vector3& hitNormal, float maxDistance, Assembly* humanoidAssembly, PartMaterial& recentFloorMaterial)
 {
 	RBXASSERT(humanoid->getWorld());

@@ -94,6 +94,11 @@ namespace RBX {
 
 	public:
 		void setVerb(std::string arg1);
+		/*override*/ G3D::Rect2D getChildRect2D() const;
+		/*override*/ GuiResponse processMouseEvent(const GuiEvent& event);
+	protected:
+		// Draws the button's background for its style and leaves in rect the area inside it.
+		void render2dButtonImpl(Adorn* adorn, G3D::Rect2D& rect);
 	public:
 		void onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider);
 	};

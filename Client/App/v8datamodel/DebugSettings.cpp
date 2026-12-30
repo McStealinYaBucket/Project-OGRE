@@ -28,6 +28,8 @@ namespace RBX {
 #include "rbx/RbxDbgInfo.h"
 #include "util/RegistryUtil.h"
 #include "v8world/Block.h"
+#include <setupapi.h>
+#pragma comment(lib, "setupapi.lib")
 #include "Util/Http.h"
 
 namespace RBX {
@@ -55,13 +57,67 @@ namespace RBX {
 
 namespace RBX {
 	// The graphics card description the Windows player sizes its window by (View::calcDefaultResolution
-	// 0x00467dd0). Not written yet (1,000+ bytes of SetupDi/registry queries).
+	// 0x00467dd0).
 	// STUB: PLAYER 0x00659170
 	// STUB: STUDIO 0x00773bf0
 	std::string DebugSettings::gfxcard() const
 	{
-		STUB(0x00659170);
-		return std::string();
+		DISPLAY_DEVICEA display;
+		memset(&display, 0, sizeof(display));
+		display.cb = sizeof(display);
+		EnumDisplayDevicesA(NULL, 0, &display, 0);
+
+		SP_CLASSIMAGELIST_DATA imageList = {0};
+		imageList.cbSize = sizeof(imageList);
+		if (!SetupDiGetClassImageList(&imageList))
+			return "";
+
+		char name[64] = {0};
+		HDEVINFO devices = SetupDiGetClassDevsA(NULL, 0, 0, DIGCF_PRESENT | DIGCF_ALLCLASSES | DIGCF_PROFILE);
+		if (devices == INVALID_HANDLE_VALUE)
+		{
+			SetupDiDestroyDeviceInfoList(devices);
+			return "";
+		}
+
+		SP_DEVINFO_DATA info = {0};
+		info.cbSize = sizeof(info);
+		for (short i = 0; SetupDiEnumDeviceInfo(devices, i, &info); ++i)
+		{
+			char className[260] = {0};
+			DWORD regType = 0;
+			if (SetupDiGetDeviceRegistryPropertyA(devices, &info, SPDRP_CLASS, &regType, (PBYTE)className, 259, NULL))
+			{
+				int imageIndex;
+				DWORD requiredSize;
+				if (SetupDiGetClassImageIndex(&imageList, &info.ClassGuid, &imageIndex)
+					&& SetupDiGetClassDescriptionA(&info.ClassGuid, className, 260, &requiredSize))
+				{
+					if (SetupDiGetDeviceRegistryPropertyA(devices, &info, SPDRP_FRIENDLYNAME, NULL, (PBYTE)name, 63, NULL))
+					{
+						if (strcmp(name, display.DeviceString) == 0)
+							break;
+					}
+					else if (SetupDiGetDeviceRegistryPropertyA(devices, &info, SPDRP_DEVICEDESC, NULL, (PBYTE)name, 63, NULL))
+					{
+						if (strcmp(name, display.DeviceString) == 0)
+							break;
+					}
+				}
+			}
+		}
+
+		std::string driver("unknown");
+		char driverKey[64] = {0};
+		info.cbSize = sizeof(info);
+		if (SetupDiGetDeviceRegistryPropertyA(devices, &info, SPDRP_DRIVER, NULL, (PBYTE)driverKey, 63, NULL))
+			driver = driverKey;
+		SetupDiDestroyDeviceInfoList(devices);
+		SetupDiDestroyClassImageList(&imageList);
+
+		std::string version("");
+		RegistryUtil::readString("HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Class\\" + driver + "\\DriverVersion", version);
+		return std::string(display.DeviceString) + " drv=" + version;
 	}
 
 	// Not written yet: returns the first field of the video-card info struct (callee PLAYER 0x009eebb0).

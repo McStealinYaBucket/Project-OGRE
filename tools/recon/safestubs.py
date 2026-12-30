@@ -14,7 +14,7 @@ import sys
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "Client/_generated/studio/safe_00.cpp")
 SIZES = [(r"std::basic_string<", 28), (r"boost::(shared|weak)_ptr<", 8), (r"^class QString$|^class QMap<|^class QList<|QFlags", 4),
          (r"G3D::Color4$", 16), (r"G3D::Color3$|G3D::Vector3$", 12), (r"LuaSourceBuffer$", 28), (r"G3D::Vector2$|^double$|__int64$", 8),
-         (r"std::vector<", 16), (r"boost::function<", 16)]
+         (r"RBX::Extents$", 24), (r"SpatialGridIndex$", 8), (r"std::vector<", 16), (r"boost::function<", 16)]
 
 
 def split(args):

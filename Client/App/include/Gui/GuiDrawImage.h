@@ -50,7 +50,20 @@ namespace RBX {
 
 		bool setImageFromName(Adorn* adorn, const std::string& name, unsigned int unknown);
 		bool setImage(Adorn* adorn, const TextureId& textureId, unsigned int unknown1, G3D::Vector2* unknown2);
+
+		// state is the widget state: 0 idle, 1 hover, 2 pressed, 3 pressed with the mouse away.
+		void render2d(Adorn* adorn, bool enabled, const Rect& rect, const Rect& clipRect, const G3D::Vector2& texul,
+			const G3D::Vector2& texbr, int state, bool isSelected);
+		void render2d(Adorn* adorn, bool enabled, const Rect& rect, const G3D::Vector2& texul, const G3D::Vector2& texbr,
+			int state, bool isSelected);
+		void onUnbindResourceSignalHint();
+		// The texture coordinates of the image rect (offset and size in texels) within an image of imageSize.
+		void computeUV(G3D::Vector2& uvtl, G3D::Vector2& uvbr, const G3D::Vector2& imageRectOffset,
+			const G3D::Vector2& imageRectSize, const G3D::Vector2& imageSize);
 	private:
+		void draw(Adorn* adorn, boost::shared_ptr<TextureProxyBase> texture, const Rect& rect, const Rect& clipRect,
+			const G3D::Vector2& texul, const G3D::Vector2& texbr, const G3D::Color4& behind, const G3D::Color4& inFront);
+
 		TextureId currentTexture;                              // 0x00
 		TextureId loadingTexture;                              // 0x20
 		boost::shared_ptr<TextureProxyBase> disable;           // 0x40

@@ -38,6 +38,8 @@ namespace RBX {
 		void setTextStrokeTransparency(float value);
 		G3D::Vector2 getTextBounds() const;
 		bool getTextFits() const;
+
+		/*override*/ void render2d(Adorn* adorn);
 	};
 
 } // namespace RBX

@@ -7,6 +7,9 @@
 #include "GfxBase/RenderStats.h"
 #include "V8DataModel/PartInstance.h"
 #include "FastLog.h"
+#include "V8World/Primitive.h"
+#include <boost/functional/hash.hpp>
+#include <algorithm>
 
 LOGGROUP(RenderFastCluster)
 
@@ -234,5 +237,161 @@ namespace RBX
 
 		geometry.clear();
 		parts.clear();
+	}
+
+	// STUB: STUDIO 0x008bb9d0
+	SceneUpdater* VisualEngine2013::getSceneUpdater()
+	{
+		return *reinterpret_cast<SceneUpdater**>(reinterpret_cast<char*>(this) + 0x60);
+	}
+
+	// Ogre::SceneNode's first virtuals in the 2013 Ogre; nothing of Roblox's is in them.
+	SceneNode2013::~SceneNode2013() {}
+	void SceneNode2013::m_unkVirtual0() {}
+	void SceneNode2013::m_unkVirtual1() {}
+	void SceneNode2013::m_unkVirtual2() {}
+	void SceneNode2013::m_unkVirtual3() {}
+	void SceneNode2013::m_unkVirtual4() {}
+
+	// STUB: STUDIO 0x006a1090
+	bool isFastWeld_unk0x006a1090(PartInstance* part)
+	{
+		const char* primitive = *reinterpret_cast<const char* const*>(reinterpret_cast<const char*>(part) + 0xb8);
+		return primitive[0x115] || !*(reinterpret_cast<const char*>(part) + 0x70);
+	}
+
+	// STUB: STUDIO 0x005439b0
+	std::size_t hash_value(const SpatialGridIndex& index)
+	{
+		std::size_t seed = 0;
+		boost::hash_combine(seed, index.position.x);
+		boost::hash_combine(seed, index.position.y);
+		boost::hash_combine(seed, index.position.z);
+		boost::hash_combine(seed, index.flags);
+		return seed;
+	}
+
+	bool operator==(const SpatialGridIndex& a, const SpatialGridIndex& b)
+	{
+		return a.position.x == b.position.x && a.position.y == b.position.y && a.position.z == b.position.z &&
+			a.flags == b.flags;
+	}
+
+	// STUB: STUDIO 0x005335b0
+	template<class Cluster>
+	SpatialGridIndex SpatialGrid<Cluster>::getIndexUnsafe(const PartInstance* part, unsigned int flags) const
+	{
+		const Primitive* primitive = *reinterpret_cast<Primitive* const*>(reinterpret_cast<const char*>(part) + 0xb8);
+		const G3D::Vector3& position = primitive->getCoordinateFrame().translation;
+		const G3D::Vector3 size = primitive->getSize();
+
+		const G3D::Vector3 cell = position * inverseCellSize;
+
+		SpatialGridIndex result;
+		result.position.x = static_cast<short>(static_cast<int>(cell.x < 0 ? cell.x - 1.0f : cell.x));
+		result.position.y = static_cast<short>(static_cast<int>(cell.y < 0 ? cell.y - 1.0f : cell.y));
+		result.position.z = static_cast<short>(static_cast<int>(cell.z < 0 ? cell.z - 1.0f : cell.z));
+
+		const bool large = !(size.x < largeSize.x && size.y < largeSize.y && size.z < largeSize.z);
+		result.flags = static_cast<unsigned short>(static_cast<unsigned int>(large) | flags);
+		return result;
+	}
+
+	template SpatialGridIndex SpatialGrid<FastCluster>::getIndexUnsafe(const PartInstance*, unsigned int) const;
+
+	// STUB: STUDIO 0x00531d40
+	void FastCluster::updateSleepingGroup()
+	{
+		if (spatialGrid)
+			getSceneUpdater()->queueFastClusterCheck(this, fw);
+	}
+
+	namespace
+	{
+		// The 2013 updater (RbxSceneUpdater, STUDIO 0x00544700) lets four cells a frame break up: its vector at +0x1dc
+		// holds the ones it has seen.
+		bool checkAddSpatialIndex(SceneUpdater* updater, const SpatialGridIndex& index)
+		{
+			std::vector<SpatialGridIndex>& seen =
+				*reinterpret_cast<std::vector<SpatialGridIndex>*>(reinterpret_cast<char*>(updater) + 0x1dc);
+
+			if (std::find(seen.begin(), seen.end(), index) != seen.end())
+				return true;
+
+			if (seen.size() >= 4)
+				return false;
+
+			seen.push_back(index);
+			return true;
+		}
+
+	}
+
+	// STUB: STUDIO 0x0053c870
+	void FastCluster::checkCluster()
+	{
+		if (!spatialGrid)
+			return;
+
+		FASTLOG5(FLog::RenderFastCluster, "FastCluster[%p]: checking cluster (spatial index %dx%dx%d-%u)",
+			this, spatialIndex.position.x, spatialIndex.position.y, spatialIndex.position.z, spatialIndex.flags);
+
+		SceneUpdater* updater = getSceneUpdater();
+		bool selfInvalidate = false;
+
+		for (size_t i = 0; i < parts.size(); ++i)
+		{
+			Binding& entry = parts[i];
+
+			if (!entry.binding->isBound())
+				continue;
+
+			const SpatialGridIndex index = spatialGrid->getIndexUnsafe(entry.part, isFastWeld_unk0x006a1090(entry.part) ? 2 : 0);
+			if (index == spatialIndex)
+				continue;
+
+			if (!selfInvalidate)
+			{
+				const bool result = checkAddSpatialIndex(updater, spatialIndex);
+				RBXASSERT(result);
+				priorityInvalidateEntity();
+			}
+
+			if (checkAddSpatialIndex(updater, index))
+			{
+				if (index.flags != spatialIndex.flags)
+					FASTLOG4(FLog::RenderFastCluster, "FastCluster[%p]: part %p changed FW status from %d to %d",
+						this, entry.part, spatialIndex.flags, index.flags);
+				else
+					FASTLOG5(FLog::RenderFastCluster, "FastCluster[%p]: part %p changed spatial index to %dx%dx%d",
+						this, entry.part, index.position.x, index.position.y, index.position.x);
+
+				boost::shared_ptr<PartInstance> part = shared_from(entry.part);
+				entry.binding->unbind();
+				delete entry.binding;
+				entry.binding = NULL;
+				getSceneUpdater()->queuePartToCreate(part);
+
+				--getStats().parts;
+				selfInvalidate = true;
+				dirty = true;
+			}
+			else
+			{
+				RBXASSERT(selfInvalidate == true);
+				if (spatialGrid)
+					getSceneUpdater()->queueFastClusterCheck(this, fw);
+				break;
+			}
+		}
+
+		if (selfInvalidate)
+		{
+			std::vector<Binding>::iterator end = parts.begin();
+			for (std::vector<Binding>::iterator it = parts.begin(); it != parts.end(); ++it)
+				if (it->binding)
+					*end++ = *it;
+			parts.erase(end, parts.end());
+		}
 	}
 }

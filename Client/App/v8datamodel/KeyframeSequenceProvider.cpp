@@ -12,6 +12,11 @@
 #include "V8Xml/WebParser.h"
 #include "V8Xml/XmlSerializer.h"
 #include "V8Xml/SerializerBinary.h"
+#include "V8Xml/SerializerV2.h"
+#include "V8Xml/TextXmlParser.h"
+#include "V8Xml/TextXmlWriter.h"
+#include <boost/algorithm/string/predicate.hpp>
+#include <sstream>
 #include "Network/Players.h"
 #include <boost/algorithm/string.hpp>
 
@@ -59,6 +64,7 @@ ContentId KeyframeSequenceProvider::registerActiveKeyframeSequence(shared_ptr<In
 	throw std::runtime_error("Argument must be a 'KeyframeSequence' object");
 }
 
+
 static bool itIsInScope(Instance*)
 {
 	return true;
@@ -68,8 +74,16 @@ static bool itIsInScope(Instance*)
 // STUB: STUDIO 0x007fdb80
 ContentId KeyframeSequenceProvider::registerKeyframeSequence(shared_ptr<Instance> keyframeSequence)
 {
-	STUB(0x7d000034);
-	return ContentId();
+	if (Network::Players::clientIsPresent(this, false) || Network::Players::serverIsPresent(this, false))
+		throw RBX::runtime_error("Usage error: RegisterKeyframeSequence can only be used in Solo mode.");
+
+	std::stringstream stream;
+	boost::scoped_ptr<XmlElement> root(SerializerV2::newRootElement("animation"));
+	root->addChild(keyframeSequence->writeXml(&itIsInScope, SerializationCreator));
+	TextXmlWriter machine(stream);
+	machine.serialize(root.get());
+	stream.flush();
+	return ContentProvider::registerContent(stream, *Name::lookup(sKeyframeSequence));
 }
 
 shared_ptr<Instance> KeyframeSequenceProvider::getKeyframeSequenceByIdLua(int assetId, bool useCache)
@@ -172,12 +186,25 @@ static void loadDataFromInsertService(boost::shared_ptr<Instance> ist,
 }
 
 
-//Does not operate in DataModel::write thread
-static void KeyframeLoaderHelper(AsyncHttpQueue::RequestResult result, std::istream* stream, 
-			   				     boost::weak_ptr<KeyframeSequenceProvider> keyframeSequenceProvider, boost::weak_ptr<KeyframeSequence> keyframeSequence,
+// Runs on whichever thread the content arrived on, so an asynchronous load hands the copy to a write task.
+// STUB: STUDIO 0x007fde10
+static void KeyframeLoaderHelper(AsyncHttpQueue::RequestResult result, std::istream* stream,
+								 boost::weak_ptr<KeyframeSequenceProvider> keyframeSequenceProvider, boost::weak_ptr<KeyframeSequence> keyframeSequence,
 								 bool synchronous, const std::string& context)
 {
-	STUB(0x7d0000d0);
+	if (result != AsyncHttpQueue::Succeeded)
+		return;
+
+	TextXmlParser machine(stream->rdbuf());
+	std::auto_ptr<XmlElement> root(machine.parse());
+	const XmlAttribute* attribute = root->findAttribute(*tag_assettype);
+	std::string type;
+	if (attribute && attribute->getValue(type) && type == "animation")
+	{
+		Instances instances;
+		SerializerV2().loadInstancesFromText(root.get(), instances);
+		copyLoadedData(instances, keyframeSequenceProvider, keyframeSequence, synchronous);
+	}
 }
 
 static void SyncKeyframeLoaderHelper(AsyncHttpQueue::RequestResult result, std::istream* stream, 
@@ -199,8 +226,36 @@ static void doNothingErrorHandler(std::string err, const std::string context)
 
 shared_ptr<KeyframeSequence> KeyframeSequenceProvider::privateGetKeyframeSequence(ContentId assetId, bool blocking, bool useCache, const std::string& contextString, const Instance* contextInstance)
 {
-	STUB(0x7d000033);
-	return shared_ptr<KeyframeSequence>();
+	// 2013 rebuilds asset addresses on the site's own base address first when a flag (0x00ed9e7c) is on; not written.
+	if (boost::starts_with(assetId.toString(), "active://"))
+	{
+		std::map<std::string, shared_ptr<KeyframeSequence> >::iterator active = activeKeyframeTable.find(assetId.toString());
+		if (active == activeKeyframeTable.end())
+			throw std::runtime_error(RBX::format("Unknown 'active' animation: '%s'", assetId.c_str()));
+		return active->second;
+	}
+
+	shared_ptr<KeyframeSequence> result;
+	{
+		boost::mutex::scoped_lock lock(keyframeSequenceCacheMutex);
+		if (useCache && keyframeSequenceCache.fetch(assetId.toString(), &result))
+			return result;
+		result = Creatable<Instance>::create<KeyframeSequence>();
+		keyframeSequenceCache.insert(assetId.toString(), result);
+	}
+
+	ContentProvider* contentProvider = ServiceProvider::create<ContentProvider>(this);
+	if (blocking)
+	{
+		std::auto_ptr<std::istream> stream(contentProvider->getContent(assetId));
+		SyncKeyframeLoaderHelper(AsyncHttpQueue::Succeeded, stream.get(), weak_from(this), result, contextString);
+	}
+	else
+	{
+		contentProvider->getContent(assetId, 50.0f, boost::bind(&AsyncKeyframeLoaderHelper, _1, _2, weak_from(this),
+			boost::weak_ptr<KeyframeSequence>(result), contextString), AsyncHttpQueue::AsyncInline);
+	}
+	return result;
 }
 
 void KeyframeSequenceProvider::JSONHttpHelper(const std::string* response, const std::exception* exception, boost::function<void(shared_ptr<const Reflection::ValueTable>)> resumeFunction, boost::function<void(std::string)> errorFunction)

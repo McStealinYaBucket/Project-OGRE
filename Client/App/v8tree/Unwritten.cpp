@@ -525,11 +525,11 @@ bool RBX::ContactManager::intersectingOthers(RBX::Primitive*,float)
 	return bool();
 }
 
-RBX::RunDragger::SnapInfo RBX::RunDragger::bestProximatePart(G3D::Array<RBX::Primitive*,10,32> const&,bool (RBX::Contact::*)(float))
-{
-	STUB(0x7f25005e);
-	return RBX::RunDragger::SnapInfo();
-}
+
+
+
+
+
 
 
 

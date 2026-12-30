@@ -7,6 +7,9 @@
 #include "V8World/Clump.h"
 #include "V8World/Primitive.h"
 #include "V8World/Joint.h"
+#include "V8World/MotorJoint.h"
+#include "V8World/Motor6DJoint.h"
+#include <algorithm>
 #include "V8World/Contact.h"
 #include "Network/CompactCFrame.h"
 #include "V8World/IMoving.h"
@@ -369,10 +372,48 @@ Assembly* Assembly::getPrimitiveAssemblyFast(Primitive* p)
 //- return 0;
 //- }
 
-//- void Assembly::getPhysics(G3D::Array<CompactCFrame>& motorAngles) const
-//- {
-//- STUB(0x7d000084);
-//- }
+namespace {
+// STUB: STUDIO 0x008cd520
+bool compareMotors(const Joint* a, const Joint* b)
+{
+	return static_cast<const SpanningEdge*>(a)->isLighterThan(static_cast<const SpanningEdge*>(b));
+}
+}
+
+// 2013 has this out of line: getConstAssemblyMotors without the flag (STUDIO 0x008ce920).
+namespace {
+__declspec(noinline) void loadSortedMotors(const Assembly* assembly, G3D::Array<const Joint*>& motors)
+{
+	motors.fastClear();
+	const Clump* clump = static_cast<const Clump*>(const_cast<Assembly*>(assembly)->getComputedUpper());
+	RBXASSERT(clump);
+	clump->loadConstMotors(motors);
+	std::sort(motors.begin(), motors.end(), &compareMotors);
+}
+}
+
+// STUB: STUDIO 0x008ce9d0
+void Assembly::getPhysics(G3D::Array<CompactCFrame>& motorAngles) const
+{
+	G3D::Array<const Joint*> motors;
+	loadSortedMotors(this, motors);
+
+	motorAngles.resize(motors.size());
+	for (int i = 0; i < motorAngles.size(); ++i)
+	{
+		const Joint* joint = motors[i];
+		if (Joint::isJoint(joint) && joint->getJointType() == Joint::MOTOR_1D_JOINT)
+		{
+			const MotorJoint* motor = static_cast<const MotorJoint*>(joint);
+			motorAngles[i] = CompactCFrame(Vector3::zero(), Vector3::unitZ(), motor->getCurrentAngle());
+		}
+		else
+		{
+			const Motor6DJoint* motor = static_cast<const Motor6DJoint*>(joint);
+			motorAngles[i] = CompactCFrame(motor->getCurrentOffset(), motor->getCurrentAngle());
+		}
+	}
+}
 
 //- void Assembly::setPhysics(const G3D::Array<CompactCFrame>& motorAngles, const PV& pv)
 //- {

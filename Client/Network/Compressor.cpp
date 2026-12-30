@@ -1,6 +1,6 @@
 /* Copyright 2003-2008 ROBLOX Corporation, All Rights Reserved */
 // Network/Compressor.cpp -- October 2013, partial. Asserts on their 2013 lines (56 writeRotation,
-// 103 writeTranslation, 156 readRotation, 201 readTranslation). writeRotation (PLAYER 0x005f3ef0) and readRotation (0x005ed9b0) are not written yet: readRotation's HEAVILY_COMPRESSED case tests an FFlag (getter 0x005a6660) and then calls a static reader at 0x005ed8a0 ("Failed to read rotation quaternion"), which 2016 does not have. The boost iostreams gzip bodies between them come from a compression helper in this .obj that is not identified yet. Address order is VC9's (callees first): readCompressionType 0x005ece30, readRotation, writeTranslation 0x005ee1d0, readTranslation 0x005ee3d0, ..., writeRotation 0x005f3ef0.
+// 103 writeTranslation, 156 readRotation, 201 readTranslation). writeRotation (PLAYER 0x005f3ef0) is at the end of the file; readRotation (0x005ed9b0) is not written yet: readRotation's HEAVILY_COMPRESSED case tests an FFlag (getter 0x005a6660) and then calls a static reader at 0x005ed8a0 ("Failed to read rotation quaternion"), which 2016 does not have. The boost iostreams gzip bodies between them come from a compression helper in this .obj that is not identified yet. Address order is VC9's (callees first): readCompressionType 0x005ece30, readRotation, writeTranslation 0x005ee1d0, readTranslation 0x005ee3d0, ..., writeRotation 0x005f3ef0.
 #include "Compressor.h"
 #include "Streaming.h"
 #include <stdexcept>
@@ -225,3 +225,94 @@ Compressor::CompressionType Compressor::readCompressionType(RakNet::BitStream& b
 namespace RBX { namespace Network {
 
 }}
+
+#include "Util/Quaternion.h"
+#include "V8DataModel/NetworkSettings.h"
+#include "FastLog.h"
+#include "BitStream.h"
+SYNCHRONIZED_FASTFLAG(AllowPhysicsPacketCompression)
+DYNAMIC_FASTFLAG(AllowHeavyCompression)
+using namespace RBX;
+using namespace RBX::Network;
+
+// One quaternion component as a sign bit and an 8 or 16 bit magnitude.
+// STUB: STUDIO 0x00676780
+static void writeQuaternionComponent(bool lowPrecision, const float& value, RakNet::BitStream& bitStream)
+{
+	const float bias = lowPrecision ? 0.5f / 255.0f : 0.5f / 65535.0f;
+	if (0.0f > value)
+		bitStream.Write1();
+	else
+		bitStream.Write0();
+	float magnitude = fabsf(value);
+	float clamped = magnitude > 1.0f ? 1.0f : magnitude;
+	if (lowPrecision)
+	{
+		unsigned char bits = static_cast<unsigned char>((clamped + bias) * 255.0f);
+		bitStream.WriteBits(&bits, 8, true);
+	}
+	else
+	{
+		unsigned short bits = static_cast<unsigned short>((clamped + bias) * 32767.0f);
+		bitStream.Write(bits);
+	}
+}
+
+// STUB: STUDIO 0x00685860
+static void writeHeavyQuaternion(bool lowPrecision, const float& w, const float& x, const float& y, const float& z, RakNet::BitStream& bitStream)
+{
+	if (lowPrecision)
+		bitStream.Write1();
+	else
+		bitStream.Write0();
+	if (0.0f > w)
+		bitStream.Write1();
+	else
+		bitStream.Write0();
+	writeQuaternionComponent(lowPrecision, x, bitStream);
+	writeQuaternionComponent(lowPrecision, y, bitStream);
+	writeQuaternionComponent(lowPrecision, z, bitStream);
+}
+
+// STUB: PLAYER 0x005f3ef0
+// STUB: STUDIO 0x0068c520
+void Compressor::writeRotation(RakNet::BitStream& bitStream, const Matrix3& rotation, CompressionType compressionType)
+{
+	writeCompressionType(bitStream, compressionType);
+
+	Quaternion q(rotation);
+	q.normalize();
+
+	switch (compressionType)
+	{
+	case Compressor::UNCOMPRESSED:
+		{
+			RBX::operator<<(bitStream, q.x);
+			RBX::operator<<(bitStream, q.y);
+			RBX::operator<<(bitStream, q.z);
+			RBX::operator<<(bitStream, q.w);
+			break;
+		}
+	case Compressor::RAKNET_COMPRESSED:
+		{
+			bitStream.WriteNormQuat(q.w, q.x, q.y, q.z);
+			break;
+		}
+	case Compressor::HEAVILY_COMPRESSED:
+		{
+			if (SFFlag::getAllowPhysicsPacketCompression())
+			{
+				bool lowPrecision = DFFlag::AllowHeavyCompression && NetworkSettings::singleton().m_unk0xc8;
+				writeHeavyQuaternion(lowPrecision, q.w, q.x, q.y, q.z, bitStream);
+			}
+			else
+				bitStream.WriteNormQuat(q.w, q.x, q.y, q.z);
+			break;
+		}
+	default:
+#line 56
+		RBXASSERT(0);
+		break;
+	}
+}
+

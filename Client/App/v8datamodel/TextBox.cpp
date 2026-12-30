@@ -466,7 +466,23 @@ void TextBox::captureFocus()
 	// STUB: STUDIO 0x00838030
 	void TextBox::render2d(Adorn* adorn)
 	{
-	STUB(0x7d000054);
+	std::string shown;
+	if (iAmFocus)
+	{
+		const RBX::Time now = RBX::Time::nowFast();
+		if ((now - lastSwap).seconds() > 0.5)
+		{
+			showingCursor = !showingCursor;
+			lastSwap = now;
+		}
+		shown = showingCursor ? getTextWithCursor() : getTextWithBlankCursor();
+	}
+	else
+		shown = getText();
+
+	render2dTextImpl(adorn, getRenderBackgroundColor4(), shown, font, fontSize, G3D::Color4(textColor, G3D::clamp(1.0f - textTransparency, 0.0f, 1.0f)),
+		G3D::Color4(textStrokeColor, G3D::clamp(1.0f - textStrokeTransparency, 0.0f, 1.0f)), textWrap, textScale, xAlignment, yAlignment);
+	renderSelectionBox(adorn);
 }
 }
 

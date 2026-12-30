@@ -129,9 +129,52 @@ void RoundRobinPhysicsSender::step()
 	STUB(0x7d000059);
 }
 
-//- int RoundRobinPhysicsSender::sendPacket(int maxPackets, PacketPriority packetPriority,
-//- ReplicatorStats::PhysicsSenderStats* stats)
-//- {
-//- STUB(0x7d000058);
-//- };
+namespace {
+// rakPeer and findTargetPlayer are protected in Replicator, and friendship with PhysicsSender does not carry over.
+struct ReplicatorAccess : Replicator
+{
+	static ConcurrentRakPeer* rakPeerOf(Replicator& r) { return static_cast<ReplicatorAccess&>(r).rakPeer.get(); }
+	static Player* targetPlayerOf(Replicator& r) { return static_cast<ReplicatorAccess&>(r).findTargetPlayer(); }
+};
+}
 
+// STUB: STUDIO 0x0067bdb0
+int RoundRobinPhysicsSender::sendPacket(int maxPackets, PacketPriority packetPriority,
+	ReplicatorStats::PhysicsSenderStats* stats)
+{
+	JobSender jobSender(*this, ReplicatorAccess::rakPeerOf(replicator));
+
+	if (Workspace* workspace = ServiceProvider::find<Workspace>(&replicator))
+	{
+		SimJob* playerSimJob = NULL;
+		if (Player* player = ReplicatorAccess::targetPlayerOf(replicator))
+		{
+			if (const Primitive* root = player->getConstCharacterRoot())
+				playerSimJob = SimJob::getSimJobFromPrimitive(const_cast<Primitive*>(root));
+		}
+		if (playerSimJob)
+		{
+			Time now = Time::now<Time::Fast>();
+			if (now > lastCharacterSendTime + Time::Interval(0.1))
+			{
+				jobSender.report(*playerSimJob);
+				lastCharacterSendTime = now;
+			}
+			else
+				playerSimJob = NULL;
+		}
+
+		SendPhysics* sendPhysics = workspace->getWorld()->getSendPhysics();
+		// SendPhysics' first member is its job list, whose size comes first.
+		const int numSimJobs = *reinterpret_cast<const int*>(sendPhysics);
+		int reported = 0;
+		for (int i = 0; i < maxPackets; ++i)
+		{
+			reported += sendPhysics->reportSimJobs(jobSender, jobStagePos, playerSimJob, numSimJobs - reported);
+			if (reported >= numSimJobs)
+				break;
+			jobSender.close();
+		}
+	}
+	return jobSender.packetCount;
+}

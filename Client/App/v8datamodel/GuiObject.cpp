@@ -19,10 +19,12 @@ FASTFLAG(TweenCallbacksDuringRenderStep)
 #include "V8DataModel/GuiObject.h"
 #include "V8Tree/Property.h"
 #include "V8DataModel/ScreenGui.h"
+#include "GfxBase/Typesetter.h"
 #include "V8DataModel/BillboardGui.h"
 #include "Util/FastFlags.h"
 #include "Util/BrickColor.h"
 #include "security/SecurityContext.h"
+#include "Gui/GuiDrawImage.h"
 namespace RBX {
 	const char* const sGuiObject = "GuiObject";
 }
@@ -317,13 +319,15 @@ namespace RBX {
 	{
 		setBorderColor3(value.color3());
 	}
-	// TODO: body (selection outline around getRect2D, inset by the 0x00be6a44 constant).
 	// STUB: PLAYER 0x007bf080
 	// STUB: STUDIO 0x008dba90
 	void GuiObject::renderSelectionBox(Adorn* adorn)
 	{
-		(void)adorn;
-		STUB(0x007bf080);
+		if (!selectionBox)
+			return;
+		const G3D::Rect2D rect = getRect2D();
+		adorn->outlineRect2d(G3D::Rect2D::xyxy(rect.x0() - 1.0f, rect.y0() - 1.0f, rect.x1() + 1.0f, rect.y1() + 1.0f), 3.0f,
+			G3D::Color4(0.1f, 0.6f, 1.0f, 1.0f));
 	}
 	// FUNCTION: PLAYER 0x007bf190
 	// FUNCTION: STUDIO 0x008dbba0
@@ -424,13 +428,62 @@ namespace RBX {
 		}
 		return NULL;
 	}
+	// The nine pieces of a sliced image drawn over rect: corners of the edge size (shrunk when rect
+	// is under minSize), the rest stretched. Row by row. LTCG gave the original its own registers.
+	// STUB: STUDIO 0x008db1e0
+	static void splitScale9(const G3D::Rect2D& rect, const G3D::Vector2int16& scaleEdgeSize, const G3D::Vector2& minSize,
+		Rect* out)
+	{
+		float scale = G3D::min(1.0f, (rect.x1() - rect.x0()) / minSize.x);
+		scale = G3D::min(scale, (rect.y1() - rect.y0()) / minSize.y);
+
+		const float edgeY = scaleEdgeSize.y * scale;
+		const float edgeX = static_cast<float>(floor(static_cast<double>(scaleEdgeSize.x * scale)));
+		const float left = edgeX + rect.x0();
+		const float right = rect.x1() - edgeX;
+		const float cornerY = static_cast<float>(floor(static_cast<double>(edgeY)));
+		const float bottom = rect.y1() - cornerY;
+		const float top = cornerY + rect.y0();
+
+		out[0] = Rect(rect.x0(), rect.y0(), left, top);
+		out[1] = Rect(left, rect.y0(), right, top);
+		out[2] = Rect(right, rect.y0(), rect.x1(), top);
+		out[3] = Rect(rect.x0(), top, left, bottom);
+		out[4] = Rect(left, top, right, bottom);
+		out[5] = Rect(right, top, rect.x1(), bottom);
+		out[6] = Rect(rect.x0(), bottom, left, rect.y1());
+		out[7] = Rect(left, bottom, right, rect.y1());
+		out[8] = Rect(right, bottom, rect.x1(), rect.y1());
+	}
+
 	// 2016 name and parameters (GuiObject.h); Scale9Frame::render2d 0x00956f80 calls it.
 	// STUB: PLAYER 0x007c4d20
 	// STUB: STUDIO 0x008e18c0
-	void GuiObject::render2dScale9Impl(Adorn*, const ContentId&, const G3D::Vector2int16&,
-		const G3D::Vector2&, GuiDrawImage&, G3D::Rect2D&, GuiObject*)
+	void GuiObject::render2dScale9Impl(Adorn* adorn, const ContentId& texId, const G3D::Vector2int16& scaleEdgeSize,
+		const G3D::Vector2& minSize, GuiDrawImage& guiImageDraw, G3D::Rect2D& rect, GuiObject* clippingObject)
 	{
-		STUB(0x007c4d20);
+		rect = getRect2D();
+		Rect pieces[9];
+		splitScale9(rect, scaleEdgeSize, minSize, pieces);
+
+		if (guiImageDraw.setImage(adorn, static_cast<const TextureId&>(texId), 1, NULL))
+		{
+			for (unsigned int i = 0; i < 9; ++i)
+			{
+				const Rect& piece = pieces[i];
+				if (piece.high.x - piece.low.x > 0.0f && piece.high.y - piece.low.y > 0.0f)
+				{
+					const unsigned int column = i % 3;
+					const unsigned int row = i / 3;
+					const G3D::Vector2 texul(column * (1.0f / 3.0f), row * (1.0f / 3.0f));
+					const G3D::Vector2 texbr((column + 1) * (1.0f / 3.0f), (row + 1) * (1.0f / 3.0f));
+					if (clippingObject)
+						guiImageDraw.render2d(adorn, true, piece, Rect(clippingObject->getClippedRect()), texul, texbr, 0, false);
+					else
+						guiImageDraw.render2d(adorn, true, piece, texul, texbr, 0, false);
+				}
+			}
+		}
 	}
 	// mac: 0x3AC072 (147B).
 	G3D::Rect2D GuiObject::getClippedRect()
@@ -459,9 +512,62 @@ namespace RBX {
 	// STUB: STUDIO 0x008e20e0
 	GuiResponse GuiObject::processMouseEvent(const GuiEvent& event)
 	{
-		(void)event;
-		STUB(0x007c5540);
-		return GuiResponse();
+		enum { MOUSE_NOTHING, MOUSE_HOVER, MOUSE_DOWN_OVER, MOUSE_DOWN_AWAY };		// m_unk0x1c0
+
+		const bool isMouseOver = mouseIsOver(G3D::Vector2(event.mouseX, event.mouseY));
+		const bool isMove = event.eventType == 5;
+		const bool isLeftDown = event.eventType == 3;
+		const bool isLeftUp = event.eventType == 4;
+		const bool isDown = isLeftDown || event.eventType == 1;
+		const bool isWheelForward = event.eventType == 8;
+		const bool isWheelBackward = event.eventType == 9;
+		const undefined4 state = m_unk0x1c0;
+
+		if (isMouseOver)
+		{
+			if (state == MOUSE_NOTHING || state == MOUSE_DOWN_AWAY)
+				mouseEnterSignal(event.mouseX, event.mouseY);
+			if (isMove)
+				mouseMovedSignal(event.mouseX, event.mouseY);
+			if (isWheelForward)
+				mouseWheelForwardSignal(event.mouseX, event.mouseY);
+			if (isWheelBackward)
+				mouseWheelBackwardSignal(event.mouseX, event.mouseY);
+			if (isLeftDown && active && draggable)
+			{
+				lastMousePosition = G3D::Vector2(event.mouseX, event.mouseY);
+				if (!dragging)
+					dragBeginSignal(getPosition());
+				dragging = true;
+			}
+		}
+		else if (state == MOUSE_HOVER || state == MOUSE_DOWN_OVER)
+			mouseLeaveSignal(event.mouseX, event.mouseY);
+
+		if (isLeftUp && dragging)
+		{
+			dragStoppedSignal(event.mouseX, event.mouseY);
+			dragging = false;
+		}
+		if (dragging)
+			handleDrag(G3D::Vector2(event.mouseX, event.mouseY));
+
+		m_unk0x1c0 = MOUSE_NOTHING;
+		switch (state)
+		{
+		case MOUSE_NOTHING:
+		case MOUSE_HOVER:
+			if (isMouseOver)
+				m_unk0x1c0 = isDown ? MOUSE_DOWN_OVER : MOUSE_HOVER;
+			break;
+		case MOUSE_DOWN_OVER:
+		case MOUSE_DOWN_AWAY:
+			if (isDown || isMove)
+				m_unk0x1c0 = isMouseOver ? MOUSE_DOWN_OVER : MOUSE_DOWN_AWAY;
+			break;
+		}
+
+		return isMouseOver && active ? GuiResponse::sunk() : GuiResponse::notSunk();
 	}
 	// FUNCTION: PLAYER 0x007c77c0
 	// FUNCTION: STUDIO 0x008e4260
@@ -1028,19 +1134,114 @@ Color4 GuiObject::getRenderBackgroundColor4() const
 	return Color4(getBackgroundColor3(), getRenderBackgroundAlpha());
 }
 
+// STUB: STUDIO 0x008e5420
 void GuiObject::render2d(Adorn* adorn)
 {
-	render2dImpl(adorn, getRenderBackgroundColor4());
+	Rect2D rect;
+	render2dImpl(adorn, getRenderBackgroundColor4(), rect);
+	renderSelectionBox(adorn);
+}
 
-	renderStudioSelectionBox(adorn);
+// The largest size from 8 to 48 at which the text fits the rectangle.
+// STUB: STUDIO 0x008e1b50
+float GuiObject::getScaledFontSize(const Rect2D& rect, const std::string& text, TextService::Font font, bool textWrap, float fontSize)
+{
+	if (TextService* textService = ServiceProvider::create<TextService>(this))
+	{
+		if (boost::shared_ptr<Typesetter> typesetter = textService->getTypesetter(font))
+		{
+			float best = 8.0f;
+			float low = 8.0f;
+			float high = 48.0f;
+			do
+			{
+				const float middle = floor((high - low) * 0.5f) + low;
+				bool fits = false;
+				typesetter->measure(text, middle, textWrap ? rect.wh() : Vector2::zero(), reinterpret_cast<int>(&fits));		// the declaration calls this bool* an int
+				if (fits && middle > best)
+				{
+					best = middle;
+					low = middle + 1.0f;
+				}
+				else
+					high = middle - 1.0f;
+			}
+			while (high >= best);
+			return best;
+		}
+	}
+	return fontSize;
+}
+
+// STUB: STUDIO 0x008e1d40
+Vector2 GuiObject::render2dTextImpl(Adorn* adorn, const Rect2D& rect, const std::string& text, TextService::Font font,
+	TextService::FontSize fontSize, const Color4& textColor, const Color4& textStrokeColor, bool textWrap, bool textScale,
+	TextService::XAlignment xalign, TextService::YAlignment yalign)
+{
+	static const float sizes[] = { 8.0f, 9.0f, 10.0f, 11.0f, 12.0f, 14.0f, 18.0f, 24.0f, 36.0f, 48.0f };
+	float size = sizes[fontSize];
+	if (textScale)
+		size = getScaledFontSize(rect, text, font, textWrap, size);
+
+	Vector2 pos;
+	switch (xalign)
+	{
+	case TextService::XALIGNMENT_LEFT: pos.x = rect.x0(); break;
+	case TextService::XALIGNMENT_RIGHT: pos.x = rect.x1(); break;
+	case TextService::XALIGNMENT_CENTER: pos.x = (rect.x1() + rect.x0()) * 0.5f; break;
+	}
+	switch (yalign)
+	{
+	case TextService::YALIGNMENT_TOP: pos.y = rect.y0(); break;
+	case TextService::YALIGNMENT_CENTER: pos.y = (rect.y1() + rect.y0()) * 0.5f; break;
+	case TextService::YALIGNMENT_BOTTOM: pos.y = rect.y1(); break;
+	}
+
+	Rect2D clippingRect = clipping ? rect : Rect2D::xyxy(-1, -1, -1, -1);
+	if (GuiObject* clippingObject = firstAncestorClipping())
+	{
+		clippingRect = clippingObject->getClippedRect();
+		if (clipping)
+			clippingRect = clippingRect.intersect(rect);
+	}
+	return adorn->drawFont2D(text, pos, size, textColor, textStrokeColor, TextService::ToTextFont(font), TextService::ToTextXAlign(xalign),
+		TextService::ToTextYAlign(yalign), textWrap ? rect.wh() : Vector2::zero(), clippingRect);
+}
+
+// STUB: STUDIO 0x008e54d0
+Vector2 GuiObject::render2dTextImpl(Adorn* adorn, const Color4& backgroundColor, const std::string& text, TextService::Font font,
+	TextService::FontSize fontSize, const Color4& textColor, const Color4& textStrokeColor, bool textWrap, bool textScale,
+	TextService::XAlignment xalign, TextService::YAlignment yalign)
+{
+	Rect2D rect;
+	render2dImpl(adorn, backgroundColor, rect);
+	return render2dTextImpl(adorn, rect, text, font, fontSize, textColor, textStrokeColor, textWrap, textScale, xalign, yalign);
 }
 
 //Common base that saves the rect for later use
+// STUB: STUDIO 0x008e1760
 void GuiObject::render2dImpl(	Adorn* adorn, 
 								const Color4& _backgroundColor,
 								Rect2D& rect)
 {
-	STUB(0x7d0001bb);
+	rect = getRect2D();
+	if (_backgroundColor.a > 0.0f)
+	{
+		const int border = borderSizePixel;
+		const Color4 color(borderColor, _backgroundColor.a);
+		if (GuiObject* clippingObject = firstAncestorClipping())
+		{
+			adorn->rect2d(rect, clippingObject->getClippedRect(), _backgroundColor);
+			if (border > 0)
+				adorn->outlineRect2d(rect, border, color, clippingObject->getClippedRect());
+		}
+		else
+		{
+			adorn->rect2d(rect, _backgroundColor);
+			if (border > 0)
+				adorn->outlineRect2d(rect, border, color);
+		}
+	}
 }
 
 void GuiObject::renderSelectionFrame(Adorn* adorn, GuiObject* baseSelectionObject)

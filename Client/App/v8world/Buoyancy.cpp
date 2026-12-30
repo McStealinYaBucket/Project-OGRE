@@ -66,7 +66,8 @@ namespace RBX
 		return Geometry::GEOMETRY_BLOCK;
 	}
 	void BuoyancyContact::updateBuoyancyFloatingForce() {
-	STUB(0x7d00002d);
+	// The weight of the water the whole part would push aside: its own weight over how heavy its material is next to water.
+	fullBuoyancy = Units::kmsAccelerationToRbx(Vector3(0.0f, -9.81f, 0.0f)) * (1.0f / floaterPrim->getSpecificGravity()) * -floaterPrim->getBody()->getMass();
 }
 	BuoyancyContact::BuoyancyContact( Primitive* p0, Primitive* p1 ) :
 		floaterPrim(p1),

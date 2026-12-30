@@ -151,24 +151,53 @@ const POLY::Vertex* BallPolyContact::getClosestVertex(const POLY::Edge* edge, fl
 	return answer;
 }
 
+// STUB: PLAYER 0x009684c0
+// STUB: STUDIO 0x00a2cb50
 BallPlaneConnector* BallPolyContact::newBallPlaneConnector(const POLY::Face* face)
 {
-	STUB(0x7d000025);
-	return 0;
+	if (!getContactData())
+		return NULL;
+	return new BallPlaneConnector(
+		getPrimitive(0)->getBody(),
+		getPrimitive(1)->getBody(),
+		*reinterpret_cast<const ContactParams*>(getContactData()),
+		ball()->getRadius(),
+		face->getVertexOffset(0),
+		face->normal(),
+		face->getId());
 }
 
+// STUB: PLAYER 0x009685a0
+// STUB: STUDIO 0x00a2cc30
 BallEdgeConnector* BallPolyContact::newBallEdgeConnector(const POLY::Edge* edge)
 {
-	STUB(0x7d000024);
-	return 0;
+	if (!getContactData())
+		return NULL;
+	return new BallEdgeConnector(
+		getPrimitive(0)->getBody(),
+		getPrimitive(1)->getBody(),
+		*reinterpret_cast<const ContactParams*>(getContactData()),
+		ball()->getRadius(),
+		edge->getVertexOffset(NULL, 0),
+		edge->computeNormal(NULL),
+		edge->getId());
 }
 
 
 
+// STUB: PLAYER 0x009686c0
+// STUB: STUDIO 0x00a2cd50
 BallVertexConnector* BallPolyContact::newBallVertexConnector(const POLY::Vertex* vertex)
 {
-	STUB(0x7d000023);
-	return 0;
+	if (!getContactData())
+		return NULL;
+	return new BallVertexConnector(
+		getPrimitive(0)->getBody(),
+		getPrimitive(1)->getBody(),
+		*reinterpret_cast<const ContactParams*>(getContactData()),
+		ball()->getRadius(),
+		vertex->getOffset(),
+		vertex->getId());
 }
 
 

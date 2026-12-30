@@ -30,6 +30,9 @@ namespace RBX {
 	public:
 		ImageLabel();
 
+		/*override*/ void renderBackground2d(Adorn* adorn);
+		/*override*/ void render2d(Adorn* adorn);
+
 		/*override*/ void setImage(TextureId value);
 		/*override*/ void setImageRectOffset(G3D::Vector2 value);
 		/*override*/ void setImageRectSize(G3D::Vector2 value);

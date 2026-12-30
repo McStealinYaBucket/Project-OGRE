@@ -22,6 +22,7 @@
    renderSelectionBox, setServerGuiObject, processMouseEvent, processKeyEvent, checkForResize. */
 
 #pragma once
+#include "V8DataModel/TextService.h"
 #include "V8Tree/Instance.h"
 #include "Util/ContentId.h"
 
@@ -350,28 +351,13 @@ namespace RBX {
 		void render2dImpl(	Adorn* adorn, 
 			const Color4& _backgroundColor,
 			Rect2D& rect);
-		//- Vector2 render2dTextImpl(	Adorn* adorn,
-//- const Color4& _backgroundColor,
-//- const std::string& textName,
-//- TextService::Font		_font,
-//- TextService::FontSize fontSize,
-//- const Color4& textColor,
-//- const Color4& textStrokeColor,
-//- bool textWrap,
-//- bool textScale,
-//- TextService::XAlignment _xalign,
-//- TextService::YAlignment _yalign);
-		//- Vector2 render2dTextImpl(	Adorn* adorn,
-//- const Rect2D& rectIn,
-//- const std::string& textName,
-//- TextService::Font		_font,
-//- TextService::FontSize fontSize,
-//- const Color4& textColor,
-//- const Color4& textStrokeColor,
-//- bool textWrap,
-//- bool textScale,
-//- TextService::XAlignment _xalign,
-//- TextService::YAlignment _yalign);
+		float getScaledFontSize(const Rect2D& rect, const std::string& text, TextService::Font font, bool textWrap, float fontSize);
+		Vector2 render2dTextImpl(Adorn* adorn, const Color4& backgroundColor, const std::string& text, TextService::Font font,
+			TextService::FontSize fontSize, const Color4& textColor, const Color4& textStrokeColor, bool textWrap, bool textScale,
+			TextService::XAlignment xalign, TextService::YAlignment yalign);
+		Vector2 render2dTextImpl(Adorn* adorn, const Rect2D& rect, const std::string& text, TextService::Font font,
+			TextService::FontSize fontSize, const Color4& textColor, const Color4& textStrokeColor, bool textWrap, bool textScale,
+			TextService::XAlignment xalign, TextService::YAlignment yalign);
 		void render2dScale9Impl2(Adorn* adorn,
 			const TextureId& texId,
 			GuiDrawImage& guiImageDraw,
@@ -389,6 +375,13 @@ namespace RBX {
 		//- GuiResponse processGamepadEvent(const UIEvent& uiEvent);
 		bool isSelectedObject();
 	// --- end of 2016 members ---
+
+	protected:
+		// The mouse state at +0x1c0: 0 idle, 1 hover, 2 pressed, 3 pressed with the mouse away.
+		undefined4 getWidgetState() const { return m_unk0x1c0; }
+		void setWidgetState(undefined4 value) { m_unk0x1c0 = value; }
+		// Writes the active flag without raising the property (an image button follows its verb).
+		void setActiveFlag(bool value) { active = value; }
 	};
 
 	// The implicit destructors, emitted out of line in ImageLabel's .obj (the first user of the vftable).

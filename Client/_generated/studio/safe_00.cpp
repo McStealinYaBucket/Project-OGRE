@@ -820,3 +820,223 @@ extern "C" __declspec(naked) void ogre_safe_204() { __asm { xor eax, eax } __asm
 extern "C" __declspec(naked) void ogre_safe_205() { __asm { xor eax, eax } __asm { ret 4 } }
 #pragma comment(linker, "/alternatename:?startRecording@VideoControl@RBX@@QAEXPAVSoundService@Soundscape@2@@Z=_ogre_safe_205")
 
+// public: __thiscall RBX::FastCluster::FastCluster(class Ogre::SceneManager *,class RBX::Humanoid *,class RBX::SpatialGrid<class RBX::FastCluster> *,struct RBX::SpatialGridIndex const &,bool)
+extern "C" __declspec(naked) void ogre_safe_206() { __asm { mov eax, ecx } __asm { ret 20 } }
+#pragma comment(linker, "/alternatename:??0FastCluster@RBX@@QAE@PAVSceneManager@Ogre@@PAVHumanoid@1@PAV?$SpatialGrid@VFastCluster@RBX@@@1@ABUSpatialGridIndex@1@_N@Z=_ogre_safe_206")
+
+// public: __thiscall RBX::MegaCluster::MegaCluster(class Ogre::SceneManager *,class boost::shared_ptr<class RBX::PartInstance> const &)
+extern "C" __declspec(naked) void ogre_safe_207() { __asm { mov eax, ecx } __asm { ret 8 } }
+#pragma comment(linker, "/alternatename:??0MegaCluster@RBX@@QAE@PAVSceneManager@Ogre@@ABV?$shared_ptr@VPartInstance@RBX@@@boost@@@Z=_ogre_safe_207")
+
+// public: __thiscall Ogre::RbxCullableSceneNode::RbxCullableSceneNode(class Ogre::SceneManager *,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &)
+extern "C" __declspec(naked) void ogre_safe_208() { __asm { mov eax, ecx } __asm { ret 8 } }
+#pragma comment(linker, "/alternatename:??0RbxCullableSceneNode@Ogre@@QAE@PAVSceneManager@1@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z=_ogre_safe_208")
+
+// public: __thiscall RBX::Network::Replicator::StreamJob::StreamJob(class RBX::Network::Replicator &)
+extern "C" __declspec(naked) void ogre_safe_209() { __asm { mov eax, ecx } __asm { ret 4 } }
+#pragma comment(linker, "/alternatename:??0StreamJob@Replicator@Network@RBX@@QAE@AAV123@@Z=_ogre_safe_209")
+
+// protected: __thiscall RBX::GfxBinding::~GfxBinding(void)
+extern "C" __declspec(naked) void ogre_safe_210() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:??1GfxBinding@RBX@@IAE@XZ=_ogre_safe_210")
+
+// public: virtual __thiscall Ogre::RbxCullableSceneNode::~RbxCullableSceneNode(void)
+extern "C" __declspec(naked) void ogre_safe_211() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:??1RbxCullableSceneNode@Ogre@@UAE@XZ=_ogre_safe_211")
+
+// bool __cdecl RBX::operator==(struct RBX::SpatialGridIndex const &,struct RBX::SpatialGridIndex const &)
+extern "C" __declspec(naked) void ogre_safe_212() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:??8RBX@@YA_NABUSpatialGridIndex@0@0@Z=_ogre_safe_212")
+
+// public: void __thiscall RBX::GfxBinding::bindProperties(class boost::shared_ptr<class RBX::PartInstance> const &)
+extern "C" __declspec(naked) void ogre_safe_213() { __asm { xor eax, eax } __asm { ret 4 } }
+#pragma comment(linker, "/alternatename:?bindProperties@GfxBinding@RBX@@QAEXABV?$shared_ptr@VPartInstance@RBX@@@boost@@@Z=_ogre_safe_213")
+
+// public: void __thiscall RBX::FastCluster::checkCluster(void)
+extern "C" __declspec(naked) void ogre_safe_214() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?checkCluster@FastCluster@RBX@@QAEXXZ=_ogre_safe_214")
+
+// public: void __thiscall RBX::Network::Replicator::closeConnection(void)
+extern "C" __declspec(naked) void ogre_safe_215() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?closeConnection@Replicator@Network@RBX@@QAEXXZ=_ogre_safe_215")
+
+// unsigned int __cdecl RBX::computeCookie_unk0x006c5110(class RBX::PartInstance *)
+extern "C" __declspec(naked) void ogre_safe_216() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?computeCookie_unk0x006c5110@RBX@@YAIPAVPartInstance@1@@Z=_ogre_safe_216")
+
+// public: virtual void __thiscall Ogre::RbxSceneUpdater::computeLighting(bool)
+extern "C" __declspec(naked) void ogre_safe_217() { __asm { xor eax, eax } __asm { ret 4 } }
+#pragma comment(linker, "/alternatename:?computeLighting@RbxSceneUpdater@Ogre@@UAEX_N@Z=_ogre_safe_217")
+
+// protected: void __thiscall RBX::Network::PhysicsSender::connectTouchSignal(void)
+extern "C" __declspec(naked) void ogre_safe_218() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?connectTouchSignal@PhysicsSender@Network@RBX@@IAEXXZ=_ogre_safe_218")
+
+// class RBX::GfxPart * __cdecl RBX::createMegaClusterLegacy_unk0x00543180(class Ogre::SceneManager *,class boost::shared_ptr<class RBX::PartInstance> const &)
+extern "C" __declspec(naked) void ogre_safe_219() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?createMegaClusterLegacy_unk0x00543180@RBX@@YAPAVGfxPart@1@PAVSceneManager@Ogre@@ABV?$shared_ptr@VPartInstance@RBX@@@boost@@@Z=_ogre_safe_219")
+
+// class RBX::RbxParticleEmitter * __cdecl RBX::createParticleEmitter_unk0x005429b0(class Ogre::SceneManager *)
+extern "C" __declspec(naked) void ogre_safe_220() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?createParticleEmitter_unk0x005429b0@RBX@@YAPAVRbxParticleEmitter@1@PAVSceneManager@Ogre@@@Z=_ogre_safe_220")
+
+// public: bool __thiscall Ogre::RbxCullableSceneNode::cull_unk0x005b15e0(class Ogre::Camera *,bool)
+extern "C" __declspec(naked) void ogre_safe_221() { __asm { xor eax, eax } __asm { ret 8 } }
+#pragma comment(linker, "/alternatename:?cull_unk0x005b15e0@RbxCullableSceneNode@Ogre@@QAE_NPAVCamera@2@_N@Z=_ogre_safe_221")
+
+// public: void __thiscall RBX::MegaClusterListening::disconnectListener(class RBX::Voxel::CellChangeListener *)
+extern "C" __declspec(naked) void ogre_safe_222() { __asm { xor eax, eax } __asm { ret 4 } }
+#pragma comment(linker, "/alternatename:?disconnectListener@MegaClusterListening@RBX@@QAEXPAVCellChangeListener@Voxel@2@@Z=_ogre_safe_222")
+
+// public: void __thiscall RBX::Network::Replicator::enableProcessPackets(void)
+extern "C" __declspec(naked) void ogre_safe_223() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?enableProcessPackets@Replicator@Network@RBX@@QAEXXZ=_ogre_safe_223")
+
+// private: struct RBX::LightGridChunk * __thiscall RBX::LightGrid::getChunkUnsafe(class RBX::Vector3int32 const &)
+extern "C" __declspec(naked) void ogre_safe_224() { __asm { xor eax, eax } __asm { ret 4 } }
+#pragma comment(linker, "/alternatename:?getChunkUnsafe@LightGrid@RBX@@AAEPAULightGridChunk@2@ABVVector3int32@2@@Z=_ogre_safe_224")
+
+// public: float __thiscall RBX::FrameRateManager2013::getDetailDistance_unk0x006c3b20(void)
+extern "C" __declspec(naked) void ogre_safe_225() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?getDetailDistance_unk0x006c3b20@FrameRateManager2013@RBX@@QAEMXZ=_ogre_safe_225")
+
+// public: virtual class RBX::Extents __thiscall RBX::GfxPart::getFastFuzzyExtents(void)
+extern "C" __declspec(naked) void ogre_safe_226() { __asm { mov eax, [esp+4] } __asm { push edi } __asm { push ecx } __asm { mov edi, eax } __asm { mov ecx, 6 } __asm { push eax } __asm { xor eax, eax } __asm { rep stosd } __asm { pop eax } __asm { pop ecx } __asm { pop edi } __asm { ret 4 } }
+#pragma comment(linker, "/alternatename:?getFastFuzzyExtents@GfxPart@RBX@@UAE?AVExtents@2@XZ=_ogre_safe_226")
+
+// public: void __thiscall RBX::Network::Player::getFriendsOnline(int,class boost::function<void __cdecl(class boost::shared_ptr<class std::vector<class RBX::Reflection::Variant,class std::allocator<class RBX::Reflection::Variant> > const>)>,class boost::function<void __cdecl(class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >)>)
+extern "C" __declspec(naked) void ogre_safe_227() { __asm { xor eax, eax } __asm { ret 36 } }
+#pragma comment(linker, "/alternatename:?getFriendsOnline@Player@Network@RBX@@QAEXHV?$function@$$A6AXV?$shared_ptr@$$CBV?$vector@VVariant@Reflection@RBX@@V?$allocator@VVariant@Reflection@RBX@@@std@@@std@@@boost@@@Z@boost@@V?$function@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z@5@@Z=_ogre_safe_227")
+
+// public: struct RBX::SpatialGridIndex __thiscall RBX::SpatialGrid<class RBX::FastCluster>::getIndexUnsafe(class RBX::PartInstance const *,unsigned int)const 
+extern "C" __declspec(naked) void ogre_safe_228() { __asm { mov eax, [esp+4] } __asm { push edi } __asm { push ecx } __asm { mov edi, eax } __asm { mov ecx, 2 } __asm { push eax } __asm { xor eax, eax } __asm { rep stosd } __asm { pop eax } __asm { pop ecx } __asm { pop edi } __asm { ret 12 } }
+#pragma comment(linker, "/alternatename:?getIndexUnsafe@?$SpatialGrid@VFastCluster@RBX@@@RBX@@QBE?AUSpatialGridIndex@2@PBVPartInstance@2@I@Z=_ogre_safe_228")
+
+// public: class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __thiscall RBX::Network::Replicator::getIpAddress(void)const 
+extern "C" __declspec(naked) void ogre_safe_229() { __asm { mov eax, [esp+4] } __asm { push edi } __asm { push ecx } __asm { mov edi, eax } __asm { mov ecx, 7 } __asm { push eax } __asm { xor eax, eax } __asm { rep stosd } __asm { pop eax } __asm { pop ecx } __asm { pop edi } __asm { mov dword ptr [eax+24], 15 } __asm { ret 4 } }
+#pragma comment(linker, "/alternatename:?getIpAddress@Replicator@Network@RBX@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ=_ogre_safe_229")
+
+// public: void __thiscall RBX::Assembly::getPhysics(class G3D::Array<class RBX::CompactCFrame,10,32> &)const 
+extern "C" __declspec(naked) void ogre_safe_230() { __asm { xor eax, eax } __asm { ret 4 } }
+#pragma comment(linker, "/alternatename:?getPhysics@Assembly@RBX@@QBEXAAV?$Array@VCompactCFrame@RBX@@$09$0CA@@G3D@@@Z=_ogre_safe_230")
+
+// public: class boost::shared_ptr<class RBX::Instance> __thiscall RBX::Network::Replicator::getPlayer(void)
+extern "C" __declspec(naked) void ogre_safe_231() { __asm { mov eax, [esp+4] } __asm { push edi } __asm { push ecx } __asm { mov edi, eax } __asm { mov ecx, 2 } __asm { push eax } __asm { xor eax, eax } __asm { rep stosd } __asm { pop eax } __asm { pop ecx } __asm { pop edi } __asm { ret 4 } }
+#pragma comment(linker, "/alternatename:?getPlayer@Replicator@Network@RBX@@QAE?AV?$shared_ptr@VInstance@RBX@@@boost@@XZ=_ogre_safe_231")
+
+// public: int __thiscall RBX::Network::Replicator::getPort(void)const 
+extern "C" __declspec(naked) void ogre_safe_232() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?getPort@Replicator@Network@RBX@@QBEHXZ=_ogre_safe_232")
+
+// public: class RBX::SceneUpdater * __thiscall RBX::VisualEngine2013::getSceneUpdater(void)
+extern "C" __declspec(naked) void ogre_safe_233() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?getSceneUpdater@VisualEngine2013@RBX@@QAEPAVSceneUpdater@2@XZ=_ogre_safe_233")
+
+// class RBX::TextureContentProvider * __cdecl RBX::getTextureContentProvider_unk0x0051e320(class RBX::ContentProvider *)
+extern "C" __declspec(naked) void ogre_safe_234() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?getTextureContentProvider_unk0x0051e320@RBX@@YAPAVTextureContentProvider@1@PAVContentProvider@1@@Z=_ogre_safe_234")
+
+// public: class RBX::PartInstance const * __thiscall RBX::Network::Player::hasCharacterHead(class G3D::CoordinateFrame &)const 
+extern "C" __declspec(naked) void ogre_safe_235() { __asm { xor eax, eax } __asm { ret 4 } }
+#pragma comment(linker, "/alternatename:?hasCharacterHead@Player@Network@RBX@@QBEPBVPartInstance@3@AAVCoordinateFrame@G3D@@@Z=_ogre_safe_235")
+
+// unsigned int __cdecl RBX::hash_value(struct RBX::SpatialGridIndex const &)
+extern "C" __declspec(naked) void ogre_safe_236() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?hash_value@RBX@@YAIABUSpatialGridIndex@1@@Z=_ogre_safe_236")
+
+// public: bool __thiscall RBX::GfxBinding::isBound(void)
+extern "C" __declspec(naked) void ogre_safe_237() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?isBound@GfxBinding@RBX@@QAE_NXZ=_ogre_safe_237")
+
+// public: bool __thiscall RBX::TextureContentProvider::isFailed_unk0x0088e1f0(class RBX::ContentId const &)
+extern "C" __declspec(naked) void ogre_safe_238() { __asm { xor eax, eax } __asm { ret 4 } }
+#pragma comment(linker, "/alternatename:?isFailed_unk0x0088e1f0@TextureContentProvider@RBX@@QAE_NABVContentId@2@@Z=_ogre_safe_238")
+
+// bool __cdecl RBX::isFastWeld_unk0x006a1090(class RBX::PartInstance *)
+extern "C" __declspec(naked) void ogre_safe_239() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?isFastWeld_unk0x006a1090@RBX@@YA_NPAVPartInstance@1@@Z=_ogre_safe_239")
+
+// public: bool __thiscall RBX::Network::Replicator::isInStreamedRegions(class RBX::Extents const &)const 
+extern "C" __declspec(naked) void ogre_safe_240() { __asm { xor eax, eax } __asm { ret 4 } }
+#pragma comment(linker, "/alternatename:?isInStreamedRegions@Replicator@Network@RBX@@QBE_NABVExtents@3@@Z=_ogre_safe_240")
+
+// public: static bool __cdecl RBX::GfxBinding::isInWorkspace(class RBX::Instance *)
+extern "C" __declspec(naked) void ogre_safe_241() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?isInWorkspace@GfxBinding@RBX@@SA_NPAVInstance@2@@Z=_ogre_safe_241")
+
+// bool __cdecl RBX::isUnk0x008936b0(class RBX::Primitive *)
+extern "C" __declspec(naked) void ogre_safe_242() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?isUnk0x008936b0@RBX@@YA_NPAVPrimitive@1@@Z=_ogre_safe_242")
+
+// class G3D::Vector3int16 const RBX::SpatialRegion::_PrivateConstants::kRegionDimensionInStudsAsBitShifts
+extern "C" __declspec(align(16)) char ogre_safe_243[256] = {0};
+#pragma comment(linker, "/alternatename:?kRegionDimensionInStudsAsBitShifts@_PrivateConstants@SpatialRegion@RBX@@3VVector3int16@G3D@@B=_ogre_safe_243")
+
+// public: virtual void __thiscall RBX::SceneNode2013::m_unkVirtual0(void)
+extern "C" __declspec(naked) void ogre_safe_244() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?m_unkVirtual0@SceneNode2013@RBX@@UAEXXZ=_ogre_safe_244")
+
+// public: virtual void __thiscall RBX::SceneNode2013::m_unkVirtual1(void)
+extern "C" __declspec(naked) void ogre_safe_245() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?m_unkVirtual1@SceneNode2013@RBX@@UAEXXZ=_ogre_safe_245")
+
+// public: virtual void __thiscall RBX::SceneNode2013::m_unkVirtual2(void)
+extern "C" __declspec(naked) void ogre_safe_246() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?m_unkVirtual2@SceneNode2013@RBX@@UAEXXZ=_ogre_safe_246")
+
+// public: virtual void __thiscall RBX::SceneNode2013::m_unkVirtual3(void)
+extern "C" __declspec(naked) void ogre_safe_247() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?m_unkVirtual3@SceneNode2013@RBX@@UAEXXZ=_ogre_safe_247")
+
+// public: virtual void __thiscall RBX::SceneNode2013::m_unkVirtual4(void)
+extern "C" __declspec(naked) void ogre_safe_248() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?m_unkVirtual4@SceneNode2013@RBX@@UAEXXZ=_ogre_safe_248")
+
+// void __cdecl RBX::resizeShadowProjection(class boost::scoped_array<unsigned char> &,unsigned int,unsigned int)
+extern "C" __declspec(naked) void ogre_safe_249() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?resizeShadowProjection@RBX@@YAXAAV?$scoped_array@E@boost@@II@Z=_ogre_safe_249")
+
+// public: virtual int __thiscall RBX::Network::ErrorCompPhysicsSender2::sendPacket(int,enum PacketPriority,struct RBX::Network::ReplicatorStats::PhysicsSenderStats *)
+extern "C" __declspec(naked) void ogre_safe_250() { __asm { xor eax, eax } __asm { ret 12 } }
+#pragma comment(linker, "/alternatename:?sendPacket@ErrorCompPhysicsSender2@Network@RBX@@UAEHHW4PacketPriority@@PAUPhysicsSenderStats@ReplicatorStats@23@@Z=_ogre_safe_250")
+
+// public: virtual int __thiscall RBX::Network::ErrorCompPhysicsSender::sendPacket(int,enum PacketPriority,struct RBX::Network::ReplicatorStats::PhysicsSenderStats *)
+extern "C" __declspec(naked) void ogre_safe_251() { __asm { xor eax, eax } __asm { ret 12 } }
+#pragma comment(linker, "/alternatename:?sendPacket@ErrorCompPhysicsSender@Network@RBX@@UAEHHW4PacketPriority@@PAUPhysicsSenderStats@ReplicatorStats@23@@Z=_ogre_safe_251")
+
+// public: virtual int __thiscall RBX::Network::RoundRobinPhysicsSender::sendPacket(int,enum PacketPriority,struct RBX::Network::ReplicatorStats::PhysicsSenderStats *)
+extern "C" __declspec(naked) void ogre_safe_252() { __asm { xor eax, eax } __asm { ret 12 } }
+#pragma comment(linker, "/alternatename:?sendPacket@RoundRobinPhysicsSender@Network@RBX@@UAEHHW4PacketPriority@@PAUPhysicsSenderStats@ReplicatorStats@23@@Z=_ogre_safe_252")
+
+// public: virtual int __thiscall RBX::Network::TopNErrorsPhysicsSender::sendPacket(int,enum PacketPriority,struct RBX::Network::ReplicatorStats::PhysicsSenderStats *)
+extern "C" __declspec(naked) void ogre_safe_253() { __asm { xor eax, eax } __asm { ret 12 } }
+#pragma comment(linker, "/alternatename:?sendPacket@TopNErrorsPhysicsSender@Network@RBX@@UAEHHW4PacketPriority@@PAUPhysicsSenderStats@ReplicatorStats@23@@Z=_ogre_safe_253")
+
+// public: void __thiscall Ogre::RbxCullableSceneNode::setWorldAABB_unk0x005b2c50(void const *)
+extern "C" __declspec(naked) void ogre_safe_254() { __asm { xor eax, eax } __asm { ret 4 } }
+#pragma comment(linker, "/alternatename:?setWorldAABB_unk0x005b2c50@RbxCullableSceneNode@Ogre@@QAEXPBX@Z=_ogre_safe_254")
+
+// public: virtual void __thiscall RBX::GfxAttachment::unbind(void)
+extern "C" __declspec(naked) void ogre_safe_255() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?unbind@GfxAttachment@RBX@@UAEXXZ=_ogre_safe_255")
+
+// public: virtual void __thiscall RBX::GfxBinding::unbind(void)
+extern "C" __declspec(naked) void ogre_safe_256() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?unbind@GfxBinding@RBX@@UAEXXZ=_ogre_safe_256")
+
+// public: void __thiscall RBX::Unk0x00916e50::unk0x00916e50(void)
+extern "C" __declspec(naked) void ogre_safe_257() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?unk0x00916e50@Unk0x00916e50@RBX@@QAEXXZ=_ogre_safe_257")
+
+// private: void __thiscall RBX::FastCluster::updateSleepingGroup(void)
+extern "C" __declspec(naked) void ogre_safe_258() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?updateSleepingGroup@FastCluster@RBX@@AAEXXZ=_ogre_safe_258")
+
+// public: static void __cdecl RBX::Network::Compressor::writeRotation(class RakNet::BitStream &,class G3D::Matrix3 const &,enum RBX::Network::Compressor::CompressionType)
+extern "C" __declspec(naked) void ogre_safe_259() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?writeRotation@Compressor@Network@RBX@@SAXAAVBitStream@RakNet@@ABVMatrix3@G3D@@W4CompressionType@123@@Z=_ogre_safe_259")
+
+// public: void __thiscall RBX::GfxBinding::zombify(void)
+extern "C" __declspec(naked) void ogre_safe_260() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?zombify@GfxBinding@RBX@@QAEXXZ=_ogre_safe_260")
+

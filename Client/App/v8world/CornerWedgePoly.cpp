@@ -26,7 +26,7 @@ void CornerWedgePoly::buildMesh()
 
 void CornerWedgePoly::setSize(const G3D::Vector3& _size)
 {
-	STUB(0x7d000042);
+	Poly::setSize(_size);	// 2013 has no override of its own
 }
 
 

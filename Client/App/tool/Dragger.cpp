@@ -275,6 +275,8 @@ void Dragger::searchDownGross(const G3D::Array<Primitive*>& primitives,
 // 1.	Try moving to the end
 // 2.	If this fails, split the difference
 
+// STUB: PLAYER 0x008e1450
+// STUB: STUDIO 0x009ccb20
 void Dragger::safePlaceAlongLine( const G3D::Array<Primitive*>& primitives, 
 								  const Vector3& startMove, 
 								  const Vector3& endMove,

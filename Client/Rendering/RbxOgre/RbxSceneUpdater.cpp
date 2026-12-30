@@ -6,6 +6,7 @@
 
 #include "Util/Object.h"
 #include "V8DataModel/DataModel.h"
+#include "V8DataModel/ContentProvider.h"
 #include "V8DataModel/Effect.h"
 #include "V8DataModel/ForceField.h"
 #include "V8DataModel/Humanoid.h"
@@ -13,6 +14,7 @@
 #include "V8DataModel/PartInstance.h"
 #include "V8DataModel/Accoutrement.h"
 #include "V8DataModel/Tool.h"
+#include "V8DataModel/TextureContentProvider.h"
 #include "Voxel/CellChangeListener.h"
 #include "FastLog.h"
 
@@ -42,6 +44,17 @@ namespace RBX
 
 	RbxParticleEmitter* createParticleEmitter_unk0x005429b0(Ogre::SceneManager* sceneManager);
 	GfxPart* createMegaClusterLegacy_unk0x00543180(Ogre::SceneManager* sceneManager, const boost::shared_ptr<PartInstance>& part);
+}
+
+namespace RBX
+{
+	TextureContentProvider* getTextureContentProvider_unk0x0051e320(ContentProvider* contentProvider);
+
+	// STUB: STUDIO 0x0051e320
+	TextureContentProvider* getTextureContentProvider_unk0x0051e320(ContentProvider* contentProvider)
+	{
+		return ServiceProvider::create<TextureContentProvider>(contentProvider);
+	}
 }
 
 namespace Ogre

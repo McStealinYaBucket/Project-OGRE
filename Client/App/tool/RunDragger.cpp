@@ -353,6 +353,31 @@ bool RunDragger::snapDragPart()
 		return false;
 	}
 }
+
+// STUB: PLAYER 0x0099c380
+// STUB: STUDIO 0x00a3afe0
+RunDragger::SnapInfo RunDragger::bestProximatePart(const G3D::Array<Primitive*>& triedSnap, Contact::ProximityTest proximityTest)
+{
+	SnapInfo answer;
+	for (Contact* contact = drag->getFirstContact(); contact; contact = drag->getNextContact(contact))
+	{
+		if (!(contact->*proximityTest)(Tolerance::maxOverlapOrGap()))
+			continue;
+
+		Primitive* other = contact->getPrimitive(0);
+		if (drag == other)
+			other = contact->getPrimitive(1);
+		if (notTried(other, triedSnap))
+		{
+			SnapInfo snap;
+			snap = createSnapSurface(other);
+			if (snap.snap && snap.hitOutsideExtents() < FLT_MAX)
+				answer = snap;
+		}
+	}
+	return answer;
+}
+
 // FUNCTION: PLAYER 0x0099c2f0
 // FUNCTION: STUDIO 0x00a3af50
 bool RunDragger::notTried(Primitive* check, const G3D::Array<Primitive*>& tried)

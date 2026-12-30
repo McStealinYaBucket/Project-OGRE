@@ -38,6 +38,7 @@ namespace RBX {
 		Frame();
 
 		/*override*/ G3D::Rect2D getChildRect2D() const;
+		/*override*/ void render2d(Adorn* adorn);
 
 		// FUNCTION: PLAYER 0x006c1dc0
 		// FUNCTION: STUDIO 0x00854cd0

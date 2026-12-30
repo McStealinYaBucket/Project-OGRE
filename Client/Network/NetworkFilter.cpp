@@ -2,6 +2,8 @@
 
 #include "NetworkFilter.h"
 #include "V8DataModel/StarterGuiService.h"
+#include "reflection/enumconverter.h"
+#include "Network/API.h"
 
 namespace RBX {
 namespace Network {
@@ -20,6 +22,28 @@ NetworkFilter::~NetworkFilter()
 }
 
 } // namespace Network
+
+namespace Reflection {
+
+// STUB: STUDIO 0x0065d870
+template<>
+EnumDesc<Network::FilterResult>::EnumDesc()
+	: EnumDescriptor("FilterResult", typeid(Network::FilterResult))
+{
+	addPair(Network::Reject, "Rejected");
+	addPair(Network::Accept, "Accepted");
+}
+
+template<>
+const Type& Type::getSingleton<Network::FilterResult>()
+{
+	return EnumDesc<Network::FilterResult>::singleton();
+}
+
+template<> EnumRegistrar<Network::FilterResult> EnumRegistrar<Network::FilterResult>::registrar(0);
+template<> TypeRegistrar<Network::FilterResult> TypeRegistrar<Network::FilterResult>::registrar(0);
+
+} // namespace Reflection
 } // namespace RBX
 
 // --- 2016 members 2013 code calls: functions ours lacked (wave 25; from the March 2016 source, STUB until the bytes agree) ---

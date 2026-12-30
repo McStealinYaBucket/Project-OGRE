@@ -82,11 +82,35 @@ Toolbar::Toolbar()
 	: isDeleted(false)
 {
 }
+// IStudioPluginHost as 2013 calls it: createButton (slot 2) copies the three strings into
+// by-value arguments; StudioPluginHost.h declares them const&.
+class IStudioPluginHostByValue_unk
+{
+public:
+	virtual void setNotifier(IHostNotifier* notifier) = 0;
+	virtual void* createToolbar(const std::string& name) = 0;
+	virtual void* createButton(void* tbId, std::string text, std::string tooltip, std::string iconFilePath) = 0;
+};
 // STUB: PLAYER 0x008a3ad0
 // STUB: STUDIO 0x007f9af0
 shared_ptr<Instance> Toolbar::createButton(std::string text, std::string tooltip, std::string iconName) {
-	STUB(0x7d00004f);
-	return shared_ptr<Instance>();
+	shared_ptr<Button> button = Creatable<Instance>::create<Button>();
+	std::string iconPath;
+	if (!iconName.empty())
+	{
+		iconPath = PluginManager::singleton()->getLastPath();
+		if (!iconPath.empty())
+		{
+			iconPath += "\\";
+			iconPath += iconName;
+		}
+	}
+	void* buttonId = reinterpret_cast<IStudioPluginHostByValue_unk*>(host)->createButton(id, text, tooltip, iconPath);
+	button->SetId(buttonId);
+	button->setToolbar(this);
+	button->setHost(host);
+	buttonsMap[buttonId] = button;
+	return button;
 }
 Button *Toolbar::getButton(void *id) {
 	buttonsIter i = buttonsMap.find(id);

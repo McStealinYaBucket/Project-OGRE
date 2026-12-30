@@ -10,6 +10,11 @@
 #include <boost/bind.hpp>
 #include "Util/Statistics.h"
 #include "V8DataModel/CharacterAppearance.h"
+#include "V8DataModel/FriendService.h"
+#include "V8DataModel/Humanoid.h"
+#include "Util/standardout.h"
+#include "V8World/Assembly.h"
+#include "V8World/Primitive.h"
 #include "V8DataModel/Tool.h"
 #include "V8DataModel/PlayerGui.h"
 #include "V8DataModel/StarterGuiService.h"
@@ -22,6 +27,48 @@ static Reflection::BoundYieldFuncDesc<Player, shared_ptr<const Reflection::Value
 }}
 
 DECOMP_SIZE_ASSERT(RBX::Network::Player, 0x1d8);
+
+#include "V8DataModel/GameBasicSettings.h"
+#include "V8DataModel/Backpack.h"
+#include "V8DataModel/ContentProvider.h"
+#include "V8DataModel/StarterPackService.h"
+#include "V8DataModel/Teams.h"
+#include "V8DataModel/DataModel.h"
+#include "V8DataModel/OverlayDataModel.h"
+#include "V8DataModel/SpawnLocation.h"
+#include "V8DataModel/Workspace.h"
+#include "V8World/ContactManager.h"
+#include "V8World/World.h"
+#include "V8Xml/SerializerV2.h"
+#include "V8Xml/TextXmlParser.h"
+#include <sstream>
+#include "V8DataModel/GuiTextButton.h"
+#include "V8DataModel/ModelInstance.h"
+DYNAMIC_LOGGROUP(NetworkJoin)
+DYNAMIC_FASTFLAG(UseKeyframeHumanoidAnimations)
+DYNAMIC_FASTFLAG(CreateHumanoidRootNode)
+namespace RBX { namespace Network {
+extern Reflection::RefPropDescriptor<Player, RBX::ModelInstance> prop_Character;
+namespace {
+	// The Humanoid member at +0x128 (STUDIO 0x008e8190 writes its +0x34 and +0x20).
+	struct HumanoidUnk0x128
+	{
+		char pad[0x20];
+		float m_unk0x20;
+		char pad2[0x10];
+		int m_unk0x34;
+		__declspec(noinline) void set(int value)
+		{
+			if (value != m_unk0x34)
+			{
+				m_unk0x34 = value;
+				if (value == 0)
+					m_unk0x20 = 11.0f;
+			}
+		}
+	};
+}
+}}
 
 // Registration 0x00a5f330 (kind 0, static); the flag byte is PLAYER 0x00dd8bfb.
 FASTFLAGVARIABLE(CalculatePlayerSpawnLocationAsEarlyAsPossible, false)
@@ -92,6 +139,58 @@ namespace Network {
 	int Player::getPersonalServerRank() const
 	{
 		return personalServerRank;
+	}
+
+	// STUB: PLAYER 0x00529c50
+	// STUB: STUDIO 0x005da470
+	const Primitive* Player::getConstCharacterRoot() const
+	{
+		if (const ModelInstance* model = getConstCharacter())
+		{
+			if (const PartInstance* head = Humanoid::getConstHeadFromCharacter(model))
+			{
+				if (const Primitive* primitive = head->getConstPartPrimitive())
+				{
+					if (const Assembly* assembly = primitive->getConstAssembly())
+						return assembly->getConstAssemblyPrimitive();
+				}
+			}
+		}
+		return NULL;
+	}
+
+	// STUB: PLAYER 0x00529c90
+	// STUB: STUDIO 0x005da4b0
+	const PartInstance* Player::hasCharacterHead(CoordinateFrame& headPos) const
+	{
+		if (const ModelInstance* model = getConstCharacter())
+		{
+			if (const PartInstance* head = Humanoid::getConstHeadFromCharacter(model))
+			{
+				headPos = head->getCoordinateFrame();
+				return head;
+			}
+		}
+		return NULL;
+	}
+
+	// STUB: PLAYER 0x0054b780
+	// STUB: STUDIO 0x005f7e60
+	void Player::getFriendsOnline(int maxFriends, boost::function<void(shared_ptr<const Reflection::ValueArray>)> resumeFunction, boost::function<void(std::string)> errorFunction)
+	{
+		if (maxFriends > 50)
+			StandardOut::singleton()->printf(MESSAGE_WARNING, "GetFriendsOnline only returns a maximum of 50 friends");
+
+		if (Players* players = ServiceProvider::find<Players>(this))
+		{
+			if (this != players->getLocalPlayer())
+				errorFunction("GetFriendsOnline must be invoked on the Local Player");
+		}
+
+		if (FriendService* friendService = ServiceProvider::find<FriendService>(this))
+			friendService->getFriendsOnline(maxFriends, resumeFunction, errorFunction);
+		else
+			errorFunction("Player not in Workspace");
 	}
 
 	// FUNCTION: PLAYER 0x005273e0
@@ -460,17 +559,62 @@ namespace Network {
 		}
 	}
 
-	// 765 bytes in 2013 (FastLogF, Humanoid::modelIsCharacter, rebuildBackpack/rebuildGui, the died
-	// connection); not written yet. __declspec(noinline) is a stand-in, not 2013 code: it keeps VC9
-	// from inlining this short stub into removeCharacter and onServiceProvider, as the real body is not.
 	// STUB: PLAYER 0x00553710
 	// STUB: STUDIO 0x005ff990
-	__declspec(noinline) void Player::setCharacter(ModelInstance* value)
+	void Player::setCharacter(ModelInstance* value)
 	{
-		STUB(0x00553710);
-		// Also a stand-in: one opaque call (the real body makes it too) so VC9 does not prove this
-		// stub nothrow, which drops ~Player's body EH state (0x00553fa0 enters at state 0x1b).
-		Players::backendProcessing(this, false);
+		if (value == character.get())
+			return;
+
+		if (character)
+		{
+			m_unk0x7c.disconnect();
+			characterRemovingSignal(character);
+			if (Players::backendProcessing(this, false))
+				character->setParent(NULL);
+			character.reset();
+
+			if (GameBasicSettings::singleton().getControlMode() != static_cast<GameBasicSettings::ControlMode>(1))
+			{
+				shared_ptr<Instance> root = shared_from(static_cast<Instance*>(const_cast<ServiceProvider*>(ServiceProvider::findServiceProvider(this))));
+				if (root)
+				{
+					if (GuiTextButton* label = Instance::fastDynamicCast<GuiTextButton>(root->findFirstChildByName2("MouseLockLabel", true).get()))
+						label->setVisible(false);
+				}
+			}
+		}
+
+		if (value)
+		{
+			FASTLOG1F(DFLog::NetworkJoin, "setCharacter received character @ %f s", Time::nowFastSec());
+
+			character = shared_from(value);
+			reinterpret_cast<unsigned char*>(character.get())[0x98] = 1;
+
+			Humanoid* humanoid = Humanoid::modelIsCharacter(value);
+			if (humanoid)
+				reinterpret_cast<HumanoidUnk0x128*>(reinterpret_cast<char*>(humanoid) + 0x128)->set(m_unk0x1d4);
+
+			if (Players::backendProcessing(this, false))
+			{
+				rebuildBackpack();
+				rebuildGui();
+				if (humanoid)
+					m_unk0x7c = humanoid->diedSignal.connect(boost::bind(&Player::onCharacterDied, this));
+			}
+
+			characterAddedSignal(character);
+
+			if (Players::frontendProcessing(this, false))
+			{
+				if (humanoid)
+					event_ConnectDiedSignalBackend.fireAndReplicateEvent(this);
+				onCharacterChangedFrontend();
+			}
+		}
+
+		raisePropertyChanged(prop_Character);
 	}
 
 	// FUNCTION: PLAYER 0x00553a10
@@ -876,12 +1020,202 @@ namespace Network {
 		lastActivityTime = Time::now<Time::Fast>();
 	}
 
-	// Not written yet; sits after registerLocalPlayerNotIdle's line-838 assert (descent).
+	// loadCharacter's helpers. blockingLoadInstances is STUDIO 0x00791a30 and calculateSpawnLocation
+	// STUDIO 0x005f66f0 (members in 2013; file-local here, the headers do not declare them).
+	namespace {
+		struct SpawnData
+		{
+			Vector3 position;
+			int forceFieldDuration;
+		};
+
+		void blockingLoadInstances(ContentProvider* contentProvider, ContentId id, Instances& instances)
+		{
+			boost::shared_ptr<const std::string> content = contentProvider->getContentString(id);
+			std::auto_ptr<std::istream> stream(new std::istringstream(*content));
+			TextXmlParser machine(stream->rdbuf());
+			std::auto_ptr<XmlElement> root(machine.parse());
+			SerializerV2().loadInstancesFromText(root.get(), instances);
+		}
+
+		void setChildParent(const shared_ptr<Instance>& child, const shared_ptr<ModelInstance>& parent)
+		{
+			child->setParent(parent.get());
+		}
+
+		void onCharacterScriptLoaded(AsyncHttpQueue::RequestResult result, shared_ptr<Instances> instances,
+			shared_ptr<ModelInstance> parent)
+		{
+			if (result == AsyncHttpQueue::Succeeded && instances)
+				std::for_each(instances->begin(), instances->end(), boost::bind(&setChildParent, _1, parent));
+		}
+
+		SpawnData calculateSpawnLocation(Player* player, const std::string& preferedSpawnName)
+		{
+			Workspace* workspace = ServiceProvider::find<Workspace>(player);
+			if (!workspace)
+			{
+				FASTLOG(FLog::Network, "Player:calculateNextSpawnLocation - Player not in the world");
+				throw std::runtime_error("calculateNextSpawnLocation can only be called when Player is in the world");
+			}
+
+			SpawnData data;
+			SpawnerService* spawnerService = ServiceProvider::find<SpawnerService>(player);
+			SpawnLocation* spawnLocation = spawnerService ? spawnerService->GetSpawnLocation(player, preferedSpawnName) : NULL;
+			if (spawnLocation)
+			{
+				data.position = spawnLocation->getCoordinateFrame().translation;
+				data.forceFieldDuration = spawnLocation->forcefieldDuration;
+			}
+			else
+			{
+				Extents extents = static_cast<ModelInstance*>(workspace)->computeExtentsWorld();
+				data.position = Vector3(0.0f, 100.0f, 0.0f);
+				if (!extents.contains(Vector3::zero()))
+				{
+					data.position.x += (extents.min().x + extents.max().x) * 0.5f;
+					data.position.y += extents.min().y;
+					data.position.z += (extents.min().z + extents.max().z) * 0.5f;
+				}
+				data.forceFieldDuration = 0;
+			}
+
+			static const Vector3 spaceNeeded(2.5f, 2.5f, 2.5f);
+			ContactManager* contactManager = workspace->getWorld()->getContactManager();
+			data.position = contactManager->findUpNearestLocationWithSpaceNeeded(
+				static_cast<ModelInstance*>(workspace)->computeExtentsWorld().max().y, data.position, spaceNeeded);
+			return data;
+		}
+	}
+
 	// STUB: PLAYER 0x00555820
 	// STUB: STUDIO 0x00601aa0
 	void Player::loadCharacter(bool inGame, std::string preferedSpawnName)
 	{
-		STUB(0x00555820);
+		if (DataModel::get(this) && Instance::fastDynamicCast<OverlayDataModel>(DataModel::get(this)))
+			return;
+
+		checkContextReadyToSpawnCharacter();
+
+		Instances instances;
+		blockingLoadInstances(ServiceProvider::create<ContentProvider>(this),
+			DFFlag::CreateHumanoidRootNode ? ContentId::fromAssets("fonts/character3.rbxm")
+				: ContentId::fromAssets("fonts/character.rbxm"), instances);
+
+		if (instances.size() != 1)
+		{
+			FASTLOG(FLog::Network, "Player:LoadCharacter - Could not load character.rbxm");
+			throw std::runtime_error("character.rbxm should contain a Character model");
+		}
+
+		shared_ptr<ModelInstance> model = Instance::fastSharedDynamicCast<ModelInstance>(instances[0]);
+		if (!model)
+			throw std::runtime_error("character.rbxm should contain a Character model");
+
+		Humanoid* humanoid = Humanoid::modelIsCharacter(model.get());
+		if (!humanoid)
+			throw std::runtime_error("character.rbxm should contain a humanoid");
+
+		{
+			Instances sounds;
+			blockingLoadInstances(ServiceProvider::create<ContentProvider>(this),
+				ContentId::fromAssets("fonts/humanoidSound.rbxm"), sounds);
+			std::for_each(sounds.begin(), sounds.end(), boost::bind(&setChildParent, _1, model));
+		}
+
+		if (inGame)
+		{
+			ServiceProvider::create<ContentProvider>(this)->loadContent(
+				ContentId::fromAssets("fonts/humanoidHealth.rbxm"), 10.0f,
+				boost::bind(&onCharacterScriptLoaded, _1, _2, model), static_cast<AsyncHttpQueue::ResultJob>(3));
+		}
+
+		{
+			Instances animate;
+			blockingLoadInstances(ServiceProvider::create<ContentProvider>(this),
+				DFFlag::UseKeyframeHumanoidAnimations ? ContentId::fromAssets("fonts/humanoidAnimateLocalKeyframe.rbxm")
+					: ContentId::fromAssets("fonts/humanoidAnimateLocal.rbxm"), animate);
+			std::for_each(animate.begin(), animate.end(), boost::bind(&setChildParent, _1, model));
+		}
+
+		model->setName(getName());
+		humanoid->buildJoints();
+		Instance::propArchivable.setValue(model.get(), false);
+		setCharacter(model.get());
+
+		Workspace* workspace = ServiceProvider::find<Workspace>(this);
+		model->setParent(workspace);
+		// 2013 calls loadCharacterAppearance(!inGame) here (STUDIO 0x006014c0, not written yet).
+		if (!inGame)
+			humanoid->buildJoints();
+
+		if (calculatesSpawnLocationEarly())
+		{
+			RBXASSERT(m_unk0x128);
+			SpawnData data = *reinterpret_cast<SpawnData*>(m_unk0x128.get());
+			// 2013 SpawnPlayer takes the Vector3; ours is declared with a CoordinateFrame.
+			SpawnerService::SpawnPlayer(workspace, model, CoordinateFrame(data.position), data.forceFieldDuration);
+			m_unk0x109 = true;
+		}
+		else
+		{
+			SpawnData data = calculateSpawnLocation(this, preferedSpawnName);
+			reinterpret_cast<rbx::signal<void(G3D::Vector3)>&>(m_unk0x188)(data.position);
+			SpawnerService::SpawnPlayer(workspace, model, CoordinateFrame(data.position), data.forceFieldDuration);
+		}
+	}
+
+	// STUB: STUDIO 0x005fd7e0
+	void Player::rebuildBackpack()
+	{
+		if (!Players::backendProcessing(this))
+			throw std::runtime_error("rebuildBackpack can only be called by the backend server");
+
+		while (Backpack* oldBackpack = findFirstChildOfType<Backpack>())
+			oldBackpack->setParent(NULL);
+
+		shared_ptr<Backpack> backpack = Creatable<Instance>::create<Backpack>();
+		backpack->setParent(this);
+
+		if (StarterPackService* starterPack = ServiceProvider::find<StarterPackService>(this))
+			cloneGuiChildren(starterPack, backpack.get());
+
+		if (StarterGear* starterGear = findFirstChildOfType<StarterGear>())
+			cloneGuiChildren(starterGear, backpack.get());
+	}
+
+	// STUB: STUDIO 0x005f0870
+	void Player::doFirstSpawnLocationCalculation(const ServiceProvider* serviceProvider, const std::string& preferedSpawnName)
+	{
+		RBXASSERT(m_unk0x128 == NULL);
+		RBXASSERT(!m_unk0x109);
+
+		m_unk0x10c = preferedSpawnName;
+
+		if (Teams* teams = serviceProvider->find<Teams>())
+			teams->assignNewPlayerToTeam(this);
+
+		teamStatusChangedCallback = boost::bind(&Player::calculateNextSpawnLocationHelper,
+			weak_from(this), serviceProvider);
+
+		calculateNextSpawnLocation(serviceProvider);
+	}
+
+	// STUB: STUDIO 0x005de6c0
+	void Player::calculateNextSpawnLocationHelper(weak_ptr<Player>& weakPlayer, const ServiceProvider* serviceProvider)
+	{
+		if (shared_ptr<Player> player = weakPlayer.lock())
+			player->calculateNextSpawnLocation(serviceProvider);
+	}
+
+	// 2013 also reconnects m_unk0x84 to the chosen SpawnLocation's signal at +0x5c, so a changed
+	// spawn is calculated again; that connection is not written.
+	// STUB: STUDIO 0x005ed440
+	void Player::calculateNextSpawnLocation(const ServiceProvider* serviceProvider)
+	{
+		SpawnData data = calculateSpawnLocation(this, m_unk0x109 ? std::string("") : m_unk0x10c);
+		m_unk0x128.reset(reinterpret_cast<undefined4*>(new SpawnData(data)));
+		reinterpret_cast<rbx::signal<void(G3D::Vector3)>&>(m_unk0x188)(data.position);
 	}
 
 	// Not written yet: fires and replicates the stats event (descriptor 0x00dd978c).
@@ -956,7 +1290,7 @@ static Reflection::BoundFuncDesc<Player, void(bool)> func_SetSuperSafeChat(&Play
 static Reflection::BoundFuncDesc<Player, void(RBX::Network::Player::MembershipType)> func_SetMembershipType(&Player::setMembershipType_reflected, "SetMembershipType", "membershipType", Security::RobloxScript);
 static Reflection::BoundFuncDesc<Player, void(int)> func_SetAccountAge(&Player::setAccountAge_reflected, "SetAccountAge", "accountAge", Security::LocalUser);
 static Reflection::BoundFuncDesc<Player, void()> func_Kick(&Player::kick, "Kick", Security::None);
-static Reflection::RefPropDescriptor<Player, RBX::ModelInstance> prop_Character("Character", "Data", &Player::getDangerousCharacter, &Player::setCharacter);
+Reflection::RefPropDescriptor<Player, RBX::ModelInstance> prop_Character("Character", "Data", &Player::getDangerousCharacter, &Player::setCharacter);
 static Reflection::PropDescriptor<Player, std::string> prop_characterAppearance("CharacterAppearance", "Data", &Player::getCharacterAppearance, &Player::setCharacterAppearance);
 static Reflection::BoundFuncDesc<Player, void()> func_RemoveCharacterAppearance(&Player::removeCharacterAppearanceScript, "ClearCharacterAppearance", Security::None);
 static Reflection::BoundFuncDesc<Player, void(boost::shared_ptr<RBX::Instance>)> func_LoadCharacterAppearanceScript(&Player::loadCharacterAppearanceScript, "LoadCharacterAppearance", "assetInstance", Security::None);
@@ -1460,7 +1794,8 @@ void Player::checkContextReadyToSpawnCharacter()
 // the constructor arguments; signatures are the descriptors' RTTI).
 namespace RBX { namespace Network {
 static Reflection::RemoteEventDesc<Player, void (bool, int)> event_RemoteFriendServiceSignal(&Player::remoteFriendServiceSignal, "RemoteFriendServiceSignal", "makeFriends", "userId", Security::RobloxScript, Reflection::RemoteEventCommon::REPLICATE_ONLY, Reflection::RemoteEventCommon::CLIENT_SERVER);
-static Reflection::BoundProp<std::string> prop_OsPlatform("OsPlatform", "Data", &Player::osPlatform, Reflection::PropertyDescriptor::REPLICATE_ONLY, Security::RobloxScript);
+extern Reflection::BoundProp<std::string> prop_OsPlatform; // Players::createLocalPlayer sets it
+Reflection::BoundProp<std::string> prop_OsPlatform("OsPlatform", "Data", &Player::osPlatform, Reflection::PropertyDescriptor::REPLICATE_ONLY, Security::RobloxScript);
 // FUNCTION: PLAYER 0x0054a870
 // FUNCTION: STUDIO 0x005f6f50
 void Player::requestFriendship(boost::shared_ptr<RBX::Instance> arg1)

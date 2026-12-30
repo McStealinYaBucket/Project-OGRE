@@ -507,13 +507,23 @@ void CellFaceFacePair::checkOneSideIntersection(const POLY::Vertex* v0, const PO
 	}
 }
 
+// STUB: STUDIO 0x00a29d20
 void CellFaceFacePair::vertexInside(Primitive* pFace,
 								Primitive* pVertex,
 								const POLY::Vertex* inside, 
 								const POLY::Face* planeFace, 
 								ConnectorArray& newConnectors)
 {
-	STUB(0x7d000038);
+	FaceVertexConnector* answer = new FaceVertexConnector(
+		pFace->getBody(),
+		pVertex->getBody(),
+		contactParams,
+		planeFace->plane(),
+		inside->getOffset(),
+		planeFace->getId(),
+		inside->getId());
+	RBXASSERT(!Math::isNanInf(answer->computeOverlap()));
+	newConnectors.push_back(answer);
 }
 
 // STUB: PLAYER 0x00965830
@@ -663,10 +673,19 @@ void CellEdgeEdgePair::loadConnectors(ConnectorArray& newConnectors)
 }
 
 
+// STUB: STUDIO 0x00a2a030
 EdgeEdgeConnector* CellEdgeEdgePair::newEdgeEdgeConnector()
 {
-	STUB(0x7d000036);
-	return 0;
+	EdgeEdgeConnector* answer = new EdgeEdgeConnector(
+		primitive[0]->getBody(),
+		primitive[1]->getBody(),
+		contactParams,
+		bestEdge0->computeLine(),
+		bestEdge1->computeLine(),
+		bestEdge0->getId(),
+		bestEdge1->getId());
+	RBXASSERT(answer->computeOverlap());
+	return answer;
 }	
 
 } // namespace

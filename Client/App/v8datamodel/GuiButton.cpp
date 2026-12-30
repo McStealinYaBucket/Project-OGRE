@@ -7,6 +7,9 @@
 
 #include "V8DataModel/GuiButton.h"
 #include "V8Tree/Property.h"
+#include "V8Tree/Verb.h"
+#include "Gui/GuiEvent.h"
+#include "Gui/Adorn.h"
 
 namespace RBX {
 	const char* const sGuiButton = "GuiButton";
@@ -174,6 +177,161 @@ namespace RBX {
 			}
 			forceResize();
 		}
+	}
+
+	// STUB: STUDIO 0x008dbc80
+	G3D::Rect2D GuiButton::getChildRect2D() const
+	{
+		switch (style)
+		{
+		case CUSTOM_STYLE:
+			return getRect2D();
+		case ROBLOX_RED_STYLE:
+		case ROBLOX_GREY_STYLE:
+			return Scale9Rect2D(getRect2D(), 12, 36);
+		default:
+			RBXASSERT(0);
+			return getRect2D();
+		}
+	}
+
+	// STUB: STUDIO 0x008e2460
+	void GuiButton::render2dButtonImpl(Adorn* adorn, G3D::Rect2D& rect)
+	{
+		static const ContentId greyDisabled("rbxasset://textures/ui/btn_greyTransp.png");
+		static const ContentId grey("rbxasset://textures/ui/btn_grey.png");
+		static const ContentId white("rbxasset://textures/ui/btn_white.png");
+		static const ContentId red("rbxasset://textures/ui/btn_red.png");
+		static const ContentId redGlow("rbxasset://textures/ui/btn_redGlow.png");
+
+		GuiObject* clippingObject = firstAncestorClipping();
+		switch (style)
+		{
+		case CUSTOM_STYLE:
+		{
+			const float alpha = G3D::clamp(1.0f - getBackgroundTransparency(), 0.0f, 1.0f);
+			G3D::Color4 color(getBackgroundColor3(), alpha);
+			if (autoButtonColor)
+			{
+				// darker under the mouse, lighter while pressed
+				G3D::Color3 rgb = color.rgb();
+				switch (getWidgetState())
+				{
+				case 1:
+				case 3:
+					rgb = rgb + (G3D::Color3::black() - rgb) * 0.3f;
+					break;
+				case 2:
+					rgb = rgb + (G3D::Color3::white() - rgb) * 0.3f;
+					break;
+				}
+				color = G3D::Color4(rgb, alpha);
+			}
+			render2dImpl(adorn, color, rect);
+			return;
+		}
+		case ROBLOX_RED_STYLE:
+		case ROBLOX_GREY_STYLE:
+		{
+			const bool isRed = style == ROBLOX_RED_STYLE;
+			const G3D::Vector2int16 edge(8, 8);
+			const G3D::Vector2 minSize(36.0f, 36.0f);
+			if (autoButtonColor)
+			{
+				if (!getActive())
+					render2dScale9Impl(adorn, greyDisabled, edge, minSize, images[0], rect, clippingObject);
+				else if (!selected)
+				{
+					switch (getWidgetState())
+					{
+					case 0:
+					case 3:
+						render2dScale9Impl(adorn, isRed ? red : grey, edge, minSize, images[1], rect, clippingObject);
+						break;
+					case 1:
+					case 2:
+						render2dScale9Impl(adorn, isRed ? redGlow : white, edge, minSize, images[2], rect, clippingObject);
+						break;
+					}
+				}
+				else if (getWidgetState() <= 3)
+					render2dScale9Impl(adorn, isRed ? redGlow : red, edge, minSize, images[3], rect, clippingObject);
+			}
+			else
+			{
+				RBXASSERT(images.get());
+				render2dScale9Impl(adorn, isRed ? red : grey, edge, minSize, images[1], rect, clippingObject);
+			}
+			rect = getChildRect2D();
+			renderSelectionBox(adorn);
+			break;
+		}
+		}
+	}
+
+	// STUB: STUDIO 0x008e2ab0
+	GuiResponse GuiButton::processMouseEvent(const GuiEvent& event)
+	{
+		G3D::Rect2D rect = getRect2D();
+		if (GuiObject* clippingObject = firstAncestorClipping())
+			rect = getRect2D().intersect(clippingObject->getClippedRect());
+
+		const bool isMouseOver = event.mouseX >= rect.x0() && rect.x1() >= event.mouseX
+			&& event.mouseY >= rect.y0() && rect.y1() >= event.mouseY;
+		const bool isLeftDown = event.eventType == 3;
+		const bool isLeftUp = event.eventType == 4;
+		const bool isRightDown = event.eventType == 1;
+		const bool isRightUp = event.eventType == 2;
+		const bool wasDownOver = getWidgetState() == 2;
+		bool sink = false;
+
+		if (isLeftUp && wasDownOver)
+		{
+			sink = true;
+			clicked = true;
+			mouseButton1ClickSignal();
+		}
+		if (isRightUp && wasDownOver)
+		{
+			sink = true;
+			mouseButton2ClickSignal();
+		}
+		if (isMouseOver)
+		{
+			if (isLeftDown)
+			{
+				sink = true;
+				mouseButton1DownSignal(event.mouseX, event.mouseY);
+			}
+			if (isRightDown)
+			{
+				sink = true;
+				mouseButton2DownSignal(event.mouseX, event.mouseY);
+			}
+			if (isLeftUp)
+			{
+				sink = true;
+				mouseButton1UpSignal(event.mouseX, event.mouseY);
+			}
+			if (isRightUp)
+			{
+				sink = true;
+				mouseButton2UpSignal(event.mouseX, event.mouseY);
+			}
+		}
+
+		const GuiResponse response = GuiObject::processMouseEvent(event);
+		if (verb && clicked)
+		{
+			clicked = false;
+			// 2013 passes the data state the event carries (+0x18); our GuiEvent has no such member.
+			if (verb->isEnabled())
+				verb->doIt(NULL);
+		}
+
+		if (sink)
+			return GuiResponse::sunk();
+		return response;
 	}
 
 	// FUNCTION: PLAYER 0x007cb2e0

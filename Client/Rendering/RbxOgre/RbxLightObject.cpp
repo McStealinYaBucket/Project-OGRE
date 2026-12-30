@@ -310,6 +310,31 @@ namespace RBX
 
 
 
+	// STUB: STUDIO 0x005b3260
+	void resizeShadowProjection(boost::scoped_array<unsigned char>& map, unsigned int oldSize, unsigned int newSize)
+	{
+		RBXASSERT(newSize > 0);
+		RBXASSERT(newSize % 2 == 1);
+
+		unsigned char* result = new unsigned char[newSize * newSize];
+		memset(result, 0, newSize * newSize);
+
+		if (oldSize)
+		{
+			// The centres line up.
+			const unsigned int sharedSize = std::min(oldSize, newSize);
+			RBXASSERT(sharedSize % 2 == 1);
+
+			const unsigned int oldOffset = (oldSize - sharedSize) / 2;
+			const unsigned int newOffset = (newSize - sharedSize) / 2;
+
+			for (unsigned int y = 0; y < sharedSize; ++y)
+				memcpy(&result[(newOffset + y) * newSize + newOffset], &map[(oldOffset + y) * oldSize + oldOffset], sharedSize);
+		}
+
+		map.reset(result);
+	}
+
 	// STUB: STUDIO 0x005b3c30
 	void LightObject::updateEntity(bool assetsUpdated)
 	{

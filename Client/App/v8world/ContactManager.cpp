@@ -7,6 +7,7 @@
 #include "decomp.h"
 
 #include "V8World/ContactManager.h"
+#include "Voxel/Grid.h"
 #include "FastLog.h"
 DYNAMIC_FASTFLAG(ContactManagerOptimizedQueryExtents)
 FASTFLAG(DeferredContacts)
@@ -55,7 +56,8 @@ namespace RBX {
 	// STUB: STUDIO 0x008d8060
 	void ContactManager::terrainCellChanged(const Voxel::CellChangeInfo& info)
 	{
-		STUB(0x007bb6c0);
+		// Deferred until the next step (2013 also has an immediate path, for when that flag is off).
+		updatedTerrainRegions.insert(SpatialRegion::regionContainingVoxel(info.position));
 	}
 
 	// mac: 0x565536 (190B).  MEGACLUSTER prims (type 10) land in myMegaClusterPrim
@@ -70,7 +72,7 @@ namespace RBX {
 		if (prim->getGeometryType() == Primitive::GEOMETRY_MEGACLUSTER)
 		{
 			myMegaClusterPrim = prim;
-			// DELTA: FastLog terrain line + Voxel::Grid::connectListener.
+			getVoxelGrid()->connectListener(this);
 		}
 		spatialHash->onPrimitiveAdded(prim, FFlag::DeferredContacts == 0);
 	}
@@ -82,8 +84,7 @@ namespace RBX {
 	{
 		if (prim->getGeometryType() == Primitive::GEOMETRY_MEGACLUSTER)
 		{
-			// DELTA: FastLog terrain line + Voxel::Grid::disconnectListener
-			// (same gate/modules as onPrimitiveAdded).
+			getVoxelGrid()->disconnectListener(this);
 			myMegaClusterPrim = NULL;
 		}
 		spatialHash->primitiveRemoved(prim);
@@ -97,6 +98,9 @@ namespace RBX {
 	// mac: 0x5656D0 (32B).
 	void ContactManager::onPrimitiveExtentsChanged(Primitive* prim)
 	{
+		// 2013 makes this check inside the hash's function (0x008d8a4d).
+		if (prim->getGeometryType() != Primitive::GEOMETRY_MEGACLUSTER)
+			checkMegaClusterContact(prim, true, true, false);
 		spatialHash->onPrimitiveExtentsChanged(prim);
 	}
 
@@ -580,10 +584,24 @@ namespace RBX {
 			return NULL;
 		}
 	}
+	// Makes every contact of the part again, now that its shape is another kind.
 	// STUB: PLAYER 0x007b9490
+	// STUB: STUDIO 0x008d5e30
 	void ContactManager::onPrimitiveGeometryChanged(Primitive* prim)
 	{
-		STUB(0x007b9490);
+		G3D::Array<Primitive*> touching;
+		while (Contact* contact = prim->getFirstContact())
+		{
+			touching.append(prim == contact->getPrimitive(0) ? contact->getPrimitive(1) : contact->getPrimitive(0));
+			world->destroyContact(contact);
+		}
+		for (int i = 0; i < touching.size(); ++i)
+		{
+			if (touching[i]->getGeometryType() == Primitive::GEOMETRY_MEGACLUSTER)
+				checkMegaClusterContact(prim, true, true, false);
+			else if (Contact* contact = createContact(prim, touching[i]))
+				world->insertContact(contact);
+		}
 	}
 
 	// mac: 0x56539A (185B).  Verbatim for the shipped (flag-off) path.
@@ -691,6 +709,10 @@ namespace RBX {
 #include "Util/Profiling.h"
 #include "V8DataModel/MegaCluster.h"
 #include "V8World/MegaClusterPoly.h"
+#include "V8World/BallCellContact.h"
+#include "V8World/PolyCellContact.h"
+#include "Util/SpatialRegion.h"
+#include <map>
 
 #include "v8world/Buoyancy.h"
 #include "Voxel/Grid.h"
@@ -887,35 +909,180 @@ bool ContactManager::primitiveIsExcludedFromSpatialHash(Primitive* p)
     return p->getGeometry()->isTerrain();
 }
 
+static bool isSolidCell(const Voxel::Cell& cell)
+{
+	return cell.solid.getBlock() != Voxel::CELL_BLOCK_Empty;
+}
+
+static Contact* createCellContact(Primitive* terrain, Primitive* otherPrim, const Vector3int16& cell)
+{
+	if (otherPrim->getCollideType() == Geometry::COLLIDE_BALL)
+		return new BallCellContact(terrain, otherPrim, cell);
+	return new PolyCellContact(terrain, otherPrim, cell);
+}
+
+// One contact covers all the water a part touches. Samples the cells it spans, every other one at most, then the middle one.
 // STUB: PLAYER 0x007b46f0
+// STUB: STUDIO 0x008d0790
 bool ContactManager::checkMegaClusterWaterContact(Primitive* otherPrim, const Vector3int16& extentStart,
 												  const Vector3int16& extentEnd, const Vector3int16& extentSize)
 {
-	STUB(0x7d000214);
-	return bool();
+	bool hasContact = false;
+	bool foundWater = false;
+	Vector3int16 pos;
+	for (pos.y = extentStart.y; pos.y <= extentEnd.y && !foundWater; pos.y += std::max<int>(extentSize.y - 1, 1))
+		for (pos.z = extentStart.z; pos.z <= extentEnd.z; pos.z += std::max<int>(extentSize.z - 1, 1))
+			for (pos.x = extentStart.x; pos.x <= extentEnd.x; pos.x += std::max<int>(extentSize.x - 1, 1))
+				if (!getVoxelGrid()->getWaterCell(pos).isEmpty())
+				{
+					foundWater = true;
+					break;
+				}
+
+	if (!foundWater)
+	{
+		const Vector3int16 middle((extentStart.x + extentEnd.x) / 2, (extentStart.y + extentEnd.y) / 2, (extentStart.z + extentEnd.z) / 2);
+		if ((middle.x > extentStart.x && middle.x < extentEnd.x)
+			|| (middle.y > extentStart.y && middle.y < extentEnd.y)
+			|| (middle.z > extentStart.z && middle.z < extentEnd.z))
+			foundWater = !getVoxelGrid()->getWaterCell(middle).isEmpty();
+	}
+
+	for (int i = 0; i < otherPrim->getNumContacts(); ++i)
+	{
+		if (otherPrim->getContactOther(i) != myMegaClusterPrim)
+			continue;
+		if (BuoyancyContact* contact = dynamic_cast<BuoyancyContact*>(otherPrim->getContact(i)))
+		{
+			hasContact = true;
+			if (!foundWater)
+				world->destroyContact(contact);
+		}
+	}
+
+	if (!hasContact && foundWater)
+		world->insertContact(BuoyancyContact::create(myMegaClusterPrim, otherPrim));
+	return foundWater;
 }
 
-// TBD: Optimize this later
+// For parts that span many cells: asks the terrain which cells the part's shape touches.
 // STUB: PLAYER 0x007b7790
 // STUB: STUDIO 0x008d4790
 bool ContactManager::checkMegaClusterBigTerrainContact(Primitive* otherPrim)
 {
-	STUB(0x7d000213);
-	return bool();
+	std::vector<Vector3int16> found;
+	static_cast<MegaClusterPoly*>(myMegaClusterPrim->getGeometry())->findCellsTouchingGeometry(
+		myMegaClusterPrim->getCoordinateFrame(), *otherPrim->getGeometry(), otherPrim->getCoordinateFrame(), &found);
+	if (found.empty())
+		return false;
+
+	std::map<int, Vector3int16> touching;
+	for (size_t i = 0; i < found.size(); ++i)
+		touching[(found[i].y * 512 + found[i].z) * 512 + found[i].x] = found[i];
+
+	for (int i = 0; i < otherPrim->getNumContacts(); )
+	{
+		CellContact* contact = NULL;
+		if (otherPrim->getContactOther(i) == myMegaClusterPrim)
+			contact = dynamic_cast<CellContact*>(otherPrim->getContact(i));
+		if (contact)
+		{
+			const Vector3int32& cell = contact->getGridFeature();
+			if (touching.erase((cell.y * 512 + cell.z) * 512 + cell.x) == 0)
+			{
+				world->destroyContact(contact);
+				continue;
+			}
+		}
+		++i;
+	}
+
+	for (std::map<int, Vector3int16>::iterator it = touching.begin(); it != touching.end(); ++it)
+		world->insertContact(createCellContact(myMegaClusterPrim, otherPrim, it->second));
+	return true;
 }
 
+// One contact for every solid cell in the part's bounding box.
+// STUB: STUDIO 0x008d3600
 bool ContactManager::checkMegaClusterSmallTerrainContact(Primitive* otherPrim, const Vector3int16& extentStart, const Vector3int16& extentEnd,
 														 const Vector3int16& extentSize, bool cellChanged)
 {
-	STUB(0x7d000212);
-	return bool();
+	const int extentLength = extentSize.x * extentSize.y * extentSize.z;
+	RBXASSERT(extentLength > 0);
+	std::vector<char> hasContact(extentLength, 0);
+
+	for (int i = 0; i < otherPrim->getNumContacts(); )
+	{
+		CellContact* contact = NULL;
+		if (otherPrim->getContactOther(i) == myMegaClusterPrim)
+			contact = dynamic_cast<CellContact*>(otherPrim->getContact(i));
+		if (contact)
+		{
+			const Vector3int32& feature = contact->getGridFeature();
+			const Vector3int16 cell(feature.x, feature.y, feature.z);
+			if ((cellChanged && !isSolidCell(getVoxelGrid()->getCell(cell)))
+				|| cell.x < extentStart.x || cell.x > extentEnd.x
+				|| cell.y < extentStart.y || cell.y > extentEnd.y
+				|| cell.z < extentStart.z || cell.z > extentEnd.z)
+			{
+				world->destroyContact(contact);
+				continue;
+			}
+			const Vector3int16 extentCell(cell.x - extentStart.x, cell.y - extentStart.y, cell.z - extentStart.z);
+			hasContact[(extentCell.y * extentSize.z + extentCell.z) * extentSize.x + extentCell.x] = 1;
+		}
+		++i;
+	}
+
+	bool found = false;
+	Vector3int16 pos;
+	for (pos.y = extentStart.y; pos.y <= extentEnd.y; ++pos.y)
+		for (pos.z = extentStart.z; pos.z <= extentEnd.z; ++pos.z)
+			for (pos.x = extentStart.x; pos.x <= extentEnd.x; ++pos.x)
+				if (isSolidCell(getVoxelGrid()->getCell(pos)))
+				{
+					found = true;
+					const Vector3int16 extentCell(pos.x - extentStart.x, pos.y - extentStart.y, pos.z - extentStart.z);
+					if (!hasContact[(extentCell.y * extentSize.z + extentCell.z) * extentSize.x + extentCell.x])
+						world->insertContact(createCellContact(myMegaClusterPrim, otherPrim, pos));
+				}
+	return found;
 }
 
 // STUB: PLAYER 0x007b8370
 // STUB: STUDIO 0x008d4cc0
-void ContactManager::checkMegaClusterContact(Primitive* otherPrim, bool checkTerrain, bool checkWater, bool cellChangd)
+void ContactManager::checkMegaClusterContact(Primitive* otherPrim, bool checkTerrain, bool checkWater, bool cellChanged)
 {
-	STUB(0x7d000211);
+	if (!myMegaClusterPrim || getVoxelGrid()->getNonEmptyCellCount() == 0)
+		return;
+
+	const Extents local(otherPrim->getSize() * -0.5f, otherPrim->getSize() * 0.5f);
+	const Extents inTerrain = local.express(otherPrim->getCoordinateFrame(), myMegaClusterPrim->getCoordinateFrame());
+	if (!inTerrain.overlapsOrTouches(myMegaClusterPrim->getExtentsLocal()))
+	{
+		releasePair(myMegaClusterPrim, otherPrim);
+		return;
+	}
+
+	const Vector3int16 extentStart((inTerrain.min() + myMegaClusterPrim->getSize() * 0.5f) * 0.25f);
+	const Vector3int16 extentEnd((inTerrain.max() + myMegaClusterPrim->getSize() * 0.5f) * 0.25f);
+	const Vector3int16 extentSize = extentEnd - extentStart + Vector3int16::one();
+
+	bool touchesTerrain = false;
+	bool touchesWater = false;
+	if (checkTerrain)
+	{
+		if (extentSize.x * extentSize.y * extentSize.z > 64)
+			touchesTerrain = checkMegaClusterBigTerrainContact(otherPrim);
+		else
+			touchesTerrain = checkMegaClusterSmallTerrainContact(otherPrim, extentStart, extentEnd, extentSize, cellChanged);
+	}
+	if (checkWater)
+		touchesWater = checkMegaClusterWaterContact(otherPrim, extentStart, extentEnd, extentSize);
+	if (cellChanged)
+		world->ticklePrimitive(otherPrim, true);
+	if (!touchesTerrain && !touchesWater)
+		releasePair(myMegaClusterPrim, otherPrim);
 }
 
 void ContactManager::checkTerrainContact(Primitive* otherPrim)
@@ -949,7 +1116,22 @@ void ContactManager::applyDeferredMegaClusterChanges()
 // STUB: STUDIO 0x008d50f0
 void ContactManager::applyDeferredTerrainChanges()
 {
-	STUB(0x7d00020c);
+	for (boost::unordered_set<SpatialRegion::Id>::iterator it = updatedTerrainRegions.begin(); it != updatedTerrainRegions.end(); ++it)
+	{
+		const Extents extents(SpatialRegion::smallestCornerOfRegionInGlobalCoordStuds(*it).toVector3(),
+			SpatialRegion::largestCornerOfRegionInGlobalCoordStuds(*it).toVector3());
+		G3D::Array<Primitive*> primitives;
+		getPrimitivesTouchingExtents(extents, NULL, 0, primitives);
+		for (int i = 0; i < primitives.size(); ++i)
+		{
+			if (primitives[i] == myMegaClusterPrim)
+				continue;
+			if (myMegaClusterPrim)
+				releasePair(myMegaClusterPrim, primitives[i]);
+			checkMegaClusterContact(primitives[i], true, true, true);
+		}
+	}
+	updatedTerrainRegions.clear();
 }
 }
 // --- end of 2016 members ---

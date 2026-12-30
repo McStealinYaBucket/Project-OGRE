@@ -13,6 +13,10 @@
 #include "V8DataModel/MegaCluster.h"
 #include "V8DataModel/PartInstance.h"
 #include "V8DataModel/Workspace.h"
+#include "V8World/Assembly.h"
+#include "V8World/Joint.h"
+#include "V8World/Primitive.h"
+#include <set>
 #include "Voxel/Grid.h"
 #include "rbx/rbxtime.h"
 #include "FastLog.h"
@@ -46,6 +50,10 @@ namespace RBX
 	struct Unk0x00916e50
 	{
 		void unk0x00916e50();
+
+		int m_unk0x00;
+		void* m_unk0x04;
+		int m_unk0x08;
 	};
 	struct MegaClusterListening
 	{
@@ -64,6 +72,57 @@ namespace RBX
 	static inline bool getBulkExecution(const CRenderSettings* settings)
 	{
 		return *(reinterpret_cast<const bool*>(settings) + 0x3d);
+	}
+
+	namespace SpatialRegion { namespace _PrivateConstants {
+		// A stud is four to a voxel's side, two more bits than the voxel shifts.
+		const Vector3int16 kRegionDimensionInStudsAsBitShifts(
+			Constants::kRegionXDimensionInVoxelsAsBitShift + 2,
+			Constants::kRegionYDimensionInVoxelsAsBitShift + 2,
+			Constants::kRegionZDimensionInVoxelsAsBitShift + 2);
+	} }
+
+	// STUB: STUDIO 0x008936b0
+	bool isUnk0x008936b0(Primitive* primitive)
+	{
+		if (!*(reinterpret_cast<const char*>(primitive) + 0x114))
+		{
+			if (const Assembly* assembly = Assembly::getConstPrimitiveAssembly(primitive))
+				return Joint::findConstJoint(assembly->getConstAssemblyPrimitive(), Joint::ANCHOR_JOINT) != NULL;
+		}
+		return false;
+	}
+
+	// The TextureContentProvider header does not declare the set of failed ids the 2013 body searches
+	// (STUDIO 0x0088e1f0), so no asset is reported as failed yet.
+	bool TextureContentProvider::isFailed_unk0x0088e1f0(const ContentId& id)
+	{
+		return false;
+	}
+
+	namespace
+	{
+		// What +0x04 of an Unk0x00916e50 points to: a set of them and a cursor into it.
+		struct MovingSet_unk0x00916e50
+		{
+			int m_unk0x00;
+			std::set<Unk0x00916e50*> items;						// 0x04
+			std::set<Unk0x00916e50*>::iterator current;			// 0x10
+		};
+	}
+
+	// STUB: STUDIO 0x00916e50
+	void Unk0x00916e50::unk0x00916e50()
+	{
+		m_unk0x08 = 0;
+
+		if (MovingSet_unk0x00916e50* owner = reinterpret_cast<MovingSet_unk0x00916e50*>(m_unk0x04))
+		{
+			if (owner->current != owner->items.end() && *owner->current == this)
+				owner->items.erase(owner->current++);
+			else
+				owner->items.erase(this);
+		}
 	}
 
 // STUB: STUDIO 0x006a6520

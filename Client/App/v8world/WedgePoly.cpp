@@ -16,7 +16,7 @@ void WedgePoly::buildMesh()
 }
 void WedgePoly::setSize(const G3D::Vector3& _size)
 {
-	STUB(0x7d000041);
+	Poly::setSize(_size);	// 2013 has no override of its own
 }
 Matrix3 WedgePoly::getMoment(float mass) const
 {

@@ -25,9 +25,15 @@
 #include "Network/NetworkPacketCache.h"
 
 #include "Streaming.h"
+#include "V8World/Mechanism.h"
+#include "BitStream.h"
+#include "FastLog.h"
+#include "rbx/RunningAverage.h"
 
 using namespace RBX;
 using namespace RBX::Network;
+
+SYNCHRONIZED_FASTFLAG(PhysicsPacketSendWorldStepTimestamp)
 
 #define NUM_GROUPS 4
 
@@ -89,11 +95,145 @@ void ErrorCompPhysicsSender2::calculateSendCount()
 }
 
 
-//- int ErrorCompPhysicsSender2::sendPacket(int maxPackets, PacketPriority packetPriority,
-//- ReplicatorStats::PhysicsSenderStats* stats)
-//- {
-//- STUB(0x7d00000c);
-//- };
+namespace {
+bool isMechanismRootFlagged(const PartInstance* part)
+{
+	const Primitive* primitive = part->getConstPartPrimitive();
+	if (!const_cast<Primitive*>(primitive)->getMechanism())
+		return false;
+	const Primitive* root = Mechanism::getConstRootMovingPrimitive(primitive);
+	const PartInstance* rootPart = root ? PartInstance::fromPrimitive(const_cast<Primitive*>(root)) : NULL;
+	return rootPart && *(reinterpret_cast<const bool*>(rootPart) + 0x150);
+}
+
+struct SenderReplicatorAccess : Replicator
+{
+	static ConcurrentRakPeer* rakPeerOf(Replicator& r) { return static_cast<SenderReplicatorAccess&>(r).rakPeer.get(); }
+	static const RakNet::SystemAddress& remoteOf(Replicator& r) { return static_cast<SenderReplicatorAccess&>(r).remotePlayerId; }
+};
+
+// The head of STUDIO's PhysicsSenderStats; the header leaves it as raw bytes.
+struct PhysicsSenderStatsLayout
+{
+	RunningAverageTimeInterval<> packetsSent;          // 0x00
+	RunningAverageTimeInterval<> packetsSent2;         // 0x40
+	RunningAverage<> m_unk0x80;                        // 0x80
+	RunningAverage<int> packetSize;                    // 0xb0
+};
+
+// Ends a physics packet, sends it and counts it. Inlined twice in sendPacket.
+void sendPhysicsPacket(Replicator& replicator, const shared_ptr<RakNet::BitStream>& bitStream,
+	PacketPriority packetPriority, ReplicatorStats::PhysicsSenderStats* stats)
+{
+	if (replicator.isStreamingEnabled())
+		*bitStream << true;
+	else
+		replicator.serializeId(*bitStream, NULL);
+
+	SenderReplicatorAccess::rakPeerOf(replicator)->Send(bitStream, packetPriority, UNRELIABLE, 0,
+		SenderReplicatorAccess::remoteOf(replicator), false);
+
+	PhysicsSenderStatsLayout* layout = reinterpret_cast<PhysicsSenderStatsLayout*>(stats);
+	layout->packetsSent.sample();
+	layout->packetsSent2.sample();
+	layout->packetSize.sample(bitStream->GetNumberOfBytesUsed());
+}
+}
+
+// STUB: STUDIO 0x0067cf60
+int ErrorCompPhysicsSender2::sendPacket(int maxPackets, PacketPriority packetPriority,
+	ReplicatorStats::PhysicsSenderStats* stats)
+{
+	const size_t mtuSize = replicator.getPhysicsMtuSize();
+	shared_ptr<RakNet::BitStream> bitStream;
+	int packetCount = 0;
+	bool done = false;
+
+	calculateSendCount();
+
+	// One bit per bucket that may still have something to send.
+	unsigned int pending = (1 << nuggetSendGroups.size()) - 1;
+	while (pending && !done)
+	{
+		if (bucketIndex >= nuggetSendGroups.size())
+			bucketIndex = 0;
+
+		Bucket* curBucket = &nuggetSendGroups[bucketIndex];
+		if (curBucket->nuggetList.size() == 0 || curBucket->iter->sendStepId == stepId)
+		{
+			pending &= ~(1 << bucketIndex);
+			++bucketIndex;
+			continue;
+		}
+
+		RBXASSERT(curBucket->iter != curBucket->nuggetList.end());
+
+		while (curBucket->sendCount < curBucket->targetSentCount)
+		{
+			if (!bitStream)
+			{
+				if (packetCount >= maxPackets)
+				{
+					done = true;
+					break;
+				}
+
+				bitStream.reset(new RakNet::BitStream(mtuSize));
+				++packetCount;
+				*bitStream << static_cast<unsigned char>(0x1b);
+				boost::uint64_t timestamp = RakNet::GetTime();
+				if (isMechanismRootFlagged(curBucket->iter->part.get()))
+				{
+					RBXASSERT(timestamp >= curBucket->iter->part->raknetTime);
+					if (curBucket->iter->part->raknetTime != 0)
+						timestamp = curBucket->iter->part->raknetTime;
+				}
+				*bitStream << timestamp;
+				*bitStream << static_cast<unsigned char>(0x85);
+				if (SFFlag::getPhysicsPacketSendWorldStepTimestamp())
+					*bitStream << timestamp;
+			}
+
+			RBXASSERT(curBucket->iter != curBucket->nuggetList.end());
+			Nugget& nugget = *curBucket->iter;
+
+			if (!nugget.part->PhysicsServiceHook::is_linked())
+			{
+				removeNugget(nugget.part);
+				if (curBucket->nuggetList.size() == 0)
+					break;
+			}
+			else
+			{
+				RBXASSERT(curBucket->iter->sendStepId <= stepId);
+				writeNugget(*bitStream, nugget);
+				if (bitStream->GetNumberOfBytesUsed() > mtuSize)
+				{
+					sendPhysicsPacket(replicator, bitStream, packetPriority, stats);
+					bitStream.reset();
+				}
+			}
+
+			++curBucket->iter;
+			++curBucket->sendCount;
+			if (curBucket->iter == curBucket->nuggetList.end())
+			{
+				curBucket->iter = curBucket->nuggetList.begin();
+				break;
+			}
+			RBXASSERT(curBucket->iter != curBucket->nuggetList.end());
+		}
+
+		if (curBucket->sendCount >= curBucket->targetSentCount)
+			curBucket->sendCount = 0;
+		++bucketIndex;
+	}
+
+	if (bitStream)
+		sendPhysicsPacket(replicator, bitStream, packetPriority, stats);
+
+	return packetCount;
+}
 
 bool ErrorCompPhysicsSender2::writeNugget(RakNet::BitStream& bitStream, Nugget& nugget)
 {

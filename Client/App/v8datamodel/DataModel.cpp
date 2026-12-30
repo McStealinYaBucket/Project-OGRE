@@ -78,6 +78,12 @@
 #include "V8DataModel/SpawnerService.h"
 #include "V8DataModel/ChangeHistoryService.h"
 #include "V8DataModel/TestService.h"
+#include "V8DataModel/Camera.h"
+#include "V8DataModel/GameBasicSettings.h"
+#include "Util/OnScreenProfiler.h"
+#include "V8DataModel/StatsService.h"
+#include "V8DataModel/StatsItem.h"
+#include "rbx/TaskScheduler.Job.h"
 #include "V8DataModel/ServerScriptService.h"
 #include "V8DataModel/ReplicatedStorage.h"
 #include "V8DataModel/ServerStorage.h"
@@ -386,11 +392,63 @@ namespace RBX {
 	rbx::atomic<int> DataModel::count;
 
 	// IMetric overrides (2013 vftable 0x00b2ffa4). Bodies not written yet.
+	// RunService::physicsJob (+0x64) is private and has no accessor.
+	static const TaskScheduler::Job* physicsJob_unk(const RunService* runService)
+	{
+		return *reinterpret_cast<const TaskScheduler::Job* const*>(reinterpret_cast<const char*>(runService) + 0x64);
+	}
+
 	// STUB: PLAYER 0x00642af0
 	// STUB: STUDIO 0x00760370
 	double DataModel::getMetricValue(const std::string& name) const
 	{
-		STUB(0x00642af0);
+		if (name == "Render FPS")
+			return tempMetric->getMetricValue("Render FPS");
+		if (name == "Render CPU")
+			return tempMetric->getMetricValue("Render Duty") * 100.0;
+		if (name == "Render Time")
+			return tempMetric->getMetricValue("Render Job Time") * 1000.0;
+		if (name == "Physics FPS")
+			return runService->getPhysicsStepsPerSecond();
+		if (name == "Physics CPU")
+			return physicsJob_unk(runService.get())->averageDutyCycle() * 100.0;
+		if (name == "Physics Time")
+			return physicsJob_unk(runService.get())->averageStepTime() * 1000.0;
+		if (name == "Network Receive CPU")
+			return networkMetric ? networkMetric->getMetricValue("Network Receive CPU") : 0.0;
+		if (name == "Network Receive Time")
+			return networkMetric ? networkMetric->getMetricValue("Network Receive Time") : 0.0;
+		if (name == "Frame Time")
+			return tempMetric->getMetricValue("Delta Between Renders");
+		if (name == "Effective FPS")
+			return 1000.0 / tempMetric->getMetricValue("Delta Between Renders");
+
+		Stats::StatsService* stats = ServiceProvider::find<Stats::StatsService>(this);
+		if (!stats)
+			return 0.0;
+
+		shared_ptr<const Stats::Item> network = shared_from(
+			static_cast<const Stats::Item*>(stats->findConstFirstChildByName("Network")));
+		if (network && network->numChildren() > 1)
+		{
+			const Instance* peer = network->getChild(1);
+			if (peer)
+			{
+				if (name == "Received Physics Packets")
+				{
+					Stats::Item* item = const_cast<Stats::Item*>(Instance::fastDynamicCast<Stats::Item>(
+						peer->findConstFirstChildByName("Received Physics Packets")));
+					return item->getValue();
+				}
+				if (name == "Data Ping")
+				{
+					Stats::Item* item = const_cast<Stats::Item*>(Instance::fastDynamicCast<Stats::Item>(
+						peer->findConstFirstChildByName("Data Ping")));
+					return item->getValue();
+				}
+				throw RBX::runtime_error("%s is not a valid metric.", name.c_str());
+			}
+		}
 		return 0.0;
 	}
 
@@ -470,11 +528,83 @@ namespace RBX {
 		return dm;
 	}
 
+	// Refreshes and formats one stats item under parent; empty when either is missing.
+	static std::string formatStat_unk(const Instance* parent, const std::string& child, const char* fmt)
+	{
+		if (parent)
+		{
+			if (Stats::Item* item = const_cast<Stats::Item*>(Instance::fastDynamicCast<Stats::Item>(
+					parent->findConstFirstChildByName(child))))
+				return format(fmt, item->getValue());
+		}
+		return std::string();
+	}
+
 	// STUB: PLAYER 0x00650660
 	// STUB: STUDIO 0x0076d120
 	std::string DataModel::getMetric(const std::string& name) const
 	{
-		STUB(0x00650660);
+		if (name.compare(0, 11, "RenderStats") == 0)
+			return tempMetric->getMetric(name);
+		if (name.compare(0, 3, "FRM") == 0)
+			return format("%.3g", tempMetric->getMetricValue(name));
+
+		// Partial: the network items only. 2013 goes on to physics, instance, kernel and
+		// memory metrics (STUDIO 0x0076de83..0x0076f325), not written yet.
+		Stats::StatsService* stats = ServiceProvider::find<Stats::StatsService>(this);
+		if (!stats)
+			return std::string();
+		shared_ptr<const Stats::Item> network = shared_from(
+			static_cast<const Stats::Item*>(stats->findConstFirstChildByName("Network")));
+		if (!network || network->numChildren() <= 1)
+			return std::string();
+		const Instance* peer = network->getChild(1);
+		if (!peer)
+			return std::string();
+
+		const Instance* peerStats = peer->findConstFirstChildByName("Stats");
+		if (peerStats && peerStats->findConstFirstChildByName(name))
+			return formatStat_unk(peerStats, name, "%.0f");
+
+		if (name == "MtuSize")
+			return formatStat_unk(peer->findConstFirstChildByName("Send kBps"), name, "%.0f");
+		if (name == "Data Ping")
+			return formatStat_unk(peer, name, "%.2f ms");
+		if (name == "Send kBps" || name == "Receive kBps")
+			return formatStat_unk(peer, name, "%.2f");
+		if (name == "Packet Queue")
+			return formatStat_unk(peer, name, "%.0f");
+		if (name == "Sent Data Packets" || name == "Sent Physics Packets" || name == "SentTouchPackets"
+			|| name == "Sent Cluster Packets" || name == "Received Data Packets"
+			|| name == "Received Physics Packets" || name == "Received Cluster Packets"
+			|| name == "Sent Character Animation Packets" || name == "Received Character Animation Packets")
+			return formatStat_unk(peer, name, "%.2f/s");
+		if (name == "Sent Data Packets Avg Size")
+			return formatStat_unk(peer->findConstFirstChildByName("Sent Data Packets"), "Size", "%.2fB");
+		if (name == "Sent Data Packets Throttle")
+			return formatStat_unk(peer->findConstFirstChildByName("Sent Data Packets"), "Throttle", "%.2f%%");
+		if (name == "Sent Physics Packets Avg Size")
+			return formatStat_unk(peer->findConstFirstChildByName("Sent Physics Packets"), "Size", "%.2fB");
+		if (name == "Sent Physics Packets Throttle")
+			return formatStat_unk(peer->findConstFirstChildByName("Sent Physics Packets"), "Throttle", "%.2f%%");
+		if (name == "Sent Character Animation Packets Avg Size")
+			return formatStat_unk(peer->findConstFirstChildByName("Sent Character Animation Packets"), "Size", "%.2fB");
+		if (name == "Received Character Animation Packets Avg Size")
+			return formatStat_unk(peer->findConstFirstChildByName("Received Character Animation Packets"), "Size", "%.2fBps");
+
+		static const char* const types[][2] =
+		{
+			{ "New", "InstanceNew" }, { "Delete", "InstanceDelete" }, { "Ping", "Ping" },
+			{ "Data", "Data" }, { "Behavior", "Behavior" }, { "State", "State" },
+			{ "Appearance", "Appearance" }, { "Team", "Team" }, { "Video", "Video" }, { "Control", "Control" }
+		};
+		for (int i = 0; i < 10; ++i)
+		{
+			if (name == std::string("DataSendType") + types[i][0])
+				return formatStat_unk(peer->findConstFirstChildByName("Send Data Types"), types[i][1], "%.0f");
+			if (name == std::string("DataReceiveType") + types[i][0])
+				return formatStat_unk(peer->findConstFirstChildByName("Received Data Types"), types[i][1], "%.0f");
+		}
 		return std::string();
 	}
 
@@ -635,7 +765,8 @@ namespace RBX {
 		guiEvent.canvasY = event.windowSize.y;
 
 		mouseOverGui = false;
-		GuiResponse response = processAccelerators(guiEvent);
+		// processAccelerators reads the key fields, so it gets the whole event (GuiEvent is its first 12 bytes).
+		GuiResponse response = processAccelerators(reinterpret_cast<const GuiEvent&>(event));
 		if (!response.wasSunk())
 			response = processCameraCommands(guiEvent);
 		if (!response.wasSunk())
@@ -656,10 +787,131 @@ namespace RBX {
 	}
 
 	// STUB: PLAYER 0x0064fce0
+	// The key fields of the 2013 event (0x1c bytes; GuiEvent.h only has the first 12).
+	struct AcceleratorEvent_unk
+	{
+		int eventType;			// 0x00
+		int m_unk0x04;
+		int m_unk0x08;
+		int keyCode;			// 0x0c
+		unsigned int modifiers;	// 0x10
+		int m_unk0x14;
+		int m_unk0x18;
+
+		bool isModified(int code) const { return eventType == 10 && (modifiers & 3) && keyCode == code; }
+	};
+
 	// STUB: STUDIO 0x0076c790
 	GuiResponse DataModel::processAccelerators(const GuiEvent& event)
 	{
-		STUB(0x0064fce0);
+		if (OnScreenProfiler::hasInst())
+			OnScreenProfiler::GetInst()->onUIEvent_unk0x0087b4b0(reinterpret_cast<const UIEvent&>(event));
+
+		const AcceleratorEvent_unk& key = reinterpret_cast<const AcceleratorEvent_unk&>(event);
+		Verb* verb = NULL;
+		switch (key.eventType)
+		{
+		case 11:	// key up
+			// GameBasicSettings+0x76 is freeLook (no setter).
+			reinterpret_cast<bool*>(&GameBasicSettings::singleton())[0x76] = false;
+			break;
+		case 10:	// key down
+			// 2013 first offers the event to GuiService::processKeyDown (by value) and
+			// returns sunk if it takes it; that function is not in the tree yet.
+			switch (key.keyCode)
+			{
+			// Backspace (8) and '=' (61) act on the local player's character through two
+			// helpers (STUDIO 0x007aedc0, 0x008919e0) that are not in the tree yet.
+			case 27:
+			{
+				Camera* camera = const_cast<Camera*>(workspace->getConstCamera());
+				if (camera->isFirstPersonCamera() && !camera->isLockedToFirstPerson())
+					verb = workspace->getVerb(std::string("CameraZoomOut"));
+				else if (GuiService* guiService = ServiceProvider::find<GuiService>(this))
+					guiService->escapeKeyPressed();
+				break;
+			}
+			case 44:
+				if (workspace->getConstCamera()->getCameraType() != 6)
+					verb = workspace->getVerb(std::string("CameraPanLeft"));
+				break;
+			case 46:
+				if (workspace->getConstCamera()->getCameraType() != 6)
+					verb = workspace->getVerb(std::string("CameraPanRight"));
+				break;
+			case 105:
+				verb = workspace->getVerb(std::string("CameraZoomIn"));
+				break;
+			case 111:
+				verb = workspace->getVerb(std::string("CameraZoomOut"));
+				break;
+			case 280:
+				verb = workspace->getVerb(std::string("CameraTiltUp"));
+				break;
+			case 281:
+				verb = workspace->getVerb(std::string("CameraTiltDown"));
+				break;
+			case 282:
+				if (!GameBasicSettings::singleton().inStudioMode())
+				{
+					if (key.modifiers == 0)
+						verb = getVerb(std::string("Help"));
+					else
+						verb = getVerb(std::string("Stats"));
+				}
+				break;
+			case 283:
+				if (!GameBasicSettings::singleton().inStudioMode() && key.isModified(key.keyCode))
+					verb = getVerb(std::string("RenderStats"));
+				break;
+			case 284:
+				if (!GameBasicSettings::singleton().inStudioMode() && key.isModified(key.keyCode))
+					verb = getVerb(std::string("NetworkStats"));
+				break;
+			case 285:
+				if (!GameBasicSettings::singleton().inStudioMode() && key.isModified(key.keyCode))
+					verb = getVerb(std::string("PhysicsStats"));
+				break;
+			case 286:
+				if (!GameBasicSettings::singleton().inStudioMode() && key.isModified(key.keyCode))
+					verb = getVerb(std::string("SummaryStats"));
+				break;
+			case 287:
+				if (!GameBasicSettings::singleton().inStudioMode() && key.isModified(key.keyCode))
+					verb = getVerb(std::string("CustomStats"));
+				break;
+			case 291:
+				if (key.isModified(key.keyCode))
+					graphicsQualityShortcutSignal(false);
+				else
+					graphicsQualityShortcutSignal(true);
+				break;
+			case 292:
+				verb = getVerb(std::string("ToggleFullScreen"));
+				break;
+			case 293:
+				verb = getVerb(std::string("RecordToggle"));
+				break;
+			case 303:
+			case 304:
+				switchViewMode();
+				break;
+			case 307:
+			case 308:
+				reinterpret_cast<bool*>(&GameBasicSettings::singleton())[0x76] = true;
+				break;
+			case 316:
+			case 317:
+				verb = getVerb(std::string("Screenshot"));
+				break;
+			}
+			break;
+		}
+		if (verb && verb->isEnabled())
+		{
+			verb->doIt(this);
+			return GuiResponse::sunk();
+		}
 		return GuiResponse();
 	}
 

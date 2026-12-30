@@ -60,6 +60,8 @@ static Reflection::PropDescriptor<Humanoid, float> prop_WalkSpeed("WalkSpeed", "
 static Reflection::RefPropDescriptor<Humanoid, PartInstance> prop_WalkToPart("WalkToPart", "Control", &Humanoid::getWalkToPart, &Humanoid::setWalkToPart);
 static Reflection::PropDescriptor<Humanoid, Vector3> prop_WalkToPoint("WalkToPoint", "Control", &Humanoid::getWalkToPoint, &Humanoid::setWalkToPoint);
 static Reflection::PropDescriptor<Humanoid, Vector3> prop_TargetPoint("TargetPoint", "Control", &Humanoid::getTargetPoint, &Humanoid::setTargetPoint);
+static Reflection::PropDescriptor<Humanoid, bool> prop_Jump("Jump", "Control", &Humanoid::getJump, &Humanoid::setJump);
+static Reflection::PropDescriptor<Humanoid, bool> prop_Sit("Sit", "Control", &Humanoid::getSit, &Humanoid::setSit);
 static Reflection::PropDescriptor<Humanoid, bool> prop_PlatformStand("PlatformStand", "Control", &Humanoid::getPlatformStanding, &Humanoid::setPlatformStanding);
 static Reflection::PropDescriptor<Humanoid, Vector3> prop_WalkDirection("WalkDirection", "Control", &Humanoid::getWalkDirection, &Humanoid::setWalkDirection);
 static Reflection::PropDescriptor<Humanoid, float> prop_WalkAngleError("WalkAngleError", "Control", &Humanoid::getWalkAngleError, &Humanoid::setWalkAngleError);
@@ -314,9 +316,13 @@ void Humanoid::onDescendantRemoving(const shared_ptr<Instance>& instance)
 	Super::onDescendantRemoving(instance);
 }
 
+// STUB: PLAYER 0x006e4520
+// STUB: STUDIO 0x008269c0
 void Humanoid::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
 {
-	STUB(0x7d0001df);
+	// 2013 also listens for ServerEquipTool here when this side runs the game.
+	onServiceProviderIStepped(oldProvider, newProvider);
+	Super::onServiceProvider(oldProvider, newProvider);
 }
 
 
@@ -383,9 +389,15 @@ bool Humanoid::getDead() const
 	}
 }
 
+// STUB: PLAYER 0x006d68d0
+// STUB: STUDIO 0x0081b710
 void Humanoid::setWalkSpeed(float value)
 {
-	STUB(0x7d0001de);
+	if (walkSpeed != value)
+	{
+		walkSpeed = value;
+		raisePropertyChanged(prop_WalkSpeed);
+	}
 }
     
 void Humanoid::setPercentWalkSpeed(float value)
@@ -431,9 +443,16 @@ void Humanoid::setHealthUi(float value)
 	STUB(0x7d0001d9);
 }
 
+// STUB: PLAYER 0x006db170
+// STUB: STUDIO 0x0081de10
 void Humanoid::setMaxHealth(float value)
 {
-	STUB(0x7d0001d8);
+	if (maxHealth != value)
+	{
+		maxHealth = value;
+		raisePropertyChanged(prop_MaxHealth);
+		healthChangedSignal(health);
+	}
 }
 void Humanoid::takeDamage(float value)		// honors explosions, forceFields, etc.
 {
@@ -1010,14 +1029,25 @@ void Humanoid::setSeatPart(PartInstance* value)
 	STUB(0x7d0001c6);
 }
 
+// STUB: PLAYER 0x006d57c0
+// STUB: STUDIO 0x0081aa60
 void Humanoid::setStrafe(bool value)
 {
-	STUB(0x7d0001c5);
+	if (strafe != value)
+	{
+		strafe = value;
+		raisePropertyChanged(prop_Strafe);
+	}
 }
 
 void Humanoid::setJumpInternal(bool value, bool replicate)
 {
-	STUB(0x7d0001c4);
+	if (jump != value)
+	{
+		jump = value;
+		if (replicate)
+			raisePropertyChanged(prop_Jump);
+	}
 }
 
 // STUB: PLAYER 0x006de570
@@ -1035,9 +1065,15 @@ void Humanoid::setAutoJump(bool value)
 	}
 }
 
+// STUB: PLAYER 0x006d5810
+// STUB: STUDIO 0x0081aab0
 void Humanoid::setSit(bool value)
 {
-	STUB(0x7d0001c3);
+	if (sit != value)
+	{
+		sit = value;
+		raisePropertyChanged(prop_Sit);
+	}
 }
 
 void Humanoid::setAutoRotate(bool value)
@@ -1058,13 +1094,30 @@ void Humanoid::setRagdollCriteria(int value)
 	}
 }
 
+// STUB: PLAYER 0x006d5840
+// STUB: STUDIO 0x0081aae0
 void Humanoid::setPlatformStanding(bool value)
 {
-	STUB(0x7d00024f);
+	if (platformStanding != value)
+	{
+		platformStanding = value;
+		raisePropertyChanged(prop_PlatformStand);
+	}
 }
+// STUB: PLAYER 0x006e2bc0
+// STUB: STUDIO 0x008251e0
 void Humanoid::setTargetPoint(const Vector3& value)
 {
-	STUB(0x7d00024e);
+	// The further away the target, the further it has to move to count.
+	float tolerance = 1.0f;
+	if (PartInstance* torso = getTorsoSlow())
+	{
+		const Vector3 delta = torso->getCoordinateFrame().translation - value;
+		tolerance = std::max(2.0f, fabsf(delta.x) + fabsf(delta.y) + fabsf(delta.z)) * 0.01f;
+	}
+	const Vector3 change = value - targetPoint;
+	if (fabsf(change.x) + fabsf(change.y) + fabsf(change.z) > tolerance)
+		targetPoint = value;
 }
 
 void Humanoid::setTargetPointLocal(const Vector3& value)

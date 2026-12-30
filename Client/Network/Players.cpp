@@ -548,6 +548,15 @@ DYNAMIC_FASTFLAGVARIABLE(CrispSecurityEventLogging, false)
 // the constructor arguments; signatures are the descriptors' RTTI).
 #include "V8DataModel/ChatOption.h"
 #include "V8Tree/Instance.h"
+#include "Security/SecurityContext.h"
+#include "V8DataModel/DataModel.h"
+#include "V8DataModel/DebugSettings.h"
+#include "V8DataModel/Hopper.h"
+FASTFLAG(RenderSafeChatOnlyForGuests)
+namespace RBX { namespace Network {
+extern Reflection::BoundProp<std::string> prop_OsPlatform; // Player.cpp
+int s_unk0x00f9ebc0; // written only by createLocalPlayer
+} }
 namespace RBX { namespace Network {
 static Reflection::PropDescriptor<Players, int> propPlayerCount("NumPlayers", "Data", &Players::getNumPlayers, NULL, Reflection::PropertyDescriptor::UI);
 static Reflection::PropDescriptor<Players, int> depPlayerCount("numPlayers", "Data", &Players::getNumPlayers, NULL, Reflection::PropertyDescriptor::Attributes::deprecated(propPlayerCount, Reflection::PropertyDescriptor::HIDDEN_SCRIPTING));
@@ -679,8 +688,35 @@ boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instance>, std::allocator<b
 // STUB: STUDIO 0x005d3d20
 boost::shared_ptr<RBX::Instance> Players::createLocalPlayer(int arg1)
 {
-	STUB(0x5d3d20);
-	return boost::shared_ptr<RBX::Instance>();
+	if (localPlayer)
+		throw std::runtime_error("Local player already exists");
+
+	{
+		RBX::Security::Impersonator impersonate(RBX::Security::Replicator_);
+		localPlayer = Creatable<Instance>::create<Player>();
+	}
+
+	if (FFlag::RenderSafeChatOnlyForGuests && arg1 > 0)
+	{
+		if (DataModel* dataModel = static_cast<DataModel*>(getParent()))
+			dataModel->getGuiBuilder().removeSafeChatMenu();
+	}
+
+	localPlayer->setUserId(arg1);
+	s_unk0x00f9ebc0 = arg1;
+	prop_OsPlatform.setValue(localPlayer.get(), DebugSettings::singleton().osPlatform());
+	localPlayer->setParent(this);
+	raisePropertyChanged(propLocalPlayer);
+
+	shared_ptr<Instance> starterGear = Creatable<Instance>::create<StarterGear>();
+	starterGear->setParent(localPlayer.get());
+
+	m_unk0x1d4(localPlayer && Player::prop_SuperSafeChat.getValue(localPlayer.get()));
+
+	if (localPlayer->calculatesSpawnLocationEarly() && backendProcessing(this) && frontendProcessing(this))
+		localPlayer->doFirstSpawnLocationCalculation(ServiceProvider::findServiceProvider(this), "");
+
+	return localPlayer;
 }
 
 // FUNCTION: PLAYER 0x00570e40

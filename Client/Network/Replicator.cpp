@@ -4,6 +4,7 @@
 #include "Replicator.PingJob.h"
 #include "Replicator.SendDataJob.h"
 #include "Replicator.ProcessPacketsJob.h"
+#include "Replicator.StreamJob.h"
 #include "Network/VMProtect.h"
 #include "Util.h"
 #include "V8DataModel/NetworkSettings.h"
@@ -99,6 +100,51 @@ void Replicator::OnInternalPacket(RakNet::InternalPacket* internalPacket, unsign
 void Replicator::disableProcessPackets()
 {
 	processPacketsJob->sleep();
+}
+
+// STUB: PLAYER 0x00580480
+// STUB: STUDIO 0x006224d0
+int Replicator::getPort() const
+{
+	return remotePlayerId.GetPort();
+}
+
+// STUB: PLAYER 0x00580490
+// STUB: STUDIO 0x006224e0
+std::string Replicator::getIpAddress() const
+{
+	return RakNetAddressToString(remotePlayerId, false, '|');
+}
+
+// STUB: STUDIO 0x00623920
+bool Replicator::isInStreamedRegions(const Extents& ext) const
+{
+	if (streamJob)
+		return streamJob->isInStreamedRegions(ext);
+	return true;
+}
+
+// STUB: PLAYER 0x00586100
+// STUB: STUDIO 0x00629340
+void Replicator::closeConnection()
+{
+	if (rakPeer)
+		rakPeer->rawPeer()->CloseConnection(remotePlayerId, true, 0, LOW_PRIORITY);
+	unlockParent();
+	setParent(NULL);
+}
+
+// STUB: STUDIO 0x00635cf0
+void Replicator::enableProcessPackets()
+{
+	processPacketsJob->wake();
+}
+
+// STUB: PLAYER 0x00591fe0
+// STUB: STUDIO 0x00638410
+shared_ptr<Instance> Replicator::getPlayer()
+{
+	return shared_from(findTargetPlayer());
 }
 
 // FUNCTION: PLAYER 0x00581d50

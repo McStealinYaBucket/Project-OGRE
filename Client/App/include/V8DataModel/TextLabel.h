@@ -28,6 +28,7 @@ namespace RBX {
 		TextLabel();
 
 		/*override*/ void checkForResize();
+		/*override*/ void render2d(Adorn* adorn);
 		/*override*/ void setTransparencyLegacy(float value);
 
 		void setText(std::string value);

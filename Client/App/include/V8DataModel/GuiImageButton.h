@@ -66,6 +66,8 @@ namespace RBX {
 
 		Verb* getImageVerb() const { return imageVerb; }
 
+		/*override*/ void render2d(Adorn* adorn);
+
 	private:
 		// +0x314/+197dw: the activating verb (may be NULL in the harness;
 		// binary always passes a real one).

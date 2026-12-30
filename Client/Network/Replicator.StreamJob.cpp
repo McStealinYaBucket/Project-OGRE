@@ -6,6 +6,7 @@
 #include "decomp.h"
 #include "V8World/World.h"
 #include "Util/Region2.h"
+#include <deque>
 
 DYNAMIC_LOGGROUP(PartStreamingRequests)
 DYNAMIC_FASTINTVARIABLE(MaxStreamPacketsPerStep, 16)
@@ -906,16 +907,35 @@ bool Replicator::StreamJob::isRegionCollected(const StreamRegion::Id& regionId) 
     return collectedRegions.end() != collectedRegions.find(regionId);
 }
 
+// STUB: STUDIO 0x0066e540
 bool Replicator::StreamJob::isRegionInPendingStreamItemQueue(const StreamRegion::Id& regionId) const
 {
-	STUB(0x7d000077);
-	return bool();
+	// pendingItems is not declared in the header yet; only the item's region id is read here.
+	struct PendingItem
+	{
+		char m_unk0x00[0x40];
+		StreamRegion::Id regionId;
+	};
+	const std::deque<PendingItem*>& pendingItems = *reinterpret_cast<const std::deque<PendingItem*>*>(m_unk0x2b8);
+	for (std::deque<PendingItem*>::const_iterator iter = pendingItems.begin(); iter != pendingItems.end(); ++iter)
+	{
+		if ((*iter)->regionId == regionId)
+			return true;
+	}
+	return false;
 }
 
+// STUB: STUDIO 0x0066f080
 bool Replicator::StreamJob::isInStreamedRegions(const Extents& ext) const
 {
-	STUB(0x7d000076);
-	return bool();
+	StreamRegion::IdExtents regionExtents;
+	regionExtents.low = StreamRegion::regionContainingWorldPosition(ext.min());
+	regionExtents.high = StreamRegion::regionContainingWorldPosition(ext.max());
+
+	StreamRegion::Id foundRegion;
+	if (regionExtents.intersectsContainer(collectedRegions, &foundRegion))
+		return !isRegionInPendingStreamItemQueue(foundRegion);
+	return false;
 }
 
 bool Replicator::StreamJob::isAreaInStreamedRadius(const Vector3& center, float radius) const
@@ -1043,3 +1063,83 @@ void Replicator::StreamJob::addInstanceAndDescendantsToRegularQueue(shared_ptr<I
 // --- end of 2016 members ---
 
 DECOMP_SIZE_ASSERT(RBX::Network::Replicator::StreamJob, 0x398);
+
+#include "rbx/RunningAverage.h"
+#include "V8DataModel/Workspace.h"
+
+namespace RBX {
+namespace Network {
+
+namespace {
+// What the header keeps as raw bytes from +0x2b8 to the end. Names are placeholders except where
+// the constructor or an assert names them.
+struct StreamJobTail
+{
+	struct Average
+	{
+		int m_unk0x00;
+		int m_unk0x04;
+		double weight;
+		int count;
+		double m_unk0x18;
+		double m_unk0x20;
+		int m_unk0x28;
+		explicit Average(double weight)
+			: m_unk0x00(0), m_unk0x04(0), weight(weight), count(0), m_unk0x18(0), m_unk0x20(0), m_unk0x28(1) {}
+	};
+
+	std::deque<void*> pendingItems;                    // +0x2b8
+	void* spatialHash;                                 // +0x2d8
+	void* m_unk0x2dc;
+	void* m_unk0x2e0;
+	void* m_unk0x2e4;
+	RunningAverageTimeInterval<Time::Benchmark> m_unk0x2e8; // +0x2e8
+	Average m_unk0x328;                                // +0x328
+	Average m_unk0x358;                                // +0x358
+	int m_unk0x388;
+	int m_unk0x38c;
+	int m_unk0x390;
+
+	StreamJobTail()
+		: spatialHash(NULL), m_unk0x2dc(NULL), m_unk0x2e0(NULL), m_unk0x2e4(NULL)
+		, m_unk0x328(0.05), m_unk0x358(0.05)
+		, m_unk0x388(0x1fffffff), m_unk0x38c(0x1fffffff), m_unk0x390(0x1fffffff)
+	{
+	}
+};
+}
+
+// STUB: PLAYER 0x005d2220
+// STUB: STUDIO 0x006709d0
+Replicator::StreamJob::StreamJob(Replicator& replicator)
+	: ReplicatorJob("Net StreamData", replicator, DataOut)
+	, dataSendRate(replicator.settings().getDataSendRate())
+	, packetPriority(replicator.settings().getDataSendPriority())
+	, numClientInstanceQuota(0)
+	, numCollectedInstances(0)
+	, regionIterator(replicator)
+	, m_unk0x2a4(false)
+	, readyToWork(false)
+	, numPacketsPerStep(DFInt::MaxStreamPacketsPerStep)
+{
+	StreamJobTail* tail = new (m_unk0x2b8) StreamJobTail();
+
+	if (Workspace* workspace = ServiceProvider::find<Workspace>(&replicator))
+	{
+		if (World* world = workspace->getWorld())
+		{
+			// World +0xac is the contact manager, whose +0x28 is its spatial hash.
+			char* contactManager = *reinterpret_cast<char**>(reinterpret_cast<char*>(world) + 0xac);
+			tail->spatialHash = *reinterpret_cast<void**>(contactManager + 0x28);
+		}
+		regionIterator.updateWorldExtents();
+	}
+
+#line 279
+	RBXASSERT(tail->spatialHash);
+	// 2013 then registers the job's CoarseMovementCallback base (+0x220) with the spatial hash. The
+	// header has no such base yet, so nothing is registered.
+}
+
+} // namespace Network
+} // namespace RBX

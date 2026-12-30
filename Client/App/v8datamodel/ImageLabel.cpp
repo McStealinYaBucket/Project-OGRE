@@ -6,6 +6,7 @@
 
 #include "V8DataModel/ImageLabel.h"
 #include "V8Tree/Property.h"
+#include "Gui/Adorn.h"
 
 namespace RBX {
 	const char* const sImageLabel = "ImageLabel";
@@ -74,6 +75,32 @@ namespace RBX {
 			image = value;
 			raisePropertyChanged(prop_Image);
 		}
+	}
+
+	// STUB: STUDIO 0x00851a70
+	void ImageLabel::renderBackground2d(Adorn* adorn)
+	{
+		if (getBackgroundTransparency() < 1.0f)
+			render2dImpl(adorn, getRenderBackgroundColor4());
+	}
+
+	// STUB: STUDIO 0x008518c0
+	void ImageLabel::render2d(Adorn* adorn)
+	{
+		G3D::Vector2 imageSize(0.0f, 0.0f);
+		if (guiImageDraw.setImage(adorn, static_cast<const TextureId&>(image), 1, &imageSize))
+		{
+			G3D::Vector2 texul(0.0f, 0.0f);
+			G3D::Vector2 texbr(0.0f, 0.0f);
+			guiImageDraw.computeUV(texul, texbr, imageRectOffset, imageRectSize, imageSize);
+			GuiObject* clippingObject = firstAncestorClipping();
+			if (!clippingObject)
+				guiImageDraw.render2d(adorn, true, Rect(getRect2D()), texul, texbr, 0, false);
+			else
+				guiImageDraw.render2d(adorn, true, Rect(getRect2D()), Rect(clippingObject->getClippedRect()), texul, texbr,
+					0, false);
+		}
+		renderSelectionBox(adorn);
 	}
 
 	// FUNCTION: PLAYER 0x006bdb40

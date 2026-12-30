@@ -176,6 +176,37 @@ void PhysicsSender::sendTouches(PacketPriority packetPriority)
 {
 	STUB(0x7d000093);
 };
+// STUB: STUDIO 0x00678b30
+PhysicsSender::PhysicsSender(Replicator& replicator)
+	: touchPairsId(0)
+	, replicator(replicator)
+	, sendPacketsPerStep(1)
+{
+	// The running average 2013 keeps here, not declared as such in the header: weight, then zeroes.
+	m_unk0x58[0] = 0.05;
+	m_unk0x58[1] = 0.0;
+	m_unk0x58[2] = 0.0;
+	m_unk0x58[3] = 0.0;
+	m_unk0x58[4] = 0.0;
+}
+
+// The bound target is a PhysicsSender member in 2013; the header does not declare it yet.
+static void addTouchPair(std::list<TouchPair>* touchPairs, const TouchPair& pair)
+{
+	touchPairs->push_back(pair);
+}
+
+// STUB: PLAYER 0x005e11d0
+// STUB: STUDIO 0x00678c30
+void PhysicsSender::connectTouchSignal()
+{
+	Workspace* workspace = ServiceProvider::find<Workspace>(&replicator);
+	// Workspace's touch signal (+0x24c) is not declared in Workspace.h yet.
+	rbx::signals::signal<void(const TouchPair&)>& touchSignal =
+		*reinterpret_cast<rbx::signals::signal<void(const TouchPair&)>*>(reinterpret_cast<char*>(workspace) + 0x24c);
+	touchConnection = touchSignal.connect(boost::bind(&addTouchPair, &touchPairs, _1));
+}
+
 // STUB: PLAYER 0x005e1280
 // STUB: STUDIO 0x00678ce0
 void PhysicsSender::start(shared_ptr<PhysicsSender> physicsSender)

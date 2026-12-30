@@ -9,7 +9,21 @@ namespace RBX {
 IndexBox::IndexBox() {
 }
 
-#undef setMany
+// STUB: PLAYER 0x0074f2e0
+// STUB: STUDIO 0x0088f2f0
+IndexBox::IndexBox(const Vector3& min, const Vector3& max)
+{
+	RBXASSERT(Math::lessThan(min, max));
+
+	corner[0].x = corner[1].x = corner[2].x = corner[3].x = max.x;
+	corner[4].x = corner[5].x = corner[6].x = corner[7].x = min.x;
+
+	corner[0].y = corner[1].y = corner[4].y = corner[5].y = max.y;
+	corner[2].y = corner[3].y = corner[6].y = corner[7].y = min.y;
+
+	corner[0].z = corner[2].z = corner[4].z = corner[6].z = max.z;
+	corner[1].z = corner[3].z = corner[5].z = corner[7].z = min.z;
+}
 
 
 Vector3 IndexBox::getCenter() const {

@@ -1029,6 +1029,38 @@ void MegaClusterInstance::deserializeGridV3(Voxel::Grid& grid, const BinaryStrin
     while (!stream.eof());
 }
 
+// 2013 keeps cells either in its own grid or, when FFlag::VoxelGridInsideMegaCluster is on, in a Voxel::Grid. Ours only has the
+// second, so each of these is the flag's branch of the 2013 function.
+// STUB: STUDIO 0x00863c50
+Cell MegaClusterInstance::getCellInternal(const Vector3int16& pos) const
+{
+	return voxelGrid->getCell(pos);
+}
+
+// STUB: STUDIO 0x00864120
+Cell MegaClusterInstance::getWaterCellInternal(const Vector3int16& pos) const
+{
+	return voxelGrid->getWaterCell(pos);
+}
+
+// STUB: STUDIO 0x00865600
+void MegaClusterInstance::setCellInternal(const Vector3int16& pos, const Cell& newCell, const CellMaterial& material, bool)
+{
+	voxelGrid->setCell(pos, newCell, material);
+}
+
+// STUB: STUDIO 0x00865580
+void MegaClusterInstance::connectListener(CellChangeListener* listener)
+{
+	voxelGrid->connectListener(listener);
+}
+
+// cells a side
+Vector3int16 MegaClusterInstance::getUnk00861d50() const
+{
+	return Vector3int16(511, 63, 511);
+}
+
 void MegaClusterInstance::setCellInternalV1_Deprecated(
 		const Vector3int16& pos, const unsigned char& inputCell) {
 	Cell cell;

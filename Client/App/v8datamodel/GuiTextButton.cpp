@@ -3,6 +3,7 @@
 #include "stdafx.h"
 
 #include "V8DataModel/GuiTextButton.h"
+#include "Gui/Adorn.h"
 
 namespace RBX {
 	const char* const sGuiTextButton = "TextButton";
@@ -218,3 +219,21 @@ static Reflection::PropDescriptor<GuiTextButton, float> prop_TextStrokeTranspare
 	}
 
 }
+
+namespace RBX {
+
+	// 2013 first asks the content filter about the text, as TextLabel does; ours has no filter.
+	// STUB: STUDIO 0x008b6a20
+	void GuiTextButton::render2d(Adorn* adorn)
+	{
+		G3D::Rect2D rect;
+		render2dButtonImpl(adorn, rect);
+
+		const float alpha = G3D::clamp(1.0f - textTransparency, 0.0f, 1.0f);
+		render2dTextImpl(adorn, rect, getText(), font, fontSize, G3D::Color4(textColor, alpha),
+			G3D::Color4(textStrokeColor, G3D::clamp(1.0f - textStrokeTransparency, 0.0f, 1.0f)), textWrap, textScale,
+			xAlignment, yAlignment);
+		renderSelectionBox(adorn);
+	}
+
+} // namespace RBX

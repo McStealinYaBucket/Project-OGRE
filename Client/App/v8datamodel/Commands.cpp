@@ -12,6 +12,8 @@ namespace RBX { class Instance; namespace Network { class Server { public: stati
 #include "Tool/MegaDragger.h"
 #include "decomp.h"
 #include "V8DataModel/GuiRoot.h"
+#include "V8DataModel/Camera.h"
+#include "V8DataModel/MegaCluster.h"
 namespace RBX {
 
 	// The folded `ret 4` (PLAYER 0x00575d00).
@@ -1694,7 +1696,25 @@ namespace RBX {
 	// STUB: STUDIO 0x00786720
 	void CameraCenterCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x0085be30);
+		FASTLOG(FLog::Verbs, "Gui:CameraCenter");
+		RBXASSERT(isEnabled());
+		ServiceClient<FilteredSelection<PVInstance> > parts(workspace);
+		bool hasItems = parts->size() >= 1;
+		Vector3 center;
+		if (hasItems)
+		{
+			FilteredSelection<PVInstance>* items = parts.operator->();
+			Extents extents = (*items->begin())->computeExtentsWorld();
+			for (size_t i = 1; i < items->size(); ++i)
+				extents.expandToContain((*(items->begin() + i))->computeExtentsWorld());
+			center = (extents.min() + extents.max()) * 0.5f;
+		}
+		else
+			center = Vector3::zero();
+		workspace->getCamera()->setCameraType(Camera::FIXED_CAMERA);
+		workspace->getCamera()->setCameraFocusAndMaintainFocus(CoordinateFrame(center), hasItems);
+		CameraVerb::doIt(dataState);
+		dataState->setDirty(true);
 	}
 
 	// FUNCTION: PLAYER 0x0085c180
@@ -1766,7 +1786,46 @@ namespace RBX {
 	// STUB: STUDIO 0x00787120
 	void CameraZoomExtentsCommand::doIt(IDataState* dataState)
 	{
-		STUB(0x0085c830);
+		FASTLOG(FLog::Verbs, "Gui:CameraZoomExtents");
+		RBXASSERT(isEnabled());
+		ServiceClient<FilteredSelection<PVInstance> > parts(workspace);
+		Extents extents(Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f));
+		if (parts->size() >= 1)
+		{
+			FilteredSelection<PVInstance>* items = parts.operator->();
+			PVInstance* first = *items->begin();
+			if (MegaClusterInstance* cluster = Instance::fastDynamicCast<MegaClusterInstance>(first))
+			{
+				if (cluster->getNonEmptyCellCount() > 0)
+					extents = first->computeExtentsWorld();
+			}
+			else
+				extents = first->computeExtentsWorld();
+			for (size_t i = 1; i < items->size(); ++i)
+			{
+				PVInstance* item = *(items->begin() + i);
+				if (MegaClusterInstance* cluster = Instance::fastDynamicCast<MegaClusterInstance>(item))
+				{
+					if (cluster->getNonEmptyCellCount() > 0)
+						extents.expandToContain(item->computeExtentsWorld());
+				}
+				else
+					extents.expandToContain(item->computeExtentsWorld());
+			}
+			if (extents != Extents(Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f)))
+			{
+				workspace->getCamera()->setCameraType(Camera::FIXED_CAMERA);
+				workspace->getCamera()->zoomExtents(extents, static_cast<Camera::ZoomType>(0));
+				CameraVerb::doIt(dataState);
+				ChangeHistoryService::requestWaypoint(getName().toString().c_str(), workspace);
+				dataState->setDirty(true);
+			}
+		}
+		else
+		{
+			workspace->getCamera()->zoomExtents();
+			CameraVerb::doIt(dataState);
+		}
 	}
 
 	// FUNCTION: PLAYER 0x00860e10

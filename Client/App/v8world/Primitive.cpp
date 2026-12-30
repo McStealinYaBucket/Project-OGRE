@@ -971,18 +971,19 @@ int Primitive::getGeometryParameter(const std::string& parameter) const
 	return geometry->getGeometryParameter(parameter);
 }
 
-void Primitive::resetGeometryType(Geometry::GeometryType geometryType)
-{
-	STUB(0x7d00019b);
-}
-
+// A new shape of the same size. The world rebuilds the part's contacts, since each kind of contact is for one pair of shapes.
+// STUB: STUDIO 0x00895540
 void Primitive::setGeometryType(Geometry::GeometryType geometryType)
 {
-	RBXASSERT_VERY_FAST(!hasAutoJoints());
-
-	if (geometry->getGeometryType() != geometryType) 
+	if (geometry->getGeometryType() != geometryType)
 	{
-		resetGeometryType(geometryType);
+		const G3D::Vector3 size(getSize());
+		delete geometry;
+		geometry = newGeometry(geometryType);
+		if (world)
+			world->onPrimitiveGeometryChanged(this);
+		setSize(size);
+		jointK.setDirty();
 	}
 }
 
@@ -993,8 +994,7 @@ void Primitive::setGeometryParameter(const std::string& parameter, int value)
 
 float Primitive::getJointK()
 {
-	STUB(0x7d000199);
-	return float();
+	return jointK.getValue();
 }
 
 bool Primitive::hitTest(const RbxRay& worldRay, Vector3& worldHitPoint, Vector3& surfaceNormal)

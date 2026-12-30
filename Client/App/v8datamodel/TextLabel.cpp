@@ -290,4 +290,16 @@ namespace RBX {
 		setGuiQueue(GUIQUEUE_TEXT);
 	}
 
+
+	// 2013 first asks the content filter about the text, and draws nothing until the filter lets it through; ours has no filter.
+	// STUB: STUDIO 0x00853a90
+	void TextLabel::render2d(Adorn* adorn)
+	{
+		const float alpha = 1.0f - textTransparency;
+		if (alpha > 0.0f)
+			render2dTextImpl(adorn, getRenderBackgroundColor4(), getText(), font, fontSize, G3D::Color4(textColor, G3D::clamp(alpha, 0.0f, 1.0f)),
+				G3D::Color4(textStrokeColor, G3D::clamp(1.0f - textStrokeTransparency, 0.0f, 1.0f)), textWrap, textScale, xAlignment, yAlignment);
+		renderSelectionBox(adorn);
+	}
+
 } // namespace RBX

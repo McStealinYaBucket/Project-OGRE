@@ -45,6 +45,60 @@ namespace RBX {
 		}
 	}
 
+	// STUB: STUDIO 0x00854e10
+	void Frame::render2d(Adorn* adorn)
+	{
+		static const ContentId blueBubble("rbxasset://textures/chatBubble_botBlue_bkg.png");
+		static const ContentId greenBubble("rbxasset://textures/chatBubble_botGreen_bkg.png");
+		static const ContentId redBubble("rbxasset://textures/chatBubble_botRed_bkg.png");
+		static const ContentId squareFrame("rbxasset://textures/blackBkg_square.png");
+		static const ContentId roundFrame("rbxasset://textures/blackBkg_round.png");
+
+		GuiObject* clippingObject = firstAncestorClipping();
+		switch (style)
+		{
+		case CUSTOM_STYLE:
+			GuiObject::render2d(adorn);
+			break;
+		case BLUE_CHAT_STYLE:
+		{
+			G3D::Rect2D rect;
+			render2dScale9Impl(adorn, blueBubble, G3D::Vector2int16(20, 20), G3D::Vector2(60.0f, 60.0f), image, rect,
+				clippingObject);
+			break;
+		}
+		case GREEN_CHAT_STYLE:
+		{
+			G3D::Rect2D rect;
+			render2dScale9Impl(adorn, greenBubble, G3D::Vector2int16(20, 20), G3D::Vector2(60.0f, 60.0f), image, rect,
+				clippingObject);
+			break;
+		}
+		case RED_CHAT_STYLE:
+		{
+			G3D::Rect2D rect;
+			render2dScale9Impl(adorn, redBubble, G3D::Vector2int16(20, 20), G3D::Vector2(60.0f, 60.0f), image, rect,
+				clippingObject);
+			break;
+		}
+		case ROBLOX_SQUARE_STYLE:
+		{
+			G3D::Rect2D rect;
+			render2dScale9Impl(adorn, squareFrame, G3D::Vector2int16(7, 7), G3D::Vector2(14.0f, 14.0f), image, rect,
+				clippingObject);
+			break;
+		}
+		case ROBLOX_ROUND_STYLE:
+		{
+			G3D::Rect2D rect;
+			render2dScale9Impl(adorn, roundFrame, G3D::Vector2int16(7, 7), G3D::Vector2(14.0f, 14.0f), image, rect,
+				clippingObject);
+			break;
+		}
+		}
+		renderSelectionBox(adorn);
+	}
+
 	// GLOBAL: PLAYER 0x00decd2c
 	// GLOBAL: STUDIO 0x00f8e9ac
 	// Frame::prop_Style

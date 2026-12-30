@@ -32,6 +32,7 @@
 //- #include "v8world/DistributedPhysics.h"
 #include "V8World/Mechanism.h"
 #include "Util/Region2.h"
+#include "rbx/RunningAverage.h"
 
 using namespace RBX;
 using namespace RBX::Network;
@@ -72,11 +73,117 @@ void TopNErrorsPhysicsSender::step()
 	STUB(0x7d00001b);
 }
 
-//- int TopNErrorsPhysicsSender::sendPacket(int maxPackets, PacketPriority packetPriority,
-//- ReplicatorStats::PhysicsSenderStats* stats)
-//- {
-//- STUB(0x7d00001a);
-//- };
+namespace {
+// STUB: STUDIO 0x007b7680
+// A byte (+0x150) of the part that owns the mechanism's root primitive; its name is unknown.
+bool isMechanismRootFlagged(const PartInstance* part)
+{
+	const Primitive* primitive = part->getConstPartPrimitive();
+	if (!const_cast<Primitive*>(primitive)->getMechanism())
+		return false;
+	const Primitive* root = Mechanism::getConstRootMovingPrimitive(primitive);
+	const PartInstance* rootPart = root ? PartInstance::fromPrimitive(const_cast<Primitive*>(root)) : NULL;
+	return rootPart && *(reinterpret_cast<const bool*>(rootPart) + 0x150);
+}
+
+struct SenderReplicatorAccess : Replicator
+{
+	static ConcurrentRakPeer* rakPeerOf(Replicator& r) { return static_cast<SenderReplicatorAccess&>(r).rakPeer.get(); }
+	static const RakNet::SystemAddress& remoteOf(Replicator& r) { return static_cast<SenderReplicatorAccess&>(r).remotePlayerId; }
+};
+
+// The head of STUDIO's PhysicsSenderStats; the header leaves it as raw bytes.
+struct PhysicsSenderStatsLayout
+{
+	RunningAverageTimeInterval<> packetsSent;          // 0x00
+	RunningAverageTimeInterval<> packetsSent2;         // 0x40
+	RunningAverage<> m_unk0x80;                        // 0x80
+	RunningAverage<int> packetSize;                    // 0xb0
+};
+
+// Ends a physics packet, sends it and counts it. Inlined twice in sendPacket.
+void sendPhysicsPacket(Replicator& replicator, const shared_ptr<RakNet::BitStream>& bitStream,
+	PacketPriority packetPriority, ReplicatorStats::PhysicsSenderStats* stats)
+{
+	if (replicator.isStreamingEnabled())
+		*bitStream << true;
+	else
+		replicator.serializeId(*bitStream, NULL);
+
+	SenderReplicatorAccess::rakPeerOf(replicator)->Send(bitStream, packetPriority, UNRELIABLE, 0,
+		SenderReplicatorAccess::remoteOf(replicator), false);
+
+	PhysicsSenderStatsLayout* layout = reinterpret_cast<PhysicsSenderStatsLayout*>(stats);
+	layout->packetsSent.sample();
+	layout->packetsSent2.sample();
+	layout->packetSize.sample(bitStream->GetNumberOfBytesUsed());
+}
+}
+
+// STUB: STUDIO 0x00679d10
+int TopNErrorsPhysicsSender::sendPacket(int maxPackets, PacketPriority packetPriority,
+	ReplicatorStats::PhysicsSenderStats* stats)
+{
+	const size_t mtuSize = replicator.getPhysicsMtuSize();
+	shared_ptr<RakNet::BitStream> bitStream;
+	int packetCount = 0;
+	int itemCount = 0;
+
+	for (NuggetList::iterator iter = nuggetList.begin(); iter != nuggetList.end(); )
+	{
+		Nugget* nugget = *iter;
+		if (!bitStream)
+		{
+			if (packetCount >= maxPackets)
+				break;
+
+			bitStream.reset(new RakNet::BitStream(mtuSize));
+			++packetCount;
+			*bitStream << static_cast<unsigned char>(0x1b);
+			boost::uint64_t timestamp = RakNet::GetTime();
+			if (isMechanismRootFlagged(nugget->part.get()))
+			{
+				RBXASSERT(timestamp >= nugget->part->raknetTime);
+				if (nugget->part->raknetTime != 0)
+					timestamp = nugget->part->raknetTime;
+			}
+			*bitStream << timestamp;
+			*bitStream << static_cast<unsigned char>(0x85);
+			if (SFFlag::getPhysicsPacketSendWorldStepTimestamp())
+				*bitStream << timestamp;
+		}
+
+		RBXASSERT(nugget->part->PhysicsServiceHook::is_linked());
+
+		sendDetailed = nugget->sendDetailed;
+		if (!PhysicsSender::sendPhysicsData(*bitStream, nugget->part.get(), nugget->sendDetailed))
+		{
+			++iter;
+			continue;
+		}
+
+		RBXASSERT(nugget->part->getConstPartPrimitive()->getConstAssembly());
+
+		nugget->lastSent = nugget->part->getCoordinateFrame();
+
+		RBXASSERT((*iter)->lastSent == nugget->part->getCoordinateFrame());
+
+		++iter;
+		++itemCount;
+
+		if (bitStream->GetNumberOfBytesUsed() > mtuSize)
+		{
+			sendPhysicsPacket(replicator, bitStream, packetPriority, stats);
+			bitStream.reset();
+		}
+	}
+
+	if (bitStream)
+		sendPhysicsPacket(replicator, bitStream, packetPriority, stats);
+
+	// 2013 then samples itemCount into a running average at +0xc0, which the header does not declare.
+	return packetCount;
+}
 
 
 
