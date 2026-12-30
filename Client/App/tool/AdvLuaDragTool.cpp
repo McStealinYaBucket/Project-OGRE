@@ -20,7 +20,6 @@ AdvLuaDragTool::AdvLuaDragTool(	PartInstance* mousePart,
 	: Named<AdvArrowToolBase, sAdvLuaDragTool>(workspace)
 	, selectIfNoDrag(selectIfNoDrag)
 	, cursor("advCursor-default")
-    , dragging(false)
 {
 	advLuaDragger = Creatable<Instance>::create<AdvLuaDragger>();
 	advLuaDragger->mouseDown(	shared_from<PartInstance>(mousePart),
@@ -33,67 +32,68 @@ AdvLuaDragTool::~AdvLuaDragTool()
 }
 // STUB: PLAYER 0x009aa230
 // STUB: STUDIO 0x00a393f0
-shared_ptr<MouseCommand> AdvLuaDragTool::onMouseDown(const UIEvent& uiEvent) {
-	if(PartInstance* part = getUnlockedPart(uiEvent))
-		if(!part->getDragUtilitiesSupport())
-			return shared_ptr<MouseCommand>();
+shared_ptr<MouseCommand> AdvLuaDragTool::onMouseDown(const UIEvent& uiEvent)
+{
+	PartInstance* part = getUnlockedPart(uiEvent);
+	if (part && !part->getDragUtilitiesSupport())
+		return shared_ptr<MouseCommand>();
 	capture();
 	setCursor("advClosed-hand");
-	RBX::GameBasicSettings::singleton().setCanMousePan(false);
-    downPoint2d = uiEvent.mousePosition;
+	GameBasicSettings::singleton().setCanMousePan(false);
 	return shared_from(this);
 }
-bool AdvLuaDragTool::canDrag(const UIEvent& uiEvent) const {
-    if (!dragging) {
-        if (((Vector2(uiEvent.mousePosition) - downPoint2d).length() >= 8))
-            return true;
-        else
-            return false;
-    }
-    return true;
-}
+
+
+
+
+
+
+
+
 // STUB: PLAYER 0x009a9da0
 // STUB: STUDIO 0x00a38f60
-void AdvLuaDragTool::onMouseMove(const UIEvent& uiEvent) {
-    if (canDrag(uiEvent))
-        dragging = true;
-    else
-        return;
+void AdvLuaDragTool::onMouseMove(const UIEvent& uiEvent)
+{
 	FASTLOG(FLog::DragProfile, "AdvLuaDragTool - mouse move received");
 	Super::onMouseMove(uiEvent);
 	RBXASSERT(this->captured());
 	advLuaDragger->mouseMove(MouseCommand::getUnitMouseRay(uiEvent, workspace));
 }
+
 // STUB: PLAYER 0x009a9e50
 // STUB: STUDIO 0x00a39010
 void AdvLuaDragTool::onMouseIdle(const UIEvent& uiEvent) {
-    if (canDrag(uiEvent))
-        dragging = true;
+	RBXASSERT(this->captured());
+	advLuaDragger->mouseMove(MouseCommand::getUnitMouseRay(uiEvent, workspace));
 }
+
 // STUB: PLAYER 0x009aa4d0
 // STUB: STUDIO 0x00a39690
 shared_ptr<MouseCommand> AdvLuaDragTool::onMouseUp(const UIEvent& uiEvent) {
 	RBXASSERT(this->captured());
 	advLuaDragger->mouseUp();
-    dragging = false;
-	RBX::GameBasicSettings::singleton().setCanMousePan(true);
-	if (!advLuaDragger->didDrag()) {
-		if (shared_ptr<Instance> instance = selectIfNoDrag.lock()) {
-			ServiceClient< Selection > selection(workspace);
-			shared_ptr<Instances> instances(new Instances());
-			instances->push_back(instance);
-			selection->setSelection(instances);
-		}
+	GameBasicSettings::singleton().setCanMousePan(true);
+	if (!advLuaDragger->didDrag() && selectIfNoDrag.lock())
+	{
+		ServiceClient<Selection> selection(workspace);
+		selection->clearSelection();
+		selection->addToSelection(selectIfNoDrag.lock().get());
 	}
 	releaseCapture();
-	if (DragUtilities::anyPartAlive(advLuaDragger->getParts())) {
+	if (DragUtilities::anyPartAlive(advLuaDragger->getParts()))
 		workspace->setInsertPoint(DragUtilities::computeExtents(advLuaDragger->getParts()).topCenter());
-	}
 	Super::onMouseUp(uiEvent);
 	if (advLuaDragger->didDrag())
 		ChangeHistoryService::requestWaypoint(getName().c_str(), workspace);
 	return shared_ptr<MouseCommand>();
 }
+
+
+
+
+
+
+
 // FUNCTION: PLAYER 0x009aa350
 // FUNCTION: STUDIO 0x00a39510
 shared_ptr<MouseCommand> AdvLuaDragTool::onKeyDown(const UIEvent& uiEvent) {

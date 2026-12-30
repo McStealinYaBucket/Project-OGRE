@@ -24,10 +24,7 @@ namespace RBX {
 		boost::shared_ptr<AdvLuaDragger> advLuaDragger;
 		boost::weak_ptr<Instance> selectIfNoDrag;
 		std::string cursor;
-        bool dragging;
-        G3D::Vector2 downPoint2d;
 
-        bool canDrag(const UIEvent& uiEvent) const;
 
 		/////////////////////////////////////////////////////////
 		// MouseCommand

@@ -48,14 +48,16 @@ namespace RBX {
 		}
 	}
 
-	// Pool index (binary lane: (size&3)==0 && (size-24)>>2 < 17, then -1).
-	static int poolIndex(size_t size)
+	// Pools hold blocks of 28, 32, ... 88 bytes (STUDIO 0x009ad020); -1 for every other size.
+	int poolIndex(size_t size)
 	{
-		if ((size & 3) != 0)
-			return -1;
-		if (((int)(size - 24) >> 2) >= 17)
-			return -1;
-		return ((int)(size - 24) >> 2) - 1;
+		if ((int)size % 4 == 0)
+		{
+			int index = ((size - 24) >> 2) - 1;
+			if (index < 16)
+				return index;
+		}
+		return -1;
 	}
 
 	bool LuaAllocator::hasSpace(long diff)
@@ -84,84 +86,66 @@ namespace RBX {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 	// mac: 0x17CB2C (990B, batch318).
 	// STUB: PLAYER 0x0086b400
 	// STUB: STUDIO 0x009ad420
 	void* LuaAllocator::alloc(void* ptr, size_t osize, size_t nsize)
 	{
-		if (!hasSpace((long)(nsize - osize)))
+		long diff = nsize - osize;
+		if (!hasSpace(diff))
 		{
-			// Arity DELTA: binary calls the 4-arg FastLog (channel, msg,
-			// NULL, extra) which our Log lib does not export; 3-arg here.
-			if (FLog::LuaMemoryPool)
-				FLog::FastLog(FLog::LuaMemoryPool, "lua alloc has no space", NULL);
+			FASTLOG(FLog::LuaMemoryPool, "lua alloc has no space");
 			return NULL;
 		}
 		void* result;
 		if (!memPools.empty())
 		{
-			if (nsize != 0)
+			if (nsize == 0)
+			{
+				int index = poolIndex(osize);
+				if (index > -1)
+				{
+					RBXASSERT(osize == memPools[index]->get_requested_size());
+					memPools[index]->free(ptr); result = NULL;
+				}
+				else
+				{	free(ptr);
+					result = NULL;	}
+			}
+			else
 			{
 				int index1 = poolIndex(nsize);
-				if (index1 >= 0)
+				if (index1 > -1)
 				{
-					RBXASSERT(nsize == memPools[index1]->get_requested_size());  // :121
+
+					RBXASSERT(nsize == memPools[index1]->get_requested_size());
 					result = memPools[index1]->malloc();
 					memcpy(result, ptr, std::min(nsize, osize));
 					int index2 = poolIndex(osize);
-					if (index2 >= 0)
+					if (index2 > -1)
 					{
 
 
 
 
-						RBXASSERT(osize == memPools[index2]->get_requested_size());  // :131
+						RBXASSERT(osize == memPools[index2]->get_requested_size());
 						memPools[index2]->free(ptr);
 					}
 				}
 				else
 				{
 					int index2 = poolIndex(osize);
-					if (index2 >= 0)
+					if (index2 > -1)
 					{
 
-						RBXASSERT(osize == memPools[index2]->get_requested_size());  // :141
+						RBXASSERT(osize == memPools[index2]->get_requested_size());
 						result = malloc(nsize);
 						memcpy(result, ptr, std::min(osize, nsize));
 						memPools[index2]->free(ptr);
 					}
 					else
-					{
 						result = realloc(ptr, nsize);
-					}
 				}
-			}
-			else
-			{
-				int index = poolIndex(osize);
-				if (index >= 0)
-				{
-					RBXASSERT(osize == memPools[index]->get_requested_size());  // :108
-					memPools[index]->free(ptr);
-				}
-				else
-				{
-					free(ptr);
-				}
-				result = NULL;
 			}
 		}
 		else
@@ -172,22 +156,15 @@ namespace RBX {
 				result = NULL;
 			}
 			else
-			{
-				// FInt::LuaMemoryBonus defaults 0 (binary adds it) -- plain.
 				result = realloc(ptr, nsize);
-			}
 		}
-		heapSize = heapSize + nsize - osize;
+		heapSize += diff;
 		if (osize == 0)
-			++heapCount;
-		size_t count = heapCount;
+			heapCount++;
 		if (nsize == 0)
-			heapCount = --count;
-		if (maxHeapSize < heapSize)
-			maxHeapSize = heapSize;
-		if (maxHeapCount < count)
-			maxHeapCount = count;
-		// DELTA: RBXPROFILER_COUNTER_ADD("memory/lua/heap") unmodeled.
+			heapCount--;
+		maxHeapSize = std::max(maxHeapSize, heapSize);
+		maxHeapCount = std::max(maxHeapCount, heapCount);
 		return result;
 	}
 

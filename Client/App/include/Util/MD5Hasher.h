@@ -14,7 +14,7 @@ namespace RBX {
 		virtual void addData(std::istream& data) = 0;
 		virtual void addData(const std::string& data) = 0;
 		virtual void addData(const char* data, size_t nBytes) = 0;
-		virtual const std::string& toString() = 0;
+		virtual std::string toString() = 0;	// by value (STUDIO 0x0077b2b0)
 		virtual const char* c_str() = 0;
 
 		// No toBuffer in 2013: MD5HasherImpl's vftable (PLAYER 0x00b30e84) has 6 slots,

@@ -67,6 +67,11 @@ namespace Reflection
 		return result;
 	}
 
+	const std::string& ProtectedString::getStringForImmediateUse() const
+	{
+		return source;
+	}
+
 	const std::string& ProtectedString::getOriginalHash() const // 0x234856
 	{
 		return *hash;

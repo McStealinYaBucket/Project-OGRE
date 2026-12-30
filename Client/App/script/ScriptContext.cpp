@@ -20,6 +20,7 @@
 #include "script/ThreadRef.h"
 #include "script/ScriptStats.h"
 #include "script/LuaProfiler.h"
+#include "V8DataModel/LuaStatsItem.h"
 #include "Util/Object.h"
 #include "Util/ProtectedString.h"
 #include "V8DataModel/StatsService.h"
@@ -45,7 +46,7 @@
 #include "util/standardout.h"
 #include "lua.h"
 #include "lualib.h"
-#include "lobject.h"
+#include "lstate.h"
 #include "G3D/System.h"
 #include "rbx/rbxtime.h"
 #include "rbx/Log.h"
@@ -53,7 +54,6 @@
 #include "Util/Math.h"
 
 #include <boost/bind.hpp>
-
 #include <sstream>
 #include <stdexcept>
 #include <algorithm>
@@ -240,22 +240,22 @@ const char* LuaProfiler::StringCache::getCall(const char* name, const char* name
 // STUB: STUDIO 0x007d7fa0
 std::string LuaProfiler::getResumePosition(lua_State* L, int level)
 {
-	if (*((const char*)L + 6) != 0)
+	if (L->status != 0)
 		return "(resume)";
-	const void* table = *(void* const*)((const char*)L + 8);
-	char* record = (char*)table + 12 * (~level);
-	if (*(int*)(record + 8) != 6)
+	const TValue* function = L->top - (level + 1);
+	if (!ttisfunction(function))
 		return "??";
-	const char* pos = *(char* const*)record;
-	if (*(pos + 6) != 0)
+	const Closure* closure = clvalue(function);
+	if (closure->c.isC)
 		return "=[C](-1)";
-	const int* tagPtr = *(int* const*)(pos + 0x10);						// 1A84AF
-	const void* numberPtr = *(void* const*)((const char*)tagPtr + 0x14);	// 1A84B2
-	const int number = *(const int*)numberPtr;							// 1A84B8
-	char* chunk = *(char* const*)(pos + 0x20) + 0x10;					// 1A84B5-BA
-	const char* name = strchr(chunk, '\n') != NULL ? "<string>" : chunk;
-	return RBX::format("%s(%d)", name, number);
+	const Proto* proto = closure->l.p;
+	const char* source = getstr(proto->source);
+	int line = proto->lineinfo[0];
+	if (strchr(source, '\n'))
+		source = "<string>";
+	return RBX::format("%s(%d)", source, line);
 }
+
 
 
 
@@ -396,7 +396,7 @@ REFLECTION_BEGIN();
 static Reflection::EventDesc<ScriptContext, void(boost::shared_ptr<Instance>, std::string, boost::shared_ptr<Instance>)> event_CamelCaseViolation(&ScriptContext::camelCaseViolation, "CamelCaseViolation", "object", "member", "script", Security::RobloxScript);
 // 0xFA6454 -- func_AddStarterScript wrapping addStarterScript 0x189990
 // (C1 landed): "assetId" int arg; security 4 (WritePlayer).
-static Reflection::BoundFuncDesc<ScriptContext, boost::shared_ptr<Instance>(int)> func_AddStarterScript(&ScriptContext::addStarterScript, "AddStarterScript", "assetId", Security::LocalUser);
+static Reflection::BoundFuncDesc<ScriptContext, void(int)> func_AddStarterScript(&ScriptContext::addStarterScript, "AddStarterScript", "assetId", Security::LocalUser);
 
 // mac: 0x189BD8 -- func_RegisterRobloxLibrary: LibraryService::registerLibrary
 // (... /*force=*/true); security 4 (WritePlayer).
@@ -409,7 +409,7 @@ static Reflection::BoundFuncDesc<ScriptContext, void(std::string, boost::shared_
 static Reflection::BoundFuncDesc<ScriptContext, void()> func_MarkLibrariesRegistered(&ScriptContext::markLibrariesRegistered, "LibraryRegistrationComplete", Security::RobloxScript);
 // 0xFA6560 -- func_AddCoreScript wrapping addCoreScript 0x189E1A
 // (C1 landed): assetId int, parent Object, name string; security 4.
-static Reflection::BoundFuncDesc<ScriptContext, boost::shared_ptr<Instance>(int, boost::shared_ptr<Instance>, std::string)> func_AddCoreScript(&ScriptContext::addCoreScript, "AddCoreScript", "assetId", "parent", "name", Security::RobloxScript);
+static Reflection::BoundFuncDesc<ScriptContext, void(int, boost::shared_ptr<Instance>, std::string)> func_AddCoreScript(&ScriptContext::addCoreScript, "AddCoreScript", "assetId", "parent", "name", Security::RobloxScript);
 // 0xFA659C -- propScriptsDisabled "ScriptsDisabled" (bound to the +246
 // bool; onChangedScriptEnabled = startPendingScripts, 0x18A304). Class
 // static; definition sits next to the GC props below (the binary's UI
@@ -486,31 +486,31 @@ static rbx::atomic<int> contextCount;	// ++/-- inline lock xadd (openState 0x006
 // STUB: STUDIO 0x007e4320
 void ScriptContext::hook(lua_State* thread, lua_Debug* ar)
 {
-	int event = ar->event;
-	if (event == 3)		// LUA_HOOKLINE
+	switch (ar->event)
 	{
-		ScriptContext* sc = RobloxExtraSpace::get(thread)->context();
-		if (FLog::ScriptContext)
-			FLog::FastLog(FLog::ScriptContext, "ScriptContext::hook, timeout count %d",
-				reinterpret_cast<const void*>((int)sc->timedoutCount));
-		if (sc->timedoutCount > 0)
-			sc->onHook(thread, ar);
-	}
-	else if (event == 1)	// LUA_HOOKRET
-	{
+	case LUA_HOOKCALL:
+		if (LuaProfiler::instance != NULL)
+			LuaProfiler::instance->hookCall(thread, ar);
+		break;
+	case LUA_HOOKRET:
 		if (LuaProfiler::instance != NULL)
 			FLog::FastLogS(FLog::LuaProfiler, "LUARET", NULL);
-	}
-	else if (event != 0)
-	{
-		RBXASSERT(false);		// binary ScriptContext.cpp line 506
-	}
-	else	// event == 0: LUA_HOOKCALL
-	{
-		if (LuaProfiler::instance != NULL)
-			LuaProfiler::instance->hookCall(thread, ar);	// 0x197D28, real body (TENTH ERA)
+		break;
+	case LUA_HOOKCOUNT:	{
+			ScriptContext* context = RobloxExtraSpace::get(thread)->context();
+			FASTLOG1(FLog::ScriptContext, "ScriptContext::hook, timeout count %d", context->timedoutCount);
+			if (context->timedoutCount > 0)
+				context->onHook(thread, ar);
+			break;
+		}	default:
+		RBXASSERT(false);
 	}
 }
+
+
+
+
+
 
 
 
@@ -1371,7 +1371,7 @@ void Lua::Continuations::onSuccessHandler(lua_State* thread,
 	Scripts::SuccessHandler handler)
 {
 	RBXASSERT(!handler.empty());
-	shared_ptr<const Reflection::Tuple> results = LuaArguments::getValues(thread);
+	shared_ptr<Reflection::Tuple> results = LuaArguments::getValues(thread);
 	handler(results);
 }
 // STUB: PLAYER 0x00677530
@@ -1380,7 +1380,7 @@ void Lua::Continuations::onErrorHandler(lua_State* thread, Scripts::ErrorHandler
 {
 	RBXASSERT(!handler.empty());
 	const char* message = lua_tolstring(thread, -1, NULL);
-	if (message == NULL || message[0] == '\0')
+	if (message == NULL || strlen(message) == 0)
 		message = "An error occurred";
 	shared_ptr<BaseScript> script;
 	int line = 0;
@@ -1391,19 +1391,19 @@ void Lua::Continuations::onErrorHandler(lua_State* thread, Scripts::ErrorHandler
 // mac: 0x191F72 (350B, batch497): wrap the non-empty Scripts handlers in the (lua_State*) closures resume invokes (bound here; bodies above).
 // STUB: PLAYER 0x00685ce0
 // STUB: STUDIO 0x007eb640
-Lua::Continuations::Continuations(const Scripts::Continuations& eh)
+Lua::Continuations::Continuations(const Scripts::Continuations& handlers)
 {
-	if (!eh.successHandler.empty())
-	{
-		success = boost::bind(&Continuations::onSuccessHandler,
-			boost::arg<1>(), eh.successHandler);
-	}
-	if (!eh.errorHandler.empty())
-	{
-		error = boost::bind(&Continuations::onErrorHandler,
-			boost::arg<1>(), eh.errorHandler);
-	}
+	if (handlers.successHandler)
+		success = boost::bind(&Continuations::onSuccessHandler, _1, handlers.successHandler);
+	if (handlers.errorHandler)
+		error = boost::bind(&Continuations::onErrorHandler, _1, handlers.errorHandler);
 }
+
+
+
+
+
+
 
 // mac: 0x190DEE (426B, batch279/710): forwarder -- default pusher, no result
 // callback, empty continuations, no parent state.
@@ -1792,23 +1792,23 @@ int ScriptContext::ypcall(lua_State* thread)
 // STUB: STUDIO 0x007e8070
 void ScriptContext::registerDevelopmentLibrary(std::string name, boost::shared_ptr<Instance> instance)
 {
-	if (!instance)
-		throw RBX::runtime_error("Second argument must be non-nil and a script");
-	Script* script = Instance::fastDynamicCast<Script>(instance.get());
+	boost::shared_ptr<Script> script = Instance::fastSharedDynamicCast<Script>(instance);
 	if (!script)
 		throw RBX::runtime_error("Second argument must be non-nil and a script");
 	if (!script->getDisabled())
 		throw RBX::runtime_error("Scripts used as libraries should be \"Disabled\"");
-	// Binary arm (batch734:469): the wrapper reads the LinkedSource
-	// ContentId at the script (+92) and refuses a LINKED script (url
-	// string non-empty) -- a dev library must carry embedded code, not a
-	// linked SourceCodeId. (The former "empty embedded source" reading
-	// predates the batch734 decode landing: the Script ctor seeds the
-	// default code per batch768:38, so emptiness cannot be the test.)
-	if (script->getScriptId().toString().size() != 0)
+	if (!script->getScriptId().isNull())
 		throw RBX::runtime_error("Scripts used as libraries should always have embedded code");
-	libraryService->registerDevelopmentLibrary(name, boost::static_pointer_cast<Script>(instance));
+	libraryService->registerDevelopmentLibrary(name, script);
 }
+
+
+
+
+
+
+
+
 
 void ScriptContext::markLibrariesRegistered()
 {
@@ -1839,32 +1839,32 @@ void ScriptContext::disassociateState(BaseScript* script)
 {
 	if (!script->threadNode)
 		return;
-
-	if (FLog::ScriptContext)
-		FLog::FastLogS(FLog::ScriptContext, "ScriptContext::disassociateState -- %s",
-			script->getName().c_str());
-
-	std::string fullName = script->getFullName();
-	if (!fullName.empty())
+	FASTLOGS(FLog::ScriptContext, "ScriptContext::disassociateState -- %s", script->getName().c_str());
+	const std::string& hash = script->requestHash();
+	if (!hash.empty())
 	{
-		ScriptStatInformation& info = scriptStatsMap[fullName];
-		for (std::vector<boost::shared_ptr<Instance>>::iterator it = info.runningScripts.begin();
-			it != info.runningScripts.end(); ++it)
+		ScriptStatInformation& info = scriptStatsMap[hash];
+		for (std::vector<boost::shared_ptr<Instance> >::iterator iter = info.runningScripts.begin(); iter != info.runningScripts.end(); ++iter)
 		{
-			if (it->get() == script)
+			if (iter->get() == script)
 			{
-				info.runningScripts.erase(it);
+				info.runningScripts.erase(iter);
+				if (info.runningScripts.empty())
+					scriptStatsMap.erase(hash);
 				break;
 			}
 		}
-		if (info.runningScripts.empty())
-			scriptStatsMap.erase(fullName);
 	}
-
 	script->threadNode->eraseAllRefs();
-	script->threadNode = boost::intrusive_ptr<Lua::WeakThreadRef::Node>();
+	script->threadNode.reset();
 	script->stopped();
 }
+
+
+
+
+
+
 
 // mac: 0x193530 (startPendingScripts, batch742:376-500): drain loadingScripts
 // unconditionally; then -- with the ScriptsDisabled prop clear -- drain
@@ -1876,37 +1876,37 @@ void ScriptContext::disassociateState(BaseScript* script)
 // STUB: STUDIO 0x007ed600
 void ScriptContext::startPendingScripts()
 {
-	std::vector<ScriptStart> loading;
-	loading.swap(loadingScripts);
-	for (std::vector<ScriptStart>::iterator it = loading.begin(); it != loading.end(); ++it)
-		startScript(*it);
-
-	if (scriptsDisabled == 0)
 	{
-		std::vector<ScriptStart> pending;
-		pending.swap(pendingScripts);
-		Time startTime = Time::now<Time::Fast>();
-		int numLeft = static_cast<int>(pending.size());
-		for (std::vector<ScriptStart>::iterator it = pending.begin(); it != pending.end(); ++it)
+		std::vector<ScriptStart> scripts;
+		loadingScripts.swap(scripts);
+		std::for_each(scripts.begin(), scripts.end(), boost::bind(&ScriptContext::startScript, this, _1));
+	}
+	if (!scriptsDisabled)
+	{
+		std::vector<ScriptStart> scripts;
+		pendingScripts.swap(scripts);
+		Timer<Time::Fast> timer;
+		timer.reset();
+		size_t left = scripts.size();
+		for (std::vector<ScriptStart>::iterator iter = scripts.begin(); iter != scripts.end(); ++iter)
 		{
-			if (FLog::CoreScripts)
-			{
-				FLog::FastLog(FLog::CoreScripts, "Starting pending script: %p",
-					reinterpret_cast<const void*>(it->script.get()));
-				// Binary quirk (batch742:453-462): the name log is FastLogS
-				// with the %p fmt @B2CE48 and the name c_str as the string
-				// arg (the fw(script)+24 read, batch742:457-461).
-				FLog::FastLogS(FLog::CoreScripts, "Pending script name: %p",
-					it->script->getName().c_str());
-			}
-			startScript(*it);
-			if ((Time::now<Time::Fast>() - startTime).seconds() > 30.0)
-				FLog::FastLog(FLog::CoreScripts, "startPendingScripts time out, num left %d",
-					reinterpret_cast<const void*>(numLeft));
-			--numLeft;
+			FASTLOG1(FLog::ScriptContext, "Starting pending script: %p", iter->script.get());
+			FASTLOGS(FLog::ScriptContext, "Pending script name: %p", iter->script->getName());
+			startScript(*iter);
+			if (timer.delta().seconds() > 30.0)
+				FASTLOG1(FLog::Error, "startPendingScripts time out, num left %d", left);
+			--left;
 		}
 	}
 }
+
+
+
+
+
+
+
+
 
 // Heartbeat (0x19341A, batch769:216-235, 206B, binary-verbatim order):
 // 1. Library pump (member +728); 2. "Script context heartbeat start"
@@ -1958,32 +1958,32 @@ void ScriptContext::eraseScript(std::vector<ScriptStart>& queue, BaseScript* scr
 // mac: 0x189990 (AddStarterScript scriptable, batch733:28-85): 0 assetId throws (binary text verbatim); rbxassetid://%d create<StarterScript>; setParentInternal AT this; the closing CoreScripts log 'Added Starter Script, asset id: %u, script: %p' (@B2CEC5, batch743:11).
 // STUB: PLAYER 0x006776c0
 // STUB: STUDIO 0x007df380
-boost::shared_ptr<Instance> ScriptContext::addStarterScript(int assetId)
+void ScriptContext::addStarterScript(int assetId)
 {
 	if (assetId == 0)
 		throw std::runtime_error("AddStarterScript bad argument: assetId = 0");
-	boost::shared_ptr<Instance> script =
-		Creatable<Instance>::create<StarterScript>(ContentId(RBX::format("rbxassetid://%d", assetId)));
-	// (the binary's setParentInternal(parent, false) == the public setParent form)
+	boost::shared_ptr<StarterScript> script = Creatable<Instance>::create<StarterScript>(ContentId(RBX::format("rbxassetid://%d", assetId)));
 	script->setParent(this);
-	if (FLog::CoreScripts)
-		FLog::FastLog(FLog::CoreScripts, "Added Starter Script, asset id: %u, script: %p",
-			reinterpret_cast<const void*>(assetId),
-			reinterpret_cast<const void*>(script.get()), 0);
-	return script;
+	FASTLOG2(FLog::CoreScripts, "Added Starter Script, asset id: %u, script: %p", assetId, script.get());
 }
+
+
+
+
+
+
 
 // mac: 0x18B3EC (16-line body, batch746:118-134, the hook era): the script- kill half of the line hook. If the timedout latch (+312, set by the heartbeat/consumer via onCheckTimeout's swap(1) arm) is live AND the current identity is one of the two game-script permissions (2 = GameScript_ / 4 = RobloxGameScript_, the same test as resume()'s contentClearing gate), raised luaL_error "Game script timout" on the thread. The binary returns the this-pointer as int; landed void (discarded by the dispatcher).
 // STUB: PLAYER 0x0067a150
 // STUB: STUDIO 0x007e2070
 void ScriptContext::onHook(lua_State* thread, lua_Debug* ar)
 {
-	(void)ar;
-	if (timedout != 0
-		&& (Security::Context::current().identity == Security::GameScript_
-			|| Security::Context::current().identity == Security::RobloxGameScript_))
+	if ((int)timedout && (Security::Context::current().identity == Security::GameScript_
+		|| Security::Context::current().identity == Security::RobloxGameScript_))
 		luaL_error(thread, "Game script timout");
 }
+
+
 
 // mac: 0x1952EA (the IScriptFilter override). 2013 0x00682846: the null path is fastDynamicCast's own.
 // FUNCTION: PLAYER 0x00682810
@@ -2006,35 +2006,35 @@ void ScriptContext::onChangedScriptEnabled(const Reflection::PropertyDescriptor&
 // mac: 0x189E1A (AddCoreScript scriptable, batch744:341-500): name log, 0 assetId throws (binary text verbatim), parent defaults to this, rbxassetid://%d create<CoreScript>, setName when non-empty, setParentInternal(parent), addScript{identity 2} when not parented at this, the closing CoreScripts log, and the created script returned.
 // STUB: PLAYER 0x0068a1b0
 // STUB: STUDIO 0x007ef910
-boost::shared_ptr<Instance> ScriptContext::addCoreScript(int assetId, boost::shared_ptr<Instance> parent, std::string name)
+void ScriptContext::addCoreScript(int assetId, boost::shared_ptr<Instance> parent, std::string name)
 {
-	if (FLog::CoreScripts)
-		FLog::FastLogS(FLog::CoreScripts, "Adding core script name: %s", name.c_str());
+	FASTLOGS(FLog::CoreScripts, "Adding core script name: %s", name);
 	if (assetId == 0)
 		throw std::runtime_error("AddCoreScript bad argument: assetId = 0");
-	if (parent == NULL)
+	if (!parent)
 		parent = shared_from(this);
-	if (FLog::CoreScripts)
-		FLog::FastLogS(FLog::CoreScripts, "Parent name: %s", parent->getFullName().c_str());
-	boost::shared_ptr<CoreScript> script =
-		Creatable<Instance>::create<CoreScript>(ContentId(RBX::format("rbxassetid://%d", assetId)));
+	FASTLOGS(FLog::CoreScripts, "Parent name: %s", parent->getFullName());
+	boost::shared_ptr<CoreScript> script = Creatable<Instance>::create<CoreScript>(ContentId(RBX::format("rbxassetid://%d", assetId)));
 	if (!name.empty())
 		script->setName(name);
-	// (the binary's setParentInternal(parent, false) == the public setParent form)
 	script->setParent(parent.get());
 	if (script->getParent() != this)
-	{
-		ScriptStartOptions options;
-		options.identity = 2;
-		addScript(script.get(), options);
-	}
-	if (FLog::CoreScripts)
-		FLog::FastLog(FLog::CoreScripts, "Added Core script, asset: %u, parent: %p, script: %p",
-			reinterpret_cast<const void*>(assetId),
-			reinterpret_cast<const void*>(parent.get()),
-			reinterpret_cast<const void*>(script.get()));
-	return script;
+		addScript(script.get(), ScriptStartOptions());
+	FASTLOG3(FLog::CoreScripts, "Added Core script, asset: %u, parent: %p, script: %p", assetId, parent.get(), script.get());
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // mac: 0x18B230 (batch599: +276 store; enable creates the +280 holder via ServiceProvider::find<StatsService> -- NOT create, so with no service parented only the flag flips; re-enable with a live holder is a no-op ([+280] px check); disable releases the holder. Binary +280/+284 are the shared_ptr px/pn words (the audit's "+0x11C second holder" reading was wrong -- 0x18B28D loads and releases the pn word of the same shared_ptr).
 void ScriptContext::setCollectScriptStats(bool collect)
@@ -2057,37 +2057,37 @@ void ScriptContext::setCollectScriptStats(bool collect)
 // STUB: STUDIO 0x007eaee0
 boost::shared_ptr<const std::vector<Reflection::Variant> > ScriptContext::getScriptStatsNew()
 {
-	if (scriptStats.get() == NULL)
+	boost::shared_ptr<ScriptStats> stats = scriptStats;
+	if (!scriptStats)
 		throw std::runtime_error("Script stats collection is not enabled");
-	const ScriptStats::ScriptActivityMeterMap& stats = scriptStats->getScriptActivityMap();
-	boost::shared_ptr<std::vector<Reflection::Variant> > result(
-		rbx::make_shared<std::vector<Reflection::Variant> >(
-			static_cast<unsigned long>(stats.size())));
-	int pos = 0;
-	for (ScriptStats::ScriptActivityMeterMap::const_iterator iter = stats.begin();
-		iter != stats.end(); ++iter)
+	const ScriptStats::ScriptActivityMeterMap& meters = scriptStats->getScriptActivityMap();
+	boost::shared_ptr<std::vector<Reflection::Variant> > result(rbx::make_shared<std::vector<Reflection::Variant> >(meters.size()));
+	int index = 0;
+	for (ScriptStats::ScriptActivityMeterMap::const_iterator iter = meters.begin(); iter != meters.end(); ++iter)
 	{
 		std::string hash = iter->first;
-		boost::shared_ptr<Reflection::ValueTable> entry(
-			rbx::make_shared<Reflection::ValueTable>());
+		boost::shared_ptr<Reflection::ValueTable> entry(new Reflection::ValueTable());
 		(*entry)["Hash"] = hash;
-		std::map<std::string, ScriptStatInformation>::const_iterator it =
-			scriptStatsMap.find(hash);
-		if (it != scriptStatsMap.end()) {
-			(*entry)["Name"] = (std::string)it->second.name;
-			(*entry)["Count"] = (int)it->second.runningScripts.size();
+		std::map<std::string, ScriptStatInformation>::iterator found = scriptStatsMap.find(hash);
+		if (found != scriptStatsMap.end())
+		{
+			(*entry)["Name"] = std::string(found->second.name);
+			(*entry)["Scripts"] = boost::shared_ptr<const Instances>(new Instances(found->second.runningScripts));
 		}
-		else {
+		else
+		{
 			(*entry)["Name"] = std::string("[Unknown]");
-			(*entry)["Count"] = (int)-1;
+			(*entry)["Scripts"] = boost::shared_ptr<const Instances>();
 		}
-		(*entry)["Activity"] = (double)iter->second.activity->averageValue() * 100;
-		(*entry)["InvocationCount"] =
-			(double)iter->second.invocations->getTotalValuePerSecond();
-		(*result)[pos++] = boost::shared_ptr<const Reflection::ValueTable>(entry);
+		(*entry)["Activity"] = iter->second.activity->averageValue() * 100.0;
+		(*entry)["InvocationCount"] = (double)iter->second.invocations->getTotalValuePerSecond();
+		(*result)[index++] = boost::shared_ptr<const Reflection::ValueTable>(entry);
 	}
 	return result;
 }
+
+
+
 
 // mac: 0x1902A8 getScriptStats: name listed (batch755:180) but the body is unrecovered (no decompile in C:\tmp; no descriptor binds it in the InitFunc_123 window). 2016 shell (the 1077-1106 Tuple of 5) with the null-holder early return; LOUD DELTA: conventional port, the 2013 return type is unrecorded (mangled names never carry it).
 boost::shared_ptr<const Reflection::Tuple> ScriptContext::getScriptStats()
@@ -2136,19 +2136,19 @@ static int panic(lua_State* L)	// iOS panic(lua_State*), the lua_atpanic handler
 // STUB: STUDIO 0x007e28d0
 int ScriptContext::printidentity(lua_State* L)
 {
-	if (lua_gettop(L) <= 0)
-	{
-		StandardOut::singleton()->printf(MESSAGE_OUTPUT, "Current identity is %d",
-			(int)Security::Context::current().identity);
-	}
+	if (lua_gettop(L) > 0)
+		StandardOut::singleton()->printf(MESSAGE_OUTPUT, "%s %d", lua_tostring(L, -1), Security::Context::current().identity);
 	else
-	{
-		const char* s = lua_tolstring(L, -1, NULL);
-		StandardOut::singleton()->printf(MESSAGE_OUTPUT, "%s %d", s,
-			(int)Security::Context::current().identity);
-	}
+		StandardOut::singleton()->printf(MESSAGE_OUTPUT, "Current identity is %d", Security::Context::current().identity);
 	return 0;
 }
+
+
+
+
+
+
+
 
 // mac: 0x18C8CC (653B, batch324: tostring each arg joined with spaces to StandardOut; tostring-miss throws; spacing via fputs).
 int ScriptContext::print(lua_State* L)
@@ -2253,18 +2253,18 @@ int ScriptContext::rbxTime(lua_State* L)
 void ScriptContext::addScript(BaseScript* script, ScriptStartOptions options)
 {
 	bool ok = scripts.insert(script).second;
-	RBXASSERT(ok);		// binary line 2256 ("ok")
-	if (FLog::ScriptContextAdd)
-		FLog::FastLogS(FLog::ScriptContextAdd, "ScriptContext::addScript -- %s",
-			script->getName().c_str());
-	ScriptStart start;
-	start.script = shared_from(script);
-	start.identity = options.identity;
-	start.continuation = options.continuation;
-	start.reportError = options.reportError;
-	start.sourceTransform = options.sourceTransform;
+	RBXASSERT(ok);
+	FASTLOGS(FLog::ScriptContextAdd, "ScriptContext::addScript -- %s", script->getName().c_str());
+	ScriptStart start = { shared_from(script), options };
 	startScript(start);
 }
+
+
+
+
+
+
+
 
 
 
@@ -2545,137 +2545,137 @@ void ScriptContext::startScript(ScriptStart start)
 
 
 
-	// (assert texts recovered: batch743:32-35)
-	RBXASSERT(script->getRootAncestor() == getRootAncestor());	// binary line 2549 (@B2D223)
-	RBXASSERT(scripts.find(script.get()) != scripts.end());	// binary line 2550 (@B2D2E5)
 
-	// Binary logic inverted: with the prop SET, non-core scripts pend
-	// instead of starting.
-	if (scriptsDisabled != 0 &&
-		(script == NULL || Instance::fastDynamicCast<CoreScript>(script.get()) == NULL))
+	RBXASSERT(script->getRootAncestor() == getRootAncestor());
+	RBXASSERT(scripts.find(script.get()) != scripts.end());
+	if (scriptsDisabled && !Instance::fastDynamicCast<CoreScript>(script.get()))
 	{
 		pendingScripts.push_back(start);
 		return;
 	}
+	if (ServiceProvider::findServiceProvider(script.get()) != ServiceProvider::findServiceProvider(this))
+		return;
 
-	// (binary-verbatim: declared before the provider gate -- when the
-	// providers mismatch, the binary reads it uninitialized; the port
-	// reads the default holder.)
-	BaseScript::Code code;
-	if (ServiceProvider::findServiceProvider(start.script.get()) == ServiceProvider::findServiceProvider(this))
+	BaseScript::Code code = script->requestCode(NULL);
+	if (!code.loaded)
 	{
-		code = start.script->requestCode(NULL);
-		if (code.script.getStringForImmediateUse().empty())
-		{
-			loadingScripts.push_back(start);
-			return;
-		}
+		loadingScripts.push_back(start);
+		return;
 	}
-
-	if (reentrancy >= 4)
+	if (reentrancy > 3)
 		throw std::runtime_error("startScript re-entrancy has exceeded 3");
-	++reentrancy;
-
-	if (FLog::ScriptContext)
-		FLog::FastLog(FLog::ScriptContext, "Running script %p",
-			reinterpret_cast<const void*>(start.script.get()));
+	reentrancy++;
+	FASTLOG1(FLog::ScriptContext, "Running script %p", script.get());
 	if (LuaSettings::singleton().getUnknown120())
-	{
-		StandardOut::singleton()->printf(MESSAGE_INFO, "Running Script \"%s\"",
-			script->getFullName().c_str());
-	}
-	// The pointer-table byte dword_D1A07D (batch741:229) gates the source
-	// dump printf; the fmt resolved to 'Full script code:\n %s' @B7BA73
-	// (unk_9E7C3C + 0x193E37, batch741:709 -- the loadfile literal).
-	// (Reads the default `code` when the provider gate skipped, as the
-	// binary does.)
-	if (FLog::StartScriptSourceDump != 0)
-		StandardOut::singleton()->printf(MESSAGE_INFO, "Full script code:\n %s",
-			code.script.getStringForImmediateUse().c_str());
+		StandardOut::singleton()->printf(MESSAGE_INFO, "Running Script \"%s\"", script->getFullName().c_str());
+	if (FLog::FullScriptCode)
+		StandardOut::singleton()->printf(MESSAGE_INFO, "Full script code:\n %s", code.script.get().getStringForImmediateUse().c_str());
 	try
 	{
-		int identity = start.identity;
-		if (identity == 2)
+		Security::Identities identity = start.options.identity;
+		if (identity == Security::GameScript_)
 		{
-			identity = 4;
-			if (!script->isRobloxScript() && !m_unk0xf0)
-				identity = (robloxPlace != 0) | 2;
+			if (script->isRobloxScript() || m_unk0xf0)
+				identity = Security::RobloxGameScript_;
+			else
+				identity = robloxPlace ? (Security::Identities)3 : Security::GameScript_;
 		}
-		lua_State* globalState = getGlobalState((RBX::Security::Identities)identity);
+		lua_State* globalState = getGlobalState(identity);
 		lua_State* thread = lua_newthread(globalState);
 		if (thread == NULL)
-			throw RBX::runtime_error("Unable to create a new thread for %s",
-				script->getFullName().c_str());
-		// (RBX::runtime_error is RbxFormat.h's printf-style std::runtime_error factory.)
-		int hookMask = 11;
-		if (FLog::LuaProfiler == 0)
-			hookMask = 3 * (FFlag::LuaProfilerHooks != 0) + 8;
-		// setHook log arg, resolved (batch771:1-5 / batch716:907): the binary
-		// reads Instance::fw(script) (0x544AF8 = *(this+68)) then that
-		// object's +24 c_str -- the instance name string; landed
-		// getName().c_str().
-		if (FLog::ScriptContext)
-			FLog::FastLogS(FLog::ScriptContext, "lua_sethook %s", script->getName().c_str());
-		lua_sethook(thread, &ScriptContext::hook, hookMask, 1000);
-		setThreadIdentity(thread, (RBX::Security::Identities)identity, start.script);
-		RBXASSERT(!script->threadNode);		// binary line 2621
+			throw RBX::runtime_error("Unable to create a new thread for %s", script->getName().c_str());
+		bool profile = FLog::LuaProfiler || FFlag::LuaProfilerHooks;
+		FASTLOGS(FLog::ScriptContext, "lua_sethook %s", script->getName().c_str());
+		lua_sethook(thread, &ScriptContext::hook, LUA_MASKCOUNT | (profile ? LUA_MASKCALL | LUA_MASKRET : 0), 1000);
+		Lua::ScopedPopper popper(globalState, 1);
+		setThreadIdentity(thread, identity, script);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		RBXASSERT(!script->threadNode);
 		script->threadNode = Lua::WeakThreadRef::Node::create(thread);
-
-		std::string fullName = script->getFullName();
-		if (!fullName.empty())
+		const std::string& hash = script->requestHash();
+		if (!hash.empty())
 		{
-			ScriptStatInformation& info = scriptStatsMap[fullName];
-			info.name = script->getName();
-			info.runningScripts.push_back(start.script);
+			scriptStatsMap[hash].name = script->getName();
+			scriptStatsMap[hash].runningScripts.push_back(script);
 		}
+		Lua::ThreadRef safeThread(thread);
 
+
+
+
+		RBXASSERT(lua_gettop(thread)==0);
+		Lua::SharedPtrBridge<Instance>::push(thread, script);
+		lua_setglobal(thread, "script");
+		std::string name = std::string("=") + script->getFullName();
+		ProtectedString filtered;
+		const ProtectedString* source = &code.script.get();
+		if (start.options.sourceTransform)
 		{
-			Lua::ThreadRef safeThread(thread);
-			RBXASSERT(lua_gettop(thread)==0);		// binary line 2634
-			Lua::SharedPtrBridge<Instance>::push(thread, start.script);
-			// setfield key resolved @B1C1DE (unk_9883A7 + 0x193E37, batch743:51 / batch753:21) = the Roblox running-script global "script" -- landed literal correct.
-			lua_setfield(thread, LUA_GLOBALSINDEX, "script");
-			// Chunkname prefix resolved @B247A3 (unk_99096C + 0x193E37, batch744:3 / batch753:22) = the standard Lua "=" prefix -- landed literal correct. The binary makes its own second getFullName call here.
-			std::string chunkname = std::string("=") + script->getFullName();
-			ProtectedString source;
-			if (!start.sourceTransform.empty() && FLog::StartScriptSourceTransform != 0)
-				source = ProtectedString::fromTrustedSource(
-					start.sourceTransform(code.script.getStringForImmediateUse()));
-			else
-				source = code.script;
-			// Continuations bag only when either handler is set (the ctor clones the start's two-function block, batch741:360-368).
-			if (!start.continuation.empty() || !start.reportError.empty())
+			try
 			{
-				Scripts::Continuations conts;
-				conts.successHandler = start.continuation;
-				conts.errorHandler = start.reportError;
-				RobloxExtraSpace::get(thread)->continuations.reset(new Lua::Continuations(conts));
+				filtered = ProtectedString::fromTrustedSource(start.options.sourceTransform(source->getStringForImmediateUse()));
+				source = &filtered;
 			}
-			if (luaL_loadprotected(thread, source, chunkname.c_str()) != 0)
+			catch (const ScriptStartOptions::LuaSyntaxError& e)
 			{
-				reportError(thread);
-				Lua::Continuations* c = RobloxExtraSpace::get(thread)->continuations.get();
-				if (c != NULL && !c->error.empty() && FLog::StartScriptErrorContinuation != 0)
-					c->error(thread);
-				lua_settop(thread, -2);
+				throw std::runtime_error(RBX::format("%s(%d) - %s", script->getFullName().c_str(), e.lineNumber, e.what()));
 			}
-			else
-			{
-				script->starting(thread);
-				resume(safeThread, 0);
-			}
-			lua_settop(thread, 0);
 		}
-		lua_settop(globalState, -2);
+		if (!start.options.continuations.empty())
+			RobloxExtraSpace::get(thread)->continuations.reset(new Lua::Continuations(start.options.continuations));
+		bool failed = luaL_loadprotected(thread, *source, name.c_str()) != 0;
+		if (failed)
+		{
+			reportError(thread);
+			if (Lua::Continuations* continuations = RobloxExtraSpace::get(thread)->continuations.get())
+				if (continuations->error)
+					continuations->error(thread);
+			lua_pop(thread, 1);
+		}
+		else
+		{
+			script->starting(thread);
+			resume(safeThread, 0);
+		}
+		lua_settop(thread, 0);
 	}
-	catch (...)
+	catch (std::exception&)
 	{
-		--reentrancy;
+		reentrancy--;
 		throw;
 	}
-	--reentrancy;
-	// (skipped, loud DELTA: the duplicated RbxInterlockedDecrement through the off_D1EAE1 pointer-table slot -- batch741:404 (the success arm, after resume) and batch741:424 (the common tail); the pointed global never resolved in the dumped material.)
+	reentrancy--;
 }
+
+
 
 // =================================================================== RuntimeScriptService (batches 730-771; the binary implements it in script/ScriptContext.cpp per IScriptFilter.h:17 -- filed here beside the ScriptContext methods instead; App/script/ScriptContext.cpp stays the empty placeholder). ===================================================================
 const char* const sRuntimeScriptService = "RuntimeScriptService";
@@ -2722,32 +2722,32 @@ void RuntimeScriptService::onRunTransition(RunTransition event)
 // STUB: STUDIO 0x007f1130
 void RuntimeScriptService::onRunState(RunState state)
 {
-	if ((state != 0) != isRunning)
+	bool running = state != 0;
+	if (running != isRunning)
 	{
-		isRunning = (state != 0);
-		ScriptContext* scriptContext = ServiceProvider::create<ScriptContext>(this);
+		isRunning = running;
+		ScriptContext* context = ServiceProvider::create<ScriptContext>(this);
 		if (isRunning)
 		{
 			runningScripts.insert(pendingScripts.begin(), pendingScripts.end());
-			std::set<BaseScript*> temp;
-			temp.swap(pendingScripts);
-			for (std::set<BaseScript*>::iterator it = temp.begin(); it != temp.end(); ++it)
-			{
-				ScriptContext::ScriptStartOptions options;
-				options.identity = 2;
-				scriptContext->addScript(*it, options);
-			}
+			std::set<BaseScript*> scripts;
+			scripts.swap(pendingScripts);
+			std::for_each(scripts.begin(), scripts.end(),
+				boost::bind(&ScriptContext::addScript, context, _1, ScriptContext::ScriptStartOptions()));
 		}
 		else
 		{
 			pendingScripts.insert(runningScripts.begin(), runningScripts.end());
-			std::set<BaseScript*> temp;
-			temp.swap(runningScripts);
-			for (std::set<BaseScript*>::iterator it = temp.begin(); it != temp.end(); ++it)
-				scriptContext->removeScript(*it);
+			std::set<BaseScript*> scripts;
+			scripts.swap(runningScripts);
+			std::for_each(scripts.begin(), scripts.end(), boost::bind(&ScriptContext::removeScript, context, _1));
 		}
 	}
 }
+
+
+
+
 
 
 
@@ -2773,28 +2773,28 @@ void RuntimeScriptService::onRunState(RunState state)
 // STUB: STUDIO 0x007f1330
 void RuntimeScriptService::runScript(BaseScript* script)
 {
-	RBXASSERT(runningScripts.find(script) == runningScripts.end());		// binary line 2776
+	RBXASSERT(runningScripts.find(script) == runningScripts.end());
 	ScriptContext* scriptContext = ServiceProvider::create<ScriptContext>(this);
 
 
-	RBXASSERT(!scriptContext->hasScript(script));		// binary line 2780
-	if (RBX::Instance::fastDynamicCast<CoreScript>(script) != NULL)
+	RBXASSERT(!scriptContext->hasScript(script));
+	if (!Instance::fastDynamicCast<CoreScript>(script))
 	{
-		ScriptContext::ScriptStartOptions options;
-		options.identity = 2;
-		scriptContext->addScript(script, options);
-		return;
-	}
-	if (!Network::Players::backendProcessing(this) || isRunning)
-	{
+		if (Network::Players::backendProcessing(this) && !isRunning)
+		{
+			pendingScripts.insert(script);
+			return;
+		}
 		runningScripts.insert(script);
-		ScriptContext::ScriptStartOptions options;
-		options.identity = 2;
-		scriptContext->addScript(script, options);
-		return;
 	}
-	pendingScripts.insert(script);
+	scriptContext->addScript(script, ScriptContext::ScriptStartOptions());
 }
+
+
+
+
+
+
 // mac: 0x19745C (batch770): core scripts must be in none of the three sets; otherwise pending (num 1) or
 // running (num 0, handed to ScriptContext::removeScript). Asserts on 2013 lines 2809-2828.
 // STUB: PLAYER 0x00684800
@@ -2834,26 +2834,29 @@ void RuntimeScriptService::releaseScript(BaseScript* script)
 // STUB: STUDIO 0x007ef760
 void ScriptContext::resumeWaitingScripts(RBX::Time expirationTime)
 {
-	if (FLog::ScriptContext != 0)
-		FLog::FastLog(FLog::ScriptContext, "ScriptContext::resumeWaitingScripts start", NULL);
-	size_t n = waitingThreads.size();
-	while (n-- > 0)
+	FASTLOG(FLog::ScriptContext, "ScriptContext::resumeWaitingScripts start");
+	bool throttled = false;
 	{
 		WaitingThread waiter;
-		if (!waitingThreads.pop_if_present(waiter))
-			break;
-		resumeWithArgs(waiter.thread, waiter.result);
-		if (RBX::Time::nowFastSec() > expirationTime.timestampSeconds())
-			break;
+		int count = waitingThreads.size();
+		while (count > 0)
+		{
+			--count;
+			if (!waitingThreads.pop_if_present(waiter))
+				break;
+			resumeWithArgs(waiter.thread, waiter.result);
+			threadsResumedRate.sample();
+			if (Time::nowFast() > expirationTime)
+			{
+				throttled = true;
+				break;
+			}
+		}
 	}
-	if (yieldEvent.get() != NULL)
-	{
-		bool maxed = false;
-		yieldEvent->resume(RBX::Time::now<RBX::Time::Fast>().timestampSeconds(),
-			expirationTime, maxed);
-	}
-	if (FLog::ScriptContext != 0)
-		FLog::FastLog(FLog::ScriptContext, "ScriptContext::resumeWaitingScripts finish", NULL);
+	if (yieldEvent)
+		yieldEvent->resume(runService->totalWallTime, expirationTime, throttled);
+	threadsThrottled.sample(throttled);
+	FASTLOG(FLog::ScriptContext, "ScriptContext::resumeWaitingScripts finish");
 }
 
 // Exit-handler dispatch gate (resume#1/#2 read dword_D1B1CC: handlers fire only when set. BSS-false default; no setter is banked anywhere DB-wide, so production behavior with a fresh binary is off -- model exactly that. The scheduler tests (251) flip it if the drain side needs handlers live.)
@@ -2864,31 +2867,32 @@ int ScriptContext::resume(Lua::ThreadRef thread,
 	boost::function1<unsigned long, lua_State*> pushArguments,
 	boost::function2<void, lua_State*, unsigned long> onResults)
 {
-	lua_State* live = thread.get();
-	if (live == NULL)
-		return 0;
-	int top = lua_gettop(live);
-	unsigned long nargs = pushArguments(live);
-	Lua::ThreadRef pin(thread);
-	int status = RobloxExtraSpace::get(live)->context()->resume(pin, (int)nargs);
-	if (status == 2)
+	int top = lua_gettop(thread);
+	int result = resume(thread, pushArguments(thread));
+	if (result == 2)
 	{
 		if (onResults)
 		{
-			std::string message = Lua::safe_lua_tostring(live, -1);
-			lua_settop(live, top);
+			std::string message = Lua::safe_lua_tostring(thread, -1);
+			lua_settop(thread, top);
 			throw std::runtime_error(message);
 		}
-		lua_settop(live, top);
+		lua_settop(thread, top);
+		return result;
 	}
-	else
+	int count = lua_gettop(thread) - top + 1;
+	try
 	{
-		int results = lua_gettop(live) - top;
 		if (onResults)
-			onResults(live, (unsigned long)(results + 1));
-		lua_settop(live, -2 - results);
+			onResults(thread, count);
 	}
-	return status;
+	catch (...)
+	{
+		lua_pop(thread, count);
+		throw;
+	}
+	lua_pop(thread, count);
+	return result;
 }
 
 	// mac: 0x193CAC (394B, batch577: COUNT both globalStates, sample KB delta when non-negative, STEP full(100) iff threshold int < threshold double else single(1), sample interval + gc times. C1C900 multiplier is 1000.0 sec->ms (2016 .msec() correspondence for the same averages; byte-verification queued). Member roles per the +0xF8 family audit; all access by name.
@@ -2923,88 +2927,88 @@ int ScriptContext::resume(Lua::ThreadRef thread,
 // STUB: STUDIO 0x007ebd00
 int ScriptContext::resume(Lua::ThreadRef thread, int nargs)
 {
-	lua_State* live = thread.get();
-	Security::Identities identity = Security::Anonymous;
-	if (live != NULL)
-		identity = (Security::Identities)(RobloxExtraSpace::get(live)->identity & 0x1F);
-	Security::Impersonator impersonate(identity);
-	if (contentClearing
-		&& (Security::Context::current().identity == Security::GameScript_
-			|| Security::Context::current().identity == Security::RobloxGameScript_))
+	Security::Impersonator impersonate(getThreadIdentity(thread));
+	if ((int)timedout && (Security::Context::current().identity == Security::GameScript_
+		|| Security::Context::current().identity == Security::RobloxGameScript_))
 	{
 		StandardOut::singleton()->print(MESSAGE_ERROR, "Timeout before resuming thread");
 		return 2;
 	}
-	boost::shared_ptr<BaseScript> script;
-	if (live != NULL)
-		script = boost::shared_ptr<BaseScript>(
-			RobloxExtraSpace::get(live)->script, boost::detail::sp_nothrow_tag());
-	if (scriptStats.get() != NULL && script.get() != NULL)
-		scriptStats->scriptResumeStarted(script->getFullName());	// batch716:503-507
-	if (lua_gethook(live) == NULL && script.get() != NULL)
+	boost::shared_ptr<BaseScript> script = RobloxExtraSpace::get(thread)->script.lock();
+	if (scriptStats && script)
+		scriptStats->scriptResumeStarted(script->requestHash());
+	if (lua_gethook(thread) == NULL && script)
 	{
-		StandardOut::singleton()->printf(MESSAGE_ERROR, "No lua hook set for %s",
-			script->getName().c_str());
+		StandardOut::singleton()->printf(MESSAGE_ERROR, "No lua hook set for %s", script->getName().c_str());
 		FASTLOGS(FLog::Error, "No lua hook set for %s", script->getName().c_str());
 	}
-	if (FLog::ScriptContext != 0)
-	{
-		FLog::FastLog(FLog::ScriptContext, "Resuming script: %p",
-			reinterpret_cast<const void*>(script.get()));
-		if (script.get() != NULL)
-			FLog::FastLogS(FLog::ScriptContext, "Pending script name: %s",
-				script->getName().c_str());
-	}
-	int status;
-	// mac: 0x192D02 resume (TENTH ERA, batch774 asm): the C2 slot 959A76 call @192F52 sits behind this gate -- the FLog::LuaProfiler channel byte test (192F08-15) AND the don't-nest test, then lua_resume runs inside the ctor scope; the D2 slot 959A7C fires on scope exit (success arm @192F79, unwind arm @1930DA). Construction destroys the old LuaProfilerShell equivalent: <LuaProfiler prof> scopes the profiler over the resume so the hook events (armed at mask 8/11 in startScript) see instance != NULL.
-	if (FLog::LuaProfiler != 0 && LuaProfiler::instance == NULL)
-	{
-		LuaProfiler prof(live, nargs);
-		status = lua_resume(live, nargs);
-	}
-	else
-	{
-		status = lua_resume(live, nargs);
-	}
-	Lua::Continuations* continuations = NULL;
-	if (live != NULL)
-		continuations = RobloxExtraSpace::get(live)->continuations.get();
-	if (continuations != NULL)
-	{
-		if (status == 0)
-		{
-			if (!continuations->success.empty() && g_fireExitHandlers)
-				continuations->success(live);
-		}
-		else if (status == LUA_YIELD + 1)
-		{
-			if (!continuations->error.empty() && g_fireExitHandlers)
-				continuations->error(live);
-		}
-	}
-	if (scriptStats.get() != NULL && script.get() != NULL)
-		scriptStats->scriptResumeStopped(script->getFullName());	// batch716:592-596
+	FASTLOG1(FLog::ScriptContext, "Resuming script: %p", script.get());
+	if (script)
+		FASTLOGS(FLog::ScriptContext, "Pending script name: %s", script->getName());
 	int result;
-	if (status == 0)
+	if (FLog::LuaProfiler && LuaProfiler::instance == NULL)
 	{
-		result = 0;
-	}
-	else if (status == 1)
-	{
-		result = 1;
-		if (live != NULL && !RobloxExtraSpace::get(live)->yieldCaptured
-			&& yieldEvent.get() != NULL)
-		{
-			yieldEvent->queueWaiter(live);
-		}
+		LuaProfiler profiler(thread, nargs);
+		result = lua_resume(thread, nargs);
 	}
 	else
+		result = lua_resume(thread, nargs);
+	if (Lua::Continuations* continuations = RobloxExtraSpace::get(thread)->continuations.get())
 	{
-		reportError(live);
-		result = 2;
+		if (result == LUA_ERRRUN)
+		{
+			if (continuations->error)
+				continuations->error(thread);
+		}
+		else if (result == 0)
+		{
+			if (continuations->success)
+				continuations->success(thread);
+		}
 	}
-	return result;
+	if (scriptStats && script)
+		scriptStats->scriptResumeStopped(script->requestHash());
+	script.reset();
+	switch (result)
+	{
+	case 0:
+		return 0;
+	case LUA_YIELD:
+		if (!RobloxExtraSpace::get(thread)->yieldCaptured && yieldEvent)
+			yieldEvent->queueWaiter(thread);
+		return 1;
+	default:
+		reportError(thread);
+		return 2;
+	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // mac: 0x196714 (346B, batch471): pin + share into the +200 resume queue (drained by resumeWaitingScripts, section 251).
 void ScriptContext::scheduleResume(Lua::ThreadRef thread,
@@ -3133,7 +3137,7 @@ int ScriptContext::loadfile(lua_State* L)
 {
 	Security::Context::current().requirePermission((Security::Permissions)2);
 	ContentId contentId(Lua::throwable_lua_tostring(L, -1));
-	ContentProvider* provider = ServiceProvider::create<ContentProvider>(RobloxExtraSpace::get(L)->context());
+
 	std::string content(*provider->getContentString(contentId));
 	std::string verified(ContentProvider::verifyScriptSignature(content.c_str(), true));
 	if (verified.empty())
@@ -3166,8 +3170,8 @@ int ScriptContext::dofile(lua_State* L)
 	const char* filename = luaL_optlstring(L, 1, NULL, NULL);
 	int oldTop = lua_gettop(L);
 	ContentId contentId(filename);
-	ContentProvider* provider = ServiceProvider::create<ContentProvider>(RobloxExtraSpace::get(L)->context());
-	std::string file = provider->getFile(contentId);
+
+	std::string file = ServiceProvider::create<ContentProvider>(RobloxExtraSpace::get(L)->context())->getFile(contentId);
 	if (luaL_loadfile(L, file.c_str()))
 		lua_error(L);
 	lua_call(L, 0, LUA_MULTRET);
@@ -3215,16 +3219,16 @@ void ScriptContext::call(Lua::WeakFunctionRef& function,
 	boost::function1<unsigned long, lua_State*> pushArguments,
 	boost::function2<void, lua_State*, unsigned long> onResults)
 {
-	Lua::ThreadRef pin = function.lock();
-	lua_State* live = pin.get();
-	if (live == NULL)
-	{
+	Lua::ThreadRef thread = function.lock();
+	if (!thread)
 		throw std::runtime_error("Cannot call a nil function");
-	}
-	Lua::lua_pushfunction(live, function);
-	Lua::ThreadRef callPin(pin);
-	resume(callPin, pushArguments, onResults);
+	Lua::lua_pushfunction(thread, function);
+	resume(thread, pushArguments, onResults);
 }
+
+
+
+
 
 // mac: 0x191E3B (186B, batches 546/551): Tuple in, Tuple out -- binds pushTuple + the collector above around call#2. Errors throw out of resume#1; yields return whatever the collector gathered.
 boost::shared_ptr<const Reflection::Tuple> ScriptContext::call(
@@ -3246,56 +3250,56 @@ boost::shared_ptr<const Reflection::Tuple> ScriptContext::call(
 // mac: 0x19237A (927B, batches 499-503): up to 12 frames of "chunk, line N[ - namewhat name]" text; outs the level-0 script (the thread extra-space weak ref, promoted non-throwing -- same read the binary spells as L-12) and its current line (-1 with no frames). lua_Debug roles are layout-pinned (+4 name / +8 namewhat / +16 source / +20 currentline); null names fall back to the short line, null qualifiers set failbit (both binary-verbatim).
 // STUB: PLAYER 0x00673b60
 // STUB: STUDIO 0x007db850
-std::string ScriptContext::extractCallStack(lua_State* thread,
-	shared_ptr<BaseScript>& script, int& line)
+std::string ScriptContext::extractCallStack(lua_State* thread, shared_ptr<BaseScript>& script, int& line)
 {
 	line = -1;
-	script = shared_ptr<BaseScript>(
-		RobloxExtraSpace::get(thread)->script, boost::detail::sp_nothrow_tag());
+	script = RobloxExtraSpace::get(thread)->script.lock();
 	std::stringstream stream;
 	lua_Debug ar;
-	if (lua_getstack(thread, 0, &ar) != 0)
+	int level = 0;
+	while (lua_getstack(thread, level, &ar) && level < 12)
 	{
-		int level = 0;
-		for (;;)
+		if (lua_getinfo(thread, "nSlu", &ar))
 		{
-			if (level > 11)
-				break;
-			if (lua_getinfo(thread, "nSlu", &ar) != 0)
+			if (level == 0)
+				line = ar.currentline;
+			if (ar.currentline >= 0)
 			{
-				if (level == 0)
-					line = ar.currentline;
-				if (ar.currentline >= 0)
-				{
-					char chunk[LUA_IDSIZE];
-					luaO_chunkid(chunk, ar.source, sizeof(chunk));
-					if (ar.name == NULL)
-					{
-						stream << chunk << ", line " << ar.currentline << std::endl;
-					}
-					else
-					{
-						stream << chunk << ", line " << ar.currentline << " - ";
-						if (ar.namewhat != NULL)
-							stream << ar.namewhat;
-						else
-							stream.clear(stream.rdstate() | std::ios_base::failbit);
-						stream << " ";
-						if (ar.name != NULL)
-							stream << ar.name;
-						else
-							stream.clear(stream.rdstate() | std::ios_base::failbit);
-						stream << std::endl;
-					}
-				}
+				char chunk[LUA_IDSIZE];
+				luaO_chunkid(chunk, ar.source, LUA_IDSIZE);
+				if (ar.name)
+					stream << chunk << ", line " << ar.currentline << " - " << ar.namewhat << " " << ar.name << std::endl;
+				else
+					stream << chunk << ", line " << ar.currentline << std::endl;
 			}
-			++level;
-			if (lua_getstack(thread, level, &ar) == 0)
-				break;
 		}
+		++level;
 	}
 	return stream.str();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // mac: 0x18A30C-0x18A54B (batch719; 2016 ScriptContext.cpp:1192 matches modulo branch order).  The binary tests `timeoutThread != 0` first and kicks the running monitor (checkTimeout.Set); the spawn path is identical outright.
 // FUNCTION: PLAYER 0x0067eee0
@@ -3324,43 +3328,49 @@ void ScriptContext::setTimeout(double seconds)
 // STUB: STUDIO 0x007f0d50
 void ScriptContext::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
 {
-	// this->heartbeatConnection.disconnect();   // +0x2DC DELTA
-	if (oldProvider != NULL)
+	heartbeatConnection.disconnect();
+	if (oldProvider)
 	{
-		endTimoutThread = true;                   // +0x16C
-		checkTimeout.Set();                       // +0x170 (wakes the monitor)
+		endTimoutThread = true;
+		checkTimeout.Set();
 		if (timeoutThread)
-			timeoutThread->join();                // +0x13C (bounded: Set above)
-		libraryService.reset();                   // +0x2D8: delete old LS
-		closeStates(false);                       // 0x194FFD (body live: 0x18E9BC)
+			timeoutThread->join();
+		libraryService.reset();
+		closeStates(false);
 	}
-	// if (statsItem) statsItem.reset();          // +0x10C DELTA (LuaStatsItem)
-	scriptStats.reset();                          // +0x118
-	if (newProvider == NULL)
-		return;
-	Stats::StatsService* stats = newProvider->create<Stats::StatsService>();
-	if (stats != NULL)
+	if (statsItem)
 	{
-		// statsItem = LuaStatsItem::create(this); statsItem->setParent(stats);          // +0x10C DELTA (unported)
-		if (collectStats)                         // +0x114 gate
-			scriptStats.reset(new ScriptStats());
+		statsItem->setParent(NULL);
+		statsItem.reset();
 	}
-	if (FFlag::SegregatedLuaEnvironments)
+	if (scriptStats)
+		scriptStats.reset();
+	if (newProvider)
 	{
-		for (size_t i = 0; i < 2; ++i)
-			globalStates[i] = openState();
+		if (Stats::StatsService* stats = newProvider->create<Stats::StatsService>())
+		{
+			statsItem = LuaStatsItem::create(this);
+			statsItem->setParent(stats);
+			if (collectStats)
+				scriptStats = boost::shared_ptr<ScriptStats>(new ScriptStats());
+		}
+		if (FFlag::SegregatedLuaEnvironments)
+		{
+			for (size_t i = 0; i < globalStates.size(); ++i)
+				globalStates[i] = openState();
+		}
+		else
+		{
+			globalStates[0] = openState();
+			globalStates[1] = NULL;
+		}
+		if (FLog::LuaScriptTimeoutSeconds > 0)
+			setTimeout(FLog::LuaScriptTimeoutSeconds);
+		libraryService.reset(new LibraryService(this));
 	}
-	else
-	{
-		globalStates[0] = openState();
-		globalStates[1] = NULL;
-	}
-	// mac: 0x195173-0x195197 (batch719/720): pointer-table slot off_EADEC8 -> FLog::LuaScriptTimeoutSeconds (storage byte 0xFF at rest); the binary reads the byte, gates on != 0 and passes it as the span.
-	if (FLog::LuaScriptTimeoutSeconds != 0)
-		setTimeout((double)FLog::LuaScriptTimeoutSeconds);
-	libraryService.reset(new LibraryService(this));
-	RunService* runService = newProvider->create<RunService>();
-	(void)runService;   // cache +0xBC / Heartbeat connect: heartbeat era DELTA
+	runService = shared_from(ServiceProvider::create<RunService>(newProvider));
+	if (runService)
+		heartbeatConnection = runService->heartbeatSignal.connect(boost::bind(&ScriptContext::onHeartbeat, this, _1));
 }
 
 #ifndef _WIN32

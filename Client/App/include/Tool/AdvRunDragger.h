@@ -78,17 +78,10 @@ namespace RBX {
 		bool								jointCreateMode;
 
 		// new multiple drag
-		boost::shared_ptr<RBX::PartInstance> tempPart;
-		Locations                            originalLocations;
-		G3D::Array<Primitive*>               savedPrimsForMultiDrag;
-		PartInstance*                        primaryPart;
-		bool                                 handleMultipleParts;
-		CoordinateFrame                      tempOriginalCF;
 
 		SnapInfo createSnapSurface(Primitive* snap, G3D::Array<size_t>* ignore = NULL);
 		bool moveDragPart();
-		bool snapDragPart(bool supressGridSettings = false);
-		bool pushDragPart(const Vector3& snapNormal);
+		bool snapDragPart();
         
 		void findSafeY();
 		bool notTried(Primitive* check, const G3D::Array<Primitive*>& tried);
@@ -109,24 +102,16 @@ Contact::ProximityTest proximityTest);
 		void snapInfoFromSnapPart();
 		void snapPartFromSnapInfo();
 
-		void savePrimsForMultiDrag();
-		Contact* getFirstContact(Primitive*& prim);
-		Contact* getNextContact(Primitive*& prim, Contact* c);
 
 	public:
 		AdvRunDragger();
 		~AdvRunDragger();
-		void init(	Workspace*							_workspace,
-					weak_ptr<PartInstance>				_dragPart,	
-					const Vector3&						_dragPointWorld);
 		void initLocal(	Workspace*						_workspace,
 					    weak_ptr<PartInstance>			_dragPart,	
 					    const Vector3&					_dragPointLocal,
 						WeakParts						_dragParts);
 
 		bool snap(const RbxRay& mouseRay);
-        bool snapGroup(const RbxRay& _mouseRay);
-        bool getSnapHitPoint(PartInstance* part, const RbxRay& unitMouseRay, Vector3& hitPoint);
 
 		void rotatePartAboutSnapFaceAxis( Vector3::Axis axis, const float& angleInRads );
 		void rotatePart90DegAboutSnapFaceAxis( Vector3::Axis axis );

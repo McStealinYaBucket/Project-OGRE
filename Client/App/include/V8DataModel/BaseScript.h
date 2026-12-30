@@ -33,6 +33,7 @@
 #include "script/ThreadRef.h"
 
 #include "rbx/signal.h"
+#include <boost/flyweight.hpp>
 
 #include <string>
 
@@ -52,12 +53,13 @@ namespace RBX {
 		// The request result: { bool loaded; ProtectedString script; } (sret layout
 		// confirmed by both decomps: startScript's +132 slot call and
 		// Script::requestCode's `*this = 0/1; *(this+4) = flyweight` writes).
+		// Size 8: the flag, then a flyweight handle (value 0x20, reference count behind it).
 		struct Code
 		{
 			bool loaded;
-			ProtectedString script;
+			boost::flyweight<ProtectedString> script;
 			Code() : loaded(false) {}
-			Code(bool loaded, const ProtectedString& script) : loaded(loaded), script(script) {}
+			Code(bool loaded, const boost::flyweight<ProtectedString>& script) : loaded(loaded), script(script) {}
 		};
 
 		BaseScript();
@@ -140,11 +142,12 @@ namespace RBX {
 		RuntimeScriptService* workspace;		// the run-tracking RSS (RuntimeScriptService*)
 		boost::weak_ptr<Instance> localPlayer;	// slot @+104 (reader site not yet landed)
 		bool disabled;
-		bool badLinkedScript;
+		bool m_unk0x8d;	// not written by the constructor
+		bool badLinkedScript;	// 0x8e
 		bool unknown115;	// ctor writes 1; consumed by requestCode's signature-verify flag
+		boost::intrusive_ptr<Lua::WeakThreadRef::Node> threadNode;	// 0x90, ahead of the signals (STUDIO 0x0077dd6d)
 		rbx::signal<void(lua_State*)> starting;
 		rbx::signal<void()> stopped;
-		boost::intrusive_ptr<Lua::WeakThreadRef::Node> threadNode;
 	};
 
 } // namespace RBX

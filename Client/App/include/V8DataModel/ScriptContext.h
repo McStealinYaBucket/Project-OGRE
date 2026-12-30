@@ -25,6 +25,7 @@
 #include <boost/scoped_ptr.hpp>
 #include <boost/shared_ptr.hpp>
 #include <boost/function.hpp>
+#include <stdexcept>
 #include <map>     // scriptStatsMap (+756)
 #include <vector>  // pendingScripts/loadingScripts (+164/+176)
 #include <set>   // scripts (+0x84 tree; closeStates is its first user)
@@ -108,33 +109,25 @@ namespace RBX {
 		// (closeStates is a consumer; the size feeds the ScriptCount log).
 
 		// ===== C1 script-plumbing era (batches 733-771) =====
-		// ScriptStart (GCC 60B, settled by addScript's copy chain --
-		// binary mangle startScript(ScriptStart) passes it BY VALUE):
-		//   +0  script           shared_ptr<BaseScript>
-		//   +8  identity         int
-		//   +12 continuation     boost::function1<void, shared_ptr<const Tuple>>
-		//   +28 reportError      boost::function4<void, const char*, const char*, shared_ptr<BaseScript>, int>
-		//   +44 sourceTransform  boost::function1<std::string, const std::string&>
-		// ScriptStartOptions = int identity + the same three boost functions
-		// (addScript's mangle takes the options BY VALUE too).
+		// 0x68 bytes: every caller that builds one by default gets identity 2 (STUDIO 0x007efaac, 0x007f146c).
+		struct ScriptStartOptions
+		{
+			// Thrown by a source transform that can't read the script (RTTI name; startScript reads the line at +0x28).
+			struct LuaSyntaxError : public std::runtime_error
+			{
+				int lineNumber;
+				LuaSyntaxError(const std::string& message, int lineNumber) : std::runtime_error(message), lineNumber(lineNumber) {}
+			};
+			Security::Identities identity;
+			Scripts::Continuations continuations;							// 0x08
+			boost::function<std::string(const std::string&)> sourceTransform;	// 0x48
+
+			ScriptStartOptions() : identity(Security::GameScript_) {}
+		};
 		struct ScriptStart
 		{
 			boost::shared_ptr<BaseScript> script;
-			int identity;
-			boost::function1<void, boost::shared_ptr<const Reflection::Tuple>> continuation;
-			boost::function4<void, const char*, const char*, boost::shared_ptr<BaseScript>, int> reportError;
-			boost::function1<std::string, const std::string&> sourceTransform;
-
-			ScriptStart() : identity(0) {}
-		};
-		struct ScriptStartOptions
-		{
-			int identity;
-			boost::function1<void, boost::shared_ptr<const Reflection::Tuple>> continuation;
-			boost::function4<void, const char*, const char*, boost::shared_ptr<BaseScript>, int> reportError;
-			boost::function1<std::string, const std::string&> sourceTransform;
-
-			ScriptStartOptions() : identity(0) {}
+			ScriptStartOptions options;										// 0x08
 		};
 
 		// +156: pendingScripts retry deadline (onHeartbeat 0x19341A drains
@@ -199,13 +192,13 @@ namespace RBX {
 		// std::runtime_error("AddStarterScript bad argument: assetId = 0")
 		// on 0; rbxassetid://%d ContentId; the created StarterScript
 		// parents AT this ScriptContext).
-		boost::shared_ptr<Instance> addStarterScript(int assetId);
+		void addStarterScript(int assetId);
 		// mac: 0x189E1A: AddCoreScript scriptable (throws
 		// std::runtime_error("AddCoreScript bad argument: assetId = 0");
 		// rbxassetid://%d ContentId create<CoreScript>; setName when the
 		// name is non-empty; setParentInternal(parent-or-this); when the
 		// created CoreScript is NOT parented AT this, addScript{identity 2}).
-		boost::shared_ptr<Instance> addCoreScript(int assetId, boost::shared_ptr<Instance> parent, std::string name);
+		void addCoreScript(int assetId, boost::shared_ptr<Instance> parent, std::string name);
 		// mac: 0x18A2F4 (the "ScriptsDisabled" prop onChanged): jmp to
 		// startPendingScripts (0x18A304 -- the only other xref is the
 		// onHeartbeat deadline 0x1934DF).
@@ -389,7 +382,7 @@ namespace RBX {
 		// mac: 0x19316C/0x1932C8 / Continuations handlers, batches 459/472/479).
 		// Drain (section 251): resumeWithArgs 0x193B70 /
 		// resumeWaitingScripts 0x1937F8 (batch484).
-		static int resume(Lua::ThreadRef thread,
+		int resume(Lua::ThreadRef thread,
 			boost::function1<unsigned long, lua_State*> pushArguments,
 			boost::function2<void, lua_State*, unsigned long> onResults);
 		int resume(Lua::ThreadRef thread, int nargs);

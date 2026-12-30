@@ -65,24 +65,18 @@ namespace RBX {
 			return NULL;
 
 		Instance* ancestor = getParent();
-		if (ancestor == NULL)
-			return NULL;
-
 		bool ok = false;
-		do
+		while (ancestor != NULL)
 		{
 			if (ok)
 				break;
-
-			IScriptFilter* filter = dynamic_cast<IScriptFilter*>(ancestor);
-			if (filter)
+			if (IScriptFilter* filter = dynamic_cast<IScriptFilter*>(ancestor))
 				ok = filter->scriptShouldRun(this);
-
 			ancestor = ancestor->getParent();
 		}
-		while (ancestor != NULL);
-
-		return ok ? ServiceProvider::create<RuntimeScriptService>(this) : NULL;
+		if (ok)
+			return ServiceProvider::create<RuntimeScriptService>(this);
+		return NULL;
 	}
 
 	// mac: 0x182754 (batch745:10-31)
@@ -143,17 +137,14 @@ namespace RBX {
 	// STUB: STUDIO 0x0077e230
 	void BaseScript::preloadCode()
 	{
-		Instance* ancestor = getParent();
-		while (ancestor != NULL)
+		for (Instance* ancestor = getParent(); ancestor != NULL; ancestor = ancestor->getParent())
 		{
 			IScriptFilter* filter = dynamic_cast<IScriptFilter*>(ancestor);
-			if (filter)
+			if (filter != NULL && filter->scriptShouldRun(this))
 			{
-				filter->scriptShouldRun(this);
-				requestCode(NULL);	/* result discarded (2013: flyweight cache warm-up; port: plain copy discarded) */
+				requestCode(NULL);	// only fetches: the result is dropped
 				return;
 			}
-			ancestor = ancestor->getParent();
 		}
 	}
 
@@ -169,26 +160,27 @@ namespace RBX {
 	// STUB: STUDIO 0x0077f7b0
 	BaseScript::Code BaseScript::requestCode(ScriptInformationProvider* sip)
 	{
-		(void)sip;	/* decoded body never reads the provider */
-
-		if (badLinkedScript)
-			return Code();
-
-		ContentProvider* contentProvider = ServiceProvider::create<ContentProvider>(this);
-		if (contentProvider == NULL)
-			return Code();
-
-		boost::shared_ptr<const std::string> content = contentProvider->requestContentString(scriptId, ContentProvider::PRIORITY_SCRIPT);
-		if (!content)
-			return Code();
-
-		std::string assetId = scriptId.getAssetId();
-		const char* verified = ContentProvider::verifyRequestedScriptSignature(content->c_str(), assetId, unknown115);
-
-		Code code;
-		code.loaded = true;
-		code.script = ProtectedString::fromTrustedSource(verified);
-		return code;
+		if (!badLinkedScript)
+		{
+			if (ContentProvider* contentProvider = ServiceProvider::create<ContentProvider>(this))
+			{
+				boost::shared_ptr<const std::string> content = contentProvider->requestContentString(scriptId, ContentProvider::PRIORITY_SCRIPT);
+				if (content)
+				{
+					try
+					{
+						bool allowUnsigned = unknown115;
+						return Code(true, boost::flyweight<ProtectedString>(ProtectedString::fromTrustedSource(
+							ContentProvider::verifyRequestedScriptSignature(content->c_str(), scriptId.getAssetId(), allowUnsigned))));
+					}
+					catch (...)
+					{
+						badLinkedScript = true;
+					}
+				}
+			}
+		}
+		return Code();
 	}
 
 	// mac: 0x182D9A

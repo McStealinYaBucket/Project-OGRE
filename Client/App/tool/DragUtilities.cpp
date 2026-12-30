@@ -203,14 +203,17 @@ void DragUtilities::joinWithInPartsOnly(const PartArray& parts)
 // STUB: STUDIO 0x009b7da0
 void DragUtilities::setDragging(const PartArray& parts)
 {
-	for (size_t i = 0; i < parts.size(); ++i) {
-		const shared_ptr<PartInstance>& part = parts[i].lock();
-		if (PartInstance::nonNullInWorkspace(part)) {
+	for (size_t i = 0; i < parts.size(); ++i)
+	{
+		shared_ptr<PartInstance> part = parts[i].lock();
+		if (PartInstance::nonNullInWorkspace(part))
+		{
 			part->setDragging(true);
-			part->setNetworkIsSleeping(false);	// twiddle this bit - I'm dragging client side
+			part->setNetworkIsSleeping(false);
 		}
 	}
 }
+
 void DragUtilities::stopDragging(const PartArray& parts)
 {
 	for (size_t i = 0; i < parts.size(); ++i) {
@@ -362,12 +365,20 @@ void DragUtilities::getPrimitivesConst(const Instance* instance, std::vector<con
 }
 // STUB: PLAYER 0x008b8aa0
 // STUB: STUDIO 0x009b77e0
-Vector3 DragUtilities::toGrid(const Vector3 &point, const Vector3& grid)
+Vector3 DragUtilities::toGrid(const Vector3& point, const Vector3& grid)
 {
+	static Vector3 oneStud(1.0f, 1.0f, 1.0f);
+	static Vector3 fifthStud(0.2f, 0.2f, 0.2f);
+	static Vector3 tenthStud(0.1f, 0.1f, 0.1f);
 	if (grid != Vector3::zero())
 		return Math::toGrid(point, grid);
-
-	return Math::toGrid(point, getGrid());
+	if (AdvArrowToolBase::advGridMode == DRAG::ONE_STUD)
+		return Math::toGrid(point, oneStud);
+	if (AdvArrowToolBase::advGridMode == DRAG::QUARTER_STUD)
+		return Math::toGrid(point, fifthStud);
+	if (AdvArrowToolBase::advGridMode == DRAG::OFF)
+		return Math::toGrid(point, tenthStud);
+	return point;
 }
 
 Vector3 DragUtilities::getGrid()

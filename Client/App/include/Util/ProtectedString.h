@@ -25,7 +25,7 @@ namespace RBX {
 		~ProtectedString();                                         // 0x235356
 
 		// mac: 0x23484E - returns the underlying source string (this==&source in 2013)
-		const std::string& getStringForImmediateUse() const { return source; }
+		const std::string& getStringForImmediateUse() const;	// out of line in 2013: every caller has a call
 
 		// mac: 0x234856 - returns *hash (the scoped_ptr target)
 		const std::string& getOriginalHash() const;

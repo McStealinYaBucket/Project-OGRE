@@ -11,10 +11,15 @@
 #include "Util/HeartbeatInstance.h"
 #include "V8Tree/Service.h"
 
+#include "Util/AsyncHttpQueue.h"
+
 #include <boost/function.hpp>
+#include <boost/thread/mutex.hpp>
 #include <string>
 
 namespace RBX {
+
+	template<typename CachedContent, bool Log> class AsyncHttpCache;
 
 	extern const char* const sScriptInformationProvider;
 
@@ -29,21 +34,40 @@ namespace RBX {
 		// iOS name and type; Game::Game calls it with baseUrl + "/asset/".
 		void setAssetUrl(std::string url);
 
-		// C1 additions (LOUD DELTA -- the 2013 async script-info path is only
-		// reflected by the decoded ES call shape: 0x181D86 SaveScriptInfoHelper /
-		// mac: 0x1821A2 EmbeddedSource::saveResult mangles; the parameter spellings of
-		// the two trailing bools and the RequestResult values are unported):
-		enum RequestResult { RR_Unknown = 0 };
+		// 2013 values, unnamed: 1 is a fetched answer, 2 a failed fetch, 3 an answer that was already cached.
+		enum RequestResult { RR_Unknown = 0, RR_Fetched_unk0x1 = 1, RR_Failed_unk0x2 = 2, RR_Cached_unk0x3 = 3 };
 
-		virtual void getScriptInfo(
+		// The answer of GetScriptState.ashx: three flags and a number, in the order it sends them.
+		struct CachedScriptInfo
+		{
+			bool m_unk0x0;
+			bool m_unk0x1;
+			float m_unk0x4;
+			bool m_unk0x8;
+
+			CachedScriptInfo() : m_unk0x0(false), m_unk0x1(true), m_unk0x4(0.0f), m_unk0x8(false) {}
+			CachedScriptInfo(boost::shared_ptr<const std::string> response, boost::shared_ptr<const std::string> filename);
+		};
+
+		typedef boost::function<void(RequestResult, bool, bool, float, bool)> ScriptInfoCallback;
+
+		// True when the answer was cached.
+		bool getScriptInfo(
 			const std::string& hash,
 			bool accurateFlag,
-			bool flagTwo,
-			const boost::function<void(RequestResult, const std::string&, bool, bool, bool)>& onFinish,
-			bool memberFlag) {}
+			float priority,
+			ScriptInfoCallback onFinish,
+			bool memberFlag);	// STUDIO 0x008a6c80
+		bool isEnabled() const { return !assetUrl.empty(); }
 		/*override*/ void onHeartbeat(const Heartbeat& event);
 	private:
-		char unk_6c[0x40];	// 2013 size 0xe4 (create<ScriptInformationProvider>, PLAYER 0x5602e0, STUDIO 0x5c0e10); not decompiled
+		static bool findLocalFile(const std::string& url, std::string* filename);
+		static void gotScriptInfo(boost::weak_ptr<ScriptInformationProvider> weakSelf,
+			AsyncHttpQueue::RequestResult result, std::string url, ScriptInfoCallback onFinish);
+
+		boost::shared_ptr<AsyncHttpCache<CachedScriptInfo, false> > scriptInfoCache;	// 0x6c
+		boost::mutex hashUrlMutex;							// 0x74
+		SizeEnforcedLRUCache<std::string, std::string> hashUrls;	// 0x7c
 		std::string assetUrl;	// 0xac setAssetUrl STUDIO 0x007cb930
 		std::string accessKey;	// 0xc8 setAccessKey STUDIO 0x008a3ae0
 

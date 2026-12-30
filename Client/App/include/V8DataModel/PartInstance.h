@@ -304,7 +304,7 @@ public:
 	rbx::signal<void(shared_ptr<Instance>)>* getOrCreateLocalSimulationTouchedSignal(bool create = true) { return (onDemandRead() || create) ? &onDemandWrite()->localSimulationTouchedSignal : NULL; }
 	rbx::signal<void()>* getOrCreateOutfitChangedSignal(bool create = true) { return (onDemandRead() || create) ? &onDemandWrite()->outfitChangedSignal : NULL; }
 
-	static bool nonNullInWorkspace(const shared_ptr<PartInstance>& part);
+	static bool nonNullInWorkspace(shared_ptr<PartInstance> part);
 
 	//PartInstance();								
 	PartInstance(const Vector3& initialSize = Vector3(4.0f, 1.2f, 2.0f));

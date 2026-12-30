@@ -67,6 +67,7 @@ namespace RBX {
 		double totalWallTime;						// 0x90  raiseHeartbeat 0x0072da30 adds wallStep here
 
 		friend class DataModel;
+		friend class ScriptContext;		// resumeWaitingScripts reads totalWallTime (STUDIO 0x007ef8a6)
 		friend class RuntimeScriptService;	// onServiceProvider reads runState.
 
 	public:

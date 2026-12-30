@@ -539,7 +539,7 @@ void PartInstance::findParts(Instance* instance, std::vector<weak_ptr<PartInstan
 }
 // STUB: PLAYER 0x0071d200
 // STUB: STUDIO 0x007b8c50
-bool PartInstance::nonNullInWorkspace(const shared_ptr<PartInstance>& part)
+bool PartInstance::nonNullInWorkspace(shared_ptr<PartInstance> part)
 {
 	bool answer = (part.get() && part->getPartPrimitive()->getWorld());
 	RBXASSERT(!answer || part->getPartPrimitive()->inPipeline());

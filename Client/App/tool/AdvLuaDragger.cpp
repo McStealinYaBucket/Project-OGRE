@@ -38,11 +38,9 @@ AdvLuaDragger::AdvLuaDragger()
 {
 	lockParent();
 }
-
 AdvLuaDragger::~AdvLuaDragger()
 {
 }
-
 static void addPart(shared_ptr<Instance> part, std::vector<weak_ptr<PartInstance> >* outputParts)
 {
 	if(shared_ptr<PartInstance> partInstance = boost::dynamic_pointer_cast<PartInstance>(part)){
@@ -81,29 +79,27 @@ void AdvLuaDragger::mouseDownPublic(shared_ptr<Instance> _mousePart,
 }
 // STUB: PLAYER 0x00951c50
 // STUB: STUDIO 0x0097fee0
-void AdvLuaDragger::mouseDown(shared_ptr<PartInstance> _mousePart,
-						   const Vector3& _pointOnMousePart,
-						   const std::vector<weak_ptr<PartInstance> > _dragParts)
+void AdvLuaDragger::mouseDown(shared_ptr<PartInstance> _mousePart, const Vector3& _pointOnMousePart, const std::vector<weak_ptr<PartInstance> > _dragParts)
 {
 	RBXASSERT(Workspace::getWorkspaceIfInWorkspace(_mousePart.get()));
-
-	if ((dragPhase == MOUSE_DOWN) || (dragPhase == DRAGGING)) {
+	if (dragPhase == MOUSE_DOWN || dragPhase == DRAGGING)
 		throw std::runtime_error("Call to AdvLuaDragger::mouseDown when already dragging");
-	}
+
+
 
 	RBXASSERT(jointsIMade.size() == 0);
 	dragParts = _dragParts;
 	mousePart = _mousePart;
 	pointOnMousePart = _pointOnMousePart;
-	for (WeakParts::const_iterator iter = dragParts.begin(); iter != dragParts.end(); ++iter)
-	{
-		if (shared_ptr<PartInstance> partInstance = iter->lock())
-						;
-		else
-						;
-	}
 	dragPhase = MOUSE_DOWN;
 }
+
+
+
+
+
+
+
 // FUNCTION: PLAYER 0x00952090
 // FUNCTION: STUDIO 0x00980320
 void AdvLuaDragger::mouseMove(RbxRay mouseRay)
@@ -203,52 +199,51 @@ void AdvLuaDragger::startDragging() {
                                     dragParts);
 	}
 }
-
 // STUB: PLAYER 0x009511d0
 // STUB: STUDIO 0x0097f460
 void AdvLuaDragger::doDrag(const RbxRay& unitMouseRay)
 {
 	FASTLOG(FLog::DragProfile, "AdvLuaDragger - doDrag");
 	RBXASSERT(dragPhase == DRAGGING);
-
-	shared_ptr<PartInstance> safeMousePart = mousePart.lock();
-	if (!safeMousePart || !Workspace::getWorkspaceIfInWorkspace(safeMousePart.get()))
-		return;
-
-	if (dragParts.size() == 1)
+	if (shared_ptr<PartInstance> part = mousePart.lock())
 	{
-		if (advRunDragger.get())
-			advRunDragger->snap(unitMouseRay);
-		return;
+		if (!Workspace::getWorkspaceIfInWorkspace(part.get()))
+			return;
+		if (dragParts.size() == 1)
+		{
+			if (advRunDragger.get())
+				advRunDragger->snap(unitMouseRay);
+			return;
+		}
+		FASTLOG1(FLog::DragProfile, "Group drag, part: %p", part.get());
+		Vector3 snapHit;
+		if (getSnapHitPoint(part.get(), unitMouseRay, snapHit))
+		{
+			// the group follows the grabbed point, less the height it was lifted to clear other parts
+			Vector3 start = part->getCoordinateFrame().translation;
+			if (FFlag::PhysicsLockGroupDraggerHitPointOntoSurface_DE6174)
+				start = part->getCoordinateFrame().pointToWorldSpace(pointOnMousePart);
+			Vector3 delta = DragUtilities::toGrid(snapHit - Vector3(start.x, start.y - hitPointHeight, start.z));
+			FASTLOG3F(FLog::DragProfile, "Delta, %fx%fx%f", delta.x, delta.y, delta.z);
+			if (delta != Vector3::zero())
+			{
+				Vector3 objectHit;
+				if (DragUtilities::hitObject(dragParts, unitMouseRay, getContactManager(part.get()), objectHit, true))
+				{
+					if (FFlag::PhysicsPreventGroupDraggerPlacementToMinus400_DE6267)
+						DragUtilities::safeMoveYDrop(dragParts, delta, getContactManager(part.get()), objectHit.y);
+					else
+						DragUtilities::safeMoveYDrop(dragParts, delta, getContactManager(part.get()));
+				}
+				else
+					DragUtilities::safeMoveYDrop(dragParts, delta, getContactManager(part.get()), 0.0f);
+				float extra = part->getCoordinateFrame().translation.y - start.y - delta.y;
+				if (extra != 0.0f)
+					hitPointHeight += extra;
+			}
+			FASTLOG(FLog::DragProfile, "Done dragging");
+		}
 	}
-
-	FASTLOG1(FLog::DragProfile, "Group drag, part: %p", safeMousePart.get());
-
-	Vector3 snapHit = Vector3::zero();
-	if (!getSnapHitPoint(safeMousePart.get(), unitMouseRay, snapHit))
-		return;
-
-	Vector3 partHit = safeMousePart->getCoordinateFrame().translation;
-	if (FFlag::PhysicsLockGroupDraggerHitPointOntoSurface_DE6174)
-		partHit = safeMousePart->getCoordinateFrame().pointToWorldSpace(pointOnMousePart);
-
-	// hitPointHeight: how far the group was lifted above where the mouse alone would have it
-	const float oldY = partHit.y;
-	Vector3 delta = DragUtilities::toGrid(snapHit - Vector3(partHit.x, partHit.y - hitPointHeight, partHit.z));
-	if (delta == Vector3::zero())
-		return;
-
-	Vector3 objectHit = Vector3::zero();
-	ContactManager& contactManager = getContactManager(safeMousePart.get());
-	float planeHeight = 0.0f;
-	if (DragUtilities::hitObject(dragParts, unitMouseRay, contactManager, objectHit, true))
-		planeHeight = FFlag::PhysicsPreventGroupDraggerPlacementToMinus400_DE6267 ? objectHit.y : Dragger::groundPlaneDepth();
-
-	DragUtilities::safeMoveYDrop(dragParts, delta, contactManager, planeHeight);
-
-	const float extra = safeMousePart->getCoordinateFrame().translation.y - oldY - delta.y;
-	if (extra != 0.0f)
-		hitPointHeight += extra;
 }
 
 bool AdvLuaDragger::getSnapHitPoint(PartInstance* part, const RbxRay& unitMouseRay, Vector3& hitPoint)
@@ -286,45 +281,6 @@ void AdvLuaDragger::axisRotate(Vector3::Axis axis)
 		break;
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -390,6 +346,69 @@ const float AdvLuaDragger::breakFreeDistance( void )
 	}
 
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void AdvLuaDragger::toggleRunDraggerJointCreateMode( void )
 {

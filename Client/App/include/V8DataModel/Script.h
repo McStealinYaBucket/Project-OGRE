@@ -86,11 +86,21 @@ namespace RBX {
 		// mac: 0x182F18 ("GetHash" BoundFuncDesc, InitFunc_122)
 		std::string getHashSlow();
 
+		// The code, or the empty one while a check has failed.
+		const boost::flyweight<ProtectedString>& getSafeCode() const;	// STUDIO 0x0077a150
+
 		// mac: 0x181D86 (mangle __ZN3RBX6Script20SaveScriptInfoHelperE...; body
 		// not restored in batches 7xx -- SIP-era LOUD DELTA stub in the .cpp):
 		// the bound finish-callback slot for the SIP's script-info requests.
 		static void SaveScriptInfoHelper(
 			boost::weak_ptr<DataModel> dataModel,
+			boost::weak_ptr<Script> script,
+			std::string hash,
+			ScriptInformationProvider::RequestResult requestResult,
+			bool flagOne,
+			bool flagTwo,
+			bool flagThree);
+		static void saveScriptInfo(
 			boost::weak_ptr<Script> script,
 			std::string hash,
 			ScriptInformationProvider::RequestResult requestResult,
@@ -105,8 +115,8 @@ namespace RBX {
 		void setEmbeddedCode(const ProtectedString& code);
 
 		// Statics (call_once-initialized; definitions in v8datamodel/Script.cpp).
-		static const ProtectedString& emptyScriptCode();
-		static const ProtectedString& getDefaultScriptCode();
+		static const boost::flyweight<ProtectedString>& emptyScriptCode();
+		static const boost::flyweight<ProtectedString>& getDefaultScriptCode();
 
 		static const Reflection::PropDescriptor<Script, ProtectedString> prop_EmbeddedSourceCode;
 
@@ -116,23 +126,23 @@ namespace RBX {
 			EmbeddedSource();
 
 			// mac: 0x181790 (batch770:297-320)
-			void setCode(const ProtectedString& code, bool updateHash);
+			void setCode(const boost::flyweight<ProtectedString>& code, bool updateHash);
 
 			// MD5 of the immediate-use source (batch770:329-342). Port marks const
 			// (loads only) so the const prop getter can call it; 2013 was non-const.
 			std::string CalculateHash() const;
 
 			// mac: 0x1821EC (batch770:347-422)
-			bool embeddedCodeIsReady(ScriptInformationProvider* sip);
+			bool embeddedCodeIsReady(ScriptInformationProvider* sip, Script* script);
 
 			// mac: 0x182446 (batch770:426-499)
-			const ProtectedString& requestEmbeddedCode(ScriptInformationProvider* sip, Script* script);
+			const boost::flyweight<ProtectedString>& requestEmbeddedCode(ScriptInformationProvider* sip, Script* script);
 
 			// mac: 0x1821A2 (batch763:453-475, verbatim): apply a provider result when
 			// its hash matches the current one; (requestResult & ~2) == 1 ->
 			// fresh = !flagOne, unknown135 = flagThree; else fresh = true;
 			// ready = true either way.
-			void saveResult(ScriptInformationProvider::RequestResult requestResult, const std::string& resultHash, bool flagOne, bool flagTwo, bool flagThree);
+			
 
 			// Instance offset @Script+128 (batch768 ctor disasm):
 			boost::flyweight<ProtectedString> source;	// @+0 -- one handle, so the 2013 size (4) holds

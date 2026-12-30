@@ -36,18 +36,25 @@ using namespace RBX;
 
 namespace {
 
-	// InitFunc_122 sentinels (sub_1814B5, batch763:218-249). 2013 stored these as
-	// boost::flyweights (dword_FADA18 = default, dword_FADA1C = empty); the port
-	// keeps plain ProtectedStrings and compares by value (deliberate DELTA).
-	ProtectedString s_emptyScriptCode;
-	ProtectedString s_defaultScriptCode;
 	boost::once_flag s_staticsOnce = BOOST_ONCE_INIT;
+	boost::flyweight<ProtectedString> s_emptyScriptCode;	// STUDIO 0x00f86564
+	boost::flyweight<ProtectedString> s_defaultScriptCode;	// STUDIO 0x00f86608
 
+	// STUB: PLAYER 0x0066e870
+	// STUB: STUDIO 0x0077f5d0
 	void initStatics()
 	{
 		s_defaultScriptCode = ProtectedString::fromTrustedSource("print 'Hello world!'\r\n");
-		// s_emptyScriptCode: default-constructed by static initialization
-		// (sub_1814B5 assigns ProtectedString() into dword_FADA1C).
+		s_emptyScriptCode = ProtectedString();
+		RBXASSERT(s_emptyScriptCode == ProtectedString::emptyString);
+	}
+
+	// Marks the player when a script's code no longer has the hash it was checked with.
+	void reportChangedCode(boost::weak_ptr<DataModel> weakDataModel)
+	{
+		if (boost::shared_ptr<DataModel> dataModel = weakDataModel.lock())
+			if (Network::Player* player = Network::Players::findLocalPlayer(dataModel.get()))
+				player->reportStat("rocky");
 	}
 
 } // anonymous namespace
@@ -65,14 +72,13 @@ namespace RBX {
 
 	std::string BaseScript::adminScriptsPath;	// definition (2016 home; InitFunc_122 TU)
 
-	const ProtectedString& Script::emptyScriptCode()
+	const boost::flyweight<ProtectedString>& Script::emptyScriptCode()
 	{
 		return s_emptyScriptCode;
 	}
 
-	const ProtectedString& Script::getDefaultScriptCode()
+	const boost::flyweight<ProtectedString>& Script::getDefaultScriptCode()
 	{
-		boost::call_once(&initStatics, s_staticsOnce);
 		return s_defaultScriptCode;
 	}
 
@@ -82,11 +88,7 @@ namespace RBX {
 	bool Script::isRobloxScript()
 	{
 		if (scriptId.isNull())
-		{
-			if (embeddedSource.ready)
-				return embeddedSource.unknown135;
-			return false;
-		}
+			return embeddedSource.ready && embeddedSource.unknown135;
 		return true;
 	}
 
@@ -114,15 +116,8 @@ namespace RBX {
 	// STUB: STUDIO 0x0077b2f0
 	int Script::getPersistentDataCost() const
 	{
-		int cost = Instance::getPersistentDataCost();
-		if (scriptId.isNull())
-		{
-			const ProtectedString* ps = &embeddedSource.source.get();
-			if (embeddedSource.ready && !embeddedSource.fresh)
-				ps = &ProtectedString::emptyString;
-			cost += computeStringCost(ps->getStringForImmediateUse());
-		}
-		return cost;
+		return Instance::getPersistentDataCost() + (scriptId.isNull()
+			? computeStringCost(getSafeCode().get().getStringForImmediateUse()) : 0);
 	}
 
 	// mac: 0x18290E (batch768:141-160)
@@ -148,22 +143,19 @@ namespace RBX {
 	// STUB: STUDIO 0x0077f2e0
 	void Script::setEmbeddedCode(const ProtectedString& code)
 	{
-		std::string immediate = code.getStringForImmediateUse();
-		if (immediate.find("Death to roblox") == std::string::npos
-			&& immediate.find("string.reverse(calco[2] .. calco[3] .. calco[16]") == std::string::npos
-			&& immediate.find("fade playername --this fades the player named playername a bit") == std::string::npos)
-		{
-			if (!(embeddedSource.source == code))
-			{
-				embeddedSource.setCode(code, false);
-				restartScript();
-				raisePropertyChanged(prop_EmbeddedSourceCode);
-			}
-		}
-		else
+		if (code.getStringForImmediateUse().find("Death to roblox") != std::string::npos
+			|| code.getStringForImmediateUse().find("string.reverse(calco[2] .. calco[3] .. calco[16]") != std::string::npos
+			|| code.getStringForImmediateUse().find("fade playername --this fades the player named playername a bit") != std::string::npos)
 		{
 			embeddedSource.ready = true;
 			embeddedSource.fresh = false;
+			return;
+		}
+		if (!(embeddedSource.source.get() == code))
+		{
+			embeddedSource.setCode(boost::flyweight<ProtectedString>(code), false);
+			restartScript();
+			raisePropertyChanged(prop_EmbeddedSourceCode);
 		}
 	}
 
@@ -221,77 +213,74 @@ namespace RBX {
 	// STUB: STUDIO 0x0077f940
 	BaseScript::Code Script::requestCode(ScriptInformationProvider* sip)
 	{
-		if (!scriptId.isNull())
-			return BaseScript::requestCode(sip);
-
-		ScriptInformationProvider* localSip = sip;
-		if (localSip == NULL)
-			localSip = ServiceProvider::create<ScriptInformationProvider>(this);
-
-		if (localSip != NULL && embeddedSource.embeddedCodeIsReady(localSip))
-			return Code(true, embeddedSource.requestEmbeddedCode(localSip, this));
-
-		return Code(false, emptyScriptCode());
+		if (scriptId.isNull())
+		{
+			if (sip == NULL)
+				sip = ServiceProvider::create<ScriptInformationProvider>(this);
+			if (sip != NULL && embeddedSource.embeddedCodeIsReady(sip, this))
+				return Code(true, embeddedSource.requestEmbeddedCode(sip, this));
+			return Code();
+		}
+		return BaseScript::requestCode(sip);
 	}
 
 	// ------------------------------------------------------------------
 	// EmbeddedSource
 	// ------------------------------------------------------------------
 
-	// batch768 ctor disasm (Script+128 block): source default; ready/fresh/
-	// unknown135 zeroed; requested NOT zeroed in 2013 (.Glide DELTA above);
-	// hash default-empty.
+	// `requested` is left as it was: the 2013 constructor doesn't write it (STUDIO 0x0077f730).
 	Script::EmbeddedSource::EmbeddedSource()
 		: ready(false)
-		, requested(false)
 		, fresh(false)
 		, unknown135(false)
 	{
 	}
 
-	// mac: 0x181790 (batch742:344 / batch770:297-320)
-	void Script::EmbeddedSource::setCode(const ProtectedString& code, bool updateHash)
+	// STUB: PLAYER 0x0066d400
+	// STUB: STUDIO 0x0077e1b0
+	void Script::EmbeddedSource::setCode(const boost::flyweight<ProtectedString>& code, bool updateHash)
 	{
-		source = code;		// 2013: flyweight-handle copy, ++refcount; port: plain assignment
-		ready = updateHash;		// @+4 = a3
-		fresh = updateHash;		// @+6 = a3
-		requested = false;		// @+5 = 0
-		hash = CalculateHash();	// (0x181D12: assign from CalculateHash)
+		source = code;
+		ready = updateHash;
+		fresh = updateHash;
+		requested = false;
+		hash = CalculateHash();
+	}
+
+	// STUB: PLAYER 0x00669260
+	// STUB: STUDIO 0x0077a150
+	const boost::flyweight<ProtectedString>& Script::getSafeCode() const
+	{
+		return !embeddedSource.ready || embeddedSource.fresh ? embeddedSource.source : s_emptyScriptCode;
 	}
 
 	// MD5 (batch770:329-342): MD5Hasher::create() -> addData(getStringForImmediateUse)
 	// -> toString(); hasher deleted.
+	// STUB: PLAYER 0x0066a480
+	// STUB: STUDIO 0x0077b260
 	std::string Script::EmbeddedSource::CalculateHash() const
 	{
-		MD5Hasher* hasher = MD5Hasher::create();
+		boost::scoped_ptr<MD5Hasher> hasher(MD5Hasher::create());
 		hasher->addData(source.get().getStringForImmediateUse());
-		std::string result = hasher->toString();
-		delete hasher;
-		return result;
+		return hasher->toString();
 	}
 
-	// mac: 0x1821EC (batch745:411 / batch770:347-422)
-	// LOUD DELTA (SIP-era): for !ready scripts with a provider, the 2013 bound a
-	// weak DataModel + weak Script + the current hash into a finish callback
-	// routed through SaveScriptInfoHelper / EmbeddedSource::saveResult
-	// (0x181D86 / 0x1821A2) and registered it with the provider; the exact bind /
-	// mark-up is SIP-era deferred, so the C1 port performs the request and
-	// discards the callback slot.
-	bool Script::EmbeddedSource::embeddedCodeIsReady(ScriptInformationProvider* sip)
+	// STUB: PLAYER 0x0066dff0
+	// STUB: STUDIO 0x0077ed50
+	bool Script::EmbeddedSource::embeddedCodeIsReady(ScriptInformationProvider* sip, Script* script)
 	{
-		if (source.get() == Script::emptyScriptCode() || source.get() == Script::getDefaultScriptCode())
+		if (source == s_emptyScriptCode || source == s_defaultScriptCode)
 			return true;
-
 		if (!ready)
 		{
-			if (sip != NULL)
+			if (sip != NULL && sip->isEnabled())
 			{
 				if (!requested)
 				{
 					requested = true;
-					bool accurateFlag = DFFlag::GetAccurateScriptInfoResultsFromScriptContext;
-					typedef boost::function<void(ScriptInformationProvider::RequestResult, const std::string&, bool, bool, bool)> ScriptInfoResult;
-					sip->getScriptInfo(hash, accurateFlag, false, ScriptInfoResult(), false);
+					sip->getScriptInfo(hash, DFFlag::GetAccurateScriptInfoResultsFromScriptContext, 0.0f,
+						boost::bind(&Script::SaveScriptInfoHelper, weak_from(DataModel::get(script)), weak_from(script),
+							hash, _1, _2, _3, _5), false);
 				}
 			}
 			else
@@ -300,75 +289,56 @@ namespace RBX {
 				fresh = true;
 			}
 		}
-
 		return ready;
 	}
 
-	namespace {
-		// requestEmbeddedCode's hash-changed re-question target (0x182446's
-		// submitTask arm bound a weak<DataModel> to a void(weak<DataModel>)
-		// static); its body is SIP-era deferred (LOUD DELTA).
-		void reRequestScriptInfo(boost::weak_ptr<DataModel> dataModel)
+	// STUB: PLAYER 0x0066e180
+	// STUB: STUDIO 0x0077eee0
+	const boost::flyweight<ProtectedString>& Script::EmbeddedSource::requestEmbeddedCode(ScriptInformationProvider* sip, Script* script)
+	{
+		if (source == s_emptyScriptCode || source == s_defaultScriptCode)
+			return source;
+		if (embeddedCodeIsReady(sip, script) && fresh)
 		{
-			(void)dataModel;
+			if (hash == CalculateHash())
+				return source;
+			if (boost::shared_ptr<DataModel> dataModel = shared_from(DataModel::get(script)))
+				dataModel->submitTask(boost::bind(&reportChangedCode, boost::weak_ptr<DataModel>(dataModel)), DataModelJob::Write);
 		}
+		return s_emptyScriptCode;
 	}
 
-	// mac: 0x182446 (batch770:426-499)
-	const ProtectedString& Script::EmbeddedSource::requestEmbeddedCode(ScriptInformationProvider* sip, Script* script)
+	// STUB: PLAYER 0x00669e70
+	// STUB: STUDIO 0x0077ac70
+	void Script::saveScriptInfo(
+		boost::weak_ptr<Script> weakScript,
+		std::string hash,
+		ScriptInformationProvider::RequestResult requestResult,
+		bool flagOne,
+		bool flagTwo,
+		bool flagThree)
 	{
-		if (source.get() != Script::emptyScriptCode() && source.get() != Script::getDefaultScriptCode())
+		if (boost::shared_ptr<Script> script = weakScript.lock())
 		{
-			if (embeddedCodeIsReady(sip) && fresh)
+			if (script->embeddedSource.hash == hash)
 			{
-				std::string calcHash = CalculateHash();
-				if (calcHash.compare(hash) != 0)
+				if (requestResult == 1 || requestResult == 3)
 				{
-					// hash changed underneath: re-question through the DataModel
-					// (Write task; decompile 476: submitTask(bind(...), 1 = Write))
-					// and return the empty sentinel (binary :490).
-					boost::shared_ptr<DataModel> dataModel = shared_from_dynamic_cast<DataModel>(script);
-					if (dataModel)
-					{
-						dataModel->submitTask(
-							boost::bind(&reRequestScriptInfo, boost::weak_ptr<DataModel>(dataModel)),
-							DataModelJob::Write);
-					}
-					return Script::emptyScriptCode();
+					script->embeddedSource.fresh = !flagOne;
+					script->embeddedSource.unknown135 = flagThree;
 				}
+				else
+					script->embeddedSource.fresh = true;
+				script->embeddedSource.ready = true;
 			}
-			else
-			{
-				return Script::emptyScriptCode();	// binary :495
-			}
-		}
-		return source;
-	}
-
-	// mac: 0x1821A2 (batch763:453-475, verbatim)
-	void Script::EmbeddedSource::saveResult(ScriptInformationProvider::RequestResult requestResult, const std::string& resultHash, bool flagOne, bool flagTwo, bool flagThree)
-	{
-		(void)flagTwo;	/* a5 unread in the binary body */
-		if (hash.compare(resultHash) == 0)
-		{
-			if ((requestResult & 0xFFFFFFFD) == 1)
-			{
-				fresh = !flagOne;
-				unknown135 = flagThree;
-			}
-			else
-			{
-				fresh = true;
-			}
-			ready = true;
 		}
 	}
 
-	// mac: 0x181D86 -- mangle verified; decompile not restored in batches 7xx.
-	// SIP-era LOUD DELTA: no-op until the SIP-era landing models the
-	// DataModel/Script application path (its result consumer is saveResult).
+	// Result 3 comes back on the calling thread; every other one goes through a write job.
+	// STUB: PLAYER 0x0066dc10
+	// STUB: STUDIO 0x0077e970
 	void Script::SaveScriptInfoHelper(
-		boost::weak_ptr<DataModel> dataModel,
+		boost::weak_ptr<DataModel> weakDataModel,
 		boost::weak_ptr<Script> script,
 		std::string hash,
 		ScriptInformationProvider::RequestResult requestResult,
@@ -376,13 +346,11 @@ namespace RBX {
 		bool flagTwo,
 		bool flagThree)
 	{
-		(void)dataModel;
-		(void)script;
-		(void)hash;
-		(void)requestResult;
-		(void)flagOne;
-		(void)flagTwo;
-		(void)flagThree;
+		if (requestResult == 3)
+			saveScriptInfo(script, hash, requestResult, flagOne, flagTwo, flagThree);
+		else if (boost::shared_ptr<DataModel> dataModel = weakDataModel.lock())
+			dataModel->submitTask(boost::bind(&Script::saveScriptInfo, script, hash, requestResult, flagOne, flagTwo, flagThree),
+				DataModelJob::Write);
 	}
 
 } // namespace RBX
@@ -397,6 +365,8 @@ static Reflection::BoundFuncDesc<Script, std::string()> func_GetHash(&Script::ge
 // STUB: STUDIO 0x0077a110
 std::string Script::getHash()
 {
-	return scriptId.isNull() ? embeddedSource.hash : std::string();
+	if (scriptId.isNull())
+		return embeddedSource.hash;
+	return std::string();
 }
 }

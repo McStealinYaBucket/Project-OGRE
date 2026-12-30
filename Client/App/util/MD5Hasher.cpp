@@ -70,7 +70,7 @@ namespace RBX
 			MD5_Update(&context, (void*)data, nBytes);
 		}
 
-		virtual const std::string& toString()
+		virtual std::string toString()
 		{
 			finish();
 
