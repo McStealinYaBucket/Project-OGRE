@@ -78,7 +78,7 @@ void AdvLuaDragger::mouseDownPublic(shared_ptr<Instance> _mousePart,
 	mouseDown(mousePartInstance, _pointOnMousePart, dragPartInstances);
 }
 // STUB: PLAYER 0x00951c50
-// STUB: STUDIO 0x0097fee0
+// FUNCTION: STUDIO 0x0097fee0
 void AdvLuaDragger::mouseDown(shared_ptr<PartInstance> _mousePart, const Vector3& _pointOnMousePart, const std::vector<weak_ptr<PartInstance> > _dragParts)
 {
 	RBXASSERT(Workspace::getWorkspaceIfInWorkspace(_mousePart.get()));
@@ -123,7 +123,7 @@ void AdvLuaDragger::mouseMove(RbxRay mouseRay)
 	}
 }
 // STUB: PLAYER 0x009515f0
-// STUB: STUDIO 0x0097f880
+// FUNCTION: STUDIO 0x0097f880
 void AdvLuaDragger::mouseUp()
 {
 	if (dragPhase == DRAGGING) {
@@ -303,7 +303,7 @@ void AdvLuaDragger::axisRotate(Vector3::Axis axis)
 
 
 // STUB: PLAYER 0x009517e0
-// STUB: STUDIO 0x0097fa70
+// FUNCTION: STUDIO 0x0097fa70
 void AdvLuaDragger::rotateOnSnapFace(Vector3::Axis axis, const Matrix3& rotMatrix)
 {
 	if (dragPhase == DRAGGING){

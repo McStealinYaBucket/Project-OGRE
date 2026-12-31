@@ -488,7 +488,7 @@ const PartInstance* Humanoid::getConstLocalHeadFromContext(const Instance* conte
 	return 0;
 }
 // FUNCTION: PLAYER 0x006de2a0
-// FUNCTION: STUDIO 0x00820aa0
+// STUB: STUDIO 0x00820aa0
 const PartInstance* Humanoid::getConstHeadFromCharacter(const ModelInstance* character)
 {
 	return (character) 
@@ -682,7 +682,7 @@ const Humanoid* Humanoid::modelIsConstCharacter(const Instance* testModel)
 }
 
 // FUNCTION: PLAYER 0x006de3b0
-// FUNCTION: STUDIO 0x00820b60
+// STUB: STUDIO 0x00820b60
 Humanoid* Humanoid::modelIsCharacter(Instance* testModel)
 {
 	return const_cast<Humanoid*>(modelIsConstCharacter(testModel));
@@ -1872,7 +1872,7 @@ void Humanoid::setFirstPersonRotationalVelocity(const Vector3& desiredLook, bool
 
 namespace Reflection {
 // FUNCTION: PLAYER 0x006db250
-// FUNCTION: STUDIO 0x0081def0
+// STUB: STUDIO 0x0081def0
 template<>
 EnumDesc<Humanoid::NameOcclusion>::EnumDesc()
 	: EnumDescriptor("NameOcclusion", typeid(Humanoid::NameOcclusion))
@@ -1904,7 +1904,7 @@ RBX::Humanoid::NameOcclusion& Variant::convert<RBX::Humanoid::NameOcclusion>(voi
 }
 
 // FUNCTION: PLAYER 0x006db370
-// FUNCTION: STUDIO 0x0081e010
+// STUB: STUDIO 0x0081e010
 template<>
 EnumDesc<Humanoid::Status>::EnumDesc()
 	: EnumDescriptor("Status", typeid(Humanoid::Status))

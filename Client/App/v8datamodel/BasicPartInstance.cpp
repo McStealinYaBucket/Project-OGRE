@@ -63,7 +63,7 @@ void FormFactorPart::readProperty(const XmlElement* propertyElement, IReferenceB
 }
 
 // STUB: PLAYER 0x00793bf0
-// STUB: STUDIO 0x0079f160
+// FUNCTION: STUDIO 0x0079f160
 void FormFactorPart::setFormFactorXml(FormFactor value)
 {
 	if (value != formFactor) {
@@ -203,7 +203,7 @@ RBX::PartInstance::FormFactor FormFactorPart::getFormFactorRaw() const
 }
 
 namespace RBX {
-	// STUB: STUDIO 0x0079f220
+	// FUNCTION: STUDIO 0x0079f220
 	bool BasicPartInstance::partNeeds3dAdorn() const
 	{
 		return legacyPartType == CYLINDER_LEGACY_PART;

@@ -301,7 +301,7 @@ void MegaClusterInstance::setTranslationUi(const Vector3& set)
 }
 
 // STUB: PLAYER 0x0075f3a0
-// STUB: STUDIO 0x00861b00
+// FUNCTION: STUDIO 0x00861b00
 void MegaClusterInstance::setCoordinateFrame(const CoordinateFrame& value)
 {
 	// Disregard any input coordinate frame. Instead, send a fixed cluster
@@ -343,7 +343,7 @@ bool MegaClusterInstance::isAllocated() const
 }
 
 // STUB: PLAYER 0x0075f4d0
-// STUB: STUDIO 0x00861c30
+// FUNCTION: STUDIO 0x00861c30
 void MegaClusterInstance::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
 {
 	Super::onServiceProvider(oldProvider, newProvider);

@@ -27,7 +27,7 @@ namespace RBX
 			getSceneUpdater()->queueInvalidateAttachement(this);
 	}
 
-	// STUB: STUDIO 0x005b1a10
+	// FUNCTION: STUDIO 0x005b1a10
 	void RbxParticleEmitter::unbind()
 	{
 		GfxAttachment::unbind();
@@ -55,7 +55,7 @@ namespace RBX
 		}
 	}
 
-	// STUB: STUDIO 0x005b2820
+	// FUNCTION: STUDIO 0x005b2820
 	void RbxParticleEmitter::onCombinedSignal(Instance::CombinedSignalType type, const Instance::ICombinedSignalData* data)
 	{
 		switch (type)

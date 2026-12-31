@@ -6,6 +6,7 @@ address,type,size,symbol
 00469980,library,5,?ResetOverflow@TaskStack@details@Concurrency@@QAEXXZ
 0048d640,library,7,?_GetResult@?$_Task_impl@_N@details@Concurrency@@QAE_NXZ
 0048d650,library,7,?GetMaskId@VirtualProcessor@details@Concurrency@@QBEIXZ
+004964c0,library,7,?GetExecutionResourceId@VirtualProcessor@details@Concurrency@@QBEIXZ
 00496530,library,7,?GetNumberOfActiveVirtualProcessors@SchedulerBase@details@Concurrency@@IBEIXZ
 005135c0,library,14,??1InitialThreadParam@UMSFreeVirtualProcessorRoot@details@Concurrency@@QAE@XZ
 0053fce0,library,7,?GetNumExternalThreads@SchedulerProxy@details@Concurrency@@QAEIXZ
@@ -16,6 +17,7 @@ address,type,size,symbol
 005d7f50,library,7,?GetSchedulerProxy@SchedulerBase@details@Concurrency@@QBEPAUISchedulerProxy@3@XZ
 005d83d0,library,7,?GetSchedulerProxy@SchedulerBase@details@Concurrency@@QBEPAUISchedulerProxy@3@XZ_0
 00607c10,library,7,?GetDefaultDestination@UMSThreadVirtualProcessor@details@Concurrency@@UAEPAUIExecutionContext@3@XZ
+00607c20,library,7,?GetCompletionList@UMSSchedulerProxy@details@Concurrency@@QBEPAXXZ
 00607c80,library,7,?GetGroup@ScheduleGroupSegmentBase@details@Concurrency@@QBEPAVScheduleGroupBase@23@XZ
 0066cd10,library,15,??3@YAXPAX@Z_0
 006b03b0,library,101,??1filebuf@@UAE@XZ

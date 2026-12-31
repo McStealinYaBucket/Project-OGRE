@@ -53,7 +53,7 @@ bool Replicator::StreamJob::StreamRegionIterator::resetCenter(const Vector3& wor
 }
 
 // FUNCTION: PLAYER 0x005ceb60
-// FUNCTION: STUDIO 0x0066d960
+// STUB: STUDIO 0x0066d960
 void Replicator::StreamJob::StreamRegionIterator::updateWorldExtents()
 {
 	if (workspace)
@@ -110,7 +110,7 @@ Extents Replicator::StreamJob::StreamRegionIterator::possibleExtentsStreamed() c
 }
 
 // FUNCTION: PLAYER 0x005cefc0
-// FUNCTION: STUDIO 0x0066dd60
+// STUB: STUDIO 0x0066dd60
 bool Replicator::StreamJob::StreamRegionIterator::getNextRegion(StreamRegion::Id& regionId)
 {
 
@@ -198,7 +198,7 @@ __declspec(noinline) void Replicator::StreamJob::clearPendingItems()
 }
 
 // FUNCTION: PLAYER 0x005d1310
-// FUNCTION: STUDIO 0x0066fb00
+// STUB: STUDIO 0x0066fb00
 void Replicator::StreamJob::updateClientQuota(int diff, short maxRegionRadius)
 {
 	numClientInstanceQuota += diff;
@@ -312,7 +312,7 @@ Time::Interval Replicator::StreamJob::sleepTime(const Stats& stats)
 }
 
 // STUB: PLAYER 0x005cf2d0
-// STUB: STUDIO 0x0066e070
+// FUNCTION: STUDIO 0x0066e070
 Replicator::StreamJob::Error Replicator::StreamJob::error(const Stats& stats)
 {
 	Error result;
@@ -409,7 +409,7 @@ void Replicator::StreamJob::readInstanceRemoval(RakNet::BitStream& bitStream)
 }
 
 // FUNCTION: PLAYER 0x005d27b0
-// FUNCTION: STUDIO 0x00670f60
+// STUB: STUDIO 0x00670f60
 bool Replicator::StreamJob::setStreamCenter(const G3D::Vector3& worldPos, bool force)
 {
 	if (regionIterator.resetCenter(worldPos, force))

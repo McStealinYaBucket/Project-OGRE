@@ -219,7 +219,7 @@ bool StringConverter<PartMaterial>::convertToValue(const std::string& text, Part
 	return Reflection::EnumDesc<PartMaterial>::singleton().convertToValue(text.c_str(),value);
 }
 // STUB: PLAYER 0x0071b7a0
-// STUB: STUDIO 0x007b7220
+// FUNCTION: STUDIO 0x007b7220
 // Network Ownership API
 // shape, size, form factor - both UI and streaming
 // color, transparency, reflectance, anchored, canCollide, locked
@@ -412,7 +412,7 @@ bool PartInstance::networkOwnerTimeUp() const
 	return Time::now<Time::Fast>() > networkOwnerTime;
 }
 // STUB: PLAYER 0x0071b800
-// STUB: STUDIO 0x007b7280
+// FUNCTION: STUDIO 0x007b7280
 // Super Hack - any PartInstance named "Torso" tries to be the assembly root - somewhat consistent with the humanoid code
 void PartInstance::setName(const std::string& value)
 {
@@ -486,7 +486,7 @@ bool PartInstance::aligned(bool useGlobalGridSetting) const
 }
 
 // STUB: PLAYER 0x0071b8b0
-// STUB: STUDIO 0x007b7330
+// FUNCTION: STUDIO 0x007b7330
 bool PartInstance::lockedInPlace() const		// true if you could not normally "pull" this part out
 {
 	bool weldTop = false;
@@ -644,13 +644,13 @@ void PartInstance::onSleepingChanged(bool sleeping) {
 	shouldRenderSetDirty();
 }
 // STUB: PLAYER 0x00722a80
-// STUB: STUDIO 0x007be1f0
+// FUNCTION: STUDIO 0x007be1f0
 void PartInstance::onBuoyancyChanged( bool value )
 {
 	buoyancyChangedSignal(value);
 }
 // STUB: PLAYER 0x0071aff0
-// STUB: STUDIO 0x007b6b30
+// FUNCTION: STUDIO 0x007b6b30
 bool PartInstance::isInContinousMotion() {
 	return interpolatedCFrame.needsCompute;	// 0x111
 }
@@ -719,7 +719,7 @@ void PartInstance::destroyImplicitJoints()
 }
 
 // STUB: PLAYER 0x0071bac0
-// STUB: STUDIO 0x007b7520
+// FUNCTION: STUDIO 0x007b7520
 void PartInstance::join()
 {
 	if (World* world = Workspace::getWorldIfInWorkspace(this)) {
@@ -903,7 +903,7 @@ void PartInstance::render3dAdorn(Adorn* adorn)
 }
 
 // STUB: PLAYER 0x00720340
-// STUB: STUDIO 0x007bbd90
+// FUNCTION: STUDIO 0x007bbd90
 void PartInstance::render3dSelect(Adorn* adorn, SelectState selectState) 
 {
 	Draw::selectionBox(
@@ -1417,7 +1417,7 @@ void PartInstance::setCoordinateFrameRoot(const CoordinateFrame& value)
 	setCoordinateFrame(value);
 }
 // STUB: PLAYER 0x00720db0
-// STUB: STUDIO 0x007bc8d0
+// FUNCTION: STUDIO 0x007bc8d0
 void PartInstance::setTranslationUi(const Vector3& set)
 {
 	CoordinateFrame current = getCoordinateFrame();
@@ -1431,13 +1431,13 @@ void PartInstance::setTranslationUi(const Vector3& set)
 	}
 }
 // STUB: PLAYER 0x0071bc70
-// STUB: STUDIO 0x007b76d0
+// FUNCTION: STUDIO 0x007b76d0
 const Vector3& PartInstance::getTranslationUi() const
 {
 	return getConstPartPrimitive()->getCoordinateFrame().translation;		// getBody()->getPos();
 }
 // STUB: PLAYER 0x00720e70
-// STUB: STUDIO 0x007bc990
+// FUNCTION: STUDIO 0x007bc990
 /**
  * Sets the rotation of the part using euler angles (in degrees).
  */
@@ -1455,7 +1455,7 @@ void PartInstance::setRotationUi(const Vector3& set)
     }
 }
 // STUB: PLAYER 0x0071bc80
-// STUB: STUDIO 0x007b76e0
+// FUNCTION: STUDIO 0x007b76e0
 /**
  * Gets the rotation of the part using euler angles (in degrees).
  */
@@ -1537,18 +1537,18 @@ void PartInstance::setRotationalVelocity(const Vector3& set)
 }
 
 // STUB: PLAYER 0x0071bd20
-// STUB: STUDIO 0x007b7780
+// FUNCTION: STUDIO 0x007b7780
 const Vector3& PartInstance::getRotationalVelocity() const
 {
 	return getConstPartPrimitive()->getPV()->velocity.rotational;
 }
 // STUB: PLAYER 0x0071bd30
-// STUB: STUDIO 0x007b7790
+// FUNCTION: STUDIO 0x007b7790
 const Vector3& PartInstance::getPartSizeXml() const
 {
 	return getConstPartPrimitive()->getSize();
 }
-// STUB: STUDIO 0x007b77a0
+// FUNCTION: STUDIO 0x007b77a0
 Vector3 PartInstance::getPartSizeUi() const
 {
 	return getConstPartPrimitive()->getSize();
@@ -1683,7 +1683,7 @@ bool PartInstance::getCanCollide() const
 	return !getConstPartPrimitive()->getPreventCollide();
 }
 // STUB: PLAYER 0x0071c0a0
-// STUB: STUDIO 0x007b7b00
+// FUNCTION: STUDIO 0x007b7b00
 void PartInstance::setCanCollide(bool value)
 {
 	bool preventCollide = !value;
@@ -1697,7 +1697,7 @@ bool PartInstance::getAnchored() const
 	return getConstPartPrimitive()->getAnchoredProperty();
 }
 // STUB: PLAYER 0x0071c0f0
-// STUB: STUDIO 0x007b7b50
+// FUNCTION: STUDIO 0x007b7b50
 void PartInstance::setAnchored(bool value)
 {
 	if (value != getPartPrimitive()->getAnchoredProperty()) { getPartPrimitive()->setAnchoredProperty(value); raisePropertyChanged(prop_Anchored); }
@@ -1856,7 +1856,7 @@ void PartInstance::setPartLocked(bool value)
 	}
 }
 // STUB: PLAYER 0x00725b80
-// STUB: STUDIO 0x007c1100
+// FUNCTION: STUDIO 0x007c1100
 bool PartInstance::getLocked(Instance* instance)
 {
 	if (PartInstance* part = Instance::fastDynamicCast<PartInstance>(instance)) {
@@ -1976,7 +1976,7 @@ float PartInstance::getFriction() const
 	return getConstPartPrimitive()->getFriction();
 }
 // STUB: PLAYER 0x0071c1b0
-// STUB: STUDIO 0x007b7c10
+// FUNCTION: STUDIO 0x007b7c10
 void PartInstance::setElasticity(float elasticity) 
 {
 	float newVal = G3D::clamp(elasticity, 0.0f, 1.0f);
@@ -2177,7 +2177,7 @@ float PartInstance::getMinimumXOrZDimension(void) const
 	}
 }
 // STUB: PLAYER 0x0071c220
-// STUB: STUDIO 0x007b7c80
+// FUNCTION: STUDIO 0x007b7c80
 // This is in Grid Location units - parts have their corner at 0,0,0
 Surface PartInstance::getSurface(const RBX::RbxRay& gridRay, int& surfaceId)
 {

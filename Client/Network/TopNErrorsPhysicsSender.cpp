@@ -74,7 +74,7 @@ void TopNErrorsPhysicsSender::step()
 }
 
 namespace {
-// STUB: STUDIO 0x007b7680
+// FUNCTION: STUDIO 0x007b7680
 // A byte (+0x150) of the part that owns the mechanism's root primitive; its name is unknown.
 bool isMechanismRootFlagged(const PartInstance* part)
 {

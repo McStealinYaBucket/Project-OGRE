@@ -209,7 +209,7 @@ void AsyncHttpQueue::resetStatsItem(ServiceProvider* provider)
 }
 
 // FUNCTION: PLAYER 0x00870ad0
-// FUNCTION: STUDIO 0x009bdc60
+// STUB: STUDIO 0x009bdc60
 AsyncHttpQueue::~AsyncHttpQueue()
 {
 	{
@@ -506,7 +506,7 @@ bool AsyncHttpQueue::FailedUrl::expired() const
 
 
 // FUNCTION: PLAYER 0x0086e540
-// FUNCTION: STUDIO 0x009bb700
+// STUB: STUDIO 0x009bb700
 bool AsyncHttpQueue::isUrlBad(const std::string& id)
 {
 	if(id.empty())

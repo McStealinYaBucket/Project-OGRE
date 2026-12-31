@@ -37,7 +37,7 @@ namespace RBX {
 
 	// mac: 0x5A2212 (batch297).
 	// FUNCTION: PLAYER 0x008e47b0
-	// FUNCTION: STUDIO 0x009cf960
+	// STUB: STUDIO 0x009cf960
 	void SpatialFilter::changePhase(MoveInstructions& mi)
 	{
 		RBXASSERT(mi.to != mi.from);  // :43
@@ -239,7 +239,7 @@ namespace RBX {
 			changePhase(toMove[i]);
 	}
 
-	// STUB: STUDIO 0x009cfd20
+	// FUNCTION: STUDIO 0x009cfd20
 	void SpatialFilter::filterStep()
 	{
 		switch (mode)
@@ -421,7 +421,7 @@ namespace RBX {
 	// mac: 0x5A2FF8 (batch297: :295/:296 asserts + putInPipeline +
 	// changePhase(NOT_ASSIGNED -> Fixed)).
 	// FUNCTION: PLAYER 0x008e4c80
-	// FUNCTION: STUDIO 0x009cfe30
+	// STUB: STUDIO 0x009cfe30
 	void SpatialFilter::onFixedAssemblyRootAdded(Assembly* a)
 	{
 		RBXASSERT(!Mechanism::isMovingAssemblyRoot(a));

@@ -27,21 +27,21 @@ ClusterUpdateBuffer::ClusterUpdateBuffer()
 {
 }
 
-// STUB: STUDIO 0x0066cd50
+// FUNCTION: STUDIO 0x0066cd50
 size_t ClusterUpdateBuffer::size() const
 {
 	return internalSize;
 }
 
 // STUB: PLAYER 0x005d8df0
-// STUB: STUDIO 0x0066cd60
+// FUNCTION: STUDIO 0x0066cd60
 void ClusterUpdateBuffer::push(const Vector3int16& cellpos)
 {
 	internalSize += sets[setIndex(cellpos)].insert(offsetInRegion(cellpos));
 }
 
 // STUB: PLAYER 0x005d8e50
-// STUB: STUDIO 0x0066cdc0
+// FUNCTION: STUDIO 0x0066cdc0
 bool ClusterUpdateBuffer::chk(const Vector3int16& cellpos) const
 {
 	return sets[setIndex(cellpos)].chk(offsetInRegion(cellpos));

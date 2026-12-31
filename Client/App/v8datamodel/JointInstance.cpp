@@ -254,7 +254,7 @@ void JointInstance::setName(const std::string& value)
 	Super::setName(value);
 }
 // STUB: PLAYER 0x007fc190
-// STUB: STUDIO 0x007a2280
+// FUNCTION: STUDIO 0x007a2280
 void JointInstance::setPart(int i, PartInstance* value)
 {
 	shared_ptr<PartInstance> lock(part[i].lock());

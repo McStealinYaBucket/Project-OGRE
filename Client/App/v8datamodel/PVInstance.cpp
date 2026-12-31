@@ -26,7 +26,7 @@ namespace RBX {
 
 	// OnDemandPVInstance source (C2 0x48E8B8, pool 24).
 	// STUB: PLAYER 0x006d32c0
-	// STUB: STUDIO 0x00788d50
+	// FUNCTION: STUDIO 0x00788d50
 	OnDemandInstance* PVInstance::initOnDemand()
 	{
 		return new OnDemandPVInstance();

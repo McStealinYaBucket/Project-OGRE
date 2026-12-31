@@ -60,26 +60,26 @@ namespace RBX
 		material = value;
 	}
 
-	// STUB: STUDIO 0x00589a00
+	// FUNCTION: STUDIO 0x00589a00
 	const Ogre::MaterialPtr& RenderEntity::getDebugMaterial() const
 	{
 		return material;
 	}
 
-	// STUB: STUDIO 0x00589a10
+	// FUNCTION: STUDIO 0x00589a10
 	void RenderEntity::getWorldTransforms(Ogre::Matrix4* xform) const
 	{
 		*xform = ogreNode(node)->_getFullTransform();
 	}
 
-	// STUB: STUDIO 0x00589a40
+	// FUNCTION: STUDIO 0x00589a40
 	Ogre::Real RenderEntity::getSquaredViewDepth(const Ogre::Camera* camera) const
 	{
 		const Ogre::Vector3& cameraPosition = camera->getDerivedPosition();
 		return (ogreNode(node)->_getDerivedPosition() - cameraPosition).squaredLength();
 	}
 
-	// STUB: STUDIO 0x00589a80
+	// FUNCTION: STUDIO 0x00589a80
 	const Ogre::LightList& RenderEntity::getLights() const
 	{
 		return reinterpret_cast<Ogre::SceneManager*>(node->getSceneManager2013())->_getLightsAffectingFrustum();
@@ -92,7 +92,7 @@ namespace RBX
 		return nullMaterial;
 	}
 
-	// STUB: STUDIO 0x00589b30
+	// FUNCTION: STUDIO 0x00589b30
 	void RenderEntity::getRenderOperation(Ogre::RenderOperation& op)
 	{
 		op.useIndexes = indexData.get() != 0;

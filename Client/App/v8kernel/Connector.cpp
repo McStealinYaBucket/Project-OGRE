@@ -31,14 +31,14 @@ inline void PointToPointBreakConnector::forceToPoints(const G3D::Vector3& force)
 }
 
 // STUB: PLAYER 0x008b9db0
-// STUB: STUDIO 0x009c3b00
+// FUNCTION: STUDIO 0x009c3b00
 Body* PointToPointBreakConnector::getBody(BodyIndex id)
 {
 	return id == body0 ? point0->getBody() : point1->getBody();
 }
 
 // STUB: PLAYER 0x008b9f90
-// STUB: STUDIO 0x009c3ce0
+// FUNCTION: STUDIO 0x009c3ce0
 float PointToPointBreakConnector::potentialEnergy()
 {
 	const float length = (point1->worldPos - point0->worldPos).length();
@@ -57,7 +57,7 @@ void PointToPointBreakConnector::computeForce(bool throttling)
 }
 
 // STUB: PLAYER 0x008ba360
-// STUB: STUDIO 0x009c40b0
+// FUNCTION: STUDIO 0x009c40b0
 void NormalBreakConnector::computeForce(bool throttling)
 {
 	G3D::Vector3 normal = Math::getWorldNormal(normalIdBody0, point0->body->getCoordinateFrameFast());

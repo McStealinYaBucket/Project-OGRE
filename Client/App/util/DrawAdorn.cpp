@@ -35,7 +35,7 @@ const G3D::Color3 DrawAdorn::silver(G3D::Color3uint8(192, 192, 192));
 const G3D::Color3 DrawAdorn::axisColors[3] = { G3D::Color3::red(), G3D::Color3::green(), G3D::Color3::blue() };
 
 // STUB: PLAYER 0x009c1010
-// STUB: STUDIO 0x00a787f0
+// FUNCTION: STUDIO 0x00a787f0
 void DrawAdorn::cylinder(Adorn* adorn, const CoordinateFrame& worldC, int axis, float length, float radius,
 	const Color4& color, bool cap)
 {
@@ -186,7 +186,7 @@ void DrawAdorn::polygonRelativeToCoord(Adorn* adorn, const CoordinateFrame& cF, 
 }
 
 // STUB: PLAYER 0x009c2430
-// STUB: STUDIO 0x00a79c10
+// FUNCTION: STUDIO 0x00a79c10
 void DrawAdorn::partSurface(const Part& part, int surfaceId, Adorn* adorn, const G3D::Color4& color, float thickness)
 {
 	adorn->setObjectToWorldMatrix(part.coordinateFrame);
@@ -264,7 +264,7 @@ public:
 	}
 
 	// STUB: PLAYER 0x009c2900
-	// STUB: STUDIO 0x00a7a0e0
+	// FUNCTION: STUDIO 0x00a7a0e0
 	virtual Vector3 eval(float t)
 	{
 		const double angle = (t + t) * 3.1415926535898;
@@ -272,7 +272,7 @@ public:
 	}
 
 	// STUB: PLAYER 0x009c2990
-	// STUB: STUDIO 0x00a7a170
+	// FUNCTION: STUDIO 0x00a7a170
 	virtual Vector3 evalTangent(float t)
 	{
 		const double angle = (t + t) * 3.1415926535898;
@@ -280,7 +280,7 @@ public:
 	}
 
 	// STUB: PLAYER 0x009c2a10
-	// STUB: STUDIO 0x00a7a1f0
+	// FUNCTION: STUDIO 0x00a7a1f0
 	virtual Vector3 evalNormal(float t)
 	{
 		const double angle = (t + t) * 3.1415926535898;
@@ -288,7 +288,7 @@ public:
 	}
 
 	// STUB: PLAYER 0x009c2a90
-	// STUB: STUDIO 0x00a7a270
+	// FUNCTION: STUDIO 0x00a7a270
 	virtual Vector3 evalBinormal(float t)
 	{
 		return -axisZ;

@@ -47,14 +47,14 @@ shared_ptr<MouseCommand> LuaDragTool::onMouseDown(const UIEvent& uiEvent)
 	return shared_from(this);
 }
 // STUB: PLAYER 0x009a9590
-// STUB: STUDIO 0x00a38760
+// FUNCTION: STUDIO 0x00a38760
 void LuaDragTool::onMouseMove(const UIEvent& uiEvent)
 {
 	RBXASSERT(this->captured());
 	luaDragger->mouseMove(MouseCommand::getUnitMouseRay(uiEvent, workspace));
 }
 // STUB: PLAYER 0x009a9610
-// STUB: STUDIO 0x00a387e0
+// FUNCTION: STUDIO 0x00a387e0
 void LuaDragTool::onMouseIdle(const UIEvent& uiEvent)
 {
 	RBXASSERT(this->captured());

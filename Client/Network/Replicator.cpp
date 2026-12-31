@@ -103,20 +103,20 @@ void Replicator::disableProcessPackets()
 }
 
 // STUB: PLAYER 0x00580480
-// STUB: STUDIO 0x006224d0
+// FUNCTION: STUDIO 0x006224d0
 int Replicator::getPort() const
 {
 	return remotePlayerId.GetPort();
 }
 
 // STUB: PLAYER 0x00580490
-// STUB: STUDIO 0x006224e0
+// FUNCTION: STUDIO 0x006224e0
 std::string Replicator::getIpAddress() const
 {
 	return RakNetAddressToString(remotePlayerId, false, '|');
 }
 
-// STUB: STUDIO 0x00623920
+// FUNCTION: STUDIO 0x00623920
 bool Replicator::isInStreamedRegions(const Extents& ext) const
 {
 	if (streamJob)
@@ -247,7 +247,7 @@ bool Replicator::sendClusterPacket()
 	return false;
 }
 
-// STUB: STUDIO 0x00622510
+// FUNCTION: STUDIO 0x00622510
 ReplicatorStats::PhysicsSenderStats& Replicator::physicsSenderStats()
 {
 #ifdef OGRE_TARGET_STUDIO
@@ -258,7 +258,7 @@ ReplicatorStats::PhysicsSenderStats& Replicator::physicsSenderStats()
 #endif
 }
 
-// STUB: STUDIO 0x00625be0
+// FUNCTION: STUDIO 0x00625be0
 int Replicator::getBufferCountAvailable(int bufferLimit, PacketPriority priority)
 {
 	const RakNet::RakNetStatistics* stats = getRakNetStats();
@@ -273,7 +273,7 @@ int Replicator::getBufferCountAvailable(int bufferLimit, PacketPriority priority
 }
 
 // STUB: PLAYER 0x00585ae0
-// STUB: STUDIO 0x00628c20
+// FUNCTION: STUDIO 0x00628c20
 bool ReplicatorJob::canSendPacket(shared_ptr<Replicator>& replicator, PacketPriority packetPriority)
 {
 	if (replicator)

@@ -114,7 +114,7 @@ Workspace* Workspace::findWorkspace(Instance* context)
 	return ServiceProvider::find<Workspace>(context);
 }
 // STUB: PLAYER 0x00715680
-// STUB: STUDIO 0x00832390
+// FUNCTION: STUDIO 0x00832390
 Instance* Workspace::findTopInstance(Instance* context)		// finds the top level Instance in the workspace (right below the workspace)
 {
 	RBXASSERT(getWorldIfInWorkspace(context));
@@ -317,7 +317,7 @@ shared_ptr<const Instances> Workspace::findPartsInRegion3(Region3 region, shared
 }
 
 // STUB: PLAYER 0x0070d610
-// STUB: STUDIO 0x0082abc0
+// FUNCTION: STUDIO 0x0082abc0
 Extents Workspace::computeExtentsWorldFast()
 {
 	// recompute extents if last computed is over 2 seconds old, otherwise just return last computed value
@@ -422,7 +422,7 @@ bool Workspace::askAddChild(const Instance* instance) const
 }
 
 // STUB: PLAYER 0x0070dd70
-// STUB: STUDIO 0x0082b240
+// FUNCTION: STUDIO 0x0082b240
 void Workspace::onDescendantRemoving(const shared_ptr<Instance>& instance)
 {
 	if (IAdornable* iR = dynamic_cast<IAdornable*>(instance.get())) {
@@ -594,7 +594,7 @@ void Workspace::setTerrain(Instance* terrain)
 	}
 }
 
-// STUB: STUDIO 0x0082b2b0
+// FUNCTION: STUDIO 0x0082b2b0
 Instance* Workspace::getTerrain() const
 {
 	return terrain.get();
@@ -737,7 +737,7 @@ void Workspace::selectAllTopLevelRenderable()
 }
 
 // STUB: PLAYER 0x0070ebd0
-// STUB: STUDIO 0x0082bfa0
+// FUNCTION: STUDIO 0x0082bfa0
 void Workspace::joinAllHack()			// Joins all primitives - called after a file read
 {
 	world->joinAll();
@@ -847,7 +847,7 @@ void Workspace::stop()
 
 
 // STUB: PLAYER 0x00719510
-// STUB: STUDIO 0x00835eb0
+// FUNCTION: STUDIO 0x00835eb0
 void Workspace::reset() 
 {
 	stop();
@@ -1126,7 +1126,7 @@ double Workspace::getRealPhysicsFPS(void)
 }
 
 // STUB: PLAYER 0x0070df50
-// STUB: STUDIO 0x0082b420
+// FUNCTION: STUDIO 0x0082b420
 int Workspace::getPhysicsThrottling(void)
 {
 	return (int)(100 * getWorld()->getEnvironmentSpeed());

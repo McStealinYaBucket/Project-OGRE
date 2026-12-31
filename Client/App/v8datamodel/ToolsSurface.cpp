@@ -82,7 +82,7 @@ void SurfaceTool::onMouseHover(const UIEvent& uiEvent)
 	partInstance = shared_from(surface.getPartInstance() ? part : NULL);
 }
 
-// STUB: STUDIO 0x009f96c0
+// FUNCTION: STUDIO 0x009f96c0
 shared_ptr<MouseCommand> SurfaceTool::onMouseDown(const UIEvent& uiEvent)
 {
 	onMouseHover(uiEvent);

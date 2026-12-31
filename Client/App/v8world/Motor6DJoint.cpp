@@ -81,7 +81,7 @@ float Motor6DJoint::getCurrentZAngle() const
 }
 
 // FUNCTION: PLAYER 0x0095e8c0
-// FUNCTION: STUDIO 0x009c2f40
+// STUB: STUDIO 0x009c2f40
 bool Motor6DJoint::stepUi(double distributedGameTime)
 {
 	float maxVel = fabs(maxZAngleVelocity);
@@ -129,7 +129,7 @@ bool Motor6DJoint::stepUi(double distributedGameTime)
 }
 
 // FUNCTION: PLAYER 0x0095ec20
-// FUNCTION: STUDIO 0x009c32a0
+// STUB: STUDIO 0x009c32a0
 void Motor6DJoint::setCurrentZAngle(float value)
 {
 	setCurrentOffsetAngle(poseOffsetDelta, Vector3(0, 0, value* poseMaskWeight ) + poseAxisAngleDelta);

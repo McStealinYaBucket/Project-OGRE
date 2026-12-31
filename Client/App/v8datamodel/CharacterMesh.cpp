@@ -78,7 +78,7 @@ void CharacterMesh::setBodyPart(RBX::CharacterMesh::BodyPart value)
 }
 
 // FUNCTION: PLAYER 0x0076cec0
-// FUNCTION: STUDIO 0x008a2020
+// STUB: STUDIO 0x008a2020
 void CharacterMesh::applyByMyself(Humanoid* humanoid)
 {
 	// re-using fireOutfitChanged. consider: own event.

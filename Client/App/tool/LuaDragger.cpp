@@ -271,7 +271,7 @@ void LuaDragger::axisRotate(Vector3::Axis axis)
 	}
 }
 // STUB: PLAYER 0x0094f5e0
-// STUB: STUDIO 0x0097d870
+// FUNCTION: STUDIO 0x0097d870
 void LuaDragger::rotateOnSnapFace(Vector3::Axis axis, const Matrix3& rotMatrix) {
 	if (dragPhase == DRAGGING){
 		if(shared_ptr<PartInstance> safeMousePart = mousePart.lock()){

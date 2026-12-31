@@ -326,7 +326,7 @@ namespace Lua {
 		ScriptContext::getContext(thread.get())->resume(thread, results);
 	}
 	// FUNCTION: PLAYER 0x0088ec90
-	// FUNCTION: STUDIO 0x009eb7b0
+	// STUB: STUDIO 0x009eb7b0
 	LibraryService::LibraryService(ScriptContext* context)
 		: context(context)
 		, librariesRegistered(false)

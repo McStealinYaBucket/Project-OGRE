@@ -738,7 +738,7 @@ bool BallBlockContact::computeIsColliding(int& onBorder, Vector3int16& clip, Vec
 }
 
 // STUB: PLAYER 0x00851c40
-// STUB: STUDIO 0x009a98b0
+// FUNCTION: STUDIO 0x009a98b0
 bool BallBlockContact::computeIsColliding(float overlapIgnored)	
 {
 	int onBorder;

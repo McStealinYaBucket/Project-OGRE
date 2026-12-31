@@ -84,7 +84,7 @@ namespace RBX {
 
 	// mac: 0x182DA4 (batch742:280-294)
 	// STUB: PLAYER 0x006692c0
-	// STUB: STUDIO 0x0077a1b0
+	// FUNCTION: STUDIO 0x0077a1b0
 	bool Script::isRobloxScript()
 	{
 		if (scriptId.isNull())
@@ -122,7 +122,7 @@ namespace RBX {
 
 	// mac: 0x18290E (batch768:141-160)
 	// STUB: PLAYER 0x0066d500
-	// STUB: STUDIO 0x0077e2b0
+	// FUNCTION: STUDIO 0x0077e2b0
 	void Script::preloadCode()
 	{
 		if (scriptId.isNull()
@@ -210,7 +210,7 @@ namespace RBX {
 
 	// mac: 0x182D00 (batch742:216-257)
 	// STUB: PLAYER 0x0066ebe0
-	// STUB: STUDIO 0x0077f940
+	// FUNCTION: STUDIO 0x0077f940
 	BaseScript::Code Script::requestCode(ScriptInformationProvider* sip)
 	{
 		if (scriptId.isNull())
@@ -237,7 +237,7 @@ namespace RBX {
 	}
 
 	// STUB: PLAYER 0x0066d400
-	// STUB: STUDIO 0x0077e1b0
+	// FUNCTION: STUDIO 0x0077e1b0
 	void Script::EmbeddedSource::setCode(const boost::flyweight<ProtectedString>& code, bool updateHash)
 	{
 		source = code;
@@ -257,7 +257,7 @@ namespace RBX {
 	// MD5 (batch770:329-342): MD5Hasher::create() -> addData(getStringForImmediateUse)
 	// -> toString(); hasher deleted.
 	// STUB: PLAYER 0x0066a480
-	// STUB: STUDIO 0x0077b260
+	// FUNCTION: STUDIO 0x0077b260
 	std::string Script::EmbeddedSource::CalculateHash() const
 	{
 		boost::scoped_ptr<MD5Hasher> hasher(MD5Hasher::create());
@@ -309,7 +309,7 @@ namespace RBX {
 	}
 
 	// STUB: PLAYER 0x00669e70
-	// STUB: STUDIO 0x0077ac70
+	// FUNCTION: STUDIO 0x0077ac70
 	void Script::saveScriptInfo(
 		boost::weak_ptr<Script> weakScript,
 		std::string hash,
@@ -362,7 +362,7 @@ namespace RBX {
 static Reflection::BoundFuncDesc<Script, std::string()> func_GetHash(&Script::getHash, "GetHash", Security::RobloxPlace);
 
 // STUB: PLAYER 0x00669210
-// STUB: STUDIO 0x0077a110
+// FUNCTION: STUDIO 0x0077a110
 std::string Script::getHash()
 {
 	if (scriptId.isNull())

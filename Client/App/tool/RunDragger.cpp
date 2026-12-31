@@ -90,7 +90,7 @@ RunDragger::RunDragger()
 RunDragger::~RunDragger()
 {}
 // STUB: PLAYER 0x0099ca90
-// STUB: STUDIO 0x00a3b6f0
+// FUNCTION: STUDIO 0x00a3b6f0
 void RunDragger::snapInfoFromSnapPart()
 {
 	RBXASSERT(!dragPart.expired());
@@ -108,7 +108,7 @@ void RunDragger::snapInfoFromSnapPart()
 	}
 }
 // STUB: PLAYER 0x0099ea00
-// STUB: STUDIO 0x00a3d660
+// FUNCTION: STUDIO 0x00a3d660
 void RunDragger::snapPartFromSnapInfo()
 {
 	if (snapInfo.snap) {
@@ -120,7 +120,7 @@ void RunDragger::snapPartFromSnapInfo()
 	}
 }
 // STUB: PLAYER 0x0099cda0
-// STUB: STUDIO 0x00a3ba00
+// FUNCTION: STUDIO 0x00a3ba00
 void RunDragger::initLocal(	Workspace*				_workspace,
 						    weak_ptr<PartInstance>	_dragPart,	
 						    const Vector3&			_dragPointLocal) {
@@ -142,7 +142,7 @@ void RunDragger::initLocal(	Workspace*				_workspace,
 	RBXASSERT(Workspace::getWorldIfInWorkspace(dragPart.lock().get()) == workspace->getWorld());
 }
 // STUB: PLAYER 0x0099d090
-// STUB: STUDIO 0x00a3bcf0
+// FUNCTION: STUDIO 0x00a3bcf0
 void RunDragger::init(	Workspace*				_workspace,
 						weak_ptr<PartInstance>	_dragPart,	
 						const Vector3&			_dragPointWorld) {
@@ -379,7 +379,7 @@ RunDragger::SnapInfo RunDragger::bestProximatePart(const G3D::Array<Primitive*>&
 }
 
 // FUNCTION: PLAYER 0x0099c2f0
-// FUNCTION: STUDIO 0x00a3af50
+// STUB: STUDIO 0x00a3af50
 bool RunDragger::notTried(Primitive* check, const G3D::Array<Primitive*>& tried)
 {
 	RBXASSERT(check != drag);

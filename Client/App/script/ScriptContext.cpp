@@ -483,7 +483,7 @@ Reflection::BoundProp<bool> ScriptContext::propScriptsDisabled("ScriptsDisabled"
 static rbx::atomic<int> contextCount;	// ++/-- inline lock xadd (openState 0x006884b0, closeState 0x00672f54)
 // mac: 0x18B2C2 (57-line body; batch744:281-338 == batch747:538-595): the lua hook dispatcher (armed by startScript at mask 8 -- line-only -- or 11 = call+ret+line with FFlag::LuaProfilerHooks, so call/ret are the profiler surface and line is the timeout hand-off). event 3 (LUA_HOOKLINE): the owning ScriptContext arrives through the double-deref *( *(L-28) + 4 ) = extra->shared->context (the binary extra space is 40B: shared_ptr<Shared> at +12, and Shared.context = ScriptContext* at its +4 -- batch746's landed luaconf.h shapes). FASTLOG "ScriptContext::hook, timeout count %d" (@B2BE9D, batch749:13) with timedoutCount (+292), and when timedoutCount > 0, onHook(L, ar). event 1 (LUA_HOOKRET): if the profiler pointer is set, FASTLOGS(FLog::LuaProfiler, "LUARET" @B2DF41, NULL). event not in {0,1,3}: the 2013 build's line-506 guard (assert "false", batch744:319-331 -- "line: 506"). event 0 (LUA_HOOKCALL): if the profiler pointer is set, hookCall(L, ar) (real body landed TENTH ERA: lua_getinfo "nS" + stringCache.getCall + FastLogS, script\LuaProfiler.h comment). DELTA: the binary __cdecls an unsigned char up the FastLog gate results; the Lua dispatcher discards it -- landed void (the static declaration at ScriptContext.h predates the era).
 // STUB: PLAYER 0x0067e3a0
-// STUB: STUDIO 0x007e4320
+// FUNCTION: STUDIO 0x007e4320
 void ScriptContext::hook(lua_State* thread, lua_Debug* ar)
 {
 	switch (ar->event)
@@ -1789,7 +1789,7 @@ int ScriptContext::ypcall(lua_State* thread)
 // \"Disabled\"" / "Scripts used as libraries should always have embedded
 // code". Name is forwarded to the LibraryService key verbatim.
 // STUB: PLAYER 0x00682220
-// STUB: STUDIO 0x007e8070
+// FUNCTION: STUDIO 0x007e8070
 void ScriptContext::registerDevelopmentLibrary(std::string name, boost::shared_ptr<Instance> instance)
 {
 	boost::shared_ptr<Script> script = Instance::fastSharedDynamicCast<Script>(instance);
@@ -1957,7 +1957,7 @@ void ScriptContext::eraseScript(std::vector<ScriptStart>& queue, BaseScript* scr
 
 // mac: 0x189990 (AddStarterScript scriptable, batch733:28-85): 0 assetId throws (binary text verbatim); rbxassetid://%d create<StarterScript>; setParentInternal AT this; the closing CoreScripts log 'Added Starter Script, asset id: %u, script: %p' (@B2CEC5, batch743:11).
 // STUB: PLAYER 0x006776c0
-// STUB: STUDIO 0x007df380
+// FUNCTION: STUDIO 0x007df380
 void ScriptContext::addStarterScript(int assetId)
 {
 	if (assetId == 0)
@@ -2005,7 +2005,7 @@ void ScriptContext::onChangedScriptEnabled(const Reflection::PropertyDescriptor&
 
 // mac: 0x189E1A (AddCoreScript scriptable, batch744:341-500): name log, 0 assetId throws (binary text verbatim), parent defaults to this, rbxassetid://%d create<CoreScript>, setName when non-empty, setParentInternal(parent), addScript{identity 2} when not parented at this, the closing CoreScripts log, and the created script returned.
 // STUB: PLAYER 0x0068a1b0
-// STUB: STUDIO 0x007ef910
+// FUNCTION: STUDIO 0x007ef910
 void ScriptContext::addCoreScript(int assetId, boost::shared_ptr<Instance> parent, std::string name)
 {
 	FASTLOGS(FLog::CoreScripts, "Adding core script name: %s", name);
@@ -2133,7 +2133,7 @@ static int panic(lua_State* L)	// iOS panic(lua_State*), the lua_atpanic handler
 
 // mac: 0x18DB92 (250B, batch324).
 // STUB: PLAYER 0x0067a9b0
-// STUB: STUDIO 0x007e28d0
+// FUNCTION: STUDIO 0x007e28d0
 int ScriptContext::printidentity(lua_State* L)
 {
 	if (lua_gettop(L) > 0)
@@ -2831,7 +2831,7 @@ void RuntimeScriptService::releaseScript(BaseScript* script)
 
 // mac: 0x1937F8 (887B, batch484): drain up to a snapshot size of the resume queue through resumeWithArgs, then run due waiters. Stops past the expiration time. DELTAs (loud): the drain cap is a snapshot size (the binary computes an equivalent bound from queue member diffs); the two telemetry samples (+620/+676) are skipped; now/limit for the waiter pass are sampled fresh (the binary reads them off a +188 time object).
 // STUB: PLAYER 0x0068a000
-// STUB: STUDIO 0x007ef760
+// FUNCTION: STUDIO 0x007ef760
 void ScriptContext::resumeWaitingScripts(RBX::Time expirationTime)
 {
 	FASTLOG(FLog::ScriptContext, "ScriptContext::resumeWaitingScripts start");
@@ -3163,7 +3163,7 @@ int ScriptContext::loadfile(lua_State* L)
 
 // mac: 0x18DC8C (520B, batch640): dofile -- cached-file fetch + luaL_loadfile. RobloxPlace gate; chunk errors go through lua_error (longjmp), otherwise lua_call(0, MULTRET) and the result-count delta is returned. Registration mac: 0x18C033 pushcclosure / 0x18C038 setfield "dofile" (batch637).
 // STUB: PLAYER 0x006826b0
-// STUB: STUDIO 0x007e8500
+// FUNCTION: STUDIO 0x007e8500
 int ScriptContext::dofile(lua_State* L)
 {
 	Security::Context::current().requirePermission((Security::Permissions)2);

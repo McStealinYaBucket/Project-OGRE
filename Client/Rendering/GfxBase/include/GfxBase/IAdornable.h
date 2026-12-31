@@ -115,7 +115,7 @@ namespace RBX {
 		// FUNCTION: STUDIO 0x007aa330 FOLDED
 		virtual void render3dSortedAdorn(RBX::Adorn* adorn) { (void)adorn; }
 		// STUB: PLAYER 0x008c8450
-		// STUB: STUDIO 0x006125f0
+		// FUNCTION: STUDIO 0x006125f0
 		virtual void render3dSelect(RBX::Adorn* adorn, SelectState selectState) { (void)adorn; (void)selectState; }
 
 		// STUB: PLAYER 0x00575d30

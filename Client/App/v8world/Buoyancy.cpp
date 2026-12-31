@@ -246,7 +246,7 @@ namespace RBX
 		return !prim->getWorld()->getContactManager()->getMegaClusterInstance()->getWaterCellInternal(pos).isEmpty();
 	}
 
-	// STUB: STUDIO 0x00a23db0
+	// FUNCTION: STUDIO 0x00a23db0
 	bool BuoyancyContact::worldPosUnderWater( Primitive* prim, const Vector3& pos )
 	{
 		Vector3int16 internalPos(worldToCell_floor(pos));
@@ -378,7 +378,7 @@ namespace RBX
 	//////////////////////////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////////////////////////////////////////////////////////////////
 	// STUB: PLAYER 0x0095fce0
-	// STUB: STUDIO 0x00a24090
+	// FUNCTION: STUDIO 0x00a24090
 	void BuoyancyBallContact::initializeCrossSections()
 	{
 		radius = floaterPrim->getSize().x / 2.0f;
@@ -387,14 +387,14 @@ namespace RBX
 		fullSurfaceArea = 4.0f * crossSectionArea;
 	}
 	// STUB: PLAYER 0x0095fd20
-	// STUB: STUDIO 0x00a240d0
+	// FUNCTION: STUDIO 0x00a240d0
 	void BuoyancyBallContact::getSurfaceAreaInDirection(const Vector3& relativeVelocity, float& crossArea, float& tangentArea)
 	{
 		crossArea = crossSectionArea;
 		tangentArea = 2.0f * crossSectionArea;
 	}
 	// STUB: PLAYER 0x00960d00
-	// STUB: STUDIO 0x00a25070
+	// FUNCTION: STUDIO 0x00a25070
 	Vector3 BuoyancyBallContact::getCrossSections(int, const Vector3&)
 	{
 		return Vector3(crossSectionArea, crossSectionArea, crossSectionArea) / 8.0f;
@@ -498,7 +498,7 @@ namespace RBX
 	//////////////////////////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////////////////////////////////////////////////////////////////
 	// STUB: PLAYER 0x009600e0
-	// STUB: STUDIO 0x00a24480
+	// FUNCTION: STUDIO 0x00a24480
 	void BuoyancyBoxContact::initializeCrossSections()
 	{
 		// Cross section and tangent surface area depend on the direction of relative water velocity: 
@@ -515,7 +515,7 @@ namespace RBX
 		fullSurfaceArea = crossSectionSurfaceAreas.sum() * 2.0f;
 	}
 	// STUB: PLAYER 0x00960d40
-	// STUB: STUDIO 0x00a250b0
+	// FUNCTION: STUDIO 0x00a250b0
 	Vector3 BuoyancyBoxContact::getCrossSections(int i, const Vector3& velocity)
 	{
 		const Extents extents = floaterPrim->getExtentsLocal();
@@ -580,7 +580,7 @@ namespace RBX
 	///////////////////////////////////////////////////////////////////////////////////////
 
 	// STUB: PLAYER 0x009602c0
-	// STUB: STUDIO 0x00a24660
+	// FUNCTION: STUDIO 0x00a24660
 	void BuoyancyCylinderContact::initializeCrossSections()
 	{
 		BuoyancyBoxContact::initializeCrossSections();
@@ -635,7 +635,7 @@ namespace RBX
 	///////////////////////////////////////////////////////////////////////////////////////
 
 	// STUB: PLAYER 0x00960390
-	// STUB: STUDIO 0x00a24730
+	// FUNCTION: STUDIO 0x00a24730
 	void BuoyancyWedgeContact::initializeCrossSections()
 	{
 		Vector3 boxSize = floaterPrim->getSize();
@@ -669,7 +669,7 @@ namespace RBX
 	///////////////////////////////////////////////////////////////////////////////////////
 
 	// STUB: PLAYER 0x00960450
-	// STUB: STUDIO 0x00a247f0
+	// FUNCTION: STUDIO 0x00a247f0
 	void BuoyancyCornerWedgeContact::initializeCrossSections()
 	{
 		Vector3 boxSize = floaterPrim->getSize();

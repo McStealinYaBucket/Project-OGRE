@@ -73,7 +73,7 @@ namespace RBX {
 namespace Reflection {
 
 // FUNCTION: PLAYER 0x006f5120
-// FUNCTION: STUDIO 0x00792030
+// STUB: STUDIO 0x00792030
 template<>
 EnumDesc<GameSettings::VideoQuality>::EnumDesc()
 	: EnumDescriptor("VideoQualitySettings", typeid(GameSettings::VideoQuality))
@@ -96,7 +96,7 @@ template<> EnumRegistrar<GameSettings::VideoQuality> EnumRegistrar<GameSettings:
 template<> TypeRegistrar<GameSettings::VideoQuality> TypeRegistrar<GameSettings::VideoQuality>::registrar(0);
 
 // FUNCTION: PLAYER 0x006f52c0
-// FUNCTION: STUDIO 0x007921d0
+// STUB: STUDIO 0x007921d0
 template<>
 EnumDesc<GameSettings::UploadSetting>::EnumDesc()
 	: EnumDescriptor("UploadSetting", typeid(GameSettings::UploadSetting))

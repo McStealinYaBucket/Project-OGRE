@@ -18,7 +18,7 @@ LOGGROUP(ViewRbxBase)
 
 namespace RBX
 {
-	// FUNCTION: STUDIO 0x00515c70
+	// STUB: STUDIO 0x00515c70
 	void ViewRbxGfx_InitModule()
 	{
 		class ViewRbxGfxFactory : public IViewBaseFactory

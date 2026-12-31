@@ -69,7 +69,7 @@ void GeometryService::getPartsTouchingExtentsWithIgnore(
 
 
 // STUB: PLAYER 0x00846ed0
-// STUB: STUDIO 0x0098f720
+// FUNCTION: STUDIO 0x0098f720
 void GeometryService::getPartsTouchingExtents(
 				const Extents& extents, 
 				const Primitive* ignore,

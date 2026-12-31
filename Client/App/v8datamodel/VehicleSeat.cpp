@@ -62,7 +62,7 @@ bool VehicleSeat::shouldRender2d() const
 }
 
 // STUB: PLAYER 0x008ca2c0
-// STUB: STUDIO 0x007a7160
+// FUNCTION: STUDIO 0x007a7160
 void VehicleSeat::render2d(Adorn* adorn)
 {
 	if(!enableHud) return;
@@ -207,7 +207,7 @@ void VehicleSeat::computeForce(bool throttling)
 }
 
 // STUB: PLAYER 0x008cb4d0
-// STUB: STUDIO 0x007a82a0
+// FUNCTION: STUDIO 0x007a82a0
 bool VehicleSeat::stepUi(double distributedGameTime)
 {
 	loadMotorsAndHinges();
@@ -233,7 +233,7 @@ int VehicleSeat::computeNumHinges()
 
 
 // STUB: PLAYER 0x008cb560
-// STUB: STUDIO 0x007a8330
+// FUNCTION: STUDIO 0x007a8330
 int VehicleSeat::getNumHinges() const
 {
 	VehicleSeat* meNotConst = const_cast<VehicleSeat*>(this);		// hack hack hack
@@ -354,7 +354,7 @@ int VehicleSeat::lookupFunction(int throttle, int steer, bool onRight, bool over
 }
 
 // STUB: PLAYER 0x008c9760
-// STUB: STUDIO 0x007a65e0
+// FUNCTION: STUDIO 0x007a65e0
 // Set primitive - already in the engine, this will turn it on/off for simulation
 // Basically pulls out of the engine if no throttle
 void VehicleSeat::setThrottle(int value)
@@ -366,7 +366,7 @@ void VehicleSeat::setThrottle(int value)
 }
 
 // STUB: PLAYER 0x008c97b0
-// STUB: STUDIO 0x007a6630
+// FUNCTION: STUDIO 0x007a6630
 void VehicleSeat::setSteer(int value)
 {
 	if (steer != value) {
@@ -376,7 +376,7 @@ void VehicleSeat::setSteer(int value)
 }
 
 // STUB: PLAYER 0x008c9800
-// STUB: STUDIO 0x007a6680
+// FUNCTION: STUDIO 0x007a6680
 void VehicleSeat::setEnableHud(bool value)
 {
 	if(enableHud != value){
@@ -386,7 +386,7 @@ void VehicleSeat::setEnableHud(bool value)
 }
 
 // STUB: PLAYER 0x008c9830
-// STUB: STUDIO 0x007a66b0
+// FUNCTION: STUDIO 0x007a66b0
 void VehicleSeat::setMaxSpeed(float value)
 {
 	if (maxSpeed != value) {
@@ -396,7 +396,7 @@ void VehicleSeat::setMaxSpeed(float value)
 }
 
 // STUB: PLAYER 0x008c9860
-// STUB: STUDIO 0x007a66e0
+// FUNCTION: STUDIO 0x007a66e0
 void VehicleSeat::setTurnSpeed(float value)
 {
 	if (turnSpeed != value) {
@@ -406,7 +406,7 @@ void VehicleSeat::setTurnSpeed(float value)
 }
 
 // STUB: PLAYER 0x008c9890
-// STUB: STUDIO 0x007a6710
+// FUNCTION: STUDIO 0x007a6710
 void VehicleSeat::setTorque(float value)
 {
 	if (torque != value) {
@@ -458,7 +458,7 @@ void VehicleSeat::setOccupant(Humanoid* value)
 // Ours only (not in the 2016 file)
 namespace RBX {
 // STUB: PLAYER 0x008c98c0
-// STUB: STUDIO 0x007a6940
+// FUNCTION: STUDIO 0x007a6940
 const bool& VehicleSeat::getDisabled() const
 {
 	return Super::getDisabled();

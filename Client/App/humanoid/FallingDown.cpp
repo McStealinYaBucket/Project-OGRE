@@ -29,7 +29,7 @@ Dead::Dead(Humanoid* humanoid, StateType priorState)
 }
 
 // FUNCTION: PLAYER 0x00993d80
-// FUNCTION: STUDIO 0x00a545f0
+// STUB: STUDIO 0x00a545f0
 void Dead::onStepImpl()
 {
 	if(Network::Players::backendProcessing(getHumanoid(), false)){

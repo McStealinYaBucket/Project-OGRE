@@ -2806,7 +2806,7 @@ workspace->setAndLockParent(this);
 	/* mac: 0x2D038C — Lua-armed shutdown runs a workspace verb: ShutdownClientAndSave
 	   when saving, else ShutdownClient. doIt direct with NULL (like close()). */
 	// STUB: PLAYER 0x00641c90
-	// STUB: STUDIO 0x0075f480
+	// FUNCTION: STUDIO 0x0075f480
 	void DataModel::completeShutdown(bool saveLocal)
 	{
 		if (shutdownRequestedCount <= 0)

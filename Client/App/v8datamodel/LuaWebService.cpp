@@ -16,7 +16,7 @@ namespace RBX {
 	const char* const sLuaWebService = "LuaWebService";
 
 	// STUB: PLAYER 0x007a8750
-	// STUB: STUDIO 0x008c4be0
+	// FUNCTION: STUDIO 0x008c4be0
 	LuaWebService::CachedLuaWebServiceInfo::CachedLuaWebServiceInfo(boost::shared_ptr<const std::string> response, boost::shared_ptr<const std::string> filename)
 	{
 		boost::scoped_ptr<std::istringstream> stream(new std::istringstream(*response));
@@ -43,7 +43,7 @@ namespace RBX {
 	}
 
 	// STUB: PLAYER 0x007ae0a0
-	// STUB: STUDIO 0x008ca130
+	// FUNCTION: STUDIO 0x008ca130
 	void LuaWebService::RawCallback(boost::weak_ptr<LuaWebService> weakSelf, AsyncHttpQueue::RequestResult result, std::string url,
 		boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
 	{
@@ -74,7 +74,7 @@ namespace RBX {
 	}
 
 	// STUB: PLAYER 0x007af0d0
-	// STUB: STUDIO 0x008cb160
+	// FUNCTION: STUDIO 0x008cb160
 	bool LuaWebService::tryDispatchRequest_unk0x008cb160(const std::string& url,
 		boost::function<void(shared_ptr<const Reflection::ValueArray>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 	{
@@ -106,7 +106,7 @@ namespace RBX {
 		rawContentCache.reset(new AsyncHttpCache<CachedRawLuaWebServiceInfo, true>(this, &LuaWebService::findLocalFile, 2, 500));
 	}
 
-	// STUB: STUDIO 0x008cb340
+	// FUNCTION: STUDIO 0x008cb340
 	void LuaWebService::Callback_unk0x008cb340(boost::weak_ptr<LuaWebService> weakSelf, AsyncHttpQueue::RequestResult result, std::string url,
 		boost::function<void(shared_ptr<const Reflection::ValueArray>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 	{

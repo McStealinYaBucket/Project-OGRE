@@ -108,7 +108,7 @@ void CellMeshContact::updateClosestFeatures()
 }
 
 // STUB: PLAYER 0x009a3bb0
-// STUB: STUDIO 0x00a5b7c0
+// FUNCTION: STUDIO 0x00a5b7c0
 float CellMeshContact::worstFeatureOverlap()
 {
 	float answer = -FLT_MAX;

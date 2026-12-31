@@ -137,7 +137,7 @@ namespace Ogre
 		queueFullInvalidateMegaCluster(gfxPart);
 	}
 
-	// STUB: STUDIO 0x005436d0
+	// FUNCTION: STUDIO 0x005436d0
 	void RbxSceneUpdater::terrainCellChanged(const RBX::Voxel::CellChangeInfo& info)
 	{
 		// The centre of the 4 stud cell; terrain cells start 1024 cells-of-one-stud below the origin in x and z.

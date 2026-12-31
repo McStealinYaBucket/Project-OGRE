@@ -98,7 +98,7 @@ namespace RBX {
 	}
 
 	// STUB: PLAYER 0x009c9230
-	// STUB: STUDIO 0x006c55d0
+	// FUNCTION: STUDIO 0x006c55d0
 	void GfxBinding::unbind()
 	{
 		if (partInstance)
@@ -111,7 +111,7 @@ namespace RBX {
 	}
 
 	// STUB: PLAYER 0x009c9200
-	// STUB: STUDIO 0x006c55a0
+	// FUNCTION: STUDIO 0x006c55a0
 	void GfxBinding::zombify()
 	{
 		unbind();
@@ -119,7 +119,7 @@ namespace RBX {
 	}
 
 	// STUB: PLAYER 0x009c92f0
-	// STUB: STUDIO 0x006c5690
+	// FUNCTION: STUDIO 0x006c5690
 	bool GfxBinding::isBound()
 	{
 		return !connections.empty();
@@ -274,7 +274,7 @@ namespace RBX {
 	}
 
 	// STUB: PLAYER 0x009c9c90
-	// STUB: STUDIO 0x006c6030
+	// FUNCTION: STUDIO 0x006c6030
 	void GfxBinding::onCombinedSignal(Instance::CombinedSignalType type, const Instance::ICombinedSignalData* data)
 	{
 		switch (type)
@@ -300,7 +300,7 @@ namespace RBX {
 		}
 	}
 
-	// STUB: STUDIO 0x006c60d0
+	// FUNCTION: STUDIO 0x006c60d0
 	void GfxBinding::onOutfitChanged()
 	{
 		invalidateEntity();
@@ -324,7 +324,7 @@ namespace RBX {
 	}
 
 	// STUB: PLAYER 0x009c9e20
-	// STUB: STUDIO 0x006c61c0
+	// FUNCTION: STUDIO 0x006c61c0
 	void GfxAttachment::unbind()
 	{
 		for (unsigned int i = 0; i < connections.size(); ++i)

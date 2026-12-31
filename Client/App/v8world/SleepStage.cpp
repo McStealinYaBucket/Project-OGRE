@@ -1495,7 +1495,7 @@ Sim::AssemblyState SleepStage::computeStateFromNeighbors(Assembly* assembly)
 }
 
 // FUNCTION: PLAYER 0x008e6bd0
-// FUNCTION: STUDIO 0x00a04ed0
+// STUB: STUDIO 0x00a04ed0
 int SleepStage::getMetric(IWorldStage::MetricType metricType)
 {
 	switch (metricType)

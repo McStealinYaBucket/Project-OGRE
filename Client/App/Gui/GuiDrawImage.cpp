@@ -121,7 +121,7 @@ namespace RBX {
 		}
 	}
 
-	// STUB: STUDIO 0x009c7da0
+	// FUNCTION: STUDIO 0x009c7da0
 	void GuiDrawImage::render2d(Adorn* adorn, bool enabled, const Rect& rect, const Rect& clipRect,
 		const G3D::Vector2& texul, const G3D::Vector2& texbr, int state, bool isSelected)
 	{
@@ -152,7 +152,7 @@ namespace RBX {
 		}
 	}
 
-	// STUB: STUDIO 0x009c7fb0
+	// FUNCTION: STUDIO 0x009c7fb0
 	void GuiDrawImage::render2d(Adorn* adorn, bool enabled, const Rect& rect, const G3D::Vector2& texul,
 		const G3D::Vector2& texbr, int state, bool isSelected)
 	{
@@ -194,7 +194,7 @@ namespace RBX {
 
 	// mac: 0x5D0CFE (batch339: "Textures/"+name+".png" -> fromAssets -> setImage).
 	// STUB: PLAYER 0x008b74d0
-	// STUB: STUDIO 0x009c8870
+	// FUNCTION: STUDIO 0x009c8870
 	bool GuiDrawImage::setImageFromName(Adorn* adorn, const std::string& name, unsigned int unknown)
 	{
 		std::string path = "Textures/" + name + ".png";

@@ -25,7 +25,7 @@ NetworkFilter::~NetworkFilter()
 
 namespace Reflection {
 
-// STUB: STUDIO 0x0065d870
+// FUNCTION: STUDIO 0x0065d870
 template<>
 EnumDesc<Network::FilterResult>::EnumDesc()
 	: EnumDescriptor("FilterResult", typeid(Network::FilterResult))

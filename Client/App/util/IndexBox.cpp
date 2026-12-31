@@ -37,7 +37,7 @@ Vector3 IndexBox::getCenter() const {
 }
 
 // FUNCTION: PLAYER 0x0074f130
-// FUNCTION: STUDIO 0x0088f200
+// STUB: STUDIO 0x0088f200
 void IndexBox::getFaceCorners(int f, Vector3& v0, Vector3& v1, Vector3& v2, Vector3& v3) const 
 {
     v0 = corner[ INDEXBOX_FACE_TO_VERTEX[f][0] ];

@@ -98,7 +98,7 @@ namespace RBX
 		mCluster->dirty = true;
 	}
 
-	// STUB: STUDIO 0x00533470
+	// FUNCTION: STUDIO 0x00533470
 	ClusterStats& FastCluster::getStats()
 	{
 		RenderStats* stats = *reinterpret_cast<RenderStats**>(*reinterpret_cast<char**>(sceneManager + 0x4740) + 0x90);
@@ -153,7 +153,7 @@ namespace RBX
 			invalidateEntity();
 	}
 
-	// STUB: STUDIO 0x00533580
+	// FUNCTION: STUDIO 0x00533580
 	unsigned int FastCluster::getPartCount()
 	{
 		return parts.size();
@@ -239,7 +239,7 @@ namespace RBX
 		parts.clear();
 	}
 
-	// STUB: STUDIO 0x008bb9d0
+	// FUNCTION: STUDIO 0x008bb9d0
 	SceneUpdater* VisualEngine2013::getSceneUpdater()
 	{
 		return *reinterpret_cast<SceneUpdater**>(reinterpret_cast<char*>(this) + 0x60);
@@ -260,7 +260,7 @@ namespace RBX
 		return primitive[0x115] || !*(reinterpret_cast<const char*>(part) + 0x70);
 	}
 
-	// STUB: STUDIO 0x005439b0
+	// FUNCTION: STUDIO 0x005439b0
 	std::size_t hash_value(const SpatialGridIndex& index)
 	{
 		std::size_t seed = 0;

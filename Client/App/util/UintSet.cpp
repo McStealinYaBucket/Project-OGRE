@@ -12,7 +12,7 @@
 namespace RBX {
 
 // STUB: PLAYER 0x00821c90
-// STUB: STUDIO 0x00915cd0
+// FUNCTION: STUDIO 0x00915cd0
 unsigned int UintSet::size() const
 {
 	return internalSize;

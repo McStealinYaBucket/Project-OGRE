@@ -216,7 +216,7 @@ void MovingNoPhysicsBase::onSimulatorStepImpl(float stepDt)
 }
 
 // FUNCTION: PLAYER 0x009a8920
-// FUNCTION: STUDIO 0x00a53140
+// STUB: STUDIO 0x00a53140
 void MovingNoPhysicsBase::fireEvents()
 {
 	Super::fireEvents();

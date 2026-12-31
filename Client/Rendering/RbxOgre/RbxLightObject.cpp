@@ -122,7 +122,7 @@ namespace RBX
 		}
 	}
 
-	// STUB: STUDIO 0x005b33d0
+	// FUNCTION: STUDIO 0x005b33d0
 	void LightObject::unbind()
 	{
 		GfxBinding::unbind();
@@ -130,7 +130,7 @@ namespace RBX
 		mLight.reset();
 	}
 
-	// STUB: STUDIO 0x005b3e10
+	// FUNCTION: STUDIO 0x005b3e10
 	void LightObject::onCombinedSignal(Instance::CombinedSignalType type, const Instance::ICombinedSignalData* data)
 	{
 		switch (type)
@@ -166,7 +166,7 @@ namespace RBX
 		}
 	}
 
-	// STUB: STUDIO 0x005b3ae0
+	// FUNCTION: STUDIO 0x005b3ae0
 	void LightObject::onAncestorChangedEx()
 	{
 		boost::shared_ptr<Light> light = mLight;

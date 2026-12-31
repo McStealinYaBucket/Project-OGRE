@@ -337,7 +337,7 @@ namespace Network {
 
 	// Bound by onChildAdded to Player::killPlayerSignal. No null tests past the player (2013 has none).
 	// FUNCTION: PLAYER 0x0056efe0
-	// FUNCTION: STUDIO 0x005d50e0
+	// STUB: STUDIO 0x005d50e0
 	void Players::killPlayer(int userId)
 	{
 		if (Player* player = Instance::fastDynamicCast<Player>(getPlayerByID(userId).get()))
@@ -869,7 +869,7 @@ Player* Players::getPlayerFromCharacter(Instance* character)
 #include "Network/NetworkOwner.h"
 #include "V8DataModel/NetworkSettings.h"
 namespace RBX { namespace Network {
-// STUB: STUDIO 0x005c6d00
+// FUNCTION: STUDIO 0x005c6d00
 bool Players::getDistributedPhysicsEnabled()
 {
 	return NetworkSettings::singleton().distributedPhysicsEnabled;

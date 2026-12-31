@@ -24,7 +24,7 @@ namespace RBX
 		return Vector3int32(toCell(point.x) >> 5, toCell(point.y) >> 4, toCell(point.z) >> 5);
 	}
 
-	// STUB: STUDIO 0x00559a40
+	// FUNCTION: STUDIO 0x00559a40
 	void LightGrid::invalidateAll(unsigned int status)
 	{
 		for (unsigned int i = 0; i < mChunks.size(); ++i)

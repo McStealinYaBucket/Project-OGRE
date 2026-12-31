@@ -151,7 +151,7 @@ static Reflection::RemoteEventDesc<InsertService, void (std::string, std::string
 	}
 
 	// STUB: PLAYER 0x007d7650
-	// STUB: STUDIO 0x00873100
+	// FUNCTION: STUDIO 0x00873100
 	void InsertService::backendInsertReady(std::string key, shared_ptr<Instance> container)
 	{
 		try
@@ -167,7 +167,7 @@ static Reflection::RemoteEventDesc<InsertService, void (std::string, std::string
 	}
 
 	// STUB: PLAYER 0x007d7780
-	// STUB: STUDIO 0x00873230
+	// FUNCTION: STUDIO 0x00873230
 	void InsertService::backendInsertReadyHelper(boost::weak_ptr<InsertService> weakSelf, std::string key, shared_ptr<Instance> container)
 	{
 		if (shared_ptr<InsertService> self = weakSelf.lock())
@@ -182,7 +182,7 @@ static Reflection::RemoteEventDesc<InsertService, void (std::string, std::string
 	}
 
 	// STUB: PLAYER 0x007de070
-	// STUB: STUDIO 0x00879ca0
+	// FUNCTION: STUDIO 0x00879ca0
 	void InsertService::backendInsertAssetVersionRequested(std::string key, int assetVersionId, int userId)
 	{
 		if (assetVersionUrl.size() == 0)
@@ -195,7 +195,7 @@ static Reflection::RemoteEventDesc<InsertService, void (std::string, std::string
 	}
 
 	// STUB: PLAYER 0x007de1c0
-	// STUB: STUDIO 0x00879df0
+	// FUNCTION: STUDIO 0x00879df0
 	void InsertService::backendInsertAssetRequested(std::string key, int assetId, int userId)
 	{
 		if (assetUrl.size() == 0)
@@ -210,7 +210,7 @@ static Reflection::RemoteEventDesc<InsertService, void (std::string, std::string
 	// Only the backend (server) listens for insert requests. Instance::onServiceProvider is empty
 	// and inline, so Super adds no call.
 	// FUNCTION: PLAYER 0x007de310
-	// FUNCTION: STUDIO 0x00879f40
+	// STUB: STUDIO 0x00879f40
 	void InsertService::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
 	{
 		if (oldProvider && Network::Players::backendProcessing(oldProvider))

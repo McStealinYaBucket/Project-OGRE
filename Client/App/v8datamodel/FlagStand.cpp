@@ -47,10 +47,10 @@ FlagStand::FlagStand() :
 }
 
 // STUB: PLAYER 0x0091efb0
-// STUB: STUDIO 0x00946820
+// FUNCTION: STUDIO 0x00946820
 BrickColor FlagStand::getTeamColor() const { return teamColor; }
 // STUB: PLAYER 0x0091efc0
-// STUB: STUDIO 0x00946830
+// FUNCTION: STUDIO 0x00946830
 void FlagStand::setTeamColor(BrickColor color) {
 	this->teamColor = color;
 	raisePropertyChanged(prop_Color);
@@ -143,7 +143,7 @@ void FlagStand::affixFlag(Flag *flag)
 	STUB(0x7d000012);
 }
 // STUB: PLAYER 0x0091f730
-// STUB: STUDIO 0x00947080
+// FUNCTION: STUDIO 0x00947080
 Flag *FlagStand::getJoinedFlag()
 {
 	RBXASSERT(Network::Players::backendProcessing(this));

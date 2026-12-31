@@ -45,13 +45,13 @@ public:
 	}
 private:
 	// STUB: PLAYER 0x005df150
-	// STUB: STUDIO 0x00676d30
+	// FUNCTION: STUDIO 0x00676d30
 	Time::Interval sleepTime(const Stats& stats)
 	{
 		return computeStandardSleepTime(stats, physicsSendRate);
 	}
 	// STUB: PLAYER 0x005df180
-	// STUB: STUDIO 0x00676d60
+	// FUNCTION: STUDIO 0x00676d60
 	virtual Error error(const Stats& stats)
 	{
 		if (canSendPacket(replicator, packetPriority))
@@ -60,7 +60,7 @@ private:
 		return result;
 	}
 	// STUB: PLAYER 0x005df430
-	// STUB: STUDIO 0x00677080
+	// FUNCTION: STUDIO 0x00677080
 	virtual TaskScheduler::StepResult stepDataModelJob(const Stats&)
 	{
 		if (shared_ptr<PhysicsSender> safePhysicsSender = physicsSender.lock())
@@ -105,7 +105,7 @@ private:
 		return computeStandardSleepTime(stats, sendRate);
 	}
 	// STUB: PLAYER 0x005df200
-	// STUB: STUDIO 0x00676e70
+	// FUNCTION: STUDIO 0x00676e70
 	virtual Error error(const Stats& stats)
 	{
 		if (canSendPacket(replicator, packetPriority))
@@ -116,7 +116,7 @@ private:
 		return result;
 	}
 	// STUB: PLAYER 0x005df320
-	// STUB: STUDIO 0x00676f90
+	// FUNCTION: STUDIO 0x00676f90
 	virtual TaskScheduler::StepResult stepDataModelJob(const Stats&)
 	{
 		if (shared_ptr<PhysicsSender> safePhysicsSender = physicsSender.lock())

@@ -50,7 +50,7 @@ void ViewBase::RegisterFactory(CRenderSettings::GraphicsMode mode, IViewBaseFact
 		*ppfactory = factory;
 }
 
-// FUNCTION: STUDIO 0x006c3f20
+// STUB: STUDIO 0x006c3f20
 static IViewBaseFactory** getFactory(CRenderSettings::GraphicsMode mode)
 {
 	if ((unsigned int)mode < 5)

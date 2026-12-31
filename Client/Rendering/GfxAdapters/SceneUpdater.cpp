@@ -417,7 +417,7 @@ void SceneUpdater::queueFastClusterCheck(GfxPart* part, bool isFW)
 		mFastClusterChecks.insert(part);
 }
 
-// STUB: STUDIO 0x006a4620
+// FUNCTION: STUDIO 0x006a4620
 void SceneUpdater::queueInvalidateAttachement(GfxAttachment* attachement)
 {
 	FASTLOG2(FLog::GfxClustersFull, "Frame %u: Queue attachment: %p", mFrameNumber, attachement);
@@ -607,7 +607,7 @@ void SceneUpdater::notifyDestroyed(GfxPart* part)
 	mInvalidatedFastClusters.erase(part);
 }
 
-// STUB: STUDIO 0x006a46c0
+// FUNCTION: STUDIO 0x006a46c0
 void SceneUpdater::notifyAwake(GfxAttachment* attachement)
 {
 	RBX::mutex::scoped_lock lock(mMutex);

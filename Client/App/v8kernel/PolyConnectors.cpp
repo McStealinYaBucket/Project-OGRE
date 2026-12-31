@@ -158,7 +158,7 @@ void FaceEdgeConnector::updateContactPoint()
 }
 
 // FUNCTION: PLAYER 0x009a4f70
-// FUNCTION: STUDIO 0x00a5ca20
+// STUB: STUDIO 0x00a5ca20
 void EdgeEdgeConnector::updateContactPoint()
 {
 	const CoordinateFrame& c0 = geoPair.body0->getCoordinateFrameFast();

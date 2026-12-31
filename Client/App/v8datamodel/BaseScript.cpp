@@ -58,7 +58,7 @@ namespace RBX {
 
 	// mac: 0x1827A2 (batch740:443-475)
 	// STUB: PLAYER 0x0066e450
-	// STUB: STUDIO 0x0077f1b0
+	// FUNCTION: STUDIO 0x0077f1b0
 	RuntimeScriptService* BaseScript::computeNewWorkspace()
 	{
 		if (disabled)
@@ -134,7 +134,7 @@ namespace RBX {
 
 	// mac: 0x18287E (batch740:478-504 / batch768:109-137)
 	// STUB: PLAYER 0x0066d480
-	// STUB: STUDIO 0x0077e230
+	// FUNCTION: STUDIO 0x0077e230
 	void BaseScript::preloadCode()
 	{
 		for (Instance* ancestor = getParent(); ancestor != NULL; ancestor = ancestor->getParent())

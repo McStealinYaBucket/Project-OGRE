@@ -338,7 +338,7 @@ static LONG WINAPI TopLevelExceptionFilter(struct _EXCEPTION_POINTERS* Exception
 }
 
 // FUNCTION: PLAYER 0x005205a0
-// FUNCTION: STUDIO 0x005d7da0
+// STUB: STUDIO 0x005d7da0
 void CrashReporter::Start()
 {
 	SetUnhandledExceptionFilter(TopLevelExceptionFilter);

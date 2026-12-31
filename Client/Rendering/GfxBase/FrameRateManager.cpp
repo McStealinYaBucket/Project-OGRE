@@ -20,7 +20,7 @@ namespace RBX
 		const Level* levels;				// 0x108
 	};
 
-	// STUB: STUDIO 0x006c3b20
+	// FUNCTION: STUDIO 0x006c3b20
 	float FrameRateManager2013::getDetailDistance_unk0x006c3b20()
 	{
 		const float distance = levels[level].detailDistance;

@@ -61,7 +61,7 @@ void OSProfilerMarkerInfo::reset()
 }
 
 // STUB: PLAYER 0x0072f680
-// STUB: STUDIO 0x0087afa0
+// FUNCTION: STUDIO 0x0087afa0
 OSProfilerRenderPerform* OnScreenProfiler::findRenderPerform_unk0x0087afa0(unsigned long long frameId)
 {
 	if (m_unk0x8 < _RBX_OSPROFILER_RENDER_PERFORM_CACHE_SIZE)
@@ -121,7 +121,7 @@ void OnScreenProfiler::getFrameJobTotals_unk0x0087b170(long frameIdx, long& call
 }
 
 // STUB: PLAYER 0x0072f8a0
-// STUB: STUDIO 0x0087b1c0
+// FUNCTION: STUDIO 0x0087b1c0
 float OSProfilerJobFrameInfo::getTotalDuration() const
 {
 	float total = 0.0f;
@@ -151,7 +151,7 @@ void OSProfilerFrameInfo::updateMaxTimes_unk0x0087b280()
 }
 
 // STUB: PLAYER 0x0072fa80
-// STUB: STUDIO 0x0087b3a0
+// FUNCTION: STUDIO 0x0087b3a0
 long OSProfilerFrameInfo::getTotalRunout_unk0x0087b3a0() const
 {
 	long total = 0;

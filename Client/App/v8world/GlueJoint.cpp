@@ -127,14 +127,14 @@ namespace RBX {
 namespace RBX {
 //- GlueJoint::GlueJoint() - { - STUB(0x7d0001fd); - } - bool GlueJoint::compatibleSurfaces( - Primitive* p0, - Primitive* p1, - NormalId nId0, - NormalId nId1) - { - STUB(0x7d0000a2); - } - float GlueJoint::getMaxForce() - { - STUB(0x7d0000a1); - } - void GlueJoint::putInKernel(Kernel* _kernel) - { - STUB(0x7d0000a0); - } - void GlueJoint::removeFromKernel() - { - STUB(0x7d00009f); - } - bool GlueJoint::isBroken() const - { - STUB(0x7d00009e); - }
 // STUB: PLAYER 0x009769e0
-// STUB: STUDIO 0x009c2320
+// FUNCTION: STUDIO 0x009c2320
 void ManualGlueJoint::putInKernel(Kernel* kernel)
 {
 	computeIntersectingSurfacePoints();
 	Super::putInKernel(kernel);
 }
 // FUNCTION: PLAYER 0x009761a0
-// FUNCTION: STUDIO 0x009c1ae0
+// STUB: STUDIO 0x009c1ae0
 void ManualGlueJoint::computeIntersectingSurfacePoints(void)
 {
 	const Primitive* p0 = getPrimitive(0);

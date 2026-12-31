@@ -355,7 +355,7 @@ namespace RBX {
 	}
 
 	// FUNCTION: PLAYER 0x00745dd0
-	// FUNCTION: STUDIO 0x00886bf0
+	// STUB: STUDIO 0x00886bf0
 	void World::ticklePrimitive(Primitive* p, bool recursive)
 	{
 		if (p) {
@@ -409,7 +409,7 @@ namespace RBX {
 
 
 	// FUNCTION: PLAYER 0x00745820
-	// FUNCTION: STUDIO 0x00886660
+	// STUB: STUDIO 0x00886660
 	void World::onPrimitiveContactParametersChanged(Primitive* p)
 	{
 		RBXASSERT(p->getWorld());
@@ -668,7 +668,7 @@ namespace RBX {
 	void AppendFallen(Primitive* p, G3D::Array<Primitive*>* fallen) { fallen->append(p); }
 
 	// FUNCTION: PLAYER 0x00747ca0
-	// FUNCTION: STUDIO 0x008885f0
+	// STUB: STUDIO 0x008885f0
 	void World::computeFallen(G3D::Array<Primitive*>& fallen) const
 	{
 
@@ -737,7 +737,7 @@ namespace RBX {
 			joint->notifyMoved();
 	}
 	// FUNCTION: PLAYER 0x00747e40
-	// FUNCTION: STUDIO 0x00888790
+	// STUB: STUDIO 0x00888790
 	void World::removeFromBreakable(Joint* joint)
 	{
 		if (joint->isBreakable())
@@ -1130,7 +1130,7 @@ namespace RBX {
 		return ts->isAssembled();
 	}
 
-	// STUB: STUDIO 0x00886b40
+	// FUNCTION: STUDIO 0x00886b40
 	SpatialFilter* World::getSpatialFilter()
 	{
 		return static_cast<SpatialFilter*>(const_cast<IStage*>(cleanStage->findStage(IStage::SPATIAL_FILTER)));

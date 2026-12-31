@@ -85,7 +85,7 @@ bool ScriptInformationProvider::findLocalFile(const std::string& url, std::strin
 }
 
 // STUB: PLAYER 0x007dd1d0
-// STUB: STUDIO 0x008a3be0
+// FUNCTION: STUDIO 0x008a3be0
 ScriptInformationProvider::CachedScriptInfo::CachedScriptInfo(boost::shared_ptr<const std::string> response, boost::shared_ptr<const std::string> filename)
 {
 #line 99

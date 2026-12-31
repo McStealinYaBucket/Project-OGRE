@@ -79,7 +79,7 @@ void ExtrudedPartInstance::setVisualTrussStyle(VisualTrussStyle _style)
 	}
 }
 // STUB: PLAYER 0x00742fd0
-// STUB: STUDIO 0x00885c60
+// FUNCTION: STUDIO 0x00885c60
 void ExtrudedPartInstance::setPartSizeXml(const Vector3& rbxSize)
 {
 	if(countMinExtrudedDistance(rbxSize) >= 2 && largestComponent(rbxSize) <= MaxExtrudedDimensionSize){
@@ -115,7 +115,7 @@ int ExtrudedPartInstance::getResizeIncrement() const
 	return MinExtrudedDimensionSize;
 }
 // STUB: PLAYER 0x00742d20
-// STUB: STUDIO 0x008859c0
+// FUNCTION: STUDIO 0x008859c0
 Faces ExtrudedPartInstance::getResizeHandleMask() const
 {
 	const Vector3& size = getConstPartPrimitive()->getSize();

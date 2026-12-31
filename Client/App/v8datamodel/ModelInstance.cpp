@@ -307,7 +307,7 @@ void ModelInstance::setFrontAndTop(const Vector3& front)
 
 
 // STUB: PLAYER 0x006d2580
-// STUB: STUDIO 0x00817be0
+// FUNCTION: STUDIO 0x00817be0
 CoordinateFrame ModelInstance::getLocation()
 {
 	getPrimaryPart();		// updates

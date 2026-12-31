@@ -33,7 +33,7 @@ namespace RBX {
 
 	// D2 (batch241).
 	// FUNCTION: PLAYER 0x007b1cd0
-	// FUNCTION: STUDIO 0x008cdd60
+	// STUB: STUDIO 0x008cdd60
 	Assembly::~Assembly()
 	{
 		RBXASSERT(history == NULL);
@@ -47,7 +47,7 @@ namespace RBX {
 
 
 	// FUNCTION: PLAYER 0x007b15b0
-	// FUNCTION: STUDIO 0x008cd640
+	// STUB: STUDIO 0x008cd640
 	void Assembly::reset(Sim::AssemblyState newState)
 	{
 		RBXASSERT(state != newState);
@@ -91,14 +91,14 @@ namespace RBX {
 
 	// mac: 0x554ABE (128B, batch259).
 	// FUNCTION: PLAYER 0x007b1390
-	// FUNCTION: STUDIO 0x008cd420
+	// STUB: STUDIO 0x008cd420
 	Sim::AssemblyState Assembly::getAssemblyState() const
 	{
 		RBXASSERT((state == Sim::ANCHORED) || (getCurrentStage()->getStageType() >= IStage::HUMANOID_STAGE));
 		return state;
 	}
 	// FUNCTION: PLAYER 0x007b18e0
-	// FUNCTION: STUDIO 0x008cd970
+	// STUB: STUDIO 0x008cd970
 	Primitive* Assembly::getAssemblyPrimitive()
 	{
 		Primitive* answer = getTypedLower<Clump>()->getTypedLower<Primitive>();
@@ -106,7 +106,7 @@ namespace RBX {
 		return answer;
 	}
 	// FUNCTION: PLAYER 0x007b1940
-	// FUNCTION: STUDIO 0x008cd9d0
+	// STUB: STUDIO 0x008cd9d0
 	const Primitive* Assembly::getConstAssemblyPrimitive() const {
 		const Primitive* answer = getConstTypedLower<Clump>()->getConstTypedLower<Primitive>();
 		RBXASSERT(answer);
@@ -258,7 +258,7 @@ namespace RBX {
 		return answer;
 	}
 	// FUNCTION: PLAYER 0x007b14c0
-	// FUNCTION: STUDIO 0x008cd550
+	// STUB: STUDIO 0x008cd550
 	Assembly* Assembly::otherAssembly(Edge* e) {
 		Assembly* a0 = e->getPrim0()->getAssembly();
 		Assembly* a1 = e->getPrim1()->getAssembly();
@@ -343,7 +343,7 @@ bool Assembly::sampleAndNotMoving()
 	return history->sampleAndNotMoving(this);
 }
 
-// STUB: STUDIO 0x008cd410
+// FUNCTION: STUDIO 0x008cd410
 bool Assembly::preventNeighborSleep()
 {
 	return history->preventNeighborSleep();

@@ -106,7 +106,7 @@ __declspec(noinline) static void writeCategory_unk0x007c8670(const std::string& 
 }
 
 // STUB: PLAYER 0x0073bd60
-// STUB: STUDIO 0x007c4340
+// FUNCTION: STUDIO 0x007c4340
 static void reportResult(std::string* response, std::exception* exception)
 {
 	if (exception)
@@ -163,7 +163,7 @@ bool StatsService::checkLastReport(const std::string& name)
 }
 
 // STUB: PLAYER 0x0073e2b0
-// STUB: STUDIO 0x007c6280
+// FUNCTION: STUDIO 0x007c6280
 void StatsService::postReportWithUrl(const std::string& url, boost::shared_ptr<std::stringstream> data)
 {
 	Http http(url);
@@ -185,7 +185,7 @@ std::string StatsService::getReportUrl() const
 }
 
 // STUB: PLAYER 0x00740930
-// STUB: STUDIO 0x007c8870
+// FUNCTION: STUDIO 0x007c8870
 void StatsService::postReport(boost::shared_ptr<std::stringstream> data)
 {
 	postReportWithUrl(getReportUrl(), data);

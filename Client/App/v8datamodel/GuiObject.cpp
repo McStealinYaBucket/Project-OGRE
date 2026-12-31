@@ -1208,7 +1208,7 @@ Vector2 GuiObject::render2dTextImpl(Adorn* adorn, const Rect2D& rect, const std:
 		TextService::ToTextYAlign(yalign), textWrap ? rect.wh() : Vector2::zero(), clippingRect);
 }
 
-// STUB: STUDIO 0x008e54d0
+// FUNCTION: STUDIO 0x008e54d0
 Vector2 GuiObject::render2dTextImpl(Adorn* adorn, const Color4& backgroundColor, const std::string& text, TextService::Font font,
 	TextService::FontSize fontSize, const Color4& textColor, const Color4& textStrokeColor, bool textWrap, bool textScale,
 	TextService::XAlignment xalign, TextService::YAlignment yalign)

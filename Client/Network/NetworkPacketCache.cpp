@@ -59,7 +59,7 @@ void PhysicsPacketCache::remove(const Assembly* key)
 
 
 // FUNCTION: PLAYER 0x005d5c80
-// FUNCTION: STUDIO 0x00667150
+// STUB: STUDIO 0x00667150
 void PhysicsPacketCache::removeChildAssembly(const Assembly* assembly)
 {
 	RBXASSERT(assembly);
@@ -170,7 +170,7 @@ bool PhysicsPacketCache::update(const Assembly* key, RakNet::BitStream& bitStrea
 
 
 // STUB: PLAYER 0x005d7a50
-// STUB: STUDIO 0x00668f20
+// FUNCTION: STUDIO 0x00668f20
 void PhysicsPacketCache::onAddingAssembly(shared_ptr<Instance> assembly)
 {
 	shared_ptr<PartInstance> part = Instance::fastSharedDynamicCast<PartInstance>(assembly);
@@ -180,7 +180,7 @@ void PhysicsPacketCache::onAddingAssembly(shared_ptr<Instance> assembly)
 
 
 // STUB: PLAYER 0x005d7b70
-// STUB: STUDIO 0x00669040
+// FUNCTION: STUDIO 0x00669040
 void PhysicsPacketCache::onRemovedAssembly(shared_ptr<Instance> assembly)
 {
 	shared_ptr<PartInstance> part = Instance::fastSharedDynamicCast<PartInstance>(assembly);

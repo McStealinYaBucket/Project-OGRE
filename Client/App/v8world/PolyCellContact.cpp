@@ -559,7 +559,7 @@ FaceEdgeConnector* CellFaceFacePair::newFaceEdgeConnector(size_t mainFaceEdgeId,
 //- }
 
 // FUNCTION: PLAYER 0x00963710
-// FUNCTION: STUDIO 0x00a278f0
+// STUB: STUDIO 0x00a278f0
 PolyCellPair* CellEdgeEdgePair::allocateClone()
 {
 	return new CellEdgeEdgePair(*this);

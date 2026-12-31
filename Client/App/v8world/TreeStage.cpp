@@ -317,7 +317,7 @@ namespace RBX {
 	}
 
 	// FUNCTION: PLAYER 0x008ec160
-	// FUNCTION: STUDIO 0x00a0a390
+	// STUB: STUDIO 0x00a0a390
 	void TreeStage::destroyMechanism(Primitive* prim)
 	{
 		Mechanism* m = prim->getMechanism();

@@ -23,7 +23,7 @@ namespace RBX {
 		mutable tbb::spin_mutex changeTrackerMutex; // 0x30
 
 		// STUB: PLAYER 0x005e39c0
-		// STUB: STUDIO 0x0067b680
+		// FUNCTION: STUDIO 0x0067b680
 		void setTrackerSimJob(SimJobTracker& tracker, SimJob* simJob) const
 		{
 			tbb::spin_mutex::scoped_lock lock(changeTrackerMutex);

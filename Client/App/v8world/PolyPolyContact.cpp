@@ -203,7 +203,7 @@ float FaceFacePair::test()
 }
 //void FaceFacePair::computeVertices(FixedArray<Vector3, 8>& verticesInObject, const CoordinateFrame& otherInMe)
 // FUNCTION: PLAYER 0x00969180
-// FUNCTION: STUDIO 0x00a2d750
+// STUB: STUDIO 0x00a2d750
 void FaceFacePair::computeVertices(FixedArray<Vector3, CONTACT_ARRAY_SIZE>& verticesInObject, const CoordinateFrame& otherInMe)
 {
 	RBXASSERT(verticesInObject.size() == 0);
@@ -518,7 +518,7 @@ EdgeEdgePair::EdgeEdgePair(Primitive* p0, Primitive* p1, const ContactParams& co
 {}
 
 // FUNCTION: PLAYER 0x00968de0
-// FUNCTION: STUDIO 0x00a2d470
+// STUB: STUDIO 0x00a2d470
 PolyPair* EdgeEdgePair::allocateClone()
 {
 	return new EdgeEdgePair(*this);

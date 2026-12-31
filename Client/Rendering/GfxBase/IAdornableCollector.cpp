@@ -25,7 +25,7 @@ void IAdornable::calculateDepth(const Camera* camera)
 
 // The asserts keep their 2013 line numbers.
 // FUNCTION: PLAYER 0x009ca7b0
-// FUNCTION: STUDIO 0x006c6ce0
+// STUB: STUDIO 0x006c6ce0
 IAdornableCollector::~IAdornableCollector()
 {
 	FASTLOG1(FLog::AdornableLifetime, "Adornable Collector %p deleted", this);

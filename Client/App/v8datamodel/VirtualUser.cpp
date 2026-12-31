@@ -238,7 +238,7 @@ void VirtualUser::startRecording()
 	}
 
 	// STUB: PLAYER 0x009126c0
-	// STUB: STUDIO 0x0093da00
+	// FUNCTION: STUDIO 0x0093da00
 	void VirtualUser::writeMouse(const char* func, const UIEvent& uiEvent)
 	{
 		writeWait();

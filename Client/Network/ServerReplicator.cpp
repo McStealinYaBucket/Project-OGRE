@@ -136,7 +136,7 @@ static const PartInstance* getConstMechanismRootMovingPart(const PartInstance* p
 // bodies require the original PartInstance::primitive offset (+0xb8); the App-side ownership
 // and GUID fixes are in place, with Rendering's IAdornable +0x14 depth still cross-owned.
 // STUB: PLAYER 0x00572050
-// STUB: STUDIO 0x00654490
+// FUNCTION: STUDIO 0x00654490
 bool ServerReplicator::checkDistributedReceive(PartInstance* part)
 {
 	PartInstance* rootMoving = getMechanismRootMovingPart(part);
@@ -475,7 +475,7 @@ void ServerReplicator::setBasicFilteringEnabled_reflected(bool arg1)
 }
 
 // STUB: PLAYER 0x005718a0
-// STUB: STUDIO 0x00654040
+// FUNCTION: STUDIO 0x00654040
 void ServerReplicator::preventTerrainChanges()
 {
 	acceptsTerrainChanges = false;

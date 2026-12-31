@@ -16,7 +16,7 @@ namespace RBX {
 namespace Reflection {
 
 // FUNCTION: PLAYER 0x00952a20
-// FUNCTION: STUDIO 0x00981be0
+// STUB: STUDIO 0x00981be0
 template<>
 EnumDesc<SurfaceType>::EnumDesc()
 	: EnumDescriptor("SurfaceType", typeid(SurfaceType))

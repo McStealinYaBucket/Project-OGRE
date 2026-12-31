@@ -23,7 +23,7 @@ namespace RBX
 
 
 	// FUNCTION: PLAYER 0x0083d380
-// FUNCTION: STUDIO 0x0098f1d0
+// STUB: STUDIO 0x0098f1d0
 ContentFilter::ContentFilter()
 		:DescribedNonCreatable<ContentFilter, Instance, sContentFilter, Reflection::ClassDescriptor::RUNTIME_LOCAL>("ContentFilter")
 		,url()

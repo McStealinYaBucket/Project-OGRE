@@ -79,7 +79,7 @@ namespace Ogre
 		{"textures/", "water_Wave.dds"},
 	};
 
-	// STUB: STUDIO 0x0058ece0
+	// FUNCTION: STUDIO 0x0058ece0
 	static bool isAbsolutePath(const char* path)
 	{
 		if (isalpha(static_cast<unsigned char>(path[0])) && path[1] == ':')
@@ -87,7 +87,7 @@ namespace Ogre
 		return path[0] == '/' || path[0] == '\\';
 	}
 
-	// STUB: STUDIO 0x0058ed10
+	// FUNCTION: STUDIO 0x0058ed10
 	static std::string concatenatePath(const std::string& base, const std::string& name)
 	{
 		if (base.empty() || isAbsolutePath(name.c_str()))
@@ -96,7 +96,7 @@ namespace Ogre
 			return base + '/' + name;
 	}
 
-	// STUB: STUDIO 0x0058ee40
+	// FUNCTION: STUDIO 0x0058ee40
 	std::string RbxArchive::makeFullPath(const std::string& filename)
 	{
 		std::string result;
@@ -130,14 +130,14 @@ namespace Ogre
 		return _wstat64i32(RBX::utf8_decode(path).c_str(), tagStat);
 	}
 
-	// STUB: STUDIO 0x0058f050
+	// FUNCTION: STUDIO 0x0058f050
 	bool RbxArchive::exists(const String& filename)
 	{
 		struct _stat64i32 tagStat;
 		return statPath(makeFullPath(filename), &tagStat) == 0;
 	}
 
-	// STUB: STUDIO 0x0058f0f0
+	// FUNCTION: STUDIO 0x0058f0f0
 	time_t RbxArchive::getModifiedTime(const String& filename)
 	{
 		struct _stat64i32 tagStat;
@@ -155,7 +155,7 @@ namespace Ogre
 			s_instance = 0;
 	}
 
-	// STUB: STUDIO 0x0058f220
+	// FUNCTION: STUDIO 0x0058f220
 	void RbxArchiveFactory::destroyInstance(Archive* archive)
 	{
 		delete archive;

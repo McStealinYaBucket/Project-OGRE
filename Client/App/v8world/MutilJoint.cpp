@@ -148,7 +148,7 @@ namespace RBX {
 
 namespace RBX {
 
-// STUB: STUDIO 0x009bf490
+// FUNCTION: STUDIO 0x009bf490
 void MultiJoint::addToMultiJoint(Point* point0, Point* point1, Connector* _connector)
 {
 #line 58

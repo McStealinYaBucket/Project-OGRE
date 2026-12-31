@@ -106,7 +106,7 @@ AdvRunDragger::~AdvRunDragger()
 
 
 // STUB: PLAYER 0x009a03a0
-// STUB: STUDIO 0x00a3f050
+// FUNCTION: STUDIO 0x00a3f050
 void AdvRunDragger::snapInfoFromSnapPart()
 {
 
@@ -131,7 +131,7 @@ void AdvRunDragger::snapInfoFromSnapPart()
 
 
 // STUB: PLAYER 0x009a2890
-// STUB: STUDIO 0x00a41540
+// FUNCTION: STUDIO 0x00a41540
 void AdvRunDragger::snapPartFromSnapInfo()
 {
 	if (snapInfo.snap) {
