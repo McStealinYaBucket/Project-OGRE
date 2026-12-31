@@ -26,8 +26,8 @@ namespace RBX {
 	class SleepStage;
 	float calculateFriction(float c0, float c1);
 	struct ContactData {
-		float elasticBase;
-		float elasticScaled;
+		float elasticBase;		// 0x00 the softer part's jointK, ContactParams::kSpring
+		float elasticScaled;	// 0x04 that times the elastic multiplier, kNeg
 		float friction;
 	};
 	class RBXBaseClass Contact : public Edge {
@@ -79,8 +79,8 @@ namespace RBX {
 		ContactData* heapData;  // +44 (news on generateData; D2 frees).
 	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
 		void putInKernel(Kernel* _kernel) {
-	STUB(0x7d00000f);
-}
+			IPipelined::putInKernel(_kernel);	// STUDIO 0x009bf480 is a jump there
+		}
 		Body* getBody(int i);
 		enum ContactType
 			{

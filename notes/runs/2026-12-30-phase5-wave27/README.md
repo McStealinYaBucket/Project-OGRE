@@ -20,3 +20,15 @@
   66.54%, which was taken after `pair_similar.py` and `revote_pairs.py`.
 - Studio starts, loads the core scripts without crashing, and opens and draws a place file with a block, a ball and a wedge.
 - **Run freezes it.** `RobloxIDEDoc::onIdeRun` -> `saveRunState` takes a `LegacyLock` and waits in `CEvent::Wait` for ever. Seen in the main thread's stack.
+- Fixed since, each found in the running program:
+  - `saveRunState` takes a **Write** lock in 2013 (0x004ce8f2 pushes 1); with Read it waited on itself. Run no longer freezes; gravity and Reset work.
+  - `Contact::putInKernel` was a placeholder in `Contact.h`, so every contact was found and then dropped. 2013 (0x009bf480) jumps to `IPipelined::putInKernel`.
+  - `Contact::onPrimitiveContactParametersChanged` (0x009a9790) stores the softer part's `jointK` first; ours stored elasticity, a spring far too weak.
+  - `Assembly` +0x6c is `recursivePassId`; its getter and setter did nothing.
+  - `ScriptInformationProvider` and `LuaWebService` give `AsyncHttpCache` a function that returns true (0x0078ad10). Ours returned false, which drops the
+    request with no answer, so no place script ever started.
+- Regenerating the pairing tables with `gen_reccmp_csv.py` lost about 1,200 exact matches. Keep the committed ones and add to them.
+  - `Primitive::setSize` (0x00894e30) also sets the mass (`setMassInertia(geometry->getVolume())`) and tells the world. Without it every part had mass 0
+    and the first push from a contact made its velocity NaN.
+- After these: parts fall, land, tumble and settle; a script in the Workspace runs, waits, and makes a part that collides.
+- Still wrong: a block dropped flat starts to tumble, and a ball goes through the floor.

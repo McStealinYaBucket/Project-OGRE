@@ -410,14 +410,23 @@ namespace RBX {
 		return out;
 	}
 
-	// mac: 0x591124 (186B) PARTIAL (see header).
+	// The mass is the volume: how heavy the material is only matters in water (Buoyancy.cpp).
+	// STUB: PLAYER 0x00755b10
+	// STUB: STUDIO 0x00894e30
 	void Primitive::setSize(const G3D::Vector3& value)
 	{
 		G3D::Vector3 clipped = clipToSafeSize(value);
 		if (clipped != getSize())
 		{
+			fuzzyExtentsStateId = static_cast<unsigned int>(-2);
 			geometry->setSize(clipped);
-
+			setMassInertia(geometry->getVolume());
+			if (world)
+			{
+				world->onPrimitiveExtentsChanged(this);
+				world->onPrimitiveGeometryChanged(this);
+			}
+			jointK.setDirty();
 			sortSize = 0;
 		}
 	}
@@ -987,9 +996,18 @@ void Primitive::setGeometryType(Geometry::GeometryType geometryType)
 	}
 }
 
+// STUB: PLAYER 0x00755260
+// STUB: STUDIO 0x00894580
 void Primitive::setGeometryParameter(const std::string& parameter, int value)
 {
-	STUB(0x7d00019a);
+	if (geometry->getGeometryParameter(parameter) != value)
+	{
+		geometry->setGeometryParameter(parameter, value);
+		setMassInertia(geometry->getVolume());
+		if (world)
+			world->onPrimitiveGeometryChanged(this);
+		jointK.setDirty();
+	}
 }
 
 float Primitive::getJointK()

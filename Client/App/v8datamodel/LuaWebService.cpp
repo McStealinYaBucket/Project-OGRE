@@ -95,7 +95,7 @@ namespace RBX {
 
 	bool LuaWebService::findLocalFile(const std::string& url, std::string* filename)
 	{
-		return false;
+		return true;	// 2013 (0x0078ad10, folded): fetch it; false would drop the request without an answer
 	}
 
 	// STUB: PLAYER 0x007aee50

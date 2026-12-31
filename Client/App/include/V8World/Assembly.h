@@ -111,7 +111,7 @@ namespace RBX {
 		SimJob* getSimJob() { return simJob; }
 		const SimJob* getConstSimJob() const { return simJob; }
 	private:
-		int unknown104;  // +104 (C2 -1).
+		int recursivePassId;  // 0x6c (-1; SleepStage::wakeAssemblies 0x00a07c70)
 		int recursiveDepth;  // +108 (C2 -1).
 		// +112 filter phase (C2 6; onAssemblyRootRemoving asserts it is
 		// NOT_ASSIGNED when stageless -- binary reads +112, so this IS
@@ -222,11 +222,11 @@ namespace RBX {
 		bool sampleAndNotMoving();
 		bool preventNeighborSleep();
 		void setRecursivePassId(int value)		{
-	STUB(0x7d000019);
+	recursivePassId = value;
 }
 		int getRecursivePassId() const			{
-	STUB(0x7d000018);
-	return int();
+	return recursivePassId;
+
 }
 		void setRecursiveDepth(int value)		{recursiveDepth= value;}
 		int getRecursiveDepth() const			{return recursiveDepth;}

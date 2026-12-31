@@ -1323,7 +1323,7 @@ void RobloxIDEDoc::mapAdvanceBuildToolbar()
 std::auto_ptr<XmlElement> RobloxIDEDoc::saveRunState()
 {
 	std::auto_ptr<XmlElement> root(SerializerV2::newRootElement());
-	RBX::DataModel::LegacyLock lock(m_pGame->getDataModel(), RBX::DataModelJob::Read);
+	RBX::DataModel::LegacyLock lock(m_pGame->getDataModel(), RBX::DataModelJob::Write);
 	m_pGame->getDataModel()->writeChildren(root.get(), RBX::EngineCreator);
 	return root;
 }
