@@ -229,7 +229,7 @@ void RotateJoint::putInKernel(Kernel* kernel)
 	}
 }
 
-// STUB: STUDIO 0x009c0250
+// FUNCTION: STUDIO 0x009c0250
 void RotateJoint::removeFromKernel()
 {
 #line 187

@@ -48,7 +48,7 @@ double TaskScheduler::Job::averageError() const
 {
 	return runningAverageError.value();
 }
-// STUB: STUDIO 0x00a71210
+// FUNCTION: STUDIO 0x00a71210
 void TaskScheduler::Job::removeCoordinator(class boost::shared_ptr<class RBX::Tasks::Coordinator> coordinator)
 {
 	coordinator->onRemoved(this);

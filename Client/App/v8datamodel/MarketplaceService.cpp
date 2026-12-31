@@ -329,7 +329,7 @@ void MarketplaceService::playerOwnsAsset(const shared_ptr<Instance> player, cons
 }
 
 	// FUNCTION: PLAYER 0x008077d0
-// STUB: STUDIO 0x008f68a0
+// FUNCTION: STUDIO 0x008f68a0
 void MarketplaceService::signalClientPurchaseSuccess(std::string ticket, int userId, int productId)
 {
 		event_clientPurchaseSuccess.fireAndReplicateEvent(this,ticket,userId,productId);

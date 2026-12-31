@@ -20,7 +20,7 @@ namespace RBX {
 		
 
 	private:
-		RightAngleRampMeshPool::Token aRightAngleRampMesh;
+		boost::shared_ptr<RightAngleRampMeshPool::Token> aRightAngleRampMesh;
 
 	protected:
 		// Geometry Overrides

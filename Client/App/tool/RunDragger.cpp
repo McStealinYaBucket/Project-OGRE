@@ -484,7 +484,7 @@ bool RunDragger::tooCloseToCamera()
 }
 
 // STUB: PLAYER 0x0099c8c0
-// STUB: STUDIO 0x00a3b520
+// FUNCTION: STUDIO 0x00a3b520
 RunDragger::SnapInfo RunDragger::findSnap(const G3D::Array<Primitive*>& triedSnap)
 {
 	SnapInfo answer;

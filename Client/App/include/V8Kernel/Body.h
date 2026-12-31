@@ -627,22 +627,11 @@ namespace RBX {
 			}
 		inline Vector3 getIBodyV3() const					{return Math::toDiagonal(getIBody());}
 		inline Vector3 getPrincipalMoment() const   {return getIBodyV3();}
-		const PV& getPvFast() const {
-	STUB(0x7d000089);
-	static PV value; return value;
-}
-		const PV& getPvUnsafe() {
-	STUB(0x7d000088);
-	static PV value; return value;
-}
-		const PV& getPvSafe() const {
-	STUB(0x7d000087);
-	static PV value; return value;
-}
-		const Vector3& getPosFast() const {
-	STUB(0x7d000086);
-	static Vector3 value; return value;
-}
+		// worldFrame, linVel and angVel sit together at 0xa4 and are the PV.
+		const PV& getPvFast() const { return reinterpret_cast<const PV&>(worldFrame); }
+		const PV& getPvUnsafe() { updatePV(); return getPvFast(); }
+		const PV& getPvSafe() const { const_cast<Body*>(this)->updatePV(); return getPvFast(); }
+		const Vector3& getPosFast() const { return worldFrame.translation; }	// 0xc8, BallBlockConnector 0x009a69e0
 		void setCoordinateFrame(const CoordinateFrame& worldCoord, const BodyPvSetter& bpv);
 		void setCanThrottle(bool value, const BodyPvSetter& bpv);
 		float kineticEnergy();

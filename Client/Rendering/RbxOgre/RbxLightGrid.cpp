@@ -31,7 +31,7 @@ namespace RBX
 			mChunks[i]->invalidate(status);
 	}
 
-	// STUB: STUDIO 0x00559bf0
+	// FUNCTION: STUDIO 0x00559bf0
 	void LightGrid::setLightShadows(bool value)
 	{
 		if (value != mLightShadows)

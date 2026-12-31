@@ -16,10 +16,10 @@ Keep in mind that this code reproduces the original release as it was, bugs incl
 | | Progress | Functions implemented | Accuracy | Exact matches |
 |---|---|---|---|---|
 | Player | **63.84%** | 27,526 of 40,552 (67.88%) | 94.06% | 22,764 (56.1%) |
-| Studio | **66.54%** | 29,837 of 42,430 (70.32%) | 94.62% | 24,586 (57.9%) |
+| Studio | **74.53%** | 33,248 of 42,432 (78.36%) | 95.11% | 28,051 (66.1%) |
 <!-- /scores -->
 
-"Implemented" is the share of functions reccmp can pair with our code at any score, "accuracy" is how closely those match, and "progress" is the two combined, as in the images. A match means the same instructions as the original. About a quarter of the matches are third-party code, which is matched in full or nearly: Lua 5.1.4 with Roblox's changes, G3D 8.00 with its zlib and libzip, boost 1.53 and RakNet 4.036.
+"Implemented" is the share of functions reccmp can pair with our code at any score, "accuracy" is how closely those match, and "progress" is the two combined, as in the images. A match means the same instructions as the original. Most functions have no name in the 2013 exes, so tools pair them with ours by evidence (class tables, callers, strings, link order); when a third of the known pairs was hidden from the main one, about 1.5% of its answers were wrong. About a quarter of the matches are third-party code, which is matched in full or nearly: Lua 5.1.4 with Roblox's changes, G3D 8.00 with its zlib and libzip, boost 1.53 and RakNet 4.036.
 
 Studio builds, opens a new place or a place file, and draws it live through the original `OgreMain.dll`. You can select parts in the view or the Explorer, see their properties and move the camera. Painting parts, undo, saving and reopening a place work too. Dragging parts does not yet, and the other build tools are untested. Scripts, plugins, textures, decals and terrain drawing don't work yet. The Player builds but hasn't been tried.
 

@@ -19,7 +19,7 @@ namespace RBX {
 */
 
 // STUB: PLAYER 0x009a4340
-// STUB: STUDIO 0x00a5bdf0
+// FUNCTION: STUDIO 0x00a5bdf0
 void BallPlaneConnector::updateContactPoint() 
 {
 	const Vector3& p0 = geoPair.body0->getPosFast();
@@ -38,7 +38,7 @@ void BallPlaneConnector::updateContactPoint()
 
 
 // STUB: PLAYER 0x009a4560
-// STUB: STUDIO 0x00a5c010
+// FUNCTION: STUDIO 0x00a5c010
 void BallEdgeConnector::updateContactPoint() 
 {
 	const Vector3& p0 = geoPair.body0->getPosFast();
@@ -56,7 +56,7 @@ void BallEdgeConnector::updateContactPoint()
 
 
 // STUB: PLAYER 0x009a4730
-// STUB: STUDIO 0x00a5c1e0
+// FUNCTION: STUDIO 0x00a5c1e0
 void BallVertexConnector::updateContactPoint() 
 {
 	const Vector3& pCenter = geoPair.body0->getPosFast();

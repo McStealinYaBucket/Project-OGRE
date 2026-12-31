@@ -96,10 +96,7 @@ namespace RBX {
 	STUB(0x7d00000e);
 	return 0;
 }
-		bool isInContact() {
-	STUB(0x7d00000d);
-	return bool();
-}
+		bool isInContact() { return contactFlagA > 0; }	// 0x1c, Humanoid::computeNearlyTouched 0x00821def
 		ContactType getContactType() const { return Contact_Simple; }
 	// --- end of 2016 members ---
 	};

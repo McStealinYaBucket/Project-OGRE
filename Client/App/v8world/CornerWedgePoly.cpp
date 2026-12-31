@@ -13,14 +13,14 @@
 namespace RBX {
 
 // STUB: PLAYER 0x009033e0
-// STUB: STUDIO 0x00a174c0
+// FUNCTION: STUDIO 0x00a174c0
 void CornerWedgePoly::buildMesh()
 {
 	Vector3 key = getSize();
 
 	aCornerWedgeMesh =	CornerWedgeMeshPool::getToken(key);
 
-	mesh = 	aCornerWedgeMesh->getMesh();
+	mesh = 	aCornerWedgeMesh->getValue()->getMesh();
 
 }
 
@@ -58,7 +58,7 @@ Matrix3 CornerWedgePoly::getMoment(float mass) const
 // STUB: STUDIO 0x00a16950
 Vector3 CornerWedgePoly::getCofmOffset( void ) const
 {
-    return aCornerWedgeMesh->GetLocalCofMFromMesh();
+    return aCornerWedgeMesh->getValue()->GetLocalCofMFromMesh();
 }
 
 // FUNCTION: PLAYER 0x0085eff0

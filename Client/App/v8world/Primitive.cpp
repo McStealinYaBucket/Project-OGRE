@@ -591,7 +591,7 @@ namespace RBX {
 		return result;
 	}
 	// FUNCTION: PLAYER 0x00753cb0
-	// FUNCTION: STUDIO 0x00893060
+	// STUB: STUDIO 0x00893060
 	int Primitive::getGeometryType() const
 	{
 		RBXASSERT(geometry);
@@ -599,7 +599,7 @@ namespace RBX {
 	}
 
 	// FUNCTION: PLAYER 0x00753d20
-	// FUNCTION: STUDIO 0x008930d0
+	// STUB: STUDIO 0x008930d0
 	int Primitive::getCollideType() const
 	{
 		RBXASSERT(geometry);
@@ -997,7 +997,7 @@ void Primitive::setGeometryType(Geometry::GeometryType geometryType)
 }
 
 // STUB: PLAYER 0x00755260
-// STUB: STUDIO 0x00894580
+// FUNCTION: STUDIO 0x00894580
 void Primitive::setGeometryParameter(const std::string& parameter, int value)
 {
 	if (geometry->getGeometryParameter(parameter) != value)

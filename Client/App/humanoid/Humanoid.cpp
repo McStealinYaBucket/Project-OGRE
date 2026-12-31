@@ -488,7 +488,7 @@ const PartInstance* Humanoid::getConstLocalHeadFromContext(const Instance* conte
 	return 0;
 }
 // FUNCTION: PLAYER 0x006de2a0
-// STUB: STUDIO 0x00820aa0
+// FUNCTION: STUDIO 0x00820aa0
 const PartInstance* Humanoid::getConstHeadFromCharacter(const ModelInstance* character)
 {
 	return (character) 
@@ -682,7 +682,7 @@ const Humanoid* Humanoid::modelIsConstCharacter(const Instance* testModel)
 }
 
 // FUNCTION: PLAYER 0x006de3b0
-// STUB: STUDIO 0x00820b60
+// FUNCTION: STUDIO 0x00820b60
 Humanoid* Humanoid::modelIsCharacter(Instance* testModel)
 {
 	return const_cast<Humanoid*>(modelIsConstCharacter(testModel));
@@ -1066,7 +1066,7 @@ void Humanoid::setAutoJump(bool value)
 }
 
 // STUB: PLAYER 0x006d5810
-// STUB: STUDIO 0x0081aab0
+// FUNCTION: STUDIO 0x0081aab0
 void Humanoid::setSit(bool value)
 {
 	if (sit != value)
@@ -1298,10 +1298,10 @@ PartInstance* Humanoid::getTorsoSlow()
 PartInstance* Humanoid::getVisibleTorsoSlow() {return getAppendageSlow(VISIBLE_TORSO);}
 PartInstance* Humanoid::getHeadSlow() 		{return getAppendageSlow(HEAD);}
 // STUB: PLAYER 0x006de800
-// STUB: STUDIO 0x00820fb0
+// FUNCTION: STUDIO 0x00820fb0
 PartInstance* Humanoid::getRightArmSlow() 	{return getAppendageSlow(RIGHT_ARM);}
 // STUB: PLAYER 0x006de850
-// STUB: STUDIO 0x00821000
+// FUNCTION: STUDIO 0x00821000
 PartInstance* Humanoid::getLeftArmSlow() 	{return getAppendageSlow(LEFT_ARM);}
 PartInstance* Humanoid::getRightLegSlow() 	{return getAppendageSlow(RIGHT_LEG);}
 PartInstance* Humanoid::getLeftLegSlow() 	{return getAppendageSlow(LEFT_LEG);}
@@ -1872,7 +1872,7 @@ void Humanoid::setFirstPersonRotationalVelocity(const Vector3& desiredLook, bool
 
 namespace Reflection {
 // FUNCTION: PLAYER 0x006db250
-// STUB: STUDIO 0x0081def0
+// FUNCTION: STUDIO 0x0081def0
 template<>
 EnumDesc<Humanoid::NameOcclusion>::EnumDesc()
 	: EnumDescriptor("NameOcclusion", typeid(Humanoid::NameOcclusion))
@@ -1904,7 +1904,7 @@ RBX::Humanoid::NameOcclusion& Variant::convert<RBX::Humanoid::NameOcclusion>(voi
 }
 
 // FUNCTION: PLAYER 0x006db370
-// STUB: STUDIO 0x0081e010
+// FUNCTION: STUDIO 0x0081e010
 template<>
 EnumDesc<Humanoid::Status>::EnumDesc()
 	: EnumDescriptor("Status", typeid(Humanoid::Status))

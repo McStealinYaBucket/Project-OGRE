@@ -24,8 +24,8 @@ namespace RBX {
 		typedef GeometryPool<Vector3, POLY::BlockCorners, Vector3Comparer> BlockCornersPool;
 		
 	private:
-		BlockCornersPool::Token blockCorners;
-		BlockMeshPool::Token blockMesh;
+		boost::shared_ptr<BlockCornersPool::Token> blockCorners;
+		boost::shared_ptr<BlockMeshPool::Token> blockMesh;
 		
 
 		const Vector3*	vertices;	// in Real World units, object coords - shortcut to wrapper data

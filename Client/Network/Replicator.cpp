@@ -134,7 +134,7 @@ void Replicator::closeConnection()
 	setParent(NULL);
 }
 
-// STUB: STUDIO 0x00635cf0
+// FUNCTION: STUDIO 0x00635cf0
 void Replicator::enableProcessPackets()
 {
 	processPacketsJob->wake();

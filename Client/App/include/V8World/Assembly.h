@@ -65,7 +65,7 @@ namespace RBX {
 		// batch273 -- MI, same precedent as Joint/Primitive/TreeStage).
 		// (No member: the base IS the mesh; getMesh() adjusts.)
 		bool flag56;  // +56 (C2 false; TODO identity).
-		bool flag57;  // +57 (C2 false; TODO identity).
+		unsigned char networkHumanoidState;  // PC 0x3d (HumanoidState::simulate 0x009f8f18 reads it, 0x009f8f58 writes it).
 		AssemblyHistory* history;  // +60 (C2 NULL; D2 :36 asserts NULL).
 		// mac: 0x554ABE (128B, batch259: returns this word; :94 assert
 		// (ANCHORED || stage >= HUMANOID_STAGE)). D2 :37 checks this
@@ -233,25 +233,15 @@ namespace RBX {
 		bool getAssemblyIsMovingState() const {
 			return (Sim::isMovingAssemblyState(state));
 			}
-		float computeMaxRadius()				{
-	STUB(0x7d000017);
-	return float();
-}
-		float getLastComputedRadius() const		{
-	STUB(0x7d000016);
-	return float();
-}
-		float isComputedRadiusDirty() const		{
-	STUB(0x7d000015);
-	return float();
-}
-		unsigned char getNetworkHumanoidState() const		{
-	STUB(0x7d000014);
-	return unsigned char();
-}
-		void setNetworkHumanoidState(unsigned char value)	{
-	STUB(0x7d000013);
-}
+		float computeMaxRadius() {
+			if (flag120)
+				storeMaxRadius(computeAssemblyMaxRadius());
+			return maxRadius;
+		}
+		float getLastComputedRadius() const { return maxRadius; }
+		bool isComputedRadiusDirty() const { return flag120; }
+		unsigned char getNetworkHumanoidState() const { return networkHumanoidState; }
+		void setNetworkHumanoidState(unsigned char value) { networkHumanoidState = value; }
 		const G3D::Array<Edge*>& getAssemblyEdges();
 		//- void setPhysics(const G3D::Array<CompactCFrame>& motorAngles, const PV& pv);
 		// STUDIO 0x008ce9d0 (PhysicsSender::writeMotorAngles)

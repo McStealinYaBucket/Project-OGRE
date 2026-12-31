@@ -159,7 +159,7 @@ template<typename Enum> class EnumRegistrar;
 			// You must implement the following constructor for each EnumDesc that you define
 			EnumDesc();
 			// STUB: PLAYER 0x00776670
-			// STUB: STUDIO 0x0071e780
+			// FUNCTION: STUDIO 0x0071e780
 			~EnumDesc()
 			{
 				// Force linking of EnumRegistrar<Enum>, which will force clients

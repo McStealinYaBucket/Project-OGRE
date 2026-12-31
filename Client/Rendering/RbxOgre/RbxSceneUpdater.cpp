@@ -86,7 +86,7 @@ namespace Ogre
 		return NULL;
 	}
 
-	// STUB: STUDIO 0x005471f0
+	// FUNCTION: STUDIO 0x005471f0
 	RbxSceneUpdater::RbxSceneUpdater(boost::shared_ptr<RBX::DataModel> dataModel, VisualEngine* visualEngine)
 		: RBX::SceneUpdater(dataModel, memberAt<RBX::CRenderSettings>(visualEngine, 0x74),
 			memberAt<RBX::FrameRateManager>(visualEngine, 0x8c), memberAt<RBX::RenderStats>(visualEngine, 0x90))
@@ -100,7 +100,7 @@ namespace Ogre
 		mSeenFastClusters.reserve(FAST_CLUSTER_PRIORITY_INVALIDATE_BUDGET);
 	}
 
-	// STUB: STUDIO 0x00547360
+	// FUNCTION: STUDIO 0x00547360
 	RbxSceneUpdater::~RbxSceneUpdater()
 	{
 	}
@@ -112,7 +112,7 @@ namespace Ogre
 		mSpatialGrid.reset(new RBX::SpatialGrid<RBX::FastCluster>(G3D::Vector3(128.f, 64.f, 128.f), 1.5f));
 	}
 
-	// STUB: STUDIO 0x00547520
+	// FUNCTION: STUDIO 0x00547520
 	void RbxSceneUpdater::unbind()
 	{
 		RBX::SceneUpdater::unbind();

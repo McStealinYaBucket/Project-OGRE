@@ -140,7 +140,7 @@ bool StatsService::addHeader(boost::shared_ptr<std::stringstream> data)
 }
 
 // STUB: PLAYER 0x0073dc30
-// STUB: STUDIO 0x007c5d10
+// FUNCTION: STUDIO 0x007c5d10
 bool StatsService::checkLastReport(const std::string& name)
 {
 	Time now = Time::now<Time::Fast>();
@@ -172,7 +172,7 @@ void StatsService::postReportWithUrl(const std::string& url, boost::shared_ptr<s
 }
 
 // STUB: PLAYER 0x00740840
-// STUB: STUDIO 0x007c8780
+// FUNCTION: STUDIO 0x007c8780
 std::string StatsService::getReportUrl() const
 {
 	if (reportUrl.size() > 0)

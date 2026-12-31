@@ -26,7 +26,7 @@ namespace RBX {
 	private:
 		typedef Poly Super;
 
-		CornerWedgeMeshPool::Token aCornerWedgeMesh;
+		boost::shared_ptr<CornerWedgeMeshPool::Token> aCornerWedgeMesh;
 		
 
 		/*override*/ virtual Vector3 getCenterToCorner(const Matrix3& rotation) const;

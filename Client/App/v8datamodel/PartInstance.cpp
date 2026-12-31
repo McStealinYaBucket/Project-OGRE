@@ -611,7 +611,7 @@ Vector3 PartInstance::uiToXmlSize(const Vector3& uiSize) const
 	return newRbxSize;
 }
 // STUB: PLAYER 0x00720ae0
-// STUB: STUDIO 0x007bc500
+// FUNCTION: STUDIO 0x007bc500
 void PartInstance::onCameraNear(float distance)
 {
 	if (distance < cameraTransparentDistance())
@@ -754,7 +754,7 @@ Part PartInstance::OnDemandPartInstance::getPart()
 	return Part(p->getPartType(), primitive->getSize(), Color4(Color3(p->partFw()->brickColor.get().color3()), alpha), surfaces, p->getRenderingCoordinateFrame());
 }
 
-// STUB: STUDIO 0x007ba730
+// FUNCTION: STUDIO 0x007ba730
 const Part& PartInstance::getPart()
 {
 	ComputeProp<Part, OnDemandPartInstance>& part = onDemandWrite()->part;
@@ -840,7 +840,7 @@ void PartInstance::updatePrimitiveState()
 
 
 // STUB: PLAYER 0x007239f0
-// STUB: STUDIO 0x007bef80
+// FUNCTION: STUDIO 0x007bef80
 // Into / out of the World (not datamodel)
 void PartInstance::onAncestorChanged(const AncestorChanged& event)
 {
@@ -872,7 +872,7 @@ void PartInstance::onAncestorChanged(const AncestorChanged& event)
 
 
 // STUB: PLAYER 0x0071d570
-// STUB: STUDIO 0x007b8fe0
+// FUNCTION: STUDIO 0x007b8fe0
 bool PartInstance::shouldRender3dAdorn() const
 {
 	return getTransparencyUi() < 1.0f && (partNeeds3dAdorn() || computeSurfacesNeedAdorn()
@@ -1610,7 +1610,7 @@ bool PartInstance::getDragging() const
 	return getConstPartPrimitive()->getDragging();
 }
 // STUB: PLAYER 0x0071be90
-// STUB: STUDIO 0x007b78f0
+// FUNCTION: STUDIO 0x007b78f0
 void PartInstance::setDragging(bool value)
 {
 	if (getPartPrimitive()->getDragging() != value)
@@ -1800,7 +1800,7 @@ void PartInstance::updateResetOwnershipSettingsOnUnAnchor()
 	STUB(0x7d000218);
 }
 // STUB: PLAYER 0x00725790
-// STUB: STUDIO 0x007c0d10
+// FUNCTION: STUDIO 0x007c0d10
 shared_ptr<const Instances> PartInstance::getConnectedParts(bool recursive)
 {
     const Workspace* ws = Workspace::findConstWorkspace(this);
@@ -1846,7 +1846,7 @@ shared_ptr<Instance> PartInstance::getRootPart()
 	return shared_from(part);
 }
 // STUB: PLAYER 0x00720680
-// STUB: STUDIO 0x007bc0d0
+// FUNCTION: STUDIO 0x007bc0d0
 void PartInstance::setPartLocked(bool value)
 {
 	if (value != partFw()->locked)
@@ -1921,7 +1921,7 @@ void PartInstance::checkConsistentOwnerAndRuleResetRoots(RBX::SystemAddress& con
 	STUB(0x7d000214);
 }
 // STUB: PLAYER 0x00720710
-// STUB: STUDIO 0x007bc160
+// FUNCTION: STUDIO 0x007bc160
 void PartInstance::setTransparency(float value)
 {
 	if (value != partFw()->transparency)
@@ -1941,7 +1941,7 @@ void PartInstance::setLocalTransparencyModifier(float value)
 }
 
 // STUB: PLAYER 0x00720790
-// STUB: STUDIO 0x007bc1e0
+// FUNCTION: STUDIO 0x007bc1e0
 void PartInstance::setReflectance(float value)
 {
 	if (value != partFw()->reflectance)
@@ -2488,7 +2488,7 @@ namespace RBX {
 
 //- /* mac: 0x44CA30: self (subclasses with children override). 2013: IHasPrimaryPart slot. */
 	// STUB: PLAYER 0x00723500
-	// STUB: STUDIO 0x0079f430
+	// FUNCTION: STUDIO 0x0079f430
 //- PartInstance* PartInstance::getPrimaryPart()
 //- {
 //- STUB(0x7d0002d6);
@@ -2500,7 +2500,7 @@ namespace RBX {
 	// under a __cxa_guard the first time they are called; the value is three
 	// identical dwords written back to back.
 	// STUB: PLAYER 0x00723440
-	// STUB: STUDIO 0x0079f2f0
+	// FUNCTION: STUDIO 0x0079f2f0
 //- const G3D::Vector3* PartInstance::getMinimumUiSize() const
 //- {
 //- STUB(0x7d0002d5);
@@ -2509,7 +2509,7 @@ namespace RBX {
 
 // mac: 0x485E98 (vtable slot [40] +0xA0).
 	// STUB: PLAYER 0x00723480
-	// STUB: STUDIO 0x0079f330
+	// FUNCTION: STUDIO 0x0079f330
 //- const G3D::Vector3* PartInstance::getMinimumUiSizeCustom() const
 //- {
 //- STUB(0x7d0002d4);

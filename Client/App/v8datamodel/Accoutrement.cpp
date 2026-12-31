@@ -307,7 +307,7 @@ void Accoutrement::UnequipThis(shared_ptr<Instance> instance)
 
 // TODO: This code is the nearly the same as Tool::upTo_Equipped.  That's evil!
 // FUNCTION: PLAYER 0x007527e0
-// STUB: STUDIO 0x00891bc0
+// FUNCTION: STUDIO 0x00891bc0
 void Accoutrement::upTo_Equipped()
 {
 	// Unequip other hats

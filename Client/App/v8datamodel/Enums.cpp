@@ -41,7 +41,7 @@ template<> EnumRegistrar<BasicPartInstance::LegacyPartType> EnumRegistrar<BasicP
 template<> TypeRegistrar<BasicPartInstance::LegacyPartType> TypeRegistrar<BasicPartInstance::LegacyPartType>::registrar(0);
 
 // FUNCTION: PLAYER 0x008e5370
-// STUB: STUDIO 0x00980ac0
+// FUNCTION: STUDIO 0x00980ac0
 template<>
 EnumDesc<ExtrudedPartInstance::VisualTrussStyle>::EnumDesc()
 	: EnumDescriptor("Style", typeid(ExtrudedPartInstance::VisualTrussStyle))

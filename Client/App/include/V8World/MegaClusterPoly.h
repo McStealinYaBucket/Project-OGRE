@@ -43,7 +43,7 @@ namespace RBX {
 		
 
 	private:
-		MegaClusterMeshPool::Token aMegaClusterMesh;
+		boost::shared_ptr<MegaClusterMeshPool::Token> aMegaClusterMesh;
         Primitive *myPrim;
 
 		scoped_ptr<TerrainPartitionMega> myTerrainPartition;

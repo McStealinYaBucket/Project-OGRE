@@ -133,7 +133,7 @@ void Sky::setMoonAngularSize(float angularSize)
 // Ours only (not in the 2016 file)
 namespace RBX {
 // STUB: PLAYER 0x00480660
-// STUB: STUDIO 0x00514110
+// FUNCTION: STUDIO 0x00514110
 //- int Sky::getNumStars() const
 //- {
 //- STUB(0x7d000118);

@@ -47,7 +47,7 @@ int Motor6DJoint::getParentId() const
 
 
 // STUB: PLAYER 0x0095e5b0
-// STUB: STUDIO 0x009c2c30
+// FUNCTION: STUDIO 0x009c2c30
 void Motor6DJoint::setJointOffsetCFrame(const Vector3 offset, const Vector3 axisAngle)
 {
 #line 51
@@ -61,7 +61,7 @@ void Motor6DJoint::setJointOffsetCFrame(const Vector3 offset, const Vector3 axis
 
 
 // STUB: PLAYER 0x0095e840
-// STUB: STUDIO 0x009c2ec0
+// FUNCTION: STUDIO 0x009c2ec0
 Link* Motor6DJoint::resetLink()
 {
 	int parentId = getParentId();

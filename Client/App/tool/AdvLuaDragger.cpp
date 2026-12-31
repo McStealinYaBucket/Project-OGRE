@@ -179,7 +179,7 @@ void AdvLuaDragger::tryStartDragging(const RbxRay& unitMouseRay)
 	}
 }
 // STUB: PLAYER 0x00951ab0
-// STUB: STUDIO 0x0097fd40
+// FUNCTION: STUDIO 0x0097fd40
 void AdvLuaDragger::startDragging() {
 	if(shared_ptr<PartInstance> safeMousePart = mousePart.lock()){
 		RBXASSERT(Workspace::getWorkspaceIfInWorkspace(safeMousePart.get()));

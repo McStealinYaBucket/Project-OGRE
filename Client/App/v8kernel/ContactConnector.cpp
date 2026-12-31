@@ -477,7 +477,7 @@ namespace RBX {
 //////////////////////////////////////////////////////////////////////////////////////////
 
 // STUB: PLAYER 0x0084ec10
-// STUB: STUDIO 0x009a6900
+// FUNCTION: STUDIO 0x009a6900
 void BallBallConnector::updateContactPoint()
 {
 	const Vector3& p0 = geoPair.body0->getPosFast();

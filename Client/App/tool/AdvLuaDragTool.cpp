@@ -10,7 +10,7 @@ DYNAMIC_FASTFLAG(RestoreTransparencyOnToolChange)
 namespace RBX {
 const char* const sAdvLuaDragTool = "Drag";
 // STUB: PLAYER 0x009a9f00
-// STUB: STUDIO 0x00a390c0
+// FUNCTION: STUDIO 0x00a390c0
 AdvLuaDragTool::AdvLuaDragTool(	PartInstance* mousePart,
 							const Vector3& hitPointWorld,
 							const std::vector<weak_ptr<PartInstance> >& partArray,

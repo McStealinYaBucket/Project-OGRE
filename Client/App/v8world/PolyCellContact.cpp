@@ -527,7 +527,7 @@ void CellFaceFacePair::vertexInside(Primitive* pFace,
 }
 
 // STUB: PLAYER 0x00965830
-// STUB: STUDIO 0x00a29e50
+// FUNCTION: STUDIO 0x00a29e50
 FaceEdgeConnector* CellFaceFacePair::newFaceEdgeConnector(size_t mainFaceEdgeId, const Vertex* v0, const Vertex* v1)
 {
 	const POLY::Edge* edge = POLY::Vertex::recoverEdge(v0, v1);
@@ -559,7 +559,7 @@ FaceEdgeConnector* CellFaceFacePair::newFaceEdgeConnector(size_t mainFaceEdgeId,
 //- }
 
 // FUNCTION: PLAYER 0x00963710
-// STUB: STUDIO 0x00a278f0
+// FUNCTION: STUDIO 0x00a278f0
 PolyCellPair* CellEdgeEdgePair::allocateClone()
 {
 	return new CellEdgeEdgePair(*this);

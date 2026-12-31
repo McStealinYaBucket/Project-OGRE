@@ -217,7 +217,7 @@ void CRenderSettingsItem::setShowAggregation(bool value)
 }
 
 // FUNCTION: PLAYER 0x00456a30
-// STUB: STUDIO 0x004379d0
+// FUNCTION: STUDIO 0x004379d0
 void CRenderSettingsItem::setAASamples(AASamples value)
 {
 	if (value != aaSamples)
@@ -351,14 +351,14 @@ void CRenderSettingsItem::setMeshCacheSize(unsigned int size)
 }
 
 // FUNCTION: PLAYER 0x00456cd0
-// FUNCTION: STUDIO 0x00437c20
+// STUB: STUDIO 0x00437c20
 bool CRenderSettingsItem::getDebugDisableInterpolation() const
 {
 	return g_partInstanceDisableInterpolation;
 }
 
 // FUNCTION: PLAYER 0x00456ce0
-// FUNCTION: STUDIO 0x00437c30
+// STUB: STUDIO 0x00437c30
 void CRenderSettingsItem::setDebugDisableInterpolation(bool value)
 {
 	g_partInstanceDisableInterpolation = value;

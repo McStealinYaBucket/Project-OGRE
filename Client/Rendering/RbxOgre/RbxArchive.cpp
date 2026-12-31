@@ -148,7 +148,7 @@ namespace Ogre
 			return 0;
 	}
 
-	// STUB: STUDIO 0x0058f1c0
+	// FUNCTION: STUDIO 0x0058f1c0
 	RbxArchiveFactory::~RbxArchiveFactory()
 	{
 		if (!contentProvider)
@@ -161,7 +161,7 @@ namespace Ogre
 		delete archive;
 	}
 
-	// STUB: STUDIO 0x0058f240
+	// FUNCTION: STUDIO 0x0058f240
 	void RbxArchiveFactory::destroySingleton()
 	{
 		delete s_instance;
@@ -198,7 +198,7 @@ namespace Ogre
 		return DataStreamPtr(stream);
 	}
 
-	// STUB: STUDIO 0x0058f7f0
+	// FUNCTION: STUDIO 0x0058f7f0
 	std::string RbxArchiveFactory::getArchiveTypeName(RBX::ContentProvider* provider)
 	{
 		std::ostringstream stream;
@@ -206,20 +206,20 @@ namespace Ogre
 		return stream.str();
 	}
 
-	// STUB: STUDIO 0x0058fab0
+	// FUNCTION: STUDIO 0x0058fab0
 	Archive* RbxArchiveFactory::createInstance(const String& name)
 	{
 		return OGRE_NEW RbxArchive(name, getArchiveTypeName(contentProvider), contentProvider);
 	}
 
-	// STUB: STUDIO 0x0058fb60
+	// FUNCTION: STUDIO 0x0058fb60
 	RbxArchiveFactory::RbxArchiveFactory(RBX::ContentProvider* provider)
 		: contentProvider(provider)
 	{
 		type = getArchiveTypeName(contentProvider);
 	}
 
-	// STUB: STUDIO 0x0058fbf0
+	// FUNCTION: STUDIO 0x0058fbf0
 	RbxArchiveFactory* RbxArchiveFactory::singleton()
 	{
 		if (!s_instance)
@@ -357,7 +357,7 @@ namespace Ogre
 		}
 	}
 
-	// STUB: STUDIO 0x00591110
+	// FUNCTION: STUDIO 0x00591110
 	StringVectorPtr RbxArchive::list(bool recursive, bool dirs)
 	{
 		StringVectorPtr ret(OGRE_NEW_T(StringVector, MEMCATEGORY_GENERAL)(), SPFM_DELETE_T);
@@ -367,7 +367,7 @@ namespace Ogre
 		return ret;
 	}
 
-	// STUB: STUDIO 0x00591200
+	// FUNCTION: STUDIO 0x00591200
 	FileInfoListPtr RbxArchive::listFileInfo(bool recursive, bool dirs)
 	{
 		FileInfoListPtr ret(OGRE_NEW_T(FileInfoList, MEMCATEGORY_GENERAL)(), SPFM_DELETE_T);
@@ -377,7 +377,7 @@ namespace Ogre
 		return ret;
 	}
 
-	// STUB: STUDIO 0x005912f0
+	// FUNCTION: STUDIO 0x005912f0
 	StringVectorPtr RbxArchive::find(const String& pattern, bool recursive, bool dirs)
 	{
 		StringVectorPtr ret(OGRE_NEW_T(StringVector, MEMCATEGORY_GENERAL)(), SPFM_DELETE_T);
@@ -387,7 +387,7 @@ namespace Ogre
 		return ret;
 	}
 
-	// STUB: STUDIO 0x005913c0
+	// FUNCTION: STUDIO 0x005913c0
 	FileInfoListPtr RbxArchive::findFileInfo(const String& pattern, bool recursive, bool dirs) const
 	{
 		FileInfoListPtr ret(OGRE_NEW_T(FileInfoList, MEMCATEGORY_GENERAL)(), SPFM_DELETE_T);

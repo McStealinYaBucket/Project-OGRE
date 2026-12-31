@@ -16,7 +16,7 @@ namespace RBX {
 const char* const sGrabTool = "Grab";
 
 // STUB: PLAYER 0x00980f60
-// STUB: STUDIO 0x00a4b100
+// FUNCTION: STUDIO 0x00a4b100
 GrabTool::GrabTool(Workspace* workspace) 
 	: Named<MouseCommand, sGrabTool>(workspace)
 	, cursor("ArrowCursor")
@@ -83,7 +83,7 @@ shared_ptr<MouseCommand> GrabTool::onMouseDown(const UIEvent& uiEvent)
 }
 
 // STUB: PLAYER 0x00980e90
-// STUB: STUDIO 0x00a4b030
+// FUNCTION: STUDIO 0x00a4b030
 GrabTool::~GrabTool()
 {
 	FASTLOG1(FLog::MouseCommandLifetime, "GrabTool destroyed: %p", this);

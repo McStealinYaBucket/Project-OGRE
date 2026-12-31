@@ -103,7 +103,7 @@ static void defErrorCallback(std::string message)
 }
 
 // STUB: PLAYER 0x0072a5a0
-// STUB: STUDIO 0x007d06f0
+// FUNCTION: STUDIO 0x007d06f0
 TeleportService::TeleportService() :
 	confirmationCallback(defCallback),
 	showErrorCallback(defErrorCallback)
@@ -174,7 +174,7 @@ void TeleportService::SetCallback(TeleportCallback *callback)
 }
 
 // STUB: PLAYER 0x00728440
-// STUB: STUDIO 0x007ce420
+// FUNCTION: STUDIO 0x007ce420
 void TeleportService::TeleportCancel()
 {
     _waitingForUserInput = false;

@@ -452,7 +452,7 @@ void KeyframeSequence::verifySetAncestor(const Instance* const newParent, const 
 // Ours only (not in the 2016 file)
 namespace RBX {
 // STUB: PLAYER 0x008bb750
-// STUB: STUDIO 0x00966450
+// FUNCTION: STUDIO 0x00966450
 //- bool KeyframeSequence::getLoop() const
 //- {
 //- STUB(0x7d0000db);

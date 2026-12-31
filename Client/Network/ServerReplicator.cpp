@@ -372,7 +372,7 @@ void ServerReplicator::dataOutStep()
 	Super::dataOutStep();
 }
 
-// STUB: STUDIO 0x00656730
+// FUNCTION: STUDIO 0x00656730
 void ServerReplicator::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
 {
 	if (streamJob)

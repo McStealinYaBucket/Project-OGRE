@@ -12,7 +12,7 @@ LOGGROUP(MouseCommandLifetime)
 #include "v8datamodel/changehistory.h"
 namespace RBX {
 const char* const sGroupDragTool = "GroupDragTool";
-// STUB: STUDIO 0x00a61030
+// FUNCTION: STUDIO 0x00a61030
 GroupDragTool::GroupDragTool(	PartInstance* mousePart,
 								const Vector3& hitPointWorld,
 								const PartArray& partArray,
@@ -121,7 +121,7 @@ shared_ptr<MouseCommand> GroupDragTool::onKeyDown(const UIEvent& uiEvent)
 	}
 }
 
-// STUB: STUDIO 0x00a61520
+// FUNCTION: STUDIO 0x00a61520
 GroupDragTool::~GroupDragTool()
 {
 	if (dragging) {

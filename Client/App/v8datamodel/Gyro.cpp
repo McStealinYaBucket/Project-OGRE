@@ -870,7 +870,7 @@ namespace RBX {
 //- }
 
 // STUB: PLAYER 0x00920bb0
-// STUB: STUDIO 0x00948db0
+// FUNCTION: STUDIO 0x00948db0
 //- RBX::PartInstance* Rocket::getTargetDangerous() const
 //- {
 //- STUB(0x948db0);

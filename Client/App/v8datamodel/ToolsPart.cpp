@@ -39,14 +39,14 @@ FillToolColor::FillToolColor() : color(BrickColor(194)) {}
 
 namespace RBX {
 
-// STUB: STUDIO 0x008511e0
+// FUNCTION: STUDIO 0x008511e0
 PartTool::PartTool(Workspace* workspace)
 	: MouseCommand(workspace)
 {
 	FASTLOG1(FLog::MouseCommandLifetime, "PartTool created: %p", this);
 }
 
-// STUB: STUDIO 0x00851070
+// FUNCTION: STUDIO 0x00851070
 PartTool::~PartTool()
 {
 	FASTLOG1(FLog::MouseCommandLifetime, "PartTool destroyed: %p", this);

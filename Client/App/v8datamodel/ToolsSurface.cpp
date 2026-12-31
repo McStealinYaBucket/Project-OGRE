@@ -61,14 +61,14 @@ namespace RBX {
 	const char* const sSmoothNoOutlinesTool = "SmoothNoOutlines";
 
 
-// STUB: STUDIO 0x009f93f0
+// FUNCTION: STUDIO 0x009f93f0
 SurfaceTool::SurfaceTool(Workspace* workspace)
 	: MouseCommand(workspace)
 {
 	FASTLOG1(FLog::MouseCommandLifetime, "Surface Tool created: %p", this);
 }
 
-// STUB: STUDIO 0x009f9270
+// FUNCTION: STUDIO 0x009f9270
 SurfaceTool::~SurfaceTool()
 {
 	FASTLOG1(FLog::MouseCommandLifetime, "Surface Tool destroyed: %p", this);

@@ -7,7 +7,7 @@
 namespace RBX {
 
 	// STUB: PLAYER 0x009c5ce0
-	// STUB: STUDIO 0x006c20b0
+	// FUNCTION: STUDIO 0x006c20b0
 	CRenderSettings::CRenderSettings()
 		: graphicsMode(AutoGraphicsMode)
 		, antialiasingMode(AntialiasingOff)

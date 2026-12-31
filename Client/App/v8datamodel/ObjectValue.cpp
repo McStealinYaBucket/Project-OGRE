@@ -19,6 +19,7 @@ namespace RBX {
 
 	Reflection::BoundProp<shared_ptr<Instance> > ObjectValue::desc_Value("Value", category_Data, &ObjectValue::value, &ObjectValue::onValueChanged);
 	Reflection::EventDesc<ObjectValue, void(shared_ptr<Instance>)> ObjectValue::desc_ValueChanged(&ObjectValue::valueChangedSignal, "Changed", "value");
+	Reflection::EventDesc<ObjectValue, void(shared_ptr<Instance>)> ObjectValue::desc_changedDeprecated(&ObjectValue::valueChangedSignal, "changed", "value", Security::None, Reflection::Descriptor::Attributes::deprecated(desc_ValueChanged));
 
 	ObjectValue::ObjectValue()
 	{

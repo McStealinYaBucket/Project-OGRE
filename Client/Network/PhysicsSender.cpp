@@ -91,7 +91,7 @@ class PhysicsSender::TouchJob : public ReplicatorJob
 	PacketPriority packetPriority;
 public:
 	// STUB: PLAYER 0x005ded50
-	// STUB: STUDIO 0x006769a0
+	// FUNCTION: STUDIO 0x006769a0
 	TouchJob(shared_ptr<PhysicsSender> physicsSender)
 		:ReplicatorJob("Net SendTouches", physicsSender->replicator, DataModelJob::PhysicsOut)
 		,physicsSender(physicsSender)
@@ -208,7 +208,7 @@ void PhysicsSender::connectTouchSignal()
 }
 
 // STUB: PLAYER 0x005e1280
-// STUB: STUDIO 0x00678ce0
+// FUNCTION: STUDIO 0x00678ce0
 void PhysicsSender::start(shared_ptr<PhysicsSender> physicsSender)
 {
 	physicsSender->connectTouchSignal();
@@ -273,7 +273,7 @@ static void visitMechanismPrimitives(Mechanism* mechanism, Func func)
 	RBXASSERT(root);
 	visitAssemblyTree(root, func);
 }
-// STUB: STUDIO 0x00676320
+// FUNCTION: STUDIO 0x00676320
 void PhysicsSender::writeCoordinateFrame(RakNet::BitStream& bitStream, const CoordinateFrame& cFrame)
 {
 	Compressor::writeTranslation(bitStream, cFrame.translation, compressionType);

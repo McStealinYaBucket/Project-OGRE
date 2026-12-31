@@ -142,7 +142,7 @@ namespace Network {
 	}
 
 	// STUB: PLAYER 0x00529c50
-	// STUB: STUDIO 0x005da470
+	// FUNCTION: STUDIO 0x005da470
 	const Primitive* Player::getConstCharacterRoot() const
 	{
 		if (const ModelInstance* model = getConstCharacter())
@@ -160,7 +160,7 @@ namespace Network {
 	}
 
 	// STUB: PLAYER 0x00529c90
-	// STUB: STUDIO 0x005da4b0
+	// FUNCTION: STUDIO 0x005da4b0
 	const PartInstance* Player::hasCharacterHead(CoordinateFrame& headPos) const
 	{
 		if (const ModelInstance* model = getConstCharacter())

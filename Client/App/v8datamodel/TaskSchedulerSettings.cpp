@@ -125,7 +125,7 @@ RBX::TaskScheduler::ThreadPoolConfig TaskSchedulerSettings::getThreadPoolConfig(
 }
 
 // STUB: PLAYER 0x00658cc0
-// STUB: STUDIO 0x00773720
+// FUNCTION: STUDIO 0x00773720
 void TaskSchedulerSettings::setThreadPoolConfig(RBX::TaskScheduler::ThreadPoolConfig value)
 {
 	if (FFlag::DisableThreadCountSetting)

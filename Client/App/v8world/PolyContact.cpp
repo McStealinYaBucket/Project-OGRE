@@ -61,7 +61,7 @@ void PolyContact::putAllConnectorsInKernel()
 	}
 }
 // STUB: PLAYER 0x009a5940
-// STUB: STUDIO 0x00a5d3f0
+// FUNCTION: STUDIO 0x00a5d3f0
 bool PolyContact::stepContact() 
 {
 	if (computeIsColliding(0.0f)) {
@@ -77,7 +77,7 @@ bool PolyContact::stepContact()
 	}
 }
 // STUB: PLAYER 0x009a5c00
-// STUB: STUDIO 0x00a5d6b0
+// FUNCTION: STUDIO 0x00a5d6b0
 bool PolyContact::computeIsColliding(float overlapIgnored)
 {
 	if (Primitive::aaBoxCollide(*getPrimitive(0), *getPrimitive(1))) {
@@ -108,7 +108,7 @@ void PolyContact::updateClosestFeatures()
 }
 
 // STUB: PLAYER 0x009a55a0
-// STUB: STUDIO 0x00a5d050
+// FUNCTION: STUDIO 0x00a5d050
 float PolyContact::worstFeatureOverlap()
 {
 	float answer = -FLT_MAX;

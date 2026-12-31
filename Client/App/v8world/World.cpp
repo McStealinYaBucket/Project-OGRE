@@ -355,7 +355,7 @@ namespace RBX {
 	}
 
 	// FUNCTION: PLAYER 0x00745dd0
-	// STUB: STUDIO 0x00886bf0
+	// FUNCTION: STUDIO 0x00886bf0
 	void World::ticklePrimitive(Primitive* p, bool recursive)
 	{
 		if (p) {
@@ -409,7 +409,7 @@ namespace RBX {
 
 
 	// FUNCTION: PLAYER 0x00745820
-	// STUB: STUDIO 0x00886660
+	// FUNCTION: STUDIO 0x00886660
 	void World::onPrimitiveContactParametersChanged(Primitive* p)
 	{
 		RBXASSERT(p->getWorld());
@@ -737,7 +737,7 @@ namespace RBX {
 			joint->notifyMoved();
 	}
 	// FUNCTION: PLAYER 0x00747e40
-	// STUB: STUDIO 0x00888790
+	// FUNCTION: STUDIO 0x00888790
 	void World::removeFromBreakable(Joint* joint)
 	{
 		if (joint->isBreakable())

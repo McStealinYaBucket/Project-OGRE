@@ -19,7 +19,7 @@ namespace RBX {
 
 	// mac: 0x554424 (243B).  Member order mirrors the C2 init order.
 	Assembly::Assembly()
-		: flag56(false), flag57(false), history(NULL)
+		: flag56(false), networkHumanoidState(0), history(NULL)
 		, state(Sim::ANCHORED), simJob(NULL), recursivePassId(-1), recursiveDepth(-1), filterPhase(6)
 		, maxRadius(0.0f), flag120(true), self124(this)
 		, radiusCallback(NULL)  // DELTA: binary stores &computeAssemblyMaxRadius (see header).

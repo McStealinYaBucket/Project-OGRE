@@ -271,7 +271,7 @@ G3D::Color4 OnScreenProfiler::getRandomColor_unk0x0087b7d0(const G3D::Color4* mi
 }
 
 // STUB: PLAYER 0x007301d0
-// STUB: STUDIO 0x0087baf0
+// FUNCTION: STUDIO 0x0087baf0
 long OnScreenProfiler::nextRenderPerform_unk0x0087baf0()
 {
 	if (++m_cRenderPerformDataIdx >= _RBX_OSPROFILER_RENDER_PERFORM_CACHE_SIZE)

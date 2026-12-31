@@ -159,9 +159,7 @@ float HumanoidState::runningKMovePForPGS() {
 	return 150.0f;		
 }
 float HumanoidState::steepSlopeAngle() const {
-	if (humanoid)
-		return cos(humanoid->getMaxSlopeAngle() * Math::pif() / 180.0f);
-	return 0.5f; 
+	return 0.5f;	// 2013 has no MaxSlopeAngle property (computeJumped 0x009f48d1 compares with 0.5)
 }
 // STUB: PLAYER 0x008c0f40
 // STUB: STUDIO 0x009f6050
@@ -726,7 +724,7 @@ bool HumanoidState::computeUpright() const {
 	}
 }
 // FUNCTION: PLAYER 0x008c1db0
-// FUNCTION: STUDIO 0x009f6ec0
+// STUB: STUDIO 0x009f6ec0
 bool HumanoidState::computeHasGyro() const {
 	const ModelInstance* character = Humanoid::getConstCharacterFromHumanoid(humanoid);
 	RBXASSERT(character);
@@ -1420,7 +1418,7 @@ void HumanoidState::setLegsCanCollide(bool canCollide)
 }
 
 // STUB: PLAYER 0x008bfb00
-// STUB: STUDIO 0x009f4c20
+// FUNCTION: STUDIO 0x009f4c20
 void HumanoidState::setArmsCanCollide(bool canCollide)
 {
 	// TODO: put somewhere else, only when leg added/removed

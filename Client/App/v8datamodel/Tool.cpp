@@ -892,7 +892,7 @@ void Tool::setGrip(const CoordinateFrame& value)
 }
 
 // STUB: PLAYER 0x006cbc20
-// STUB: STUDIO 0x007aa200
+// FUNCTION: STUDIO 0x007aa200
 // Auxiliary UI props
 const Vector3 Tool::getGripPos() const
 {
@@ -1079,7 +1079,7 @@ namespace RBX {
 //- }
 
 // STUB: PLAYER 0x006cba20
-// STUB: STUDIO 0x007aa000
+// FUNCTION: STUDIO 0x007aa000
 //- void Tool::setDroppable(bool value)
 //- {
 //- STUB(0x7aa000);

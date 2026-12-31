@@ -15,7 +15,7 @@ namespace RBX
 {
 const char* const sCollectionService = "CollectionService";
 // FUNCTION: PLAYER 0x00843560
-// STUB: STUDIO 0x00989ad0
+// FUNCTION: STUDIO 0x00989ad0
 CollectionService::CollectionService()
 	:DescribedNonCreatable<CollectionService, Instance, sCollectionService>(sCollectionService)
 {

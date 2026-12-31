@@ -46,7 +46,7 @@ namespace RBX {
 		RBXASSERT(ok);
 	}
 	// FUNCTION: PLAYER 0x0099af50
-	// STUB: STUDIO 0x00a5aaf0
+	// FUNCTION: STUDIO 0x00a5aaf0
 	void HumanoidStage::fromHumanoid(Assembly* a) {
 		int num = movingHumanoidAssemblies.erase(a);
 		RBXASSERT(num);

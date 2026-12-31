@@ -22,12 +22,12 @@ MegaClusterPoly::~MegaClusterPoly(void)
 {
 }
 // STUB: PLAYER 0x009097b0
-// STUB: STUDIO 0x00a04100
+// FUNCTION: STUDIO 0x00a04100
 void MegaClusterPoly::buildMesh()
 {
 	Vector3 key = getSize();    
 	aMegaClusterMesh =	MegaClusterMeshPool::getToken(key);
-	mesh = 	aMegaClusterMesh->getMesh();
+	mesh = 	aMegaClusterMesh->getValue()->getMesh();
 }
 bool MegaClusterPoly::hitTest(const RbxRay& rayInMe, Vector3& localHitPoint, Vector3& surfaceNormal, float searchRayMax, bool treatCellsAsBlocks, bool ignoreWater) {
     int dummySurf = -1;

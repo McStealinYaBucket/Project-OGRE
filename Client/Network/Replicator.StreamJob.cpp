@@ -925,7 +925,7 @@ bool Replicator::StreamJob::isRegionInPendingStreamItemQueue(const StreamRegion:
 	return false;
 }
 
-// STUB: STUDIO 0x0066f080
+// FUNCTION: STUDIO 0x0066f080
 bool Replicator::StreamJob::isInStreamedRegions(const Extents& ext) const
 {
 	StreamRegion::IdExtents regionExtents;

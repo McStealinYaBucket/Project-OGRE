@@ -27,6 +27,7 @@ namespace RBX {
 		static Reflection::BoundProp<std::string> desc_Value;
 		rbx::signal<void(std::string)> valueChangedSignal;
 		static Reflection::EventDesc<StringValue, void(std::string)> desc_ValueChanged;
+		static Reflection::EventDesc<StringValue, void(std::string)> desc_changedDeprecated;
 
 		const std::string& getValue() const { return this->value; }
 		void setValue(const std::string& _value) { desc_Value.setValue(this, _value); }

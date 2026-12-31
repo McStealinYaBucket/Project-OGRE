@@ -204,7 +204,7 @@ namespace RBX {
 //- }
 
 // STUB: PLAYER 0x009142d0
-// STUB: STUDIO 0x0093f560
+// FUNCTION: STUDIO 0x0093f560
 //- float DialogRoot::getConversationDistance() const
 //- {
 //- STUB(0x93f560);
@@ -212,7 +212,7 @@ namespace RBX {
 //- }
 
 // STUB: PLAYER 0x009142c0
-// STUB: STUDIO 0x0093f550
+// FUNCTION: STUDIO 0x0093f550
 //- bool DialogRoot::getInUse() const
 //- {
 //- STUB(0x93f550);

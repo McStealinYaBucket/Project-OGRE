@@ -203,7 +203,7 @@ float FaceFacePair::test()
 }
 //void FaceFacePair::computeVertices(FixedArray<Vector3, 8>& verticesInObject, const CoordinateFrame& otherInMe)
 // FUNCTION: PLAYER 0x00969180
-// STUB: STUDIO 0x00a2d750
+// FUNCTION: STUDIO 0x00a2d750
 void FaceFacePair::computeVertices(FixedArray<Vector3, CONTACT_ARRAY_SIZE>& verticesInObject, const CoordinateFrame& otherInMe)
 {
 	RBXASSERT(verticesInObject.size() == 0);
@@ -485,7 +485,7 @@ void FaceFacePair::vertexInside(Primitive* pFace,
 }
 
 // STUB: PLAYER 0x00969d60
-// STUB: STUDIO 0x00a2e3c0
+// FUNCTION: STUDIO 0x00a2e3c0
 FaceEdgeConnector* FaceFacePair::newFaceEdgeConnector(size_t mainFaceEdgeId, const Vertex* v0, const Vertex* v1)
 {
 	const POLY::Edge* edge = POLY::Vertex::recoverEdge(v0, v1);

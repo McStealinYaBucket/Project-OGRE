@@ -157,7 +157,7 @@ namespace RBX
 	//
 
 	// STUB: PLAYER 0x009612e0
-	// STUB: STUDIO 0x00a256b0
+	// FUNCTION: STUDIO 0x00a256b0
 	void BuoyancyContact::updateSubmergeRatio()
 	{
 		for (unsigned int i = 0; i < connectors.size(); ++i) {
@@ -215,7 +215,7 @@ namespace RBX
 
 
 	// STUB: PLAYER 0x00961830
-	// STUB: STUDIO 0x00a25c00
+	// FUNCTION: STUDIO 0x00a25c00
 	bool BuoyancyContact::stepContact()
 	{
 		if (computeIsColliding(0.0)) {

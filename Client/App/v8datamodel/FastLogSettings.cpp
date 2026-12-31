@@ -229,7 +229,7 @@ namespace FLog {
 class FastLogSettingsItem : public RBX::GlobalAdvancedSettingsItem<FastLogSettingsItem, RBX::sFastLogSettings>
 {
 public:
-	// STUB: STUDIO 0x00771f90
+	// FUNCTION: STUDIO 0x00771f90
 	FastLogSettingsItem()
 	{
 		setName("FastLogSettings");

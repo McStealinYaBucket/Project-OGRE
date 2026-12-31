@@ -3642,7 +3642,7 @@ static Reflection::BoundFuncDesc<DataModel, void(std::string)> removeStatFunctio
 static Reflection::BoundFuncDesc<DataModel, void()> writeStatSettingsFunction(&DataModel::saveStats, "SaveStats", Security::LocalUser);
 
 // FUNCTION: PLAYER 0x006367c0
-// STUB: STUDIO 0x004d5760
+// FUNCTION: STUDIO 0x004d5760
 void DataModel::loadPlugins_reflected()
 {
 	loaderFunc(this);

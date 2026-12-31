@@ -122,19 +122,19 @@ void Block::init()
 	// Make sure we have token references for the default part size so that it never goes away
 	// This resolves the issue of slow Block structure construction happening every time we create a part
 	Vector3 initialSize = Vector3(4.0f, 1.2f, 2.0f);
-	static BlockMeshPool::Token meshToken = BlockMeshPool::getToken(initialSize);
-	static BlockCornersPool::Token cornersToken = BlockCornersPool::getToken(initialSize);
+	static boost::shared_ptr<BlockMeshPool::Token> meshToken = BlockMeshPool::getToken(initialSize);
+	static boost::shared_ptr<BlockCornersPool::Token> cornersToken = BlockCornersPool::getToken(initialSize);
 }
 // STUB: PLAYER 0x00860c60
-// STUB: STUDIO 0x009d2810
+// FUNCTION: STUDIO 0x009d2810
 void Block::buildMesh()
 {
 	Vector3 key = getSize();
 	blockMesh =	BlockMeshPool::getToken(key);
-	mesh = 	blockMesh->getMesh();
+	mesh = 	blockMesh->getValue()->getMesh();
 }
 // STUB: PLAYER 0x00860830
-// STUB: STUDIO 0x009d23e0
+// FUNCTION: STUDIO 0x009d23e0
 void Block::setSize(const G3D::Vector3& _size)
 {
 	Super::setSize(_size);
@@ -143,7 +143,7 @@ void Block::setSize(const G3D::Vector3& _size)
 	Vector3 key = getSize() * 0.5f;
 
 	blockCorners = BlockCornersPool::getToken(key);
-	vertices = blockCorners->getVertices();
+	vertices = blockCorners->getValue()->getVertices();
 
 
 }
@@ -217,7 +217,7 @@ bool Block::hitTest(const RbxRay& rayInMe, Vector3& localHitPoint, Vector3& surf
 }
 
 // STUB: PLAYER 0x0085f170
-// STUB: STUDIO 0x009d1140
+// FUNCTION: STUDIO 0x009d1140
 Vector3 Block::getCenterToCorner(const Matrix3& rotation) const
 {
 	Vector3 maxValue = G3D::abs(rotation * vertices[0]);
@@ -248,7 +248,7 @@ const Vector3* Block::getCornerPoint(const Vector3int16& clip) const {
 
 
 // STUB: PLAYER 0x0085e7e0
-// STUB: STUDIO 0x009d0950
+// FUNCTION: STUDIO 0x009d0950
 const Vector3* Block::getEdgePoint(const Vector3int16& clip, RBX::NormalId& normalID) const {
 
 
@@ -281,7 +281,7 @@ const Vector3* Block::getEdgePoint(const Vector3int16& clip, RBX::NormalId& norm
 }
 
 // STUB: PLAYER 0x0085e8d0
-// STUB: STUDIO 0x009d0a40
+// FUNCTION: STUDIO 0x009d0a40
 const Vector3* Block::getPlanePoint(const Vector3int16& clip, RBX::NormalId& normalID) const {
 	// normal is from the negative "zero" point positive
 	if (clip.x != 0) {
@@ -406,7 +406,7 @@ CoordinateFrame Block::getSurfaceCoordInBody( const size_t surfaceId ) const
 
 namespace RBX {
 
-// STUB: STUDIO 0x009d0b20
+// FUNCTION: STUDIO 0x009d0b20
 GeoPairType Block::getBallBlockInfo(int onBorder, const Vector3int16 clip, const Vector3*& offset, NormalId& normalID)
 {
 	if (onBorder == 1)

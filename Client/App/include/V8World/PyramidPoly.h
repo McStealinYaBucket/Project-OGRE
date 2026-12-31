@@ -14,7 +14,7 @@ namespace RBX {
 	class PyramidPoly : public Poly {
 	private:
 		typedef GeometryPool<Vector3_2Ints, POLY::PyramidMesh, Vector3_2IntsComparer> PyramidMeshPool;
-		PyramidMeshPool::Token pyramidMesh;
+		boost::shared_ptr<PyramidMeshPool::Token> pyramidMesh;
 
 		int numSides;
 		int numSlices;

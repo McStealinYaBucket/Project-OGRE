@@ -104,7 +104,7 @@ ScriptInformationProvider::CachedScriptInfo::CachedScriptInfo(boost::shared_ptr<
 }
 
 // STUB: PLAYER 0x007de540
-// STUB: STUDIO 0x008a3b30
+// FUNCTION: STUDIO 0x008a3b30
 static std::string scriptStateUrl_unk0x008a3b30(const std::string& assetUrl, const std::string& hash, bool accurate)
 {
 	return RBX::format("%sGetScriptState.ashx?ScriptHash=%s&AccurateResults=%s",
@@ -112,7 +112,7 @@ static std::string scriptStateUrl_unk0x008a3b30(const std::string& assetUrl, con
 }
 
 // STUB: PLAYER 0x007e0e50
-// STUB: STUDIO 0x008a6380
+// FUNCTION: STUDIO 0x008a6380
 void ScriptInformationProvider::gotScriptInfo(boost::weak_ptr<ScriptInformationProvider> weakSelf,
 	AsyncHttpQueue::RequestResult result, std::string url, ScriptInfoCallback onFinish)
 {

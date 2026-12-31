@@ -25,7 +25,7 @@ namespace RBX {
 	}
 
 	// FUNCTION: PLAYER 0x008eb3e0
-	// STUB: STUDIO 0x00a095e0
+	// FUNCTION: STUDIO 0x00a095e0
 	size_t MovingAssemblyStage::removeMovingGroundedAssembly(Assembly* assembly)
 	{
 		return movingGroundedAssemblies.erase(assembly);
@@ -40,7 +40,7 @@ namespace RBX {
 
 
 	// FUNCTION: PLAYER 0x008eb3f0
-	// STUB: STUDIO 0x00a095f0
+	// FUNCTION: STUDIO 0x00a095f0
 	void MovingAssemblyStage::removeJoint(Joint* j)
 	{
 		if (j->canStepUi()) {
@@ -61,7 +61,7 @@ namespace RBX {
 	}
 
 	// FUNCTION: PLAYER 0x008eb4a0
-	// STUB: STUDIO 0x00a096a0
+	// FUNCTION: STUDIO 0x00a096a0
 	void MovingAssemblyStage::onSimulateAssemblyRemoving(Assembly* a)
 	{
 		rbx_static_cast<StepJointsStage*>(getDownstreamWS())->onSimulateAssemblyRemoving(a);

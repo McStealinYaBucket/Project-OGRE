@@ -59,7 +59,7 @@ void DebuggerWatch::verifyAddChild(const Instance* newChild) const
 
 }
 
-// STUB: STUDIO 0x004c3550
+// FUNCTION: STUDIO 0x004c3550
 bool DebuggerWatch::askForbidChild(const Instance* instance) const
 {
  return true;

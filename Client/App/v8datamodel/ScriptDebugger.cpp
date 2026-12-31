@@ -725,7 +725,7 @@ void ScriptDebugger::resume()
 }
 
 // STUB: PLAYER 0x00896b70
-// STUB: STUDIO 0x006e4610
+// FUNCTION: STUDIO 0x006e4610
 void ScriptDebugger::stepOver()
 {
 	if (pausedThread.empty())
@@ -745,7 +745,7 @@ void ScriptDebugger::stepInto()
 }
 
 // STUB: PLAYER 0x00896ab0
-// STUB: STUDIO 0x006e4550
+// FUNCTION: STUDIO 0x006e4550
 void ScriptDebugger::stepOut()
 {
 	if (pausedThread.empty())

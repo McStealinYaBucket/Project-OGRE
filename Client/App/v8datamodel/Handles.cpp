@@ -133,7 +133,7 @@ void Handles::setVisualStyle(RBX::Handles::VisualStyle value)
 // Ours only (not in the 2016 file)
 namespace RBX {
 // STUB: PLAYER 0x00927aa0
-// STUB: STUDIO 0x0094fda0
+// FUNCTION: STUDIO 0x0094fda0
 //- RBX::Handles::VisualStyle Handles::getVisualStyle() const
 //- {
 //- STUB(0x7d0000a9);

@@ -120,7 +120,7 @@ void Draw::selectionBox(const Part& part, Adorn* adorn, const G3D::Color4& selec
 }
 
 // STUB: PLAYER 0x009c58c0
-// STUB: STUDIO 0x00a78680
+// FUNCTION: STUDIO 0x00a78680
 void Draw::selectionBox(const Part& part, Adorn* adorn, SelectState selectState, float lineThickness)
 {
 	if (selectState == SELECT_HOVER)

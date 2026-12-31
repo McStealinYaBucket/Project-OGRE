@@ -14,7 +14,7 @@ namespace RBX {
 	class PrismPoly : public Poly {
 	private:
 		typedef GeometryPool<Vector3_2Ints, POLY::PrismMesh, Vector3_2IntsComparer> PrismMeshPool;
-		PrismMeshPool::Token prismMesh;
+		boost::shared_ptr<PrismMeshPool::Token> prismMesh;
 
 		int numSides;
 		int numSlices;

@@ -175,7 +175,7 @@ static Reflection::RemoteEventDesc<InsertService, void (std::string, std::string
 	}
 
 	// STUB: PLAYER 0x007ddf70
-	// STUB: STUDIO 0x00879ba0
+	// FUNCTION: STUDIO 0x00879ba0
 	void InsertService::backendInsertRequested(std::string key, ContentId contentId)
 	{
 		safeInsert(contentId, boost::bind(&InsertService::backendInsertReadyHelper, weak_from(this), key, _1));

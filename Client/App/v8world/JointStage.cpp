@@ -155,7 +155,7 @@ namespace RBX {
 		jointMap.internalMap.insert(std::make_pair(j->getPrim1(), j));
 	}
 	// FUNCTION: PLAYER 0x00997c10
-	// STUB: STUDIO 0x00a57f70
+	// FUNCTION: STUDIO 0x00a57f70
 	void JointStage::removeJointFromHere(Joint* j) {
 		int num = incompleteJoints.erase(j);
 		RBXASSERT(num == 1);

@@ -136,12 +136,12 @@ namespace RBX
 		RBXASSERT(vertexData && indexData && !material.isNull());
 	}
 
-	// STUB: STUDIO 0x00589d20
+	// FUNCTION: STUDIO 0x00589d20
 	RenderEntity::~RenderEntity()
 	{
 	}
 
-	// STUB: STUDIO 0x00589de0
+	// FUNCTION: STUDIO 0x00589de0
 	RenderNode::RenderNode(Ogre::SceneManager* sceneManager, const std::string& name)
 		: Ogre::RbxCullableSceneNode(sceneManager, name)
 	{
@@ -176,7 +176,7 @@ namespace RBX
 		entities.push_back(entity);
 	}
 
-	// STUB: STUDIO 0x0058a4c0
+	// FUNCTION: STUDIO 0x0058a4c0
 	std::pair<Ogre::VertexDeclaration*, bool> VertexDeclarationManager::get(const std::string& name)
 	{
 		Ogre::VertexDeclaration*& declaration = declarations[name];

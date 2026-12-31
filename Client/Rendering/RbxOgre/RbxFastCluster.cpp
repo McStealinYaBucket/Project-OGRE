@@ -47,7 +47,7 @@ namespace RBX
 		GfxBinding::unbind();
 	}
 
-	// STUB: STUDIO 0x005331d0
+	// FUNCTION: STUDIO 0x005331d0
 	void FastClusterBinding::invalidateEntity()
 	{
 		FASTLOG3(FLog::RenderFastCluster, "FastCluster[%p]: part %p with binding %p requests invalidateEntity",
@@ -80,7 +80,7 @@ namespace RBX
 		mCluster->dirty = true;
 	}
 
-	// STUB: STUDIO 0x00533330
+	// FUNCTION: STUDIO 0x00533330
 	void FastClusterBinding::onTransparencyChanged()
 	{
 		FASTLOG3(FLog::RenderFastCluster, "FastCluster[%p]: part %p with binding %p requests transparency change",
@@ -89,7 +89,7 @@ namespace RBX
 		mCluster->dirty = true;
 	}
 
-	// STUB: STUDIO 0x00533380
+	// FUNCTION: STUDIO 0x00533380
 	void FastClusterBinding::onSpecialShapeChanged()
 	{
 		FASTLOG3(FLog::RenderFastCluster, "FastCluster[%p]: part %p with binding %p requests special shape change",
@@ -159,7 +159,7 @@ namespace RBX
 		return parts.size();
 	}
 
-	// STUB: STUDIO 0x0053c730
+	// FUNCTION: STUDIO 0x0053c730
 	void FastCluster::addPart(const boost::shared_ptr<PartInstance>& part)
 	{
 		FASTLOG3(FLog::RenderFastCluster, "FastCluster[%p]: addPart %p (part count was %d)", this, part.get(), parts.size());

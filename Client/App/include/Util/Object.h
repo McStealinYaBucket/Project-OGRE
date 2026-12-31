@@ -226,7 +226,7 @@ namespace RBX
 		public:
 			static bool wasConstructed() {return isConstructed == isConstructedTrue();}
 			// STUB: PLAYER 0x0077ebf0
-			// STUB: STUDIO 0x00729990
+			// FUNCTION: STUDIO 0x00729990
 			/* override */ shared_ptr<Object> create() const {
 				RBXASSERT(wasConstructed());
 				return Creatable<FactoryClass>::template create<Class>();

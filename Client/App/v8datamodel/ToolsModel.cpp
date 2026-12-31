@@ -24,14 +24,14 @@ namespace RBX {
 	const char* const sLockTool = "Lock";
 
 
-// STUB: STUDIO 0x00a4a450
+// FUNCTION: STUDIO 0x00a4a450
 ModelTool::ModelTool(Workspace* workspace)
 	: MouseCommand(workspace)
 {
 	FASTLOG1(FLog::MouseCommandLifetime, "ModelTool created: %p", this);
 }
 
-// STUB: STUDIO 0x00a4a2c0
+// FUNCTION: STUDIO 0x00a4a2c0
 ModelTool::~ModelTool()
 {
 	FASTLOG1(FLog::MouseCommandLifetime, "ModelTool destroyed: %p", this);

@@ -71,10 +71,7 @@ namespace RBX {
 		G3D::Array<Edge*,10,32> edges;        // +4
 		G3D::Array<Primitive*,10,32> others;  // +20
 	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
-		Edge* getFirst() const		{
-	STUB(0x7d000008);
-	return 0;
-}
+		Edge* getFirst() const { return edges.size() > 0 ? edges[0] : 0; }
 	// --- end of 2016 members ---
 	};
 

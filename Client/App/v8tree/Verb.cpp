@@ -52,7 +52,7 @@ void VerbContainer::setVerbParent(VerbContainer* parent)
 
 // The 2013 asserts put addVerb's check on line 58 and removeVerb's on line 65 of this file.
 // FUNCTION: PLAYER 0x006f9270
-// STUB: STUDIO 0x007fa270
+// FUNCTION: STUDIO 0x007fa270
 void VerbContainer::addVerb(Verb* verb)
 {
 	RBXASSERT(verbs.find(&verb->getName())==verbs.end());

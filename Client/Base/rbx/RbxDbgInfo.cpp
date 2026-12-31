@@ -19,7 +19,7 @@ RbxDbgInfo::RbxDbgInfo()
 }
 
 // FUNCTION: PLAYER 0x009bc7d0
-// FUNCTION: STUDIO 0x00a72bc0
+// STUB: STUDIO 0x00a72bc0
 void RbxDbgInfo::AddPlace(long ID)
 {
 	// Shift all places to upper indices
@@ -32,7 +32,7 @@ void RbxDbgInfo::AddPlace(long ID)
 }
 
 // FUNCTION: PLAYER 0x009bc810
-// FUNCTION: STUDIO 0x00a72c00
+// STUB: STUDIO 0x00a72c00
 void RbxDbgInfo::RemovePlace(long ID)
 {
 	s_instance.PlaceCounter--;
@@ -86,7 +86,7 @@ void RbxDbgInfo::SetCPUName(const char* s)
 }
 
 // FUNCTION: PLAYER 0x009bc8e0
-// FUNCTION: STUDIO 0x00a72cd0
+// STUB: STUDIO 0x00a72cd0
 void RbxDbgInfo::SetServerIP(const char* s)
 {
 	strncpy(s_instance.ServerIP, s, DBG_STRING_MAX - 1);

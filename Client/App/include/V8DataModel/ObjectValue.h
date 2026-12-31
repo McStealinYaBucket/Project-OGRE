@@ -26,6 +26,7 @@ namespace RBX {
 		static Reflection::BoundProp<shared_ptr<Instance> > desc_Value;
 		rbx::signal<void(shared_ptr<Instance>)> valueChangedSignal;
 		static Reflection::EventDesc<ObjectValue, void(shared_ptr<Instance>)> desc_ValueChanged;
+		static Reflection::EventDesc<ObjectValue, void(shared_ptr<Instance>)> desc_changedDeprecated;
 
 		const shared_ptr<Instance>& getValue() const { return this->value; }
 		void setValue(const shared_ptr<Instance>& _value) { desc_Value.setValue(this, _value); }

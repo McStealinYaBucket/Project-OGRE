@@ -209,7 +209,7 @@ namespace rbx
 					return sig != NULL;
 				}
 			public:
-				SAFE_HEAP_STATIC(boost::mutex, mutex);
+				SAFE_STATIC(boost::mutex, mutex);
 
 				virtual void disconnect()
 				{

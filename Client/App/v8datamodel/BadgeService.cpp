@@ -139,7 +139,7 @@ void BadgeService::setHasBadgeCooldown(int cooldownTime)
 		return false;
 	}
 	// STUB: PLAYER 0x007f8e90
-// STUB: STUDIO 0x00902c30
+// FUNCTION: STUDIO 0x00902c30
 void BadgeService::userHasBadge(int userId, int badgeId, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
 	{
 		if(!Workspace::serverIsPresent(this)){
@@ -212,7 +212,7 @@ void BadgeService::userHasBadge(int userId, int badgeId, boost::function<void(bo
 		}
 	}
 	// STUB: PLAYER 0x007f8380
-// STUB: STUDIO 0x00902120
+// FUNCTION: STUDIO 0x00902120
 void BadgeService::isDisabled(int badgeId, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
 	{
 		if(!Workspace::serverIsPresent(this)){
@@ -283,7 +283,7 @@ void BadgeService::isDisabled(int badgeId, boost::function<void(bool)> resumeFun
 		}
 	}
 	// STUB: PLAYER 0x007f8780
-// STUB: STUDIO 0x00902520
+// FUNCTION: STUDIO 0x00902520
 void BadgeService::isLegal(int badgeId, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
 	{
 		if(placeId == -1){
@@ -355,7 +355,7 @@ void BadgeService::isLegal(int badgeId, boost::function<void(bool)> resumeFuncti
 		}
 	}
 	// STUB: PLAYER 0x007f93a0
-// STUB: STUDIO 0x00903140
+// FUNCTION: STUDIO 0x00903140
 void BadgeService::awardBadge(int userId, int badgeId, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
 	{
 		if(!Workspace::serverIsPresent(this)){

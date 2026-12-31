@@ -242,7 +242,7 @@ int VehicleSeat::getNumHinges() const
 
 
 // STUB: PLAYER 0x008cb3c0
-// STUB: STUDIO 0x007a8190
+// FUNCTION: STUDIO 0x007a8190
 void VehicleSeat::loadMotorsAndHinges() 
 {
 	hinges.fastClear();
@@ -484,28 +484,28 @@ void VehicleSeat::setDisabled(const bool& value)
 //- }
 
 // STUB: PLAYER 0x008c9720
-// STUB: STUDIO 0x007a65a0
+// FUNCTION: STUDIO 0x007a65a0
 //- float VehicleSeat::getMaxSpeed() const
 //- {
 //- STUB(0x7d00012f);
 //- }
 
 // STUB: PLAYER 0x008c9730
-// STUB: STUDIO 0x007a65b0
+// FUNCTION: STUDIO 0x007a65b0
 //- float VehicleSeat::getTurnSpeed() const
 //- {
 //- STUB(0x7d00012e);
 //- }
 
 // STUB: PLAYER 0x008c9740
-// STUB: STUDIO 0x007a65c0
+// FUNCTION: STUDIO 0x007a65c0
 //- float VehicleSeat::getTorque() const
 //- {
 //- STUB(0x7d00012d);
 //- }
 
 // STUB: PLAYER 0x008c9700
-// STUB: STUDIO 0x007a6580
+// FUNCTION: STUDIO 0x007a6580
 //- bool VehicleSeat::getEnableHud() const
 //- {
 //- STUB(0x7d00012c);

@@ -25,7 +25,7 @@ namespace RBX {
 	}
 
 	// STUB: PLAYER 0x007adbc0
-	// STUB: STUDIO 0x008c9c50
+	// FUNCTION: STUDIO 0x008c9c50
 	template<typename ResultType>
 	bool LuaWebService::TryRawDispatchRequest(AsyncHttpCache<CachedRawLuaWebServiceInfo, true>* cache, const std::string& url,
 		boost::function<void(ResultType)> resumeFunction, boost::function<void(std::string)> errorFunction)

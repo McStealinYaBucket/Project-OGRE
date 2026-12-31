@@ -1109,7 +1109,7 @@ bool IdSerializer::deserializeInstanceRef(RakNet::BitStream& stream, Instance*& 
 }
 
 // FUNCTION: PLAYER 0x005a9b30
-// STUB: STUDIO 0x006198a0
+// FUNCTION: STUDIO 0x006198a0
 template<>
 DescriptorSender<ClassDescriptor>::DescriptorSender()
 {
@@ -1123,7 +1123,7 @@ DescriptorSender<ClassDescriptor>::DescriptorSender()
 }
 
 // FUNCTION: PLAYER 0x005a9be0
-// STUB: STUDIO 0x00619950
+// FUNCTION: STUDIO 0x00619950
 template<>
 DescriptorSender<Type>::DescriptorSender()
 {
@@ -1133,7 +1133,7 @@ DescriptorSender<Type>::DescriptorSender()
 }
 
 // FUNCTION: PLAYER 0x005aa120
-// STUB: STUDIO 0x00619f10
+// FUNCTION: STUDIO 0x00619f10
 template<>
 DescriptorSender<PropertyDescriptor>::DescriptorSender()
 {
@@ -1147,7 +1147,7 @@ DescriptorSender<PropertyDescriptor>::DescriptorSender()
 }
 
 // FUNCTION: PLAYER 0x005aa1f0
-// STUB: STUDIO 0x00619fe0
+// FUNCTION: STUDIO 0x00619fe0
 template<>
 DescriptorSender<EventDescriptor>::DescriptorSender()
 {

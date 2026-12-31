@@ -125,7 +125,7 @@ namespace RBX
 		}
 	}
 
-// STUB: STUDIO 0x006a6520
+// FUNCTION: STUDIO 0x006a6520
 SceneUpdater::SceneUpdater(boost::shared_ptr<DataModel> dataModel, CRenderSettings* settings,
 	FrameRateManager* frameRateManager, RenderStats* renderStats)
 	: mSettings(settings)
@@ -374,14 +374,14 @@ void SceneUpdater::queuePartToCreate(const boost::shared_ptr<PartInstance>& part
 	}
 }
 
-// STUB: STUDIO 0x006a4370
+// FUNCTION: STUDIO 0x006a4370
 void SceneUpdater::queueAttachementToCreate(const boost::shared_ptr<Instance>& instance)
 {
 	RBX::mutex::scoped_lock lock(mMutex);
 	mAddedAttachements[instance.get()] = instance;
 }
 
-// STUB: STUDIO 0x006a7160
+// FUNCTION: STUDIO 0x006a7160
 void SceneUpdater::queueInvalidatePart(GfxPart* part)
 {
 	FASTLOG2(FLog::GfxClustersFull, "Frame %u: Queue invalidate part: %p", mFrameNumber, part);
@@ -390,7 +390,7 @@ void SceneUpdater::queueInvalidatePart(GfxPart* part)
 	mInvalidatedParts.insert(part);
 }
 
-// STUB: STUDIO 0x006a7200
+// FUNCTION: STUDIO 0x006a7200
 void SceneUpdater::queueInvalidateFastCluster(GfxPart* part)
 {
 	FASTLOG2(FLog::GfxClustersFull, "Frame %u: Queue invalidate fast cluster: %p", mFrameNumber, part);
@@ -399,14 +399,14 @@ void SceneUpdater::queueInvalidateFastCluster(GfxPart* part)
 	mInvalidatedFastClusters.insert(part);
 }
 
-// STUB: STUDIO 0x006a72a0
+// FUNCTION: STUDIO 0x006a72a0
 void SceneUpdater::queuePriorityInvalidateFastCluster(GfxPart* part)
 {
 	FASTLOG2(FLog::GfxClustersFull, "Frame %u: Queue priority invalidate fast cluster: %p", mFrameNumber, part);
 	mPriorityInvalidatedFastClusters.insert(part);
 }
 
-// STUB: STUDIO 0x006a7390
+// FUNCTION: STUDIO 0x006a7390
 void SceneUpdater::queueFastClusterCheck(GfxPart* part, bool isFW)
 {
 	FASTLOG2(FLog::GfxClustersFull, "Fast Cluster queued to check - %p, isFW - %u", part, isFW);
@@ -426,7 +426,7 @@ void SceneUpdater::queueInvalidateAttachement(GfxAttachment* attachement)
 	mInvalidatedAttachements.insert(attachement);
 }
 
-// STUB: STUDIO 0x006a7300
+// FUNCTION: STUDIO 0x006a7300
 void SceneUpdater::notifyAwake(GfxPart* part)
 {
 	RBX::mutex::scoped_lock lock(mMutex);
@@ -435,7 +435,7 @@ void SceneUpdater::notifyAwake(GfxPart* part)
 	mDynamicParts.insert(part);
 }
 
-// STUB: STUDIO 0x006a5b50
+// FUNCTION: STUDIO 0x006a5b50
 void SceneUpdater::notifySleeping(GfxPart* part)
 {
 	RBX::mutex::scoped_lock lock(mMutex);
@@ -448,7 +448,7 @@ void SceneUpdater::notifySleeping(GfxPart* part)
 	}
 }
 
-// STUB: STUDIO 0x006a4420
+// FUNCTION: STUDIO 0x006a4420
 void SceneUpdater::notifyWaitingForAssets(GfxPart* part, const std::vector<ContentId>& ids)
 {
 	std::vector<ContentId> unique = ids;
@@ -463,7 +463,7 @@ void SceneUpdater::notifyWaitingForAssets(GfxPart* part, const std::vector<Conte
 		mWaitingParts.insert(std::make_pair(part, unique[i]));
 }
 
-// STUB: STUDIO 0x006a5530
+// FUNCTION: STUDIO 0x006a5530
 void SceneUpdater::removeMegaClusters()
 {
 	RBX::mutex::scoped_lock lock(mMutex);
@@ -593,7 +593,7 @@ void SceneUpdater::processPendingAttachements()
 	}
 }
 
-// STUB: STUDIO 0x006a5c20
+// FUNCTION: STUDIO 0x006a5c20
 void SceneUpdater::notifyDestroyed(GfxPart* part)
 {
 	RBX::mutex::scoped_lock lock(mMutex);
@@ -615,7 +615,7 @@ void SceneUpdater::notifyAwake(GfxAttachment* attachement)
 	mDynamicAttachements.insert(attachement);
 }
 
-// STUB: STUDIO 0x006a3080
+// FUNCTION: STUDIO 0x006a3080
 void SceneUpdater::notifySleeping(GfxAttachment* attachement)
 {
 	RBX::mutex::scoped_lock lock(mMutex);
@@ -746,7 +746,7 @@ void SceneUpdater::updateWaitingParts()
 	}
 }
 
-// STUB: STUDIO 0x006a5080
+// FUNCTION: STUDIO 0x006a5080
 void SceneUpdater::updateAllInvalidAttachements(bool bulkExecution)
 {
 	AttachementSet attachements;
@@ -763,7 +763,7 @@ void SceneUpdater::updateAllInvalidAttachements(bool bulkExecution)
 	}
 }
 
-// STUB: STUDIO 0x006a4c10
+// FUNCTION: STUDIO 0x006a4c10
 void SceneUpdater::updateDynamicParts()
 {
 	Profiling::Mark mark(*mRenderStats->updateDynamicParts, true, true);
@@ -782,7 +782,7 @@ void SceneUpdater::updateDynamicParts()
 		(*it)->updateCoordinateFrame(false);
 }
 
-// STUB: STUDIO 0x006a4d70
+// FUNCTION: STUDIO 0x006a4d70
 void SceneUpdater::updateDynamicAttachements()
 {
 	std::vector<GfxAttachment*> attachements;

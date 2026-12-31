@@ -65,7 +65,7 @@ namespace RBX {
 
 	// mac: 0x59B91E (batch776).
 	// FUNCTION: PLAYER 0x00998920
-	// STUB: STUDIO 0x00a58ea0
+	// FUNCTION: STUDIO 0x00a58ea0
 	void SimulateStage::putFirstMovingRootInSendPhysics(Assembly* a)
 	{
 		Assembly* movingRoot = Mechanism::getMovingAssemblyRoot(a);

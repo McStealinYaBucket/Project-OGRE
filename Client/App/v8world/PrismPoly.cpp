@@ -8,7 +8,7 @@
 #include "Util/Math.h"
 namespace RBX {
 // STUB: PLAYER 0x008fe540
-// STUB: STUDIO 0x00a12dc0
+// FUNCTION: STUDIO 0x00a12dc0
 void PrismPoly::buildMesh()
 {
 	Vector3_2Ints key;
@@ -16,11 +16,11 @@ void PrismPoly::buildMesh()
 	key.int1 = numSides;
 	key.int2 = numSlices;
 	prismMesh =	PrismMeshPool::getToken(key);
-	mesh = 	prismMesh->getMesh();
+	mesh = 	prismMesh->getValue()->getMesh();
 }
 // Redundant code here - both Prism and Pyramid should descend from common "sided poly"??
 // STUB: PLAYER 0x008fd310
-// STUB: STUDIO 0x00a11210
+// FUNCTION: STUDIO 0x00a11210
 void PrismPoly::setGeometryParameter(const std::string& parameter, int value)
 {
 	if (parameter == "NumSides") {
@@ -34,7 +34,7 @@ void PrismPoly::setGeometryParameter(const std::string& parameter, int value)
 	}
 }
 // STUB: PLAYER 0x008fd200
-// STUB: STUDIO 0x00a11180
+// FUNCTION: STUDIO 0x00a11180
 int PrismPoly::getGeometryParameter(const std::string& parameter) const {
 	if (parameter == "NumSides") {
 		return numSides;
@@ -92,7 +92,7 @@ Matrix3 PrismPoly::getMoment(float mass) const
 
 Vector3 PrismPoly::getCofmOffset( void ) const
 {
-    return prismMesh->GetLocalCofMFromMesh();
+    return prismMesh->getValue()->GetLocalCofMFromMesh();
 }
 
 
@@ -138,7 +138,7 @@ CoordinateFrame PrismPoly::getSurfaceCoordInBody( const size_t surfaceId ) const
 
 
 // STUB: PLAYER 0x008fd8a0
-// STUB: STUDIO 0x00a11800
+// FUNCTION: STUDIO 0x00a11800
 size_t PrismPoly::getFaceFromLegacyNormalId( const NormalId nId ) const
 {
 	// return -1 if does not exist

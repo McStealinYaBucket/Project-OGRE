@@ -674,7 +674,7 @@ namespace RBX {
 	// Single (batch257: stepping/touching IndexArrays + kernel + wake +
 	// signal; 2016 text).
 	// STUB: PLAYER 0x008e8cc0
-	// STUB: STUDIO 0x00a06ef0
+	// FUNCTION: STUDIO 0x00a06ef0
 	void SleepStage::changeContactState(Contact* contact, Sim::EdgeState newState)
 	{
 		Sim::EdgeState currentState = contact->getEdgeState();
@@ -1159,7 +1159,7 @@ void SleepStage::stepSleepStage(int worldStepId, int _longStepId, bool _throttli
 #undef PROFILE_BEGIN
 #undef PROFILE_END
 
-// STUB: STUDIO 0x00a07bf0
+// FUNCTION: STUDIO 0x00a07bf0
 void SleepStage::doContacts(ContactList (&contactLists)[Sim::NUM_THROTTLE_TYPE])
 {
 	Profiling::Mark mark(*profilingCollision, false);
@@ -1495,7 +1495,7 @@ Sim::AssemblyState SleepStage::computeStateFromNeighbors(Assembly* assembly)
 }
 
 // FUNCTION: PLAYER 0x008e6bd0
-// STUB: STUDIO 0x00a04ed0
+// FUNCTION: STUDIO 0x00a04ed0
 int SleepStage::getMetric(IWorldStage::MetricType metricType)
 {
 	switch (metricType)

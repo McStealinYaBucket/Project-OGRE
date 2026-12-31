@@ -410,7 +410,7 @@ shared_ptr<MouseCommand> AdvArrowToolBase::onMouseUp(const UIEvent& uiEvent)
 // Box Select
 
 // STUB: PLAYER 0x008d5b40
-// STUB: STUDIO 0x00701390
+// FUNCTION: STUDIO 0x00701390
 BoxSelectCommand::BoxSelectCommand(Workspace* workspace)
 	: Named<MouseCommand, sBoxSelectCommand>(workspace) 
 	, selection(workspace)
@@ -419,7 +419,7 @@ BoxSelectCommand::BoxSelectCommand(Workspace* workspace)
 }
 
 // STUB: PLAYER 0x008d5990
-// STUB: STUDIO 0x00700e90
+// FUNCTION: STUDIO 0x00700e90
 BoxSelectCommand::~BoxSelectCommand()
 {
 	FASTLOG1(FLog::MouseCommandLifetime, "BoxSelectCommand destriyed: %p", this);

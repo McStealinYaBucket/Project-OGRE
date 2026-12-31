@@ -39,7 +39,7 @@ static void visitChildAssemblies(IndexedMesh* mesh, Func func)
 
 
 // STUB: PLAYER 0x005d6aa0
-// STUB: STUDIO 0x00667f70
+// FUNCTION: STUDIO 0x00667f70
 void PhysicsPacketCache::insertChildAssembly(const Assembly* assembly)
 {
 	RBXASSERT(assembly);
@@ -59,7 +59,7 @@ void PhysicsPacketCache::remove(const Assembly* key)
 
 
 // FUNCTION: PLAYER 0x005d5c80
-// STUB: STUDIO 0x00667150
+// FUNCTION: STUDIO 0x00667150
 void PhysicsPacketCache::removeChildAssembly(const Assembly* assembly)
 {
 	RBXASSERT(assembly);
@@ -67,7 +67,7 @@ void PhysicsPacketCache::removeChildAssembly(const Assembly* assembly)
 }
 
 // STUB: PLAYER 0x005d78b0
-// STUB: STUDIO 0x00668d80
+// FUNCTION: STUDIO 0x00668d80
 bool PhysicsPacketCache::fetchIfUpToDate(const Assembly* key, RakNet::BitStream& outBitStream, bool detailed)
 {
 	boost::shared_lock<boost::shared_mutex> lock(sharedMutex);
@@ -122,7 +122,7 @@ bool PhysicsPacketCache::fetchIfUpToDate(const Assembly* key, RakNet::BitStream&
 
 
 // STUB: PLAYER 0x005d5ce0
-// STUB: STUDIO 0x006671b0
+// FUNCTION: STUDIO 0x006671b0
 bool PhysicsPacketCache::update(const Assembly* key, RakNet::BitStream& bitStream, unsigned int numBits, bool detailed)
 {
 	boost::upgrade_lock<boost::shared_mutex> lock(sharedMutex);
@@ -264,7 +264,7 @@ public:
 };
 
 // STUB: PLAYER 0x005d5f70
-// STUB: STUDIO 0x00667440
+// FUNCTION: STUDIO 0x00667440
 void InstancePacketCache::remove(const Instance* key)
 {
 	StreamCacheMap::iterator iter = streamCache.find(key);

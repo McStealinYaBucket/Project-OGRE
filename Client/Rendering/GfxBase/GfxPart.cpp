@@ -80,7 +80,7 @@ namespace RBX {
 
 
 	// STUB: PLAYER 0x009c8ff0
-	// STUB: STUDIO 0x006c5390
+	// FUNCTION: STUDIO 0x006c5390
 	GfxBinding::~GfxBinding()
 	{
 		RBXASSERT(!isBound());
@@ -177,7 +177,7 @@ namespace RBX {
 	}
 
 	// STUB: PLAYER 0x009c9820
-	// STUB: STUDIO 0x006c5bc0
+	// FUNCTION: STUDIO 0x006c5bc0
 	void GfxBinding::onAncestorChanged(const shared_ptr<RBX::Instance>& ancestor)
 	{
 		if (partInstance && !isInWorkspace(partInstance.get()))
@@ -192,7 +192,7 @@ namespace RBX {
 	}
 
 	// STUB: PLAYER 0x009c9890
-	// STUB: STUDIO 0x006c5c30
+	// FUNCTION: STUDIO 0x006c5c30
 	void GfxBinding::onSpecialShapeChangedEx()
 	{
 		updateCookie(partInstance.get());
@@ -306,14 +306,14 @@ namespace RBX {
 		invalidateEntity();
 	}
 
-	// STUB: STUDIO 0x006c60f0
+	// FUNCTION: STUDIO 0x006c60f0
 	void GfxBinding::onHumanoidChanged()
 	{
 		updateCookie(partInstance.get());
 		invalidateEntity();
 	}
 
-	// STUB: STUDIO 0x006c6120
+	// FUNCTION: STUDIO 0x006c6120
 	void GfxBinding::cleanupStaleConnections()
 	{
 		for (size_t i = connections.size(); i != 0; --i)

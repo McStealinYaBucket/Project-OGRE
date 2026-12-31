@@ -803,7 +803,7 @@ Block* BlockBlockContact::block(int i) {
 }
 
 // STUB: PLAYER 0x00852280
-// STUB: STUDIO 0x009a9f30
+// FUNCTION: STUDIO 0x009a9f30
 bool BlockBlockContact::computeIsColliding(float overlapIgnored)
 {
 	bool planeContact = false;
@@ -841,7 +841,7 @@ bool BlockBlockContact::computeIsColliding(float overlapIgnored, bool& planeCont
 
 ////////////////////////////////////////////////////////////////////////////////////////
 
-// STUB: STUDIO 0x009ac230
+// FUNCTION: STUDIO 0x009ac230
 void BlockBlockContact::loadGeoPairEdgeEdge(
 											ConnectorArray& out,
 											int b0, 
@@ -862,7 +862,7 @@ void BlockBlockContact::loadGeoPairEdgeEdge(
 
 /////////////////////////////////////////////////////////////////////////////////////////
 
-// STUB: STUDIO 0x009ac370
+// FUNCTION: STUDIO 0x009ac370
 void BlockBlockContact::loadGeoPairPointPlane(	ConnectorArray& out,
 												int pointBody,
 												int planeBody, 
@@ -966,7 +966,7 @@ bool BlockBlockContactData::stepContact()
 	return true;
 }
 
-// STUB: STUDIO 0x009ab750
+// FUNCTION: STUDIO 0x009ab750
 void BlockBlockContactData::loadGeoPairEdgeEdgePlane(
 													FixedArray<GeoPairConnector*, 8>& out,
 													int edgeBody, 

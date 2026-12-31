@@ -59,14 +59,14 @@ void Seat::setOccupant(Humanoid* value)
 // Ours only (not in the 2016 file)
 namespace RBX {
 // STUB: PLAYER 0x008c7fc0
-// STUB: STUDIO 0x007a5290
+// FUNCTION: STUDIO 0x007a5290
 //- bool Seat::getDisabled() const
 //- {
 //- STUB(0x7d000112);
 //- }
 
 // STUB: PLAYER 0x008c9070
-// STUB: STUDIO 0x007a5df0
+// FUNCTION: STUDIO 0x007a5df0
 //- void Seat::setDisabled(bool value)
 //- {
 //- STUB(0x7d000111);

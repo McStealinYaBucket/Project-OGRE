@@ -7,9 +7,7 @@
 #include <boost/shared_ptr.hpp>
 #include <boost/weak_ptr.hpp>
 #include <boost/unordered_map.hpp>
-
 namespace RBX {
-
 		struct Vector3Comparer	{
 			bool operator()(const Vector3& a, const Vector3& b) const {
 				if (a.x<b.x)	return true;
@@ -20,26 +18,19 @@ namespace RBX {
 				return false;
 			}
 			// boost::hash function
-			std::size_t operator()(Vector3 const& v) const
-			{
+			std::size_t operator()(Vector3 const& v) const {
 				size_t result = boost::hash<float>()(v.x);
 				boost::hash_combine(result, v.y);
 				boost::hash_combine(result, v.z);
 				return result;
 			}
 		};		
-
-		struct Vector3_2Ints
-		{
+		struct Vector3_2Ints {
 			Vector3 vectPart;
 			int	int1;
 			int int2;
-			bool operator==(const Vector3_2Ints& b) const
-			{
-				return vectPart==b.vectPart && int1==b.int1 && int2==b.int2;
-			}
+			bool operator==(const Vector3_2Ints& b) const { return vectPart==b.vectPart && int1==b.int1 && int2==b.int2; }
 		};
-
 		struct Vector3_2IntsComparer	{
 			bool operator()(const Vector3_2Ints& a, const Vector3_2Ints& b) const {
 				if (a.vectPart.x<b.vectPart.x)	return true;
@@ -53,57 +44,44 @@ namespace RBX {
 				if (a.int2<b.int2)	return true;
 				return false;
 			}
-
 			// boost::hash
-			std::size_t operator()(Vector3_2Ints const& v) const
-			{
+			std::size_t operator()(Vector3_2Ints const& v) const {
 				size_t result = Vector3Comparer()(v.vectPart);
 				boost::hash_combine(result, v.int1);
 				boost::hash_combine(result, v.int2);
 				return result;
 			}
 		};	
-
 		struct StringComparer	{
-			bool operator()(const std::string& a, const std::string& b) const 
-			{
-				return (a < b);
-			}
+			bool operator()(const std::string& a, const std::string& b) const { return (a < b); }
 		};		
-
 		struct IntComparer	{
-			bool operator()(const int& a, const int& b) const 
-			{
-				return (a < b);
-			}
+			bool operator()(const int& a, const int& b) const { return (a < b); }
 		};	
-
 		struct FloatComparer	{
-			bool operator()(const float& a, const float& b) const 
-			{
-				return (a < b);
-			}
+			bool operator()(const float& a, const float& b) const { return (a < b); }
 		};		
-
 		template<class Key, class Value, typename Comparer> 
 		class GeometryPool 
 		{
-        private:
-            struct Entry;
-			typedef std::map<Key, Entry*, Comparer> Map;
+		public:
+			class Token;
+		private:
+			// one per key: the value, and how many tokens hold it
+			class ValueCount
+			{
+			public:
+				Value* value;
+				int count;
+				ValueCount(const Key& key) : count(0) { value = new Value(key); }
+				~ValueCount()
+				{
+					RBXASSERT(count == 0);
+					delete value;
+				}
+			};
 
-            struct Entry
-            {
-                Value value;
-                size_t count;
-                typename Map::iterator iterator;
-                
-                Entry(const Key& key)
-                : value(key)
-                , count(0)
-                {
-                }
-            };
+			typedef std::map<Key, ValueCount*, Comparer> Map;
 
 			class StaticData
 			{
@@ -114,133 +92,74 @@ namespace RBX {
 
 			SAFE_STATIC(StaticData, staticData);
 
-			static StaticData& getStaticData()
-            {
-				return staticData();
-			}
-
 		public:
-            // This is modeled after unique_ptr with custom deleter GeometryPool::returnToken
+			// handed out through shared_ptr; the last copy gives the value back
 			class Token
 			{
+				const Key key;
+				ValueCount* const valueCount;
 			public:
-                Token(const Token& token): entry(token.entry)
-                {
-                    if (entry)
-                        entry->count++;
-                }
-                Token& operator=(const Token& token)
-                {
-                    if (token.entry)
-                        token.entry->count++;
-                    if (entry)
-                        GeometryPool::returnToken(entry);
-                    entry = token.entry;
-                    return *this;
-                }
-
-                Token(): entry(0)
-                {
-                }
-
-				explicit Token(Entry* entry)
-                : entry(entry)
-				{
-                }
-                
-                
-
-
-
-
-
-				~Token()
-                {
-                    if (entry)
-                        GeometryPool::returnToken(entry);
-				}
-                
-                
-
-
-
-
-
-
-
-
-
-                
-                const Value& operator*() const
-                {
-                    return entry->value;
-                }
-                
-                const Value* operator->() const
-                {
-                    return &entry->value;
-                }
-
-				// This is slightly horrible but we don't have C++11 explicit operator bool
-				operator void*() const
-                {
-                    return entry;
-                }
-
-            private:
-                Entry* entry;
+				Token(const Key& key, ValueCount* valueCount) : key(key), valueCount(valueCount) {}
+				~Token() { GeometryPool::returnToken(key, valueCount); }
+				Value* getValue() const { return valueCount->value; }
 			};
 
 			static void init() { staticData(); }
 
-			static Token getToken(const Key& key, const Key& data)
+			static boost::shared_ptr<Token> getToken(const Key& key)
 			{
-				StaticData &d = getStaticData();
+				StaticData& d = staticData();
 				rbx::spin_mutex::scoped_lock lock(d.mutex);
-
-				typename Map::iterator it = d.map.find(key);
-                Entry* entry = (it != d.map.end()) ? it->second : 0;
-                
-                if (!entry)
-                {
-                    entry = new Entry(data);
-                    entry->iterator = d.map.insert(typename Map::value_type(key, entry)).first;
-                }
-                
-                entry->count++;
-                
-                return Token(entry);
+				ValueCount* valueCount = NULL;
+				typename Map::iterator iter = d.map.find(key);
+				if (iter != d.map.end())
+					valueCount = iter->second;
+				else
+				{
+					valueCount = new ValueCount(key);
+					d.map[key] = valueCount;
+				}
+				valueCount->count++;
+				return boost::shared_ptr<Token>(new Token(key, valueCount));
 			}
 
-			static Token getToken(const Key& key)
+			static void returnToken(const Key& key, ValueCount* valueCount)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 			{
-                return getToken(key, key);
+				StaticData& d = staticData();
+				rbx::spin_mutex::scoped_lock lock(d.mutex);
+				valueCount->count--;
+				if (valueCount->count == 0)
+				{
+					RBXASSERT(d.map.find(key)->second == valueCount);
+					int ok = d.map.erase(key);
+					RBXASSERT(ok == 1);
+					delete valueCount;
+				}
 			}
 
-			static void returnToken(Entry* entry)
+			static int getSize()
 			{
-				StaticData &d = getStaticData();
+				StaticData& d = staticData();
 				rbx::spin_mutex::scoped_lock lock(d.mutex);
-                
-				RBXASSERT(entry->count > 0);
-                entry->count--;
-                
-                if (entry->count == 0)
-                {
-                    RBXASSERT(entry == entry->iterator->second);
-
-    				d.map.erase(entry->iterator);
-                    delete entry;
-                }
+				return d.map.size();
 			}
-            
-            static int getSize()
-            {
-				StaticData &d = getStaticData();
-				rbx::spin_mutex::scoped_lock lock(d.mutex);
-                
-                return d.map.size();
-            }
 		};
 
 } // namespace RBX

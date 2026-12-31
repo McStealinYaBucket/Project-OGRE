@@ -458,10 +458,7 @@ private:
 		bool getSit() const { return sit; }
 
 		void setAutoRotate(bool value);
-		bool getAutoRotate() const {
-	STUB(0x7d000014);
-	return bool();
-}
+		bool getAutoRotate() const { return true; }	// 2013 has no AutoRotate property: it always turns
 
 		void setTouchedHard(bool hit) { touchedHard = hit; }
 		bool getTouchedHard() const { return touchedHard; }

@@ -186,7 +186,7 @@ namespace RBX {
 	// getDefaultScriptCode(), true). (GCC ctor also left ES.requested unzeroed --
 	// port value-inits it false, LOUD DELTA.)
 	// STUB: PLAYER 0x0066e970
-	// STUB: STUDIO 0x0077f6d0
+	// FUNCTION: STUDIO 0x0077f6d0
 	Script::Script()
 	{
 		setName("Script");
@@ -293,7 +293,7 @@ namespace RBX {
 	}
 
 	// STUB: PLAYER 0x0066e180
-	// STUB: STUDIO 0x0077eee0
+	// FUNCTION: STUDIO 0x0077eee0
 	const boost::flyweight<ProtectedString>& Script::EmbeddedSource::requestEmbeddedCode(ScriptInformationProvider* sip, Script* script)
 	{
 		if (source == s_emptyScriptCode || source == s_defaultScriptCode)
@@ -336,7 +336,7 @@ namespace RBX {
 
 	// Result 3 comes back on the calling thread; every other one goes through a write job.
 	// STUB: PLAYER 0x0066dc10
-	// STUB: STUDIO 0x0077e970
+	// FUNCTION: STUDIO 0x0077e970
 	void Script::SaveScriptInfoHelper(
 		boost::weak_ptr<DataModel> weakDataModel,
 		boost::weak_ptr<Script> script,

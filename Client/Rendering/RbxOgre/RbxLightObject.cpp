@@ -93,7 +93,7 @@ namespace RBX
 		return 0.f;
 	}
 
-	// STUB: STUDIO 0x005b3470
+	// FUNCTION: STUDIO 0x005b3470
 	LightObject::LightObject(Ogre::SceneManager* sceneManager_)
 		: Ogre::RbxCullableSceneNode(sceneManager_, format("lightnode%d", sLightNodeCounter++))
 		, m_unk0x22c(0.f, 0.f, 0.f)

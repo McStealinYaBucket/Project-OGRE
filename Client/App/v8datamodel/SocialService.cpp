@@ -111,7 +111,7 @@ void SocialService::dispatchRequest(const std::string& url, boost::function<void
 }
 
 // STUB: PLAYER 0x007a5d60
-// STUB: STUDIO 0x008ba480
+// FUNCTION: STUDIO 0x008ba480
 void SocialService::getRankInGroup(int playerId, int groupId, boost::function<void(int)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
 	if (groupRankUrl.empty())
@@ -137,7 +137,7 @@ void SocialService::getRoleInGroup(int playerId, int groupId, boost::function<vo
 }
 
 // FUNCTION: PLAYER 0x007a6180
-// FUNCTION: STUDIO 0x008ba8a0
+// STUB: STUDIO 0x008ba8a0
 void SocialService::isFriendsWith(int playerId, int userId, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
 	if(friendUrl.empty())
@@ -149,7 +149,7 @@ void SocialService::isFriendsWith(int playerId, int userId, boost::function<void
 	}
 }
 // FUNCTION: PLAYER 0x007a6380
-// FUNCTION: STUDIO 0x008baaa0
+// STUB: STUDIO 0x008baaa0
 void SocialService::isBestFriendsWith(int playerId, int userId, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
 	if(bestFriendUrl.empty())
@@ -161,7 +161,7 @@ void SocialService::isBestFriendsWith(int playerId, int userId, boost::function<
 	}
 }
 // FUNCTION: PLAYER 0x007a6590
-// FUNCTION: STUDIO 0x008bacb0
+// STUB: STUDIO 0x008bacb0
 void SocialService::isInGroup(int playerId, int groupId, boost::function<void(bool)> resumeFunction, boost::function<void(std::string)> errorFunction)
 {
 	if(groupUrl.empty())

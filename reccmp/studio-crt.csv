@@ -22,7 +22,6 @@ address,type,size,symbol
 0066cd10,library,15,??3@YAXPAX@Z_0
 006b03b0,library,101,??1filebuf@@UAE@XZ
 006b0480,library,30,??_Gfilebuf@@UAEPAXI@Z
-0078a170,library,7,?GetLocation@VirtualProcessor@details@Concurrency@@QBEABVlocation@3@XZ
 00799640,library,33,??$shared_dynamic_cast@VDataModel@RBX@@VDescribedBase@Reflection@2@@RBX@@YA?AV?$shared_ptr@VDataModel@RBX@@@boost@@ABV?$shared_ptr@VDescribedBase@Reflection@RBX@@@2@@Z
 007b0ea0,library,7,?GetSchedulerProxy@SchedulerBase@details@Concurrency@@QBEPAUISchedulerProxy@3@XZ_1
 0082aba0,library,16,__mkgmtime

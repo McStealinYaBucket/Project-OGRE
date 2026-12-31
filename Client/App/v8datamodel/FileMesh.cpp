@@ -24,7 +24,7 @@ FileMesh::FileMesh()
 {}
 
 
-// STUB: STUDIO 0x007ff310
+// FUNCTION: STUDIO 0x007ff310
 void FileMesh::setMeshId(const MeshId& value)
 {
 	if (meshId!=value)
@@ -48,7 +48,7 @@ void FileMesh::setTextureId(const TextureId& value)
 // Ours only (not in the 2016 file)
 namespace RBX {
 // STUB: PLAYER 0x004c47f0
-// STUB: STUDIO 0x004633a0
+// FUNCTION: STUDIO 0x004633a0
 //- RBX::TextureId FileMesh::getTextureId() const
 //- {
 //- STUB(0x7d000090);

@@ -398,7 +398,7 @@ static SurfaceEnumPropDescriptor<NORM_Z, LegacyController::InputType> prop_BackS
 static SurfacePropDescriptor<NORM_Z, float> prop_BackParamA("BackParamA", "Surface Inputs", &PartInstance::getParamA, &PartInstance::setParamA, Reflection::PropertyDescriptor::STANDARD);
 static SurfacePropDescriptor<NORM_Z, float> prop_BackParamB("BackParamB", "Surface Inputs", &PartInstance::getParamB, &PartInstance::setParamB, Reflection::PropertyDescriptor::STANDARD);
 
-// STUB: STUDIO 0x00917210
+// FUNCTION: STUDIO 0x00917210
 const Reflection::PropertyDescriptor& Surface::getSurfaceTypeStatic(NormalId face)
 {
 	switch (face)

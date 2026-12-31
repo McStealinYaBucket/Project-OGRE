@@ -593,7 +593,7 @@ void ModelInstance::getCameraIgnorePrimitives(std::vector<const Primitive*>& pri
 // Ours only (not in the 2016 file)
 namespace RBX {
 // STUB: PLAYER 0x006d1ba0
-// STUB: STUDIO 0x00817350
+// FUNCTION: STUDIO 0x00817350
 //- G3D::CoordinateFrame ModelInstance::getModelInPrimary() const
 //- {
 //- STUB(0x817350);

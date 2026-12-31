@@ -1464,7 +1464,7 @@ namespace RBX {
 //- }
 
 // STUB: PLAYER 0x006b4820
-// STUB: STUDIO 0x004d5810
+// FUNCTION: STUDIO 0x004d5810
 //- G3D::CoordinateFrame Camera::getCameraCoordinateFrame() const
 //- {
 //- STUB(0x4d5810);
@@ -1478,7 +1478,7 @@ namespace RBX {
 //- }
 
 // STUB: PLAYER 0x006b3b20
-// STUB: STUDIO 0x006f7200
+// FUNCTION: STUDIO 0x006f7200
 //- float Camera::getFieldOfViewDegrees() const
 //- {
 //- STUB(0x6f7200);
@@ -1486,7 +1486,7 @@ namespace RBX {
 //- }
 
 // STUB: PLAYER 0x006b3b10
-// STUB: STUDIO 0x006f71f0
+// FUNCTION: STUDIO 0x006f71f0
 //- float Camera::getTiltSpeed()
 //- {
 //- STUB(0x6f71f0);
@@ -1494,7 +1494,7 @@ namespace RBX {
 //- }
 
 // STUB: PLAYER 0x006b3b00
-// STUB: STUDIO 0x006f71e0
+// FUNCTION: STUDIO 0x006f71e0
 //- float Camera::getPanSpeed()
 //- {
 //- STUB(0x6f71e0);

@@ -88,7 +88,7 @@ Pants::Pants()
 }
 
 // FUNCTION: PLAYER 0x0076c5d0
-// STUB: STUDIO 0x008a17d0
+// FUNCTION: STUDIO 0x008a17d0
 void ShirtGraphic::applyByMyself(Humanoid* humanoid)
 {
 	if (PartInstance* torso = humanoid->getVisibleTorsoSlow())
@@ -97,7 +97,7 @@ void ShirtGraphic::applyByMyself(Humanoid* humanoid)
 }
 
 // FUNCTION: PLAYER 0x0076b010
-// STUB: STUDIO 0x008a0230
+// FUNCTION: STUDIO 0x008a0230
 void Clothing::applyByMyself(Humanoid* humanoid)
 {
 	if (PartInstance* leftLeg = humanoid->getLeftLegSlow()) {
@@ -149,7 +149,7 @@ Skin::Skin()
 }
 
 // FUNCTION: PLAYER 0x0076b080
-// STUB: STUDIO 0x008a02a0
+// FUNCTION: STUDIO 0x008a02a0
 void Skin::applyByMyself(Humanoid* humanoid)
 {
 	if (PartInstance* head = humanoid->getHeadSlow())
@@ -244,14 +244,14 @@ void BodyColors::applyByMyself(Humanoid* humanoid)
 }
 
 // FUNCTION: PLAYER 0x0076b260
-// STUB: STUDIO 0x008a0480
+// FUNCTION: STUDIO 0x008a0480
 void LegacyCharacterAppearance::apply()
 {
 	if (Network::Players::backendProcessing(this, false))
 		Super::apply();
 }
 // FUNCTION: PLAYER 0x0076b140
-// STUB: STUDIO 0x008a0360
+// FUNCTION: STUDIO 0x008a0360
 void CharacterAppearance::apply()
 {
 	if (Humanoid* humanoid = Humanoid::modelIsCharacter(getParent()))
@@ -259,7 +259,7 @@ void CharacterAppearance::apply()
 }
 
 // FUNCTION: PLAYER 0x0076b160
-// STUB: STUDIO 0x008a0380
+// FUNCTION: STUDIO 0x008a0380
 void CharacterAppearance::onAncestorChanged(const AncestorChanged& event)
 {
 	Super::onAncestorChanged(event);

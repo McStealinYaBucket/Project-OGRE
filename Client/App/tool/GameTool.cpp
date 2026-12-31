@@ -18,7 +18,7 @@ namespace RBX {
 const char* const sGameTool = "GameTool";
 
 // STUB: PLAYER 0x009819d0
-// STUB: STUDIO 0x00a4bb70
+// FUNCTION: STUDIO 0x00a4bb70
 GameTool::GameTool(Workspace* workspace) 
 	: Named<MouseCommand, sGameTool>(workspace)
 {
@@ -91,7 +91,7 @@ shared_ptr<MouseCommand> GameTool::onMouseDown(const UIEvent& uiEvent)
 }
 
 // STUB: PLAYER 0x00981930
-// STUB: STUDIO 0x00a4bad0
+// FUNCTION: STUDIO 0x00a4bad0
 GameTool::~GameTool()
 {
 	FASTLOG1(FLog::MouseCommandLifetime, "GameTool destroyed: %p", this);	

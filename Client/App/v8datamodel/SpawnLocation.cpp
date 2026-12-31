@@ -244,7 +244,7 @@ namespace RBX {
 //- }
 BrickColor SpawnLocation::getTeamColor() const { return teamColor; }
 // STUB: PLAYER 0x007a27c0
-// STUB: STUDIO 0x008b7cf0
+// FUNCTION: STUDIO 0x008b7cf0
 void SpawnLocation::setTeamColor(BrickColor color) {
 	this->teamColor = color;
 	raisePropertyChanged(prop_TeamColor);

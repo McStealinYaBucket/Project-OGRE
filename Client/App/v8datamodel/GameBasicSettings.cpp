@@ -176,7 +176,7 @@ namespace RBX {
 namespace Reflection {
 
 // FUNCTION: PLAYER 0x006f7c20
-// STUB: STUDIO 0x00793de0
+// FUNCTION: STUDIO 0x00793de0
 template<>
 EnumDesc<GameBasicSettings::ControlMode>::EnumDesc()
 	: EnumDescriptor("ControlMode", typeid(GameBasicSettings::ControlMode))

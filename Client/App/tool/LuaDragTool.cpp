@@ -17,7 +17,7 @@ const std::string LuaDragTool::getCursorName() const
 	return (luaDragger->isDragging()) ? "GrabRotateCursor" : "DragCursor";
 }
 // STUB: PLAYER 0x009a96e0
-// STUB: STUDIO 0x00a388b0
+// FUNCTION: STUDIO 0x00a388b0
 LuaDragTool::LuaDragTool(	PartInstance* mousePart,
 							const Vector3& hitPointWorld,
 							const std::vector<weak_ptr<PartInstance> >& partArray,
@@ -34,7 +34,7 @@ LuaDragTool::LuaDragTool(	PartInstance* mousePart,
 							partArray	);
 }
 // STUB: PLAYER 0x009a94b0
-// STUB: STUDIO 0x00a38680
+// FUNCTION: STUDIO 0x00a38680
 LuaDragTool::~LuaDragTool()
 {
 	FASTLOG1(FLog::MouseCommandLifetime, "LuaDragTool destroyed: %p", this);

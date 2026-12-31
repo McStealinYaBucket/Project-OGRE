@@ -7,12 +7,12 @@
 #include "Util/Math.h"
 namespace RBX {
 // STUB: PLAYER 0x00900e90
-// STUB: STUDIO 0x00a14df0
+// FUNCTION: STUDIO 0x00a14df0
 void WedgePoly::buildMesh()
 {
 	Vector3 key = getSize();
 	wedgeMesh =	WedgeMeshPool::getToken(key);
-	mesh = 	wedgeMesh->getMesh();
+	mesh = 	wedgeMesh->getValue()->getMesh();
 }
 void WedgePoly::setSize(const G3D::Vector3& _size)
 {

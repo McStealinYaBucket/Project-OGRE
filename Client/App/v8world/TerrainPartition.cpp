@@ -292,7 +292,7 @@ bool TerrainPartition::containsCellFast(short level, const Vector3int16& pos) co
 }
 
 // STUB: PLAYER 0x0090c740
-// STUB: STUDIO 0x009faf50
+// FUNCTION: STUDIO 0x009faf50
 bool TerrainPartition::findBoundingBoxPartitionExtentsIfTouching(const Extents& extents, const short& partitionSize, const Vector3int16& limitMin, const Vector3int16& limitMax, Vector3int16& outMin, Vector3int16& outMax) const
 {
 #line 135
@@ -446,7 +446,7 @@ void TerrainPartition::onTerrainCellRemoved(const Vector3int16& pos)
 }
 
 // STUB: PLAYER 0x0090c950
-// STUB: STUDIO 0x009fb160
+// FUNCTION: STUDIO 0x009fb160
 void TerrainPartition::getContainingPartition(const short& level, const Vector3int16& pos, Vector3int16& partition) const
 {
 #line 315

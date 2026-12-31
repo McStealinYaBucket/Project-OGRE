@@ -21,7 +21,8 @@
 #    either; it needs its own DLL target and its own reccmp target.
 #  - OgreMain, tbb, fmodex, cg, Qt: separate DLLs. (boost.dll is built below: the exes link its
 #    import library.)
-#  - D3DX9 (the 13.10.4035 objects at the tail of .text): a prebuilt SDK library, not ours to compile.
+#  - D3DX9 (the 13.10.4035 objects at the tail of .text): a prebuilt SDK library, not ours to compile. It is the static
+#    d3dx9.lib of the December 2004 DirectX SDK (306 of its functions have 2013's bytes). Put it in toolchain/dxsdk/ to link it.
 cmake_minimum_required(VERSION 3.25) # CMP0141: CMAKE_MSVC_DEBUG_INFORMATION_FORMAT
 project(OGRE C CXX)
 
@@ -542,6 +543,11 @@ function(ogre_executable NAME OUTPUT_NAME)
         target_link_libraries(${NAME} PRIVATE Log "${CMAKE_BINARY_DIR}/tbb.lib")
         add_dependencies(${NAME} tbb_implib vmprotect_implib ogremain_implib)
         target_link_libraries(${NAME} PRIVATE "${CMAKE_BINARY_DIR}/OgreMain.lib")
+        # Studio carries D3DX's math objects without a live caller of ours known yet, so one of its functions names the object.
+        if(NAME STREQUAL "studio" AND EXISTS "${PROJECT_SOURCE_DIR}/toolchain/dxsdk/d3dx9.lib")
+            target_link_libraries(${NAME} PRIVATE "${PROJECT_SOURCE_DIR}/toolchain/dxsdk/d3dx9.lib")
+            target_link_options(${NAME} PRIVATE "/INCLUDE:_D3DXMatrixMultiply@12")
+        endif()
         if(NAME STREQUAL "studio" AND EXISTS "${OGRE_QT}/lib/QtCore4.lib")
             foreach(q qtmain QtCore4 QtGui4 QtNetwork4 QtXml4 QtWebKit4)
                 target_link_libraries(${NAME} PRIVATE ${q}.lib)

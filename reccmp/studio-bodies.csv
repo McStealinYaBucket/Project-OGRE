@@ -625,7 +625,6 @@ address,type,size,symbol,name
 00b45f60,,,,??__Fprop_ToolTip@RBX@@YAXXZ
 00b45fc0,,,,??__Fdesc_BinType@RBX@@YAXXZ
 00b460c0,,,,??__Ftype@?1???$getSingleton@VCoordinateFrame@G3D@@@Type@Reflection@RBX@@SAABV012@XZ@YAXXZ
-00b460f0,,,,??__F?prop_Size@PartInstance@RBX@@2V?$PropDescriptor@VPartInstance@RBX@@VVector3@G3D@@@Reflection@2@B@@YAXXZ
 00b46150,,,,??__F?prop_Elasticity@PartInstance@RBX@@2V?$PropDescriptor@VPartInstance@RBX@@M@Reflection@2@B@@YAXXZ
 00b46210,,,,??__F?prop_CanCollide@PartInstance@RBX@@2V?$PropDescriptor@VPartInstance@RBX@@_N@Reflection@2@B@@YAXXZ
 00b462f0,,,,??__F?prop_CFrame@PartInstance@RBX@@2V?$PropDescriptor@VPartInstance@RBX@@VCoordinateFrame@G3D@@@Reflection@2@B@@YAXXZ

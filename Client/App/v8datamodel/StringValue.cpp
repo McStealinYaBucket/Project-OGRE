@@ -21,6 +21,7 @@ namespace RBX {
 
 	Reflection::BoundProp<std::string> StringValue::desc_Value("Value", category_Data, &StringValue::value, &StringValue::onValueChanged);
 	Reflection::EventDesc<StringValue, void(std::string)> StringValue::desc_ValueChanged(&StringValue::valueChangedSignal, "Changed", "value");
+	Reflection::EventDesc<StringValue, void(std::string)> StringValue::desc_changedDeprecated(&StringValue::valueChangedSignal, "changed", "value", Security::None, Reflection::Descriptor::Attributes::deprecated(desc_ValueChanged));
 
 	StringValue::StringValue()
 		: value(defaultValue)

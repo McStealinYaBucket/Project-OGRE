@@ -129,7 +129,7 @@ static const char* LastIDEDocOpen      = "LastIDEDocOpen";
 
 int RobloxIDEDoc::sIDEDocCount = 1;
 
-// STUB: STUDIO 0x004c5a00
+// FUNCTION: STUDIO 0x004c5a00
 QString RobloxIDEDoc::saveFileFilters()
 {
 	return FFlag::StudioUseBinaryFormatForSave
@@ -633,7 +633,7 @@ QWidget* RobloxIDEDoc::getViewer()
 	return m_WrapperWidget;
 }
 
-// STUB: STUDIO 0x004c8ad0
+// FUNCTION: STUDIO 0x004c8ad0
 bool RobloxIDEDoc::isModified()
 {
 	applyScriptChanges();

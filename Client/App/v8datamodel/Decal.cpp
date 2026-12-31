@@ -209,7 +209,7 @@ namespace RBX {
 //- }
 
 // STUB: PLAYER 0x00737c60
-// STUB: STUDIO 0x007fae10
+// FUNCTION: STUDIO 0x007fae10
 //- float Decal::getSpecular() const
 //- {
 //- STUB(0x7d000085);
@@ -223,7 +223,7 @@ namespace RBX {
 //- }
 
 // STUB: PLAYER 0x005051c0
-// STUB: STUDIO 0x00595410
+// FUNCTION: STUDIO 0x00595410
 //- float Decal::getTransparency() const
 //- {
 //- STUB(0x7d000083);

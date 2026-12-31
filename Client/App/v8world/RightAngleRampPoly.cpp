@@ -13,14 +13,14 @@
 namespace RBX {
 
 // STUB: PLAYER 0x00902730
-// STUB: STUDIO 0x00a167e0
+// FUNCTION: STUDIO 0x00a167e0
 void RightAngleRampPoly::buildMesh()
 {
 	Vector3 key = getSize();
 
 	aRightAngleRampMesh =	RightAngleRampMeshPool::getToken(key);
 
-	mesh = 	aRightAngleRampMesh->getMesh();
+	mesh = 	aRightAngleRampMesh->getValue()->getMesh();
 
 }
 
@@ -50,7 +50,7 @@ Matrix3 RightAngleRampPoly::getMoment(float mass) const
 
 Vector3 RightAngleRampPoly::getCofmOffset( void ) const
 {
-    return aRightAngleRampMesh->GetLocalCofMFromMesh();
+    return aRightAngleRampMesh->getValue()->GetLocalCofMFromMesh();
 }
 
 // FUNCTION: PLAYER 0x009018c0

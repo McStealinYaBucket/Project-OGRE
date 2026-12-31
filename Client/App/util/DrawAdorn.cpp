@@ -303,7 +303,7 @@ private:
 };
 
 // STUB: PLAYER 0x009c2ad0
-// STUB: STUDIO 0x00a7a2b0
+// FUNCTION: STUDIO 0x00a7a2b0
 void DrawAdorn::torus(Adorn* adorn, const CoordinateFrame& worldC, NormalId axis, float radius, float thicknessradius,
 	const Color4& color)
 {

@@ -489,7 +489,7 @@ void TextBox::captureFocus()
 // Ours only (not in the 2016 file)
 namespace RBX {
 // STUB: PLAYER 0x006c45f0
-// STUB: STUDIO 0x00837090
+// FUNCTION: STUDIO 0x00837090
 //- bool TextBox::getMultiLine() const
 //- {
 //- STUB(0x837090);
@@ -497,7 +497,7 @@ namespace RBX {
 //- }
 
 // STUB: PLAYER 0x006c4600
-// STUB: STUDIO 0x008370a0
+// FUNCTION: STUDIO 0x008370a0
 //- bool TextBox::getClearTextOnFocus() const
 //- {
 //- STUB(0x8370a0);

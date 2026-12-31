@@ -37,7 +37,7 @@ namespace RBX {
 
 	// mac: 0x5A2212 (batch297).
 	// FUNCTION: PLAYER 0x008e47b0
-	// STUB: STUDIO 0x009cf960
+	// FUNCTION: STUDIO 0x009cf960
 	void SpatialFilter::changePhase(MoveInstructions& mi)
 	{
 		RBXASSERT(mi.to != mi.from);  // :43

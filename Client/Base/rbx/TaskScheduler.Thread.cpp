@@ -90,7 +90,7 @@ void TaskScheduler::endAllThreads()
 	std::for_each(threads.begin(), threads.end(), boost::bind(&Thread::join, _1));
 }
 // FUNCTION: PLAYER 0x009b7ec0
-// STUB: STUDIO 0x00a70670
+// FUNCTION: STUDIO 0x00a70670
 void TaskScheduler::setThreadCount(ThreadPoolConfig threadConfig)
 {
 	static const unsigned int kDefaultCoreCount = 1;
@@ -194,7 +194,7 @@ bool TaskScheduler::shouldDropThread() const
 	return desiredThreadCount < threads.size();
 }
 // FUNCTION: PLAYER 0x009b6a70
-// STUB: STUDIO 0x00a6ef50
+// FUNCTION: STUDIO 0x00a6ef50
 void TaskScheduler::dropThread(Thread* thread)
 {
 	thread->end();
@@ -218,7 +218,7 @@ void TaskScheduler::disableThreads(int count, Threads& threads)
 	}
 }
 // FUNCTION: PLAYER 0x009b6df0
-// STUB: STUDIO 0x00a6f5a0
+// FUNCTION: STUDIO 0x00a6f5a0
 void TaskScheduler::enableThreads(Threads& threads)
 {
 	for (Threads::const_iterator iter = threads.begin(); iter != threads.end(); ++iter)

@@ -29,7 +29,7 @@ namespace RBX {
 
 namespace RBX {
 // STUB: PLAYER 0x0070c770
-// STUB: STUDIO 0x0081a600
+// FUNCTION: STUDIO 0x0081a600
 ServerScriptService::ServerScriptService()
 {
 	setName(sServerScriptService);

@@ -13,14 +13,14 @@
 namespace RBX {
 
 // STUB: PLAYER 0x00901810
-// STUB: STUDIO 0x00a15d70
+// FUNCTION: STUDIO 0x00a15d70
 void ParallelRampPoly::buildMesh()
 {
 	Vector3 key = getSize();
 
 	aParallelRampMesh =	ParallelRampMeshPool::getToken(key);
 
-	mesh = 	aParallelRampMesh->getMesh();
+	mesh = 	aParallelRampMesh->getValue()->getMesh();
 
 }
 
@@ -50,7 +50,7 @@ Matrix3 ParallelRampPoly::getMoment(float mass) const
 
 Vector3 ParallelRampPoly::getCofmOffset( void ) const
 {
-    return aParallelRampMesh->GetLocalCofMFromMesh();
+    return aParallelRampMesh->getValue()->GetLocalCofMFromMesh();
 }
 
 } // namespace RBX

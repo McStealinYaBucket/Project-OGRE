@@ -220,10 +220,7 @@ namespace RBX {
 		void setFallenPartDestroyHeight(float value) 		{
 	STUB(0x7d000058);
 }
-		float getFallenPartDestroyHeight() const			{
-	STUB(0x7d000057);
-	return float();
-}
+		float getFallenPartDestroyHeight() const { return -500.0f; }	// a constant in 2013 (computeFallen)
 		RBX::Profiling::CodeProfiler& getProfileWorldStep() { return *profilingWorldStep; }
 		const RBX::Profiling::CodeProfiler& getProfileWorldStep() const { return *profilingWorldStep; }
 		void onAssemblyPhysicsChanged(Assembly* a, bool physics) const;

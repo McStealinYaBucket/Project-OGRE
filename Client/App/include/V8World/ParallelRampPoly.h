@@ -19,7 +19,7 @@ namespace RBX {
 		
 
 	private:
-		ParallelRampMeshPool::Token aParallelRampMesh;
+		boost::shared_ptr<ParallelRampMeshPool::Token> aParallelRampMesh;
 
 	protected:
 		// Geometry Overrides
