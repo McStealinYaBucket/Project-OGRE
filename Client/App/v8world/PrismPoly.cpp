@@ -7,7 +7,7 @@
 #include "V8World/PrismMesh.h"
 #include "Util/Math.h"
 namespace RBX {
-// STUB: PLAYER 0x008fe540
+// FUNCTION: PLAYER 0x008fe540
 // FUNCTION: STUDIO 0x00a12dc0
 void PrismPoly::buildMesh()
 {
@@ -19,7 +19,7 @@ void PrismPoly::buildMesh()
 	mesh = 	prismMesh->getValue()->getMesh();
 }
 // Redundant code here - both Prism and Pyramid should descend from common "sided poly"??
-// STUB: PLAYER 0x008fd310
+// FUNCTION: PLAYER 0x008fd310
 // FUNCTION: STUDIO 0x00a11210
 void PrismPoly::setGeometryParameter(const std::string& parameter, int value)
 {
@@ -33,7 +33,7 @@ void PrismPoly::setGeometryParameter(const std::string& parameter, int value)
 		RBXASSERT(0);
 	}
 }
-// STUB: PLAYER 0x008fd200
+// FUNCTION: PLAYER 0x008fd200
 // FUNCTION: STUDIO 0x00a11180
 int PrismPoly::getGeometryParameter(const std::string& parameter) const {
 	if (parameter == "NumSides") {
@@ -137,7 +137,7 @@ CoordinateFrame PrismPoly::getSurfaceCoordInBody( const size_t surfaceId ) const
 
 
 
-// STUB: PLAYER 0x008fd8a0
+// FUNCTION: PLAYER 0x008fd8a0
 // FUNCTION: STUDIO 0x00a11800
 size_t PrismPoly::getFaceFromLegacyNormalId( const NormalId nId ) const
 {

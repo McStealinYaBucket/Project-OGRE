@@ -19,7 +19,7 @@ static __forceinline unsigned int offsetInRegion(const Vector3int16& p)
 	return ((((p.y & 0xf) << 5) + (p.z & 0x1f)) << 5) + (p.x & 0x1f);
 }
 
-// STUB: PLAYER 0x005d9190
+// FUNCTION: PLAYER 0x005d9190
 ClusterUpdateBuffer::ClusterUpdateBuffer()
 	: sets(1024)
 	, internalSize(0)
@@ -33,7 +33,7 @@ size_t ClusterUpdateBuffer::size() const
 	return internalSize;
 }
 
-// STUB: PLAYER 0x005d8df0
+// FUNCTION: PLAYER 0x005d8df0
 // FUNCTION: STUDIO 0x0066cd60
 void ClusterUpdateBuffer::push(const Vector3int16& cellpos)
 {

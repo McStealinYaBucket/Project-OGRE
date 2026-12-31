@@ -306,7 +306,7 @@ void ModelInstance::setFrontAndTop(const Vector3& front)
 }
 
 
-// STUB: PLAYER 0x006d2580
+// FUNCTION: PLAYER 0x006d2580
 // FUNCTION: STUDIO 0x00817be0
 CoordinateFrame ModelInstance::getLocation()
 {
@@ -592,7 +592,7 @@ void ModelInstance::getCameraIgnorePrimitives(std::vector<const Primitive*>& pri
 
 // Ours only (not in the 2016 file)
 namespace RBX {
-// STUB: PLAYER 0x006d1ba0
+// FUNCTION: PLAYER 0x006d1ba0
 // FUNCTION: STUDIO 0x00817350
 //- G3D::CoordinateFrame ModelInstance::getModelInPrimary() const
 //- {

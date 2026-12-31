@@ -36,7 +36,7 @@ Vector3 IndexBox::getCenter() const {
     return c / 8;
 }
 
-// FUNCTION: PLAYER 0x0074f130
+// STUB: PLAYER 0x0074f130
 // STUB: STUDIO 0x0088f200
 void IndexBox::getFaceCorners(int f, Vector3& v0, Vector3& v1, Vector3& v2, Vector3& v3) const 
 {

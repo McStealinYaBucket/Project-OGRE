@@ -994,7 +994,6 @@ address,type,size,symbol,name
 00a98bc0,,,,??__F?registrar@?$ClassRegistrar@VSelectionPartLasso@RBX@@@Reflection@RBX@@2V123@A@@YAXXZ
 00a98c10,,,,??__F?registrar@?$ClassRegistrar@VGuiMain@RBX@@@Reflection@RBX@@2V123@A@@YAXXZ
 00a98c30,,,,??__F?registrar@?$ClassRegistrar@VGuiButton@RBX@@@Reflection@RBX@@2V123@A@@YAXXZ
-00a98c50,,,,??__F?registrar@?$ClassRegistrar@VGuiRoot@RBX@@@Reflection@RBX@@2V123@A@@YAXXZ
 00a98c70,,,,??__F?registrar@?$ClassRegistrar@VGuiBase2d@RBX@@@Reflection@RBX@@2V123@A@@YAXXZ
 00a98cc0,,,,??__F?registrar@?$ClassRegistrar@VDecal@RBX@@@Reflection@RBX@@2V123@A@@YAXXZ
 00a98ce0,,,,??__F?registrar@?$ClassRegistrar@VExtrudedPartInstance@RBX@@@Reflection@RBX@@2V123@A@@YAXXZ

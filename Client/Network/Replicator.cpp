@@ -18,6 +18,21 @@
 #include <boost/bind.hpp>
 #include "Network/Player.h"
 #include "Voxel/Serializer.h"
+#include "Replicator.PingBackItem.h"
+#include "ErrorCompPhysicsSender.h"
+#include "ErrorCompPhysicsSender2.h"
+#include "RoundRobinPhysicsSender.h"
+#include "TopNErrorsPhysicsSender.h"
+#include "DirectPhysicsReceiver.h"
+#include "InterpolatingPhysicsReceiver.h"
+#include "ReplicatorStats.h"
+#include "GetTime.h"
+#include "Marker.h"
+#include "Replicator.ItemSender.h"
+#include "Replicator.ReferencePropertyChangedItem.h"
+#include "Replicator.DeleteInstanceItem.h"
+#include "MessageIdentifiers.h"
+#include <memory>
 #include "V8DataModel/MegaCluster.h"
 
 // More descriptors read from the 2013 initializers
@@ -102,14 +117,14 @@ void Replicator::disableProcessPackets()
 	processPacketsJob->sleep();
 }
 
-// STUB: PLAYER 0x00580480
+// FUNCTION: PLAYER 0x00580480
 // FUNCTION: STUDIO 0x006224d0
 int Replicator::getPort() const
 {
 	return remotePlayerId.GetPort();
 }
 
-// STUB: PLAYER 0x00580490
+// FUNCTION: PLAYER 0x00580490
 // FUNCTION: STUDIO 0x006224e0
 std::string Replicator::getIpAddress() const
 {
@@ -206,6 +221,15 @@ void Replicator::receiveCluster(RakNet::BitStream& inBitstream, Instance* instan
 #undef megaClusterInstance
 }
 
+// The 2013 ids processPacket's switch reads (ID_DATA 0x83 as ItemSender writes it).
+namespace {
+	const unsigned char kIdTeachDictionaries = 0x82;
+	const unsigned char kIdData = 0x83;
+	const unsigned char kIdPhysics = 0x85;
+	const unsigned char kIdPhysicsTouches = 0x86;
+	const unsigned char kIdCluster = 0x8d;
+}
+
 // STUB: PLAYER 0x005861a0
 // STUB: STUDIO 0x006293e0
 static void scheduledRemove(shared_ptr<Instance> instance)
@@ -219,16 +243,65 @@ static void scheduledRemove(shared_ptr<Instance> instance)
 // STUB: STUDIO 0x0062d8c0
 bool Replicator::sendItemsPacket()
 {
-	STUB(0x00589630);
-	return false;
+	if (!canSendItems())
+		return false;
+
+	int maxPackets = settings().m_unk0xec;
+	double unused;
+	if (maxPackets == -1)
+	{
+		maxPackets = 1;
+		unused = 0.0;
+	}
+	else
+	{
+		int limit = maxPackets;
+		maxPackets = getBufferCountAvailable(limit, settings().getDataSendPriority());
+		unused = 1.0 - maxPackets / limit;
+	}
+	replicatorStats.m_unk0x340.sample(unused);
+
+	for (int i = 0; i < maxPackets; ++i)
+	{
+		ItemSender sender(*this, rakPeer.get());
+		Item* item;
+		while (pendingItems.pop_if_present(item))
+		{
+			std::auto_ptr<Item> itemPtr(item);
+			if (sender.send(*item) == ItemSender::SEND_BITSTREAM_FULL)
+			{
+				pendingItems.push_front(item);
+				itemPtr.release();
+				break;
+			}
+			replicatorStats.m_unk0x3a0.sample((Time::now<(Time::SampleMethod)0>() - item->timestamp).msec());
+		}
+		if (!sender.sentItems)
+			return false;
+	}
+	return true;
 }
 
 // STUB: PLAYER 0x0058b3e0
-// STUB: STUDIO 0x0062fa50
+// FUNCTION: STUDIO 0x0062fa50
 void Replicator::writeChangedProperty(const Instance* instance, const Reflection::PropertyDescriptor& desc,
 	RakNet::BitStream& outBitStream)
 {
-	STUB(0x0058b3e0);
+	if (!canReplicateProperty(Reflection::ConstProperty(desc, instance)))
+		return;
+
+	Item::writeItemType(outBitStream, Item::ItemTypeChangeProperty);
+	serializeId(outBitStream, instance);
+	propDictionary.send(outBitStream, &desc);
+
+	if (settings().m_unk0x69)
+		StandardOut::singleton()->printf(MESSAGE_INFO, "Replication: %s:%s.%s >> %s", instance->getClassName().c_str(),
+			instance->getGuid().readableString().c_str(), desc.name.c_str(), RakNetAddressToString(remotePlayerId).c_str());
+
+	if (settings().trackDataTypes)
+		replicatorStats.incrementPacketsSent(desc.category->toString());
+
+	serializePropertyValue(Reflection::ConstProperty(desc, instance), outBitStream, true);
 }
 
 // STUB: PLAYER 0x0058b640
@@ -236,7 +309,27 @@ void Replicator::writeChangedProperty(const Instance* instance, const Reflection
 void Replicator::writeChangedRefProperty(const Instance* instance, const Reflection::RefPropertyDescriptor& desc,
 	const Guid::Data& id, RakNet::BitStream& outBitStream)
 {
-	STUB(0x0058b640);
+	if (!canReplicateProperty(Reflection::ConstProperty(desc, instance)))
+		return;
+
+	Item::writeItemType(outBitStream, Item::ItemTypeChangeProperty);
+	serializeId(outBitStream, instance);
+	propDictionary.send(outBitStream, &desc);
+
+	if (settings().m_unk0x69)
+		StandardOut::singleton()->printf(MESSAGE_INFO, "Replication: %s:%s.%s >> %s", instance->getClassName().c_str(),
+			instance->getGuid().readableString().c_str(), desc.name.c_str(), RakNetAddressToString(remotePlayerId).c_str());
+
+	if (settings().trackDataTypes)
+		replicatorStats.incrementPacketsSent(desc.category->toString());
+
+	if (id.scope.isNull())
+	{
+		unsigned char nullId = 0;
+		outBitStream.WriteBits(&nullId, 8);
+	}
+	else
+		serializeId(outBitStream, id);
 }
 
 // STUB: PLAYER 0x0058b970
@@ -253,8 +346,8 @@ ReplicatorStats::PhysicsSenderStats& Replicator::physicsSenderStats()
 #ifdef OGRE_TARGET_STUDIO
 	return replicatorStats.physicsSender;
 #else
-	// PLAYER's offset is not read yet
-	return *reinterpret_cast<ReplicatorStats::PhysicsSenderStats*>(&replicatorStats.m_unk0x948[0]);
+	// follows pingAverage, as in STUDIO
+	return *reinterpret_cast<ReplicatorStats::PhysicsSenderStats*>(&replicatorStats.m_unk0x978[0]);
 #endif
 }
 
@@ -272,7 +365,7 @@ int Replicator::getBufferCountAvailable(int bufferLimit, PacketPriority priority
 	return available < 0 ? 0 : available;
 }
 
-// STUB: PLAYER 0x00585ae0
+// FUNCTION: PLAYER 0x00585ae0
 // FUNCTION: STUDIO 0x00628c20
 bool ReplicatorJob::canSendPacket(shared_ptr<Replicator>& replicator, PacketPriority packetPriority)
 {
@@ -389,7 +482,64 @@ Replicator::PingJob::Error Replicator::PingJob::error(const Stats& stats)
 // STUB: STUDIO 0x0063d2c0
 void Replicator::processPacket(RakNet::Packet* packet)
 {
-	STUB(0x0059a220);
+	RakNet::BitStream bitStream(packet->data, packet->length, false);
+	replicatorStats.m_unk0x7e4 = packet->data[0];
+
+	switch (static_cast<unsigned char>(packet->data[0]))
+	{
+	case kIdData:
+		bitStream.IgnoreBits(8);
+		receiveData(bitStream);
+		replicatorStats.m_unk0x210.sample();
+		break;
+
+	case kIdCluster:
+		{
+			bitStream.IgnoreBits(8);
+			Instance* instance;
+			Guid::Data id;
+			deserializeInstanceRef(bitStream, instance, id);
+			receiveCluster(bitStream, instance);
+			replicatorStats.m_unk0x290.sample();
+		}
+		break;
+
+	case ID_TIMESTAMP:
+		if (physicsReceiver)
+		{
+			bitStream.IgnoreBits(8);
+			RakNet::Time timeStamp;
+			RBX::operator>>(bitStream, timeStamp);
+			unsigned char id;
+			RBX::operator>>(bitStream, id);
+			RBXASSERT(id == kIdPhysics);
+#ifdef OGRE_TARGET_STUDIO
+			physicsReceiver->receivePacket(bitStream, timeStamp, &replicatorStats.m_unk0x528[0x668 - 0x528]);
+#else
+			physicsReceiver->receivePacket(bitStream, timeStamp, &replicatorStats.m_unk0x978[0x668 - 0x478]);	// STUDIO's distance
+#endif
+			replicatorStats.m_unk0x250.sample();
+		}
+		break;
+
+	case kIdPhysicsTouches:
+		if (physicsReceiver)
+		{
+			bitStream.IgnoreBits(8);
+			physicsReceiver->readTouches(bitStream, remotePlayerId);
+		}
+		break;
+
+	case kIdTeachDictionaries:
+		bitStream.IgnoreBits(8);
+		classDictionary.learn(bitStream);
+		propDictionary.learn(bitStream);
+		eventDictionary.learn(bitStream);
+		if (canUseProtocolVersion(17))
+			typeDictionary.learn(bitStream);
+		deserializeSFFlags(bitStream);
+		break;
+	}
 }
 
 // FUNCTION: PLAYER 0x0059b770
@@ -541,21 +691,73 @@ Replicator::~Replicator()
 // STUB: STUDIO 0x0062f8d0
 void Replicator::createPhysicsSender(NetworkSettings::PhysicsSendMethod method)
 {
-	STUB(0x0058b260);
+	switch (method)
+	{
+	case NetworkSettings::ErrorComputation:
+		physicsSender.reset(new ErrorCompPhysicsSender(*this));
+		break;
+	case NetworkSettings::ErrorComputation2:
+		physicsSender.reset(new ErrorCompPhysicsSender2(*this));
+		break;
+	case NetworkSettings::RoundRobin:
+		physicsSender.reset(new RoundRobinPhysicsSender(*this));
+		break;
+	case NetworkSettings::TopNErrors:
+		physicsSender.reset(new TopNErrorsPhysicsSender(*this));
+		break;
+	}
+	PhysicsSender::start(physicsSender);
 }
+
+} } DYNAMIC_FASTFLAGVARIABLE(CrashIfDetectParentDesyncBug, false) namespace RBX { namespace Network {
 
 // STUB: PLAYER 0x0058d5f0
 // STUB: STUDIO 0x006328f0
 void Replicator::readChangedProperty(RakNet::BitStream& bitStream, Reflection::Property prop)
 {
-	STUB(0x0058d5f0);
+	if (prop.getDescriptor() == Instance::propParent)
+	{
+		Guid::Data id;
+		deserializeId(bitStream, id);
+		Instance* instance = static_cast<Instance*>(prop.getInstance());
+		Instance* parent = NULL;
+		bool recognizedId = guidRegistry->lookupByGuid(id, parent);
+		if (DFFlag::CrashIfDetectParentDesyncBug && !recognizedId)
+			RBXCRASH();
+		RBXASSERT(recognizedId);
+		if (instance && recognizedId && parent == instance->getParent())
+			return;
+		if (filterReceivedParent(instance, parent) == Reject)
+			return;
+		ScopedAssign<const Reflection::Property*> assign(deserializingProperty, &prop);
+		if (instance)
+			Instance::propParent.setValue(instance, parent);
+	}
+	else
+		deserializePropertyValue(bitStream, prop, true);
 }
 
 // STUB: PLAYER 0x00591bc0
 // STUB: STUDIO 0x00637ff0
 void Replicator::onParentChanged(shared_ptr<Instance> instance)
 {
-	STUB(0x00591bc0);
+	if (isReplicationContainer(instance->getParent()))
+	{
+		if (serializingInstance == instance.get())
+		{
+			serializingInstance = NULL;
+			return;
+		}
+		pendingItems.push_back(new (referencePropertyChangedPool.get())
+			ReferencePropertyChangedItem(this, instance, Instance::propParent));
+	}
+	else
+	{
+		FASTLOG1(FLog::Network, "Parent changed to NULL on instance %p", instance.get());
+		bool removedIt = disconnectReplicationData(instance);
+		RBXASSERT(removedIt);
+		pendingItems.push_back(new (deleteInstancePool.get()) DeleteInstanceItem(this, instance));
+	}
 }
 
 // STUB: PLAYER 0x0059d0e0
@@ -2953,13 +3155,59 @@ void Replicator::readItem(RakNet::BitStream& inBitstream, Item::ItemType itemTyp
 	}
 }
 
+// The compact count readJoinData reads: 4 bits per 5-bit group, bit 4 says another follows.
+// STUB: PLAYER 0x00580660
+// STUB: STUDIO 0x00622600
+__declspec(noinline) void readCompactCount(RakNet::BitStream& bitStream, unsigned int& value)
+{
+	value = 0;
+	int shift = 0;
+	unsigned char part = 0;
+	do
+	{
+		bitStream.ReadBits(&part, 5, true);
+		value |= (part & 0xf) << shift;
+		shift += 4;
+	} while (part & 0x10);
+}
+
+// STUB: PLAYER 0x0058af20
+// STUB: STUDIO 0x0062f590
+void Replicator::createPhysicsReceiver(NetworkSettings::PhysicsReceiveMethod method, bool isServer)
+{
+	RBXASSERT(!physicsReceiver);
+	switch (method)
+	{
+	case NetworkSettings::Direct:
+		physicsReceiver.reset(new DirectPhysicsReceiver(this, isServer));
+		break;
+	case NetworkSettings::Interpolation:
+		physicsReceiver.reset(new InterpolatingPhysicsReceiver(this, isServer));
+		break;
+	}
+	physicsReceiver->start(physicsReceiver);
+}
+
 // readItem's callees, not written yet (they precede readItem in .text; here for room). noinline: VC9
 // inlines a same-TU STUB into its caller.
 // STUB: PLAYER 0x0058d4d0
 // STUB: STUDIO 0x006327e0
-__declspec(noinline) void Replicator::readDataPing(RakNet::BitStream& bitStream)
+void Replicator::readDataPing(RakNet::BitStream& bitStream)
 {
-	STUB(0x0058d4d0);
+	bool isPingBack;
+	unsigned long long time;
+	unsigned long sendStats;
+	RBX::operator>>(bitStream, isPingBack);
+	RBX::operator>>(bitStream, time);
+	RBX::operator>>(bitStream, sendStats);
+	processSendStats(sendStats);
+	if (isPingBack)
+		replicatorStats.pingAverage.sample(static_cast<int>(RakNet::GetTime() - time));
+	else
+		pendingItems.push_back(new (pingBackPool.get()) PingBackItem(this, time));
+	replicatorStats.lastReceivedPingTime = static_cast<RakNet::TimeMS>(RakNet::GetTime());
+	if (settings().trackDataTypes)
+		replicatorStats.incrementPacketsReceived(PACKET_TYPE_Ping);
 }
 
 // STUB: PLAYER 0x005922c0
@@ -2978,9 +3226,22 @@ __declspec(noinline) void Replicator::readInstanceDelete(RakNet::BitStream& bitS
 
 // STUB: PLAYER 0x0059f4f0
 // STUB: STUDIO 0x00642b10
-__declspec(noinline) void Replicator::readMarker(RakNet::BitStream& bitStream)
+void Replicator::readMarker(RakNet::BitStream& bitStream)
 {
-	STUB(0x0059f4f0);
+	long id;
+	RBX::operator>>(bitStream, id);
+	if (settings().printInstances)
+		StandardOut::singleton()->printf(MESSAGE_INFO, "Received marker %d from %s", id,
+			RakNetAddressToString(remotePlayerId).c_str());
+	FASTLOG1(FLog::Network, "Replicator:ReadMarker id(%d)", id);
+	if (incomingMarkers.size() > 0)
+	{
+		RBXASSERT(id == incomingMarkers.front()->id);
+		incomingMarkers.front()->fireReturned();
+		incomingMarkers.pop();
+	}
+	else
+		RBXASSERT(0);
 }
 
 // STUB: PLAYER 0x005a16d0
@@ -2992,10 +3253,33 @@ __declspec(noinline) void Replicator::readInstanceNew(RakNet::BitStream& bitStre
 
 // STUB: PLAYER 0x005a20a0
 // STUB: STUDIO 0x00645f30
-__declspec(noinline) unsigned int Replicator::readJoinData(RakNet::BitStream& bitStream)
+unsigned int Replicator::readJoinData(RakNet::BitStream& bitStream)
 {
-	STUB(0x005a20a0);
-	return 0;
+	unsigned int count;
+	if (m_unk0x2250)
+	{
+		readCompactCount(bitStream, count);
+		if (count > 0)
+		{
+			std::string data;
+			decompressBitStream(bitStream, data);
+			RakNet::BitStream inBitstream;
+			inBitstream.Write(data.c_str(), data.size());
+			for (unsigned int i = 0; i < count; ++i)
+				readInstanceNew(inBitstream, true);
+		}
+	}
+	else
+	{
+		RBX::operator>>(bitStream, count);
+		std::string data;
+		decompressBitStream(bitStream, data);
+		RakNet::BitStream inBitstream;
+		inBitstream.Write(data.c_str(), data.size());
+		for (unsigned int i = 0; i < count; ++i)
+			readInstanceNew(inBitstream, true);
+	}
+	return count;
 }
 
 // STUB: PLAYER 0x005a4780

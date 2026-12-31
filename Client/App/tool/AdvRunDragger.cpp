@@ -105,7 +105,7 @@ AdvRunDragger::~AdvRunDragger()
 
 
 
-// STUB: PLAYER 0x009a03a0
+// FUNCTION: PLAYER 0x009a03a0
 // FUNCTION: STUDIO 0x00a3f050
 void AdvRunDragger::snapInfoFromSnapPart()
 {
@@ -130,7 +130,7 @@ void AdvRunDragger::snapInfoFromSnapPart()
 
 
 
-// STUB: PLAYER 0x009a2890
+// FUNCTION: PLAYER 0x009a2890
 // FUNCTION: STUDIO 0x00a41540
 void AdvRunDragger::snapPartFromSnapInfo()
 {
@@ -142,7 +142,7 @@ void AdvRunDragger::snapPartFromSnapInfo()
 		snapPart.reset();
 	}
 }
-// STUB: PLAYER 0x009a21d0
+// FUNCTION: PLAYER 0x009a21d0
 // FUNCTION: STUDIO 0x00a40e80
 void AdvRunDragger::initLocal(Workspace* _workspace, weak_ptr<PartInstance> _dragPart, const Vector3& _dragPointLocal, WeakParts _dragParts)
 {
@@ -571,7 +571,7 @@ bool AdvRunDragger::tooCloseToCamera()
 	float currentDistance = (dragHitWorld - mouseRay.origin()).magnitude();
     return (currentDistance < mouseRayMinDistance);
 }
-// STUB: PLAYER 0x009a0190
+// FUNCTION: PLAYER 0x009a0190
 // FUNCTION: STUDIO 0x00a3ee40
 AdvRunDragger::SnapInfo AdvRunDragger::findSnap(const G3D::Array<Primitive*>& triedSnap)
 {

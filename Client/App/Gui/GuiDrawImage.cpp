@@ -193,7 +193,7 @@ namespace RBX {
 	}
 
 	// mac: 0x5D0CFE (batch339: "Textures/"+name+".png" -> fromAssets -> setImage).
-	// STUB: PLAYER 0x008b74d0
+	// FUNCTION: PLAYER 0x008b74d0
 	// FUNCTION: STUDIO 0x009c8870
 	bool GuiDrawImage::setImageFromName(Adorn* adorn, const std::string& name, unsigned int unknown)
 	{

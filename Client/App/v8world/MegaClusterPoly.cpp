@@ -21,7 +21,7 @@ MegaClusterPoly::MegaClusterPoly(Primitive* p)
 MegaClusterPoly::~MegaClusterPoly(void)
 {
 }
-// STUB: PLAYER 0x009097b0
+// FUNCTION: PLAYER 0x009097b0
 // FUNCTION: STUDIO 0x00a04100
 void MegaClusterPoly::buildMesh()
 {

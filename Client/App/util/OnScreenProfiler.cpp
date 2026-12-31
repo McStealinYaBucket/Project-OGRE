@@ -60,7 +60,7 @@ void OSProfilerMarkerInfo::reset()
 	m_childTime = Time::Interval();
 }
 
-// STUB: PLAYER 0x0072f680
+// FUNCTION: PLAYER 0x0072f680
 // FUNCTION: STUDIO 0x0087afa0
 OSProfilerRenderPerform* OnScreenProfiler::findRenderPerform_unk0x0087afa0(unsigned long long frameId)
 {
@@ -120,7 +120,7 @@ void OnScreenProfiler::getFrameJobTotals_unk0x0087b170(long frameIdx, long& call
 	}
 }
 
-// STUB: PLAYER 0x0072f8a0
+// FUNCTION: PLAYER 0x0072f8a0
 // FUNCTION: STUDIO 0x0087b1c0
 float OSProfilerJobFrameInfo::getTotalDuration() const
 {
@@ -150,7 +150,7 @@ void OSProfilerFrameInfo::updateMaxTimes_unk0x0087b280()
 	}
 }
 
-// STUB: PLAYER 0x0072fa80
+// FUNCTION: PLAYER 0x0072fa80
 // FUNCTION: STUDIO 0x0087b3a0
 long OSProfilerFrameInfo::getTotalRunout_unk0x0087b3a0() const
 {
@@ -270,7 +270,7 @@ G3D::Color4 OnScreenProfiler::getRandomColor_unk0x0087b7d0(const G3D::Color4* mi
 	return G3D::Color4(r, g, b, 1.0f);
 }
 
-// STUB: PLAYER 0x007301d0
+// FUNCTION: PLAYER 0x007301d0
 // FUNCTION: STUDIO 0x0087baf0
 long OnScreenProfiler::nextRenderPerform_unk0x0087baf0()
 {

@@ -231,25 +231,7 @@ void Selection::set(boost::shared_ptr<std::vector<boost::shared_ptr<RBX::Instanc
 }
 
 
-// Joins the generic Selection of the new provider and takes over what is selected there.
 namespace RBX {
-template<class C>
-void FilteredSelection<C>::onAncestorChanged(const AncestorChanged& event)
-{
-	Super::onAncestorChanged(event);
-
-	Selection* selection = event.newParent ? ServiceProvider::create<Selection>(event.newParent) : NULL;
-	if (selection == rootSelection.get())
-		return;
-
-	if (rootSelection)
-		rootSelection->removeFilteredSelection(this);
-	filteredSelection.clear();
-	rootSelection = shared_from(selection);
-	if (rootSelection)
-		rootSelection->addFilteredSelection(this);
-}
-
 template class FilteredSelection<Instance>;
 template class FilteredSelection<PVInstance>;
 template class FilteredSelection<PartInstance>;

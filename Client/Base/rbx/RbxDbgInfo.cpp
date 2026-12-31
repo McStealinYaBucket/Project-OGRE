@@ -18,7 +18,7 @@ RbxDbgInfo::RbxDbgInfo()
 	memset(this, 0, sizeof(RbxDbgInfo));
 }
 
-// FUNCTION: PLAYER 0x009bc7d0
+// STUB: PLAYER 0x009bc7d0
 // STUB: STUDIO 0x00a72bc0
 void RbxDbgInfo::AddPlace(long ID)
 {
@@ -31,7 +31,7 @@ void RbxDbgInfo::AddPlace(long ID)
 	s_instance.PlaceCounter++;
 }
 
-// FUNCTION: PLAYER 0x009bc810
+// STUB: PLAYER 0x009bc810
 // STUB: STUDIO 0x00a72c00
 void RbxDbgInfo::RemovePlace(long ID)
 {
@@ -85,7 +85,7 @@ void RbxDbgInfo::SetCPUName(const char* s)
 	s_instance.CPUName[DBG_STRING_MAX - 1] = '\0';
 }
 
-// FUNCTION: PLAYER 0x009bc8e0
+// STUB: PLAYER 0x009bc8e0
 // STUB: STUDIO 0x00a72cd0
 void RbxDbgInfo::SetServerIP(const char* s)
 {

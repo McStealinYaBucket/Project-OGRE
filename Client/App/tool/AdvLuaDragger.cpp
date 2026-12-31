@@ -77,7 +77,7 @@ void AdvLuaDragger::mouseDownPublic(shared_ptr<Instance> _mousePart,
 		throw std::runtime_error("You must have some parts when you call Dragger:MouseDown");
 	mouseDown(mousePartInstance, _pointOnMousePart, dragPartInstances);
 }
-// STUB: PLAYER 0x00951c50
+// FUNCTION: PLAYER 0x00951c50
 // FUNCTION: STUDIO 0x0097fee0
 void AdvLuaDragger::mouseDown(shared_ptr<PartInstance> _mousePart, const Vector3& _pointOnMousePart, const std::vector<weak_ptr<PartInstance> > _dragParts)
 {
@@ -122,7 +122,7 @@ void AdvLuaDragger::mouseMove(RbxRay mouseRay)
 		doDrag(unitRay);
 	}
 }
-// STUB: PLAYER 0x009515f0
+// FUNCTION: PLAYER 0x009515f0
 // FUNCTION: STUDIO 0x0097f880
 void AdvLuaDragger::mouseUp()
 {
@@ -178,7 +178,7 @@ void AdvLuaDragger::tryStartDragging(const RbxRay& unitMouseRay)
 		}
 	}
 }
-// STUB: PLAYER 0x00951ab0
+// FUNCTION: PLAYER 0x00951ab0
 // FUNCTION: STUDIO 0x0097fd40
 void AdvLuaDragger::startDragging() {
 	if(shared_ptr<PartInstance> safeMousePart = mousePart.lock()){
@@ -302,7 +302,7 @@ void AdvLuaDragger::axisRotate(Vector3::Axis axis)
 
 
 
-// STUB: PLAYER 0x009517e0
+// FUNCTION: PLAYER 0x009517e0
 // FUNCTION: STUDIO 0x0097fa70
 void AdvLuaDragger::rotateOnSnapFace(Vector3::Axis axis, const Matrix3& rotMatrix)
 {

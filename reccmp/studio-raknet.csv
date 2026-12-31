@@ -435,10 +435,8 @@ address,type,size,symbol,name
 0069ec90,library,149,?OnGotPacket@CCRakNetSlidingWindow@RakNet@@QAE_NUuint24_t@2@_N_KIPAI@Z,"public: bool __thiscall RakNet::CCRakNetSlidingWindow::OnGotPacket(struct RakNet::uint24_t, bool, unsigned __int64, unsigned int, unsigned int *)"
 0069ed30,library,294,?OnAck@CCRakNetSlidingWindow@RakNet@@QAEX_K0_NNNN1Uuint24_t@2@@Z,"public: void __thiscall RakNet::CCRakNetSlidingWindow::OnAck(unsigned __int64, unsigned __int64, bool, double, double, double, bool, struct RakNet::uint24_t)"
 0069ee60,library,12,?RakSleep@@YAXI@Z,void __cdecl RakSleep(unsigned int)
-0069ee70,library,8,??1SimpleMutex@RakNet@@QAE@XZ,public: __thiscall RakNet::SimpleMutex::~SimpleMutex(void)
 0069ee80,library,8,?Lock@SimpleMutex@RakNet@@QAEXXZ,public: void __thiscall RakNet::SimpleMutex::Lock(void)
 0069ee90,library,8,?Unlock@SimpleMutex@RakNet@@QAEXXZ,public: void __thiscall RakNet::SimpleMutex::Unlock(void)
-0069eea0,library,14,??0SimpleMutex@RakNet@@QAE@XZ,public: __thiscall RakNet::SimpleMutex::SimpleMutex(void)
 0069eec0,library,9,??0SignaledEvent@RakNet@@QAE@XZ,public: __thiscall RakNet::SignaledEvent::SignaledEvent(void)
 0069eed0,library,21,?InitEvent@SignaledEvent@RakNet@@QAEXXZ,public: void __thiscall RakNet::SignaledEvent::InitEvent(void)
 0069eef0,library,25,?CloseEvent@SignaledEvent@RakNet@@QAEXXZ,public: void __thiscall RakNet::SignaledEvent::CloseEvent(void)

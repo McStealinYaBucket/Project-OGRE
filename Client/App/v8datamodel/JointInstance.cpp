@@ -253,7 +253,7 @@ void JointInstance::setName(const std::string& value)
 	FASTLOGS(FLog::JointInstanceLifetime, "Name: %s", value);
 	Super::setName(value);
 }
-// STUB: PLAYER 0x007fc190
+// FUNCTION: PLAYER 0x007fc190
 // FUNCTION: STUDIO 0x007a2280
 void JointInstance::setPart(int i, PartInstance* value)
 {
@@ -613,14 +613,13 @@ Rotate::Rotate()
 :DescribedCreatable<Rotate, JointInstance, sRotate>(new RotateJoint())
 {}
 
-// STUB: PLAYER 0x007faee0
-// STUB: STUDIO 0x007a0cf0
+// FUNCTION: PLAYER 0x007faee0
+// FUNCTION: STUDIO 0x007a0cf0
 ////////////////////////////////////////////////////////////////////////////////////////
 
 float DynamicRotate::getBaseAngle() const
 {
-	STUB(0x7d000031);
-	return float();
+	return rbx_static_cast<RotatePJoint*>(joint)->angle;
 }
 
 // FUNCTION: PLAYER 0x007faef0
@@ -641,8 +640,8 @@ DynamicRotate::DynamicRotate(Joint* joint)
 {
 
 }
-// FUNCTION: PLAYER 0x007fed70
-// FUNCTION: STUDIO 0x007a4e20
+// STUB: PLAYER 0x007fed70
+// STUB: STUDIO 0x007a4e20
 RotateP::RotateP(Joint* joint)
 	:DescribedCreatable<RotateP, DynamicRotate, sRotateP>(joint)
 {
@@ -653,8 +652,8 @@ RotateP::RotateP(Joint* joint)
 RotateP::RotateP()
 :DescribedCreatable<RotateP, DynamicRotate, sRotateP>(new RotatePJoint())
 {}
-// FUNCTION: PLAYER 0x007fef30
-// FUNCTION: STUDIO 0x007a4ff0
+// STUB: PLAYER 0x007fef30
+// STUB: STUDIO 0x007a4ff0
 RotateV::RotateV(Joint* joint)
 	:DescribedCreatable<RotateV, DynamicRotate, sRotateV>(joint)
 {

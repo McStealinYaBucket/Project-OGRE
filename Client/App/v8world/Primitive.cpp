@@ -411,7 +411,7 @@ namespace RBX {
 	}
 
 	// The mass is the volume: how heavy the material is only matters in water (Buoyancy.cpp).
-	// STUB: PLAYER 0x00755b10
+	// FUNCTION: PLAYER 0x00755b10
 	// STUB: STUDIO 0x00894e30
 	void Primitive::setSize(const G3D::Vector3& value)
 	{
@@ -590,7 +590,7 @@ namespace RBX {
 			- cf.rotation.column(2) * half.z;
 		return result;
 	}
-	// FUNCTION: PLAYER 0x00753cb0
+	// STUB: PLAYER 0x00753cb0
 	// STUB: STUDIO 0x00893060
 	int Primitive::getGeometryType() const
 	{
@@ -598,7 +598,7 @@ namespace RBX {
 		return geometry ? geometry->getGeometryType() : GEOMETRY_UNDEFINED;
 	}
 
-	// FUNCTION: PLAYER 0x00753d20
+	// STUB: PLAYER 0x00753d20
 	// STUB: STUDIO 0x008930d0
 	int Primitive::getCollideType() const
 	{
@@ -614,14 +614,14 @@ namespace RBX {
 	}
 
 	// mac: 0x58FEE0 -- Primitive.cpp:169 "!Math::isNanInfVector3(getBody()->getPos())"; the 2013 body
-	// takes the centre from the body and the half-corner from a geometry vftable slot (not modelled).
+	// takes the centre from the body and the rotated half-corner from the geometry (vftable +0x58).
 	// STUB: PLAYER 0x007557c0
 	// STUB: STUDIO 0x00894ae0
 	Extents Primitive::computeFuzzyExtents()
 	{
 		RBXASSERT(!Math::isNanInfVector3(getBody()->getPos()));
-		Extents result = Extents::fromCenterCorner(
-			getCoordinateFrame().translation, getSize() * 0.5f);
+		Extents result = Extents::fromCenterCorner(getBody()->getPos(),
+			geometry->getCenterToCorner(getBody()->getCoordinateFrame().rotation));
 		G3D::Vector3 pad(0.01f, 0.01f, 0.01f);
 		result.min() -= pad;
 		result.max() += pad;
@@ -996,7 +996,7 @@ void Primitive::setGeometryType(Geometry::GeometryType geometryType)
 	}
 }
 
-// STUB: PLAYER 0x00755260
+// FUNCTION: PLAYER 0x00755260
 // FUNCTION: STUDIO 0x00894580
 void Primitive::setGeometryParameter(const std::string& parameter, int value)
 {

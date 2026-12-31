@@ -181,18 +181,44 @@ void VirtualUser::captureInputDevice()
 // STUB: STUDIO 0x0093f060
 void VirtualUser::setKeyDown(std::string key)
 	{
-	STUB(0x7d000060);
-}
+		captureInputDevice();
+
+		const KeyCode keyCode = convert(key);
+		if (!virtualHardwareDevice->keyDown(keyCode))
+		{
+			virtualHardwareDevice->setKeyState(keyCode, KMOD_NONE, 0, true);
+
+			UIEvent uiEvent;
+			uiEvent.eventType = UIEvent::KEY_DOWN;
+			uiEvent.key = keyCode;
+			uiEvent.mod = KMOD_NONE;
+			uiEvent.modifiedKey = 0;
+			getDataModel()->processUiEvent(uiEvent);
+		}
+	}
 
 	// STUB: PLAYER 0x00913ea0
 // STUB: STUDIO 0x0093f120
 void VirtualUser::setKeyUp(std::string key)
 	{
-	STUB(0x7d00005f);
-}
+		captureInputDevice();
 
-	// STUB: PLAYER 0x00913f60
-// STUB: STUDIO 0x0093f1e0
+		const KeyCode keyCode = convert(key);
+		if (virtualHardwareDevice->keyDown(keyCode))
+		{
+			virtualHardwareDevice->setKeyState(keyCode, KMOD_NONE, 0, false);
+
+			UIEvent uiEvent;
+			uiEvent.eventType = UIEvent::KEY_UP;
+			uiEvent.key = keyCode;
+			uiEvent.mod = KMOD_NONE;
+			uiEvent.modifiedKey = 0;
+			getDataModel()->processUiEvent(uiEvent);
+		}
+	}
+
+	// FUNCTION: PLAYER 0x00913f60
+// FUNCTION: STUDIO 0x0093f1e0
 void VirtualUser::pressKey(std::string key)
 	{
 		setKeyDown(key);
@@ -203,8 +229,18 @@ void VirtualUser::pressKey(std::string key)
 // STUB: STUDIO 0x0093e220
 void VirtualUser::startRecording()
 	{
-	STUB(0x7d00005e);
-}
+		if (recordingConnection.connected())
+			throw std::runtime_error("Already recording");
+
+		recording.clear();
+		recording << "-- Begin Recording\n";
+		recording << "local virtualUser = game:GetService('VirtualUser')\n";
+		recording << "virtualUser:CaptureController()\n";
+
+		lastEventTime = RBX::Time::now<RBX::Time::Fast>();
+
+		recordingConnection = getDataModel()->m_unk0xae0.connect(boost::bind(&VirtualUser::onInputObject, this, _1));
+	}
 
 
 	static RBX::Vector2 toNormalized(Vector2int16 windowSize, const Vector2int16 mousePosition)
@@ -237,7 +273,7 @@ void VirtualUser::startRecording()
 		recording << '\n';
 	}
 
-	// STUB: PLAYER 0x009126c0
+	// FUNCTION: PLAYER 0x009126c0
 	// FUNCTION: STUDIO 0x0093da00
 	void VirtualUser::writeMouse(const char* func, const UIEvent& uiEvent)
 	{

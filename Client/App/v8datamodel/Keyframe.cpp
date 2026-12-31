@@ -81,7 +81,7 @@ void Keyframe::verifySetAncestor(const Instance* const newParent, const Instance
 
 // Ours only (not in the 2016 file)
 namespace RBX {
-// STUB: PLAYER 0x008baf70
+// FUNCTION: PLAYER 0x008baf70
 // FUNCTION: STUDIO 0x00965b40
 //- float Keyframe::getTime() const
 //- {

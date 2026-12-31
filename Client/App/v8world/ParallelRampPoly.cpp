@@ -12,7 +12,7 @@
 
 namespace RBX {
 
-// STUB: PLAYER 0x00901810
+// FUNCTION: PLAYER 0x00901810
 // FUNCTION: STUDIO 0x00a15d70
 void ParallelRampPoly::buildMesh()
 {

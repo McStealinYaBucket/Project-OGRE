@@ -1080,7 +1080,7 @@ namespace RBX {
 		dataState->setDirty(true);
 	}
 
-	// STUB: PLAYER 0x00856600
+	// FUNCTION: PLAYER 0x00856600
 	// FUNCTION: STUDIO 0x00780c30
 	void CameraPanLeftCommand::doIt(IDataState* dataState)
 	{
@@ -1089,7 +1089,7 @@ namespace RBX {
 		CameraVerb::doIt(dataState);
 	}
 
-	// STUB: PLAYER 0x00856650
+	// FUNCTION: PLAYER 0x00856650
 	// FUNCTION: STUDIO 0x00780c80
 	void CameraPanRightCommand::doIt(IDataState* dataState)
 	{
@@ -1098,14 +1098,14 @@ namespace RBX {
 		CameraVerb::doIt(dataState);
 	}
 
-	// STUB: PLAYER 0x008566a0
+	// FUNCTION: PLAYER 0x008566a0
 	// FUNCTION: STUDIO 0x00780cd0
 	bool CameraTiltUpCommand::isEnabled() const
 	{
 		return getCamera()->canTilt(-1);
 	}
 
-	// STUB: PLAYER 0x008566c0
+	// FUNCTION: PLAYER 0x008566c0
 	// FUNCTION: STUDIO 0x00780cf0
 	void CameraTiltUpCommand::doIt(IDataState* dataState)
 	{
@@ -1114,14 +1114,14 @@ namespace RBX {
 			CameraVerb::doIt(dataState);
 	}
 
-	// STUB: PLAYER 0x00856710
+	// FUNCTION: PLAYER 0x00856710
 	// FUNCTION: STUDIO 0x00780d40
 	bool CameraTiltDownCommand::isEnabled() const
 	{
 		return getCamera()->canTilt(1);
 	}
 
-	// STUB: PLAYER 0x00856730
+	// FUNCTION: PLAYER 0x00856730
 	// FUNCTION: STUDIO 0x00780d60
 	void CameraTiltDownCommand::doIt(IDataState* dataState)
 	{
@@ -1130,15 +1130,15 @@ namespace RBX {
 			CameraVerb::doIt(dataState);
 	}
 
-	// STUB: PLAYER 0x00856780
+	// FUNCTION: PLAYER 0x00856780
 	// FUNCTION: STUDIO 0x00780db0
 	bool CameraZoomInCommand::isEnabled() const
 	{
 		return getCamera()->canZoom(true);
 	}
 
-	// STUB: PLAYER 0x008567a0
-	// STUB: STUDIO 0x00780dd0
+	// FUNCTION: PLAYER 0x008567a0
+	// FUNCTION: STUDIO 0x00780dd0
 	void CameraZoomInCommand::doIt(IDataState* dataState)
 	{
 		FASTLOG(FLog::Verbs, "Gui:CameraZoomIn");
@@ -1146,15 +1146,15 @@ namespace RBX {
 			CameraVerb::doIt(dataState);
 	}
 
-	// STUB: PLAYER 0x00856800
+	// FUNCTION: PLAYER 0x00856800
 	// FUNCTION: STUDIO 0x00780e30
 	bool CameraZoomOutCommand::isEnabled() const
 	{
 		return getCamera()->canZoom(false);
 	}
 
-	// STUB: PLAYER 0x00856820
-	// STUB: STUDIO 0x00780e50
+	// FUNCTION: PLAYER 0x00856820
+	// FUNCTION: STUDIO 0x00780e50
 	void CameraZoomOutCommand::doIt(IDataState* dataState)
 	{
 		FASTLOG(FLog::Verbs, "Gui:CameraZoomOut");
@@ -1424,7 +1424,7 @@ namespace RBX {
 	{
 	}
 
-	// STUB: PLAYER 0x00857810
+	// FUNCTION: PLAYER 0x00857810
 	// FUNCTION: STUDIO 0x00781f70
 	CameraVerb::CameraVerb(std::string name, Workspace* workspace)
 		: Verb(workspace, name)
@@ -1688,8 +1688,19 @@ namespace RBX {
 	// STUB: STUDIO 0x00786600
 	bool CameraCenterCommand::isEnabled() const
 	{
-		STUB(0x0085bd10);
-		return true;
+		bool hasItems;
+		{
+			ServiceClient<FilteredSelection<PVInstance> > parts(workspace);
+			hasItems = parts->size() >= 1;
+		}
+		if (hasItems)
+		{
+			Camera* worldCamera = workspace->getCamera();
+			RBXASSERT(worldCamera);
+			if (worldCamera && worldCamera->getCameraType() == Camera::FIXED_CAMERA)
+				return true;
+		}
+		return false;
 	}
 
 	// STUB: PLAYER 0x0085be30

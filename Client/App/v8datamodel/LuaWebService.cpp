@@ -15,7 +15,7 @@
 namespace RBX {
 	const char* const sLuaWebService = "LuaWebService";
 
-	// STUB: PLAYER 0x007a8750
+	// FUNCTION: PLAYER 0x007a8750
 	// FUNCTION: STUDIO 0x008c4be0
 	LuaWebService::CachedLuaWebServiceInfo::CachedLuaWebServiceInfo(boost::shared_ptr<const std::string> response, boost::shared_ptr<const std::string> filename)
 	{
@@ -24,7 +24,7 @@ namespace RBX {
 			throw std::runtime_error("bad xml");
 	}
 
-	// STUB: PLAYER 0x007adbc0
+	// FUNCTION: PLAYER 0x007adbc0
 	// FUNCTION: STUDIO 0x008c9c50
 	template<typename ResultType>
 	bool LuaWebService::TryRawDispatchRequest(AsyncHttpCache<CachedRawLuaWebServiceInfo, true>* cache, const std::string& url,
@@ -42,7 +42,7 @@ namespace RBX {
 		return false;
 	}
 
-	// STUB: PLAYER 0x007ae0a0
+	// FUNCTION: PLAYER 0x007ae0a0
 	// FUNCTION: STUDIO 0x008ca130
 	void LuaWebService::RawCallback(boost::weak_ptr<LuaWebService> weakSelf, AsyncHttpQueue::RequestResult result, std::string url,
 		boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
@@ -73,7 +73,7 @@ namespace RBX {
 		return false;
 	}
 
-	// STUB: PLAYER 0x007af0d0
+	// FUNCTION: PLAYER 0x007af0d0
 	// FUNCTION: STUDIO 0x008cb160
 	bool LuaWebService::tryDispatchRequest_unk0x008cb160(const std::string& url,
 		boost::function<void(shared_ptr<const Reflection::ValueArray>)> resumeFunction, boost::function<void(std::string)> errorFunction)
@@ -98,8 +98,8 @@ namespace RBX {
 		return true;	// 2013 (0x0078ad10, folded): fetch it; false would drop the request without an answer
 	}
 
-	// STUB: PLAYER 0x007aee50
-	// STUB: STUDIO 0x008caee0
+	// FUNCTION: PLAYER 0x007aee50
+	// FUNCTION: STUDIO 0x008caee0
 	LuaWebService::LuaWebService()
 	{
 		contentCache.reset(new AsyncHttpCache<CachedLuaWebServiceInfo, true>(this, &LuaWebService::findLocalFile, 2, 500));

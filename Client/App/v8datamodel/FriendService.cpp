@@ -301,8 +301,35 @@ void FriendService::StoreFriendsHelper(weak_ptr<FriendService> weakFriendService
 	// STUB: STUDIO 0x008123a0
 	void FriendService::playerAdded(int userId)
 	{
-	STUB(0x7d000013);
-}
+		if (Network::Players::backendProcessing(this) && players.size() > 0)
+		{
+			if (!getBulkFriendsUrl.empty() && userId >= 0)
+			{
+				bool hasOthers = false;
+				std::ostringstream url;
+				url << RBX::format(getBulkFriendsUrl.c_str(), userId);
+
+				for (std::set<int>::const_iterator iter = players.begin(); iter != players.end(); ++iter)
+				{
+					if (*iter >= 0)
+					{
+						url << "&otherUserIds=" << *iter;
+						hasOthers = true;
+					}
+				}
+
+				if (hasOthers)
+					Http(url.str()).get(boost::bind(&FriendService::ProcessBulkFriendResponse, weak_from(this), userId, players, _1, _2));
+				else
+					ProcessBulkFriendResponse(weak_from(this), userId, players, NULL, NULL);
+			}
+			else
+				ProcessBulkFriendResponse(weak_from(this), userId, players, NULL, NULL);
+		}
+
+		if (players.count(userId) == 0)
+			players.insert(userId);
+	}
 
 // FUNCTION: PLAYER 0x006afb40
 	// FUNCTION: STUDIO 0x0080e860

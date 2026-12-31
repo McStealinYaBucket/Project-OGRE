@@ -12,7 +12,7 @@
 
 namespace RBX {
 
-// STUB: PLAYER 0x009033e0
+// FUNCTION: PLAYER 0x009033e0
 // FUNCTION: STUDIO 0x00a174c0
 void CornerWedgePoly::buildMesh()
 {

@@ -48,3 +48,9 @@
 - `*Value` classes also have the deprecated `changed` event.
 - Studio carries the static `d3dx9.lib` of the December 2004 DirectX SDK. No live caller found; `/INCLUDE` names one function.
 - Mass was 0 after `Primitive::setSize`; it now sets mass and notifies the world.
+- `Primitive::computeFuzzyExtents` (0x00894ae0) takes `geometry->getCenterToCorner(rotation)`. With the unrotated half-size a tilted block only
+  touched the floor once its centre was within half its size, so blocks skidded along instead of landing on a corner.
+- The DirectShow base classes (`3rdparty/directshow-baseclasses`, MIT) are the 120 functions at STUDIO 0x00510060..0x00513780.
+- `d3dx9.lib` must be linked by name with a /LIBPATH: link.exe reads a path that starts with a slash as an option (LNK4044) and drops it. The push of
+  36b068a says it was linked; it was not until this one.
+- `tools/recon/safestubs.py` was rerun: network functions that are called but not written yet do nothing instead of jumping to address 0.

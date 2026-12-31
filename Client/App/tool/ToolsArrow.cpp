@@ -409,7 +409,7 @@ shared_ptr<MouseCommand> AdvArrowToolBase::onMouseUp(const UIEvent& uiEvent)
 //
 // Box Select
 
-// STUB: PLAYER 0x008d5b40
+// FUNCTION: PLAYER 0x008d5b40
 // FUNCTION: STUDIO 0x00701390
 BoxSelectCommand::BoxSelectCommand(Workspace* workspace)
 	: Named<MouseCommand, sBoxSelectCommand>(workspace) 
@@ -418,7 +418,7 @@ BoxSelectCommand::BoxSelectCommand(Workspace* workspace)
 	FASTLOG1(FLog::MouseCommandLifetime, "BoxSelectCommand created: %p", this);
 }
 
-// STUB: PLAYER 0x008d5990
+// FUNCTION: PLAYER 0x008d5990
 // FUNCTION: STUDIO 0x00700e90
 BoxSelectCommand::~BoxSelectCommand()
 {

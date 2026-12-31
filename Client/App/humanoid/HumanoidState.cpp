@@ -723,7 +723,7 @@ bool HumanoidState::computeUpright() const {
 		return false;
 	}
 }
-// FUNCTION: PLAYER 0x008c1db0
+// STUB: PLAYER 0x008c1db0
 // STUB: STUDIO 0x009f6ec0
 bool HumanoidState::computeHasGyro() const {
 	const ModelInstance* character = Humanoid::getConstCharacterFromHumanoid(humanoid);
@@ -1417,7 +1417,7 @@ void HumanoidState::setLegsCanCollide(bool canCollide)
 		rightLeg->getPartPrimitive()->setPreventCollide(!canCollide);
 }
 
-// STUB: PLAYER 0x008bfb00
+// FUNCTION: PLAYER 0x008bfb00
 // FUNCTION: STUDIO 0x009f4c20
 void HumanoidState::setArmsCanCollide(bool canCollide)
 {

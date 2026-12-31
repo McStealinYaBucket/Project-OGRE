@@ -336,7 +336,7 @@ namespace Network {
 	}
 
 	// Bound by onChildAdded to Player::killPlayerSignal. No null tests past the player (2013 has none).
-	// FUNCTION: PLAYER 0x0056efe0
+	// STUB: PLAYER 0x0056efe0
 	// STUB: STUDIO 0x005d50e0
 	void Players::killPlayer(int userId)
 	{
@@ -798,6 +798,13 @@ void Players::setSaveDataUrl(std::string value)
 void Players::setSaveLeaderboardDataUrl(std::string value)
 {
 	saveLeaderboardDataUrl = value;
+}
+
+// FUNCTION: PLAYER 0x005619e0
+// FUNCTION: STUDIO 0x005c29c0
+bool Players::hasLeaderboardKey(const std::string& key) const
+{
+	return leaderboardKeys.find(key) != leaderboardKeys.end();
 }
 
 // FUNCTION: PLAYER 0x00567bb0

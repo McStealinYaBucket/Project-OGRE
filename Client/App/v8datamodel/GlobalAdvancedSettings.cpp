@@ -107,7 +107,9 @@ std::string GlobalAdvancedSettings::getFVariable(std::string name)
 // STUB: STUDIO 0x0073ef40
 bool GlobalAdvancedSettings::getFFlag(std::string arg1)
 {
-	STUB(0x73ef40);
-	return bool();
+	std::string value;
+	if (FLog::GetValue(arg1.c_str(), value))
+		return value == "true";
+	throw std::runtime_error(RBX::format("Flag %s does not exist", arg1.c_str()));
 }
 }

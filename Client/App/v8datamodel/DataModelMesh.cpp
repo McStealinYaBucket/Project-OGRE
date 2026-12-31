@@ -156,7 +156,7 @@ namespace RBX {
 //- return G3D::Vector3();
 //- }
 
-// STUB: PLAYER 0x005051b0
+// FUNCTION: PLAYER 0x005051b0
 // FUNCTION: STUDIO 0x005953f0
 //- G3D::Vector3 DataModelMesh::getVertColor() const
 //- {

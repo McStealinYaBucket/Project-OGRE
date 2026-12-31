@@ -15,6 +15,7 @@
 #include <stdexcept>
 #include <malloc.h>
 #include "decomp.h"
+#include "Util/standardout.h"
 #include "FastLog.h"
 SYNCHRONIZED_FASTFLAG(DisableGuidStringCompression) SYNCHRONIZED_FASTFLAG(AllowPhysicsPacketCompression)
 #define MAX_STRING_SIZE 200000
@@ -31,8 +32,8 @@ namespace Network {
 
 
 
-// FUNCTION: PLAYER 0x005a6670
-// FUNCTION: STUDIO 0x006160f0
+// STUB: PLAYER 0x005a6670
+// STUB: STUDIO 0x006160f0
 void serializeEnum(const EnumDescriptor* enumDesc, const Variant& value, RakNet::BitStream& bitStream)
 {
 	const EnumDescriptor::Item* item = enumDesc->lookup(value);
@@ -41,8 +42,8 @@ void serializeEnum(const EnumDescriptor* enumDesc, const Variant& value, RakNet:
 	RBXASSERT(valueIndex < enumDesc->getEnumCount());
 	bitStream.WriteBits((const unsigned char*)&valueIndex, enumDesc->getEnumCountMSB() + 1);
 }
-// FUNCTION: PLAYER 0x005a6730
-// FUNCTION: STUDIO 0x006161b0
+// STUB: PLAYER 0x005a6730
+// STUB: STUDIO 0x006161b0
 void deserializeEnum(const EnumDescriptor* enumDesc, Variant& result, RakNet::BitStream& bitStream)
 {
 	int value = 0;
@@ -51,8 +52,8 @@ void deserializeEnum(const EnumDescriptor* enumDesc, Variant& result, RakNet::Bi
 	RBXASSERT(value<(int)enumDesc->getEnumCount());
 	if (!enumDesc->convertToValue(value, result)) throw std::runtime_error("deserializeEnum conversion failed");
 }
-// FUNCTION: PLAYER 0x005a68a0
-// FUNCTION: STUDIO 0x00616320
+// STUB: PLAYER 0x005a68a0
+// STUB: STUDIO 0x00616320
 void serializeEnumProperty(const ConstProperty& property, RakNet::BitStream& bitStream)
 {
 	const EnumPropertyDescriptor& enumDesc = static_cast<const EnumPropertyDescriptor&>(property.getDescriptor()); int value = (int)enumDesc.getIndexValue(property.getInstance());
@@ -60,8 +61,8 @@ void serializeEnumProperty(const ConstProperty& property, RakNet::BitStream& bit
 	RBXASSERT(value<(int)enumDesc.enumDescriptor.getEnumCount());
 	bitStream.WriteBits((const unsigned char*)&value, enumDesc.enumDescriptor.getEnumCountMSB() + 1);
 }
-// FUNCTION: PLAYER 0x005a6960
-// FUNCTION: STUDIO 0x006163e0
+// STUB: PLAYER 0x005a6960
+// STUB: STUDIO 0x006163e0
 void deserializeEnumProperty(Property& property, RakNet::BitStream& bitStream)
 {
 	const EnumPropertyDescriptor& enumDesc = static_cast<const EnumPropertyDescriptor&>(property.getDescriptor());
@@ -1097,8 +1098,8 @@ bool IdSerializer::trySerializeId(RakNet::BitStream& stream, const Instance* ins
 
 
 
-// FUNCTION: PLAYER 0x005aaa30
-// FUNCTION: STUDIO 0x0061aa20
+// STUB: PLAYER 0x005aaa30
+// STUB: STUDIO 0x0061aa20
 bool IdSerializer::deserializeInstanceRef(RakNet::BitStream& stream, Instance*& instance, RBX::Guid::Data& id)
 {
 	deserializeId(stream, id);
@@ -1244,3 +1245,43 @@ const int LegacyClusterStorage::kZOffsetMultiplier = 512;
 #endif
 } // namespace Voxel
 } // namespace RBX
+
+namespace RBX { namespace Network {
+
+// FUNCTION: STUDIO 0x006184e0
+template<>
+void DescriptorReceiver<Reflection::ClassDescriptor>::learnName(std::string s, int i)
+{
+	const Name* name = Name::lookup(s);
+	for (Reflection::ClassDescriptor::ClassDescriptors::const_iterator iter = Reflection::ClassDescriptor::all_begin();
+		iter != Reflection::ClassDescriptor::all_end(); ++iter)
+	{
+		if (&(*iter)->name == name)
+		{
+			idToDesc[i] = *iter;
+			return;
+		}
+	}
+	StandardOut::singleton()->printf(MESSAGE_WARNING, "ClassDescriptor failed to learn %s", s.c_str());
+	idToDesc[i] = NULL;
+}
+
+// FUNCTION: STUDIO 0x00618600
+template<>
+void DescriptorReceiver<Reflection::Type>::learnName(std::string s, int i)
+{
+	const Name* name = Name::lookup(s);
+	const std::vector<const Reflection::Type*>& types = Reflection::Type::getAllTypes();
+	for (size_t j = 0; j < types.size(); ++j)
+	{
+		if (&types[j]->name == name)
+		{
+			idToDesc[i] = types[j];
+			return;
+		}
+	}
+	StandardOut::singleton()->printf(MESSAGE_WARNING, "Type failed to learn %s", s.c_str());
+	idToDesc[i] = NULL;
+}
+
+}}

@@ -65,7 +65,7 @@ namespace RBX
 			}
 		public:
 			static const std::type_info& classType() { return typeid(Class); }
-			// STUB: PLAYER 0x0067f490
+			// FUNCTION: PLAYER 0x0067f490
 			// STUB: STUDIO 0x004842f0
 			static ClassDescriptor& classDescriptor()
 			{

@@ -14,7 +14,7 @@ namespace RBX {
 
 const char* const sCloneTool = "Clone";
 
-// STUB: PLAYER 0x009813d0
+// FUNCTION: PLAYER 0x009813d0
 // FUNCTION: STUDIO 0x00a4b570
 CloneTool::CloneTool(Workspace* workspace)
 	: Named<MouseCommand, sCloneTool>(workspace)
@@ -22,7 +22,7 @@ CloneTool::CloneTool(Workspace* workspace)
 	FASTLOG1(FLog::MouseCommandLifetime, "CloneTool created: %p", this);	
 }
 
-// STUB: PLAYER 0x00981240
+// FUNCTION: PLAYER 0x00981240
 // FUNCTION: STUDIO 0x00a4b3e0
 CloneTool::~CloneTool()
 {

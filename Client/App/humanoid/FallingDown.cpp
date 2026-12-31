@@ -28,7 +28,7 @@ Dead::Dead(Humanoid* humanoid, StateType priorState)
 	}
 }
 
-// FUNCTION: PLAYER 0x00993d80
+// STUB: PLAYER 0x00993d80
 // STUB: STUDIO 0x00a545f0
 void Dead::onStepImpl()
 {

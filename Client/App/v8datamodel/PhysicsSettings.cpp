@@ -59,14 +59,14 @@ static Reflection::PropDescriptor<PhysicsSettings, bool> prop_ParallelPhysics("P
 static Reflection::EnumPropDescriptor<PhysicsSettings, RBX::EThrottle::EThrottleType> prop_enviromentalThrottle("PhysicsEnvironmentalThrottle", "Performance", &PhysicsSettings::getEThrottle, &PhysicsSettings::setEThrottle);
 static Reflection::PropDescriptor<PhysicsSettings, double> prop_ThrottleAdjustTime("ThrottleAdjustTime", "Performance", &PhysicsSettings::getThrottleAdjustTime, &PhysicsSettings::setThrottleAdjustTime);
 
-// STUB: PLAYER 0x0085cdf0
+// FUNCTION: PLAYER 0x0085cdf0
 // FUNCTION: STUDIO 0x009418e0
 bool PhysicsSettings::getShowAnchoredParts() const
 {
 	return PartInstance::showAnchoredParts;
 }
 
-// STUB: PLAYER 0x0085cfa0
+// FUNCTION: PLAYER 0x0085cfa0
 // FUNCTION: STUDIO 0x00941a90
 void PhysicsSettings::setShowAnchoredParts(bool value)
 {
@@ -77,14 +77,14 @@ void PhysicsSettings::setShowAnchoredParts(bool value)
 	}
 }
 
-// STUB: PLAYER 0x0085ce00
+// FUNCTION: PLAYER 0x0085ce00
 // FUNCTION: STUDIO 0x009418f0
 bool PhysicsSettings::getShowPartCoordinateFrames() const
 {
 	return PartInstance::showPartCoordinateFrames;
 }
 
-// STUB: PLAYER 0x0085cfd0
+// FUNCTION: PLAYER 0x0085cfd0
 // FUNCTION: STUDIO 0x00941ac0
 void PhysicsSettings::setShowPartCoordinateFrames(bool value)
 {
@@ -95,14 +95,14 @@ void PhysicsSettings::setShowPartCoordinateFrames(bool value)
 	}
 }
 
-// STUB: PLAYER 0x0085ce10
+// FUNCTION: PLAYER 0x0085ce10
 // FUNCTION: STUDIO 0x00941900
 bool PhysicsSettings::getShowUnalignedParts() const
 {
 	return PartInstance::showUnalignedParts;
 }
 
-// STUB: PLAYER 0x0085d000
+// FUNCTION: PLAYER 0x0085d000
 // FUNCTION: STUDIO 0x00941af0
 void PhysicsSettings::setShowUnalignedParts(bool value)
 {
@@ -113,14 +113,14 @@ void PhysicsSettings::setShowUnalignedParts(bool value)
 	}
 }
 
-// STUB: PLAYER 0x0085ce20
+// FUNCTION: PLAYER 0x0085ce20
 // FUNCTION: STUDIO 0x00941910
 bool PhysicsSettings::getShowModelCoordinateFrames() const
 {
 	return ModelInstance::showModelCoordinateFrames;
 }
 
-// STUB: PLAYER 0x0085d030
+// FUNCTION: PLAYER 0x0085d030
 // FUNCTION: STUDIO 0x00941b20
 void PhysicsSettings::setShowModelCoordinateFrames(bool value)
 {
@@ -131,14 +131,14 @@ void PhysicsSettings::setShowModelCoordinateFrames(bool value)
 	}
 }
 
-// STUB: PLAYER 0x0085ce30
+// FUNCTION: PLAYER 0x0085ce30
 // FUNCTION: STUDIO 0x00941920
 bool PhysicsSettings::getShowWorldCoordinateFrame() const
 {
 	return Workspace::showWorldCoordinateFrame;
 }
 
-// STUB: PLAYER 0x0085d060
+// FUNCTION: PLAYER 0x0085d060
 // FUNCTION: STUDIO 0x00941b50
 void PhysicsSettings::setShowWorldCoordinateFrame(bool value)
 {
@@ -149,14 +149,14 @@ void PhysicsSettings::setShowWorldCoordinateFrame(bool value)
 	}
 }
 
-// STUB: PLAYER 0x0085ce40
+// FUNCTION: PLAYER 0x0085ce40
 // FUNCTION: STUDIO 0x00941930
 bool PhysicsSettings::getShowEPhysicsOwners() const
 {
 	return Workspace::showEPhysicsOwners;
 }
 
-// STUB: PLAYER 0x0085d090
+// FUNCTION: PLAYER 0x0085d090
 // FUNCTION: STUDIO 0x00941b80
 void PhysicsSettings::setShowEPhysicsOwners(bool value)
 {
@@ -167,14 +167,14 @@ void PhysicsSettings::setShowEPhysicsOwners(bool value)
 	}
 }
 
-// STUB: PLAYER 0x0085ce50
+// FUNCTION: PLAYER 0x0085ce50
 // FUNCTION: STUDIO 0x00941940
 bool PhysicsSettings::getShowEPhysicsRegions() const
 {
 	return Workspace::showEPhysicsRegions;
 }
 
-// STUB: PLAYER 0x0085d0c0
+// FUNCTION: PLAYER 0x0085d0c0
 // FUNCTION: STUDIO 0x00941bb0
 void PhysicsSettings::setShowEPhysicsRegions(bool value)
 {
@@ -185,14 +185,14 @@ void PhysicsSettings::setShowEPhysicsRegions(bool value)
 	}
 }
 
-// STUB: PLAYER 0x0085ce60
+// FUNCTION: PLAYER 0x0085ce60
 // FUNCTION: STUDIO 0x00941950
 bool PhysicsSettings::getHighlightAwakeParts() const
 {
 	return PartInstance::highlightAwakeParts;
 }
 
-// STUB: PLAYER 0x0085d0f0
+// FUNCTION: PLAYER 0x0085d0f0
 // FUNCTION: STUDIO 0x00941be0
 void PhysicsSettings::setHighlightAwakeParts(bool value)
 {
@@ -203,14 +203,14 @@ void PhysicsSettings::setHighlightAwakeParts(bool value)
 	}
 }
 
-// STUB: PLAYER 0x0085ce70
+// FUNCTION: PLAYER 0x0085ce70
 // FUNCTION: STUDIO 0x00941960
 bool PhysicsSettings::getShowBodyTypes() const
 {
 	return PartInstance::showBodyTypes;
 }
 
-// STUB: PLAYER 0x0085d120
+// FUNCTION: PLAYER 0x0085d120
 // FUNCTION: STUDIO 0x00941c10
 void PhysicsSettings::setShowBodyTypes(bool value)
 {
@@ -221,14 +221,14 @@ void PhysicsSettings::setShowBodyTypes(bool value)
 	}
 }
 
-// STUB: PLAYER 0x0085ce80
+// FUNCTION: PLAYER 0x0085ce80
 // FUNCTION: STUDIO 0x00941970
 bool PhysicsSettings::getShowReceiveAge() const
 {
 	return PartInstance::showReceiveAge;
 }
 
-// STUB: PLAYER 0x0085d150
+// FUNCTION: PLAYER 0x0085d150
 // FUNCTION: STUDIO 0x00941c40
 void PhysicsSettings::setShowReceiveAge(bool value)
 {
@@ -239,14 +239,14 @@ void PhysicsSettings::setShowReceiveAge(bool value)
 	}
 }
 
-// STUB: PLAYER 0x0085ce90
+// FUNCTION: PLAYER 0x0085ce90
 // FUNCTION: STUDIO 0x00941980
 bool PhysicsSettings::getShowContactPoints() const
 {
 	return PartInstance::showContactPoints;
 }
 
-// STUB: PLAYER 0x0085d180
+// FUNCTION: PLAYER 0x0085d180
 // FUNCTION: STUDIO 0x00941c70
 void PhysicsSettings::setShowContactPoints(bool value)
 {
@@ -257,14 +257,14 @@ void PhysicsSettings::setShowContactPoints(bool value)
 	}
 }
 
-// STUB: PLAYER 0x0085cea0
+// FUNCTION: PLAYER 0x0085cea0
 // FUNCTION: STUDIO 0x00941990
 bool PhysicsSettings::getShowJointCoordinates() const
 {
 	return PartInstance::showJointCoordinates;
 }
 
-// STUB: PLAYER 0x0085d1b0
+// FUNCTION: PLAYER 0x0085d1b0
 // FUNCTION: STUDIO 0x00941ca0
 void PhysicsSettings::setShowJointCoordinates(bool value)
 {
@@ -275,14 +275,14 @@ void PhysicsSettings::setShowJointCoordinates(bool value)
 	}
 }
 
-// STUB: PLAYER 0x0085ceb0
+// FUNCTION: PLAYER 0x0085ceb0
 // FUNCTION: STUDIO 0x009419a0
 bool PhysicsSettings::getShowMechanisms() const
 {
 	return PartInstance::showMechanisms;
 }
 
-// STUB: PLAYER 0x0085d1e0
+// FUNCTION: PLAYER 0x0085d1e0
 // FUNCTION: STUDIO 0x00941cd0
 void PhysicsSettings::setShowMechanisms(bool value)
 {
@@ -293,14 +293,14 @@ void PhysicsSettings::setShowMechanisms(bool value)
 	}
 }
 
-// STUB: PLAYER 0x0085cec0
+// FUNCTION: PLAYER 0x0085cec0
 // FUNCTION: STUDIO 0x009419b0
 bool PhysicsSettings::getShowAssemblies() const
 {
 	return PartInstance::showAssemblies;
 }
 
-// STUB: PLAYER 0x0085d210
+// FUNCTION: PLAYER 0x0085d210
 // FUNCTION: STUDIO 0x00941d00
 void PhysicsSettings::setShowAssemblies(bool value)
 {
@@ -329,14 +329,14 @@ void PhysicsSettings::setShowSpanningTree(bool value)
 	}
 }
 
-// STUB: PLAYER 0x0085cee0
+// FUNCTION: PLAYER 0x0085cee0
 // FUNCTION: STUDIO 0x009419d0
 bool PhysicsSettings::getAllowSleep() const
 {
 	return gAllowSleep_unk0x00ef1b44;
 }
 
-// STUB: PLAYER 0x0085d270
+// FUNCTION: PLAYER 0x0085d270
 // FUNCTION: STUDIO 0x00941d60
 void PhysicsSettings::setAllowSleep(bool value)
 {

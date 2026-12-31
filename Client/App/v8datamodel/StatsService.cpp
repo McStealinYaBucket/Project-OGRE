@@ -31,7 +31,7 @@ RBX_REGISTER_CLASS(RBX::Stats::StatsService);
 }
 
 namespace RBX { namespace Stats {
-// STUB: PLAYER 0x0048d510
+// FUNCTION: PLAYER 0x0048d510
 StatsService::StatsService()
 	: DescribedNonCreatable<StatsService, Instance, sStats, Reflection::ClassDescriptor::INTERNAL_LOCAL, Security::LocalUser>("Stats")
 	, minReportInterval(10)
@@ -99,13 +99,92 @@ std::string StatsService::getDefaultReportUrl(const std::string& baseUrlInput, c
 
 namespace RBX { namespace Stats {
 
-__declspec(noinline) static void writeCategory_unk0x007c8670(const std::string& category, const Reflection::ValueTable* values,
-	boost::shared_ptr<std::stringstream> data)
+// FUNCTION: STUDIO 0x007c5f90
+void JsonWriter_unk0x007c8620::writeValue(const Reflection::Variant& value)
 {
-	STUB(0x7c8670);
+	if (value.isNumber())
+		*data << value.get<std::string>();
+	else if (value.type() == Reflection::Type::singleton<bool>())
+		*data << value.get<std::string>();
+	else if (value.type() == Reflection::Type::singleton<shared_ptr<const Reflection::ValueTable> >())
+	{
+		*data << "{ ";
+		bool nested = false;
+		JsonWriter_unk0x007c8620 writer = { data, &nested };
+		writer.writeTable(*value.get<shared_ptr<const Reflection::ValueTable> >());
+		*data << " }";
+	}
+	else if (value.type() == Reflection::Type::singleton<shared_ptr<const Reflection::ValueArray> >())
+	{
+		*data << "[ ";
+		bool nested = false;
+		JsonWriter_unk0x007c8620 writer = { data, &nested };
+		writer.writeArray(*value.get<shared_ptr<const Reflection::ValueArray> >());
+		*data << " ]";
+	}
+	else if (value.isVoid())
+		*data << "null";
+	else
+		*data << "\"" << value.get<std::string>() << "\"";
 }
 
-// STUB: PLAYER 0x0073bd60
+// FUNCTION: STUDIO 0x007c6880
+void JsonWriter_unk0x007c8620::writeKeyValue(const std::pair<std::string, Reflection::Variant>& entry)
+{
+	std::string key = entry.first;
+	while (key.c_str()[0] == '$')
+		key.erase(0, 1);
+	for (size_t pos = key.find('.'); pos != std::string::npos; pos = key.find('.'))
+		key[pos] = '_';
+
+	*data << " \"" << key << "\":";
+	writeValue(entry.second);
+}
+
+// FUNCTION: STUDIO 0x007c7560
+void JsonWriter_unk0x007c8620::writeEntry(const std::pair<std::string, Reflection::Variant>& entry)
+{
+	if (*written)
+		*data << ',';
+	writeKeyValue(entry);
+	*written = true;
+}
+
+// FUNCTION: STUDIO 0x007c43e0
+void JsonWriter_unk0x007c8620::writeElement(const Reflection::Variant& value)
+{
+	if (*written)
+		*data << ',';
+	else
+		*written = true;
+	writeValue(value);
+	*written = true;
+}
+
+// FUNCTION: STUDIO 0x007c8620
+void JsonWriter_unk0x007c8620::writeTable(const Reflection::ValueTable& table)
+{
+	std::for_each(table.begin(), table.end(), boost::bind(&JsonWriter_unk0x007c8620::writeEntry, this, _1));
+}
+
+// STUB: STUDIO 0x007c5030
+void JsonWriter_unk0x007c8620::writeArray(const Reflection::ValueArray& array)
+{
+	for (Reflection::ValueArray::const_iterator iter = array.begin(); iter != array.end(); ++iter)
+		writeElement(*iter);
+}
+
+// STUB: STUDIO 0x007c8670
+static void writeCategory_unk0x007c8670(const std::string& category, const Reflection::ValueTable* values,
+	boost::shared_ptr<std::stringstream> data)
+{
+	*data << " \"category\":\"" << category << "\"";
+	bool written = true;
+	JsonWriter_unk0x007c8620 writer = { data.get(), &written };
+	writer.writeTable(*values);
+}
+
+// FUNCTION: PLAYER 0x0073bd60
 // FUNCTION: STUDIO 0x007c4340
 static void reportResult(std::string* response, std::exception* exception)
 {
@@ -139,7 +218,7 @@ bool StatsService::addHeader(boost::shared_ptr<std::stringstream> data)
 	return written;
 }
 
-// STUB: PLAYER 0x0073dc30
+// FUNCTION: PLAYER 0x0073dc30
 // FUNCTION: STUDIO 0x007c5d10
 bool StatsService::checkLastReport(const std::string& name)
 {
@@ -162,7 +241,7 @@ bool StatsService::checkLastReport(const std::string& name)
 	return false;
 }
 
-// STUB: PLAYER 0x0073e2b0
+// FUNCTION: PLAYER 0x0073e2b0
 // FUNCTION: STUDIO 0x007c6280
 void StatsService::postReportWithUrl(const std::string& url, boost::shared_ptr<std::stringstream> data)
 {
@@ -171,7 +250,7 @@ void StatsService::postReportWithUrl(const std::string& url, boost::shared_ptr<s
 	http.post(data, false, &reportResult);
 }
 
-// STUB: PLAYER 0x00740840
+// FUNCTION: PLAYER 0x00740840
 // FUNCTION: STUDIO 0x007c8780
 std::string StatsService::getReportUrl() const
 {
@@ -184,7 +263,7 @@ std::string StatsService::getReportUrl() const
 	throw std::runtime_error("No logging url provided");
 }
 
-// STUB: PLAYER 0x00740930
+// FUNCTION: PLAYER 0x00740930
 // FUNCTION: STUDIO 0x007c8870
 void StatsService::postReport(boost::shared_ptr<std::stringstream> data)
 {

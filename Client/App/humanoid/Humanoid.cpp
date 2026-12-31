@@ -1065,7 +1065,7 @@ void Humanoid::setAutoJump(bool value)
 	}
 }
 
-// STUB: PLAYER 0x006d5810
+// FUNCTION: PLAYER 0x006d5810
 // FUNCTION: STUDIO 0x0081aab0
 void Humanoid::setSit(bool value)
 {
@@ -1297,10 +1297,10 @@ PartInstance* Humanoid::getTorsoSlow()
 }
 PartInstance* Humanoid::getVisibleTorsoSlow() {return getAppendageSlow(VISIBLE_TORSO);}
 PartInstance* Humanoid::getHeadSlow() 		{return getAppendageSlow(HEAD);}
-// STUB: PLAYER 0x006de800
+// FUNCTION: PLAYER 0x006de800
 // FUNCTION: STUDIO 0x00820fb0
 PartInstance* Humanoid::getRightArmSlow() 	{return getAppendageSlow(RIGHT_ARM);}
-// STUB: PLAYER 0x006de850
+// FUNCTION: PLAYER 0x006de850
 // FUNCTION: STUDIO 0x00821000
 PartInstance* Humanoid::getLeftArmSlow() 	{return getAppendageSlow(LEFT_ARM);}
 PartInstance* Humanoid::getRightLegSlow() 	{return getAppendageSlow(RIGHT_LEG);}

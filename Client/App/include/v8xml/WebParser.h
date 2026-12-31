@@ -28,6 +28,7 @@ public:
 	static bool parseWebGenericResponse(const XmlElement* root, Reflection::Variant& out);
 	static bool parseWebListResponse(std::istream& in, Reflection::ValueArray& out);
 
+	static bool parseWebJSONResponse(std::stringstream& json, shared_ptr<Reflection::ValueTable>& out);
 	static bool legacyParseWebJSONResponse(std::stringstream& json, shared_ptr<const Reflection::ValueTable>& out);
 	static bool ptreeParseWebJSONResponse(std::stringstream& json, shared_ptr<const Reflection::ValueTable>& out);
 

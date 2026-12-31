@@ -121,6 +121,9 @@ namespace RBX
 
 		virtual ~PhysicsReceiver() {}
 
+		// vtable+0x08, called by Replicator::processPacket STUDIO 0x0063d2c0; the overrides aren't written yet.
+		virtual void receivePacket(RakNet::BitStream& bitStream, RakNet::Time timeStamp, void* stats) {}
+
         void setTime(Time now_);
 		void receiveMechanism(RakNet::BitStream& bitStream, PartInstance* rootPart, MechanismItem& item, RemoteTime remoteSendTime, int& numNodesInHistory);
 		void receiveMechanismCFrames(RakNet::BitStream& bitStream, RakNet::Time timeStamp, const RBX::RemoteTime& remoteSendTime);

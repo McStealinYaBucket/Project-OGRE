@@ -38,7 +38,7 @@ static void visitChildAssemblies(IndexedMesh* mesh, Func func)
 
 
 
-// STUB: PLAYER 0x005d6aa0
+// FUNCTION: PLAYER 0x005d6aa0
 // FUNCTION: STUDIO 0x00667f70
 void PhysicsPacketCache::insertChildAssembly(const Assembly* assembly)
 {
@@ -66,7 +66,7 @@ void PhysicsPacketCache::removeChildAssembly(const Assembly* assembly)
 	streamCache.erase(assembly);
 }
 
-// STUB: PLAYER 0x005d78b0
+// FUNCTION: PLAYER 0x005d78b0
 // FUNCTION: STUDIO 0x00668d80
 bool PhysicsPacketCache::fetchIfUpToDate(const Assembly* key, RakNet::BitStream& outBitStream, bool detailed)
 {
@@ -121,7 +121,7 @@ bool PhysicsPacketCache::fetchIfUpToDate(const Assembly* key, RakNet::BitStream&
 
 
 
-// STUB: PLAYER 0x005d5ce0
+// FUNCTION: PLAYER 0x005d5ce0
 // FUNCTION: STUDIO 0x006671b0
 bool PhysicsPacketCache::update(const Assembly* key, RakNet::BitStream& bitStream, unsigned int numBits, bool detailed)
 {
@@ -169,7 +169,7 @@ bool PhysicsPacketCache::update(const Assembly* key, RakNet::BitStream& bitStrea
 
 
 
-// STUB: PLAYER 0x005d7a50
+// FUNCTION: PLAYER 0x005d7a50
 // FUNCTION: STUDIO 0x00668f20
 void PhysicsPacketCache::onAddingAssembly(shared_ptr<Instance> assembly)
 {
@@ -179,7 +179,7 @@ void PhysicsPacketCache::onAddingAssembly(shared_ptr<Instance> assembly)
 }
 
 
-// STUB: PLAYER 0x005d7b70
+// FUNCTION: PLAYER 0x005d7b70
 // FUNCTION: STUDIO 0x00669040
 void PhysicsPacketCache::onRemovedAssembly(shared_ptr<Instance> assembly)
 {
@@ -263,7 +263,7 @@ public:
 	std::list<rbx::signals::connection>::iterator ancestorChangedIterator;
 };
 
-// STUB: PLAYER 0x005d5f70
+// FUNCTION: PLAYER 0x005d5f70
 // FUNCTION: STUDIO 0x00667440
 void InstancePacketCache::remove(const Instance* key)
 {

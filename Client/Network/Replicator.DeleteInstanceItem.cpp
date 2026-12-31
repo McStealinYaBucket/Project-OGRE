@@ -2,6 +2,8 @@
 
 #include "Replicator.DeleteInstanceItem.h"
 #include "Util.h"
+#include "Network/NetworkPacketCache.h"
+#include "V8DataModel/NetworkSettings.h"
 #include "Util/standardout.h"
 #include <stdexcept>
 #include "decomp.h"
@@ -70,10 +72,20 @@ namespace RBX { namespace Network {
 //- STUB(0x7d00002e);
 //- }
 
+// STUB: PLAYER 0x005e9d10
+// FUNCTION: STUDIO 0x00682340
 Replicator::DeleteInstanceItem::DeleteInstanceItem(Replicator* replicator, const shared_ptr<const Instance>& instance)
-		:PooledItem(*replicator)
-		,id(replicator->extractId(instance.get())) {
-	STUB(0x7d00002d);
+	: PooledItem(*replicator)
+	, id(replicator->extractId(instance.get()))
+{
+	if (replicator->settings().printInstances)
+	{
+		details.reset(new InstanceDetails());
+		details->className = instance->getClassName().c_str();
+		details->guid = instance->getGuid().readableString(4);
+	}
+	if (replicator->instancePacketCache)
+		replicator->instancePacketCache->remove(instance.get());
 }
 
 //- shared_ptr<DeserializedItem> Replicator::DeleteInstanceItem::read(Replicator& replicator, RakNet::BitStream& inBitstream)

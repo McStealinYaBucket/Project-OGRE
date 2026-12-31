@@ -737,7 +737,7 @@ bool BallBlockContact::computeIsColliding(int& onBorder, Vector3int16& clip, Vec
 	return getPrimitive(0)->getGeometry()->getRadius() - overlapIgnored > distance;
 }
 
-// STUB: PLAYER 0x00851c40
+// FUNCTION: PLAYER 0x00851c40
 // FUNCTION: STUDIO 0x009a98b0
 bool BallBlockContact::computeIsColliding(float overlapIgnored)	
 {
@@ -802,7 +802,7 @@ Block* BlockBlockContact::block(int i) {
 	return rbx_static_cast<Block*>(getPrimitive(i)->getGeometry());
 }
 
-// STUB: PLAYER 0x00852280
+// FUNCTION: PLAYER 0x00852280
 // FUNCTION: STUDIO 0x009a9f30
 bool BlockBlockContact::computeIsColliding(float overlapIgnored)
 {

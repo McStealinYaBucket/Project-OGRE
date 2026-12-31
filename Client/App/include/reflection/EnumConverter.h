@@ -158,7 +158,7 @@ template<typename Enum> class EnumRegistrar;
 		private:
 			// You must implement the following constructor for each EnumDesc that you define
 			EnumDesc();
-			// STUB: PLAYER 0x00776670
+			// FUNCTION: PLAYER 0x00776670
 			// FUNCTION: STUDIO 0x0071e780
 			~EnumDesc()
 			{
@@ -255,7 +255,7 @@ template<typename Enum> class EnumRegistrar;
 				return *enumToName[value];
 			}
 
-			// STUB: PLAYER 0x006c8c60
+			// FUNCTION: PLAYER 0x006c8c60
 			// FUNCTION: STUDIO 0x00719270
 			std::string convertToString(const Enum& value) const
 			{
@@ -330,7 +330,7 @@ template<typename Enum> class EnumRegistrar;
 				value = enumValue;
 				return result;
 			}
-			// STUB: PLAYER 0x00772590
+			// FUNCTION: PLAYER 0x00772590
 			// FUNCTION: STUDIO 0x00719380
 			/*implement*/ bool convertToString(size_t index, std::string& stringValue) const
 			{

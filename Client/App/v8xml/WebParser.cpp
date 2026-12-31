@@ -67,6 +67,8 @@ namespace RBX
 		}
 		return false;
 	}
+	// FUNCTION: PLAYER 0x008b0e40
+	// FUNCTION: STUDIO 0x009da8c0
 	bool WebParser::loadList(const XmlElement* listElement, RBX::Reflection::ValueArray& result)
 	{
 		const XmlElement* childEntry = listElement->findFirstChildByTag(*tag_WebValue);
@@ -83,6 +85,8 @@ namespace RBX
 		}
 		return true;
 	}
+	// FUNCTION: PLAYER 0x008b0ac0
+	// FUNCTION: STUDIO 0x009da4a0
 	bool WebParser::loadTable(const XmlElement* tableElement, RBX::Reflection::ValueMap& result)
 	{
 		const XmlElement* childEntry = tableElement->findFirstChildByTag(*tag_WebEntry);
@@ -100,6 +104,8 @@ namespace RBX
 		}
 		return true;
 	}
+	// FUNCTION: PLAYER 0x008b0f20
+	// FUNCTION: STUDIO 0x009da9a0
 	bool WebParser::loadValue(const XmlElement* valueElement, RBX::Reflection::Variant& value)
 	{
 		if(const XmlElement* tableElement = valueElement->findFirstChildByTag(*tag_WebTable)){
@@ -192,6 +198,8 @@ namespace RBX
 		}
 		return false;
 	}
+	// FUNCTION: PLAYER 0x008b1500
+	// FUNCTION: STUDIO 0x009daf80
 	bool WebParser::loadEntry(const XmlElement* entryElement, std::string& key, RBX::Reflection::Variant& value)
 	{
 		bool gotKey = false;
@@ -210,6 +218,7 @@ namespace RBX
 		return gotKey && gotValue;
 	}
 
+	// FUNCTION: STUDIO 0x009db2a0
 	bool legacyPopulateValueTableFromPtree(const boost::property_tree::ptree& propTree, shared_ptr<Reflection::ValueTable>& valueTable)
 	{
 		try
@@ -487,6 +496,26 @@ namespace RBX
 	}
 
 #endif
+
+// FUNCTION: STUDIO 0x009db760
+	bool WebParser::parseWebJSONResponse(std::stringstream& rawWebResponse, shared_ptr<Reflection::ValueTable>& valueTable)
+	{
+		// if the stringstream has nothing to be read, return
+		if (rawWebResponse.rdbuf()->in_avail() == 0)
+			return false;
+
+		boost::property_tree::ptree propTree;
+		try
+		{
+			boost::property_tree::read_json(rawWebResponse, propTree);
+		}
+		catch (std::exception const&)
+		{
+			return false;
+		}
+
+		return legacyPopulateValueTableFromPtree(propTree, valueTable);
+	}
 
 	bool WebParser::legacyParseWebJSONResponse(std::stringstream& rawWebResponse, shared_ptr<const Reflection::ValueTable>& valueTable)
 	{

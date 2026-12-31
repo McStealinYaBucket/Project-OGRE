@@ -45,6 +45,7 @@ struct ReplicatorStats
 	};
 
 	void incrementPacketsSent(PacketType type);
+	void incrementPacketsSent(const std::string& categoryName); // STUDIO 0x00681910
 	void samplePacketsSent(PacketType type, int size); // PLAYER 0x005d34d0; STUDIO has no size arrays
 	ReplicatorStats();
 	~ReplicatorStats();
@@ -55,22 +56,26 @@ struct ReplicatorStats
 	TotalCountTimeInterval<> dataPacketReceiveTypes[10]; // 0x0f0 name from 2016's order
 	// Replicator::dataOutStep STUDIO 0x0063f3b0 samples ACTUAL_BYTES_RECEIVED/SENT / 1024 (2016 names).
 	RunningAverage<> kiloBytesReceivedPerSecond; // 0x1e0
-	undefined m_unk0x210[0x2d0 - 0x210];        // 0x210
+	RunningAverageTimeInterval<> m_unk0x210;    // 0x210 processPacket STUDIO 0x0063d2c0: ID_DATA
+	RunningAverageTimeInterval<> m_unk0x250;    // 0x250 physics
+	RunningAverageTimeInterval<> m_unk0x290;    // 0x290 cluster
 	RunningAverage<> kiloBytesSentPerSecond;    // 0x2d0
 	// ItemSender::closePacket STUDIO 0x006720a0 samples both (2016 names and types).
 	RunningAverageTimeInterval<> dataPacketsSent;  // 0x300
-	undefined m_unk0x340[0x370 - 0x340];        // 0x340
+	RunningAverage<> m_unk0x340;                // 0x340 sendItemsPacket STUDIO 0x0062d8c0
 	RunningAverage<int> dataPacketsSentSize;    // 0x370
-	undefined m_unk0x3a0[0x440 - 0x3a0];        // 0x3a0
+	RunningAverage<> m_unk0x3a0;                // 0x3a0 sendItemsPacket
+	undefined m_unk0x3d0[0x440 - 0x3d0];        // 0x3d0
 	int numberOfUnsplitMessages;                // 0x440 Replicator::OnInternalPacket STUDIO 0x00623b00 (2016 names)
 	int numberOfSplitMessages;                  // 0x444
-	undefined m_unk0x448[0x478 - 0x448];        // 0x448
+	RunningAverage<int> pingAverage;            // 0x448 readDataPing STUDIO 0x006327e0
 	PhysicsSenderStats physicsSender;           // 0x478
 	undefined m_unk0x528[0x6d8 - 0x478 - sizeof(PhysicsSenderStats)];
 	ConcurrentRakPeerStats rakStats;            // 0x6d8 Replicator::onStatisticsChanged STUDIO 0x00622520
 	RakNet::Time lastReceivedPingTime;          // 0x7c8 sendDataPing STUDIO 0x00640250
 	Time m_unk0xf50;                            // 0x7d0 (PLAYER placeholder name) dataOutStep: Time::now<Benchmark>
-	undefined m_unk0x7d8[0x7e8 - 0x7d8];        // 0x7d8
+	undefined m_unk0x7d8[0x7e4 - 0x7d8];        // 0x7d8
+	int m_unk0x7e4;                             // 0x7e4 first byte of the last packet
 #else
 	// Ten per-type counters each way (2016 has eleven types; Ping is 2 in both).
 	TotalCountTimeInterval<> dataPacketSentTypes[10];    // 0x000
@@ -79,20 +84,26 @@ struct ReplicatorStats
 	RunningAverage<int> dataPacketSizeReceiveTypes[10];  // 0x3c0
 	// Replicator::dataOutStep 0x0059c060 samples ACTUAL_BYTES_RECEIVED/SENT / 1024 (2016 names).
 	RunningAverage<> kiloBytesReceivedPerSecond; // 0x5a0
-	undefined m_unk0x5d0[0x7d0 - 0x5d0];        // 0x5d0
+	RunningAverageTimeInterval<> m_unk0x210;    // 0x5d0
+	RunningAverageTimeInterval<> m_unk0x250;    // 0x610
+	RunningAverageTimeInterval<> m_unk0x290;    // 0x650
+	undefined m_unk0x690[0x7d0 - 0x690];        // 0x690
 	RunningAverage<> kiloBytesSentPerSecond;    // 0x7d0
 	// ItemSender::closePacket 0x005da460 samples both (2016 names and types).
 	RunningAverageTimeInterval<> dataPacketsSent;  // 0x800
-	undefined m_unk0x840[0x870 - 0x840];        // 0x840
+	RunningAverage<> m_unk0x340;                // 0x840
 	RunningAverage<int> dataPacketsSentSize;    // 0x870
-	undefined m_unk0x8a0[0x940 - 0x8a0];        // 0x8a0
+	RunningAverage<> m_unk0x3a0;                // 0x8a0
+	undefined m_unk0x8d0[0x940 - 0x8d0];        // 0x8d0
 	int numberOfUnsplitMessages;                // 0x940 Replicator::OnInternalPacket 0x00581b50 (2016 names)
 	int numberOfSplitMessages;                  // 0x944
-	undefined m_unk0x948[0xe58 - 0x948];        // 0x948
+	RunningAverage<int> pingAverage;            // 0x948
+	undefined m_unk0x978[0xe58 - 0x978];        // 0x978
 	ConcurrentRakPeerStats rakStats;            // 0xe58 Replicator::onStatisticsChanged 0x005804f0
 	RakNet::Time lastReceivedPingTime;          // 0xf48 sendDataPing 0x0059cf00
 	Time m_unk0xf50;                            // 0xf50 dataOutStep: Time::now<Benchmark>
-	undefined m_unk0xf58[0xf68 - 0xf58];        // 0xf58
+	undefined m_unk0xf58[0xf64 - 0xf58];        // 0xf58
+	int m_unk0x7e4;                             // 0xf64
 #endif
 
 	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---

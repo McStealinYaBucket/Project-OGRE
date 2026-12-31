@@ -125,7 +125,11 @@ void Mouse::setTargetFilter(Instance* value)
 // STUB: STUDIO 0x008ead40
 void Mouse::setTargetFilterUnsafe(Instance* value)
 {
-	STUB(0x7d000040);
+	if (targetFilter.lock().get() != shared_from(value).get())
+	{
+		targetFilter = shared_from(value);
+		raisePropertyChanged(prop_TargetFilterRef);
+	}
 }
 
 // STUB: PLAYER 0x007cdf40

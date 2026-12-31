@@ -20,6 +20,8 @@ namespace RBX {
 }
 
 #include "decomp.h"
+#include "Network/Players.h"
+#include "GfxBase/Typesetter.h"
 #include "Gui/ProfanityFilter.h"
 #include "V8DataModel/ContentFilter.h"
 // Reflection descriptors, from the 2013 initializers (names, categories, flags, defaults and security are
@@ -30,20 +32,38 @@ namespace RBX {
 static Reflection::PropDescriptor<GuiTextButton, G3D::Vector2> prop_TextBounds("TextBounds", "Text", &GuiTextButton::getTextBounds, NULL, Reflection::PropertyDescriptor::UI);
 static Reflection::PropDescriptor<GuiTextButton, bool> prop_TextFits("TextFits", "Text", &GuiTextButton::getTextFits, NULL, Reflection::PropertyDescriptor::UI);
 
-// STUB: PLAYER 0x007a0f90
-// STUB: STUDIO 0x008b6790
+// FUNCTION: PLAYER 0x007a0f90
+// FUNCTION: STUDIO 0x008b6790
 G3D::Vector2 GuiTextButton::getTextBounds() const
 {
-	STUB(0x8b6790);
-	return G3D::Vector2();
+	if (Network::Players::frontendProcessing(this, false))
+	{
+		if (TextService* textService = ServiceProvider::find<TextService>(this))
+		{
+			if (boost::shared_ptr<Typesetter> typesetter = textService->getTypesetter(font))
+				return typesetter->measure(text, GuiObject::convertFontSize(fontSize), textWrap ? getRect2D().wh() : G3D::Vector2::zero(), 0);
+		}
+	}
+	return G3D::Vector2::zero();
 }
 
-// STUB: PLAYER 0x007a10d0
-// STUB: STUDIO 0x008b68d0
+// FUNCTION: PLAYER 0x007a10d0
+// FUNCTION: STUDIO 0x008b68d0
 bool GuiTextButton::getTextFits() const
 {
-	STUB(0x8b68d0);
-	return bool();
+	if (Network::Players::frontendProcessing(this, false))
+	{
+		if (TextService* textService = ServiceProvider::find<TextService>(this))
+		{
+			if (boost::shared_ptr<Typesetter> typesetter = textService->getTypesetter(font))
+			{
+				bool fits = false;
+				const G3D::Vector2 size = typesetter->measure(text, GuiObject::convertFontSize(fontSize), textWrap ? getRect2D().wh() : G3D::Vector2::zero(), reinterpret_cast<int>(&fits));
+				return fits && getRect2D().width() > size.x;
+			}
+		}
+	}
+	return false;
 }
 }
 

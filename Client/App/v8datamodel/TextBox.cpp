@@ -488,7 +488,7 @@ void TextBox::captureFocus()
 
 // Ours only (not in the 2016 file)
 namespace RBX {
-// STUB: PLAYER 0x006c45f0
+// FUNCTION: PLAYER 0x006c45f0
 // FUNCTION: STUDIO 0x00837090
 //- bool TextBox::getMultiLine() const
 //- {
@@ -496,7 +496,7 @@ namespace RBX {
 //- return bool();
 //- }
 
-// STUB: PLAYER 0x006c4600
+// FUNCTION: PLAYER 0x006c4600
 // FUNCTION: STUDIO 0x008370a0
 //- bool TextBox::getClearTextOnFocus() const
 //- {
@@ -504,20 +504,38 @@ namespace RBX {
 //- return bool();
 //- }
 
-// STUB: PLAYER 0x006c6620
-// STUB: STUDIO 0x00839ef0
+// FUNCTION: PLAYER 0x006c6620
+// FUNCTION: STUDIO 0x00839ef0
 G3D::Vector2 TextBox::getTextBounds() const
 {
-	STUB(0x839ef0);
-	return G3D::Vector2();
+	if (Network::Players::frontendProcessing(this, false))
+	{
+		if (TextService* textService = ServiceProvider::find<TextService>(this))
+		{
+			if (boost::shared_ptr<Typesetter> typesetter = textService->getTypesetter(font))
+				return typesetter->measure(text, GuiObject::convertFontSize(fontSize), textWrap ? getRect2D().wh() : G3D::Vector2::zero(), 0);
+		}
+	}
+	return G3D::Vector2::zero();
 }
 
-// STUB: PLAYER 0x006c69a0
-// STUB: STUDIO 0x0083a270
+// FUNCTION: PLAYER 0x006c69a0
+// FUNCTION: STUDIO 0x0083a270
 bool TextBox::getTextFits() const
 {
-	STUB(0x83a270);
-	return bool();
+	if (Network::Players::frontendProcessing(this, false))
+	{
+		if (TextService* textService = ServiceProvider::find<TextService>(this))
+		{
+			if (boost::shared_ptr<Typesetter> typesetter = textService->getTypesetter(font))
+			{
+				bool fits = false;
+				const G3D::Vector2 size = typesetter->measure(text, GuiObject::convertFontSize(fontSize), textWrap ? getRect2D().wh() : G3D::Vector2::zero(), reinterpret_cast<int>(&fits));
+				return fits && getRect2D().width() > size.x;
+			}
+		}
+	}
+	return false;
 }
 
 // FUNCTION: PLAYER 0x006be9a0

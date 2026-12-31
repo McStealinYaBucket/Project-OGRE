@@ -30,14 +30,14 @@ inline void PointToPointBreakConnector::forceToPoints(const G3D::Vector3& force)
 	point1->force += force;
 }
 
-// STUB: PLAYER 0x008b9db0
+// FUNCTION: PLAYER 0x008b9db0
 // FUNCTION: STUDIO 0x009c3b00
 Body* PointToPointBreakConnector::getBody(BodyIndex id)
 {
 	return id == body0 ? point0->getBody() : point1->getBody();
 }
 
-// STUB: PLAYER 0x008b9f90
+// FUNCTION: PLAYER 0x008b9f90
 // FUNCTION: STUDIO 0x009c3ce0
 float PointToPointBreakConnector::potentialEnergy()
 {
@@ -56,7 +56,7 @@ void PointToPointBreakConnector::computeForce(bool throttling)
 	broken = fabsf(force.x) + fabsf(force.y) + fabsf(force.z) > breakForce;
 }
 
-// STUB: PLAYER 0x008ba360
+// FUNCTION: PLAYER 0x008ba360
 // FUNCTION: STUDIO 0x009c40b0
 void NormalBreakConnector::computeForce(bool throttling)
 {

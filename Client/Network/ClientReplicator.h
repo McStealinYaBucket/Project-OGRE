@@ -51,7 +51,7 @@ namespace RBX {
 			friend class RockyItem;
 			friend class DeserializedRockyItem;
 
-			//- PropSync::Slave propSync;
+			PropSync::Slave propSync;              // STUDIO +0x2328, before clientAddress
 			RakNet::SystemAddress clientAddress;
 			bool receivedGlobals;
 			boost::scoped_ptr<RBX::AutoMemPool> cframePool;
@@ -181,7 +181,7 @@ namespace RBX {
 			/*override*/ void updateClientCapacity();
 			/*override*/ RakNet::PluginReceiveResult OnReceive(RakNet::Packet *packet);
 			/*override*/ bool canUseProtocolVersion(int protocolVersion) const;
-			/*override*/ void receiveCluster(RakNet::BitStream& inBitstream, Instance* instance, bool usingOneQuarterIterator);
+			/*override*/ void receiveCluster(RakNet::BitStream& inBitstream, Instance* instance);
 			/*override*/ void postProcessPacket();
 			/*override*/ shared_ptr<Instance> sendMarker();
 

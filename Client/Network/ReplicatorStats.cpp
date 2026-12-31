@@ -39,6 +39,24 @@ void ReplicatorStats::incrementPacketsSent(PacketType type)
 	dataPacketSentTypes[type].increment();
 }
 
+// STUDIO's table at 0x00ea5a58, in PacketType order.
+static const char* const sPacketCategoryNames[] = {
+	"InstanceNew", "InstanceDelete", "Ping", "Data", "Behavior", "State", "Appearance", "Team", "Video", "Control"
+};
+
+// FUNCTION: STUDIO 0x00681910
+void ReplicatorStats::incrementPacketsSent(const std::string& categoryName)
+{
+	for (unsigned int i = 0; i < 10; ++i)
+	{
+		if (categoryName == sPacketCategoryNames[i])
+		{
+			dataPacketSentTypes[i].increment();
+			return;
+		}
+	}
+}
+
 #ifndef OGRE_TARGET_STUDIO
 // FUNCTION: PLAYER 0x005d34d0
 void ReplicatorStats::samplePacketsSent(PacketType type, int size)
@@ -52,7 +70,21 @@ void ReplicatorStats::samplePacketsSent(PacketType type, int size)
 // STUB: STUDIO 0x006476a0
 void Replicator::serializeEventInvocation(const Reflection::EventInvocation& eventInvocation, RakNet::BitStream& outBitStream)
 {
-	STUB(0x005a3980);
+	const Reflection::SignatureDescriptor& signature = eventInvocation.event.getDescriptor()->getSignature();
+	RBX::operator<<(outBitStream, static_cast<unsigned int>(signature.arguments.size()));
+
+	Reflection::EventArguments::const_iterator valueIter = eventInvocation.args.begin();
+	for (Reflection::SignatureDescriptor::Arguments::const_iterator iter = signature.arguments.begin();
+		iter != signature.arguments.end(); ++iter)
+	{
+		RBXASSERT(valueIter != eventInvocation.args.end());
+		if (*iter->type == Reflection::Type::singleton<std::string>())
+			getSharedEventDictionary(*eventInvocation.event.getDescriptor()).serializeString(
+				valueIter->cast_unk0x0058f560<std::string>(), outBitStream);
+		else if (!serializeValue(*iter->type, *valueIter, outBitStream))
+			RBXASSERT(false);
+		++valueIter;
+	}
 }
 
 // Not written yet.

@@ -420,7 +420,7 @@ namespace RBX {
 
 	// mac: 0x5A2FF8 (batch297: :295/:296 asserts + putInPipeline +
 	// changePhase(NOT_ASSIGNED -> Fixed)).
-	// FUNCTION: PLAYER 0x008e4c80
+	// STUB: PLAYER 0x008e4c80
 	// STUB: STUDIO 0x009cfe30
 	void SpatialFilter::onFixedAssemblyRootAdded(Assembly* a)
 	{

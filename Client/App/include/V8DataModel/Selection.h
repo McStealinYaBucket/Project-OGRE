@@ -234,4 +234,24 @@ namespace RBX {
 
 	};
 
+	template<class C>
+	void FilteredSelection<C>::onAncestorChanged(const AncestorChanged& event)
+	{
+		Super::onAncestorChanged(event);
+
+		if (!rootSelection)
+		{
+			rootSelection = shared_from(ServiceProvider::create<Selection>(event.newParent));
+			if (rootSelection)
+			{
+				for (Instances::const_iterator it = rootSelection->begin(); it != rootSelection->end(); ++it)
+				{
+					if (C* c = dynamic_cast<C*>(it->get()))
+						filteredSelection.push_back(c);
+				}
+				rootSelection->addFilteredSelection(this);
+			}
+		}
+	}
+
 } // namespace RBX

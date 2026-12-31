@@ -135,7 +135,7 @@ static const PartInstance* getConstMechanismRootMovingPart(const PartInstance* p
 // Accept physics from the client only for a root part it owns. The three checkDistributed*
 // bodies require the original PartInstance::primitive offset (+0xb8); the App-side ownership
 // and GUID fixes are in place, with Rendering's IAdornable +0x14 depth still cross-owned.
-// STUB: PLAYER 0x00572050
+// FUNCTION: PLAYER 0x00572050
 // FUNCTION: STUDIO 0x00654490
 bool ServerReplicator::checkDistributedReceive(PartInstance* part)
 {
@@ -474,7 +474,7 @@ void ServerReplicator::setBasicFilteringEnabled_reflected(bool arg1)
 	STUB(0x7f0000d6);
 }
 
-// STUB: PLAYER 0x005718a0
+// FUNCTION: PLAYER 0x005718a0
 // FUNCTION: STUDIO 0x00654040
 void ServerReplicator::preventTerrainChanges()
 {

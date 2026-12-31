@@ -18,6 +18,60 @@ namespace RBX {
 RBX_REGISTER_CLASS(RBX::TaskSchedulerSettings);
 }
 
+#include "rbx/TaskScheduler.h"
+#include "rbx/TaskScheduler.Job.h"
+
+// The jobs AddDummyJob starts, and the arbiter they share (global classes in 2013's RTTI).
+class DummyArbiter : public RBX::TaskScheduler::Arbiter
+{
+public:
+	// FUNCTION: STUDIO 0x007748b0
+	virtual std::string arbiterName() { return "DummyArbiter"; }
+
+	// STUB: STUDIO 0x007736f0
+	virtual bool areExclusive(RBX::TaskScheduler::Job* job1, RBX::TaskScheduler::Job* job2);
+
+	virtual bool isThrottled() { return false; }
+};
+
+static boost::shared_ptr<DummyArbiter> dummyArbiter(new DummyArbiter);
+
+class DummyJob : public RBX::TaskScheduler::Job
+{
+public:
+	bool exclusive;		// 0x210
+	double fps;			// 0x218
+
+	// FUNCTION: STUDIO 0x007747a0
+	DummyJob(bool exclusive, double fps)
+		: Job(RBX::format("DummyJob%s %gfps", exclusive ? "Exclusive" : "", fps).c_str(), dummyArbiter)
+		, exclusive(exclusive)
+		, fps(fps)
+	{
+	}
+
+	// FUNCTION: STUDIO 0x00774890
+	virtual RBX::Time::Interval sleepTime(const Stats& stats) { return RBX::Time::Interval(0); }
+
+	virtual Error error(const Stats& stats)
+	{
+		Error result;
+		result.error = fps * stats.timespanSinceLastStep.seconds();
+		return result;
+	}
+
+	virtual double getPriorityFactor() { return 1.0; }
+
+	virtual RBX::TaskScheduler::StepResult step(const Stats& stats) { return RBX::TaskScheduler::Stepped; }
+};
+
+bool DummyArbiter::areExclusive(RBX::TaskScheduler::Job* job1, RBX::TaskScheduler::Job* job2)
+{
+	if (static_cast<DummyJob*>(job1)->exclusive)
+		return true;
+	return static_cast<DummyJob*>(job2)->exclusive;
+}
+
 namespace RBX {
 
 // FUNCTION: PLAYER 0x0065fb60
@@ -113,9 +167,13 @@ double TaskSchedulerSettings::schedulerDutyCyclePerThread() const
 
 // STUB: PLAYER 0x0065a960
 // STUB: STUDIO 0x00775350
-void TaskSchedulerSettings::addDummyJob(bool arg1, double arg2)
+void TaskSchedulerSettings::addDummyJob(bool exclusive, double fps)
 {
-	STUB(0x775350);
+	if (!isTaskSchedulerLocked)
+	{
+		shared_ptr<DummyJob> job(new DummyJob(exclusive, fps));
+		TaskScheduler::singleton().add(job);
+	}
 }
 
 // STUB: STUDIO 0x00798e50
@@ -124,7 +182,7 @@ RBX::TaskScheduler::ThreadPoolConfig TaskSchedulerSettings::getThreadPoolConfig(
 	return (RBX::TaskScheduler::ThreadPoolConfig)m_unk0x64;
 }
 
-// STUB: PLAYER 0x00658cc0
+// FUNCTION: PLAYER 0x00658cc0
 // FUNCTION: STUDIO 0x00773720
 void TaskSchedulerSettings::setThreadPoolConfig(RBX::TaskScheduler::ThreadPoolConfig value)
 {
@@ -215,7 +273,8 @@ bool TaskSchedulerSettings::getIsArbiterThrottled() const
 // STUB: STUDIO 0x00773770
 void TaskSchedulerSettings::setIsArbiterThrottled(bool value)
 {
-	STUB(0x773770);
+	if (!isTaskSchedulerLocked)
+		SimpleThrottlingArbiter::isThrottlingEnabled = value;
 }
 
 // FUNCTION: PLAYER 0x00658bf0

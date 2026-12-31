@@ -44,13 +44,13 @@ public:
 	{
 	}
 private:
-	// STUB: PLAYER 0x005df150
+	// FUNCTION: PLAYER 0x005df150
 	// FUNCTION: STUDIO 0x00676d30
 	Time::Interval sleepTime(const Stats& stats)
 	{
 		return computeStandardSleepTime(stats, physicsSendRate);
 	}
-	// STUB: PLAYER 0x005df180
+	// FUNCTION: PLAYER 0x005df180
 	// FUNCTION: STUDIO 0x00676d60
 	virtual Error error(const Stats& stats)
 	{
@@ -59,7 +59,7 @@ private:
 		Error result;
 		return result;
 	}
-	// STUB: PLAYER 0x005df430
+	// FUNCTION: PLAYER 0x005df430
 	// FUNCTION: STUDIO 0x00677080
 	virtual TaskScheduler::StepResult stepDataModelJob(const Stats&)
 	{
@@ -90,7 +90,7 @@ class PhysicsSender::TouchJob : public ReplicatorJob
 	float sendRate;
 	PacketPriority packetPriority;
 public:
-	// STUB: PLAYER 0x005ded50
+	// FUNCTION: PLAYER 0x005ded50
 	// FUNCTION: STUDIO 0x006769a0
 	TouchJob(shared_ptr<PhysicsSender> physicsSender)
 		:ReplicatorJob("Net SendTouches", physicsSender->replicator, DataModelJob::PhysicsOut)
@@ -104,7 +104,7 @@ private:
 	{
 		return computeStandardSleepTime(stats, sendRate);
 	}
-	// STUB: PLAYER 0x005df200
+	// FUNCTION: PLAYER 0x005df200
 	// FUNCTION: STUDIO 0x00676e70
 	virtual Error error(const Stats& stats)
 	{
@@ -115,7 +115,7 @@ private:
 		Error result;
 		return result;
 	}
-	// STUB: PLAYER 0x005df320
+	// FUNCTION: PLAYER 0x005df320
 	// FUNCTION: STUDIO 0x00676f90
 	virtual TaskScheduler::StepResult stepDataModelJob(const Stats&)
 	{
@@ -207,7 +207,7 @@ void PhysicsSender::connectTouchSignal()
 	touchConnection = touchSignal.connect(boost::bind(&addTouchPair, &touchPairs, _1));
 }
 
-// STUB: PLAYER 0x005e1280
+// FUNCTION: PLAYER 0x005e1280
 // FUNCTION: STUDIO 0x00678ce0
 void PhysicsSender::start(shared_ptr<PhysicsSender> physicsSender)
 {

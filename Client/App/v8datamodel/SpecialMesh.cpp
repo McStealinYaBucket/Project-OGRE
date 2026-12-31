@@ -47,7 +47,7 @@ void SpecialShape::setMeshType(MeshType value)
 	}
 }
 
-// STUB: PLAYER 0x007445c0
+// FUNCTION: PLAYER 0x007445c0
 // FUNCTION: STUDIO 0x007ffdd0
 void SpecialShape::setMeshId(const MeshId& value)
 {

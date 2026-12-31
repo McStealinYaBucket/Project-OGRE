@@ -12,7 +12,7 @@
 
 namespace RBX {
 
-// STUB: PLAYER 0x00902730
+// FUNCTION: PLAYER 0x00902730
 // FUNCTION: STUDIO 0x00a167e0
 void RightAngleRampPoly::buildMesh()
 {

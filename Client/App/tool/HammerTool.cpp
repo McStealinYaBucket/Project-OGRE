@@ -20,7 +20,7 @@ namespace RBX {
 
 const char* const sHammerTool = "Hammer";
 
-// STUB: PLAYER 0x00980b50
+// FUNCTION: PLAYER 0x00980b50
 // FUNCTION: STUDIO 0x00a4acf0
 HammerTool::HammerTool(Workspace* workspace)
 	: Named<MouseCommand, sHammerTool>(workspace)
@@ -28,7 +28,7 @@ HammerTool::HammerTool(Workspace* workspace)
 	FASTLOG1(FLog::MouseCommandLifetime, "HammerTool created: %p", this);
 }
 
-// STUB: PLAYER 0x00980a40
+// FUNCTION: PLAYER 0x00980a40
 // FUNCTION: STUDIO 0x00a4abe0
 HammerTool::~HammerTool()
 {

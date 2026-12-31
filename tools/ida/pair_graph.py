@@ -245,7 +245,7 @@ def main():
                 dO[u], dR[w] = w, u
         for u, w in dO.items():  # tables of functions, such as boost::function's {manager, invoker}
             if const(O, u) is None and const(R, w) is None:
-                for p, q in zip(struct.unpack("<8I", bytes(O.at(u, 32)).ljust(32, b"\0")), struct.unpack("<8I", bytes(R.at(w, 32)).ljust(32, b"\0"))):
+                for p, q in zip(struct.unpack("<96I", bytes(O.at(u, 384)).ljust(384, b"\0")), struct.unpack("<96I", bytes(R.at(w, 384)).ljust(384, b"\0"))):
                     if p not in A or q not in B:
                         break
                     inb[p][q] += 1

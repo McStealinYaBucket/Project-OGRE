@@ -141,7 +141,7 @@ namespace RBX
 		size_t ToHash(const char* text);
 		bool IsPreAllocateJob(const char* name, long& jobIdx);
 
-		// STUB: PLAYER 0x0072f5b0
+		// FUNCTION: PLAYER 0x0072f5b0
 		// FUNCTION: STUDIO 0x0087aed0
 		OSProfilerRenderPerform* getCurRenderPerform()
 		{
@@ -170,7 +170,7 @@ namespace RBX
 			return &getFrameInfo(frameIdx)->m_jobs[jobInfo->m_jobIdx];
 		}
 
-		// STUB: PLAYER 0x0072f6e0
+		// FUNCTION: PLAYER 0x0072f6e0
 		// FUNCTION: STUDIO 0x0087b000
 		__declspec(noinline) OSProfilerFrameInfo* getFrameInfo(long frameInfoIdx)
 		{

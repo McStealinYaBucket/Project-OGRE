@@ -80,13 +80,29 @@ const std::string& Message::getText() const {
 // STUB: STUDIO 0x008ecba0
 void Message::renderFullScreen(Adorn* adorn)
 {
-	STUB(0x7d00003a);
+	RBXASSERT(filterState == ContentFilter::Succeeded);
+
+	const G3D::Rect2D viewport = adorn->getViewport();
+	const G3D::Rect2D box = viewport;
+	const G3D::Vector2 center = box.center();
+
+	adorn->rect2d(G3D::Rect2D::xyxy(box.x0(), box.y0(), box.x1(), box.y1()), G3D::Color4(0.5f, 0.5f, 0.5f, 0.5f));
+	adorn->drawFont2D(text, center, 14.0f, G3D::Color4(G3D::Color3::white(), 1.0f), G3D::Color4(G3D::Color3::black(), 1.0f),
+		Text::FONT_LEGACY, Text::XALIGN_CENTER, Text::YALIGN_CENTER);
 }
 
 // STUB: STUDIO 0x008ecdb0
 void Message::renderPersonalMsg(Adorn* adorn)
 {
-	STUB(0x8ecdb0);
+	RBXASSERT(filterState == ContentFilter::Succeeded);
+
+	const G3D::Rect2D viewport = adorn->getViewport();
+	const G3D::Rect2D box = G3D::Rect2D::xyxy(viewport.x0() + 30.0f, viewport.y0() + 30.0f, viewport.x1() * 0.25f + 30.0f, viewport.y1() * 0.25f + 30.0f);
+	const G3D::Vector2 center = box.center();
+
+	adorn->rect2d(G3D::Rect2D::xyxy(box.x0(), box.y0(), box.x1(), box.y1()), G3D::Color4(0.5f, 0.5f, 0.5f, 0.5f));
+	adorn->drawFont2D(text, center, 14.0f, G3D::Color4(G3D::Color3::white(), 1.0f), G3D::Color4(G3D::Color3::black(), 1.0f),
+		Text::FONT_LEGACY, Text::XALIGN_CENTER, Text::YALIGN_CENTER);
 }
 
 // STUB: PLAYER 0x007f3970

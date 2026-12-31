@@ -125,7 +125,7 @@ void Block::init()
 	static boost::shared_ptr<BlockMeshPool::Token> meshToken = BlockMeshPool::getToken(initialSize);
 	static boost::shared_ptr<BlockCornersPool::Token> cornersToken = BlockCornersPool::getToken(initialSize);
 }
-// STUB: PLAYER 0x00860c60
+// FUNCTION: PLAYER 0x00860c60
 // FUNCTION: STUDIO 0x009d2810
 void Block::buildMesh()
 {
@@ -133,7 +133,7 @@ void Block::buildMesh()
 	blockMesh =	BlockMeshPool::getToken(key);
 	mesh = 	blockMesh->getValue()->getMesh();
 }
-// STUB: PLAYER 0x00860830
+// FUNCTION: PLAYER 0x00860830
 // FUNCTION: STUDIO 0x009d23e0
 void Block::setSize(const G3D::Vector3& _size)
 {
@@ -216,7 +216,7 @@ bool Block::hitTest(const RbxRay& rayInMe, Vector3& localHitPoint, Vector3& surf
                             surfaceNormal);
 }
 
-// STUB: PLAYER 0x0085f170
+// FUNCTION: PLAYER 0x0085f170
 // FUNCTION: STUDIO 0x009d1140
 Vector3 Block::getCenterToCorner(const Matrix3& rotation) const
 {
@@ -247,7 +247,7 @@ const Vector3* Block::getCornerPoint(const Vector3int16& clip) const {
 }
 
 
-// STUB: PLAYER 0x0085e7e0
+// FUNCTION: PLAYER 0x0085e7e0
 // FUNCTION: STUDIO 0x009d0950
 const Vector3* Block::getEdgePoint(const Vector3int16& clip, RBX::NormalId& normalID) const {
 
@@ -280,7 +280,7 @@ const Vector3* Block::getEdgePoint(const Vector3int16& clip, RBX::NormalId& norm
 	}
 }
 
-// STUB: PLAYER 0x0085e8d0
+// FUNCTION: PLAYER 0x0085e8d0
 // FUNCTION: STUDIO 0x009d0a40
 const Vector3* Block::getPlanePoint(const Vector3int16& clip, RBX::NormalId& normalID) const {
 	// normal is from the negative "zero" point positive

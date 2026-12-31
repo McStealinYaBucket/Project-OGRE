@@ -649,7 +649,7 @@ namespace RBX {
 
 	// mac: 0x60CF86: id -> a local file path (hash-file registration on demand).
 	// FUNCTION: PLAYER 0x00666e10
-	// STUB: STUDIO 0x00791350
+	// FUNCTION: STUDIO 0x00791350
 	std::string ContentProvider::getFile(ContentId id)
 	{
 		CachedContent item;
@@ -883,7 +883,7 @@ namespace RBX {
 
 // Byte-identical (probe_compare), 96.7 in reccmp: the original's push 10000000 (0x00989680) lies inside
 // its .text, so without .reloc reccmp reads it as an address.
-// FUNCTION: PLAYER 0x0065ff50
+// STUB: PLAYER 0x0065ff50
 static __int64 FUN_0065ff50(SYSTEMTIME a, SYSTEMTIME b)
 {
 	FILETIME ft;

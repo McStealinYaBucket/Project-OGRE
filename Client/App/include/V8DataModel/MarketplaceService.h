@@ -14,9 +14,9 @@ namespace RBX {
 		: public DescribedCreatable<MarketplaceService, Instance, sMarketplaceService, Reflection::ClassDescriptor::RUNTIME>
 		, public Service
 	{
+		std::string productInfoUrl;		// 0x64 in 2013
+		std::string playerOwnsAssetUrl;	// 0x80
 		std::string devProductInfoUrl;
-		std::string productInfoUrl;
-		std::string playerOwnsAssetUrl;
 
 		rbx::signals::scoped_connection playerRemovingConnection;
 		boost::unordered_map<shared_ptr<Instance>, boost::function<void(bool, shared_ptr<Instance>)> > callbackFunctionMap;
@@ -122,6 +122,7 @@ namespace RBX {
 
 		void getProductInfo(const int assetId, const MarketplaceService::InfoType infoType, boost::function<void(shared_ptr<const Reflection::ValueTable>)> resumeFunction, boost::function<void(std::string)> errorFunction);
 
+		void onReceivedRawProductInfo(std::string response, boost::function<void(shared_ptr<const Reflection::ValueTable>)> resumeFunction, boost::function<void(std::string)> errorFunction);
 		//- void onReceivedRawProductInfoSuccess(std::string urlPath, std::string response, boost::weak_ptr<RBX::DataModel> weakDM, boost::function<void(shared_ptr<const Reflection::ValueTable>)> resumeFunction, boost::function<void(std::string)> errorFunction);
 		//- void onReceivedRawProductInfoError(std::string error, boost::weak_ptr<RBX::DataModel> weakDM, boost::function<void(std::string)> errorFunction);
 

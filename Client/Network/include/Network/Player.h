@@ -24,6 +24,7 @@
 #include <boost/function.hpp>
 #include <boost/scoped_ptr.hpp>
 #include <list>
+#include <map>
 #include "V8DataModel/Camera.h"
 #include "V8DataModel/ModelInstance.h"
 #include "Util/G3DCore.h"
@@ -39,13 +40,28 @@ namespace Network {
 
 	extern const char* const sPlayer;
 
-	// Pointee of Player+0x12c: only the two members getDataComplexity and setDataComplexityLimit read are known.
+	class Players;
+
+	// Pointee of Player+0x12c: the 2013 saved-data table behind Player's Load*/Save* functions
+	// (STUDIO 0x0064cdb0-0x0064d3a0). The method names are placeholders.
 	struct PlayerDataStore
 	{
-		char m_unk0x0[0x14];
-		int complexity;      // 0x14
-		int complexityLimit; // 0x18
+		std::map<std::string, Reflection::Variant> values; // 0x00
+		Players* players;                                  // 0x0c
+		bool leaderboardDirty;                             // 0x10
+		int complexity;                                    // 0x14
+		int complexityLimit;                               // 0x18
+
 		__declspec(noinline) void setComplexityLimit(int value) { complexityLimit = value; }
+
+		double loadNumber(const std::string& key);
+		bool saveNumber(const std::string& key, double value);
+		bool loadBoolean(const std::string& key);
+		bool saveBoolean(const std::string& key, bool value);
+		std::string loadString(const std::string& key);
+		bool saveString(const std::string& key, const std::string& value);
+		shared_ptr<Instance> loadInstance(const std::string& key);
+		bool saveInstance(const std::string& key, shared_ptr<Instance> value);
 	};
 
 	// SIZE 0x1d8
@@ -104,7 +120,7 @@ namespace Network {
 		std::string m_unk0x10c;             // 0x10c
 		boost::scoped_ptr<undefined4> m_unk0x128; // 0x128 the dtor operator-deletes it and the ctor gives it an EH state
 			// (scoped_ptr of a trivially destructible type; pointee unproven)
-		shared_ptr<PlayerDataStore> m_unk0x12c; // 0x12c dtor releases +0x130; see PlayerDataStore
+		shared_ptr<PlayerDataStore> persistentData; // 0x12c dtor releases +0x130; see PlayerDataStore
 		std::list<boost::function<void()> > m_unk0x134; // 0x134 _Buynode 0x00694940, clear 0x005352c0
 		Time m_unk0x140;                    // 0x140 ctor Time::now<0> 0x009bb680
 		rbx::remote_signal<void(std::string, std::string, std::string)> scriptSecurityErrorSignal; // 0x148

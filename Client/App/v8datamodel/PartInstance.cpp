@@ -218,7 +218,7 @@ bool StringConverter<PartMaterial>::convertToValue(const std::string& text, Part
 {
 	return Reflection::EnumDesc<PartMaterial>::singleton().convertToValue(text.c_str(),value);
 }
-// STUB: PLAYER 0x0071b7a0
+// FUNCTION: PLAYER 0x0071b7a0
 // FUNCTION: STUDIO 0x007b7220
 // Network Ownership API
 // shape, size, form factor - both UI and streaming
@@ -411,7 +411,7 @@ bool PartInstance::networkOwnerTimeUp() const
 {
 	return Time::now<Time::Fast>() > networkOwnerTime;
 }
-// STUB: PLAYER 0x0071b800
+// FUNCTION: PLAYER 0x0071b800
 // FUNCTION: STUDIO 0x007b7280
 // Super Hack - any PartInstance named "Torso" tries to be the assembly root - somewhat consistent with the humanoid code
 void PartInstance::setName(const std::string& value)
@@ -485,7 +485,7 @@ bool PartInstance::aligned(bool useGlobalGridSetting) const
 	return isAligned;
 }
 
-// STUB: PLAYER 0x0071b8b0
+// FUNCTION: PLAYER 0x0071b8b0
 // FUNCTION: STUDIO 0x007b7330
 bool PartInstance::lockedInPlace() const		// true if you could not normally "pull" this part out
 {
@@ -610,7 +610,7 @@ Vector3 PartInstance::uiToXmlSize(const Vector3& uiSize) const
 	}
 	return newRbxSize;
 }
-// STUB: PLAYER 0x00720ae0
+// FUNCTION: PLAYER 0x00720ae0
 // FUNCTION: STUDIO 0x007bc500
 void PartInstance::onCameraNear(float distance)
 {
@@ -643,13 +643,13 @@ void PartInstance::onSleepingChanged(bool sleeping) {
 		getGfxPart()->onSleepingChanged(sleeping, this);
 	shouldRenderSetDirty();
 }
-// STUB: PLAYER 0x00722a80
+// FUNCTION: PLAYER 0x00722a80
 // FUNCTION: STUDIO 0x007be1f0
 void PartInstance::onBuoyancyChanged( bool value )
 {
 	buoyancyChangedSignal(value);
 }
-// STUB: PLAYER 0x0071aff0
+// FUNCTION: PLAYER 0x0071aff0
 // FUNCTION: STUDIO 0x007b6b30
 bool PartInstance::isInContinousMotion() {
 	return interpolatedCFrame.needsCompute;	// 0x111
@@ -701,7 +701,7 @@ const PartInstance* PartInstance::fromConstAssembly(const Assembly* a)
 	return PartInstance::fromConstPrimitive(p);
 }
 
-// STUB: PLAYER 0x0071ba60
+// FUNCTION: PLAYER 0x0071ba60
 // STUB: STUDIO 0x007b74c0
 // destroy explicit (manual) joints and implicit (auto) joints 
 void PartInstance::destroyJoints()
@@ -718,7 +718,7 @@ void PartInstance::destroyImplicitJoints()
 	}
 }
 
-// STUB: PLAYER 0x0071bac0
+// FUNCTION: PLAYER 0x0071bac0
 // FUNCTION: STUDIO 0x007b7520
 void PartInstance::join()
 {
@@ -839,7 +839,7 @@ void PartInstance::updatePrimitiveState()
 }
 
 
-// STUB: PLAYER 0x007239f0
+// FUNCTION: PLAYER 0x007239f0
 // FUNCTION: STUDIO 0x007bef80
 // Into / out of the World (not datamodel)
 void PartInstance::onAncestorChanged(const AncestorChanged& event)
@@ -871,7 +871,7 @@ void PartInstance::onAncestorChanged(const AncestorChanged& event)
 
 
 
-// STUB: PLAYER 0x0071d570
+// FUNCTION: PLAYER 0x0071d570
 // FUNCTION: STUDIO 0x007b8fe0
 bool PartInstance::shouldRender3dAdorn() const
 {
@@ -902,7 +902,7 @@ void PartInstance::render3dAdorn(Adorn* adorn)
 	STUB(0x7d00004a);
 }
 
-// STUB: PLAYER 0x00720340
+// FUNCTION: PLAYER 0x00720340
 // FUNCTION: STUDIO 0x007bbd90
 void PartInstance::render3dSelect(Adorn* adorn, SelectState selectState) 
 {
@@ -1416,7 +1416,7 @@ void PartInstance::setCoordinateFrameRoot(const CoordinateFrame& value)
 {
 	setCoordinateFrame(value);
 }
-// STUB: PLAYER 0x00720db0
+// FUNCTION: PLAYER 0x00720db0
 // FUNCTION: STUDIO 0x007bc8d0
 void PartInstance::setTranslationUi(const Vector3& set)
 {
@@ -1430,13 +1430,13 @@ void PartInstance::setTranslationUi(const Vector3& set)
 		join();
 	}
 }
-// STUB: PLAYER 0x0071bc70
+// FUNCTION: PLAYER 0x0071bc70
 // FUNCTION: STUDIO 0x007b76d0
 const Vector3& PartInstance::getTranslationUi() const
 {
 	return getConstPartPrimitive()->getCoordinateFrame().translation;		// getBody()->getPos();
 }
-// STUB: PLAYER 0x00720e70
+// FUNCTION: PLAYER 0x00720e70
 // FUNCTION: STUDIO 0x007bc990
 /**
  * Sets the rotation of the part using euler angles (in degrees).
@@ -1454,7 +1454,7 @@ void PartInstance::setRotationUi(const Vector3& set)
 		join();
     }
 }
-// STUB: PLAYER 0x0071bc80
+// FUNCTION: PLAYER 0x0071bc80
 // FUNCTION: STUDIO 0x007b76e0
 /**
  * Gets the rotation of the part using euler angles (in degrees).
@@ -1536,13 +1536,13 @@ void PartInstance::setRotationalVelocity(const Vector3& set)
 	}
 }
 
-// STUB: PLAYER 0x0071bd20
+// FUNCTION: PLAYER 0x0071bd20
 // FUNCTION: STUDIO 0x007b7780
 const Vector3& PartInstance::getRotationalVelocity() const
 {
 	return getConstPartPrimitive()->getPV()->velocity.rotational;
 }
-// STUB: PLAYER 0x0071bd30
+// FUNCTION: PLAYER 0x0071bd30
 // FUNCTION: STUDIO 0x007b7790
 const Vector3& PartInstance::getPartSizeXml() const
 {
@@ -1609,7 +1609,7 @@ bool PartInstance::getDragging() const
 {
 	return getConstPartPrimitive()->getDragging();
 }
-// STUB: PLAYER 0x0071be90
+// FUNCTION: PLAYER 0x0071be90
 // FUNCTION: STUDIO 0x007b78f0
 void PartInstance::setDragging(bool value)
 {
@@ -1682,7 +1682,7 @@ bool PartInstance::getCanCollide() const
 {
 	return !getConstPartPrimitive()->getPreventCollide();
 }
-// STUB: PLAYER 0x0071c0a0
+// FUNCTION: PLAYER 0x0071c0a0
 // FUNCTION: STUDIO 0x007b7b00
 void PartInstance::setCanCollide(bool value)
 {
@@ -1696,13 +1696,13 @@ bool PartInstance::getAnchored() const
 {
 	return getConstPartPrimitive()->getAnchoredProperty();
 }
-// STUB: PLAYER 0x0071c0f0
+// FUNCTION: PLAYER 0x0071c0f0
 // FUNCTION: STUDIO 0x007b7b50
 void PartInstance::setAnchored(bool value)
 {
 	if (value != getPartPrimitive()->getAnchoredProperty()) { getPartPrimitive()->setAnchoredProperty(value); raisePropertyChanged(prop_Anchored); }
 }
-// STUB: PLAYER 0x0071c120
+// FUNCTION: PLAYER 0x0071c120
 // STUB: STUDIO 0x007b7b80
 bool PartInstance::isGrounded()
 {
@@ -1799,7 +1799,7 @@ void PartInstance::updateResetOwnershipSettingsOnUnAnchor()
 {
 	STUB(0x7d000218);
 }
-// STUB: PLAYER 0x00725790
+// FUNCTION: PLAYER 0x00725790
 // FUNCTION: STUDIO 0x007c0d10
 shared_ptr<const Instances> PartInstance::getConnectedParts(bool recursive)
 {
@@ -1845,7 +1845,7 @@ shared_ptr<Instance> PartInstance::getRootPart()
 	}
 	return shared_from(part);
 }
-// STUB: PLAYER 0x00720680
+// FUNCTION: PLAYER 0x00720680
 // FUNCTION: STUDIO 0x007bc0d0
 void PartInstance::setPartLocked(bool value)
 {
@@ -1855,7 +1855,7 @@ void PartInstance::setPartLocked(bool value)
 		raisePropertyChanged(prop_Locked);
 	}
 }
-// STUB: PLAYER 0x00725b80
+// FUNCTION: PLAYER 0x00725b80
 // FUNCTION: STUDIO 0x007c1100
 bool PartInstance::getLocked(Instance* instance)
 {
@@ -1920,7 +1920,7 @@ void PartInstance::checkConsistentOwnerAndRuleResetRoots(RBX::SystemAddress& con
 {
 	STUB(0x7d000214);
 }
-// STUB: PLAYER 0x00720710
+// FUNCTION: PLAYER 0x00720710
 // FUNCTION: STUDIO 0x007bc160
 void PartInstance::setTransparency(float value)
 {
@@ -1940,7 +1940,7 @@ void PartInstance::setLocalTransparencyModifier(float value)
 	}
 }
 
-// STUB: PLAYER 0x00720790
+// FUNCTION: PLAYER 0x00720790
 // FUNCTION: STUDIO 0x007bc1e0
 void PartInstance::setReflectance(float value)
 {
@@ -1975,7 +1975,7 @@ float PartInstance::getFriction() const
 {
 	return getConstPartPrimitive()->getFriction();
 }
-// STUB: PLAYER 0x0071c1b0
+// FUNCTION: PLAYER 0x0071c1b0
 // FUNCTION: STUDIO 0x007b7c10
 void PartInstance::setElasticity(float elasticity) 
 {
@@ -2176,7 +2176,7 @@ float PartInstance::getMinimumXOrZDimension(void) const
 		}
 	}
 }
-// STUB: PLAYER 0x0071c220
+// FUNCTION: PLAYER 0x0071c220
 // FUNCTION: STUDIO 0x007b7c80
 // This is in Grid Location units - parts have their corner at 0,0,0
 Surface PartInstance::getSurface(const RBX::RbxRay& gridRay, int& surfaceId)
@@ -2487,7 +2487,7 @@ namespace RBX {
 //- }
 
 //- /* mac: 0x44CA30: self (subclasses with children override). 2013: IHasPrimaryPart slot. */
-	// STUB: PLAYER 0x00723500
+	// FUNCTION: PLAYER 0x00723500
 	// FUNCTION: STUDIO 0x0079f430
 //- PartInstance* PartInstance::getPrimaryPart()
 //- {
@@ -2499,7 +2499,7 @@ namespace RBX {
 	// a POINTER to a function-local `static G3D::Vector3 minSize` filled in
 	// under a __cxa_guard the first time they are called; the value is three
 	// identical dwords written back to back.
-	// STUB: PLAYER 0x00723440
+	// FUNCTION: PLAYER 0x00723440
 	// FUNCTION: STUDIO 0x0079f2f0
 //- const G3D::Vector3* PartInstance::getMinimumUiSize() const
 //- {
@@ -2508,7 +2508,7 @@ namespace RBX {
 //- }
 
 // mac: 0x485E98 (vtable slot [40] +0xA0).
-	// STUB: PLAYER 0x00723480
+	// FUNCTION: PLAYER 0x00723480
 	// FUNCTION: STUDIO 0x0079f330
 //- const G3D::Vector3* PartInstance::getMinimumUiSizeCustom() const
 //- {
@@ -2517,7 +2517,7 @@ namespace RBX {
 //- }
 
 // [52] +0xD0 getRenderSize 0x280400 (31B). 2013: CameraSubject slot +0x10.
-	// STUB: PLAYER 0x00723560
+	// FUNCTION: PLAYER 0x00723560
 	// FUNCTION: STUDIO 0x0079f410
 //- G3D::Vector3 PartInstance::getRenderSize()
 //- {

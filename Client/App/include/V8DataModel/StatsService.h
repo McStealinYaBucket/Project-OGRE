@@ -27,6 +27,20 @@ namespace Stats {
 
 	extern const char* const sStats;
 
+	// The JSON text writer (0x007c8620 and neighbours), also used by HttpService::encodeJSON.
+	struct JsonWriter_unk0x007c8620
+	{
+		std::stringstream* data;
+		bool* written;		// a comma is due before the next entry
+
+		void writeTable(const Reflection::ValueTable& table);
+		void writeArray(const Reflection::ValueArray& array);
+		void writeEntry(const std::pair<std::string, Reflection::Variant>& entry);
+		__declspec(noinline) void writeElement(const Reflection::Variant& value);
+		void writeKeyValue(const std::pair<std::string, Reflection::Variant>& entry);
+		void writeValue(const Reflection::Variant& value);
+	};
+
 	class StatsService
 		: public DescribedNonCreatable<StatsService, Instance, sStats, Reflection::ClassDescriptor::INTERNAL_LOCAL, Security::LocalUser>
 		, public Service

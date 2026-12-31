@@ -46,7 +46,7 @@ int Motor6DJoint::getParentId() const
 }
 
 
-// STUB: PLAYER 0x0095e5b0
+// FUNCTION: PLAYER 0x0095e5b0
 // FUNCTION: STUDIO 0x009c2c30
 void Motor6DJoint::setJointOffsetCFrame(const Vector3 offset, const Vector3 axisAngle)
 {
@@ -60,7 +60,7 @@ void Motor6DJoint::setJointOffsetCFrame(const Vector3 offset, const Vector3 axis
 }
 
 
-// STUB: PLAYER 0x0095e840
+// FUNCTION: PLAYER 0x0095e840
 // FUNCTION: STUDIO 0x009c2ec0
 Link* Motor6DJoint::resetLink()
 {
@@ -80,7 +80,7 @@ float Motor6DJoint::getCurrentZAngle() const
 	return currentAxisAngle.z; // todo: should re renormalize?
 }
 
-// FUNCTION: PLAYER 0x0095e8c0
+// STUB: PLAYER 0x0095e8c0
 // STUB: STUDIO 0x009c2f40
 bool Motor6DJoint::stepUi(double distributedGameTime)
 {
@@ -128,7 +128,7 @@ bool Motor6DJoint::stepUi(double distributedGameTime)
 	return setCurrentOffsetAngle(poseOffsetDelta, Vector3(0, 0, scriptedZAngle* poseMaskWeight ) + poseAxisAngleDelta);
 }
 
-// FUNCTION: PLAYER 0x0095ec20
+// STUB: PLAYER 0x0095ec20
 // STUB: STUDIO 0x009c32a0
 void Motor6DJoint::setCurrentZAngle(float value)
 {

@@ -17,6 +17,7 @@
 
 // Qt Headers
 #include <QMutex>
+#include <QTimer>
 #include <QInputDialog>
 #include <QObject>
 
@@ -42,6 +43,14 @@ FASTFLAGVARIABLE(StudioRemoveDebuggerResumeLock, false)
 
 static const char* kBreakOnErrorModeSetting = "BreakOnErrorMode";
 static const char* kBreakOnErrorDialogDisabled = "BreakOnErrorDialogDisabled";
+
+// sets the reflected property so that its change signal fires
+static void setBreakpointEnabled(RBX::Scripting::DebuggerBreakpoint* breakpoint, bool enabled)
+{
+	RBX::Reflection::PropertyDescriptor* descriptor = breakpoint->findPropertyDescriptor("IsEnabled");
+	if (descriptor)
+		static_cast<RBX::Reflection::TypedPropertyDescriptor<bool>*>(descriptor)->setValue(breakpoint, enabled);
+}
 
 DebuggerClientManager& DebuggerClientManager::Instance()
 {
@@ -143,13 +152,21 @@ void DebuggerClientManager::removeDebuggerClient(DebuggerClient* pDebuggerClient
 
 void DebuggerClientManager::setActiveDebuggerClient(DebuggerClient* pDebuggerClient)
 {
-	STUB(0x7d0000a5);
+	m_pActiveDebuggerClient = pDebuggerClient;
 }
 
 //- RBX::Reflection::Variant DebuggerClientManager::getWatchValue(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
 //- {
 //- STUB(0x7d0000a4);
 //- }
+
+// STUB: STUDIO 0x00496e30
+RBX::Reflection::Variant DebuggerClientManager::getWatchValue(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
+{
+	if (m_pActiveDebuggerClient)
+		return m_pActiveDebuggerClient->getWatchValue(spWatch);
+	return RBX::Reflection::Variant();
+}
 
 void DebuggerClientManager::addWatch(const QString& watchKey)
 {
@@ -162,6 +179,7 @@ void DebuggerClientManager::addWatch(const QString& watchKey)
 //- STUB(0x7d0000a3);
 //- }
 
+// STUB: STUDIO 0x00496f00
 DebuggerClient* DebuggerClientManager::getOrCreateDebuggerClient(shared_ptr<RBX::Instance> spScript)
 {
 	if (!FFlag::LuaDebugger || !m_spDataModel || !m_spDataModel->isAncestorOf(spScript.get()))
@@ -183,6 +201,7 @@ DebuggerClient* DebuggerClientManager::getOrCreateDebuggerClient(shared_ptr<RBX:
 	return pDebuggerClient;
 }
 
+// STUB: STUDIO 0x00497050
 DebuggerClient* DebuggerClientManager::getDebuggerClient(shared_ptr<RBX::Instance> spScript)
 {
 	if (FFlag::LuaDebugger && m_spDataModel)
@@ -201,55 +220,63 @@ DebuggerClient* DebuggerClientManager::getDebuggerClient(shared_ptr<RBX::Instanc
 const std::vector<DebuggerClient *>& DebuggerClientManager::getDebuggerClients()
 { return debuggerClients; }
 
+// STUB: STUDIO 0x004971a0
 void DebuggerClientManager::breakpointEncounter(DebuggerClient *pDebuggerClient)
 {
 	static QMutex breakpointEncounterMutex;
 	QMutexLocker lock(&breakpointEncounterMutex);
 
 	//looking for the first breakpoint hit, ignore rest of the hits
-	if (m_pCurrentDebuggerClient)
+	if (!m_pCurrentDebuggerClient)
 	{
-		// this has to be done in Main thread
-		if (!m_bDebuggerListUpdateRequested)
-		{
-			m_bDebuggerListUpdateRequested = true;
-			QMetaObject::invokeMethod(this, "updateDebuggersList", Qt::QueuedConnection);
-		}
-		return;
+		m_pCurrentDebuggerClient = pDebuggerClient;
+
+		RBX::RunService* pRunState = m_spDataModel->find<RBX::RunService>();
+		if (pRunState && pRunState->getRunState() == RBX::RS_RUNNING)
+			pRunState->pause();
+
+		//open script document where we encountered first breakpoint
+		QTimer::singleShot(0, this, SLOT(updateScriptDocument()));
 	}
-
-	m_pCurrentDebuggerClient = pDebuggerClient;
-
-	//open script document where we encountered first breakpoint
-	m_bDebuggerListUpdateRequested = true;
-	QMetaObject::invokeMethod(this, "updateScriptDocument", Qt::QueuedConnection);
 }
 
+// STUB: STUDIO 0x00497280
 void DebuggerClientManager::updateScriptDocument()
 {
 	//make sure we've a current document (important in case of Play solo)
 	if (!RobloxDocManager::Instance().getCurrentDoc())
 	{
 		//TODO: how to ensure this doesn't go in an infinite loop? (counter?)
-		QMetaObject::invokeMethod(this, "updateScriptDocument", Qt::QueuedConnection);
+		QTimer::singleShot(0, this, SLOT(updateScriptDocument()));
 		return;
 	}
 
 	if (m_pCurrentDebuggerClient)
 	{
-		RBX::RunService* pRunState = m_spDataModel->find<RBX::RunService>();
-		if(pRunState && pRunState->getRunState() == RBX::RS_RUNNING)
-			pRunState->pause();
+		boost::shared_ptr<RBX::Instance> spScript = m_pCurrentDebuggerClient->getScript(m_pCurrentDebuggerClient->getCurrentFrame());
+		if (spScript)
+		{
+			DebuggerClient* pDebuggerClient = m_pCurrentDebuggerClient;
+			if (spScript != m_pCurrentDebuggerClient->getScript())
+			{
+				pDebuggerClient = getDebuggerClient(spScript);
+				if (pDebuggerClient)
+					pDebuggerClient->setExternalDebuggerClient(m_pCurrentDebuggerClient);
+			}
 
-		m_pCurrentDebuggerClient->setCurrentThread(m_pCurrentDebuggerClient->getCurrentThread());
+			RobloxDocManager::Instance().openDoc(LuaSourceBuffer::fromInstance(spScript));
 
-		//Break On Error Dialog
-		if (m_pCurrentDebuggerClient->hasError())
-			displayBreakOnErrorDialog();
+			if (pDebuggerClient)
+			{
+				int textEditLine = m_pCurrentDebuggerClient->getCurrentLine() - 1;
+				pDebuggerClient->setMarker(textEditLine, ":/16x16/images/Studio 2.0 icons/16x16/debugger_arrow.png", true);
+				pDebuggerClient->highlightLine(textEditLine);
+			}
+		}
 
-		//Update document and debugger widgets
-		updateDocumentData();
-		STUDIO_EMIT_SIGNAL breakpointEncountered(m_pCurrentDebuggerClient->getCurrentLine(), m_pCurrentDebuggerClient);		
+		STUDIO_EMIT_SIGNAL breakpointEncountered(m_pCurrentDebuggerClient->getCurrentLine(), m_pCurrentDebuggerClient);
+		updateDebugActions(true);
+		UpdateUIManager::Instance().updateToolBars();
 	}
 }
 
@@ -257,7 +284,6 @@ void DebuggerClientManager::updateDebuggersList()
 {
 	//Update document and debugger widgets
 	//Here, we need to emit signal first and then update document data. signal emit will make sure correct thread is set!
-	STUDIO_EMIT_SIGNAL debuggersListUpdated(m_pCurrentDebuggerClient);
 	updateDocumentData(false, false);	
 }
 
@@ -275,11 +301,33 @@ void DebuggerClientManager::displayBreakOnErrorDialog()
 	STUB(0x7d0000a2);
 }
 
+// STUB: STUDIO 0x004974b0
 void DebuggerClientManager::startDebugging(RBX::RunTransition evt)
 {
-	STUB(0x7d0000a1);
+	try
+	{
+		if (evt.oldState == RBX::RS_STOPPED)
+		{
+			boost::shared_ptr<RBX::Scripting::DebuggerManager> spManager = RBX::Scripting::DebuggerManager::singleton();
+			if (spManager && !spManager->getEnabled())
+			{
+				RBX::DataModel::LegacyLock lock(m_spDataModel, RBX::DataModelJob::Write);
+				spManager->enableDebugging();
+			}
+			STUDIO_EMIT_SIGNAL debuggingStarted();
+		}
+		else if (evt.oldState == RBX::RS_PAUSED)
+		{
+			resumeAllClients(true);
+		}
+	}
+	catch (std::runtime_error const& exp)
+	{
+		RBX::StandardOut::singleton()->printf(RBX::MESSAGE_INFO, "Exception: %s", exp.what());
+	}
 }
 
+// STUB: STUDIO 0x00497600
 void DebuggerClientManager::pauseDebugging(RBX::RunTransition evt)
 {
 	try
@@ -292,6 +340,7 @@ void DebuggerClientManager::pauseDebugging(RBX::RunTransition evt)
 	}
 }
 
+// STUB: STUDIO 0x00497690
 void DebuggerClientManager::stopDebugging(RBX::RunTransition evt)
 {
 	try
@@ -310,11 +359,45 @@ void DebuggerClientManager::stopDebugging(RBX::RunTransition evt)
 	}
 }
 
+// STUB: STUDIO 0x00497760
 void DebuggerClientManager::onStepAction()
 {
-	STUB(0x7d0000a0);
+	try
+	{
+		QAction* pAction = qobject_cast<QAction*>(sender());
+		if (!pAction)
+			return;
+
+		RBX::DataModel::LegacyLock lock(m_spDataModel, RBX::DataModelJob::Write);
+		DebuggerClient* pDebuggerClient = m_pCurrentDebuggerClient;
+		resumeAllClients(false);
+
+		if (!m_pCurrentDebuggerClient && pDebuggerClient)
+		{
+			m_pCurrentDebuggerClient = NULL;
+			switch (pAction->data().toInt())
+			{
+			case STEP_INTO:
+				pDebuggerClient->stepInto();
+				break;
+			case STEP_OUT:
+				pDebuggerClient->stepOut();
+				break;
+			case STEP_OVER:
+				pDebuggerClient->stepOver();
+				break;
+			}
+		}
+
+		UpdateUIManager::Instance().updateToolBars();
+	}
+	catch (std::runtime_error const& exp)
+	{
+		RBX::StandardOut::singleton()->printf(RBX::MESSAGE_INFO, "Exception: %s", exp.what());
+	}
 }
 
+// STUB: STUDIO 0x00497920
 void DebuggerClientManager::onRunTransition(RBX::RunTransition evt)
 {
 	try
@@ -350,6 +433,7 @@ void DebuggerClientManager::onDebuggerAdded(boost::shared_ptr<RBX::Instance> spI
 		getOrCreateDebuggerClient(shared_from(spDebugger->getScript()));
 }
 
+// STUB: STUDIO 0x00497b20
 void DebuggerClientManager::onDebuggerRemoved(boost::shared_ptr<RBX::Instance> spInstance)
 {
 	shared_ptr<RBX::Scripting::ScriptDebugger> spDebugger = RBX::Instance::fastSharedDynamicCast<RBX::Scripting::ScriptDebugger>(spInstance);
@@ -372,14 +456,45 @@ void DebuggerClientManager::onDebuggerRemoved(boost::shared_ptr<RBX::Instance> s
 	}
 }
 
+// STUB: STUDIO 0x00497c30
 void DebuggerClientManager::pauseAllClients(bool forceAll)
 {
-	STUB(0x7d00009f);
+	static QMutex pauseAllClientsMutex;
+	QMutexLocker lock(&pauseAllClientsMutex);
+
+	if (!m_bIgnorePauseExecution)
+	{
+		m_bIgnorePauseExecution = true;
+		for (size_t ii = 0; ii < debuggerClients.size(); ++ii)
+			debuggerClients[ii]->pauseExecution();
+		m_bIgnorePauseExecution = false;
+	}
 }
 
+// STUB: STUDIO 0x00497d40
 void DebuggerClientManager::resumeAllClients(bool forceAll)
 {
-	STUB(0x7d00009e);
+	DebuggerClient* pCurrentClient = m_pCurrentDebuggerClient;
+	RBX::DataModel::LegacyLock lock(m_spDataModel, RBX::DataModelJob::Write);
+
+	if (pCurrentClient)
+	{
+		pCurrentClient->resetExecution();
+		STUDIO_EMIT_SIGNAL executionDataCleared();
+		m_pCurrentDebuggerClient = NULL;
+	}
+
+	for (size_t ii = 0; ii < debuggerClients.size(); ++ii)
+	{
+		if (debuggerClients[ii] == pCurrentClient && !forceAll)
+			continue;
+
+		debuggerClients[ii]->resumeExecution();
+
+		// a client stopped at a new breakpoint: leave the rest as they are
+		if (m_pCurrentDebuggerClient)
+			break;
+	}
 }
 
 void DebuggerClientManager::resetAllClients()
@@ -419,18 +534,69 @@ void DebuggerClientManager::updateDebugActions(bool add)
 //--------------------------------------------------------------------------------------------
 // DebuggerClient
 //--------------------------------------------------------------------------------------------
+// STUB: STUDIO 0x00498000
 DebuggerClient::DebuggerClient(boost::shared_ptr<RBX::Instance> script)
 : m_spScript(script)
-, m_pQDebuggerClient(NULL)
 , m_pExtDebuggerClient(NULL)
+, m_pQDebuggerClient(NULL)
 , m_CurrentFrame(0)
 , m_bIgnoreBreakpointAddRemove(false)
 , m_bIsActive(false)
 , m_currentThreadID(0)
 {
-	STUB(0x7d00009d);
+	DebuggerClientManager::Instance().addDebuggerClient(this);
+
+	m_cConnections.push_back(m_spScript->ancestryChangedSignal.connect(boost::bind(&DebuggerClient::onAncestryChanged, this, _1, _2)));
+	if (RBX::BaseScript* pBaseScript = dynamic_cast<RBX::BaseScript*>(m_spScript.get()))
+		m_cConnections.push_back(pBaseScript->stopped.connect(boost::bind(&DebuggerClient::onScriptStopped, this)));
+
+	m_spDataModel = shared_from(RBX::DataModel::get(m_spScript.get()));
+
+	boost::shared_ptr<RBX::Scripting::DebuggerManager> spManager = RBX::Scripting::DebuggerManager::singleton();
+	RBX::Script* pScript = dynamic_cast<RBX::Script*>(m_spScript.get());
+	if (spManager && pScript)
+	{
+		m_spDebugger = spManager->addDebugger(pScript);
+		m_cConnections.push_back(m_spDebugger->ancestryChangedSignal.connect(boost::bind(&DebuggerClient::onAncestryChanged, this, _1, _2)));
+
+		const boost::unordered_map<int, RBX::Scripting::DebuggerBreakpoint*> breakpoints = m_spDebugger->getBreakpointMap();
+		for (boost::unordered_map<int, RBX::Scripting::DebuggerBreakpoint*>::const_iterator iter = breakpoints.begin(); iter != breakpoints.end(); ++iter)
+			DebuggerClientManager::Instance().breakpointAdded(shared_from(iter->second));
+
+		m_cConnections.push_back(m_spDebugger->resuming.connect(boost::bind(&DebuggerClient::onDebuggerResume, this)));
+		m_cConnections.push_back(m_spDebugger->encounteredBreak.connect(boost::bind(&DebuggerClient::onEncounteredBreakpoint, this, _1)));
+		m_cConnections.push_back(m_spDebugger->watchAdded.connect(boost::bind(&DebuggerClient::onWatchAdded, this, _1)));
+		m_cConnections.push_back(m_spDebugger->breakpointAdded.connect(boost::bind(&DebuggerClient::onBreakpointAdded, this, _1)));
+		m_cConnections.push_back(m_spDebugger->breakpointRemoved.connect(boost::bind(&DebuggerClient::onBreakpointRemoved, this, _1)));
+		m_cConnections.push_back(m_spDebugger->watchRemoved.connect(boost::bind(&DebuggerClient::onWatchRemoved, this, _1)));
+	}
 }
 
+// STUB: STUDIO 0x0049a210
+void DebuggerClient::onAncestryChanged(shared_ptr<RBX::Instance> child, shared_ptr<RBX::Instance> newParent)
+{
+	typedef boost::unordered_map<int, RBX::Scripting::DebuggerBreakpoint*> BreakpointMap;
+
+	if (!m_spDebugger)
+		return;
+
+	if (!newParent)
+	{
+		const BreakpointMap breakpoints = m_spDebugger->getBreakpointMap();
+		for (BreakpointMap::const_iterator iter = breakpoints.begin(); iter != breakpoints.end(); ++iter)
+			DebuggerClientManager::Instance().breakpointRemoved(shared_from(iter->second));
+		DebuggerClientManager::Instance().removeDebuggerClient(this);
+	}
+	else
+	{
+		const BreakpointMap breakpoints = m_spDebugger->getBreakpointMap();
+		for (BreakpointMap::const_iterator iter = breakpoints.begin(); iter != breakpoints.end(); ++iter)
+			DebuggerClientManager::Instance().breakpointAdded(shared_from(iter->second));
+		DebuggerClientManager::Instance().addDebuggerClient(this);
+	}
+}
+
+// STUB: STUDIO 0x004986f0
 DebuggerClient::~DebuggerClient()
 {
 	DebuggerClientManager::Instance().removeDebuggerClient(this);
@@ -480,10 +646,19 @@ void DebuggerClient::deActivate()
 boost::shared_ptr<RBX::Instance> DebuggerClient::getScript()
 { return m_spScript; }
 
+// STUB: STUDIO 0x00498c10
 boost::shared_ptr<RBX::Instance> DebuggerClient::getScript(int frameNo)
 {
-	STUB(0x7d000127);
-	return boost::shared_ptr<RBX::Instance>();
+	if (m_pExtDebuggerClient)
+		return m_pExtDebuggerClient->getScript(frameNo);
+
+	if (frameNo >= 0 && frameNo < static_cast<int>(m_CallStackAtPausedLine.size()))
+	{
+		if (boost::shared_ptr<RBX::Script> script = m_CallStackAtPausedLine[frameNo].script.lock())
+			return script;
+	}
+
+	return m_spScript;
 }
 
 bool DebuggerClient::updateDocument(bool openDoc, bool updateMarkers)
@@ -532,9 +707,46 @@ void DebuggerClient::setExternalDebuggerClient(DebuggerClient* pExtDebuggerClien
 //- STUB(0x7d000126);
 //- }
 
+// STUB: STUDIO 0x00498e10
 void DebuggerClient::addWatch(const QString& watchKey)
 {
-	STUB(0x7d000125);
+	if (watchKey.isEmpty() || !m_spDebugger)
+		return;
+
+	try
+	{
+		const std::vector<RBX::Scripting::DebuggerWatch*>& watches = m_spDebugger->getWatchList();
+		for (size_t ii = 0; ii < watches.size(); ++ii)
+		{
+			if (QString::compare(watches[ii]->expression.c_str(), watchKey, Qt::CaseSensitive) == 0)
+			{
+				RBX::StandardOut::singleton()->printf(RBX::MESSAGE_INFO, "Watch expression '%s' is already available", watchKey.toLocal8Bit().constData());
+				return;
+			}
+		}
+
+		RBX::DataModel::LegacyLock lock(m_spDataModel, RBX::DataModelJob::Write);
+		boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch = RBX::Creatable<RBX::Instance>::create<RBX::Scripting::DebuggerWatch>();
+		spWatch->expression = watchKey.toStdString();
+		spWatch->setParent(m_spDebugger.get());
+		spWatch->checkExpressionSyntax();
+	}
+	catch (std::runtime_error const& exp)
+	{
+		RBX::StandardOut::singleton()->printf(RBX::MESSAGE_INFO, "Exception: %s", exp.what());
+	}
+}
+
+// STUB: STUDIO 0x00498ca0
+RBX::Reflection::Variant DebuggerClient::getWatchValue(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
+{
+	if (m_pExtDebuggerClient && m_pExtDebuggerClient != this)
+		return m_pExtDebuggerClient->getWatchValue(spWatch);
+
+	if (m_spDebugger && m_spDebugger->isPaused())
+		return m_spDebugger->getWatchValue(spWatch.get());
+
+	return RBX::Reflection::Variant();
 }
 
 void DebuggerClient::highlightLine(int textEditLine)
@@ -545,13 +757,14 @@ void DebuggerClient::highlightLine(int textEditLine)
 
 int DebuggerClient::getCurrentLine()
 {
-	STUB(0x7d000124);
-	return int();
+	if (m_spDebugger)
+		return m_spDebugger->getCurrentLine();
+	return -1;
 }
 
 void DebuggerClient::setCurrentFrame(int frame)
 {
-	STUB(0x7d000123);
+	m_CurrentFrame = frame;
 }
 
 void DebuggerClient::setCurrentLine(int textEditLine)
@@ -593,14 +806,50 @@ QString DebuggerClient::getSourceCodeAtLine(int breakpointLine)
 	return "";
 }
 
+// STUB: STUDIO 0x00499320
 void DebuggerClient::syncBreakpointState(int breakpointLine)
 {
-	STUB(0x7d000122);
+	if (!m_pQDebuggerClient || !m_spDebugger)
+		return;
+
+	RBXTextUserData::eBreakpointState state = RBXTextUserData::NO_BREAKPOINT;
+	shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint = m_spDebugger->findBreakpoint(breakpointLine);
+	if (spBreakpoint)
+		state = spBreakpoint->isEnabled ? RBXTextUserData::ENABLED : RBXTextUserData::DISABLED;
+
+	m_pQDebuggerClient->updateBreakpointState(breakpointLine - 1, state);
 }
 
 void DebuggerClient::pauseExecution()
 {
-	STUB(0x7d000121);
+	m_pExtDebuggerClient = NULL;
+	if (m_spDebugger && !m_spDebugger->isPaused())
+	{
+		m_spDebugger->pause();
+		if (m_bIsActive && m_pQDebuggerClient)
+			m_pQDebuggerClient->updateEditor();
+	}
+}
+
+// STUB: STUDIO 0x004994b0
+void DebuggerClient::stepInto()
+{
+	if (m_spDebugger && m_spDebugger->isDebugging())
+		m_spDebugger->stepInto();
+}
+
+// STUB: STUDIO 0x004994f0
+void DebuggerClient::stepOver()
+{
+	if (m_spDebugger && m_spDebugger->isDebugging())
+		m_spDebugger->stepOver();
+}
+
+// STUB: STUDIO 0x00499530
+void DebuggerClient::stepOut()
+{
+	if (m_spDebugger && m_spDebugger->isDebugging())
+		m_spDebugger->stepOut();
 }
 
 void DebuggerClient::resumeExecution()
@@ -614,9 +863,27 @@ void DebuggerClient::resumeExecution()
 	}
 }
 
+// STUB: STUDIO 0x004993d0
 void DebuggerClient::resetExecution()
 {
-	STUB(0x7d000120);
+	if (m_pQDebuggerClient)
+	{
+		m_pQDebuggerClient->clearLineHighlight();
+		if (m_spDebugger)
+			m_pQDebuggerClient->setMarker(m_spDebugger->getCurrentLine() - 1, "", false);
+	}
+
+	if (m_pExtDebuggerClient)
+	{
+		m_pExtDebuggerClient->resetExecution();
+		m_pExtDebuggerClient = NULL;
+	}
+
+	m_CallStackAtPausedLine.clear();
+	m_CurrentFrame = 0;
+	m_spLocals.reset();
+	m_spUpvalues.reset();
+	m_spGlobals.reset();
 }
 
 bool DebuggerClient::isDebugging()
@@ -628,19 +895,37 @@ bool DebuggerClient::isDebugging()
 
 bool DebuggerClient::isPaused()
 {
-	STUB(0x7d00011f);
-	return bool();
+	if (m_spDebugger)
+		return m_spDebugger->isPaused();
+	return false;
 }
 
 bool DebuggerClient::hasError()
 {
-	STUB(0x7d00011e);
-	return bool();
+	return !m_ErrorMessage.empty();
 }
 
+// STUB: STUDIO 0x00499570
 void DebuggerClient::syncScriptWithTextEditor(const BreakpointDetails& textEditBreakpoints)
 {
-	STUB(0x7d00011d);
+	if (!m_spDebugger)
+		return;
+
+	typedef boost::unordered_map<int, RBX::Scripting::DebuggerBreakpoint*> BreakpointMap;
+
+	RBX::DataModel::LegacyLock lock(m_spDataModel, RBX::DataModelJob::Write);
+	RBX::ScopedAssign<bool> ignore(m_bIgnoreBreakpointAddRemove, true);
+
+	const BreakpointMap breakpoints = m_spDebugger->getBreakpointMap();
+	for (BreakpointMap::const_iterator iter = breakpoints.begin(); iter != breakpoints.end(); ++iter)
+		iter->second->setParent(NULL);
+
+	for (BreakpointDetails::const_iterator iter = textEditBreakpoints.begin(); iter != textEditBreakpoints.end(); ++iter)
+	{
+		shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint = m_spDebugger->setBreakpoint(iter->line);
+		if (spBreakpoint)
+			setBreakpointEnabled(spBreakpoint.get(), iter->isEnabled);
+	}
 }
 
 void DebuggerClient::syncTextEdtiorWithScript()
@@ -653,9 +938,18 @@ void DebuggerClient::toggleBreakpoint(int breakpointLine)
 	STUB(0x7d000148);
 }
 
+// STUB: STUDIO 0x00499af0
 void DebuggerClient::toggleBreakpointState(int breakpointLine)
 {
-	STUB(0x7d000147);
+	if (!m_spDebugger)
+		return;
+
+	shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint = m_spDebugger->findBreakpoint(breakpointLine);
+	if (spBreakpoint)
+	{
+		RBX::DataModel::LegacyLock lock(m_spDataModel, RBX::DataModelJob::Write);
+		setBreakpointEnabled(spBreakpoint.get(), !spBreakpoint->isEnabled);
+	}
 }
 
 bool DebuggerClient::isValid()
@@ -687,12 +981,18 @@ bool DebuggerClient::isTopFrameCurrent()
 //- static RBX::Scripting::ScriptDebugger::PausedThreads value; return value;
 //- }
 
+// FUNCTION: STUDIO 0x00499bf0
 void DebuggerClient::onDebuggerResume()
 { resetExecution(); }
 
+// STUB: STUDIO 0x00499c00
 void DebuggerClient::onEncounteredBreakpoint(int breakpointLine)
 {
-	STUB(0x7d000142);
+	if (breakpointLine > 0)
+	{
+		DebuggerClientManager::Instance().breakpointEncounter(this);
+		m_CallStackAtPausedLine = m_spDebugger->getStack();
+	}
 }
 
 //- void DebuggerClient::onScriptErrorDetected(int errorLine, std::string errorMessage, RBX::Scripting::ScriptDebugger::Stack stack)
@@ -700,29 +1000,63 @@ void DebuggerClient::onEncounteredBreakpoint(int breakpointLine)
 //- STUB(0x7d000141);
 //- }
 
+// STUB: STUDIO 0x00499c90
 void DebuggerClient::onBreakpointAdded(shared_ptr<RBX::Instance> spInstance)
 {
-	STUB(0x7d000140);
+	if (m_bIgnoreBreakpointAddRemove)
+		return;
+
+	shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint = RBX::Instance::fastSharedDynamicCast<RBX::Scripting::DebuggerBreakpoint>(spInstance);
+	if (spBreakpoint && spBreakpoint->getLine() >= 0)
+	{
+		DebuggerClientManager::Instance().breakpointAdded(spBreakpoint);
+		if (m_pQDebuggerClient)
+			m_pQDebuggerClient->updateBreakpointState(spBreakpoint->getLine() - 1, spBreakpoint->isEnabled ? RBXTextUserData::ENABLED : RBXTextUserData::DISABLED);
+	}
 }
 
+// STUB: STUDIO 0x00499e30
 void DebuggerClient::onBreakpointRemoved(shared_ptr<RBX::Instance> spInstance)
 {
-	STUB(0x7d00013f);
+	if (m_bIgnoreBreakpointAddRemove)
+		return;
+
+	shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint = RBX::Instance::fastSharedDynamicCast<RBX::Scripting::DebuggerBreakpoint>(spInstance);
+	if (spBreakpoint && spBreakpoint->getLine() > 0)
+	{
+		DebuggerClientManager::Instance().breakpointRemoved(spBreakpoint);
+		if (m_pQDebuggerClient)
+			m_pQDebuggerClient->updateBreakpointState(spBreakpoint->getLine() - 1);
+	}
 }
 
+// STUB: STUDIO 0x00499ff0
 void DebuggerClient::onWatchAdded(shared_ptr<RBX::Instance> spInstance)
 {
-	STUB(0x7d00013e);
+	shared_ptr<RBX::Scripting::DebuggerWatch> spWatch = RBX::Instance::fastSharedDynamicCast<RBX::Scripting::DebuggerWatch>(spInstance);
+	if (spWatch)
+		DebuggerClientManager::Instance().watchAdded(spWatch);
 }
 
+// STUB: STUDIO 0x0049a100
 void DebuggerClient::onWatchRemoved(shared_ptr<RBX::Instance> spInstance)
 {
-	STUB(0x7d00013d);
+	shared_ptr<RBX::Scripting::DebuggerWatch> spWatch = RBX::Instance::fastSharedDynamicCast<RBX::Scripting::DebuggerWatch>(spInstance);
+	if (spWatch)
+		DebuggerClientManager::Instance().watchRemoved(spWatch);
 }
 
+// FUNCTION: STUDIO 0x0049a4d0
 void DebuggerClient::onScriptStopped()
 {
-	STUB(0x7d00013c);
+	if (m_pQDebuggerClient)
+		m_pQDebuggerClient->clearLineHighlight();
+
+	m_CallStackAtPausedLine.clear();
+	m_CurrentFrame = 0;
+	m_spLocals.reset();
+	m_spUpvalues.reset();
+	m_spGlobals.reset();
 }
 
 bool DebuggerClient::getValue(const QString& key, RBX::Reflection::Variant& value, int frame)
@@ -747,6 +1081,7 @@ bool DebuggerClient::isKeyDefined(boost::shared_ptr<const RBX::Reflection::Value
 	return false;
 }
 
+// STUB: STUDIO 0x0049a880
 bool DebuggerClient::actionState(const QString &actionID, bool &enableState, bool &checkedState)
 {
 	static QString defaultActiveActions("insertBreakpointAction deleteBreakpointAction toggleBreakpointStateAction addWatchAction");
@@ -786,6 +1121,7 @@ bool DebuggerClient::handleAction(const QString &actionID, bool checkedState)
 //--------------------------------------------------------------------------------------------
 // QDebuggerClient
 //--------------------------------------------------------------------------------------------
+// STUB: STUDIO 0x0049a9b0
 QDebuggerClient::QDebuggerClient(DebuggerClient* pDebuggerClient, ScriptTextEditor* pTextEdit)
 : m_pDebuggerClient(pDebuggerClient)
 , m_pExtDebuggerClient(NULL)
@@ -807,6 +1143,7 @@ QDebuggerClient::~QDebuggerClient()
 	m_pTextEdit = NULL;//this will get deleted as a part of ScriptDoc
 }
 
+// STUB: STUDIO 0x0049ab40
 void QDebuggerClient::activate()
 {	
 	connect(m_pTextEdit, SIGNAL(toggleBreakpoint(int)), this, SLOT(onToggleBreakpoint(int)));
@@ -1004,6 +1341,7 @@ void QDebuggerClient::highlightBlock(const QTextBlock &blockToHighlight)
 		m_extraSelections.append(selection);
 }
 
+// STUB: STUDIO 0x0049b6b0
 bool QDebuggerClient::onShowToolTip(const QPoint& pos, const QString& key)
 {
 	DebuggerClient* pDebuggerClient = m_pExtDebuggerClient ? m_pExtDebuggerClient : m_pDebuggerClient;
@@ -1075,6 +1413,7 @@ void QDebuggerClient::updateTextUserData(int textEditLine, RBXTextUserData::eBre
 	}
 }
 
+// STUB: STUDIO 0x0049b960
 void QDebuggerClient::modifyContextualMenu(QMenu* pContextualMenu)
 {
 	if (!pContextualMenu || m_pBreakpointMenuAction)
@@ -1245,6 +1584,7 @@ DebuggerClient::BreakpointDetails QDebuggerClient::getBreakpointDetails()
 	return textEditBreakpoints;
 }
 
+// STUB: STUDIO 0x0049bf00
 void QDebuggerClient::removeBreakpointState()
 {
 	QTextBlock block = m_pTextEdit->document()->firstBlock();

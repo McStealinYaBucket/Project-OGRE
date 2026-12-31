@@ -34,7 +34,7 @@ const G3D::Color3 DrawAdorn::pink(G3D::Color3uint8(255, 192, 203));
 const G3D::Color3 DrawAdorn::silver(G3D::Color3uint8(192, 192, 192));
 const G3D::Color3 DrawAdorn::axisColors[3] = { G3D::Color3::red(), G3D::Color3::green(), G3D::Color3::blue() };
 
-// STUB: PLAYER 0x009c1010
+// FUNCTION: PLAYER 0x009c1010
 // FUNCTION: STUDIO 0x00a787f0
 void DrawAdorn::cylinder(Adorn* adorn, const CoordinateFrame& worldC, int axis, float length, float radius,
 	const Color4& color, bool cap)
@@ -185,7 +185,7 @@ void DrawAdorn::polygonRelativeToCoord(Adorn* adorn, const CoordinateFrame& cF, 
 	}
 }
 
-// STUB: PLAYER 0x009c2430
+// FUNCTION: PLAYER 0x009c2430
 // FUNCTION: STUDIO 0x00a79c10
 void DrawAdorn::partSurface(const Part& part, int surfaceId, Adorn* adorn, const G3D::Color4& color, float thickness)
 {
@@ -263,7 +263,7 @@ public:
 		axisZ = uvwToObject(Vector3::unitZ(), normalId);
 	}
 
-	// STUB: PLAYER 0x009c2900
+	// FUNCTION: PLAYER 0x009c2900
 	// FUNCTION: STUDIO 0x00a7a0e0
 	virtual Vector3 eval(float t)
 	{
@@ -271,7 +271,7 @@ public:
 		return axisX * static_cast<float>(radius * cos(angle)) + axisY * static_cast<float>(radius * sin(angle));
 	}
 
-	// STUB: PLAYER 0x009c2990
+	// FUNCTION: PLAYER 0x009c2990
 	// FUNCTION: STUDIO 0x00a7a170
 	virtual Vector3 evalTangent(float t)
 	{
@@ -279,7 +279,7 @@ public:
 		return axisY * static_cast<float>(cos(angle)) - axisX * static_cast<float>(sin(angle));
 	}
 
-	// STUB: PLAYER 0x009c2a10
+	// FUNCTION: PLAYER 0x009c2a10
 	// FUNCTION: STUDIO 0x00a7a1f0
 	virtual Vector3 evalNormal(float t)
 	{
@@ -287,7 +287,7 @@ public:
 		return axisX * static_cast<float>(cos(angle)) + axisY * static_cast<float>(sin(angle));
 	}
 
-	// STUB: PLAYER 0x009c2a90
+	// FUNCTION: PLAYER 0x009c2a90
 	// FUNCTION: STUDIO 0x00a7a270
 	virtual Vector3 evalBinormal(float t)
 	{
@@ -302,7 +302,7 @@ private:
 	NormalId normalId;	// 0x2c
 };
 
-// STUB: PLAYER 0x009c2ad0
+// FUNCTION: PLAYER 0x009c2ad0
 // FUNCTION: STUDIO 0x00a7a2b0
 void DrawAdorn::torus(Adorn* adorn, const CoordinateFrame& worldC, NormalId axis, float radius, float thicknessradius,
 	const Color4& color)

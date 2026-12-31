@@ -37,6 +37,8 @@
 #include "decomp.h"
 #include "Util/NormalId.h"
 
+namespace RBX { namespace Lua { class WeakFunctionRef; } }
+
 namespace RBX {
 
 	extern const char* const sGuiObject;
@@ -201,6 +203,8 @@ namespace RBX {
 			TweenEasingStyle variance;                     // 0x2c
 			float delayTime;                               // 0x30
 			boost::function<void(TweenStatus)> callback;   // 0x38
+		Tween() {}
+		Tween(const UDim2& start, const UDim2& end, float totalTime, TweenEasingDirection style, TweenEasingStyle variance, float delayTime);
 	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
 		bool isDone() const { return elapsedTime >= totalTime; }
 	// --- end of 2016 members ---
@@ -270,6 +274,9 @@ namespace RBX {
 		//- void fireGenericInputEvent(const UIEvent& uiEvent);
 		//- void fireGestureEvent(const UserInputService::Gesture& gesture, const shared_ptr<const RBX::Reflection::ValueArray>& touchPositions, const shared_ptr<const Reflection::Tuple>& args);
 		void draggingEnded(const shared_ptr<Instance>& uiEvent);
+		bool tweenSize(UDim2 endSize, TweenEasingDirection style, TweenEasingStyle variance, float time, bool overwrite, Lua::WeakFunctionRef callback);
+		bool tweenPosition(UDim2 endPosition, TweenEasingDirection style, TweenEasingStyle variance, float time, bool overwrite, Lua::WeakFunctionRef callback);
+		bool tweenSizeAndPosition(UDim2 endSize, UDim2 endPosition, TweenEasingDirection style, TweenEasingStyle variance, float time, bool overwrite, Lua::WeakFunctionRef callback);
 		bool tweenStep(const double& timeStep);
 		//- bool tweenSizeAndPosition(UDim2 endSize, UDim2 endPosition, TweenEasingDirection style, TweenEasingStyle variance, float time, bool overwrite, Lua::WeakFunctionRef callback);
 		//- bool tweenPosition(UDim2 endPosition, TweenEasingDirection style, TweenEasingStyle variance, float time, bool overwrite, Lua::WeakFunctionRef callback);
@@ -279,11 +286,10 @@ namespace RBX {
 		bool tweenPositionDelay(UDim2 startValue, UDim2 endValue, float time, TweenEasingDirection style, TweenEasingStyle variance, float delay, bool overwrite, boost::function<void(TweenStatus)> callback);
 		//- bool tweenPositionDelay(UDim2 startValue, UDim2 endValue, float time, TweenEasingDirection style, TweenEasingStyle variance, float delay, bool overwrite, boost::function<void(TweenStatus)> callback, TweenService* tweenService);
 		bool tweenSizeDelay(UDim2 startValue, UDim2 endValue, float time, TweenEasingDirection style, TweenEasingStyle variance, float delay, bool overwrite, boost::function<void(TweenStatus)> callback);
-		//- static float convertFontSize(TextService::FontSize size)
-//- {
-//- STUB(0x7d000049);
-//- return float();
-//- }
+		// STUB: STUDIO 0x00836fc0
+		static float convertFontSize(TextService::FontSize size) { switch (size) { case TextService::SIZE_8: return 8.0f; case TextService::SIZE_9: return 9.0f; case TextService::SIZE_10: return 10.0f; case TextService::SIZE_11: return 11.0f; case TextService::SIZE_12: return 12.0f; case TextService::SIZE_14: return 14.0f; case TextService::SIZE_18: return 18.0f; case TextService::SIZE_24: return 24.0f; case TextService::SIZE_36: return 36.0f; case TextService::SIZE_48: return 48.0f; default: RBXASSERT(0); return 0.0f; } }
+		
+		
 		void setRotation(float value);
 		float getRotation() const {
 	STUB(0x7d000048);

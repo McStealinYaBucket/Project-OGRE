@@ -67,6 +67,7 @@
 
 FASTFLAG(DebugLocalRccServerConnection)
 DYNAMIC_LOGVARIABLE(PartStreamingRequests, 0)
+LOGGROUP(Network)
 DYNAMIC_FASTINTVARIABLE(ClientInstanceQuotaCap, 10000)
 DYNAMIC_FASTINTVARIABLE(ClientInstanceQuotaInitial, 2000)
 FASTFLAG(DebugProtocolSynchronization)
@@ -467,14 +468,16 @@ ClientReplicator::~ClientReplicator()
 {
     sendDisconnectionSignal("", false);
 }
+// FUNCTION: STUDIO 0x0064d900
 Player* ClientReplicator::findTargetPlayer() const
 {
 	return players ? players->getLocalPlayer() : 0;
 }
+// STUB: PLAYER 0x005c0050
+// STUB: STUDIO 0x00651820
 bool ClientReplicator::isLegalSendInstance(const Instance* instance)
 {
-	STUB(0x7d0000cf);
-	return bool();
+	return !Instance::fastDynamicCast<Message>(instance);
 }
 bool ClientReplicator::isLegalSendProperty(Instance* instance, const Reflection::PropertyDescriptor& desc)
 {
@@ -486,6 +489,8 @@ bool ClientReplicator::isLegalSendEvent(Instance* instance, const Reflection::Ev
 	STUB(0x7d0000cd);
 	return bool();
 }
+// FUNCTION: PLAYER 0x005bca40
+// FUNCTION: STUDIO 0x0064d6c0
 bool ClientReplicator::canSendItems()
 { 
 	return receivedGlobals; 
@@ -506,18 +511,73 @@ public:
 	return bool();
 }
 };
+// STUB: STUDIO 0x00651a50
 RakNet::PluginReceiveResult ClientReplicator::OnReceive(RakNet::Packet *packet)
 {
-	STUB(0x7d0000ca);
-	return RakNet::PluginReceiveResult();
+	if (packet->systemAddress != remotePlayerId || packet->data[0] != 0x8e) // protocol mismatch
+		return Super::OnReceive(packet);
+
+	std::string message = RBX::format("Protocol mismatch from %s", RakNetAddressToString(packet->systemAddress).c_str());
+	StandardOut::singleton()->printf(MESSAGE_ERROR, message.c_str());
+	FASTLOGS(FLog::Network, "Protocol mismatch %s", message.c_str());
+
+	Client* client = Instance::fastDynamicCast<Client>(getParent());
+	RBXASSERT(client);
+	client->connectionFailedSignal(RakNetAddressToString(packet->systemAddress), packet->data[0],
+		"Network protocol mismatch. Please upgrade.");
+	requestDisconnect();
+	return RakNet::RR_CONTINUE_PROCESSING;
 }
-void ClientReplicator::processPacket(Packet *packet)
+// STUB: PLAYER 0x005bf090
+// STUB: STUDIO 0x006507b0
+void ClientReplicator::processPacket(RakNet::Packet* packet)
 {
-	STUB(0x7d0000c9);
+	if (packet->data[0] != 0x81) // the schema and globals packet
+	{
+		Super::processPacket(packet);
+		return;
+	}
+
+	RakNet::BitStream bitStream(packet->data, packet->length, false);
+	bitStream.IgnoreBits(8);
+
+	bool experimentalPhysics;
+	RBX::operator>>(bitStream, experimentalPhysics);
+	const_cast<NetworkSettings&>(settings()).distributedPhysicsEnabled = experimentalPhysics;
+	if (experimentalPhysics)
+		createPhysicsSender(NetworkSettings::RoundRobin);
+	createPhysicsReceiver(NetworkSettings::Direct, false);
+
+	if (canUseProtocolVersion(18))
+	{
+		RBX::operator>>(bitStream, m_unk0x2250);
+		if (m_unk0x2250)
+		{
+			gcJob.reset(new GCJob(*this));
+			TaskScheduler::singleton().add(gcJob);
+		}
+	}
+
+	for (std::vector<Instance*>::iterator iter = topReplicationContainers.begin(); iter != topReplicationContainers.end(); ++iter)
+	{
+		Guid::Data id;
+		deserializeId(bitStream, id);
+		Instance* instance = *iter;
+		guidRegistry->assignGuid(instance, id);
+		resolvePendingReferences(instance, id);
+	}
+	receivedGlobals = true;
 }
-void ClientReplicator::receiveCluster(RakNet::BitStream& inBitstream, Instance* instance, bool usingOneQuarterIterator)
+// STUB: PLAYER 0x005bca50
+// STUB: STUDIO 0x0064d6d0
+void ClientReplicator::receiveCluster(RakNet::BitStream& inBitstream, Instance* instance)
 {
-	STUB(0x7d0000f3);
+	if (m_unk0x2250)
+	{
+		FASTLOG(FLog::Network, "Received 1 terrain region.");
+		++numInstancesRead;
+	}
+	Super::receiveCluster(inBitstream, instance);
 }
 void ClientReplicator::terrainCellChanged(const Voxel::CellChangeInfo& info)
 {
@@ -532,17 +592,25 @@ bool ClientReplicator::wantReplicate(const Instance* source) const
 	STUB(0x7d0000f0);
 	return bool();
 }
+// STUB: PLAYER 0x005bf280
+// STUB: STUDIO 0x006509d0
 void ClientReplicator::postProcessPacket()
 {
-	STUB(0x7d0000ef);
+	if (m_unk0x2250)
+		updateClientCapacity();
 }
 //- shared_ptr<DeserializedItem> ClientReplicator::deserializeItem(RakNet::BitStream& inBitstream, RBX::Network::Item::ItemType itemType)
 //- {
 //- STUB(0x7d0000ee);
 //- }
+// STUB: PLAYER 0x005bd830
+// STUB: STUDIO 0x0064e980
 void ClientReplicator::readItem(RakNet::BitStream& inBitstream, RBX::Network::Item::ItemType itemType)
 {
-	STUB(0x7d0000ed);
+	if (itemType == Item::ItemTypeStreamData)
+		readStreamData(inBitstream);
+	else
+		Super::readItem(inBitstream, itemType);
 }
 void ClientReplicator::processTag(int tag)
 {
@@ -705,26 +773,66 @@ void ClientReplicator::onPlayerCharacterAdded()
 	playerCharacterAddedConnection.disconnect();
 	processAllPacketsPerStep = false;
 }
+// FUNCTION: PLAYER 0x00576990
+// FUNCTION: STUDIO 0x00650b30
 void ClientReplicator::dataOutStep()
 {
-	STUB(0x7d000114);
+	propSync.expireItems();
+	Super::dataOutStep();
 }
 bool ClientReplicator::processChangedParentPropertyForStreaming(const Guid::Data& parentId, Reflection::Property prop)
 {
 	STUB(0x7d000113);
 	return bool();
 }
+// STUB: PLAYER 0x005c0c20
+// STUB: STUDIO 0x00652480
 void ClientReplicator::readChangedProperty(RakNet::BitStream& bitStream, Reflection::Property prop)
 {
-	STUB(0x7d000112);
+	bool versionReset;
+	RBX::operator>>(bitStream, versionReset);
+	propSync.onReceivedPropertyChanged(prop, versionReset);
+
+	if (m_unk0x2250 && prop.getDescriptor() == Instance::propParent)
+	{
+		int start = bitStream.GetReadOffset();
+		Guid::Data id;
+		deserializeId(bitStream, id);
+		Instance* instance = static_cast<Instance*>(prop.getInstance());
+		Instance* parent;
+		bool found = guidRegistry->lookupByGuid(id, parent);
+		RBXASSERT(gcJob);
+		if (gcJob && instance && !found)
+		{
+			gcJob->notifyServerGcingInstanceAndDescendants(shared_from(instance));
+			streamOutInstance(instance, true);
+			return;
+		}
+		bitStream.SetReadOffset(start);
+	}
+
+	if (prop.getDescriptor() == PartInstance::prop_CFrame)
+		if (PartInstance* part = static_cast<PartInstance*>(prop.getInstance()))
+			pendingItems.push_back(new (cframePool.get()) CFrameAcknowledgementItem(this, shared_from(part)));
+
+	Super::readChangedProperty(bitStream, prop);
 }
 //- void ClientReplicator::readChangedPropertyItem(DeserializedChangePropertyItem* item, Reflection::Property prop)
 //- {
 //- STUB(0x7d000111);
 //- }
+// FUNCTION: PLAYER 0x005bfbf0
+// FUNCTION: STUDIO 0x006513c0
 void ClientReplicator::writePropAcknowledgementIfNeeded(const Instance* instance, const Reflection::PropertyDescriptor& desc, RakNet::BitStream& outBitStream)
 {
-	STUB(0x7d000110);
+	int version;
+	if (propSync.onPropertySend(Reflection::ConstProperty(desc, instance), version) != PropSync::Slave::DontSendAcknowledgement)
+	{
+		Item::writeItemType(outBitStream, Item::ItemTypePropAcknowledgement);
+		RBX::operator<<(outBitStream, version);
+		propDictionary.send(outBitStream, &desc);
+		serializeId(outBitStream, instance);
+	}
 }
 bool ClientReplicator::isLimitedByOutgoingBandwidthLimit() const {
 	if (const RakNet::RakNetStatistics* rakStats = getRakNetStats()) {
@@ -732,12 +840,16 @@ bool ClientReplicator::isLimitedByOutgoingBandwidthLimit() const {
 	}
 	return true;
 }
+// FUNCTION: PLAYER 0x005bfc70
+// FUNCTION: STUDIO 0x00651440
 void ClientReplicator::writeChangedProperty(const Instance* instance, const Reflection::PropertyDescriptor& desc, RakNet::BitStream& outBitStream)
 {
 	// Write the ItemTypePropAcknowledgement message before sending the property
 	writePropAcknowledgementIfNeeded(instance, desc, outBitStream);
 	Super::writeChangedProperty(instance, desc, outBitStream);
 }
+// FUNCTION: PLAYER 0x005bfca0
+// FUNCTION: STUDIO 0x00651470
 void ClientReplicator::writeChangedRefProperty(const Instance* instance,
 	const Reflection::RefPropertyDescriptor& desc, const Guid::Data& newRefGuid,
 	RakNet::BitStream& outBitStream)
@@ -746,10 +858,15 @@ void ClientReplicator::writeChangedRefProperty(const Instance* instance,
 	writePropAcknowledgementIfNeeded(instance, desc, outBitStream);
 	Super::writeChangedRefProperty(instance, desc, newRefGuid, outBitStream);
 }
+// STUB: STUDIO 0x00651860
 FilterResult ClientReplicator::filterChangedProperty(Instance* instance, const Reflection::PropertyDescriptor& desc)
 {
-	STUB(0x7d00010f);
-	return FilterResult();
+	FilterResult result = Super::filterChangedProperty(instance, desc);
+	if (m_unk0x2250 && result == Accept)
+		if (Humanoid* humanoid = Instance::fastDynamicCast<Humanoid>(instance))
+			if (!humanoid->getTorsoSlow())
+				return Reject;
+	return result;
 }
 FilterResult ClientReplicator::filterReceivedParent(Instance* instance, Instance* parent)
 {
@@ -777,9 +894,10 @@ void ClientReplicator::onMccReady()
 {
 	STUB(0x7d00010c);
 }
+// FUNCTION: PLAYER 0x005bcb30
+// FUNCTION: STUDIO 0x0064d7a0
 bool ClientReplicator::canUseProtocolVersion(int protocolVersion) const {
-	STUB(0x7d00010b);
-	return bool();
+	return protocolVersion <= 18;
 }
 void ClientReplicator::deserializeSFFlags(RakNet::BitStream& inBitStream)
 {

@@ -16,7 +16,7 @@ const std::string LuaDragTool::getCursorName() const
 {
 	return (luaDragger->isDragging()) ? "GrabRotateCursor" : "DragCursor";
 }
-// STUB: PLAYER 0x009a96e0
+// FUNCTION: PLAYER 0x009a96e0
 // FUNCTION: STUDIO 0x00a388b0
 LuaDragTool::LuaDragTool(	PartInstance* mousePart,
 							const Vector3& hitPointWorld,
@@ -33,7 +33,7 @@ LuaDragTool::LuaDragTool(	PartInstance* mousePart,
 							mousePart->getCoordinateFrame().pointToObjectSpace(hitPointWorld),
 							partArray	);
 }
-// STUB: PLAYER 0x009a94b0
+// FUNCTION: PLAYER 0x009a94b0
 // FUNCTION: STUDIO 0x00a38680
 LuaDragTool::~LuaDragTool()
 {
@@ -46,14 +46,14 @@ shared_ptr<MouseCommand> LuaDragTool::onMouseDown(const UIEvent& uiEvent)
 	capture();
 	return shared_from(this);
 }
-// STUB: PLAYER 0x009a9590
+// FUNCTION: PLAYER 0x009a9590
 // FUNCTION: STUDIO 0x00a38760
 void LuaDragTool::onMouseMove(const UIEvent& uiEvent)
 {
 	RBXASSERT(this->captured());
 	luaDragger->mouseMove(MouseCommand::getUnitMouseRay(uiEvent, workspace));
 }
-// STUB: PLAYER 0x009a9610
+// FUNCTION: PLAYER 0x009a9610
 // FUNCTION: STUDIO 0x00a387e0
 void LuaDragTool::onMouseIdle(const UIEvent& uiEvent)
 {

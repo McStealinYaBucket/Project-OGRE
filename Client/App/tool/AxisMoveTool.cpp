@@ -25,7 +25,7 @@ namespace RBX {
 
 ///////////////////////////////////////////////////////////////
 
-// STUB: PLAYER 0x00988090
+// FUNCTION: PLAYER 0x00988090
 // FUNCTION: STUDIO 0x00a52450
 AxisToolBase::AxisToolBase(Workspace* workspace) 
 	: ArrowToolBase(workspace)

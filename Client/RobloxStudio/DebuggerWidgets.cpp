@@ -43,6 +43,17 @@
 #include "V8DataModel/DebuggerWatch.h"
 #include "V8DataModel/ScriptDebugger.h"
 
+Q_DECLARE_METATYPE(boost::shared_ptr<RBX::Instance>);
+
+// sets a reflected property by name so that its change signal fires
+template<class T>
+static void setProperty(RBX::Instance* instance, const char* name, const T& value)
+{
+	RBX::Reflection::PropertyDescriptor* descriptor = instance->findPropertyDescriptor(name);
+	if (descriptor)
+		static_cast<RBX::Reflection::TypedPropertyDescriptor<T>*>(descriptor)->setValue(instance, value);
+}
+
 //TODO: Move this to generic header file
 static bool populateValues(QTreeWidgetItem *pParentItem, const QString &key, const RBX::Reflection::Variant varValue);
 static QTreeWidgetItem* addChildren(QTreeWidgetItem* pParentItem, int iconIndex = 6);
@@ -152,25 +163,29 @@ void DebuggerViewsManager::onClearAll()
 	}
 }
 
-//- void DebuggerViewsManager::onBreakpointAdded(shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint)
-//- {
-//- STUB(0x7d0000ab);
-//- }
+// STUB: STUDIO 0x004a2880
+void DebuggerViewsManager::onBreakpointAdded(shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpointAdded)
+{
+	getViewWidget<BreakpointsWidget>(eDV_BREAKPOINTS).addBreakpoint(spBreakpointAdded);
+}
 
-//- void DebuggerViewsManager::onBreakpointRemoved(shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint)
-//- {
-//- STUB(0x7d0000aa);
-//- }
+// STUB: STUDIO 0x004a2940
+void DebuggerViewsManager::onBreakpointRemoved(shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpointRemoved)
+{
+	getViewWidget<BreakpointsWidget>(eDV_BREAKPOINTS).removeBreakpoint(spBreakpointRemoved);
+}
 
-//- void DebuggerViewsManager::onWatchAdded(shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
-//- {
-//- STUB(0x7d0000a9);
-//- }
+// STUB: STUDIO 0x004a2a00
+void DebuggerViewsManager::onWatchAdded(shared_ptr<RBX::Scripting::DebuggerWatch> spWatchAdded)
+{
+	getViewWidget<WatchWidget>(eDV_WATCH).addWatch(spWatchAdded);
+}
 
-//- void DebuggerViewsManager::onWatchRemoved(shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
-//- {
-//- STUB(0x7d0000a8);
-//- }
+// STUB: STUDIO 0x004a2ac0
+void DebuggerViewsManager::onWatchRemoved(shared_ptr<RBX::Scripting::DebuggerWatch> spWatchRemoved)
+{
+	getViewWidget<WatchWidget>(eDV_WATCH).removeWatch(spWatchRemoved);
+}
 
 void DebuggerViewsManager::onDebuggersListUpdated(DebuggerClient* pDebuggerClient)
 {
@@ -246,10 +261,21 @@ void DebuggerTreeWidget::keyPressEvent(QKeyEvent * evt)
 //--------------------------------------------------------------------------------------------
 // StackDetailsItem
 //--------------------------------------------------------------------------------------------
-//- StackDetailsItem::StackDetailsItem(const RBX::Scripting::ScriptDebugger::FunctionInfo& functionInfo, bool isFirstItem)
-//- {
-//- STUB(0x7d000151);
-//- }
+// STUB: STUDIO 0x004a2dc0
+StackDetailsItem::StackDetailsItem(const RBX::Scripting::ScriptDebugger::StackEntry& entry)
+{
+	setData(1, Qt::DisplayRole, entry.frame);
+	setText(2, QString::fromStdString(entry.namewhat));
+	setText(3, QString::fromStdString(entry.name));
+	setData(4, Qt::DisplayRole, entry.currentline);
+	setText(5, QString::fromStdString(entry.source));
+	setText(6, QString::fromStdString(entry.what));
+
+	if (entry.frame == 0)
+		setIcon(0, QIcon(QString(":/16x16/images/Studio 2.0 icons/16x16/debugger_arrow.png")));
+
+	m_spAssociatedScript = entry.script.lock();
+}
 
 StackDetailsItem::~StackDetailsItem()
 {
@@ -273,7 +299,7 @@ void StackDetailsItem::updateIcon(bool isCurrent)
 		return;
 
 	//do not update anything in case of it's the first frame
-	if (m_bIsFirstItem)
+	if (getFrame() == 0)
 	{
 		pDebuggerClient->setMarker(getLine() - 1, ":/16x16/images/Studio 2.0 icons/16x16/debugger_arrow.png", true);
 		pDebuggerClient->setCurrentLine(getLine() - 1);
@@ -312,10 +338,20 @@ CallStackTreeWidget::~CallStackTreeWidget()
 {
 }
 
-//- void CallStackTreeWidget::setCallStack(const RBX::Scripting::ScriptDebugger::Stack& stack)
-//- {
-//- STUB(0x7d000150);
-//- }
+// STUB: STUDIO 0x004a3690
+void CallStackTreeWidget::setCallStack(const RBX::Scripting::ScriptDebugger::Stack& stack)
+{
+	m_pPreviousItem = NULL;
+	clear();
+
+	for (RBX::Scripting::ScriptDebugger::Stack::const_iterator iter = stack.begin(); iter != stack.end(); ++iter)
+		addTopLevelItem(new StackDetailsItem(*iter));
+
+	if (stack.size())
+		m_pPreviousItem = topLevelItem(0);
+
+	header()->resizeSections(QHeaderView::ResizeToContents);
+}
 
 void CallStackTreeWidget::onItemActivated(QTreeWidgetItem* pItem)
 {
@@ -347,20 +383,59 @@ void CallStackTreeWidget::onItemActivated(QTreeWidgetItem* pItem)
 //--------------------------------------------------------------------------------------------
 // CallStackWidget
 //--------------------------------------------------------------------------------------------
+// STUB: STUDIO 0x004a37d0
 CallStackWidget::CallStackWidget(QWidget* pParent)
-: m_pCurrentDebuggerClient(NULL)
+: QWidget(pParent)
+, m_pCurrentDebuggerClient(NULL)
 {
-	STUB(0x7d00014f);
+	m_pCallStackTreeWidget = new CallStackTreeWidget(this);
+
+	QLabel* pLabel = new QLabel("Current Script: ");
+	m_pScriptDebuggersList = new QComboBox();
+	m_pScriptDebuggersList->setMinimumWidth(200);
+	m_pScriptDebuggersList->setMaximumWidth(QWIDGETSIZE_MAX);
+
+	QSpacerItem* pSpacer = new QSpacerItem(40, 20, QSizePolicy::Expanding, QSizePolicy::Minimum);
+
+	QHBoxLayout* pHorizontalLayout = new QHBoxLayout();
+	pHorizontalLayout->addWidget(pLabel);
+	pHorizontalLayout->addWidget(m_pScriptDebuggersList);
+	pHorizontalLayout->addItem(pSpacer);
+
+	QGridLayout* pGridLayout = new QGridLayout(this);
+	pGridLayout->setSpacing(4);
+	pGridLayout->setContentsMargins(0, 0, 0, 0);
+	pGridLayout->addLayout(pHorizontalLayout, 0, 0, 1, 1);
+	pGridLayout->addWidget(m_pCallStackTreeWidget, 1, 0, 1, 1);
 }
 
+// STUB: STUDIO 0x004a3a90
 void CallStackWidget::populateDebuggers(DebuggerClient* pDebuggerClient)
 {
-	STUB(0x7d00014e);
+	const std::vector<DebuggerClient*>& debuggerClients = DebuggerClientManager::Instance().getDebuggerClients();
+	for (size_t ii = 0; ii < debuggerClients.size(); ++ii)
+	{
+		bool isListed = debuggerClients[ii] && !debuggerClients[ii]->getCurrentCallStack().empty() && debuggerClients[ii]->getScript();
+		if (isListed)
+		{
+			m_pScriptDebuggersList->addItem(QString::fromStdString(debuggerClients[ii]->getScript()->getFullName()),
+				QVariant::fromValue(debuggerClients[ii]->getScript()));
+
+			if (debuggerClients[ii] == pDebuggerClient)
+			{
+				m_pScriptDebuggersList->setCurrentIndex(m_pScriptDebuggersList->count() - 1);
+				m_pCallStackTreeWidget->setCallStack(pDebuggerClient->getCurrentCallStack());
+			}
+		}
+	}
+
+	connect(m_pScriptDebuggersList, SIGNAL(currentIndexChanged(int)), this, SLOT(onCurrentIndexChanged(int)));
 }
 
 void CallStackWidget::clearDebuggers()
 {
-	STUB(0x7d00014d);
+	disconnect(m_pScriptDebuggersList, SIGNAL(currentIndexChanged(int)), this, SLOT(onCurrentIndexChanged(int)));
+	m_pScriptDebuggersList->clear();
 }
 
 //- void CallStackWidget::setCallStack(const RBX::Scripting::ScriptDebugger::Stack& stack)
@@ -371,9 +446,23 @@ void CallStackWidget::clearDebuggers()
 void CallStackWidget::clear()
 { m_pCallStackTreeWidget->clear(); }
 
+// STUB: STUDIO 0x004a3e10
 void CallStackWidget::onCurrentIndexChanged(int index)
 {
-	STUB(0x7d00014b);
+	boost::shared_ptr<RBX::Instance> spScript = m_pScriptDebuggersList->itemData(index).value<boost::shared_ptr<RBX::Instance> >();
+	if (!spScript)
+		return;
+
+	DebuggerClient* pDebuggerClient = DebuggerClientManager::Instance().getDebuggerClient(spScript);
+	if (!pDebuggerClient)
+		return;
+
+	RobloxDocManager::Instance().openDoc(LuaSourceBuffer::fromInstance(spScript));
+
+	int textEditLine = pDebuggerClient->getCurrentLine() - 1;
+	pDebuggerClient->setMarker(textEditLine, ":/16x16/images/Studio 2.0 icons/16x16/debugger_arrow.png", true);
+	pDebuggerClient->highlightLine(textEditLine);
+	m_pCallStackTreeWidget->setCallStack(pDebuggerClient->getCurrentCallStack());
 }
 
 void CallStackWidget::onDebuggerListPopupShow()
@@ -384,35 +473,83 @@ void CallStackWidget::onDebuggerListPopupShow()
 //--------------------------------------------------------------------------------------------
 // BreakpointItem
 //--------------------------------------------------------------------------------------------
-//- BreakpointItem::BreakpointItem(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint)
-//- {
-//- STUB(0x7d000178);
-//- }
+// STUB: STUDIO 0x004a4030
+BreakpointItem::BreakpointItem(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint)
+: m_spBreakpoint(spBreakpoint)
+, m_bIgnoreBreakpointModification(false)
+, m_bIgnoreWaypointRequest(false)
+{
+	setFlags(flags() | Qt::ItemIsEditable | Qt::ItemIsUserCheckable);
+	setCheckState(0, m_spBreakpoint->isEnabled ? Qt::Checked : Qt::Unchecked);
+	setData(1, Qt::DisplayRole, m_spBreakpoint->getLine());
+
+	RBX::Scripting::ScriptDebugger* pDebugger = RBX::Instance::fastDynamicCast<RBX::Scripting::ScriptDebugger>(m_spBreakpoint->getParent());
+	if (pDebugger && pDebugger->getScript())
+	{
+		setText(2, QString::fromStdString(pDebugger->getScript()->getFullName()));
+
+		DebuggerClient* pDebuggerClient = DebuggerClientManager::Instance().getDebuggerClient(shared_from(pDebugger->getScript()));
+		if (pDebuggerClient)
+			setText(3, pDebuggerClient->getSourceCodeAtLine(m_spBreakpoint->getLine()).trimmed());
+	}
+
+	m_cPropertyChangedConnection = m_spBreakpoint->propertyChangedSignal.connect(boost::bind(&BreakpointItem::onBreakpointPropertyChanged, this, _1));
+}
 
 BreakpointItem::~BreakpointItem()
 {
 	m_cPropertyChangedConnection.disconnect();
-	m_cAncestoryChangedConnection.disconnect();
 }
 
-//- bool BreakpointItem::hasBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint)
-//- {
-//- STUB(0x7d000177);
-//- }
+bool BreakpointItem::hasBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint)
+{
+	return m_spBreakpoint == spBreakpoint;
+}
 
+// STUB: STUDIO 0x004a43d0
 void BreakpointItem::columnModified(int column)
 {
-	STUB(0x7d000176);
+	RBX::ScopedAssign<bool> ignore(m_bIgnoreBreakpointModification, true);
+
+	if (column == 0)
+	{
+		RBX::DataModel::LegacyLock lock(DebuggerClientManager::Instance().getDataModel(), RBX::DataModelJob::Write);
+		setProperty<bool>(m_spBreakpoint.get(), "IsEnabled", checkState(0) == Qt::Checked);
+
+		DebuggerClient* pDebuggerClient = DebuggerClientManager::Instance().getActiveDebuggerClient();
+		if (pDebuggerClient)
+			pDebuggerClient->syncBreakpointState(m_spBreakpoint->getLine());
+	}
+	else if (column == 4)
+	{
+		if (text(3) != QString::fromStdString(m_spBreakpoint->condition))
+		{
+			RBX::DataModel::LegacyLock lock(DebuggerClientManager::Instance().getDataModel(), RBX::DataModelJob::Write);
+			setProperty<std::string>(m_spBreakpoint.get(), "Condition", text(3).toStdString());
+		}
+	}
 }
 
+// STUB: STUDIO 0x004a45a0
 void BreakpointItem::activate()
 {
-	STUB(0x7d000175);
+	RBX::Scripting::ScriptDebugger* pDebugger = RBX::Instance::fastDynamicCast<RBX::Scripting::ScriptDebugger>(m_spBreakpoint->getParent());
+	if (!pDebugger || !pDebugger->getScript())
+		return;
+
+	RobloxDocManager::Instance().openDoc(LuaSourceBuffer::fromInstance(shared_from(pDebugger->getScript())));
+
+	DebuggerClient* pDebuggerClient = DebuggerClientManager::Instance().getDebuggerClient(shared_from(pDebugger->getScript()));
+	if (pDebuggerClient)
+		pDebuggerClient->setCurrentLine(m_spBreakpoint->getLine() - 1);
 }
 
+// STUB: STUDIO 0x004a46a0
 void BreakpointItem::deleteBreakpoint()
 {
-	STUB(0x7d000174);
+	RBX::DataModel::LegacyLock lock(DebuggerClientManager::Instance().getDataModel(), RBX::DataModelJob::Write);
+	m_spBreakpoint->setParent(NULL);
+	m_spBreakpoint.reset();
 }
 
 void BreakpointItem::setBreakpointEnabled(bool state)
@@ -424,15 +561,13 @@ void BreakpointItem::setBreakpointEnabled(bool state)
 bool BreakpointItem::isBreakpointEnabled()
 { return checkState(0) == Qt::Checked; }
 
+// STUB: STUDIO 0x004a47a0
 void BreakpointItem::onBreakpointPropertyChanged(const RBX::Reflection::PropertyDescriptor* pPropertyDescriptor)
 {
-	STUB(0x7d000173);
+	if (!m_bIgnoreBreakpointModification && pPropertyDescriptor == m_spBreakpoint->findPropertyDescriptor("IsEnabled"))
+		setBreakpointEnabled(m_spBreakpoint->isEnabled);
 }
 
-void BreakpointItem::onScriptAncestryChanged(shared_ptr<RBX::Instance> newParent)
-{
-	STUB(0x7d000172);
-}
 
 //--------------------------------------------------------------------------------------------
 // BreakpointsTreeWidget
@@ -455,15 +590,36 @@ BreakpointsTreeWidget::BreakpointsTreeWidget(QWidget* pParent)
 	setSortingEnabled(true);
 }
 
-//- void BreakpointsTreeWidget::addBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint)
-//- {
-//- STUB(0x7d000171);
-//- }
+// STUB: STUDIO 0x004a4960
+void BreakpointsTreeWidget::addBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint)
+{
+	if (spBreakpoint && !findBreakpointItem(spBreakpoint))
+		addTopLevelItem(new BreakpointItem(spBreakpoint));
+}
 
-//- void BreakpointsTreeWidget::removeBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint)
-//- {
-//- STUB(0x7d000170);
-//- }
+// FUNCTION: STUDIO 0x004a4a70
+void BreakpointsTreeWidget::removeBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint)
+{
+	if (spBreakpoint)
+	{
+		BreakpointItem* pItem = findBreakpointItem(spBreakpoint);
+		if (pItem)
+			delete pItem;
+	}
+}
+
+// STUB: STUDIO 0x004a4d40
+BreakpointItem* BreakpointsTreeWidget::findBreakpointItem(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint)
+{
+	int numItems = topLevelItemCount();
+	for (int ii = 0; ii < numItems; ++ii)
+	{
+		BreakpointItem* pItem = static_cast<BreakpointItem*>(topLevelItem(ii));
+		if (pItem && pItem->hasBreakpoint(spBreakpoint))
+			return pItem;
+	}
+	return NULL;
+}
 
 void BreakpointsTreeWidget::setCurrentBreakpoint(int breakpointLine)
 {
@@ -547,11 +703,6 @@ void BreakpointsTreeWidget::goToSourceCode()
 	}	
 }
 
-//- BreakpointItem* BreakpointsTreeWidget::findBreakpointItem(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint)
-//- {
-//- STUB(0x7d00016f);
-//- return 0;
-//- }
 
 BreakpointItem* BreakpointsTreeWidget::findBreakpointItem(int breakpointLine)
 {
@@ -677,15 +828,19 @@ BreakpointsWidget::BreakpointsWidget(QWidget* pParent)
 	connect(m_pBreakpointTreeWidget, SIGNAL(deleteSelectedItem()), this, SLOT(onDeleteSelectedItem()));
 }
 
-//- void BreakpointsWidget::addBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> breakpoint)
-//- {
-//- STUB(0x7d00016e);
-//- }
+// STUB: STUDIO 0x004a5850
+void BreakpointsWidget::addBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint)
+{
+	m_pBreakpointTreeWidget->addBreakpoint(spBreakpoint);
+	requestButtonsStatusUpdate();
+}
 
-//- void BreakpointsWidget::removeBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> breakpoint)
-//- {
-//- STUB(0x7d00016d);
-//- }
+// STUB: STUDIO 0x004a5930
+void BreakpointsWidget::removeBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint)
+{
+	m_pBreakpointTreeWidget->removeBreakpoint(spBreakpoint);
+	requestButtonsStatusUpdate();
+}
 
 void BreakpointsWidget::setCurrentBreakpoint(int breakpointLine)
 { 
@@ -791,40 +946,74 @@ void BreakpointsWidget::updateButtonsStatus()
 //--------------------------------------------------------------------------------------------
 // WatchItem
 //--------------------------------------------------------------------------------------------
-//- WatchItem::WatchItem(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
-//- {
-//- STUB(0x7d0001b3);
-//- }
+// STUB: STUDIO 0x004a5da0
+WatchItem::WatchItem(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
+: m_spWatch(spWatch)
+, m_bIgnoreWatchModification(false)
+, m_bIsInValid(false)
+{
+	setFlags(flags() | Qt::ItemIsEditable);
+	setText(0, QString::fromStdString(m_spWatch->expression));
+	m_cPropertyChangedConnection = m_spWatch->propertyChangedSignal.connect(boost::bind(&WatchItem::onWatchPropertyChanged, this, _1));
+}
 
 WatchItem::~WatchItem()
 {
 	m_cPropertyChangedConnection.disconnect();
-	m_cAncestoryChangedConnection.disconnect();
 }
 
+// STUB: STUDIO 0x004a5ff0
 void WatchItem::updateWatchValue()
 {
-	STUB(0x7d0001a0);
+	removeChildren();
+
+	try
+	{
+		RBX::Reflection::Variant value = DebuggerClientManager::Instance().getWatchValue(m_spWatch);
+		m_bIsInValid = !populateValues(this, QString::fromStdString(m_spWatch->expression), value);
+		if (m_bIsInValid)
+			setText(1, QString("Error symbol \"%1\" not found").arg(m_spWatch->expression.c_str()));
+	}
+	catch (std::runtime_error const& exp)
+	{
+		RBX::StandardOut::singleton()->printf(RBX::MESSAGE_INFO, "Exception: %s", exp.what());
+	}
 }
 
-//- bool WatchItem::hasWatch(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
-//- {
-//- STUB(0x7d00019f);
-//- }
+bool WatchItem::hasWatch(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
+{
+	return m_spWatch == spWatch;
+}
 
+// STUB: STUDIO 0x004a6200
 void WatchItem::columnModified(int column)
 {
-	STUB(0x7d00019e);
+	RBX::ScopedAssign<bool> ignore(m_bIgnoreWatchModification, true);
+
+	if (column == 0)
+	{
+		std::string expression = text(0).toStdString();
+		if (expression != m_spWatch->expression)
+		{
+			RBX::DataModel::LegacyLock lock(DebuggerClientManager::Instance().getDataModel(), RBX::DataModelJob::Write);
+			setProperty<std::string>(m_spWatch.get(), "Expression", expression);
+			updateWatchValue();
+		}
+	}
 }
 
 void WatchItem::deleteWatch()
 {
-	STUB(0x7d00019d);
+	RBX::DataModel::LegacyLock lock(DebuggerClientManager::Instance().getDataModel(), RBX::DataModelJob::Write);
+	m_spWatch->setParent(NULL);
+	m_spWatch.reset();
 }
 
+// STUB: STUDIO 0x004a6340
 void WatchItem::onWatchPropertyChanged(const RBX::Reflection::PropertyDescriptor* pPropertyDescriptor)
 {
-	STUB(0x7d00019c);
+	if (!m_bIgnoreWatchModification && pPropertyDescriptor == m_spWatch->findPropertyDescriptor("Expression"))
+		setText(0, QString::fromStdString(m_spWatch->expression));
 }
 
 void WatchItem::removeChildren()
@@ -851,10 +1040,6 @@ void WatchItem::setInvalid(bool state)
 	}
 }
 
-void WatchItem::onScriptAncestryChanged(shared_ptr<RBX::Instance> newParent)
-{
-	STUB(0x7d00019b);
-}
 
 class DummyWatchItem;
 
@@ -977,15 +1162,45 @@ WatchTreeWidget::WatchTreeWidget(QWidget *pParent)
 	STUB(0x7d00019a);
 }
 
-//- void WatchTreeWidget::addWatch(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
-//- {
-//- STUB(0x7d000199);
-//- }
+// STUB: STUDIO 0x004a6640
+void WatchTreeWidget::addWatch(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
+{
+	if (!m_bIgnoreWatchModification && spWatch && !findWatchItem(spWatch))
+	{
+		addTopLevelItem(new WatchItem(spWatch));
+		updateWatchValues();
+	}
+}
 
-//- void WatchTreeWidget::removeWatch(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
-//- {
-//- STUB(0x7d000198);
-//- }
+// FUNCTION: STUDIO 0x004a6750
+void WatchTreeWidget::removeWatch(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
+{
+	if (!m_bIgnoreWatchModification && spWatch)
+	{
+		WatchItem* pItem = findWatchItem(spWatch);
+		if (pItem)
+			delete pItem;
+	}
+}
+
+// STUB: STUDIO 0x004a6810
+void WatchTreeWidget::updateWatchValues()
+{
+	try
+	{
+		int numChild = topLevelItemCount();
+		for (int ii = 0; ii < numChild; ++ii)
+		{
+			WatchItem* pWatchItem = dynamic_cast<WatchItem*>(topLevelItem(ii));
+			if (pWatchItem)
+				pWatchItem->updateWatchValue();
+		}
+	}
+	catch (std::runtime_error const& exp)
+	{
+		RBX::StandardOut::singleton()->printf(RBX::MESSAGE_INFO, "Exception: %s", exp.what());
+	}
+}
 
 void WatchTreeWidget::updateWatchValues(bool enable)
 {
@@ -1023,9 +1238,21 @@ void WatchTreeWidget::updateWatchValues(bool enable)
 	}
 }
 
+// STUB: STUDIO 0x004a68c0
 void WatchTreeWidget::deleteSelectedWatch()
 {
-	STUB(0x7d000197);
+	RBX::ScopedAssign<bool> ignore(m_bIgnoreWatchModification, true);
+
+	QList<QTreeWidgetItem*> selItems = selectedItems();
+	if (selItems.size() > 0)
+	{
+		WatchItem* pWatchItem = dynamic_cast<WatchItem*>(selItems.at(0));
+		if (pWatchItem)
+		{
+			pWatchItem->deleteWatch();
+			delete pWatchItem;
+		}
+	}
 }
 
 void WatchTreeWidget::copySelectedItem()
@@ -1049,9 +1276,23 @@ void WatchTreeWidget::copySelectedItem()
 	}
 }
 
+// STUB: STUDIO 0x004a6ad0
 void WatchTreeWidget::addWatch()
 {
-	STUB(0x7d000196);
+	QList<QTreeWidgetItem*> selItems = selectedItems();
+
+	QString expression;
+	if (selItems.size() > 0)
+		expression = getFullName(selItems.at(0));
+
+	bool ok = false;
+	expression = QInputDialog::getText(this, tr("Watch"), tr("Watch Expression:"), QLineEdit::Normal, expression, &ok);
+	if (ok && !expression.isEmpty())
+	{
+		DebuggerClient* pDebuggerClient = DebuggerClientManager::Instance().getActiveDebuggerClient();
+		if (pDebuggerClient)
+			pDebuggerClient->addWatch(expression);
+	}
 }
 
 void WatchTreeWidget::removeWatch()
@@ -1099,11 +1340,18 @@ void WatchTreeWidget::mousePressEvent(QMouseEvent *event)
 	}
 }
 
-//- WatchItem* WatchTreeWidget::findWatchItem(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
-//- {
-//- STUB(0x7d000194);
-//- return 0;
-//- }
+// STUB: STUDIO 0x004a7030
+WatchItem* WatchTreeWidget::findWatchItem(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
+{
+	int numItems = topLevelItemCount();
+	for (int ii = 0; ii < numItems; ++ii)
+	{
+		WatchItem* pItem = dynamic_cast<WatchItem*>(topLevelItem(ii));
+		if (pItem && pItem->hasWatch(spWatch))
+			return pItem;
+	}
+	return NULL;
+}
 
 QString WatchTreeWidget::getFullName(QTreeWidgetItem *pItem)
 {
@@ -1180,15 +1428,17 @@ WatchWidget::WatchWidget(QWidget *pParent)
 	connect(m_pWatchTreeWidget, SIGNAL(deleteSelectedItem()), this, SLOT(onDeleteSelectedItem()));
 }
 
-//- void WatchWidget::addWatch(shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
-//- {
-//- STUB(0x7d000192);
-//- }
+// STUB: STUDIO 0x004a7380
+void WatchWidget::addWatch(shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
+{
+	m_pWatchTreeWidget->addWatch(spWatch);
+}
 
-//- void WatchWidget::removeWatch(shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
-//- {
-//- STUB(0x7d000191);
-//- }
+// FUNCTION: STUDIO 0x004a7430
+void WatchWidget::removeWatch(shared_ptr<RBX::Scripting::DebuggerWatch> spWatch)
+{
+	m_pWatchTreeWidget->removeWatch(spWatch);
+}
 
 void WatchWidget::updateWatchValues(bool enable)
 {	QMetaObject::invokeMethod(m_pWatchTreeWidget, "updateWatchValues", Qt::AutoConnection, Q_ARG(bool, enable)); }

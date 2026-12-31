@@ -107,7 +107,7 @@ void CellMeshContact::updateClosestFeatures()
 	updateContactPoints();
 }
 
-// STUB: PLAYER 0x009a3bb0
+// FUNCTION: PLAYER 0x009a3bb0
 // FUNCTION: STUDIO 0x00a5b7c0
 float CellMeshContact::worstFeatureOverlap()
 {

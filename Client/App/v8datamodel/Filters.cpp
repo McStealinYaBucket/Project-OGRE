@@ -66,7 +66,7 @@ PartByLocalCharacter::PartByLocalCharacter(Instance* root)
 }
 
 
-// FUNCTION: PLAYER 0x008b5960
+// STUB: PLAYER 0x008b5960
 // STUB: STUDIO 0x009d04e0
 HitTestFilter::Result PartByLocalCharacter::filterResult(const Primitive* testMe) const
 {

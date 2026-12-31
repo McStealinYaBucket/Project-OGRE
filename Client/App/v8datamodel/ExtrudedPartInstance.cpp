@@ -21,7 +21,7 @@ static const int MinExtrudedDimensionSize = 2;
 static const Vector3 MinExtrudedPartSize = Vector3(float(MinExtrudedDimensionSize), float(MinExtrudedDimensionSize), float(MinExtrudedDimensionSize));
 static const int MaxExtrudedDimensionSize = 64;
 static const Vector3 MaxExtrudedPartSize = Vector3(float(MaxExtrudedDimensionSize ), float(MaxExtrudedDimensionSize ), float(MaxExtrudedDimensionSize ));
-// STUB: PLAYER 0x00743a30
+// FUNCTION: PLAYER 0x00743a30
 // STUB: STUDIO 0x00886260
 ExtrudedPartInstance::ExtrudedPartInstance()
 	: DescribedCreatable<ExtrudedPartInstance, PartInstance, sExtrudedPart>(MinExtrudedPartSize ),
@@ -78,7 +78,7 @@ void ExtrudedPartInstance::setVisualTrussStyle(VisualTrussStyle _style)
 		shouldRenderSetDirty();
 	}
 }
-// STUB: PLAYER 0x00742fd0
+// FUNCTION: PLAYER 0x00742fd0
 // FUNCTION: STUDIO 0x00885c60
 void ExtrudedPartInstance::setPartSizeXml(const Vector3& rbxSize)
 {
@@ -114,7 +114,7 @@ int ExtrudedPartInstance::getResizeIncrement() const
 {
 	return MinExtrudedDimensionSize;
 }
-// STUB: PLAYER 0x00742d20
+// FUNCTION: PLAYER 0x00742d20
 // FUNCTION: STUDIO 0x008859c0
 Faces ExtrudedPartInstance::getResizeHandleMask() const
 {

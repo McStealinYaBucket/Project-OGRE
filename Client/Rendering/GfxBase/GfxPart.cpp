@@ -79,7 +79,7 @@ namespace RBX {
 
 
 
-	// STUB: PLAYER 0x009c8ff0
+	// FUNCTION: PLAYER 0x009c8ff0
 	// FUNCTION: STUDIO 0x006c5390
 	GfxBinding::~GfxBinding()
 	{
@@ -97,7 +97,7 @@ namespace RBX {
 		part->visitChildren(boost::bind(&GfxBinding::onChildAdded, this, _1));
 	}
 
-	// STUB: PLAYER 0x009c9230
+	// FUNCTION: PLAYER 0x009c9230
 	// FUNCTION: STUDIO 0x006c55d0
 	void GfxBinding::unbind()
 	{
@@ -110,7 +110,7 @@ namespace RBX {
 		connections.clear();
 	}
 
-	// STUB: PLAYER 0x009c9200
+	// FUNCTION: PLAYER 0x009c9200
 	// FUNCTION: STUDIO 0x006c55a0
 	void GfxBinding::zombify()
 	{
@@ -118,7 +118,7 @@ namespace RBX {
 		invalidateEntity();
 	}
 
-	// STUB: PLAYER 0x009c92f0
+	// FUNCTION: PLAYER 0x009c92f0
 	// FUNCTION: STUDIO 0x006c5690
 	bool GfxBinding::isBound()
 	{
@@ -176,7 +176,7 @@ namespace RBX {
 		return (workspace && part->isDescendantOf(workspace)) ? true : false;
 	}
 
-	// STUB: PLAYER 0x009c9820
+	// FUNCTION: PLAYER 0x009c9820
 	// FUNCTION: STUDIO 0x006c5bc0
 	void GfxBinding::onAncestorChanged(const shared_ptr<RBX::Instance>& ancestor)
 	{
@@ -191,7 +191,7 @@ namespace RBX {
 		}
 	}
 
-	// STUB: PLAYER 0x009c9890
+	// FUNCTION: PLAYER 0x009c9890
 	// FUNCTION: STUDIO 0x006c5c30
 	void GfxBinding::onSpecialShapeChangedEx()
 	{
@@ -273,7 +273,7 @@ namespace RBX {
 			invalidateEntity();
 	}
 
-	// STUB: PLAYER 0x009c9c90
+	// FUNCTION: PLAYER 0x009c9c90
 	// FUNCTION: STUDIO 0x006c6030
 	void GfxBinding::onCombinedSignal(Instance::CombinedSignalType type, const Instance::ICombinedSignalData* data)
 	{
@@ -323,7 +323,7 @@ namespace RBX {
 		}
 	}
 
-	// STUB: PLAYER 0x009c9e20
+	// FUNCTION: PLAYER 0x009c9e20
 	// FUNCTION: STUDIO 0x006c61c0
 	void GfxAttachment::unbind()
 	{

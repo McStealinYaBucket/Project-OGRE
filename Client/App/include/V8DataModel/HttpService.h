@@ -15,10 +15,12 @@ namespace RBX {
 		,public Service
 	{
 	public:
-		//- ThrottlingHelper throttle;
-
-		bool httpEnabled;
+		int m_unk0x64;			// request throttling: count and window start
+		RBX::Time m_unk0x68;
+		bool httpEnabled;		// 0x70
 		static Reflection::BoundProp<bool> prop_httpEnabled;
+		bool hasBetaAccess_unk0x007d3d50();
+		bool underRequestLimit_unk0x007d3d90();
 		bool checkEverything(std::string& url, boost::function<void(std::string)> errorFunction);
 
 		void addIdHeader(Http& request);
@@ -30,21 +32,17 @@ namespace RBX {
 		{	
 			APPLICATION_JSON = 0,
 			APPLICATION_XML = 1,
-			APPLICATION_URLENCODED = 2,
-			TEXT_PLAIN = 3, 
-			TEXT_XML = 4, 
+			TEXT_PLAIN = 2,		// 2013's values (EnumDesc and userHttpPostAsync's switch)
+			TEXT_XML = 3, 
 		};
 
 
-		void userHttpGetAsync(std::string url, bool noCache, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction);
-		void userHttpPostAsync(std::string url, std::string data, HttpContentType content, bool compress, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void userHttpGetAsync(std::string url, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction);
+		void userHttpPostAsync(std::string url, std::string data, HttpContentType content, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction);
 
-		Reflection::Variant decodeJSON(std::string input);
-		std::string encodeJSON(Reflection::Variant obj);
+		shared_ptr<const Reflection::ValueTable> decodeJSON(std::string input);	// 2013 returns the table
+		std::string encodeJSON(shared_ptr<const Reflection::ValueTable> table);
 		std::string urlEncode(std::string data);
 		std::string generateGuid(bool wrapInCurlyBraces);
-
-	public:	// bound by reflection (2016: private)
-		char m_unplaced[20];		// 2013 size (operator new); fields not placed
 	};
 }

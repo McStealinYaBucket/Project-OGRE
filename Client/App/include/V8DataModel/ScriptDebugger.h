@@ -47,6 +47,9 @@ namespace RBX { namespace Scripting {
 		bool isDebugging() const;
 		bool isPaused() const;
 		int getCurrentLine() const;
+		// inline reads seen in DebuggerClient (STUDIO 0x00498000)
+		const boost::unordered_map<int, DebuggerBreakpoint*>& getBreakpointMap() const { return breakpoints; }
+		const std::vector<DebuggerWatch*>& getWatchList() const { return watches; }
 	public:
 		void verifyAddChild(const Instance* newChild) const;
 		bool askForbidChild(const Instance* instance) const;

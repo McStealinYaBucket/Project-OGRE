@@ -18,6 +18,9 @@
 #include "decomp.h"
 #include "V8Tree/Instance.h"
 #include "decomp.h"
+#include "rbx/make_shared.h"
+
+FASTFLAG(InGamePurchases)
 
 // Descriptors read from the 2013 initializers
 namespace RBX {
@@ -163,45 +166,84 @@ bool MarketplaceService::isValidPlayer(const shared_ptr<Instance> player, const 
 		{
 			if( thePlayer->getUserID() <=0 ) // warn when we use a guest player (otherwise this call will fail in all local test scenarios!)
 			{
-				if (funcName != "PromptPurchase()" && funcName != "PromptProductPurchase()")
-				{
-					std::string longFuncName = RBX::format("MarketplaceService:%s",funcName.c_str());
-					 longFuncName.append(" was called on a guest, please use this call only on players with an account.");
-                
-					RBX::StandardOut::singleton()->print(RBX::MESSAGE_WARNING, longFuncName);
-					return false;
-				}
-			} 
-		} 
+				std::string longFuncName = RBX::format("MarketplaceService:%s",funcName.c_str());
+				longFuncName.append(" was called on a guest, please use this call only on players with an account.");
+
+				RBX::StandardOut::singleton()->printf(RBX::MESSAGE_WARNING, longFuncName.c_str());
+				return false;
+			}
+		}
 		else // we don't have a player type object, are you even trying?
 		{
-            std::string longFuncName = RBX::format("MarketplaceService:%s",funcName.c_str());
-            longFuncName.append(" player should be of type Player, but is of type ");
-            longFuncName.append(player ? player->getClassNameStr().c_str() : "nil");
-            
-            if(errorFunction)
-                errorFunction(longFuncName);
-            else
-                throw std::runtime_error(longFuncName);
-            
-            return false;
+			std::string longFuncName = RBX::format("MarketplaceService:%s",funcName.c_str());
+			longFuncName.append(" player should be of type Player, but is of type %s");
+			std::string message = RBX::format(longFuncName.c_str(), player ? std::string(player->getClassNameStr()).c_str() : "nil");
+
+			if(errorFunction)
+				errorFunction(RBX::format(message.c_str()));
+			else
+				throw RBX::runtime_error(message.c_str());
+
+			return false;
 		}
 
 		return true;
 	}
 
-	// STUB: PLAYER 0x0080ab10
-// STUB: STUDIO 0x008f9cd0
+	// FUNCTION: PLAYER 0x0080ab10
+// FUNCTION: STUDIO 0x008f9cd0
 void MarketplaceService::promptProductPurchase(const shared_ptr<Instance> player, const int productId, const bool equipIfPurchased, const CurrencyType currencyType)
 	{
-	STUB(0x7d000038);
+	if (!FFlag::InGamePurchases)
+	{
+		RBX::StandardOut::singleton()->printf(RBX::MESSAGE_WARNING, "MarketplaceService is temporarily disabled, sorry!");
+		return;
+	}
+
+	if (!isValidPlayer(player, "PromptProductPurchase()"))
+		return;
+
+	if (Network::Players* players = ServiceProvider::find<Network::Players>(this))
+	{
+		if (Network::Players::frontendProcessing(this) && player.get() != players->getLocalPlayer())
+		{
+			RBX::StandardOut::singleton()->printf(RBX::MESSAGE_WARNING, "MarketplaceService:PromptProductPurchase called from a local script, but not called on a local player. Local scripts can only prompt the local player.");
+			return;
+		}
+	}
+
+	if (productId <= 0)
+		throw RBX::runtime_error("MarketplaceService:PromptPurchase() second argument is not a valid productId (supplied productId was less than 0)");
+
+	event_promptProductPurchaseRequested.fireAndReplicateEvent(this, player, productId, equipIfPurchased, currencyType);
 }
 
-	// STUB: PLAYER 0x0080adb0
-// STUB: STUDIO 0x008f9f70
+	// FUNCTION: PLAYER 0x0080adb0
+// FUNCTION: STUDIO 0x008f9f70
 void MarketplaceService::promptPurchase(const shared_ptr<Instance> player, const int assetId, const bool equipIfPurchased, const CurrencyType currencyType)
 	{
-	STUB(0x7d000037);
+	if (!FFlag::InGamePurchases)
+	{
+		RBX::StandardOut::singleton()->printf(RBX::MESSAGE_WARNING, "MarketplaceService is temporarily disabled, sorry!");
+		return;
+	}
+
+	if (!isValidPlayer(player, "PromptPurchase()"))
+		return;
+
+	if (Network::Players* players = ServiceProvider::find<Network::Players>(this))
+	{
+		if (Network::Players::frontendProcessing(this) && player.get() != players->getLocalPlayer())
+		{
+			RBX::StandardOut::singleton()->printf(RBX::MESSAGE_WARNING, "MarketplaceService:PromptPurchase called from a local script, but not called on a local player. Local scripts can only prompt the local player.");
+			return;
+		}
+	}
+
+	if (assetId <= 0)
+		throw RBX::runtime_error("MarketplaceService:PromptPurchase() second argument is not a valid assetId (supplied assetId was less than 0)");
+
+	event_promptPurchaseRequested.fireAndReplicateEvent(this, player, assetId, equipIfPurchased, currencyType);
 }
 
 	// FUNCTION: PLAYER 0x008076d0
@@ -250,7 +292,7 @@ void MarketplaceService::signalPromptProductPurchaseFinished(int userId, int pro
 		{ 
 			try
 			{
-				luaWebService->asyncRequest(url, LUA_WEB_SERVICE_STANDARD_PRIORITY, resumeFunction, errorFunction);
+				luaWebService->asyncRequest(url, 50.0f, resumeFunction, errorFunction);
 			}
 			catch(RBX::base_exception&)
 			{
@@ -263,10 +305,46 @@ void MarketplaceService::signalPromptProductPurchaseFinished(int userId, int pro
 		}
 	}
 
+// STUB: STUDIO 0x008fd2d0
 	void MarketplaceService::getProductInfo(const int assetId, const MarketplaceService::InfoType infoType, boost::function<void(shared_ptr<const Reflection::ValueTable>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 	{
-	STUB(0x7d000036);
-}
+		if (!FFlag::InGamePurchases)
+		{
+			RBX::StandardOut::singleton()->printf(RBX::MESSAGE_WARNING, "MarketplaceService is temporarily disabled, sorry!");
+			resumeFunction(rbx::make_shared<Reflection::ValueTable>());
+			return;
+		}
+
+		if (productInfoUrl.empty())
+		{
+			errorFunction("MarketplaceService:GetProductInfo() productInfoUrl is empty");
+			return;
+		}
+
+		if (assetId <= 0)
+		{
+			errorFunction("MarketplaceService:GetProductInfo() argument is not a valid assetId (supplied assetId was less than 0)");
+			return;
+		}
+
+		dispatchRequest<std::string>(RBX::format(productInfoUrl.c_str(), assetId),
+			boost::bind(&MarketplaceService::onReceivedRawProductInfo, this, _1, resumeFunction, errorFunction),
+			errorFunction);
+	}
+
+	// FUNCTION: STUDIO 0x008fd110
+	void MarketplaceService::onReceivedRawProductInfo(std::string response, boost::function<void(shared_ptr<const Reflection::ValueTable>)> resumeFunction, boost::function<void(std::string)> errorFunction)
+	{
+		shared_ptr<Reflection::ValueTable> table(rbx::make_shared<Reflection::ValueTable>());
+
+		std::stringstream stream;
+		stream << response;
+
+		if (WebParser::parseWebJSONResponse(stream, table))
+			resumeFunction(table);
+		else
+			errorFunction("MarketplaceService::getProductInfo() an error occured while parsing web response");
+	}
 
 	//- void MarketplaceService::onReceivedRawProductInfoSuccess(std::string url, std::string response, boost::weak_ptr<RBX::DataModel> weakDM, boost::function<void(shared_ptr<const Reflection::ValueTable>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 //- {

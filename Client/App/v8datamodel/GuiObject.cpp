@@ -726,36 +726,132 @@ namespace RBX {
 #include "Network/Players.h"
 #include "Gui/Adorn.h"
 #include "Gui/Guidraw.h"
+#include <complex>
 #include "V8DataModel/TweenService.h"
+#include "V8DataModel/DataModel.h"
 #include "V8DataModel/PlayerGui.h"
 #include "V8DataModel/Workspace.h"
 #include "V8DataModel/UserInputService.h"
 #include "v8datamodel/GuiService.h"
 #include "v8datamodel/ImageLabel.h"
 #include "V8DataModel/ScriptContext.h"
+#include "script/ThreadRef.h"
+#include "Util/standardout.h"
 #include "decomp.h"
 namespace RBX {
+namespace {
+static void fireTweenCallback(boost::function<void(GuiObject::TweenStatus)> callback, GuiObject::TweenStatus status)
+{
+	callback(status);
+}
+}
+
+// FUNCTION: STUDIO 0x008dc900
+GuiObject::Tween::Tween(const UDim2& start, const UDim2& end, float totalTime, TweenEasingDirection style, TweenEasingStyle variance, float delayTime)
+	: start(start), end(end), elapsedTime(0.0f), totalTime(totalTime), style(style), variance(variance), delayTime(delayTime)
+{
+}
+
 // STUB: PLAYER 0x007c7c10
 // STUB: STUDIO 0x008e46f0
 void GuiObject::UpdateTween(Tween& tween, GuiObject* obj, boost::function<void(GuiObject*, UDim2)> updateFunc, float timeStep)
 {
-	STUB(0x7d00018c);
+	if (tween.delayTime > 0.0f)
+	{
+		tween.delayTime -= timeStep;
+		if (tween.delayTime > 0.0f)
+			return;
+
+		updateFunc(obj, tween.start);
+		tween.elapsedTime += std::abs(std::complex<float>(tween.delayTime));
+	}
+	else
+	{
+		tween.elapsedTime += timeStep;
+	}
+
+	if (tween.elapsedTime >= tween.totalTime)
+	{
+		updateFunc(obj, tween.end);
+		if (!tween.callback.empty())
+		{
+			if (DataModel* dataModel = DataModel::get(obj))
+				dataModel->submitTask(boost::bind(&fireTweenCallback, tween.callback, TWEEN_COMPLETED), DataModelJob::Write);
+			tween.callback.clear();
+		}
+	}
+	else
+	{
+		updateFunc(obj, TweenInterpolate(tween.style, tween.variance, tween.elapsedTime, tween.totalTime, tween.start, tween.end));
+	}
 }
 //- bool GuiObject::tweenPosition(UDim2 endPosition, TweenEasingDirection style, TweenEasingStyle variance,float time,  bool overwrite, Lua::WeakFunctionRef callback) - { - STUB(0x7d00018b); - } - bool GuiObject::tweenSize(UDim2 endSize, TweenEasingDirection style, TweenEasingStyle variance, float time, bool overwrite, Lua::WeakFunctionRef callback) - { - STUB(0x7d00018a); - } - bool GuiObject::tweenSizeAndPosition(UDim2 endSize, UDim2 endPosition, TweenEasingDirection style, TweenEasingStyle variance, float time, bool overwrite, Lua::WeakFunctionRef callback) - { - STUB(0x7d000189); - }
+// STUB: PLAYER 0x007c81e0
+// STUB: STUDIO 0x008e4c40
 bool GuiObject::tweenPositionDelay(UDim2 startPosition, UDim2 endPosition, float time, TweenEasingDirection style, TweenEasingStyle variance, float delayTime, bool overwrite, boost::function<void(TweenStatus)> callback)
 {
-	STUB(0x7d000188);
-	return bool();
+	TweenService* tweenService = ServiceProvider::create<TweenService>(this);
+	if (!tweenService)
+		throw std::runtime_error("Can only tween objects in the workspace");
+
+	if (!tweens)
+	{
+		tweens.reset(new Tweens());
+		tweenService->addTweeningObject(shared_from(this));
+	}
+
+	if (tweens->positionTween)
+	{
+		if (!overwrite)
+			return false;
+
+		if (!tweens->positionTween->callback.empty())
+		{
+			if (DataModel* dataModel = DataModel::get(this))
+				dataModel->submitTask(boost::bind(&fireTweenCallback, tweens->positionTween->callback, TWEEN_CANCELED), DataModelJob::Write);
+		}
+		tweens->positionTween.reset();
+	}
+
+	RBXASSERT(!tweens->positionTween);
+	tweens->positionTween.reset(new Tween(startPosition, endPosition, time, style, variance, delayTime));
+	tweens->positionTween->callback = callback;
+	return true;
 }
 // STUB: PLAYER 0x007c8420
 // STUB: STUDIO 0x008e4f00
 bool GuiObject::tweenSizeDelay(UDim2 startSize, UDim2 endSize, float time, TweenEasingDirection style, TweenEasingStyle variance, float delayTime, bool overwrite, boost::function<void(TweenStatus)> callback)
 {
-	STUB(0x7d000187);
-	return bool();
+	TweenService* tweenService = ServiceProvider::create<TweenService>(this);
+	if (!tweenService)
+		throw std::runtime_error("Can only tween objects in the workspace");
+
+	if (!tweens)
+	{
+		tweens.reset(new Tweens());
+		tweenService->addTweeningObject(shared_from(this));
+	}
+
+	if (tweens->sizeTween)
+	{
+		if (!overwrite)
+			return false;
+
+		if (!tweens->sizeTween->callback.empty())
+		{
+			if (DataModel* dataModel = DataModel::get(this))
+				dataModel->submitTask(boost::bind(&fireTweenCallback, tweens->sizeTween->callback, TWEEN_CANCELED), DataModelJob::Write);
+		}
+		tweens->sizeTween.reset();
+	}
+
+	RBXASSERT(!tweens->sizeTween);
+	tweens->sizeTween.reset(new Tween(startSize, endSize, time, style, variance, delayTime));
+	tweens->sizeTween->callback = callback;
+	return true;
 }
-// STUB: PLAYER 0x007c86d0
-// STUB: STUDIO 0x008e51b0
+// FUNCTION: PLAYER 0x007c86d0
+// FUNCTION: STUDIO 0x008e51b0
 bool GuiObject::tweenStep(const double& timeStep)
 {
 	if(!tweens)
@@ -774,6 +870,56 @@ bool GuiObject::tweenStep(const double& timeStep)
 		tweens.reset();
 	return !tweens;
 }
+// Lua tween API (2013 TweenSize, TweenPosition, TweenSizeAndPosition).
+namespace {
+// STUB: STUDIO 0x008e4910
+static void callTweenLuaCallback(boost::shared_ptr<GuiObject> self, Lua::WeakFunctionRef callback, bool deferred, GuiObject::TweenStatus status)
+{
+	if (callback.empty())
+		return;
+
+	try
+	{
+		shared_ptr<Reflection::Tuple> args(new Reflection::Tuple());
+		args->values.push_back(status);
+		Lua::callCallback(callback, args, boost::intrusive_ptr<Lua::WeakThreadRef>());
+	}
+	catch (std::exception& e)
+	{
+		StandardOut::singleton()->printf(MESSAGE_ERROR, "%s", e.what());
+	}
+}
+}
+
+// STUB: STUDIO 0x008e7580
+bool GuiObject::tweenSize(UDim2 endSize, TweenEasingDirection style, TweenEasingStyle variance, float time, bool overwrite, Lua::WeakFunctionRef callback)
+{
+	return tweenSizeDelay(getSize(), endSize, time, style, variance, 0.0f, overwrite,
+		boost::bind(&callTweenLuaCallback, shared_from(this), callback, false, _1));
+}
+
+// STUB: STUDIO 0x008e7b20
+bool GuiObject::tweenPosition(UDim2 endPosition, TweenEasingDirection style, TweenEasingStyle variance, float time, bool overwrite, Lua::WeakFunctionRef callback)
+{
+	return tweenPositionDelay(getPosition(), endPosition, time, style, variance, 0.0f, overwrite,
+		boost::bind(&callTweenLuaCallback, shared_from(this), callback, false, _1));
+}
+
+// STUB: STUDIO 0x008e7c50
+bool GuiObject::tweenSizeAndPosition(UDim2 endSize, UDim2 endPosition, TweenEasingDirection style, TweenEasingStyle variance, float time, bool overwrite, Lua::WeakFunctionRef callback)
+{
+	if (!overwrite && tweens && !tweens->empty())
+		return false;
+
+	const bool sizeResult = tweenSize(endSize, style, variance, time, overwrite, callback);
+	const bool positionResult = tweenPosition(endPosition, style, variance, time, overwrite, callback);
+	return positionResult && sizeResult;
+}
+
+static Reflection::BoundFuncDesc<GuiObject, bool(UDim2, GuiObject::TweenEasingDirection, GuiObject::TweenEasingStyle, float, bool, Lua::WeakFunctionRef)> func_TweenSize(&GuiObject::tweenSize, "TweenSize", "endSize", "easingDirection", GuiObject::EASING_DIRECTION_OUT, "easingStyle", GuiObject::EASING_STYLE_QUAD, "time", 1.0f, "override", false, "callback", Lua::WeakFunctionRef(), Security::None);
+static Reflection::BoundFuncDesc<GuiObject, bool(UDim2, GuiObject::TweenEasingDirection, GuiObject::TweenEasingStyle, float, bool, Lua::WeakFunctionRef)> func_TweenPosition(&GuiObject::tweenPosition, "TweenPosition", "endPosition", "easingDirection", GuiObject::EASING_DIRECTION_OUT, "easingStyle", GuiObject::EASING_STYLE_QUAD, "time", 1.0f, "override", false, "callback", Lua::WeakFunctionRef(), Security::None);
+static Reflection::BoundFuncDesc<GuiObject, bool(UDim2, UDim2, GuiObject::TweenEasingDirection, GuiObject::TweenEasingStyle, float, bool, Lua::WeakFunctionRef)> func_TweenSizeAndPosition(&GuiObject::tweenSizeAndPosition, "TweenSizeAndPosition", "endSize", "endPosition", "easingDirection", GuiObject::EASING_DIRECTION_OUT, "easingStyle", GuiObject::EASING_STYLE_QUAD, "time", 1.0f, "override", false, "callback", Lua::WeakFunctionRef(), Security::None);
+
 // STUB: PLAYER 0x007bd9f0
 // STUB: STUDIO 0x008da340
 UDim2 GuiObject::TweenInterpolate(TweenEasingDirection style, TweenEasingStyle variance, 

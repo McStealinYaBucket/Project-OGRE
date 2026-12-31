@@ -189,7 +189,7 @@ void TestService::fail(std::string arg1, boost::shared_ptr<RBX::Instance> arg2, 
 	done();
 }
 
-// STUB: PLAYER 0x00812470
+// FUNCTION: PLAYER 0x00812470
 // FUNCTION: STUDIO 0x009077e0
 void TestService::onRemoteConditionalResult(bool condition, std::string description, shared_ptr<Instance> source, int line)
 {

@@ -17,6 +17,7 @@
 
 #include <boost/lexical_cast.hpp>
 #include "reflection/enumconverter.h"
+#include "rbx/make_shared.h"
 #include "decomp.h"
 #include "decomp.h"
 
@@ -120,12 +121,30 @@ EnumDesc<AssetService::AccessType>::EnumDesc()
 		}
 	}
 
-	// STUB: PLAYER 0x0084c290
-	// STUB: STUDIO 0x009862e0
+	// FUNCTION: PLAYER 0x0084c290
+	// FUNCTION: STUDIO 0x009862e0
 	void AssetService::processServiceResults(std::string *result, const std::exception* httpException, boost::function<void(shared_ptr<const Reflection::ValueTable>)> resumeFunction, boost::function<void(std::string)> errorFunction)
 	{
-	STUB(0x7d00000d);
-}
+		if (!httpException)
+		{
+			if (!result || result->empty())
+				errorFunction("Invalid response received");
+
+			shared_ptr<Reflection::ValueTable> table(rbx::make_shared<Reflection::ValueTable>());
+
+			std::stringstream stream;
+			stream << *result;
+
+			if (WebParser::parseWebJSONResponse(stream, table))
+				resumeFunction(table);
+			else
+				errorFunction("AssetService error occurred");
+		}
+		else
+		{
+			errorFunction(RBX::format("Http exception occurred %s", httpException->what()));
+		}
+	}
 
 	namespace {
 		static void sendCreatePlaceStats()

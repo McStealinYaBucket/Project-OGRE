@@ -38,7 +38,7 @@ namespace RBX
 			}
 		}
 	}
-	// STUB: PLAYER 0x00961100
+	// FUNCTION: PLAYER 0x00961100
 	// STUB: STUDIO 0x00a254d0
 	void BuoyancyContact::deleteConnectors() {
 		removeAllConnectorsFromKernel();
@@ -76,7 +76,7 @@ namespace RBX
 		fullSurfaceArea(0.0f) {
 		updateBuoyancyFloatingForce();
 	}
-	// FUNCTION: PLAYER 0x00961240
+	// STUB: PLAYER 0x00961240
 	// STUB: STUDIO 0x00a25610
 	BuoyancyContact::~BuoyancyContact() {
 		deleteConnectors();
@@ -156,7 +156,7 @@ namespace RBX
 	// Override this to provide more accurate interpolation for a specific shape
 	//
 
-	// STUB: PLAYER 0x009612e0
+	// FUNCTION: PLAYER 0x009612e0
 	// FUNCTION: STUDIO 0x00a256b0
 	void BuoyancyContact::updateSubmergeRatio()
 	{
@@ -214,7 +214,7 @@ namespace RBX
 	}
 
 
-	// STUB: PLAYER 0x00961830
+	// FUNCTION: PLAYER 0x00961830
 	// FUNCTION: STUDIO 0x00a25c00
 	bool BuoyancyContact::stepContact()
 	{
@@ -377,7 +377,7 @@ namespace RBX
 	}
 	//////////////////////////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////////////////////////////////////////////////////////////////
-	// STUB: PLAYER 0x0095fce0
+	// FUNCTION: PLAYER 0x0095fce0
 	// FUNCTION: STUDIO 0x00a24090
 	void BuoyancyBallContact::initializeCrossSections()
 	{
@@ -386,14 +386,14 @@ namespace RBX
 		crossSectionArea = Math::pif() * radius * radius;
 		fullSurfaceArea = 4.0f * crossSectionArea;
 	}
-	// STUB: PLAYER 0x0095fd20
+	// FUNCTION: PLAYER 0x0095fd20
 	// FUNCTION: STUDIO 0x00a240d0
 	void BuoyancyBallContact::getSurfaceAreaInDirection(const Vector3& relativeVelocity, float& crossArea, float& tangentArea)
 	{
 		crossArea = crossSectionArea;
 		tangentArea = 2.0f * crossSectionArea;
 	}
-	// STUB: PLAYER 0x00960d00
+	// FUNCTION: PLAYER 0x00960d00
 	// FUNCTION: STUDIO 0x00a25070
 	Vector3 BuoyancyBallContact::getCrossSections(int, const Vector3&)
 	{
@@ -412,7 +412,7 @@ namespace RBX
 				return true;
 		return false;
 	}
-	// STUB: PLAYER 0x009618a0
+	// FUNCTION: PLAYER 0x009618a0
 	// STUB: STUDIO 0x00a25c70
 	void BuoyancyBallContact::createConnectors()
 	{
@@ -497,7 +497,7 @@ namespace RBX
 	}
 	//////////////////////////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////////////////////////////////////////////////////////////////
-	// STUB: PLAYER 0x009600e0
+	// FUNCTION: PLAYER 0x009600e0
 	// FUNCTION: STUDIO 0x00a24480
 	void BuoyancyBoxContact::initializeCrossSections()
 	{
@@ -514,7 +514,7 @@ namespace RBX
 		tangentSurfaceAreas.z = 2.0f * ( crossSectionSurfaceAreas.x + crossSectionSurfaceAreas.y );
 		fullSurfaceArea = crossSectionSurfaceAreas.sum() * 2.0f;
 	}
-	// STUB: PLAYER 0x00960d40
+	// FUNCTION: PLAYER 0x00960d40
 	// FUNCTION: STUDIO 0x00a250b0
 	Vector3 BuoyancyBoxContact::getCrossSections(int i, const Vector3& velocity)
 	{
@@ -543,7 +543,7 @@ namespace RBX
 		tangentArea = tangentSurfaceAreas.dot(componentWeights);
 	}
 
-	// STUB: PLAYER 0x00961f00
+	// FUNCTION: PLAYER 0x00961f00
 	// STUB: STUDIO 0x00a26360
 	void BuoyancyBoxContact::createConnectors()
 	{
@@ -579,7 +579,7 @@ namespace RBX
 	///////////////////////////////////////////////////////////////////////////////////////
 	///////////////////////////////////////////////////////////////////////////////////////
 
-	// STUB: PLAYER 0x009602c0
+	// FUNCTION: PLAYER 0x009602c0
 	// FUNCTION: STUDIO 0x00a24660
 	void BuoyancyCylinderContact::initializeCrossSections()
 	{
@@ -634,7 +634,7 @@ namespace RBX
 	///////////////////////////////////////////////////////////////////////////////////////
 	///////////////////////////////////////////////////////////////////////////////////////
 
-	// STUB: PLAYER 0x00960390
+	// FUNCTION: PLAYER 0x00960390
 	// FUNCTION: STUDIO 0x00a24730
 	void BuoyancyWedgeContact::initializeCrossSections()
 	{
@@ -668,7 +668,7 @@ namespace RBX
 	///////////////////////////////////////////////////////////////////////////////////////
 	///////////////////////////////////////////////////////////////////////////////////////
 
-	// STUB: PLAYER 0x00960450
+	// FUNCTION: PLAYER 0x00960450
 	// FUNCTION: STUDIO 0x00a247f0
 	void BuoyancyCornerWedgeContact::initializeCrossSections()
 	{

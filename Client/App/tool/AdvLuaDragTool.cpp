@@ -9,7 +9,7 @@ LOGGROUP(DragProfile)
 DYNAMIC_FASTFLAG(RestoreTransparencyOnToolChange)
 namespace RBX {
 const char* const sAdvLuaDragTool = "Drag";
-// STUB: PLAYER 0x009a9f00
+// FUNCTION: PLAYER 0x009a9f00
 // FUNCTION: STUDIO 0x00a390c0
 AdvLuaDragTool::AdvLuaDragTool(	PartInstance* mousePart,
 							const Vector3& hitPointWorld,
@@ -30,7 +30,7 @@ AdvLuaDragTool::~AdvLuaDragTool()
 {
 	RBX::GameBasicSettings::singleton().setCanMousePan(true);
 }
-// STUB: PLAYER 0x009aa230
+// FUNCTION: PLAYER 0x009aa230
 // FUNCTION: STUDIO 0x00a393f0
 shared_ptr<MouseCommand> AdvLuaDragTool::onMouseDown(const UIEvent& uiEvent)
 {
@@ -50,7 +50,7 @@ shared_ptr<MouseCommand> AdvLuaDragTool::onMouseDown(const UIEvent& uiEvent)
 
 
 
-// STUB: PLAYER 0x009a9da0
+// FUNCTION: PLAYER 0x009a9da0
 // FUNCTION: STUDIO 0x00a38f60
 void AdvLuaDragTool::onMouseMove(const UIEvent& uiEvent)
 {
@@ -60,14 +60,14 @@ void AdvLuaDragTool::onMouseMove(const UIEvent& uiEvent)
 	advLuaDragger->mouseMove(MouseCommand::getUnitMouseRay(uiEvent, workspace));
 }
 
-// STUB: PLAYER 0x009a9e50
+// FUNCTION: PLAYER 0x009a9e50
 // FUNCTION: STUDIO 0x00a39010
 void AdvLuaDragTool::onMouseIdle(const UIEvent& uiEvent) {
 	RBXASSERT(this->captured());
 	advLuaDragger->mouseMove(MouseCommand::getUnitMouseRay(uiEvent, workspace));
 }
 
-// STUB: PLAYER 0x009aa4d0
+// FUNCTION: PLAYER 0x009aa4d0
 // STUB: STUDIO 0x00a39690
 shared_ptr<MouseCommand> AdvLuaDragTool::onMouseUp(const UIEvent& uiEvent) {
 	RBXASSERT(this->captured());

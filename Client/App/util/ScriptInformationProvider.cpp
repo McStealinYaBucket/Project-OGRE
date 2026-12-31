@@ -40,8 +40,8 @@ namespace RBX {
 } // namespace RBX
 
 namespace RBX {
-// STUB: PLAYER 0x007e1c80
-// STUB: STUDIO 0x008a71b0
+// FUNCTION: PLAYER 0x007e1c80
+// FUNCTION: STUDIO 0x008a71b0
 ScriptInformationProvider::ScriptInformationProvider()
 	: hashUrls(1000)
 {
@@ -103,7 +103,7 @@ ScriptInformationProvider::CachedScriptInfo::CachedScriptInfo(boost::shared_ptr<
 	}
 }
 
-// STUB: PLAYER 0x007de540
+// FUNCTION: PLAYER 0x007de540
 // FUNCTION: STUDIO 0x008a3b30
 static std::string scriptStateUrl_unk0x008a3b30(const std::string& assetUrl, const std::string& hash, bool accurate)
 {
@@ -111,7 +111,7 @@ static std::string scriptStateUrl_unk0x008a3b30(const std::string& assetUrl, con
 		assetUrl.c_str(), hash.c_str(), accurate ? "true" : "false");
 }
 
-// STUB: PLAYER 0x007e0e50
+// FUNCTION: PLAYER 0x007e0e50
 // FUNCTION: STUDIO 0x008a6380
 void ScriptInformationProvider::gotScriptInfo(boost::weak_ptr<ScriptInformationProvider> weakSelf,
 	AsyncHttpQueue::RequestResult result, std::string url, ScriptInfoCallback onFinish)

@@ -6,7 +6,7 @@
 #include "V8World/WedgeMesh.h"
 #include "Util/Math.h"
 namespace RBX {
-// STUB: PLAYER 0x00900e90
+// FUNCTION: PLAYER 0x00900e90
 // FUNCTION: STUDIO 0x00a14df0
 void WedgePoly::buildMesh()
 {

@@ -667,7 +667,7 @@ namespace RBX {
 	// FUNCTION: STUDIO 0x00887ca0
 	void AppendFallen(Primitive* p, G3D::Array<Primitive*>* fallen) { fallen->append(p); }
 
-	// FUNCTION: PLAYER 0x00747ca0
+	// STUB: PLAYER 0x00747ca0
 	// STUB: STUDIO 0x008885f0
 	void World::computeFallen(G3D::Array<Primitive*>& fallen) const
 	{

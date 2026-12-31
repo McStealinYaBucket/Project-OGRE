@@ -57,7 +57,7 @@ namespace RBX {
 	}
 
 	// mac: 0x1827A2 (batch740:443-475)
-	// STUB: PLAYER 0x0066e450
+	// FUNCTION: PLAYER 0x0066e450
 	// FUNCTION: STUDIO 0x0077f1b0
 	RuntimeScriptService* BaseScript::computeNewWorkspace()
 	{
@@ -133,7 +133,7 @@ namespace RBX {
 	}
 
 	// mac: 0x18287E (batch740:478-504 / batch768:109-137)
-	// STUB: PLAYER 0x0066d480
+	// FUNCTION: PLAYER 0x0066d480
 	// FUNCTION: STUDIO 0x0077e230
 	void BaseScript::preloadCode()
 	{
@@ -156,8 +156,8 @@ namespace RBX {
 	//    binary's 182C84/182C93 tails were only partly decoded -- any
 	//    badLinkedScript=true side effect there remains unported (writer site
 	//    undecoded; setScriptId resets the flag).
-	// STUB: PLAYER 0x0066ea50
-	// STUB: STUDIO 0x0077f7b0
+	// FUNCTION: PLAYER 0x0066ea50
+	// FUNCTION: STUDIO 0x0077f7b0
 	BaseScript::Code BaseScript::requestCode(ScriptInformationProvider* sip)
 	{
 		if (!badLinkedScript)

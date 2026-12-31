@@ -8,7 +8,7 @@
 #include "V8World/PyramidMesh.h"
 #include "Util/Math.h"
 namespace RBX {
-// STUB: PLAYER 0x009001d0
+// FUNCTION: PLAYER 0x009001d0
 // FUNCTION: STUDIO 0x00a14090
 void PyramidPoly::buildMesh()
 {
@@ -19,7 +19,7 @@ void PyramidPoly::buildMesh()
 	pyramidMesh =	PyramidMeshPool::getToken(key);
 	mesh = 	pyramidMesh->getValue()->getMesh();
 }
-// STUB: PLAYER 0x008fe6c0
+// FUNCTION: PLAYER 0x008fe6c0
 // FUNCTION: STUDIO 0x00a12f40
 void PyramidPoly::setGeometryParameter(const std::string& parameter, int value)
 {
@@ -33,7 +33,7 @@ void PyramidPoly::setGeometryParameter(const std::string& parameter, int value)
 		RBXASSERT(0);
 	}
 }
-// STUB: PLAYER 0x008fe610
+// FUNCTION: PLAYER 0x008fe610
 // FUNCTION: STUDIO 0x00a12e90
 int PyramidPoly::getGeometryParameter(const std::string& parameter) const {
 	if (parameter == "NumSides") {
@@ -135,7 +135,7 @@ CoordinateFrame PyramidPoly::getSurfaceCoordInBody( const size_t surfaceId ) con
 	aCS.translation += originAdjustX * xF + originAdjustY * yF;
 	return aCS;
 }
-// STUB: PLAYER 0x008fec90
+// FUNCTION: PLAYER 0x008fec90
 // FUNCTION: STUDIO 0x00a134b0
 size_t PyramidPoly::getFaceFromLegacyNormalId( const NormalId nId ) const
 {

@@ -56,7 +56,7 @@ namespace RBX {
 		a->setAssemblyState(Sim::ANCHORED);
 	}
 
-	// FUNCTION: PLAYER 0x0099ae40
+	// STUB: PLAYER 0x0099ae40
 	// STUB: STUDIO 0x00a5a9e0
 	void HumanoidStage::onAssemblyAdded(Assembly* a)
 	{
@@ -72,7 +72,7 @@ namespace RBX {
 		}
 	}
 
-	// FUNCTION: PLAYER 0x0099b010
+	// STUB: PLAYER 0x0099b010
 	// STUB: STUDIO 0x00a5abb0
 	void HumanoidStage::onAssemblyRemoving(Assembly* a)
 	{

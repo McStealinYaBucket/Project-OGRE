@@ -41,7 +41,6 @@ DYNAMIC_FASTINTVARIABLE(LuaExceptionThrottlingPercentage, 0)
 
 FASTFLAGVARIABLE(US19829, true)
 FASTFLAGVARIABLE(StopProcessingPacketsIfDataModelIsShuttingDown, false)
-DYNAMIC_FASTFLAGVARIABLE(CrashIfDetectParentDesyncBug, false)
 DYNAMIC_FASTFLAGVARIABLE(PartsStreamingEnabled, false)
 FASTFLAGVARIABLE(DelayAddTopReplicationInstance, false)
 DYNAMIC_FASTFLAGVARIABLE(PhysicsSenderUseTrySerializeId, true)

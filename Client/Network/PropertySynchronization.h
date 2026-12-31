@@ -93,7 +93,7 @@ protected:
 	Map map;                                         // 0x08
 	rbx::timestamped_safe_queue<PropertyKey> expirationQueue;
 
-	// STUB: PLAYER 0x005becb0
+	// FUNCTION: PLAYER 0x005becb0
 	Base(RBX::Time::Interval expirationTime) : expirationTime(expirationTime) {}
 
 public:
@@ -217,6 +217,62 @@ public:
 			// be sent to the slave
 			typedef enum { SendVersionReset, DontSendVersionReset } PropertySendResult;
 	// --- end of 2016 members ---
+};
+
+// The client's side: a property it sends is acknowledged once per version the server sent.
+class SlaveItem : public detail::Item
+{
+public:
+	bool isAckSent;
+	SlaveItem() : isAckSent(false) {}
+};
+
+// SIZE 0x50
+class Slave : protected detail::Base<SlaveItem>
+{
+	typedef detail::Base<SlaveItem> Super;
+public:
+	unsigned int acknowledgementCount;               // 0x48
+	typedef enum { SendAcknowledgement, DontSendAcknowledgement } PropertySendResult;
+
+	Slave() : Super(RBX::Time::Interval(2)), acknowledgementCount(0) {}
+
+	void expireItems() { Super::expireItems(); }
+	size_t itemCount() const { return Super::itemCount(); }
+
+	// STUB: PLAYER 0x005bf590
+	// STUB: STUDIO 0x00650d60
+	PropertySendResult onPropertySend(Reflection::ConstProperty prop, int& version)
+	{
+		Map::iterator iter = map.find(detail::PropertyKey(prop));
+		if (iter == map.end() || iter->second.isAckSent)
+			return DontSendAcknowledgement;
+		iter->second.isAckSent = true;
+		version = iter->second.version;
+		++acknowledgementCount;
+		return SendAcknowledgement;
+	}
+
+	// STUB: PLAYER 0x005bf3e0
+	// STUB: STUDIO 0x00650bb0
+	void onReceivedPropertyChanged(Reflection::ConstProperty prop, bool versionReset)
+	{
+		std::pair<Map::iterator, bool> pair = map.insert(Map::value_type(detail::PropertyKey(prop), SlaveItem()));
+		SlaveItem& item(pair.first->second);
+		if (pair.second)
+		{
+			RBXASSERT(versionReset);
+			item.expiration = RBX::Time::now<RBX::Time::Fast>() + expirationTime;
+			expirationQueue.push(detail::PropertyKey(prop));
+		}
+		else
+			item.expiration = RBX::Time::now<RBX::Time::Fast>() + expirationTime;
+		item.isAckSent = false;
+		if (versionReset)
+			item.version = 0;
+		else
+			item.version++;
+	}
 };
 
 } // namespace PropSync

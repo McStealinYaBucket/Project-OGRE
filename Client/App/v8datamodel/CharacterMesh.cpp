@@ -77,7 +77,7 @@ void CharacterMesh::setBodyPart(RBX::CharacterMesh::BodyPart value)
 	}
 }
 
-// FUNCTION: PLAYER 0x0076cec0
+// STUB: PLAYER 0x0076cec0
 // STUB: STUDIO 0x008a2020
 void CharacterMesh::applyByMyself(Humanoid* humanoid)
 {

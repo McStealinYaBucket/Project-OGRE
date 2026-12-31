@@ -18,6 +18,7 @@
 #include "V8DataModel/JointInstance.h"
 #include "V8DataModel/MegaCluster.h"
 #include "decomp.h"
+#include "AppDraw/DrawAdorn.h"
 namespace RBX {
 ManualJointHelper::~ManualJointHelper()
 {
@@ -364,7 +365,20 @@ void StudAutoJointSurfacePair::dynamicDraw(Adorn* adorn)
 // STUB: STUDIO 0x00936070
 void GlueAutoJointSurfacePair::dynamicDraw(Adorn* adorn)
 {
-	STUB(0x7d000007);
+	if (p1 && p0 && p1->getConstGeometry() && p0->getConstGeometry() && s1 != static_cast<size_t>(-1) && s0 != static_cast<size_t>(-1))
+	{
+		std::vector<Vector3> polygonInP0;
+		for (int i = 0; i < p1->getConstGeometry()->getNumVertsInSurface(s1); ++i)
+		{
+			const Vector3 vertex = p1->getConstGeometry()->getSurfaceVertInBody(s1, i);
+			const Vector3 inWorld = p1->getCoordinateFrame().pointToWorldSpace(vertex);
+			polygonInP0.push_back(p0->getCoordinateFrame().pointToObjectSpace(inWorld));
+		}
+
+		std::vector<Vector3> intersection = p0->getConstGeometry()->polygonIntersectionWithFace(polygonInP0, s0);
+		const Color3 color = Color3::blue();
+		DrawAdorn::polygonRelativeToCoord(adorn, p0->getCoordinateFrame(), intersection, Color4(color, 1.0f), 0.1f);
+	}
 }
 
 void WeldAutoJointSurfacePair::dynamicDraw(Adorn* adorn)
@@ -381,14 +395,40 @@ void HingeAutoJointSurfacePair::dynamicDraw(Adorn* adorn)
 // STUB: STUDIO 0x00936340
 void DisallowedJointSurfacePair::dynamicDraw(Adorn* adorn)
 {
-	STUB(0x7d000004);
+	if (p1 && p0 && p1->getConstGeometry() && p0->getConstGeometry() && s1 != static_cast<size_t>(-1) && s0 != static_cast<size_t>(-1))
+	{
+		std::vector<Vector3> polygonInP0;
+		for (int i = 0; i < p1->getConstGeometry()->getNumVertsInSurface(s1); ++i)
+		{
+			const Vector3 vertex = p1->getConstGeometry()->getSurfaceVertInBody(s1, i);
+			const Vector3 inWorld = p1->getCoordinateFrame().pointToWorldSpace(vertex);
+			polygonInP0.push_back(p0->getCoordinateFrame().pointToObjectSpace(inWorld));
+		}
+
+		std::vector<Vector3> intersection = p0->getConstGeometry()->polygonIntersectionWithFace(polygonInP0, s0);
+		const Color3 color = Color3::red();
+		DrawAdorn::polygonRelativeToCoord(adorn, p0->getCoordinateFrame(), intersection, Color4(color, 1.0f), 0.1f);
+	}
 }
 
 // STUB: PLAYER 0x008d8980
 // STUB: STUDIO 0x00936610
 void ManualJointSurfacePair::dynamicDraw(Adorn* adorn)
 {
-	STUB(0x7d000003);
+	if (p1 && p0 && p1->getConstGeometry() && p0->getConstGeometry() && s1 != static_cast<size_t>(-1) && s0 != static_cast<size_t>(-1))
+	{
+		std::vector<Vector3> polygonInP0;
+		for (int i = 0; i < p1->getConstGeometry()->getNumVertsInSurface(s1); ++i)
+		{
+			const Vector3 vertex = p1->getConstGeometry()->getSurfaceVertInBody(s1, i);
+			const Vector3 inWorld = p1->getCoordinateFrame().pointToWorldSpace(vertex);
+			polygonInP0.push_back(p0->getCoordinateFrame().pointToObjectSpace(inWorld));
+		}
+
+		std::vector<Vector3> intersection = p0->getConstGeometry()->polygonIntersectionWithFace(polygonInP0, s0);
+		const Color3 color = AdvArrowTool::advManualJointType == DRAG::STRONG_MANUAL_JOINT ? Color3::brown() : Color3::white();
+		DrawAdorn::polygonRelativeToCoord(adorn, p0->getCoordinateFrame(), intersection, Color4(color, 1.0f), 0.1f);
+	}
 }
 
 // STUB: PLAYER 0x008d7850
@@ -451,14 +491,28 @@ void ManualJointSurfacePair::createJoint(void)
 // STUB: STUDIO 0x00935990
 void TerrainManualJointSurfacePair::dynamicDraw(Adorn* adorn)
 {
-	STUB(0x7d000002);
+	if (p1 && p0 && p1->getConstGeometry() && p0->getConstGeometry())
+	{
+		size_t otherFaceId;
+		const MegaClusterPoly* cluster = static_cast<const MegaClusterPoly*>(p0->getConstGeometry());
+		std::vector<Vector3> intersection = cluster->findCellIntersectionWithGeom(cellIndex, p0->getCoordinateFrame(), *p1->getConstGeometry(), p1->getCoordinateFrame(), otherFaceId);
+		const Color3 color = AdvArrowTool::advManualJointType == DRAG::STRONG_MANUAL_JOINT ? Color3::brown() : Color3::white();
+		DrawAdorn::polygonRelativeToCoord(adorn, p0->getCoordinateFrame(), intersection, Color4(color, 1.0f), 0.1f);
+	}
 }
 
 // STUB: PLAYER 0x008d7e10
 // STUB: STUDIO 0x00935aa0
 void DisallowedTerrainJointSurfacePair::dynamicDraw(Adorn* adorn)
 {
-	STUB(0x7d000001);
+	if (p1 && p0 && p1->getConstGeometry() && p0->getConstGeometry())
+	{
+		size_t otherFaceId;
+		const MegaClusterPoly* cluster = static_cast<const MegaClusterPoly*>(p0->getConstGeometry());
+		std::vector<Vector3> intersection = cluster->findCellIntersectionWithGeom(cellIndex, p0->getCoordinateFrame(), *p1->getConstGeometry(), p1->getCoordinateFrame(), otherFaceId);
+		const Color3 color = Color3::red();
+		DrawAdorn::polygonRelativeToCoord(adorn, p0->getCoordinateFrame(), intersection, Color4(color, 1.0f), 0.1f);
+	}
 }
 
 // STUB: PLAYER 0x008d7f10

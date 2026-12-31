@@ -1,6 +1,9 @@
 /* App/v8datamodel/TextLabel.cpp -- October 2013. No 2013 assert names this file; the 2016 path. */
 
 #include "stdafx.h"
+#include "Network/Players.h"
+#include "GfxBase/Typesetter.h"
+#include "V8DataModel/TextService.h"
 #include "decomp.h"
 
 #include "V8DataModel/TextLabel.h"
@@ -263,23 +266,39 @@ namespace RBX {
 		setTextColor3(value.color3());
 	}
 
-	// TODO: body (measures text through TextService::getTypesetter, PLAYER 0x0073a7e0).
-	// STUB: PLAYER 0x006c0880
-	// STUB: STUDIO 0x00853800
+	// FUNCTION: PLAYER 0x006c0880
+	// FUNCTION: STUDIO 0x00853800
 	G3D::Vector2 TextLabel::getTextBounds() const
+{
+	if (Network::Players::frontendProcessing(this, false))
 	{
-		STUB(0x006c0880);
-		return G3D::Vector2::zero();
+		if (TextService* textService = ServiceProvider::find<TextService>(this))
+		{
+			if (boost::shared_ptr<Typesetter> typesetter = textService->getTypesetter(font))
+				return typesetter->measure(text, GuiObject::convertFontSize(fontSize), textWrap ? getRect2D().wh() : G3D::Vector2::zero(), 0);
+		}
 	}
+	return G3D::Vector2::zero();
+}
 
-	// TODO: body (as getTextBounds, then compares the measured width with getRect2D's).
-	// STUB: PLAYER 0x006c09c0
-	// STUB: STUDIO 0x00853940
+	// FUNCTION: PLAYER 0x006c09c0
+	// FUNCTION: STUDIO 0x00853940
 	bool TextLabel::getTextFits() const
+{
+	if (Network::Players::frontendProcessing(this, false))
 	{
-		STUB(0x006c09c0);
-		return false;
+		if (TextService* textService = ServiceProvider::find<TextService>(this))
+		{
+			if (boost::shared_ptr<Typesetter> typesetter = textService->getTypesetter(font))
+			{
+				bool fits = false;
+				const G3D::Vector2 size = typesetter->measure(text, GuiObject::convertFontSize(fontSize), textWrap ? getRect2D().wh() : G3D::Vector2::zero(), reinterpret_cast<int>(&fits));
+				return fits && getRect2D().width() > size.x;
+			}
+		}
 	}
+	return false;
+}
 
 	// FUNCTION: PLAYER 0x006c1c10
 	// FUNCTION: STUDIO 0x00854b20

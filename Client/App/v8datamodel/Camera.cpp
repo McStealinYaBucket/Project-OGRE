@@ -57,7 +57,7 @@ static Reflection::BoundFuncDesc<Camera, float()> func_getroll(&Camera::getRollS
 static Reflection::BoundFuncDesc<Camera, float()> func_getTiltSpeed(&Camera::getTiltSpeed, "GetTiltSpeed", Security::None);
 static Reflection::BoundFuncDesc<Camera, float()> func_getPanSpeed(&Camera::getPanSpeed, "GetPanSpeed", Security::None);
 static Reflection::BoundFuncDesc<Camera, void(RBX::Camera::CameraPanMode)> func_setCameraPanMode(&Camera::setCameraPanMode_reflected, "SetCameraPanMode", "mode", (RBX::Camera::CameraPanMode)0, Security::None);
-static Reflection::BoundFuncDesc<Camera, bool(float)> func_zoom(&Camera::zoom_2013, "Zoom", "distance", Security::RobloxScript);
+static Reflection::BoundFuncDesc<Camera, bool(float)> func_zoom(&Camera::zoom, "Zoom", "distance", Security::RobloxScript);
 static Reflection::BoundFuncDesc<Camera, void(int)> func_panUnits(&Camera::panUnits, "PanUnits", "units", Security::None);
 static Reflection::BoundFuncDesc<Camera, bool(int)> func_tiltUnits(&Camera::tiltUnits, "TiltUnits", "units", Security::None);
 static Reflection::BoundFuncDesc<Camera, void(G3D::CoordinateFrame, G3D::CoordinateFrame, float)> func_interpolateCamera(&Camera::beginCameraInterpolation, "Interpolate", "endPos", "endFocus", "duration", Security::None);
@@ -952,6 +952,8 @@ void Camera::setCameraCoordinateFrame(const CoordinateFrame& value)
 
 ////////////////////////////////////////////////////////////////////////
 
+// STUB: PLAYER 0x006bbab0
+// STUB: STUDIO 0x006ff580
 bool Camera::zoom(float in)		// in zoom percentage
 {
 	if(isEditMode())
@@ -1463,7 +1465,7 @@ namespace RBX {
 //- return RBX::Camera::CameraType();
 //- }
 
-// STUB: PLAYER 0x006b4820
+// FUNCTION: PLAYER 0x006b4820
 // FUNCTION: STUDIO 0x004d5810
 //- G3D::CoordinateFrame Camera::getCameraCoordinateFrame() const
 //- {
@@ -1477,7 +1479,7 @@ namespace RBX {
 //- return G3D::CoordinateFrame();
 //- }
 
-// STUB: PLAYER 0x006b3b20
+// FUNCTION: PLAYER 0x006b3b20
 // FUNCTION: STUDIO 0x006f7200
 //- float Camera::getFieldOfViewDegrees() const
 //- {
@@ -1485,7 +1487,7 @@ namespace RBX {
 //- return float();
 //- }
 
-// STUB: PLAYER 0x006b3b10
+// FUNCTION: PLAYER 0x006b3b10
 // FUNCTION: STUDIO 0x006f71f0
 //- float Camera::getTiltSpeed()
 //- {
@@ -1493,7 +1495,7 @@ namespace RBX {
 //- return float();
 //- }
 
-// STUB: PLAYER 0x006b3b00
+// FUNCTION: PLAYER 0x006b3b00
 // FUNCTION: STUDIO 0x006f71e0
 //- float Camera::getPanSpeed()
 //- {
@@ -1506,8 +1508,6 @@ void Camera::setCameraPanMode_reflected(RBX::Camera::CameraPanMode arg1)
 	STUB(0x7f000097);
 }
 
-// STUB: PLAYER 0x006bbab0
-// STUB: STUDIO 0x006ff580
 bool Camera::zoom_2013(float arg1)
 {
 	STUB(0x6ff580);

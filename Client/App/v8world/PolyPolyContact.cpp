@@ -484,7 +484,7 @@ void FaceFacePair::vertexInside(Primitive* pFace,
 	newConnectors.push_back(answer);
 }
 
-// STUB: PLAYER 0x00969d60
+// FUNCTION: PLAYER 0x00969d60
 // FUNCTION: STUDIO 0x00a2e3c0
 FaceEdgeConnector* FaceFacePair::newFaceEdgeConnector(size_t mainFaceEdgeId, const Vertex* v0, const Vertex* v1)
 {
@@ -517,7 +517,7 @@ EdgeEdgePair::EdgeEdgePair(Primitive* p0, Primitive* p1, const ContactParams& co
 	, bestEdge1(poly1()->getMesh()->getEdge(0))
 {}
 
-// FUNCTION: PLAYER 0x00968de0
+// STUB: PLAYER 0x00968de0
 // STUB: STUDIO 0x00a2d470
 PolyPair* EdgeEdgePair::allocateClone()
 {
@@ -525,7 +525,7 @@ PolyPair* EdgeEdgePair::allocateClone()
 }
 
 
-// FUNCTION: PLAYER 0x00969380
+// STUB: PLAYER 0x00969380
 // STUB: STUDIO 0x00a2d9e0
 float EdgeEdgePair::test()
 {

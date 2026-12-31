@@ -14,11 +14,15 @@
 #include "decomp.h"
 #include "decomp.h"
 #include "FastLog.h"
+#include "rbx/make_shared.h"
+#include "V8DataModel/StatsService.h"
+
+DYNAMIC_FASTFLAG(UserHttpAPIEnabled)
 
 // Descriptors read from the 2013 initializers
 namespace RBX {
-static Reflection::BoundFuncDesc<HttpService, Reflection::Variant(std::string)> func_JSONDecode(&HttpService::decodeJSON, "JSONDecode", "input", Security::None);
-static Reflection::BoundFuncDesc<HttpService, std::string(Reflection::Variant)> func_JSONEncode(&HttpService::encodeJSON, "JSONEncode", "input", Security::None);
+static Reflection::BoundFuncDesc<HttpService, shared_ptr<const Reflection::ValueTable>(std::string)> func_JSONDecode(&HttpService::decodeJSON, "JSONDecode", "input", Security::None);
+static Reflection::BoundFuncDesc<HttpService, std::string(shared_ptr<const Reflection::ValueTable>)> func_JSONEncode(&HttpService::encodeJSON, "JSONEncode", "input", Security::None);
 }
 DYNAMIC_FASTINTVARIABLE(UserHttpRequestsPerMinuteLimit, 500)
 DYNAMIC_FASTFLAGVARIABLE(UserHttpAPIEnabled, false)
@@ -30,8 +34,8 @@ DYNAMIC_FASTINTVARIABLE(UserHttpAccessUserId4, -1)
 
 // Reflection descriptors, from the 2013 initializers
 namespace RBX {
-//- static Reflection::BoundYieldFuncDesc<HttpService, std::string(std::string)> userHttpGetAsyncFunction(&HttpService::userHttpGetAsync, "GetAsync", "url", Security::None);
-//- static Reflection::BoundYieldFuncDesc<HttpService, std::string(std::string, std::string, RBX::HttpService::HttpContentType)> userHttpPostAsyncFunction(&HttpService::userHttpPostAsync, "PostAsync", "url", "data", "content_type", (RBX::HttpService::HttpContentType)0, Security::None);
+static Reflection::BoundYieldFuncDesc<HttpService, std::string(std::string)> userHttpGetAsyncFunction(&HttpService::userHttpGetAsync, "GetAsync", "url", Security::None);
+static Reflection::BoundYieldFuncDesc<HttpService, std::string(std::string, std::string, RBX::HttpService::HttpContentType)> userHttpPostAsyncFunction(&HttpService::userHttpPostAsync, "PostAsync", "url", "data", "content_type", (RBX::HttpService::HttpContentType)0, Security::None);
 static Reflection::BoundProp<bool> prop_httpEnabled("HttpEnabled", "Data", &HttpService::httpEnabled, Reflection::PropertyDescriptor::STANDARD, Security::LocalUser);
 }
 
@@ -49,8 +53,8 @@ namespace RBX {
 
 
 	namespace Reflection {
-		// STUB: PLAYER 0x00916eb0
-// STUB: STUDIO 0x007d4540
+		// FUNCTION: PLAYER 0x00916eb0
+// FUNCTION: STUDIO 0x007d4540
 template<>
 EnumDesc<HttpService::HttpContentType>::EnumDesc()
 	: EnumDescriptor("HttpContentType", typeid(HttpService::HttpContentType))
@@ -72,22 +76,72 @@ EnumDesc<HttpService::HttpContentType>::EnumDesc()
 		return Reflection::EnumDesc<HttpService::HttpContentType>::singleton().convertToValue(text.c_str(),value);
 	}
 
-	// STUB: PLAYER 0x00917bd0
-	// STUB: STUDIO 0x007d53f0
+	// FUNCTION: PLAYER 0x00917bd0
+	// FUNCTION: STUDIO 0x007d53f0
 	HttpService::HttpService()
 		: Service(true)
 		, httpEnabled(false)
 	{
 		setName("HttpService");
+		m_unk0x68 = RBX::Time::nowFast();
+		m_unk0x64 = 0;
+	}
+
+	// FUNCTION: STUDIO 0x007d3d50
+	bool HttpService::hasBetaAccess_unk0x007d3d50()
+	{
+		int creatorID = DataModel::get(this)->getCreatorID();
+		return creatorID == DFInt::UserHttpAccessUserId0 || creatorID == DFInt::UserHttpAccessUserId1
+			|| creatorID == DFInt::UserHttpAccessUserId2 || creatorID == DFInt::UserHttpAccessUserId3
+			|| creatorID == DFInt::UserHttpAccessUserId4;
+	}
+
+	// STUB: STUDIO 0x007d3d90
+	bool HttpService::underRequestLimit_unk0x007d3d90()
+	{
+		RBX::Time now = RBX::Time::nowFast();
+		if ((now - m_unk0x68).seconds() > 60.0)
+		{
+			m_unk0x64 = 0;
+			m_unk0x68 = now;
+		}
+		else
+		{
+			++m_unk0x64;
+		}
+		return m_unk0x64 <= DFInt::UserHttpRequestsPerMinuteLimit;
 	}
 
 	// STUB: PLAYER 0x00916d50
 	// STUB: STUDIO 0x007d4350
 	bool HttpService::checkEverything(std::string& url, boost::function<void(std::string)> errorFunction)
 	{
-	STUB(0x7d000019);
-	return bool();
-}
+		if (url.size() == 0)
+			errorFunction("Empty URL");
+		else if (httpEnabled && DFFlag::UserHttpAPIEnabled)
+		{
+			if (!hasBetaAccess_unk0x007d3d50())
+				errorFunction("Http requests require beta access");
+			else if (!Network::Players::serverIsPresent(this, false))
+				errorFunction("Http requests can only be executed by game server");
+			else if (!underRequestLimit_unk0x007d3d90())
+				errorFunction("Number of requests exceeded limit");
+			else
+				return true;
+		}
+		else
+			errorFunction("Http requests are not enabled");
+		return false;
+	}
+
+	// 2013 binds DataModel::HttpHelper (0x00756c40), which DataModel.h declares private; same body.
+	static void httpHelper_DataModel(std::string* response, std::exception* exception, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
+	{
+		if (response)
+			resumeFunction(*response);
+		else
+			errorFunction(exception->what());
+	}
 
 	void HttpService::addIdHeader(Http& request)
 	{
@@ -95,29 +149,77 @@ EnumDesc<HttpService::HttpContentType>::EnumDesc()
 		request.additionalHeaders["Roblox-Id"] = RBX::StringConverter<int>::convertToString(dm->getPlaceID());
 	}
 
-	void HttpService::userHttpPostAsync(std::string url, std::string data, HttpContentType contentType, bool compress, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
+	// STUB: PLAYER 0x00917cd0
+	// STUB: STUDIO 0x007d54a0
+	void HttpService::userHttpPostAsync(std::string url, std::string data, HttpContentType contentType, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
 	{
-	STUB(0x7d000018);
-}
+		if (!checkEverything(url, errorFunction))
+			return;
 
-	void HttpService::userHttpGetAsync(std::string url, bool nocache, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
-	{
-	STUB(0x7d000017);
-}
+		Http http(url);
+		switch (contentType)
+		{
+		case APPLICATION_JSON:
+			http.additionalHeaders["Content-type"] = "application/json";
+			break;
+		case APPLICATION_XML:
+			http.additionalHeaders["Content-type"] = "application/xml";
+			break;
+		case TEXT_PLAIN:
+			http.additionalHeaders["Content-type"] = "text/plain";
+			break;
+		case TEXT_XML:
+			http.additionalHeaders["Content-type"] = "text/xml";
+			break;
+		default:
+			errorFunction("Unsupported content type");
+			return;
+		}
 
-	// STUB: PLAYER 0x00918ab0
-	// STUB: STUDIO 0x007d6280
-	Reflection::Variant HttpService::decodeJSON(std::string input)
-	{
-	STUB(0x7d000016);
-	return Reflection::Variant();
-}
+		http.post(data, data.size() > 256, boost::bind(&httpHelper_DataModel, _1, _2, resumeFunction, errorFunction), true);
+	}
 
-	std::string HttpService::encodeJSON(Reflection::Variant obj)
+	// STUB: PLAYER 0x009181e0
+	// STUB: STUDIO 0x007d59b0
+	void HttpService::userHttpGetAsync(std::string url, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
 	{
-	STUB(0x7d0000a7);
-	return std::string();
-}
+		if (!checkEverything(url, errorFunction))
+			return;
+
+		Http http(url);
+		http.get(boost::bind(&httpHelper_DataModel, _1, _2, resumeFunction, errorFunction), true);
+	}
+
+	shared_ptr<const Reflection::ValueTable> HttpService::decodeJSON(std::string input)
+	{
+		if (!DFFlag::UserHttpAPIEnabled)
+			throw std::runtime_error("API disabled");
+
+		shared_ptr<Reflection::ValueTable> table(rbx::make_shared<Reflection::ValueTable>());
+
+		std::stringstream stream;
+		stream << input;
+
+		if (WebParser::parseWebJSONResponse(stream, table))
+			return table;
+
+		throw std::runtime_error("Can't parse JSON");
+	}
+
+	// STUB: STUDIO 0x007d4080
+	std::string HttpService::encodeJSON(shared_ptr<const Reflection::ValueTable> table)
+	{
+		if (!DFFlag::UserHttpAPIEnabled)
+			throw std::runtime_error("API disabled");
+
+		std::stringstream stream;
+		stream << "{\n";
+		bool written = false;
+		Stats::JsonWriter_unk0x007c8620 writer = { &stream, &written };
+		writer.writeTable(*table);
+		stream << "\n}";
+		return stream.str();
+	}
 
 	std::string HttpService::urlEncode(std::string data)
 	{
@@ -137,23 +239,6 @@ EnumDesc<HttpService::HttpContentType>::EnumDesc()
 
 		return result;
 	}
-}
-
-// Ours only (not in the 2016 file)
-namespace RBX {
-// STUB: PLAYER 0x009181e0
-// STUB: STUDIO 0x007d59b0
-//- void HttpService::userHttpGetAsync(std::string arg1, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
-//- {
-//- STUB(0x7d59b0);
-//- }
-
-// STUB: PLAYER 0x00917cd0
-// STUB: STUDIO 0x007d54a0
-//- void HttpService::userHttpPostAsync(std::string arg1, std::string arg2, RBX::HttpService::HttpContentType arg3, boost::function<void(std::string)> resumeFunction, boost::function<void(std::string)> errorFunction)
-//- {
-//- STUB(0x7d54a0);
-//- }
 }
 
 #include "reflection/EnumConverter.h"

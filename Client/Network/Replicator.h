@@ -51,6 +51,8 @@ class Players;
 class Player;
 class Marker;
 class InstancePacketCache;
+class PhysicsSender;
+class PhysicsReceiver;
 class ClusterPacketCache;
 
 // The base of Replicator's jobs (RTTI: ReplicatorJob : DataModelJob). Its members (2016: a
@@ -355,8 +357,8 @@ protected:
 	NetworkSettings* networkSettings;                      // 0x224c
 
 	bool m_unk0x2250;                                      // 0x2250
-	shared_ptr<void> m_unk0x2254;                          // 0x2254 pointee unproven
-	shared_ptr<void> m_unk0x225c;                          // 0x225c pointee unproven
+	shared_ptr<PhysicsSender> physicsSender;               // 0x2254 createPhysicsSender STUDIO 0x0062f8d0
+	shared_ptr<PhysicsReceiver> physicsReceiver;           // 0x225c createPhysicsReceiver STUDIO 0x0062f590
 	shared_ptr<void> m_unk0x2264;                          // 0x2264 pointee unproven
 
 	// Per-descriptor string dictionaries, made on first use (2016 names; getSharedPropertyProtectedDictionary 0x005a3740).

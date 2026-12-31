@@ -15,6 +15,8 @@ class Replicator::ReferencePropertyChangedItem : public PooledItem
 	undefined4 m_unk0x2c;                          // 0x2c
 	RBX::Guid::Data newValueGuid;                  // 0x30
 public:
+	ReferencePropertyChangedItem(Replicator* replicator, const shared_ptr<const Instance>& instance,
+		const Reflection::RefPropertyDescriptor& desc);
 	/*implement*/ virtual bool write(RakNet::BitStream& bitStream);   // vtable+0x04
 };
 

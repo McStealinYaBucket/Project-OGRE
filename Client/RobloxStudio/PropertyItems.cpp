@@ -802,6 +802,7 @@ void ColorPropertyItem::updatePropertyValue(QColor selectedColor)
 	updateIcon();
 }
 	
+// STUB: STUDIO 0x004fcf10
 void ColorPropertyItem::setModelDataSafe(QWidget *editor)
 {
 	if (m_pPopupLaunchEditor && m_pProxyLineEdit && (m_pProxyLineEdit->text() != text(1)))

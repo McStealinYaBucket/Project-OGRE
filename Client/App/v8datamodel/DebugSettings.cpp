@@ -575,63 +575,63 @@ int DebugSettings::jobCount() const
 	return Diagnostics::Countable<TaskScheduler::Job>::getCount();
 }
 
-// STUB: PLAYER 0x00658dd0
+// FUNCTION: PLAYER 0x00658dd0
 // FUNCTION: STUDIO 0x00773840
 int DebugSettings::getCdnSuccessCount() const
 {
 	return Http::cdnSuccessCount;
 }
 
-// STUB: PLAYER 0x00658de0
+// FUNCTION: PLAYER 0x00658de0
 // FUNCTION: STUDIO 0x00773850
 int DebugSettings::getCdnFailureCount() const
 {
 	return Http::cdnFailureCount;
 }
 
-// STUB: PLAYER 0x00658df0
+// FUNCTION: PLAYER 0x00658df0
 // FUNCTION: STUDIO 0x00773860
 int DebugSettings::getAlternateCdnSuccessCount() const
 {
 	return Http::alternateCdnSuccessCount;
 }
 
-// STUB: PLAYER 0x00658e00
+// FUNCTION: PLAYER 0x00658e00
 // FUNCTION: STUDIO 0x00773870
 int DebugSettings::getAlternateCdnFailureCount() const
 {
 	return Http::alternateCdnFailureCount;
 }
 
-// STUB: PLAYER 0x0065fb20
+// FUNCTION: PLAYER 0x0065fb20
 // FUNCTION: STUDIO 0x00778aa0
 int DebugSettings::getBlockMeshMapCount() const
 {
 	return Block::BlockMeshPool::getSize();
 }
 
-// STUB: PLAYER 0x00658e30
+// FUNCTION: PLAYER 0x00658e30
 // FUNCTION: STUDIO 0x007738a0
 double DebugSettings::getLastCdnFailureTimeSpan() const
 {
 	return Http::lastCdnFailureTimeSpan;
 }
 
-// STUB: PLAYER 0x00658e10
+// FUNCTION: PLAYER 0x00658e10
 // FUNCTION: STUDIO 0x00773880
 int DebugSettings::getRobloxSuccessCount() const
 {
 	return Http::robloxSuccessCount;
 }
 
-// STUB: PLAYER 0x00658e20
+// FUNCTION: PLAYER 0x00658e20
 // FUNCTION: STUDIO 0x00773890
 int DebugSettings::getRobloxFalureCount() const
 {
 	return Http::robloxFailureCount;
 }
 
-// STUB: PLAYER 0x0065aa60
+// FUNCTION: PLAYER 0x0065aa60
 // FUNCTION: STUDIO 0x00775450
 double DebugSettings::getRobloxResponce() const
 {
@@ -641,7 +641,7 @@ double DebugSettings::getRobloxResponce() const
 	return Http::robloxResponce.getStats().average;
 }
 
-// STUB: PLAYER 0x0065aab0
+// FUNCTION: PLAYER 0x0065aab0
 // FUNCTION: STUDIO 0x007754a0
 double DebugSettings::getCdnRespoce() const
 {
@@ -651,7 +651,7 @@ double DebugSettings::getCdnRespoce() const
 	return Http::cdnResponce.getStats().average;
 }
 
-// STUB: PLAYER 0x0065e830
+// FUNCTION: PLAYER 0x0065e830
 // FUNCTION: STUDIO 0x007778d0
 boost::shared_ptr<const RBX::Reflection::Tuple> DebugSettings::resetCdnFailureCounts()
 {
@@ -755,14 +755,14 @@ void DebugSettings::setTickCountPreciseOverride(RBX::Time::SampleMethod value)
 
 }
 
-// STUB: PLAYER 0x00658c30
+// FUNCTION: PLAYER 0x00658c30
 // FUNCTION: STUDIO 0x00773690
 int DebugSettings::getLuaRamLimit() const
 {
 	return LuaAllocator::heapLimit;
 }
 
-// STUB: PLAYER 0x00658c40
+// FUNCTION: PLAYER 0x00658c40
 // FUNCTION: STUDIO 0x007736a0
 void DebugSettings::setLuaRamLimit(int value)
 {

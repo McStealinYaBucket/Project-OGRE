@@ -83,7 +83,7 @@ namespace RBX {
 	}
 
 	// mac: 0x182DA4 (batch742:280-294)
-	// STUB: PLAYER 0x006692c0
+	// FUNCTION: PLAYER 0x006692c0
 	// FUNCTION: STUDIO 0x0077a1b0
 	bool Script::isRobloxScript()
 	{
@@ -121,7 +121,7 @@ namespace RBX {
 	}
 
 	// mac: 0x18290E (batch768:141-160)
-	// STUB: PLAYER 0x0066d500
+	// FUNCTION: PLAYER 0x0066d500
 	// FUNCTION: STUDIO 0x0077e2b0
 	void Script::preloadCode()
 	{
@@ -185,7 +185,7 @@ namespace RBX {
 	// setName("Script") -> boost::call_once(initStatics) -> embeddedSource.setCode(
 	// getDefaultScriptCode(), true). (GCC ctor also left ES.requested unzeroed --
 	// port value-inits it false, LOUD DELTA.)
-	// STUB: PLAYER 0x0066e970
+	// FUNCTION: PLAYER 0x0066e970
 	// FUNCTION: STUDIO 0x0077f6d0
 	Script::Script()
 	{
@@ -209,7 +209,7 @@ namespace RBX {
 	}
 
 	// mac: 0x182D00 (batch742:216-257)
-	// STUB: PLAYER 0x0066ebe0
+	// FUNCTION: PLAYER 0x0066ebe0
 	// FUNCTION: STUDIO 0x0077f940
 	BaseScript::Code Script::requestCode(ScriptInformationProvider* sip)
 	{
@@ -236,7 +236,7 @@ namespace RBX {
 	{
 	}
 
-	// STUB: PLAYER 0x0066d400
+	// FUNCTION: PLAYER 0x0066d400
 	// FUNCTION: STUDIO 0x0077e1b0
 	void Script::EmbeddedSource::setCode(const boost::flyweight<ProtectedString>& code, bool updateHash)
 	{
@@ -256,7 +256,7 @@ namespace RBX {
 
 	// MD5 (batch770:329-342): MD5Hasher::create() -> addData(getStringForImmediateUse)
 	// -> toString(); hasher deleted.
-	// STUB: PLAYER 0x0066a480
+	// FUNCTION: PLAYER 0x0066a480
 	// FUNCTION: STUDIO 0x0077b260
 	std::string Script::EmbeddedSource::CalculateHash() const
 	{
@@ -292,7 +292,7 @@ namespace RBX {
 		return ready;
 	}
 
-	// STUB: PLAYER 0x0066e180
+	// FUNCTION: PLAYER 0x0066e180
 	// FUNCTION: STUDIO 0x0077eee0
 	const boost::flyweight<ProtectedString>& Script::EmbeddedSource::requestEmbeddedCode(ScriptInformationProvider* sip, Script* script)
 	{
@@ -308,8 +308,8 @@ namespace RBX {
 		return s_emptyScriptCode;
 	}
 
-	// STUB: PLAYER 0x00669e70
-	// FUNCTION: STUDIO 0x0077ac70
+	// FUNCTION: PLAYER 0x00669e70
+	// STUB: STUDIO 0x0077ac70
 	void Script::saveScriptInfo(
 		boost::weak_ptr<Script> weakScript,
 		std::string hash,
@@ -335,7 +335,7 @@ namespace RBX {
 	}
 
 	// Result 3 comes back on the calling thread; every other one goes through a write job.
-	// STUB: PLAYER 0x0066dc10
+	// FUNCTION: PLAYER 0x0066dc10
 	// FUNCTION: STUDIO 0x0077e970
 	void Script::SaveScriptInfoHelper(
 		boost::weak_ptr<DataModel> weakDataModel,
@@ -361,7 +361,7 @@ namespace RBX {
 namespace RBX {
 static Reflection::BoundFuncDesc<Script, std::string()> func_GetHash(&Script::getHash, "GetHash", Security::RobloxPlace);
 
-// STUB: PLAYER 0x00669210
+// FUNCTION: PLAYER 0x00669210
 // FUNCTION: STUDIO 0x0077a110
 std::string Script::getHash()
 {

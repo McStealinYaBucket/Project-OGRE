@@ -151,11 +151,12 @@ namespace RBX {
         
 		/*override*/ bool askSetParent(const Instance* instance) const;
 
-    private:
-        virtual void processRemoteEvent(const Reflection::EventDescriptor& descriptor, const Reflection::EventArguments& args, const SystemAddress& source);
-        
+    public:		// the event descriptors in Remote.cpp name these
         LatchedSignal<rbx::remote_signal, void(shared_ptr<Instance>, shared_ptr<const Reflection::Tuple>)> onServerEvent;
 		LatchedSignal<rbx::remote_signal, void(shared_ptr<const Reflection::Tuple>)> onClientEvent;
+
+    private:
+        virtual void processRemoteEvent(const Reflection::EventDescriptor& descriptor, const Reflection::EventArguments& args, const SystemAddress& source);
 	};
 
 }	// namespace RBX

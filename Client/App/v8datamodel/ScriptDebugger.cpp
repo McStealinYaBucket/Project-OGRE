@@ -663,7 +663,7 @@ void ScriptDebugger::debuggerBreak(lua_State* L, lua_Debug* ar)
 	lua_yield(L, 0);
 }
 
-// STUB: PLAYER 0x0089d250
+// FUNCTION: PLAYER 0x0089d250
 // FUNCTION: STUDIO 0x006eb440
 boost::shared_ptr<RBX::Instance> ScriptDebugger::setBreakpoint_Reflection(int arg1)
 {
@@ -724,7 +724,7 @@ void ScriptDebugger::resume()
 		ScriptContext::getContext(ref)->resume(ref, 0);
 }
 
-// STUB: PLAYER 0x00896b70
+// FUNCTION: PLAYER 0x00896b70
 // FUNCTION: STUDIO 0x006e4610
 void ScriptDebugger::stepOver()
 {
@@ -744,7 +744,7 @@ void ScriptDebugger::stepInto()
 	resume();
 }
 
-// STUB: PLAYER 0x00896ab0
+// FUNCTION: PLAYER 0x00896ab0
 // FUNCTION: STUDIO 0x006e4550
 void ScriptDebugger::stepOut()
 {

@@ -220,6 +220,31 @@ public:
 		(void)versionCheck; // 2013 has no IdContainer::outdated flag.
 		return id;
 	}
+
+	// ios: names. learnName is specialized per descriptor kind (Streaming.cpp).
+	// TEMPLATE: STUDIO 0x00639100
+	// RBX::Network::DescriptorReceiver<RBX::Reflection::ClassDescriptor>::learn
+	// TEMPLATE: STUDIO 0x00639340
+	// RBX::Network::DescriptorReceiver<RBX::Reflection::EventDescriptor>::learn
+	// TEMPLATE: STUDIO 0x00639460
+	// RBX::Network::DescriptorReceiver<RBX::Reflection::Type>::learn
+	void learn(RakNet::BitStream& stream)
+	{
+		unsigned long count;
+		RBX::operator>>(stream, count);
+		idToDesc.resize(count);
+		for (unsigned int i = 0; i < count; ++i)
+		{
+			int id;
+			RBX::operator>>(stream, id);
+			std::string name;
+			RBX::operator>>(stream, name);
+			learnName(name, id);
+		}
+		idBits = Math::computeMSB(idToDesc.size()) + 1;
+	}
+
+	void learnName(std::string s, int i);
 };
 
 // SIZE 0x28: Replicator's four dictionaries are 0x28 apart (ctor 0x005a5e70); boost::noncopyable

@@ -18,7 +18,7 @@ namespace RBX {
 	Normal == points "away" from the b0 object, into the b1 object
 */
 
-// STUB: PLAYER 0x009a4340
+// FUNCTION: PLAYER 0x009a4340
 // FUNCTION: STUDIO 0x00a5bdf0
 void BallPlaneConnector::updateContactPoint() 
 {
@@ -37,7 +37,7 @@ void BallPlaneConnector::updateContactPoint()
 }
 
 
-// STUB: PLAYER 0x009a4560
+// FUNCTION: PLAYER 0x009a4560
 // FUNCTION: STUDIO 0x00a5c010
 void BallEdgeConnector::updateContactPoint() 
 {
@@ -55,7 +55,7 @@ void BallEdgeConnector::updateContactPoint()
 }
 
 
-// STUB: PLAYER 0x009a4730
+// FUNCTION: PLAYER 0x009a4730
 // FUNCTION: STUDIO 0x00a5c1e0
 void BallVertexConnector::updateContactPoint() 
 {
@@ -157,7 +157,7 @@ void FaceEdgeConnector::updateContactPoint()
 	ContactConnector::updateContactPoint();
 }
 
-// FUNCTION: PLAYER 0x009a4f70
+// STUB: PLAYER 0x009a4f70
 // STUB: STUDIO 0x00a5ca20
 void EdgeEdgeConnector::updateContactPoint()
 {

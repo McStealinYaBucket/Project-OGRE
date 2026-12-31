@@ -350,14 +350,14 @@ void CRenderSettingsItem::setMeshCacheSize(unsigned int size)
 	meshCacheSize = size;
 }
 
-// FUNCTION: PLAYER 0x00456cd0
+// STUB: PLAYER 0x00456cd0
 // STUB: STUDIO 0x00437c20
 bool CRenderSettingsItem::getDebugDisableInterpolation() const
 {
 	return g_partInstanceDisableInterpolation;
 }
 
-// FUNCTION: PLAYER 0x00456ce0
+// STUB: PLAYER 0x00456ce0
 // STUB: STUDIO 0x00437c30
 void CRenderSettingsItem::setDebugDisableInterpolation(bool value)
 {

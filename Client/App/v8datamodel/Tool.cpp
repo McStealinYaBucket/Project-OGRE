@@ -502,7 +502,32 @@ void Tool::upTo_Equipped()
 // STUB: STUDIO 0x007b05e0
 void Tool::downFrom_Equipped(bool connectTouchEvent)
 {
-	STUB(0x7d00005c);
+	ModelInstance* character = NULL;
+	if (weld)
+	{
+		if (PartInstance* arm = weld->getPart0())
+			character = Instance::fastDynamicCast<ModelInstance>(arm->getParent());
+		weld->setParent(NULL);
+		weld.reset();
+	}
+
+	PartInstance* handle = getHandle();
+	if (handle)
+	{
+		handle->setCanCollide(true);
+		if (character && Humanoid::modelIsCharacter(character))
+		{
+			const CoordinateFrame location = character->getLocation();
+			Vector3 position = location.translation;
+			position.y += 4.0f;
+			position += location.lookVector() * 8.0f;
+			handle->setTranslationUi(position);
+			handle->setRotationalVelocity(Vector3(1.0f, 1.0f, 1.0f));
+		}
+	}
+
+	if (connectTouchEvent)
+		this->connectTouchEvent();
 }
 
 
@@ -891,7 +916,7 @@ void Tool::setGrip(const CoordinateFrame& value)
 	}
 }
 
-// STUB: PLAYER 0x006cbc20
+// FUNCTION: PLAYER 0x006cbc20
 // FUNCTION: STUDIO 0x007aa200
 // Auxiliary UI props
 const Vector3 Tool::getGripPos() const
@@ -1078,7 +1103,7 @@ namespace RBX {
 //- return bool();
 //- }
 
-// STUB: PLAYER 0x006cba20
+// FUNCTION: PLAYER 0x006cba20
 // FUNCTION: STUDIO 0x007aa000
 //- void Tool::setDroppable(bool value)
 //- {

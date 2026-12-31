@@ -545,8 +545,12 @@ function(ogre_executable NAME OUTPUT_NAME)
         target_link_libraries(${NAME} PRIVATE "${CMAKE_BINARY_DIR}/OgreMain.lib")
         # Studio carries D3DX's math objects without a live caller of ours known yet, so one of its functions names the object.
         if(NAME STREQUAL "studio" AND EXISTS "${PROJECT_SOURCE_DIR}/toolchain/dxsdk/d3dx9.lib")
-            target_link_libraries(${NAME} PRIVATE "${PROJECT_SOURCE_DIR}/toolchain/dxsdk/d3dx9.lib")
-            target_link_options(${NAME} PRIVATE "/INCLUDE:_D3DXMatrixMultiply@12")
+            # by name: link.exe takes a path that starts with a slash for an option (LNK4044) and drops it
+            target_link_libraries(${NAME} PRIVATE d3dx9.lib)
+            target_link_options(${NAME} PRIVATE "/LIBPATH:${PROJECT_SOURCE_DIR}/toolchain/dxsdk" "/INCLUDE:_D3DXMatrixMultiply@12")
+        endif()
+        if(NAME STREQUAL "studio")
+            target_link_libraries(${NAME} PRIVATE strmiids.lib winmm.lib)
         endif()
         if(NAME STREQUAL "studio" AND EXISTS "${OGRE_QT}/lib/QtCore4.lib")
             foreach(q qtmain QtCore4 QtGui4 QtNetwork4 QtXml4 QtWebKit4)
@@ -587,6 +591,14 @@ set(OGRE_PLAYER_LIBS player_client boost_po RbxOgre Network GfxAdapters App Base
     boost_static decomp_util)
 set(OGRE_STUDIO_LIBS studio_client RbxOgre Network GfxAdapters RbxG3D g3d GfxBase App Base AppDraw
     boost_static boost_po decomp_util)
+# Microsoft's DirectShow base classes (strmbase.lib of the SDK samples, MIT), which Studio's video recorder derives from:
+# STUDIO 0x00510060..0x00513780, all 120 functions there identical with these flags.
+set(OGRE_STRMBASE "${PROJECT_SOURCE_DIR}/3rdparty/directshow-baseclasses")
+ogre_library(strmbase SOURCES "${OGRE_STRMBASE}/source.cpp" "${OGRE_STRMBASE}/amfilter.cpp" "${OGRE_STRMBASE}/combase.cpp"
+    "${OGRE_STRMBASE}/mtype.cpp" "${OGRE_STRMBASE}/wxutil.cpp" "${OGRE_STRMBASE}/wxlist.cpp" "${OGRE_STRMBASE}/wxdebug.cpp"
+    FLAGS /O2 /MD /GS /EHsc /D_SECURE_SCL=0 /DNDEBUG /DWIN32 /D_WINDOWS /D_MBCS)
+target_include_directories(strmbase PRIVATE "${OGRE_STRMBASE}")
+list(INSERT OGRE_STUDIO_LIBS 1 strmbase)
 foreach(t player studio)
     file(GLOB stubs CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/Client/_generated/${t}/*.cpp")
     if(stubs AND OGRE_PRIOR_APP)

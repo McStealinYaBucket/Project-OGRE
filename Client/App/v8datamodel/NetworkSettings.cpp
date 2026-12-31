@@ -314,7 +314,7 @@ void NetworkSettings::setReplicationMtuAdjust(int value)
 	}
 }
 
-// STUB: PLAYER 0x005b5a30
+// FUNCTION: PLAYER 0x005b5a30
 // FUNCTION: STUDIO 0x00607d40
 void NetworkSettings::setDataSendPriority(const PacketPriority& value)
 {
@@ -361,14 +361,14 @@ float NetworkSettings::getFreeMemoryPoolMBytes() const
 	return float();
 }
 
-// STUB: PLAYER 0x005b5b70
+// FUNCTION: PLAYER 0x005b5b70
 // FUNCTION: STUDIO 0x00607e80
 bool NetworkSettings::getRenderStreamedRegions() const
 {
 	return Workspace::showStreamedRegions;
 }
 
-// STUB: PLAYER 0x005b5b40
+// FUNCTION: PLAYER 0x005b5b40
 // FUNCTION: STUDIO 0x00607e50
 void NetworkSettings::setRenderStreamedRegions(bool value)
 {

@@ -202,27 +202,27 @@ void DecalTexture::setStudsPerTileV(float value)
 
 // Ours only (not in the 2016 file)
 namespace RBX {
-// STUB: STUDIO 0x00463380
+// FUNCTION: STUDIO 0x00463380
 //- RBX::TextureId Decal::getTexture() const
 //- {
 //- STUB(0x7d000086);
 //- }
 
-// STUB: PLAYER 0x00737c60
+// FUNCTION: PLAYER 0x00737c60
 // FUNCTION: STUDIO 0x007fae10
 //- float Decal::getSpecular() const
 //- {
 //- STUB(0x7d000085);
 //- }
 
-// STUB: PLAYER 0x00737c70
+// FUNCTION: PLAYER 0x00737c70
 // STUB: STUDIO 0x007fae20
 //- float Decal::getShiny() const
 //- {
 //- STUB(0x7d000084);
 //- }
 
-// STUB: PLAYER 0x005051c0
+// FUNCTION: PLAYER 0x005051c0
 // FUNCTION: STUDIO 0x00595410
 //- float Decal::getTransparency() const
 //- {

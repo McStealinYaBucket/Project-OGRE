@@ -141,7 +141,7 @@ namespace RBX {
 //- return NULL;
 //- }
 
-// STUB: PLAYER 0x00937d80
+// FUNCTION: PLAYER 0x00937d80
 // STUB: STUDIO 0x009611f0
 //- G3D::Vector3 SelectionPointLasso::getPoint() const
 //- {

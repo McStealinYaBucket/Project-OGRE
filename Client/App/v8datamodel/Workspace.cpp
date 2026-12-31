@@ -113,7 +113,7 @@ Workspace* Workspace::findWorkspace(Instance* context)
 {
 	return ServiceProvider::find<Workspace>(context);
 }
-// STUB: PLAYER 0x00715680
+// FUNCTION: PLAYER 0x00715680
 // FUNCTION: STUDIO 0x00832390
 Instance* Workspace::findTopInstance(Instance* context)		// finds the top level Instance in the workspace (right below the workspace)
 {
@@ -316,7 +316,7 @@ shared_ptr<const Instances> Workspace::findPartsInRegion3(Region3 region, shared
 	return shared_ptr<const Instances>();
 }
 
-// STUB: PLAYER 0x0070d610
+// FUNCTION: PLAYER 0x0070d610
 // FUNCTION: STUDIO 0x0082abc0
 Extents Workspace::computeExtentsWorldFast()
 {
@@ -421,7 +421,7 @@ bool Workspace::askAddChild(const Instance* instance) const
 	return dynamic_cast<const IAdornable*>(instance)!=NULL;
 }
 
-// STUB: PLAYER 0x0070dd70
+// FUNCTION: PLAYER 0x0070dd70
 // FUNCTION: STUDIO 0x0082b240
 void Workspace::onDescendantRemoving(const shared_ptr<Instance>& instance)
 {
@@ -736,7 +736,7 @@ void Workspace::selectAllTopLevelRenderable()
 	}
 }
 
-// STUB: PLAYER 0x0070ebd0
+// FUNCTION: PLAYER 0x0070ebd0
 // FUNCTION: STUDIO 0x0082bfa0
 void Workspace::joinAllHack()			// Joins all primitives - called after a file read
 {
@@ -846,7 +846,7 @@ void Workspace::stop()
 }
 
 
-// STUB: PLAYER 0x00719510
+// FUNCTION: PLAYER 0x00719510
 // FUNCTION: STUDIO 0x00835eb0
 void Workspace::reset() 
 {
@@ -1125,7 +1125,7 @@ double Workspace::getRealPhysicsFPS(void)
 	return getWorld()->getEThrottle().getEnvironmentSpeed() * runService->getPhysicsStepsPerSecond();
 }
 
-// STUB: PLAYER 0x0070df50
+// FUNCTION: PLAYER 0x0070df50
 // FUNCTION: STUDIO 0x0082b420
 int Workspace::getPhysicsThrottling(void)
 {

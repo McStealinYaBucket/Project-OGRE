@@ -22,7 +22,7 @@ namespace RBX {
 		void destroySimJob(SimJob* job);
 		mutable tbb::spin_mutex changeTrackerMutex; // 0x30
 
-		// STUB: PLAYER 0x005e39c0
+		// FUNCTION: PLAYER 0x005e39c0
 		// FUNCTION: STUDIO 0x0067b680
 		void setTrackerSimJob(SimJobTracker& tracker, SimJob* simJob) const
 		{

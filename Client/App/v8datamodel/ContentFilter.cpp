@@ -48,6 +48,7 @@ void ContentFilter::setFilterLimits(int outstandingRequests, int cacheSize)
 		this->maxTableSize = cacheSize;
 	}
 
+	// FUNCTION: STUDIO 0x0098f2b0
 	static void staticDoFilterRequest(weak_ptr<ContentFilter> contentFilterWeak, std::string value)
 	{
 		if(shared_ptr<ContentFilter> contentFilter = contentFilterWeak.lock()){
@@ -61,6 +62,7 @@ void ContentFilter::setFilterLimits(int outstandingRequests, int cacheSize)
 		}
 	}
 
+	// FUNCTION: STUDIO 0x0098edc0
 	static void staticDoFilterResult(std::string *response, std::exception *err, weak_ptr<ContentFilter> contentFilterWeak, std::string value)
 	{
 		bool result;
@@ -163,10 +165,17 @@ void ContentFilter::setFilterLimits(int outstandingRequests, int cacheSize)
 		return false;
 	}
 
+	// STUB: STUDIO 0x0098ef90
 	void ContentFilter::doFilterRequest(std::string value)
 	{
-	STUB(0x7d0001f3);
-}
+		if (requestSet.find(value) == requestSet.end() && requestSet.size() < maxOutstandingRequests)
+		{
+			requestSet.insert(value);
+
+			Http http(url);
+			http.post(value, false, boost::bind(&staticDoFilterResult, _1, _2, weak_from(this), value), false);
+		}
+	}
 	
 	void ContentFilter::saveFilterResult(std::string value, bool result)
 	{

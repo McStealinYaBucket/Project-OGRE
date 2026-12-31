@@ -81,7 +81,14 @@ DialogRoot::~DialogRoot()
 // STUB: STUDIO 0x00940500
 void DialogRoot::signalDialogChoice(shared_ptr<Instance> player, shared_ptr<Instance> dialogChoice)
 {
-	STUB(0x7d000072);
+	if (!Instance::fastDynamicCast<Network::Player>(player.get()))
+		throw std::runtime_error("Player object expected as first argument");
+	if (!Instance::fastDynamicCast<DialogChoice>(dialogChoice.get()))
+		throw std::runtime_error("DialogChoice object expected as second argument");
+	if (!(dialogChoice && (dialogChoice->getParent() == this || isAncestorOf(dialogChoice.get()))))
+		throw std::runtime_error("DialogChoice must be a child of this dialog root");
+
+	event_DialogChoiceSelected.fireAndReplicateEvent(this, player, dialogChoice);
 }
 
 // FUNCTION: PLAYER 0x00914310
@@ -211,7 +218,7 @@ namespace RBX {
 //- return float();
 //- }
 
-// STUB: PLAYER 0x009142c0
+// FUNCTION: PLAYER 0x009142c0
 // FUNCTION: STUDIO 0x0093f550
 //- bool DialogRoot::getInUse() const
 //- {

@@ -8,6 +8,11 @@
 #include "decomp.h"
 #include "Util/G3DCore.h"
 #include "Util/NormalId.h"
+#include "V8DataModel/DataModel.h"
+#include "FastLog.h"
+
+FASTFLAG(StopProcessingPacketsIfDataModelIsShuttingDown)
+LOGGROUP(MaxNetworkReadTimeInCS)
 
 namespace RBX {
 namespace Network {
@@ -47,19 +52,55 @@ private:
 
 	// STUB: PLAYER 0x00598fc0
 	// STUB: STUDIO 0x0063c0c0
+	// STUB: PLAYER 0x00598fc0
+	// STUB: STUDIO 0x0063c0c0
 	virtual Error error(const Stats& stats)
 	{
-		STUB(0x00598fc0);
-		return Error();
+		Error result;
+		if (!isAwake)
+			return Error();
+
+		if (replicator)
+		{
+			if (FFlag::StopProcessingPacketsIfDataModelIsShuttingDown && DataModel::get(replicator.get())->isContentLoaded)
+				return Error();
+
+			if (replicator->settings().isQueueErrorComputed)
+				result.error = replicator->settings().getReceiveRate() * replicator->incomingPackets.head_waittime().seconds();
+			else
+				result.error = replicator->incomingPacketsCount() * replicator->settings().getReceiveRate()
+					* stats.timespanSinceLastStep.seconds();
+		}
+		return result;
 	}
 
 	// STUB: PLAYER 0x0059eab0
+	// STUB: STUDIO 0x006420d0
 	virtual TaskScheduler::StepResult stepDataModelJob(const Stats& stats)
 	{
-		STUB(0x0059eab0);
+		if (!isAwake)
+			return TaskScheduler::Stepped;
+		if (!replicator)
+			return TaskScheduler::Done;
+
+		DataModel::scoped_write_request request(replicator.get());
+		Time endTime = Time::now<(Time::SampleMethod)0>() + Time::Interval(1.0 / replicator->settings().getReceiveRate());
+		Time maxReadTime = Time::now<(Time::SampleMethod)0>() + Time::Interval(FLog::MaxNetworkReadTimeInCS * 0.01);
+
+		do
+		{
+			if (FFlag::StopProcessingPacketsIfDataModelIsShuttingDown && DataModel::get(replicator.get())->isContentLoaded)
+				break;
+			if (!replicator->processNextIncomingPacket())
+				break;
+		}
+		while (replicator->processAllPacketsPerStep
+			? (FLog::MaxNetworkReadTimeInCS <= 0 || Time::now<(Time::SampleMethod)0>() <= maxReadTime)
+			: Time::now<(Time::SampleMethod)0>() <= endTime);
+
+		replicator->postProcessPacket();
 		return TaskScheduler::Stepped;
 	}
-
 	public:	// --- 2016 members 2013 code calls (wave 25; no data, no new virtual slots) ---
 		void wake() { 
 			if (!isAwake.compare_and_swap(1, 0)) 

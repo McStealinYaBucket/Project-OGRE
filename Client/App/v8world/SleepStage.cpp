@@ -673,7 +673,7 @@ namespace RBX {
 
 	// Single (batch257: stepping/touching IndexArrays + kernel + wake +
 	// signal; 2016 text).
-	// STUB: PLAYER 0x008e8cc0
+	// FUNCTION: PLAYER 0x008e8cc0
 	// FUNCTION: STUDIO 0x00a06ef0
 	void SleepStage::changeContactState(Contact* contact, Sim::EdgeState newState)
 	{

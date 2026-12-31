@@ -38,6 +38,10 @@ class QDockWidget;
 class QToolButton;
 class BreakpointsWidget;
 class CallStackWidget;
+#include "V8DataModel/ScriptDebugger.h"
+#include "V8DataModel/DebuggerBreakpoint.h"
+#include "V8DataModel/DebuggerWatch.h"
+
 class DebuggerClient;
 
 class DebuggerViewsManager
@@ -82,11 +86,11 @@ private:
 
 	void onClearAll();
 
-	//- void onBreakpointAdded(shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint);
-	//- void onBreakpointRemoved(shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint);
+	void onBreakpointAdded(shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint);
+	void onBreakpointRemoved(shared_ptr<RBX::Scripting::DebuggerBreakpoint> spBreakpoint);
 	
-	//- void onWatchAdded(shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
-	//- void onWatchRemoved(shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
+	void onWatchAdded(shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
+	void onWatchRemoved(shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
 
 	void onDebuggersListUpdated(DebuggerClient* pDebuggerClient);
 
@@ -129,7 +133,7 @@ protected:
 class StackDetailsItem : public DebuggerTreeWidgetItem
 {
 public:
-	//- StackDetailsItem(const RBX::Scripting::ScriptDebugger::FunctionInfo& funcInfo, bool isFirstItem);
+	StackDetailsItem(const RBX::Scripting::ScriptDebugger::StackEntry& entry);
 	~StackDetailsItem();
 	void activate();
 	void updateIcon(bool isCurrent);
@@ -139,7 +143,6 @@ private:
 	int getFrame();
 
 	boost::shared_ptr<RBX::Instance> m_spAssociatedScript;
-	bool                             m_bIsFirstItem;
 };
 
 class CallStackTreeWidget : public DebuggerTreeWidget
@@ -150,7 +153,7 @@ public:
 	CallStackTreeWidget(QWidget* pParent=0);
 	~CallStackTreeWidget();
 
-	//- void setCallStack(const RBX::Scripting::ScriptDebugger::Stack& stack);
+	void setCallStack(const RBX::Scripting::ScriptDebugger::Stack& stack);
 
 private:
 	void onItemActivated(QTreeWidgetItem* pItem);
@@ -184,7 +187,7 @@ public:
 	void populateDebuggers(DebuggerClient* pDebuggerClient);
 	void clearDebuggers();
 
-	//- void setCallStack(const RBX::Scripting::ScriptDebugger::Stack& stack);
+	void setCallStack(const RBX::Scripting::ScriptDebugger::Stack& stack);
 	void clear();
 
 private Q_SLOTS:
@@ -201,10 +204,10 @@ private:
 class BreakpointItem : public DebuggerTreeWidgetItem
 {
 public:
-	//- BreakpointItem(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> breakpoint);
+	BreakpointItem(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> breakpoint);
 	~BreakpointItem();
 
-	//- bool hasBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> breakpoint);
+	bool hasBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> breakpoint);
 	void columnModified(int column);
 	void activate();
 
@@ -214,11 +217,9 @@ public:
 	
 private:
 	void onBreakpointPropertyChanged(const RBX::Reflection::PropertyDescriptor* pPropertyDescriptor);
-	void onScriptAncestryChanged(shared_ptr<RBX::Instance> newParent);
 
-	//- boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint>		m_spBreakpoint;
+	boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint>		m_spBreakpoint;
 	rbx::signals::scoped_connection                             m_cPropertyChangedConnection;
-	rbx::signals::scoped_connection                             m_cAncestoryChangedConnection;
 	bool                                                        m_bIgnoreBreakpointModification;
 	bool                                                        m_bIgnoreWaypointRequest;
 };
@@ -228,8 +229,8 @@ class BreakpointsTreeWidget : public DebuggerTreeWidget
 public:
 	BreakpointsTreeWidget(QWidget* pParent=0);
 	
-	//- void addBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> breakpoint);
-	//- void removeBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> breakpoint);
+	void addBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> breakpoint);
+	void removeBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> breakpoint);
 	void setCurrentBreakpoint(int breakpointLine);
 
 	void deleteSelectedBreakpoint();
@@ -240,7 +241,7 @@ public:
 	bool hasBreakpointsEnabled();
 
 private:
-	//- BreakpointItem* findBreakpointItem(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> breakpoint);
+	BreakpointItem* findBreakpointItem(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> breakpoint);
 	BreakpointItem* findBreakpointItem(int breakpointLine);
 };
 
@@ -251,8 +252,8 @@ public:
 	BreakpointsWidget(QWidget* pParent=0);
 
 	//delegate functions
-//- void addBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> breakpoint);
-//- void removeBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> breakpoint);
+void addBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> breakpoint);
+void removeBreakpoint(boost::shared_ptr<RBX::Scripting::DebuggerBreakpoint> breakpoint);
 	void setCurrentBreakpoint(int breakpointLine);
 
 	void clear();
@@ -280,11 +281,11 @@ private:
 class WatchItem : public DebuggerTreeWidgetItem
 {
 public:
-	//- WatchItem(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
+	WatchItem(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
 	~WatchItem();
 
 	void updateWatchValue();
-	//- bool hasWatch(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
+	bool hasWatch(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
 
 	void columnModified(int column);
 	void deleteWatch();
@@ -294,12 +295,10 @@ public:
 
 private:
 	void onWatchPropertyChanged(const RBX::Reflection::PropertyDescriptor* pPropertyDescriptor);
-	void onScriptAncestryChanged(shared_ptr<RBX::Instance> newParent);
 	void removeChildren();
 
-	//- boost::shared_ptr<RBX::Scripting::DebuggerWatch>            m_spWatch;
+	boost::shared_ptr<RBX::Scripting::DebuggerWatch>            m_spWatch;
 	rbx::signals::scoped_connection                             m_cPropertyChangedConnection;
-	rbx::signals::scoped_connection                             m_cAncestoryChangedConnection;
 	bool                                                        m_bIgnoreWatchModification;
 	bool                                                        m_bIsInValid;
 };
@@ -310,8 +309,8 @@ class WatchTreeWidget : public DebuggerTreeWidget
 public:
 	WatchTreeWidget(QWidget *pParent);
 	
-	//- void addWatch(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
-//- void removeWatch(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
+	void addWatch(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
+void removeWatch(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
 	void deleteSelectedWatch();
 
 	QTreeWidgetItem* itemFromIndex(QModelIndex index) const { return QTreeWidget::itemFromIndex(index); }
@@ -328,7 +327,7 @@ private Q_SLOTS:
 private:
 	virtual void contextMenuEvent(QContextMenuEvent* evt);
 	virtual void mousePressEvent(QMouseEvent *event);
-	//- WatchItem* findWatchItem(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
+	WatchItem* findWatchItem(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
 	QString getFullName(QTreeWidgetItem *pItem);
 	void drawRow(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const;
 	void addDummyWatchItem();
@@ -350,8 +349,8 @@ class WatchWidget : public QWidget
 public:
 	WatchWidget(QWidget *pParent=0);
 
-	//- void addWatch(shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
-	//- void removeWatch(shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
+	void addWatch(shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
+	void removeWatch(shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
 	void updateWatchValues(bool enable = false);
 
 	void clear();

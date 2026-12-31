@@ -141,7 +141,7 @@ namespace Network {
 		return personalServerRank;
 	}
 
-	// STUB: PLAYER 0x00529c50
+	// FUNCTION: PLAYER 0x00529c50
 	// FUNCTION: STUDIO 0x005da470
 	const Primitive* Player::getConstCharacterRoot() const
 	{
@@ -159,7 +159,7 @@ namespace Network {
 		return NULL;
 	}
 
-	// STUB: PLAYER 0x00529c90
+	// FUNCTION: PLAYER 0x00529c90
 	// FUNCTION: STUDIO 0x005da4b0
 	const PartInstance* Player::hasCharacterHead(CoordinateFrame& headPos) const
 	{
@@ -1388,8 +1388,8 @@ void Player::setWebPersonalServerRank(int arg1, boost::function<void(bool)> resu
 // FUNCTION: STUDIO 0x005d9980
 int Player::getDataComplexity() const
 {
-	if (m_unk0x12c)
-		return m_unk0x12c->complexity;
+	if (persistentData)
+		return persistentData->complexity;
 	return 0;
 }
 
@@ -1400,8 +1400,8 @@ void Player::setDataComplexityLimit(int value)
 	if (dataComplexityLimit != value)
 	{
 		dataComplexityLimit = value;
-		if (m_unk0x12c)
-			m_unk0x12c->setComplexityLimit(value);
+		if (persistentData)
+			persistentData->setComplexityLimit(value);
 		raisePropertyChanged(prop_dataComplexityLimit);
 	}
 }
@@ -1435,48 +1435,308 @@ boost::shared_ptr<RBX::Instance> Player::getMouseInstance()
 	return m_unk0x1cc;
 }
 
-std::string Player::loadString(std::string arg1)
+int computeDataCost(const Reflection::Variant& value);
+
+static void accumulateInstanceDataCost(shared_ptr<Instance> instance, int* result)
 {
-	STUB(0x7f0000e5);
-	return std::string();
+	*result += instance->getPersistentDataCost();
 }
 
-void Player::saveString(std::string arg1, std::string arg2)
+namespace {
+
+void accumulateMapDataCost(const std::pair<const std::string, Reflection::Variant>& entry, int* result)
 {
-	STUB(0x7f0000e6);
+	*result += computeDataCost(entry.second);
 }
 
-bool Player::loadBoolean(std::string arg1)
+void accumulateArrayDataCost(const Reflection::Variant& value, int* result)
 {
-	STUB(0x7f0000e7);
-	return bool();
+	*result += computeDataCost(value);
 }
 
-void Player::saveBoolean(std::string arg1, bool arg2)
-{
-	STUB(0x7f0000e8);
 }
 
-double Player::loadNumber(std::string arg1)
+// STUB: PLAYER 0x005bbf40
+// STUB: STUDIO 0x0064cbb0
+int computeDataCost(const Reflection::Variant& value)
 {
-	STUB(0x7f0000e9);
-	return double();
+	if (value.isType<std::string>())
+		return std::max<int>(value.cast<std::string>().size() / 100, 1);
+	if (value.isType<shared_ptr<Instance> >())
+	{
+		int result = 0;
+		accumulateInstanceDataCost(value.get<shared_ptr<Instance> >(), &result);
+		return result;
+	}
+	if (value.isType<shared_ptr<const Reflection::ValueMap> >())
+	{
+		shared_ptr<const Reflection::ValueMap> map = value.get<shared_ptr<const Reflection::ValueMap> >();
+		int result = 0;
+		std::for_each(map->begin(), map->end(), boost::bind(&accumulateMapDataCost, _1, &result));
+		return result;
+	}
+	if (value.isType<shared_ptr<const Reflection::ValueArray> >())
+	{
+		shared_ptr<const Reflection::ValueArray> array = value.get<shared_ptr<const Reflection::ValueArray> >();
+		int result = 0;
+		std::for_each(array->begin(), array->end(), boost::bind(&accumulateArrayDataCost, _1, &result));
+		return result;
+	}
+	return 1;
 }
 
-void Player::saveNumber(std::string arg1, double arg2)
+// STUB: PLAYER 0x005bc140
+// STUB: STUDIO 0x0064cdb0
+double PlayerDataStore::loadNumber(const std::string& key)
 {
-	STUB(0x7f0000ea);
+	std::map<std::string, Reflection::Variant>::iterator iter = values.find(key);
+	if (iter != values.end() && iter->second.isType<double>())
+		return iter->second.cast<double>();
+	return 0.0;
 }
 
-boost::shared_ptr<RBX::Instance> Player::loadInstance(std::string arg1)
+// STUB: PLAYER 0x005bc190
+// STUB: STUDIO 0x0064ce00
+bool PlayerDataStore::saveNumber(const std::string& key, double value)
 {
-	STUB(0x7f0000eb);
-	return boost::shared_ptr<RBX::Instance>();
+	std::map<std::string, Reflection::Variant>::iterator iter = values.find(key);
+	if (iter == values.end() || !iter->second.isType<double>() || loadNumber(key) != value)
+	{
+		if (players->hasLeaderboardKey(key))
+			leaderboardDirty = true;
+		iter = values.find(key);
+		if (iter != values.end())
+			complexity -= computeDataCost(iter->second);
+		values.erase(key);
+		if (value != 0.0)
+		{
+			values[key] = value;
+			int newComplexity = computeDataCost(values[key]) + complexity;
+			if (newComplexity > complexityLimit)
+			{
+				values.erase(key);
+				return false;
+			}
+			complexity = newComplexity;
+		}
+	}
+	return true;
 }
 
-void Player::saveInstance(std::string arg1, boost::shared_ptr<RBX::Instance> arg2)
+// STUB: PLAYER 0x005bc3b0
+// STUB: STUDIO 0x0064d020
+bool PlayerDataStore::loadBoolean(const std::string& key)
 {
-	STUB(0x7f0000ec);
+	std::map<std::string, Reflection::Variant>::iterator iter = values.find(key);
+	if (iter != values.end() && iter->second.isType<bool>())
+		return iter->second.cast<bool>();
+	return false;
+}
+
+// STUB: PLAYER 0x005bc400
+// STUB: STUDIO 0x0064d070
+bool PlayerDataStore::saveBoolean(const std::string& key, bool value)
+{
+	std::map<std::string, Reflection::Variant>::iterator iter = values.find(key);
+	if (iter != values.end())
+		complexity -= computeDataCost(iter->second);
+	values.erase(key);
+	if (value)
+	{
+		values[key] = value;
+		int newComplexity = computeDataCost(values[key]) + complexity;
+		if (newComplexity > complexityLimit)
+		{
+			values.erase(key);
+			return false;
+		}
+		complexity = newComplexity;
+	}
+	return true;
+}
+
+// STUB: PLAYER 0x005bc290
+// STUB: STUDIO 0x0064cf00
+std::string PlayerDataStore::loadString(const std::string& key)
+{
+	std::map<std::string, Reflection::Variant>::iterator iter = values.find(key);
+	if (iter != values.end() && iter->second.isType<std::string>())
+		return iter->second.cast<std::string>();
+	return "";
+}
+
+// STUB: PLAYER 0x005bc310
+// STUB: STUDIO 0x0064cf80
+bool PlayerDataStore::saveString(const std::string& key, const std::string& value)
+{
+	std::map<std::string, Reflection::Variant>::iterator iter = values.find(key);
+	if (iter != values.end())
+		complexity -= computeDataCost(iter->second);
+	values.erase(key);
+	if (value != "")
+	{
+		values[key] = value;
+		int newComplexity = computeDataCost(values[key]) + complexity;
+		if (newComplexity > complexityLimit)
+		{
+			values.erase(key);
+			return false;
+		}
+		complexity = newComplexity;
+	}
+	return true;
+}
+
+// STUB: PLAYER 0x005bc490
+// STUB: STUDIO 0x0064d100
+shared_ptr<Instance> PlayerDataStore::loadInstance(const std::string& key)
+{
+	std::map<std::string, Reflection::Variant>::iterator iter = values.find(key);
+	if (iter != values.end() && iter->second.isType<shared_ptr<Instance> >())
+		return iter->second.cast<shared_ptr<Instance> >()->clone(SerializationCreator);
+	return shared_ptr<Instance>();
+}
+
+// STUB: PLAYER 0x005bc590
+// STUB: STUDIO 0x0064d200
+bool PlayerDataStore::saveInstance(const std::string& key, shared_ptr<Instance> value)
+{
+	std::map<std::string, Reflection::Variant>::iterator iter = values.find(key);
+	if (iter != values.end())
+		complexity -= computeDataCost(iter->second);
+	values.erase(key);
+	if (value)
+	{
+		shared_ptr<Instance> copy = value->clone(SerializationCreator);
+		if (copy)
+			values[key] = copy;
+		int newComplexity = computeDataCost(values[key]) + complexity;
+		if (newComplexity > complexityLimit)
+		{
+			values.erase(key);
+			return false;
+		}
+		complexity = newComplexity;
+	}
+	return true;
+}
+
+// STUB: PLAYER 0x005296a0
+// STUB: STUDIO 0x005d9ec0
+std::string Player::loadString(std::string key)
+{
+	if (!Players::backendProcessing(this, true))
+		throw std::runtime_error("LocalScripts cannot use LoadString");
+	if (!m_unk0x78)
+		throw std::runtime_error("Data for player not yet loaded, wait for DataReady");
+	RBXASSERT(persistentData);
+	return persistentData->loadString(key);
+}
+
+// STUB: PLAYER 0x005297d0
+// STUB: STUDIO 0x005d9ff0
+void Player::saveString(std::string key, std::string value)
+{
+	if (!Players::backendProcessing(this, true))
+		throw std::runtime_error("LocalScripts cannot use SaveString");
+	if (!m_unk0x78)
+		throw std::runtime_error("Data for player not yet loaded, wait for DataReady");
+	RBXASSERT(persistentData);
+	if (!persistentData->saveString(key, value))
+	{
+		raisePropertyChanged(prop_dataComplexity);
+		throw RBX::runtime_error("Exceeded DataComplexity limit for String key %s", key.c_str());
+	}
+	raisePropertyChanged(prop_dataComplexity);
+}
+
+// STUB: PLAYER 0x00529410
+// STUB: STUDIO 0x005d9c30
+bool Player::loadBoolean(std::string key)
+{
+	if (!Players::backendProcessing(this, true))
+		throw std::runtime_error("LocalScripts cannot use LoadBoolean");
+	if (!m_unk0x78)
+		throw std::runtime_error("Data for player not yet loaded, wait for DataReady");
+	RBXASSERT(persistentData);
+	return persistentData->loadBoolean(key);
+}
+
+// STUB: PLAYER 0x00529530
+// STUB: STUDIO 0x005d9d50
+void Player::saveBoolean(std::string key, bool value)
+{
+	if (!Players::backendProcessing(this, true))
+		throw std::runtime_error("LocalScripts cannot use SaveBoolean");
+	if (!m_unk0x78)
+		throw std::runtime_error("Data for player not yet loaded, wait for DataReady");
+	RBXASSERT(persistentData);
+	if (!persistentData->saveBoolean(key, value))
+	{
+		raisePropertyChanged(prop_dataComplexity);
+		throw RBX::runtime_error("Exceeded DataComplexity limit for Boolean key %s", key.c_str());
+	}
+	raisePropertyChanged(prop_dataComplexity);
+}
+
+// STUB: PLAYER 0x00529180
+// STUB: STUDIO 0x005d99a0
+double Player::loadNumber(std::string key)
+{
+	if (!Players::backendProcessing(this, true))
+		throw std::runtime_error("LocalScripts cannot use LoadNumber");
+	if (!m_unk0x78)
+		throw std::runtime_error("Data for player not yet loaded, wait for DataReady");
+	RBXASSERT(persistentData);
+	return persistentData->loadNumber(key);
+}
+
+// STUB: PLAYER 0x005292a0
+// STUB: STUDIO 0x005d9ac0
+void Player::saveNumber(std::string key, double value)
+{
+	if (!Players::backendProcessing(this, true))
+		throw std::runtime_error("LocalScripts cannot use SaveNumber");
+	if (!m_unk0x78)
+		throw std::runtime_error("Data for player not yet loaded, wait for DataReady");
+	RBXASSERT(persistentData);
+	if (!persistentData->saveNumber(key, value))
+	{
+		raisePropertyChanged(prop_dataComplexity);
+		throw RBX::runtime_error("Exceeded DataComplexity limit for Number key %s", key.c_str());
+	}
+	raisePropertyChanged(prop_dataComplexity);
+}
+
+// STUB: PLAYER 0x00529940
+// STUB: STUDIO 0x005da160
+boost::shared_ptr<RBX::Instance> Player::loadInstance(std::string key)
+{
+	if (!Players::backendProcessing(this, true))
+		throw std::runtime_error("LocalScripts cannot use LoadInstance");
+	if (!m_unk0x78)
+		throw std::runtime_error("Data for player not yet loaded, wait for DataReady");
+	RBXASSERT(persistentData);
+	return persistentData->loadInstance(key);
+}
+
+// STUB: PLAYER 0x00529a70
+// STUB: STUDIO 0x005da290
+void Player::saveInstance(std::string key, boost::shared_ptr<RBX::Instance> value)
+{
+	if (!Players::backendProcessing(this, true))
+		throw std::runtime_error("LocalScripts cannot use SaveInstance");
+	if (!m_unk0x78)
+		throw std::runtime_error("Data for player not yet loaded, wait for DataReady");
+	if (!value)
+		throw std::runtime_error("Cannot save a null instance");
+	RBXASSERT(persistentData);
+	if (!persistentData->saveInstance(key, value))
+	{
+		raisePropertyChanged(prop_dataComplexity);
+		throw RBX::runtime_error("Exceeded DataComplexity limit for Instance key %s", key.c_str());
+	}
+	raisePropertyChanged(prop_dataComplexity);
 }
 
 std::string Player::loadString_2013(std::string arg1)

@@ -292,11 +292,16 @@ void Rocket::fire()
 void Rocket::abort()
 {
 }
-// STUB: PLAYER 0x00923e40
-// STUB: STUDIO 0x0094c220
+// FUNCTION: PLAYER 0x00923e40
+// FUNCTION: STUDIO 0x0094c220
 void Rocket::setTarget(PartInstance* value)
 {
-	STUB(0x7d000083);
+	if (target.get() != value)
+	{
+		target = shared_from(value);
+		firedEvent = false;
+		raisePropertyChanged(prop_Target);
+	}
 }
 // STUB: PLAYER 0x009233f0
 // STUB: STUDIO 0x0094b7d0
@@ -427,7 +432,10 @@ void BodyGyro::computeForceImpl(	bool throttling,
 									Vector3& force, 
 									Vector3& torque)
 {
-	STUB(0x7d000082);
+	RBXASSERT(world);
+	RBXASSERT(part.lock());
+	torque = computeBalanceTorque(body, root);
+	torque += computeOrientationTorque(body, root);
 }
 static void correctPDValuesForTimeStep( float &p, float &d )
 {
@@ -869,7 +877,7 @@ namespace RBX {
 //- return G3D::Vector3();
 //- }
 
-// STUB: PLAYER 0x00920bb0
+// FUNCTION: PLAYER 0x00920bb0
 // FUNCTION: STUDIO 0x00948db0
 //- RBX::PartInstance* Rocket::getTargetDangerous() const
 //- {

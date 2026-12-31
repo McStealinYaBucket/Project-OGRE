@@ -531,7 +531,7 @@ namespace RBX {
 
 
 
-	// FUNCTION: PLAYER 0x007b9120
+	// STUB: PLAYER 0x007b9120
 	// STUB: STUDIO 0x008d5ac0
 	Contact* ContactManager::createContact(Primitive* p0, Primitive* p1)
 	{
@@ -632,7 +632,7 @@ namespace RBX {
 
 
 	// mac: 0x565454 (226B).
-	// FUNCTION: PLAYER 0x007b35f0
+	// STUB: PLAYER 0x007b35f0
 	// STUB: STUDIO 0x008cf670
 	void ContactManager::releasePair(Primitive* p0, Primitive* p1)
 	{

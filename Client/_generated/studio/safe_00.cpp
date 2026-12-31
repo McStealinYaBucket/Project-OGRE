@@ -1040,3 +1040,47 @@ extern "C" __declspec(naked) void ogre_safe_259() { __asm { xor eax, eax } __asm
 extern "C" __declspec(naked) void ogre_safe_260() { __asm { xor eax, eax } __asm { ret 0 } }
 #pragma comment(linker, "/alternatename:?zombify@GfxBinding@RBX@@QAEXXZ=_ogre_safe_260")
 
+// class RakNet::BitStream & __cdecl RBX::operator>><unsigned long>(class RakNet::BitStream &,unsigned long &)
+extern "C" __declspec(naked) void ogre_safe_261() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:??$?5K@RBX@@YAAAVBitStream@RakNet@@AAV12@AAK@Z=_ogre_safe_261")
+
+// public: enum RBX::GuiObject::TweenEasingDirection & __thiscall RBX::Reflection::Variant::convert<enum RBX::GuiObject::TweenEasingDirection>(void)
+extern "C" __declspec(naked) void ogre_safe_262() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:??$convert@W4TweenEasingDirection@GuiObject@RBX@@@Variant@Reflection@RBX@@QAEAAW4TweenEasingDirection@GuiObject@2@XZ=_ogre_safe_262")
+
+// public: enum RBX::GuiObject::TweenEasingStyle & __thiscall RBX::Reflection::Variant::convert<enum RBX::GuiObject::TweenEasingStyle>(void)
+extern "C" __declspec(naked) void ogre_safe_263() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:??$convert@W4TweenEasingStyle@GuiObject@RBX@@@Variant@Reflection@RBX@@QAEAAW4TweenEasingStyle@GuiObject@2@XZ=_ogre_safe_263")
+
+// public: bool __thiscall RBX::Network::Replicator::disconnectReplicationData(class boost::shared_ptr<class RBX::Instance>)
+extern "C" __declspec(naked) void ogre_safe_264() { __asm { xor eax, eax } __asm { ret 8 } }
+#pragma comment(linker, "/alternatename:?disconnectReplicationData@Replicator@Network@RBX@@QAE_NV?$shared_ptr@VInstance@RBX@@@boost@@@Z=_ogre_safe_264")
+
+// bool __cdecl SFFlag::getPhysicsPacketSendWorldStepTimestamp(void)
+extern "C" __declspec(naked) void ogre_safe_265() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?getPhysicsPacketSendWorldStepTimestamp@SFFlag@@YA_NXZ=_ogre_safe_265")
+
+// unsigned int __cdecl RBX::SpatialRegion::hash_value(class RBX::SpatialRegion::Id const &)
+extern "C" __declspec(naked) void ogre_safe_266() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?hash_value@SpatialRegion@RBX@@YAIABVId@12@@Z=_ogre_safe_266")
+
+// public: void __thiscall RBX::Network::DescriptorReceiver<class RBX::Reflection::EventDescriptor>::learnName(class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,int)
+extern "C" __declspec(naked) void ogre_safe_267() { __asm { xor eax, eax } __asm { ret 32 } }
+#pragma comment(linker, "/alternatename:?learnName@?$DescriptorReceiver@VEventDescriptor@Reflection@RBX@@@Network@RBX@@QAEXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z=_ogre_safe_267")
+
+// public: void __thiscall RBX::Network::DescriptorReceiver<class RBX::Reflection::PropertyDescriptor>::learnName(class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,int)
+extern "C" __declspec(naked) void ogre_safe_268() { __asm { xor eax, eax } __asm { ret 32 } }
+#pragma comment(linker, "/alternatename:?learnName@?$DescriptorReceiver@VPropertyDescriptor@Reflection@RBX@@@Network@RBX@@QAEXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z=_ogre_safe_268")
+
+// public: bool __thiscall RBX::Network::Replicator::processNextIncomingPacket(void)
+extern "C" __declspec(naked) void ogre_safe_269() { __asm { xor eax, eax } __asm { ret 0 } }
+#pragma comment(linker, "/alternatename:?processNextIncomingPacket@Replicator@Network@RBX@@QAE_NXZ=_ogre_safe_269")
+
+// public: void __thiscall RBX::Network::Replicator::receiveData(class RakNet::BitStream &)
+extern "C" __declspec(naked) void ogre_safe_270() { __asm { xor eax, eax } __asm { ret 4 } }
+#pragma comment(linker, "/alternatename:?receiveData@Replicator@Network@RBX@@QAEXAAVBitStream@RakNet@@@Z=_ogre_safe_270")
+
+// public: bool __thiscall RBX::Network::Replicator::serializeValue(class RBX::Reflection::Type const &,class RBX::Reflection::Variant const &,class RakNet::BitStream &)
+extern "C" __declspec(naked) void ogre_safe_271() { __asm { xor eax, eax } __asm { ret 12 } }
+#pragma comment(linker, "/alternatename:?serializeValue@Replicator@Network@RBX@@QAE_NABVType@Reflection@3@ABVVariant@53@AAVBitStream@RakNet@@@Z=_ogre_safe_271")
+

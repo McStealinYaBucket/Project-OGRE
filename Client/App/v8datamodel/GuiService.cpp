@@ -403,11 +403,11 @@ void GuiService::removeCenterDialog(boost::shared_ptr<RBX::Instance> arg1)
 	STUB(0x860390);
 }
 
-// STUB: PLAYER 0x006948b0
-// STUB: STUDIO 0x00857b60
+// FUNCTION: PLAYER 0x006948b0
+// FUNCTION: STUDIO 0x00857b60
 void GuiService::setGlobalGuiInset(int arg1, int arg2, int arg3, int arg4)
 {
-	STUB(0x857b60);
+	guiInset = G3D::Rect2D::xyxy(static_cast<float>(arg1), static_cast<float>(arg2), static_cast<float>(arg3), static_cast<float>(arg4));
 }
 
 // FUNCTION: PLAYER 0x00693d30

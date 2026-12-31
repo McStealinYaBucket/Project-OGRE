@@ -300,7 +300,7 @@ void MegaClusterInstance::setTranslationUi(const Vector3& set)
 	// do nothing. this property should be essentially read only
 }
 
-// STUB: PLAYER 0x0075f3a0
+// FUNCTION: PLAYER 0x0075f3a0
 // FUNCTION: STUDIO 0x00861b00
 void MegaClusterInstance::setCoordinateFrame(const CoordinateFrame& value)
 {
@@ -342,7 +342,7 @@ bool MegaClusterInstance::isAllocated() const
 	return voxelGrid.get() != NULL;
 }
 
-// STUB: PLAYER 0x0075f4d0
+// FUNCTION: PLAYER 0x0075f4d0
 // FUNCTION: STUDIO 0x00861c30
 void MegaClusterInstance::onServiceProvider(ServiceProvider* oldProvider, ServiceProvider* newProvider)
 {

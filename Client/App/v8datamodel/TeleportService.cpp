@@ -89,20 +89,20 @@ static std::string readJsonString_unk0x007ce280(const std::string& json, std::st
 	return result;
 }
 
-// STUB: PLAYER 0x00728240
+// FUNCTION: PLAYER 0x00728240
 // FUNCTION: STUDIO 0x007ce220
 static bool defCallback(std::string message, int placeId, std::string spawnName)
 {
 	return false;
 }
 
-// STUB: PLAYER 0x00728290
+// FUNCTION: PLAYER 0x00728290
 // FUNCTION: STUDIO 0x007ce270
 static void defErrorCallback(std::string message)
 {
 }
 
-// STUB: PLAYER 0x0072a5a0
+// FUNCTION: PLAYER 0x0072a5a0
 // FUNCTION: STUDIO 0x007d06f0
 TeleportService::TeleportService() :
 	confirmationCallback(defCallback),
@@ -173,7 +173,7 @@ void TeleportService::SetCallback(TeleportCallback *callback)
 	_callback = callback; 
 }
 
-// STUB: PLAYER 0x00728440
+// FUNCTION: PLAYER 0x00728440
 // FUNCTION: STUDIO 0x007ce420
 void TeleportService::TeleportCancel()
 {
@@ -393,7 +393,7 @@ void TeleportService::TeleportToSpawnByName(int placeId, std::string spawnName)
 	}
 }
 
-// STUB: PLAYER 0x007288d0
+// FUNCTION: PLAYER 0x007288d0
 // FUNCTION: STUDIO 0x007cea00
 void TeleportService::Teleport(int placeId)
 {

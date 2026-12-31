@@ -17,6 +17,8 @@
 DYNAMIC_FASTFLAGVARIABLE(RemoteCrashOnUnhandledException, true)
 DYNAMIC_FASTINTVARIABLE(RemoteDelayedQueueLimit, 256)
 namespace RBX {
+static Reflection::RemoteEventDesc<RemoteEvent, void(boost::shared_ptr<RBX::Instance>, boost::shared_ptr<const RBX::Reflection::Tuple>), LatchedSignal<rbx::remote_signal, void(boost::shared_ptr<RBX::Instance>, boost::shared_ptr<const RBX::Reflection::Tuple>)> > event_OnServerEvent(&RemoteEvent::onServerEvent, "OnServerEvent", "player", "arguments", Security::None, Reflection::RemoteEventCommon::SCRIPTING, Reflection::RemoteEventCommon::CLIENT_SERVER);
+static Reflection::RemoteEventDesc<RemoteEvent, void(boost::shared_ptr<const RBX::Reflection::Tuple>), LatchedSignal<rbx::remote_signal, void(boost::shared_ptr<const RBX::Reflection::Tuple>)> > event_OnClientEvent(&RemoteEvent::onClientEvent, "OnClientEvent", "arguments", Security::None, Reflection::RemoteEventCommon::SCRIPTING, Reflection::RemoteEventCommon::CLIENT_SERVER);
 static Reflection::BoundFuncDesc<RemoteEvent, void(boost::shared_ptr<const RBX::Reflection::Tuple>)> func_FireServer(&RemoteEvent::fireServer, "FireServer", "arguments", Security::None);
 static Reflection::BoundFuncDesc<RemoteEvent, void(boost::shared_ptr<RBX::Instance>, boost::shared_ptr<const RBX::Reflection::Tuple>)> func_FireClient(&RemoteEvent::fireClient, "FireClient", "player", "arguments", Security::None);
 static Reflection::BoundFuncDesc<RemoteEvent, void(boost::shared_ptr<const RBX::Reflection::Tuple>)> func_FireAllClients(&RemoteEvent::fireAllClients, "FireAllClients", "arguments", Security::None);
@@ -332,22 +334,68 @@ RemoteEvent::RemoteEvent()
 // STUB: STUDIO 0x0097acd0
 void RemoteEvent::fireServer(shared_ptr<const Reflection::Tuple> arguments)
     {
-	STUB(0x7d000070);
-}
+        if (Network::Players::serverIsPresent(this))
+        {
+            throw std::runtime_error("FireServer can only be called from the client");
+        }
+        else if (Network::Players::clientIsPresent(this))
+        {
+            Instance* player = Network::Players::findLocalPlayer(this);
+            Reflection::EventArguments args(2);
+            args[0] = shared_from(player);
+            args[1] = arguments;
+            raiseEventInvocation(event_OnServerEvent, args, NULL);
+        }
+        else
+        {
+            Instance* player = Network::Players::findLocalPlayer(this);
+            onServerEvent(shared_from(player), arguments);
+        }
+    }
 
     // STUB: PLAYER 0x0094cb30
 // STUB: STUDIO 0x0097aef0
 void RemoteEvent::fireClient(shared_ptr<Instance> player, shared_ptr<const Reflection::Tuple> arguments)
     {
-	STUB(0x7d00006f);
-}
+        if (Network::Players::clientIsPresent(this))
+        {
+            throw std::runtime_error("FireClient can only be called from the server");
+        }
+        else if (Network::Players::serverIsPresent(this))
+        {
+            Network::Player* p = Instance::fastDynamicCast<Network::Player>(player.get());
+            if (!p)
+                throw std::runtime_error("FireClient: player argument must be a Player object");
+            const RBX::SystemAddress& target = p->getRemoteAddressAsRbxAddress();
+            Reflection::EventArguments args(1);
+            args[0] = arguments;
+            raiseEventInvocation(event_OnClientEvent, args, &target);
+        }
+        else
+        {
+            onClientEvent(arguments);
+        }
+    }
 
     // STUB: PLAYER 0x0094cd40
 // STUB: STUDIO 0x0097b100
 void RemoteEvent::fireAllClients(shared_ptr<const Reflection::Tuple> arguments)
     {
-	STUB(0x7d00006e);
-}
+        if (Network::Players::clientIsPresent(this))
+        {
+            throw std::runtime_error("FireAllClients can only be called from the server");
+        }
+        else if (Network::Players::serverIsPresent(this))
+        {
+            Reflection::EventArguments args(1);
+            args[0] = arguments;
+            raiseEventInvocation(event_OnClientEvent, args, NULL);
+        }
+        else
+        {
+            onClientEvent(arguments);
+        }
+    }
 
     LatchedSignal<rbx::remote_signal, void(shared_ptr<Instance>, shared_ptr<const Reflection::Tuple>)>* RemoteEvent::getOrCreateOnServerEvent(bool create)
     {
@@ -374,7 +422,22 @@ void RemoteEvent::fireAllClients(shared_ptr<const Reflection::Tuple> arguments)
     // STUB: STUDIO 0x00974e80
     void RemoteEvent::processRemoteEvent(const Reflection::EventDescriptor& descriptor, const Reflection::EventArguments& args, const SystemAddress& source)
     {
-	STUB(0x7d00006d);
-}
+        if (&descriptor == &event_OnServerEvent)
+        {
+            RBXASSERT(args.size() == 2);
+
+            shared_ptr<Instance> player = args[0].cast<shared_ptr<Instance> >();
+
+            // Validate player object; ignore invalid calls for security reasons
+            if (isPlayerValid(player.get(), source))
+                EventSource::processRemoteEvent(descriptor, args, source);
+            else
+                RBX::StandardOut::singleton()->printf(RBX::MESSAGE_OUTPUT, "RemoteEvent::processRemoteEvent: ignore a remote call from %x:%d", source.getAddress(), source.getPort());
+        }
+        else
+        {
+            EventSource::processRemoteEvent(descriptor, args, source);
+        }
+    }
 
 } // namespace

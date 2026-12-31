@@ -14,7 +14,7 @@ namespace RBX { namespace Limits {
 	bool Counter::globallyEnforcedLimit = false;
 	bool Counter::globallyEnforcedLimitExceeded = false;
 
-	// STUB: PLAYER 0x009b90a0
+	// FUNCTION: PLAYER 0x009b90a0
 	// FUNCTION: STUDIO 0x00a6afd0
 	void Counter::add(Countable* theValue)
 	{

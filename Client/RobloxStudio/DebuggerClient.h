@@ -18,6 +18,7 @@
 // Roblox Headers
 #include "rbx/signal.h"
 #include "V8DataModel/DebuggerManager.h"
+#include "V8DataModel/ScriptDebugger.h"
 
 // Qt Headers
 #include <QObject>
@@ -74,35 +75,31 @@ public:
 	
 	//- RBX::Reflection::Variant getWatchValue(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
 	void addWatch(const QString& watchKey);
+	RBX::Reflection::Variant getWatchValue(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
 
 	DebuggerClient* getOrCreateDebuggerClient(shared_ptr<RBX::Instance> spScript);
 	DebuggerClient* getDebuggerClient(shared_ptr<RBX::Instance> spScript);
 	const std::vector<DebuggerClient *>& getDebuggerClients();
 
+	DebuggerClient* getActiveDebuggerClient() { return m_pActiveDebuggerClient; }
 	DebuggerClient* getCurrentDebuggerClient() { return m_pCurrentDebuggerClient; }
 
 	void breakpointEncounter(DebuggerClient *pDebuggerClient);
 	void onRunTransition(RBX::RunTransition evt);
 
 	//signals emitted 
-//- rbx::signal<void(int, RBX::Scripting::ScriptDebugger::Stack)>     clientActivated;
+// order fixed by the offsets 2013 code uses (STUDIO 0x00497280, 0x00499c90, 0x00499ff0)
+	rbx::signal<void(int, RBX::Scripting::ScriptDebugger::Stack)>     clientActivated;
 	rbx::signal<void()>                                               clientDeactivated;
-
 	rbx::signal<void()>                                               clearAll;
-
 	rbx::signal<void()>                                               debuggingStarted;
 	rbx::signal<void()>                                               debuggingStopped;
-
 	rbx::signal<void()>                                               executionDataCleared;
 	rbx::signal<void(int, DebuggerClient*)>                           breakpointEncountered;
-
-	//- rbx::signal<void(shared_ptr<RBX::Scripting::DebuggerBreakpoint>)> breakpointAdded;
-//- rbx::signal<void(shared_ptr<RBX::Scripting::DebuggerBreakpoint>)> breakpointRemoved;
-	
-	//- rbx::signal<void(shared_ptr<RBX::Scripting::DebuggerWatch>)>      watchAdded;
-	//- rbx::signal<void(shared_ptr<RBX::Scripting::DebuggerWatch>)>      watchRemoved;
-
-	rbx::signal<void(DebuggerClient*)>                                debuggersListUpdated;
+	rbx::signal<void(shared_ptr<RBX::Scripting::DebuggerBreakpoint>)> breakpointAdded;
+	rbx::signal<void(shared_ptr<RBX::Scripting::DebuggerBreakpoint>)> breakpointRemoved;
+	rbx::signal<void(shared_ptr<RBX::Scripting::DebuggerWatch>)>      watchAdded;
+	rbx::signal<void(shared_ptr<RBX::Scripting::DebuggerWatch>)>      watchRemoved;
 
 private Q_SLOTS:	
 	void onStepAction();
@@ -189,6 +186,9 @@ public:
 //- return RBX::Scripting::ScriptDebugger::Stack();
 //- }
 
+	RBX::Scripting::ScriptDebugger::Stack getCurrentCallStack() { return m_CallStackAtPausedLine; }
+	RBX::Reflection::Variant getWatchValue(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
+
 	bool getValue(const QString& key, RBX::Reflection::Variant& value, int frame = -1);
 
 	//- RBX::Reflection::Variant getWatchValue(boost::shared_ptr<RBX::Scripting::DebuggerWatch> spWatch);
@@ -206,6 +206,10 @@ public:
 	void pauseExecution();
 	void resumeExecution();
 	void resetExecution();
+
+	void stepInto();
+	void stepOut();
+	void stepOver();
 
 	bool isDebugging();
 	bool isPaused();
@@ -238,6 +242,7 @@ private:
 	//- void onScriptErrorDetected(int errorLine, std::string errorMessage, RBX::Scripting::ScriptDebugger::Stack stack);
 
 	void onScriptStopped();
+	void onAncestryChanged(shared_ptr<RBX::Instance> child, shared_ptr<RBX::Instance> newParent);
 	
 	bool isKeyDefined(boost::shared_ptr<const RBX::Reflection::ValueMap> variables, const QString &wordUnderCursor, RBX::Reflection::Variant &value);
 	
@@ -247,20 +252,23 @@ private:
 
 	std::list<rbx::signals::connection>	   		        m_cConnections;
 
+	// three value maps released by resetExecution (STUDIO 0x0049a4d0)
+	boost::shared_ptr<const RBX::Reflection::ValueMap>  m_spLocals;
+	boost::shared_ptr<const RBX::Reflection::ValueMap>  m_spUpvalues;
+	boost::shared_ptr<const RBX::Reflection::ValueMap>  m_spGlobals;
+
 	DebuggerClient*                                     m_pExtDebuggerClient;
 	QDebuggerClient*                                    m_pQDebuggerClient;
-
 	QStringList                                         m_ScriptLines;
+	RBX::Scripting::ScriptDebugger::Stack               m_CallStackAtPausedLine;
 
-	//- RBX::Scripting::ScriptDebugger::Stack               m_CallStackAtPausedLine;
 	int                                                 m_CurrentFrame;
-
-	std::string                                         m_ErrorMessage;
-
-	int                                                 m_currentThreadID;
-
 	bool                                                m_bIgnoreBreakpointAddRemove;
 	bool                                                m_bIsActive;
+
+	// not seen in 2013's layout; kept at the end for the callers that read them
+	std::string                                         m_ErrorMessage;
+	int                                                 m_currentThreadID;
 };
 
 class QDebuggerClient : public QObject

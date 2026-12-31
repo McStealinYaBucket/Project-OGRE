@@ -15,8 +15,8 @@ Keep in mind that this code reproduces the original release as it was, bugs incl
 <!-- scores -->
 | | Progress | Functions implemented | Accuracy | Exact matches |
 |---|---|---|---|---|
-| Player | **63.84%** | 27,526 of 40,552 (67.88%) | 94.06% | 22,764 (56.1%) |
-| Studio | **74.53%** | 33,248 of 42,432 (78.36%) | 95.11% | 28,051 (66.1%) |
+| Player | **72.99%** | 31,158 of 40,559 (76.82%) | 95.02% | 26,583 (65.5%) |
+| Studio | **76.85%** | 34,185 of 42,432 (80.56%) | 95.39% | 28,989 (68.3%) |
 <!-- /scores -->
 
 "Implemented" is the share of functions reccmp can pair with our code at any score, "accuracy" is how closely those match, and "progress" is the two combined, as in the images. A match means the same instructions as the original. Most functions have no name in the 2013 exes, so tools pair them with ours by evidence (class tables, callers, strings, link order); when a third of the known pairs was hidden from the main one, about 1.5% of its answers were wrong. About a quarter of the matches are third-party code, which is matched in full or nearly: Lua 5.1.4 with Roblox's changes, G3D 8.00 with its zlib and libzip, boost 1.53 and RakNet 4.036.

@@ -62,7 +62,7 @@ void FormFactorPart::readProperty(const XmlElement* propertyElement, IReferenceB
 		Super::readProperty(propertyElement, binder);
 }
 
-// STUB: PLAYER 0x00793bf0
+// FUNCTION: PLAYER 0x00793bf0
 // FUNCTION: STUDIO 0x0079f160
 void FormFactorPart::setFormFactorXml(FormFactor value)
 {

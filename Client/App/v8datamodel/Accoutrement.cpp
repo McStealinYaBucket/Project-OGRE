@@ -352,7 +352,32 @@ void Accoutrement::upTo_Equipped()
 // STUB: STUDIO 0x00891d30
 void Accoutrement::downFrom_Equipped()
 {
-	STUB(0x7d000009);
+	ModelInstance* character = NULL;
+	if (weld)
+	{
+		if (PartInstance* arm = weld->getPart0())
+			character = Instance::fastDynamicCast<ModelInstance>(arm->getParent());
+		weld->setParent(NULL);
+		weld.reset();
+	}
+
+	PartInstance* handle = getHandle();
+	if (handle)
+	{
+		handle->setCanCollide(true);
+		if (character && Humanoid::modelIsCharacter(character))
+		{
+			const CoordinateFrame location = character->getLocation();
+			Vector3 position = location.translation;
+			position.y += 4.0f;
+			position += location.lookVector() * 8.0f;
+			handle->setTranslationUi(position);
+			handle->setRotationalVelocity(Vector3(1.0f, 1.0f, 1.0f));
+		}
+	}
+
+	// 2013 also calls a slot of the member at +0x84 with 999.0f here (not decompiled).
+	connectTouchEvent();
 }
 
 

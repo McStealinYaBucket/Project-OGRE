@@ -424,7 +424,7 @@ namespace RBX {
 //- return RBX::NormalId();
 //- }
 
-// STUB: PLAYER 0x0091c6a0
+// FUNCTION: PLAYER 0x0091c6a0
 // FUNCTION: STUDIO 0x00942ae0
 //- RBX::Feature::TopBottom Feature::getTopBottom() const
 //- {
@@ -432,7 +432,7 @@ namespace RBX {
 //- return RBX::Feature::TopBottom();
 //- }
 
-// STUB: PLAYER 0x0051c4a0
+// FUNCTION: PLAYER 0x0051c4a0
 // FUNCTION: STUDIO 0x00942af0
 //- RBX::Feature::LeftRight Feature::getLeftRight() const
 //- {

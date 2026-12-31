@@ -824,9 +824,22 @@ QDialog* PublishToRobloxAsVerb::getPublishDialog()
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////
 // Bind fn for Publish Selection to Roblox
+static bool isAnyInstance(RBX::Instance*)
+{
+	return true;
+}
+// STUB: STUDIO 0x00465810
 static void AnimationResponse(std::string* response, std::exception*, shared_ptr<RBX::Animation> animation)
 {
-	STUB(0x7d00005b);
+	if (response)
+	{
+		RBX::DataModel::LegacyLock lock(RBX::DataModel::get(animation.get()), RBX::DataModelJob::Write);
+		std::stringstream stream(*response);
+		int assetId;
+		stream >> assetId;
+		QString baseUrl = RobloxSettings::getBaseURL();
+		animation->setAssetId(RBX::ContentId(RBX::format("%s/Asset?ID=%d", baseUrl.toLocal8Bit().constData(), assetId)));
+	}
 }
 // STUB: STUDIO 0x004659f0
 static void SaveDecalAssetId(shared_ptr<RBX::Decal> decal, std::string assetId)
@@ -847,10 +860,30 @@ static void PostSaveHelper(boost::function<void(std::string)> saveFunction, std:
 {
 	saveFunction(assetId);
 }
+// STUB: STUDIO 0x00465cb0
 static void PostFromContentProvider(RBX::AsyncHttpQueue::RequestResult result, std::istream* stream,
 									int type, std::string name, weak_ptr<RBX::DataModel> weakDataModel, boost::function<void(std::string)> saveFunction)
 {
-	STUB(0x7d000057);
+	QString baseUrl = RobloxSettings::getBaseURL();
+	if (result == RBX::AsyncHttpQueue::Succeeded)
+	{
+		RBX::Http http(RBX::format("%s/Data/NewAsset.ashx?type=%d&Name=%s&Description=%s", baseUrl.toLocal8Bit().constData(), type, name.c_str(), name.c_str()));
+		try
+		{
+			std::string response;
+			http.post(*stream, true, response);
+
+			std::stringstream responseStream(response);
+			int assetId;
+			responseStream >> assetId;
+
+			if (shared_ptr<RBX::DataModel> dataModel = weakDataModel.lock())
+				dataModel->submitTask(boost::bind(&PostSaveHelper, saveFunction, RBX::format("%s/Asset?ID=%d", baseUrl.toLocal8Bit().constData(), assetId)), RBX::DataModelJob::Write);
+		}
+		catch (std::exception&)
+		{
+		}
+	}
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 PublishSelectionToRobloxVerb::PublishSelectionToRobloxVerb(RBX::VerbContainer* pVerbContainer, RobloxMainWindow* mainWnd)
@@ -870,9 +903,132 @@ bool PublishSelectionToRobloxVerb::isEnabled() const
 	RBX::Selection* pSelection = RBX::ServiceProvider::create<RBX::Selection>(m_pDataModel);
 	return (pSelection && (pSelection->size() > 0));
 }
+// STUB: STUDIO 0x004661e0
 void PublishSelectionToRobloxVerb::doIt(RBX::IDataState*)
 {
-	STUB(0x7d000056);
+	// autosave before we publish just in case
+	RobloxDocManager::Instance().getPlayDoc()->autoSave(true);
+
+	RobloxMainWindow::sendCounterEvent("QTStudio_IntendPublishSelection", true);
+
+	if (!StudioUtilities::isConnectedToNetwork())
+	{
+		QMessageBox::information(
+			m_pMainWindow,
+			QObject::tr("Publish Selection to Roblox"),
+			QObject::tr("Feature not available in offline mode.\nPlease check internet connection and restart Roblox."),
+			QMessageBox::Ok, QMessageBox::Ok);
+		return;
+	}
+
+	RBX::DataModel::LegacyLock lock(m_pDataModel, RBX::DataModelJob::Write);
+
+	bool isScript = false;
+	if (RbxWorkspace::isScriptAssetUploadEnabled)
+	{
+		RBX::Selection* pSelection = RBX::ServiceProvider::create<RBX::Selection>(m_pDataModel);
+		if (pSelection && pSelection->size() == 1)
+		{
+			if (dynamic_cast<RBX::BaseScript*>(pSelection->front().get()))
+				isScript = true;
+		}
+	}
+
+	if (RbxWorkspace::isImageModelAssetUploadEnabled)
+	{
+		RBX::Selection* pSelection = RBX::ServiceProvider::create<RBX::Selection>(m_pDataModel);
+		if (pSelection && pSelection->size() == 1)
+		{
+			if (RBX::Decal* decal = dynamic_cast<RBX::Decal*>(pSelection->front().get()))
+			{
+				const std::string& texture = decal->getTexture().toString();
+				if (texture.compare(0, 4, "http") != 0)
+				{
+					boost::function<void(std::string)> saveFunction = boost::bind(&SaveDecalAssetId, shared_from(decal), _1);
+					RBX::ServiceProvider::create<RBX::ContentProvider>(m_pDataModel)->getContent(
+						decal->getTexture(), RBX::ContentProvider::PRIORITY_MFC,
+						boost::bind(&PostFromContentProvider, _1, _2, 1, decal->getName(), weak_ptr<RBX::DataModel>(shared_from(RBX::DataModel::get(decal))), saveFunction),
+						RBX::AsyncHttpQueue::AsyncInline);
+					return;
+				}
+			}
+			if (RBX::SpecialShape* mesh = dynamic_cast<RBX::SpecialShape*>(pSelection->front().get()))
+			{
+				bool handled = false;
+				if (mesh->getMeshId().toString().compare(0, 4, "http") != 0)
+				{
+					boost::function<void(std::string)> saveFunction = boost::bind(&SaveMeshMeshId, shared_from(mesh), _1);
+					RBX::ServiceProvider::create<RBX::ContentProvider>(m_pDataModel)->getContent(
+						mesh->getMeshId(), RBX::ContentProvider::PRIORITY_MFC,
+						boost::bind(&PostFromContentProvider, _1, _2, 4, mesh->getName(), weak_ptr<RBX::DataModel>(shared_from(RBX::DataModel::get(mesh))), saveFunction),
+						RBX::AsyncHttpQueue::AsyncInline);
+					handled = true;
+				}
+				const std::string& texture = mesh->getTextureId().toString();
+				if (texture.compare(0, 4, "http") != 0)
+				{
+					boost::function<void(std::string)> saveFunction = boost::bind(&SaveMeshTextureId, shared_from(mesh), _1);
+					RBX::ServiceProvider::create<RBX::ContentProvider>(m_pDataModel)->getContent(
+						mesh->getTextureId(), RBX::ContentProvider::PRIORITY_MFC,
+						boost::bind(&PostFromContentProvider, _1, _2, 1, mesh->getName(), weak_ptr<RBX::DataModel>(shared_from(RBX::DataModel::get(mesh))), saveFunction),
+						RBX::AsyncHttpQueue::AsyncInline);
+					return;
+				}
+				if (handled)
+					return;
+			}
+		}
+	}
+
+	if (RbxWorkspace::isAnimationAssetUploadEnabled)
+	{
+		RBX::Selection* pSelection = RBX::ServiceProvider::create<RBX::Selection>(m_pDataModel);
+		if (pSelection && pSelection->size() == 1)
+		{
+			RBX::Animation* animation = dynamic_cast<RBX::Animation*>(pSelection->front().get());
+			if (animation && animation->isEmbeddedAsset())
+			{
+				std::auto_ptr<XmlElement> root(SerializerV2::newRootElement("animation"));
+				{
+					shared_ptr<const RBX::KeyframeSequence> sequence = RBX::ServiceProvider::create<RBX::KeyframeSequenceProvider>(m_pDataModel)->getKeyframeSequence(animation->getAssetId(), animation);
+					if (sequence)
+						root->addChild(const_cast<RBX::KeyframeSequence*>(sequence.get())->writeXml(&isAnyInstance, RBX::EngineCreator));
+				}
+
+				std::ostringstream stream(std::ios_base::out);
+				TextXmlWriter machine(stream);
+				UpdateUIManager::Instance().waitForLongProcess(
+					"Saving",
+					boost::bind(&TextXmlWriter::serialize, &machine, root.get()));
+				stream.flush();
+
+				std::string response;
+				QString baseUrl = RobloxSettings::getBaseURL();
+				RBX::Http http(RBX::format("%s/Data/NewAsset.ashx?type=24&Name=%s&Description=%s", baseUrl.toLocal8Bit().constData(), animation->getName().c_str(), animation->getName().c_str()));
+				boost::function<void(std::string*, std::exception*)> handler = boost::bind(&AnimationResponse, _1, _2, shared_from(animation));
+				http.post(stream.str(), true, handler);
+				return;
+			}
+		}
+	}
+
+	QString initialUrl;
+	if (isScript)
+		initialUrl = QString("%1/UI/Save.aspx?type=Lua").arg(RobloxSettings::getBaseURL());
+	else
+		initialUrl = QString("%1/UI/Save.aspx?type=Model").arg(RobloxSettings::getBaseURL());
+
+	if (!m_dlg)
+	{
+		m_dlg = new WebDialog(m_pMainWindow, initialUrl, m_pDataModel);
+		m_dlg->setMinimumSize(FInt::StudioWebDialogMinimumWidth, FInt::StudioWebDialogMinimumHeight);
+	}
+	else
+		m_dlg->load(initialUrl);
+
+	m_dlg->show();
+	m_dlg->raise();
+	m_dlg->activateWindow();
 }
 PlaySoloVerb::PlaySoloVerb(RBX::VerbContainer* pVerbContainer)
 : Verb(pVerbContainer, "PlaySoloVerb")

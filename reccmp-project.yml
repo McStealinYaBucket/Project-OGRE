@@ -63,4 +63,5 @@ targets:
       - reccmp/studio-similar.csv
       - reccmp/studio-revote.csv
       - reccmp/studio-init.csv
+      - reccmp/studio-d3dx.csv
       - reccmp/studio-graph.csv

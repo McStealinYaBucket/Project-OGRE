@@ -821,7 +821,6 @@ address,type,size,symbol,name
 00438090,library,,??$_Allocate@VVector2int16@G3D@@@std@@YAPAVVector2int16@G3D@@IPAV12@@Z,
 004380e0,,,??$_Distance2@Viterator@?$_Tree@V?$_Tmap_traits@KPAVFunctionMarshaller@RBX@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAVFunctionMarshaller@RBX@@@std@@@4@$0A@@std@@@std@@I@std@@YAXViterator@?$_Tree@V?$_Tmap_traits@KPAVFunctionMarshaller@RBX@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAVFunctionMarshaller@RBX@@@std@@@4@$0A@@std@@@0@0AAIUbidirectional_iterator_tag@0@@Z,
 00438150,,,?getText@Verb@RBX@@UBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ,
-00438180,library,,??D?$_String_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEAADXZ,
 004381a0,,,?getUploadVideoSetting@GameBasicSettings@RBX@@QBE?AW4UploadSetting@GameSettings@2@XZ,
 004382b0,,,??_EToggleFullscreenVerb@RBX@@UAEPAXI@Z,
 00438f70,library,,??_E?$basic_ifstream@DU?$char_traits@D@std@@@std@@UAEPAXI@Z,
@@ -1164,7 +1163,6 @@ address,type,size,symbol,name
 00455840,,,?askAddChild@Item@GlobalAdvancedSettings@RBX@@MBE_NPBVInstance@3@@Z,
 00455870,,,?getShowAggregation@CRenderSettings@RBX@@QBE_NXZ,
 00455890,library,,?size@?$_Tree@V?$_Tset_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$0A@@std@@@std@@QBEIXZ,
-004558a0,,,?getShadowMode@CRenderSettings@RBX@@QBE?AW4ShadowMode@12@XZ,
 004558b0,,,?getQualityLevel@CRenderSettings@RBX@@QBE?AW4QualityLevel@12@XZ,
 004558d0,,,?getAutoQualityLevel@CRenderSettings@RBX@@QBEHXZ,
 00455900,,,?getDebugShowBoundingBoxes@CRenderSettings@RBX@@QBE_NXZ,
@@ -1925,9 +1923,7 @@ address,type,size,symbol,name
 004b49d0,library,,?get_pool@?$singleton_pool@Ufast_pool_allocator_tag@boost@@$07Udefault_user_allocator_new_delete@2@Vmutex@2@$0CA@$0A@@boost@@CAAAUpool_type@12@XZ,
 004b4a20,,,?readItem@Replicator@Network@RBX@@MAEXAAVBitStream@RakNet@@W4ItemType@Item@23@@Z,
 004b4b30,library,,?is_from@?$singleton_pool@Ufast_pool_allocator_tag@boost@@$03Udefault_user_allocator_new_delete@2@Vmutex@2@$0CA@$0A@@boost@@SA_NQAX@Z,
-004b4c60,library,,?ordered_malloc@?$singleton_pool@Ufast_pool_allocator_tag@boost@@$0BA@Udefault_user_allocator_new_delete@2@Vmutex@2@$0CA@$0A@@boost@@SAPAXI@Z,
 004b4d30,library,,?is_from@?$singleton_pool@Ufast_pool_allocator_tag@boost@@$07Udefault_user_allocator_new_delete@2@Vmutex@2@$0CA@$0A@@boost@@SA_NQAX@Z,
-004b4da0,,,?allocate@?$fast_pool_allocator@U_Node@?$_List_nod@V?$shared_ptr@VPartInstance@RBX@@@boost@@V?$fast_pool_allocator@V?$shared_ptr@VPartInstance@RBX@@@boost@@Udefault_user_allocator_new_delete@2@Vmutex@2@$0CA@$0A@@2@@std@@Udefault_user_allocator_new_delete@boost@@Vmutex@5@$0CA@$0A@@boost@@SAPAU_Node@?$_List_nod@V?$shared_ptr@VPartInstance@RBX@@@boost@@V?$fast_pool_allocator@V?$shared_ptr@VPartInstance@RBX@@@boost@@Udefault_user_allocator_new_delete@2@Vmutex@2@$0CA@$0A@@2@@std@@I@Z,
 004b4e10,,,?findFirstChildByName2@Instance@RBX@@QAE?AV?$shared_ptr@VInstance@RBX@@@boost@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_N@Z,
 004b4fc0,,,??0Creator@?$FactoryProduct@VSmoke@RBX@@VInstance@2@$E?sSmoke@2@3QBDBV32@@RBX@@QAE@XZ,
 004b5190,,,??$?0PAVSmoke@RBX@@VDeleter@?$Creatable@VInstance@RBX@@@1@@shared_count@detail@boost@@QAE@PAVSmoke@RBX@@VDeleter@?$Creatable@VInstance@RBX@@@4@@Z,
@@ -2421,7 +2417,6 @@ address,type,size,symbol,name
 00529050,,,??_E?$FactoryProduct@VPlayer@Network@RBX@@VInstance@3@$E?sPlayer@23@3QBDBV43@@RBX@@MAEPAXI@Z,
 00529090,,,??_E?$DescribedCreatable@VPlayer@Network@RBX@@VInstance@3@$E?sPlayer@23@3QBDB$0BD@$0A@@RBX@@WBM@AEPAXI@Z,
 005290a0,,,??0Variant@Reflection@RBX@@QAE@XZ,
-005290c0,,,?getDangerousCharacter@Player@Network@RBX@@QBEPAVModelInstance@3@XZ,
 005290d0,,,?getCurrentMouseCommand@Workspace@RBX@@QAEPAVMouseCommand@2@XZ,
 00529fd0,,,?fireItem@?$signal_with_args@$00$$A6AXV?$shared_ptr@VInstance@RBX@@@boost@@@Z@signals@rbx@@CAXPAVslot@?$signal@$$A6AXV?$shared_ptr@VInstance@RBX@@@boost@@@Z@23@V?$shared_ptr@VInstance@RBX@@@boost@@@Z,
 0052a130,,,?declareSignature@?$BoundFuncDesc@VCamera@RBX@@$$A6A_NH@Z$00@Reflection@RBX@@AAEXPBDVVariant@23@@Z,
@@ -2483,7 +2478,6 @@ address,type,size,symbol,name
 0052b9e0,library,,??$_Med3@PAU?$copy_map_entry@U?$sequenced_index_node@U?$ordered_index_node@U?$index_node_base@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_ptree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@property_tree@boost@@@std@@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_ptree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@property_tree@boost@@@std@@@2@@detail@multi_index@boost@@@detail@multi_index@boost@@@detail@multi_index@boost@@@detail@multi_index@boost@@@std@@YAXPAU?$copy_map_entry@U?$sequenced_index_node@U?$ordered_index_node@U?$index_node_base@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_ptree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@property_tree@boost@@@std@@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_ptree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@property_tree@boost@@@std@@@2@@detail@multi_index@boost@@@detail@multi_index@boost@@@detail@multi_index@boost@@@detail@multi_index@boost@@00@Z,
 0052ba50,library,,??$_Push_heap@PAU?$copy_map_entry@U?$sequenced_index_node@U?$ordered_index_node@U?$index_node_base@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_ptree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@property_tree@boost@@@std@@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_ptree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@property_tree@boost@@@std@@@2@@detail@multi_index@boost@@@detail@multi_index@boost@@@detail@multi_index@boost@@@detail@multi_index@boost@@HU1234@@std@@YAXPAU?$copy_map_entry@U?$sequenced_index_node@U?$ordered_index_node@U?$index_node_base@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_ptree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@property_tree@boost@@@std@@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_ptree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@property_tree@boost@@@std@@@2@@detail@multi_index@boost@@@detail@multi_index@boost@@@detail@multi_index@boost@@@detail@multi_index@boost@@HHU1234@@Z,
 0052baa0,,,?numChildren@Instance@RBX@@QBEIXZ,
-0052bc30,,,?safe_static_init_mutex@slot@?$signal@$$A6AXXZ@signals@rbx@@SAXXZ,
 0052c200,,,?static_getCreator@?$FactoryProduct@VFriendService@RBX@@VInstance@2@$E?sFriendService@2@3QBDBV32@@RBX@@KAABVCreator@12@XZ,
 0052c260,,,?static_getCreator@?$FactoryProduct@VPlayer@Network@RBX@@VInstance@3@$E?sPlayer@23@3QBDBV43@@RBX@@KAABVCreator@12@XZ,
 0052c2c0,,,?static_getCreator@?$FactoryProduct@VTeams@RBX@@VInstance@2@$E?sTeams@2@3QBDBV32@@RBX@@KAABVCreator@12@XZ,
@@ -3856,9 +3850,7 @@ address,type,size,symbol,name
 0058ec10,,,??$any_cast@ABVRegion3int16@RBX@@VRegion3@2@@rbx@@YAABVRegion3int16@RBX@@AAV?$placement_any@VRegion3@RBX@@@0@@Z,
 0058eca0,,,??$any_cast@ABVSystemAddress@RBX@@VRegion3@2@@rbx@@YAABVSystemAddress@RBX@@AAV?$placement_any@VRegion3@RBX@@@0@@Z,
 0058ed30,,,?insert@InsertService@RBX@@QAEXV?$shared_ptr@VInstance@RBX@@@boost@@@Z,
-0058ee00,,,??$any_cast@ABV?$shared_ptr@$$CBV?$vector@VVariant@Reflection@RBX@@V?$allocator@VVariant@Reflection@RBX@@@std@@@std@@@boost@@VRegion3@RBX@@@rbx@@YAABV?$shared_ptr@$$CBV?$vector@VVariant@Reflection@RBX@@V?$allocator@VVariant@Reflection@RBX@@@std@@@std@@@boost@@AAV?$placement_any@VRegion3@RBX@@@0@@Z,
 0058ee90,,,??$any_cast@ABV?$shared_ptr@$$CBV?$unordered_map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@boost@@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@@std@@@2@@unordered@boost@@@boost@@VRegion3@RBX@@@rbx@@YAABV?$shared_ptr@$$CBV?$unordered_map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@boost@@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@@std@@@2@@unordered@boost@@@boost@@AAV?$placement_any@VRegion3@RBX@@@0@@Z,
-0058ef20,,,?removeConnector@KernelData@RBX@@QAEXPAVConnector@2@@Z,
 0058f0f0,,,??A?$map@PBVName@RBX@@V?$shared_ptr@VInstance@RBX@@@boost@@U?$less@PBVName@RBX@@@std@@V?$allocator@U?$pair@QBVName@RBX@@V?$shared_ptr@VInstance@RBX@@@boost@@@std@@@6@@std@@QAEAAV?$shared_ptr@VInstance@RBX@@@boost@@ABQBVName@RBX@@@Z,
 0058f1c0,,,??0?$SenderDictionary@VSystemAddress@RBX@@@Network@RBX@@QAE@XZ,
 0058f230,,,??1?$list@V?$shared_ptr@VLibraryStateObject@LibraryService@RBX@@@boost@@V?$allocator@V?$shared_ptr@VLibraryStateObject@LibraryService@RBX@@@boost@@@std@@@std@@QAE@XZ,
@@ -3998,7 +3990,6 @@ address,type,size,symbol,name
 0059b580,,,??1?$signal@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_N@Z@rbx@@QAE@XZ,
 0059b590,,,??0SharedStringDictionary@Network@RBX@@QAE@XZ,
 0059b800,,,?_Destroy@?$vector@UEntry@ClusterUpdateBuffer@Network@RBX@@V?$allocator@UEntry@ClusterUpdateBuffer@Network@RBX@@@std@@@std@@IAEXPAUEntry@ClusterUpdateBuffer@Network@RBX@@0@Z,
-0059b820,,,??1ClusterUpdateBuffer@Network@RBX@@QAE@XZ,
 0059bae0,,,??$fastDynamicCast@VReplicatedStorage@RBX@@@DescribedBase@Reflection@RBX@@SAPAVReplicatedStorage@2@PAV012@@Z,
 0059bb10,,,?classDescriptor@?$Described@VMegaClusterInstance@RBX@@$E?sMegaCluster@2@3QBDBV?$FactoryProduct@VMegaClusterInstance@RBX@@VPartInstance@2@$E?sMegaCluster@2@3QBDBVInstance@2@@2@$0L@$0A@@Reflection@RBX@@SAAAVClassDescriptor@23@XZ,
 0059bb90,,,??$sp_pointer_construct@$$CBV?$vector@VVariant@Reflection@RBX@@V?$allocator@VVariant@Reflection@RBX@@@std@@@std@@V12@@detail@boost@@YAXPAV?$shared_ptr@$$CBV?$vector@VVariant@Reflection@RBX@@V?$allocator@VVariant@Reflection@RBX@@@std@@@std@@@1@PAV?$vector@VVariant@Reflection@RBX@@V?$allocator@VVariant@Reflection@RBX@@@std@@@std@@AAVshared_count@01@@Z,
@@ -4808,7 +4799,6 @@ address,type,size,symbol,name
 0060a3a0,,,??$?4VCustomEvent@RBX@@@?$weak_ptr@VCustomEvent@RBX@@@boost@@QAEAAV01@ABV?$shared_ptr@VCustomEvent@RBX@@@1@@Z,
 0060a510,,,??$find_node_impl@PBVInstance@RBX@@U?$equal_to@PBVInstance@RBX@@@std@@@?$table_impl@U?$set@V?$allocator@PBVInstance@RBX@@@std@@PBVInstance@RBX@@U?$hash@PBVInstance@RBX@@@boost@@U?$equal_to@PBVInstance@RBX@@@2@@detail@unordered@boost@@@detail@unordered@boost@@QBE?AU?$iterator@U?$ptr_node@PBVInstance@RBX@@@detail@unordered@boost@@@iterator_detail@23@IABQBVInstance@RBX@@ABU?$equal_to@PBVInstance@RBX@@@std@@@Z,
 0060a730,,,?_Buynode@?$_Tree@V?$_Tmap_traits@PAVDataModel@RBX@@UStateDataEntry@PluginManager@2@U?$less@PAVDataModel@RBX@@@std@@V?$allocator@U?$pair@QAVDataModel@RBX@@UStateDataEntry@PluginManager@2@@std@@@6@$0A@@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@PAVDataModel@RBX@@UStateDataEntry@PluginManager@2@U?$less@PAVDataModel@RBX@@@std@@V?$allocator@U?$pair@QAVDataModel@RBX@@UStateDataEntry@PluginManager@2@@std@@@6@$0A@@std@@@2@XZ,
-0060a850,,,??$_Unchecked_move_backward@PAV?$weak_ptr@VPartInstance@RBX@@@boost@@PAV12@@stdext@@YAPAV?$weak_ptr@VPartInstance@RBX@@@boost@@PAV12@00@Z,
 0060a880,,,?add_node@?$table_impl@U?$map@V?$allocator@U?$pair@$$CBV?$shared_ptr@$$CBVPartInstance@RBX@@@boost@@V?$_Iterator@$0A@@?$list@V?$_Iterator@$0A@@?$list@VNugget@ErrorCompPhysicsSender2@Network@RBX@@V?$allocator@VNugget@ErrorCompPhysicsSender2@Network@RBX@@@std@@@std@@V?$allocator@V?$_Iterator@$0A@@?$list@VNugget@ErrorCompPhysicsSender2@Network@RBX@@V?$allocator@VNugget@ErrorCompPhysicsSender2@Network@RBX@@@std@@@std@@@3@@std@@@std@@@std@@V?$shared_ptr@$$CBVPartInstance@RBX@@@boost@@V?$_Iterator@$0A@@?$list@V?$_Iterator@$0A@@?$list@VNugget@ErrorCompPhysicsSender2@Network@RBX@@V?$allocator@VNugget@ErrorCompPhysicsSender2@Network@RBX@@@std@@@std@@V?$allocator@V?$_Iterator@$0A@@?$list@VNugget@ErrorCompPhysicsSender2@Network@RBX@@V?$allocator@VNugget@ErrorCompPhysicsSender2@Network@RBX@@@std@@@std@@@3@@2@U?$hash@V?$shared_ptr@$$CBVPartInstance@RBX@@@boost@@@4@U?$equal_to@V?$shared_ptr@$$CBVPartInstance@RBX@@@boost@@@2@@detail@unordered@boost@@@detail@unordered@boost@@QAE?AU?$iterator@U?$ptr_node@U?$pair@$$CBV?$shared_ptr@$$CBVPartInstance@RBX@@@boost@@V?$_Iterator@$0A@@?$list@V?$_Iterator@$0A@@?$list@VNugget@ErrorCompPhysicsSender2@Network@RBX@@V?$allocator@VNugget@ErrorCompPhysicsSender2@Network@RBX@@@std@@@std@@V?$allocator@V?$_Iterator@$0A@@?$list@VNugget@ErrorCompPhysicsSender2@Network@RBX@@V?$allocator@VNugget@ErrorCompPhysicsSender2@Network@RBX@@@std@@@std@@@3@@std@@@std@@@detail@unordered@boost@@@iterator_detail@34@AAU?$node_constructor@V?$allocator@U?$ptr_node@U?$pair@$$CBV?$shared_ptr@$$CBVPartInstance@RBX@@@boost@@V?$_Iterator@$0A@@?$list@V?$_Iterator@$0A@@?$list@VNugget@ErrorCompPhysicsSender2@Network@RBX@@V?$allocator@VNugget@ErrorCompPhysicsSender2@Network@RBX@@@std@@@std@@V?$allocator@V?$_Iterator@$0A@@?$list@VNugget@ErrorCompPhysicsSender2@Network@RBX@@V?$allocator@VNugget@ErrorCompPhysicsSender2@Network@RBX@@@std@@@std@@@3@@std@@@std@@@detail@unordered@boost@@@std@@@234@I@Z,
 0060ab90,,,??$_Uninit_copy@PAV?$weak_ptr@VPartInstance@RBX@@@boost@@PAV12@V?$allocator@V?$weak_ptr@VPartInstance@RBX@@@boost@@@std@@@std@@YAPAV?$weak_ptr@VPartInstance@RBX@@@boost@@PAV12@00AAV?$allocator@V?$weak_ptr@VPartInstance@RBX@@@boost@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,
 0060ad00,,,?find@?$_Tree@V?$_Tmap_traits@PAVDataModel@RBX@@UStateDataEntry@PluginManager@2@U?$less@PAVDataModel@RBX@@@std@@V?$allocator@U?$pair@QAVDataModel@RBX@@UStateDataEntry@PluginManager@2@@std@@@6@$0A@@std@@@std@@QAE?AViterator@12@ABQAVDataModel@RBX@@@Z,
@@ -6024,7 +6014,6 @@ address,type,size,symbol,name
 0066d6a0,,,??_E?$DescribedCreatable@VLocalScript@RBX@@VScript@2@$E?sLocalScript@2@3QBDB$0BL@$0A@@RBX@@WBI@AEPAXI@Z,
 0066d6b0,,,?static_getCreator@?$FactoryProduct@VLocalScript@RBX@@VScript@2@$E?sLocalScript@2@3QBDBVInstance@2@@RBX@@KAABVCreator@12@XZ,
 0066d710,,,?getClassName@?$FactoryProduct@VLocalScript@RBX@@VScript@2@$E?sLocalScript@2@3QBDBVInstance@2@@RBX@@UBEABVName@2@XZ,
-0066d720,,,?delete_node_@?$index_base@V?$refcounted_value@Urep_type@?$default_value_policy@VProtectedString@RBX@@@detail@flyweights@boost@@VProtectedString@RBX@@@detail@flyweights@boost@@Uindex_list@?$hashed_factory_class@V?$refcounted_value@Urep_type@?$default_value_policy@VProtectedString@RBX@@@detail@flyweights@boost@@VProtectedString@RBX@@@detail@flyweights@boost@@VProtectedString@RBX@@Una@mpl@4@U784@U784@@34@V?$allocator@V?$refcounted_value@Urep_type@?$default_value_policy@VProtectedString@RBX@@@detail@flyweights@boost@@VProtectedString@RBX@@@detail@flyweights@boost@@@std@@@detail@multi_index@boost@@IAEXPAU?$index_node_base@V?$refcounted_value@Urep_type@?$default_value_policy@VProtectedString@RBX@@@detail@flyweights@boost@@VProtectedString@RBX@@@detail@flyweights@boost@@V?$allocator@V?$refcounted_value@Urep_type@?$default_value_policy@VProtectedString@RBX@@@detail@flyweights@boost@@VProtectedString@RBX@@@detail@flyweights@boost@@@std@@@234@@Z,
 0066d8b0,,,??0RuntimeScriptService@RBX@@QAE@XZ,
 0066d970,,,??_ERuntimeScriptService@RBX@@WBI@AEPAXI@Z,
 0066d980,,,??_ERuntimeScriptService@RBX@@WBM@AEPAXI@Z,
@@ -6036,7 +6025,6 @@ address,type,size,symbol,name
 0066e3f0,,,??$create@VRuntimeScriptService@RBX@@@ServiceProvider@RBX@@SAPAVRuntimeScriptService@1@PBVInstance@1@@Z,
 0066e550,,,?insert@?$flyweight_core@U?$default_value_policy@VProtectedString@RBX@@@detail@flyweights@boost@@Una@mpl@4@Urefcounted@34@U?$hashed_factory@Una@mpl@boost@@U123@U123@$0A@@34@Usimple_locking@34@Ustatic_holder@34@@detail@flyweights@boost@@SA?AV?$refcounted_handle@PBV?$refcounted_value@Urep_type@?$default_value_policy@VProtectedString@RBX@@@detail@flyweights@boost@@VProtectedString@RBX@@@detail@flyweights@boost@@U?$flyweight_core_tracking_helper@U?$default_value_policy@VProtectedString@RBX@@@detail@flyweights@boost@@Una@mpl@4@Urefcounted@34@U?$hashed_factory@Una@mpl@boost@@U123@U123@$0A@@34@Usimple_locking@34@Ustatic_holder@34@@234@@234@ABVProtectedString@RBX@@@Z,
 0066e6b0,,,?setDisabled@BaseScript@RBX@@QAEX_N@Z,
-0066e790,,,??1?$hashed_index@U?$identity@V?$refcounted_value@Urep_type@?$default_value_policy@VProtectedString@RBX@@@detail@flyweights@boost@@VProtectedString@RBX@@@detail@flyweights@boost@@@multi_index@boost@@U?$hash@VProtectedString@RBX@@@3@U?$equal_to@VProtectedString@RBX@@@std@@U?$nth_layer@$00V?$refcounted_value@Urep_type@?$default_value_policy@VProtectedString@RBX@@@detail@flyweights@boost@@VProtectedString@RBX@@@detail@flyweights@boost@@Uindex_list@?$hashed_factory_class@V?$refcounted_value@Urep_type@?$default_value_policy@VProtectedString@RBX@@@detail@flyweights@boost@@VProtectedString@RBX@@@detail@flyweights@boost@@VProtectedString@RBX@@Una@mpl@4@U784@U784@@34@V?$allocator@V?$refcounted_value@Urep_type@?$default_value_policy@VProtectedString@RBX@@@detail@flyweights@boost@@VProtectedString@RBX@@@detail@flyweights@boost@@@std@@@detail@23@U?$vector0@Una@mpl@boost@@@mpl@3@Uhashed_unique_tag@823@@detail@multi_index@boost@@IAE@XZ,
 0066e7f0,,,??4?$flyweight@VProtectedString@RBX@@Uvoid_@parameter@boost@@U345@U345@U345@U345@@flyweights@boost@@QAEAAV012@ABVProtectedString@RBX@@@Z,
 0066ec80,,,??0?$Described@VLocalScript@RBX@@$E?sLocalScript@2@3QBDBV?$FactoryProduct@VLocalScript@RBX@@VScript@2@$E?sLocalScript@2@3QBDBVInstance@2@@2@$0BL@$0A@@Reflection@RBX@@QAE@XZ,
 0066ecf0,,,??0LocalScript@RBX@@QAE@XZ,
@@ -6064,7 +6052,6 @@ address,type,size,symbol,name
 0066fdf0,,,?rbxTime@ScriptContext@RBX@@SAHPAUlua_State@@@Z,
 0066fe20,,,?tick@ScriptContext@RBX@@SAHPAUlua_State@@@Z,
 0066fe40,,,??1?$Countable@VThreadRef@Lua@RBX@@@Diagnostics@RBX@@QAE@XZ,
-0066fe50,,,??0?$flyweight@VProtectedString@RBX@@Uvoid_@parameter@boost@@U345@U345@U345@U345@@flyweights@boost@@QAE@XZ,
 0066fe60,,,??1?$DescribedCreatable@VScriptContext@RBX@@VInstance@2@$E?sScriptContext@2@3QBDB$00$0A@@RBX@@UAE@XZ,
 0066fe80,,,?_Xran@?$vector@VBrickColor@RBX@@V?$allocator@VBrickColor@RBX@@@std@@@std@@KAXXZ,
 0066ff00,,,?is_linked@Hook@?$Set@VRobloxExtraSpace@@V1@@Intrusive@RBX@@QBE_NXZ,
@@ -6099,7 +6086,6 @@ address,type,size,symbol,name
 00670770,,,??$doDeclare@$E?sScriptDebugger@Scripting@RBX@@3QBDB@Name@RBX@@SAABV01@XZ,
 006707e0,,,??$doDeclare@$E?sDebuggerBreakpoint@Scripting@RBX@@3QBDB@Name@RBX@@SAABV01@XZ,
 00670850,,,??$doDeclare@$E?sDebuggerWatch@Scripting@RBX@@3QBDB@Name@RBX@@SAABV01@XZ,
-006709a0,,,??$doDeclare@$E?sPlugin@RBX@@3QBDB@Name@RBX@@SAABV01@XZ,
 00670a10,library,,?manage_small@?$functor_manager_common@V?$bind_t@IP6AIPAUlua_State@@@ZV?$list1@U?$arg@$00@boost@@@_bi@boost@@@_bi@boost@@@function@detail@boost@@SAXABTfunction_buffer@234@AAT5234@W4functor_manager_operation_type@234@@Z,
 00670a80,,,?manage_small@?$functor_manager_common@V?$bind_t@HP6AHABUTuple@Reflection@RBX@@PAUlua_State@@@ZV?$list2@V?$reference_wrapper@$$CBUTuple@Reflection@RBX@@@boost@@U?$arg@$00@2@@_bi@boost@@@_bi@boost@@@function@detail@boost@@SAXABTfunction_buffer@234@AAT5234@W4functor_manager_operation_type@234@@Z,
 00670be0,,,??R?$mf2@XVScriptContext@RBX@@VWeakThreadRef@Lua@2@PAUlua_State@@@_mfi@boost@@QBEXPAVScriptContext@RBX@@VWeakThreadRef@Lua@4@PAUlua_State@@@Z,
@@ -6199,7 +6185,6 @@ address,type,size,symbol,name
 00674bb0,library,,?erase@?$_Tree@V?$_Tmap_traits@UFunction@StringCache@LuaProfiler@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@UFunction@StringCache@LuaProfiler@@@5@V?$allocator@U?$pair@$$CBUFunction@StringCache@LuaProfiler@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@5@$0A@@std@@@std@@QAE?AViterator@12@Vconst_iterator@12@@Z,
 00674e80,library,,?_Erase@?$_Tree@V?$_Tmap_traits@UFunction@StringCache@LuaProfiler@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@UFunction@StringCache@LuaProfiler@@@5@V?$allocator@U?$pair@$$CBUFunction@StringCache@LuaProfiler@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@5@$0A@@std@@@std@@IAEXPAU_Node@?$_Tree_nod@V?$_Tmap_traits@UFunction@StringCache@LuaProfiler@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@UFunction@StringCache@LuaProfiler@@@5@V?$allocator@U?$pair@$$CBUFunction@StringCache@LuaProfiler@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@5@$0A@@std@@@2@@Z,
 00674ec0,,,??$bind@XVScriptContext@RBX@@VWeakThreadRef@Lua@2@PAUlua_State@@PAV12@V342@U?$arg@$00@boost@@@boost@@YA?AV?$bind_t@XV?$mf2@XVScriptContext@RBX@@VWeakThreadRef@Lua@2@PAUlua_State@@@_mfi@boost@@V?$list3@V?$value@PAVScriptContext@RBX@@@_bi@boost@@V?$value@VWeakThreadRef@Lua@RBX@@@23@U?$arg@$00@3@@_bi@3@@_bi@0@P8ScriptContext@RBX@@AEXVWeakThreadRef@Lua@4@PAUlua_State@@@ZPAV34@0U?$arg@$00@0@@Z,
-00674f80,,,??Econst_iterator@?$_Tree@V?$_Tmap_traits@PBVPropertyDescriptor@Reflection@RBX@@VVariant@23@U?$less@PBVPropertyDescriptor@Reflection@RBX@@@std@@V?$allocator@U?$pair@QBVPropertyDescriptor@Reflection@RBX@@VVariant@23@@std@@@6@$0A@@std@@@std@@QAE?AV012@H@Z,
 00675160,,,??$sp_pointer_construct@VGcJob@RBX@@V12@@detail@boost@@YAXPAV?$shared_ptr@VGcJob@RBX@@@1@PAVGcJob@RBX@@AAVshared_count@01@@Z,
 006751d0,,,??$sp_pointer_construct@VWaitingScriptsJob@RBX@@V12@@detail@boost@@YAXPAV?$shared_ptr@VWaitingScriptsJob@RBX@@@1@PAVWaitingScriptsJob@RBX@@AAVshared_count@01@@Z,
 006752c0,,,??$basic_get_deleter@Vesft2_deleter_wrapper@detail@boost@@V?$vector@VVariant@Reflection@RBX@@V?$allocator@VVariant@Reflection@RBX@@@std@@@std@@@detail@boost@@YAPAVesft2_deleter_wrapper@01@ABV?$shared_ptr@V?$vector@VVariant@Reflection@RBX@@V?$allocator@VVariant@Reflection@RBX@@@std@@@std@@@1@@Z,
@@ -6230,7 +6215,6 @@ address,type,size,symbol,name
 00676780,,,?push_back@?$deque@UWaitingThread@ScriptContext@RBX@@V?$allocator@UWaitingThread@ScriptContext@RBX@@@std@@@std@@QAEXABUWaitingThread@ScriptContext@RBX@@@Z,
 00676810,library,,?erase@?$_Tree@V?$_Tmap_traits@UFunction@StringCache@LuaProfiler@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@UFunction@StringCache@LuaProfiler@@@5@V?$allocator@U?$pair@$$CBUFunction@StringCache@LuaProfiler@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@5@$0A@@std@@@std@@QAE?AViterator@12@Vconst_iterator@12@0@Z,
 006768e0,,,??0?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UScriptStatInformation@ScriptContext@RBX@@@std@@QAE@ABU01@@Z,
-00676bc0,,,??$checked_delete@VContinuations@Lua@RBX@@@boost@@YAXPAVContinuations@Lua@RBX@@@Z,
 00676c60,,,??$create@VCoreScript@RBX@@VContentId@2@@?$Creatable@VInstance@RBX@@@RBX@@SA?AV?$shared_ptr@VCoreScript@RBX@@@boost@@VContentId@1@@Z,
 00676d80,,,?erase@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ULibraryDefinition@LibraryService@RBX@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ULibraryDefinition@LibraryService@RBX@@@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@Vconst_iterator@12@@Z,
 00677090,,,?_Erase@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ULibraryDefinition@LibraryService@RBX@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ULibraryDefinition@LibraryService@RBX@@@std@@@2@$0A@@std@@@std@@IAEXPAU_Node@?$_Tree_nod@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ULibraryDefinition@LibraryService@RBX@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ULibraryDefinition@LibraryService@RBX@@@std@@@2@$0A@@std@@@2@@Z,
@@ -6305,7 +6289,6 @@ address,type,size,symbol,name
 0067cd90,,,??0Creator@?$FactoryProduct@VDebuggerWatch@Scripting@RBX@@VInstance@3@$E?sDebuggerWatch@23@3QBDBV43@@RBX@@QAE@XZ,
 0067cf60,,,??_EDebuggerWatch@Scripting@RBX@@WBM@AEPAXI@Z,
 0067cfb0,,,??_EDebuggerWatch@Scripting@RBX@@WBI@AEPAXI@Z,
-0067cfc0,,,?translucentBackdrop@GuiItem@RBX@@QAEABVColor4@G3D@@XZ,
 0067d050,,,??1?$DescribedCreatable@VBindableEvent@RBX@@VInstance@2@$E?sBindableEvent@2@3QBDB$0BL@$0A@@RBX@@UAE@XZ,
 0067d070,,,?static_getCreator@?$FactoryProduct@VDebuggerWatch@Scripting@RBX@@VInstance@3@$E?sDebuggerWatch@23@3QBDBV43@@RBX@@KAABVCreator@12@XZ,
 0067d0d0,,,?getClassName@?$FactoryProduct@VDebuggerWatch@Scripting@RBX@@VInstance@3@$E?sDebuggerWatch@23@3QBDBV43@@RBX@@UBEABVName@2@XZ,
@@ -6558,7 +6541,6 @@ address,type,size,symbol,name
 00696290,,,?convertToValue@?$EnumDesc@W4LegacyPartType@PartInstance@RBX@@@Reflection@RBX@@QBE_NABVName@3@AAW4LegacyPartType@PartInstance@3@@Z,
 00696d60,,,?insert@?$_Tree@V?$_Tmap_traits@PBVName@RBX@@W4XAlignment@TextService@2@U?$less@PBVName@RBX@@@std@@V?$allocator@U?$pair@QBVName@RBX@@W4XAlignment@TextService@2@@std@@@6@$0A@@std@@@std@@QAE?AViterator@12@Vconst_iterator@12@ABU?$pair@QBVName@RBX@@W4XAlignment@TextService@2@@2@@Z,
 00696ed0,,,??0?$list@PAUDialogWrapper@GuiService@RBX@@V?$allocator@PAUDialogWrapper@GuiService@RBX@@@std@@@std@@QAE@ABV01@@Z,
-00697570,,,??A?$map@PBVName@RBX@@W4FriendEventType@FriendService@2@U?$less@PBVName@RBX@@@std@@V?$allocator@U?$pair@QBVName@RBX@@W4FriendEventType@FriendService@2@@std@@@6@@std@@QAEAAW4FriendEventType@FriendService@RBX@@ABQBVName@4@@Z,
 006975e0,,,??$any_cast@ABW4CenterDialogType@GuiService@RBX@@VRegion3@3@@rbx@@YAABW4CenterDialogType@GuiService@RBX@@AAV?$placement_any@VRegion3@RBX@@@0@@Z,
 006979d0,,,??1?$EnumDesc@W4SpecialKey@GuiService@RBX@@@Reflection@RBX@@EAE@XZ,
 00697b50,,,??$any_cast@ABW4SpecialKey@GuiService@RBX@@VRegion3@3@@rbx@@YAABW4SpecialKey@GuiService@RBX@@AAV?$placement_any@VRegion3@RBX@@@0@@Z,
@@ -6884,7 +6866,6 @@ address,type,size,symbol,name
 006afd00,,,?insert@?$_Tree@V?$_Tmap_traits@HV?$map@HW4FriendStatus@FriendService@RBX@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHW4FriendStatus@FriendService@RBX@@@std@@@5@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$map@HW4FriendStatus@FriendService@RBX@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHW4FriendStatus@FriendService@RBX@@@std@@@5@@std@@@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@Vconst_iterator@12@ABU?$pair@$$CBHV?$map@HW4FriendStatus@FriendService@RBX@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHW4FriendStatus@FriendService@RBX@@@std@@@5@@std@@@2@@Z,
 006afe70,,,?classDescriptor@?$Described@VFriendService@RBX@@$E?sFriendService@2@3QBDBV?$FactoryProduct@VFriendService@RBX@@VInstance@2@$E?sFriendService@2@3QBDBV32@@2@$02$0A@@Reflection@RBX@@SAAAVClassDescriptor@23@XZ,
 006afef0,,,?erase@?$_Tree@V?$_Tmap_traits@HV?$map@HW4FriendStatus@FriendService@RBX@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHW4FriendStatus@FriendService@RBX@@@std@@@5@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$map@HW4FriendStatus@FriendService@RBX@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHW4FriendStatus@FriendService@RBX@@@std@@@5@@std@@@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@Vconst_iterator@12@0@Z,
-006affc0,,,??1?$FactoryProduct@VFriendService@RBX@@VInstance@2@$E?sFriendService@2@3QBDBV32@@RBX@@MAE@XZ,
 006b00d0,,,??$?0V?$bind_t@XP6AXV?$weak_ptr@VFriendService@RBX@@@boost@@HV?$shared_ptr@V?$map@HW4FriendStatus@FriendService@RBX@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHW4FriendStatus@FriendService@RBX@@@std@@@5@@std@@@2@@ZV?$list3@V?$value@V?$weak_ptr@VFriendService@RBX@@@boost@@@_bi@boost@@V?$value@H@23@V?$value@V?$shared_ptr@V?$map@HW4FriendStatus@FriendService@RBX@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHW4FriendStatus@FriendService@RBX@@@std@@@5@@std@@@boost@@@23@@_bi@2@@_bi@boost@@@?$function1@XPAVDataModel@RBX@@@boost@@QAE@V?$bind_t@XP6AXV?$weak_ptr@VFriendService@RBX@@@boost@@HV?$shared_ptr@V?$map@HW4FriendStatus@FriendService@RBX@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHW4FriendStatus@FriendService@RBX@@@std@@@5@@std@@@2@@ZV?$list3@V?$value@V?$weak_ptr@VFriendService@RBX@@@boost@@@_bi@boost@@V?$value@H@23@V?$value@V?$shared_ptr@V?$map@HW4FriendStatus@FriendService@RBX@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHW4FriendStatus@FriendService@RBX@@@std@@@5@@std@@@boost@@@23@@_bi@2@@_bi@1@H@Z,
 006b02e0,,,??1?$remote_signal@$$A6AXHHW4FriendStatus@FriendService@RBX@@@Z@rbx@@QAE@XZ,
 006b0330,,,??A?$map@HV?$map@HW4FriendStatus@FriendService@RBX@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHW4FriendStatus@FriendService@RBX@@@std@@@5@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$map@HW4FriendStatus@FriendService@RBX@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHW4FriendStatus@FriendService@RBX@@@std@@@5@@std@@@std@@@2@@std@@QAEAAV?$map@HW4FriendStatus@FriendService@RBX@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHW4FriendStatus@FriendService@RBX@@@std@@@5@@1@ABH@Z,
@@ -6908,7 +6889,6 @@ address,type,size,symbol,name
 006b1160,,,??$?0V?$bind_t@XV?$mf3@XVGenericSlotWrapper@Reflection@RBX@@ABHABHABW4FriendEventType@FriendService@3@@_mfi@boost@@V?$list4@V?$value@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@U?$arg@$02@3@@_bi@3@@_bi@boost@@@?$function3@XHHW4FriendEventType@FriendService@RBX@@@boost@@QAE@V?$bind_t@XV?$mf3@XVGenericSlotWrapper@Reflection@RBX@@ABHABHABW4FriendEventType@FriendService@3@@_mfi@boost@@V?$list4@V?$value@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@U?$arg@$02@3@@_bi@3@@_bi@1@H@Z,
 006b1220,,,??$?0V?$bind_t@XV?$mf3@XVGenericSlotWrapper@Reflection@RBX@@ABHABHABW4FriendStatus@FriendService@3@@_mfi@boost@@V?$list4@V?$value@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@U?$arg@$02@3@@_bi@3@@_bi@boost@@@?$function3@XHHW4FriendStatus@FriendService@RBX@@@boost@@QAE@V?$bind_t@XV?$mf3@XVGenericSlotWrapper@Reflection@RBX@@ABHABHABW4FriendStatus@FriendService@3@@_mfi@boost@@V?$list4@V?$value@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@U?$arg@$02@3@@_bi@3@@_bi@1@H@Z,
 006b1580,,,??0?$BoundFuncDesc@VFriendService@RBX@@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z$00@Reflection@RBX@@QAE@P8FriendService@2@AEXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@ZPBD2W4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
-006b1620,,,??0?$BoundFuncDesc@VFriendService@RBX@@$$A6AX_N@Z$00@Reflection@RBX@@QAE@P8FriendService@2@AEX_N@ZPBD2W4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
 006b1b00,,,??$?0V?$bind_t@XV?$mf3@XVGenericSlotWrapper@Reflection@RBX@@ABHABHABW4FriendEventType@FriendService@3@@_mfi@boost@@V?$list4@V?$value@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@U?$arg@$02@3@@_bi@3@@_bi@boost@@@?$function@$$A6AXHHW4FriendEventType@FriendService@RBX@@@Z@boost@@QAE@V?$bind_t@XV?$mf3@XVGenericSlotWrapper@Reflection@RBX@@ABHABHABW4FriendEventType@FriendService@3@@_mfi@boost@@V?$list4@V?$value@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@U?$arg@$02@3@@_bi@3@@_bi@1@H@Z,
 006b1bc0,,,??$?0V?$bind_t@XV?$mf3@XVGenericSlotWrapper@Reflection@RBX@@ABHABHABW4FriendStatus@FriendService@3@@_mfi@boost@@V?$list4@V?$value@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@U?$arg@$02@3@@_bi@3@@_bi@boost@@@?$function@$$A6AXHHW4FriendStatus@FriendService@RBX@@@Z@boost@@QAE@V?$bind_t@XV?$mf3@XVGenericSlotWrapper@Reflection@RBX@@ABHABHABW4FriendStatus@FriendService@3@@_mfi@boost@@V?$list4@V?$value@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@U?$arg@$02@3@@_bi@3@@_bi@1@H@Z,
 006b2310,,,?StoreFriendsHelper@FriendService@RBX@@CAXV?$weak_ptr@VFriendService@RBX@@@boost@@HV?$shared_ptr@V?$map@HW4FriendStatus@FriendService@RBX@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHW4FriendStatus@FriendService@RBX@@@std@@@5@@std@@@4@@Z,
@@ -6943,7 +6923,6 @@ address,type,size,symbol,name
 006b4da0,,,?setDistanceFromTarget@Camera@RBX@@QAE_NMAAVCoordinateFrame@G3D@@ABV34@@Z,
 006b4f40,,,?getConstCameraSubject@Camera@RBX@@QBEPBVCameraSubject@2@XZ,
 006b4fb0,,,?pi@Math@RBX@@YANXZ,
-006b4fc0,,,?piHalf@Math@RBX@@YANXZ,
 006b51b0,,,?getGlobalGuiInset@GuiService@RBX@@QBEABVVector4@G3D@@XZ,
 006b53c0,,,?setHeadingElevationDistance@Camera@RBX@@AAEXMMM@Z,
 006b5670,,,?declareSignature@?$BoundFuncDesc@VCamera@RBX@@$$A6AXW4CameraPanMode@12@@Z$00@Reflection@RBX@@AAEXPBDVVariant@23@@Z,
@@ -7507,8 +7486,6 @@ address,type,size,symbol,name
 006de050,,,??$findConstFirstChildOfType@VDataModelMesh@RBX@@@Instance@RBX@@QBEPBVDataModelMesh@1@XZ,
 006de350,,,?getHeadFromCharacter@Humanoid@RBX@@SAPAVPartInstance@2@PAVModelInstance@2@@Z,
 006de3e0,,,?getCharacterFromHumanoid@Humanoid@RBX@@SAPAVModelInstance@2@PAV12@@Z,
-006de760,,,?getVisibleTorsoFast@Humanoid@RBX@@QAEPAVPartInstance@2@XZ,
-006de7b0,,,?getHeadFast@Humanoid@RBX@@QAEPAVPartInstance@2@XZ,
 006de8a0,,,?getLeftLegDangerous@Humanoid@RBX@@QBEPAVPartInstance@2@XZ,
 006deab0,,,?getHeadPrimitiveSlow@Humanoid@RBX@@QAEPAVPrimitive@2@XZ,
 006decf0,,,?render3dSortedPosition@Humanoid@RBX@@EBE?AVVector3@G3D@@XZ,
@@ -7528,14 +7505,12 @@ address,type,size,symbol,name
 006e14c0,,,??_E?$Value@_N$E?sBoolValue@RBX@@3QBDB@RBX@@WBI@AEPAXI@Z,
 006e14d0,,,??_E?$Value@_N$E?sBoolValue@RBX@@3QBDB@RBX@@WBM@AEPAXI@Z,
 006e14e0,,,??1?$Value@_N$E?sBoolValue@RBX@@3QBDB@RBX@@UAE@XZ,
-006e1550,,,?getUiStepId@World@RBX@@QAEHXZ,
 006e1570,,,??$findConstFirstChildOfType@VDecal@RBX@@@Instance@RBX@@QBEPBVDecal@1@XZ,
 006e15d0,,,?getLocation@Humanoid@RBX@@$0PPPPPPPM@A@AE?AVCoordinateFrame@G3D@@XZ,
 006e1640,,,??0Humanoid@RBX@@QAE@XZ,
 006e1fc0,,,?getLocalHumanoidFromContext@Humanoid@RBX@@SAPAV12@PAVInstance@2@@Z,
 006e2000,,,?getConstLocalHeadFromContext@Humanoid@RBX@@SAPBVPartInstance@2@PBVInstance@2@@Z,
 006e2740,,,?humanoidFromBodyPart@Humanoid@RBX@@SAPAV12@PAVInstance@2@@Z,
-006e2d30,,,?getRightLegFast@Humanoid@RBX@@QAEPAVPartInstance@2@XZ,
 006e3500,,,?render3dSortedAdorn@Humanoid@RBX@@EAEXPAVAdorn@2@@Z,
 006e35f0,,,??$create@V?$Value@_N$E?sBoolValue@RBX@@3QBDB@RBX@@@?$Creatable@VInstance@RBX@@@RBX@@SA?AV?$shared_ptr@V?$Value@_N$E?sBoolValue@RBX@@3QBDB@RBX@@@boost@@XZ,
 006e4350,,,?isScriptable@?$RemoteEventDesc@VHumanoid@RBX@@$$A6AXV?$shared_ptr@VInstance@RBX@@@boost@@@ZV?$remote_signal@$$A6AXV?$shared_ptr@VInstance@RBX@@@boost@@@Z@rbx@@@Reflection@RBX@@UBE_NXZ,
@@ -8183,7 +8158,6 @@ address,type,size,symbol,name
 00709e40,,,?initSingleton@?$Singleton@$$CBV?$EnumDesc@W4CoreGuiType@StarterGuiService@RBX@@@Reflection@RBX@@@Reflection@RBX@@CAXXZ,
 00709e50,,,??1?$signal_with_args@$01$$A6AXW4CoreGuiType@StarterGuiService@RBX@@_N@Z@signals@rbx@@QAE@XZ,
 00709e60,,,??$?0P8StarterGuiService@RBX@@BE_NXZP801@AEX_N@Z@?$PropDescriptor@VStarterGuiService@RBX@@_N@Reflection@RBX@@QAE@PBD0P8StarterGuiService@2@BE_NXZP832@AEX_N@ZUAttributes@PropertyDescriptor@12@W4Permissions@Security@2@@Z,
-00709f80,,,??$construct@U?$ptr_node@U?$pair@QBVtype_info@@PBVEnumDescriptor@Reflection@RBX@@@std@@@detail@unordered@boost@@@?$allocator_traits@V?$allocator@U?$ptr_node@U?$pair@QBVtype_info@@PBVEnumDescriptor@Reflection@RBX@@@std@@@detail@unordered@boost@@@std@@@detail@unordered@boost@@SAXAAV?$allocator@U?$ptr_node@U?$pair@QBVtype_info@@PBVEnumDescriptor@Reflection@RBX@@@std@@@detail@unordered@boost@@@std@@PAU?$ptr_node@U?$pair@QBVtype_info@@PBVEnumDescriptor@Reflection@RBX@@@std@@@123@ABU6123@PAX@Z,
 0070a330,,,??0?$FuncDesc@VStarterGuiService@RBX@@@Reflection@RBX@@IAE@PBDW4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
 0070a5d0,,,?disconnect@slot@?$signal@$$A6AXW4CoreGuiType@StarterGuiService@RBX@@_N@Z@signals@rbx@@UAEXXZ,
 0070a840,,,?fireEvent@?$EventDescImpl@$01VStarterGuiService@RBX@@$$A6AXW4CoreGuiType@12@_N@ZV?$signal@$$A6AXW4CoreGuiType@StarterGuiService@RBX@@_N@Z@rbx@@PQ12@V45@@Reflection@RBX@@UBEXPAVDescribedBase@23@ABV?$vector@VVariant@Reflection@RBX@@V?$allocator@VVariant@Reflection@RBX@@@std@@@std@@@Z,
@@ -8308,7 +8282,6 @@ address,type,size,symbol,name
 007153c0,,,?getVariant@?$RefPropDescriptor@VCustomEventReceiver@RBX@@VInstance@2@@Reflection@RBX@@UBEXPBVDescribedBase@23@AAVVariant@23@@Z,
 00716220,,,??0?$FuncDesc@VWorkspace@RBX@@@Reflection@RBX@@IAE@PBDW4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
 00716560,,,??0?$TypedStatsItem@H@Stats@RBX@@QAE@V?$function@$$A6AHXZ@boost@@@Z,
-00716bb0,,,??$findFirstChildOfType@VPartInstance@RBX@@@Instance@RBX@@QAEPAVPartInstance@1@XZ,
 00716c50,,,?call@?$Call1Helper@VWorkspace@RBX@@P812@AE?AV?$shared_ptr@$$CBV?$vector@V?$shared_ptr@VInstance@RBX@@@boost@@V?$allocator@V?$shared_ptr@VInstance@RBX@@@boost@@@std@@@std@@@boost@@VContentId@2@@ZV52@V34@@Reflection@RBX@@SAXPAVWorkspace@3@P843@AE?AV?$shared_ptr@$$CBV?$vector@V?$shared_ptr@VInstance@RBX@@@boost@@V?$allocator@V?$shared_ptr@VInstance@RBX@@@boost@@@std@@@std@@@boost@@VContentId@3@@ZAAVVariant@23@ABV73@@Z,
 00716d10,,,?execute@?$BoundFuncDesc@VWorkspace@RBX@@$$A6A?AV?$shared_ptr@$$CBV?$vector@V?$shared_ptr@VInstance@RBX@@@boost@@V?$allocator@V?$shared_ptr@VInstance@RBX@@@boost@@@std@@@std@@@boost@@VContentId@2@@Z$00@Reflection@RBX@@UBEXPAVDescribedBase@23@AAVArguments@FunctionDescriptor@23@@Z,
 00716db0,,,??0?$BoundFuncDesc@VWorkspace@RBX@@$$A6AXV?$shared_ptr@$$CBV?$vector@V?$shared_ptr@VInstance@RBX@@@boost@@V?$allocator@V?$shared_ptr@VInstance@RBX@@@boost@@@std@@@std@@@boost@@@Z$00@Reflection@RBX@@QAE@P8Workspace@2@AEXV?$shared_ptr@$$CBV?$vector@V?$shared_ptr@VInstance@RBX@@@boost@@V?$allocator@V?$shared_ptr@VInstance@RBX@@@boost@@@std@@@std@@@boost@@@ZPBD2W4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
@@ -8468,7 +8441,6 @@ address,type,size,symbol,name
 00726d30,,,??0?$BoundFuncDesc@VPartInstance@RBX@@$$A6AXXZ$0A@@Reflection@RBX@@QAE@P8PartInstance@2@AEXXZPBDW4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
 00726db0,,,??0?$BoundFuncDesc@VPartInstance@RBX@@$$A6AMXZ$0A@@Reflection@RBX@@QAE@P8PartInstance@2@AEMXZPBDW4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
 00726e30,,,?execute@?$BoundFuncDesc@VPartInstance@RBX@@$$A6AMXZ$0A@@Reflection@RBX@@UBEXPAVDescribedBase@23@AAVArguments@FunctionDescriptor@23@@Z,
-00726e90,,,??$?0P8PartInstance@RBX@@BE?AVVector3@G3D@@XZP801@AEXABV23@@Z@?$PropDescriptor@VPartInstance@RBX@@VVector3@G3D@@@Reflection@RBX@@QAE@PBD0P8PartInstance@2@BE?AVVector3@G3D@@XZP832@AEXABV45@@ZUAttributes@PropertyDescriptor@12@W4Permissions@Security@2@@Z,
 00726f10,,,?execute@?$BoundFuncDesc@VPartInstance@RBX@@$$A6A_NXZ$0A@@Reflection@RBX@@UBEXPAVDescribedBase@23@AAVArguments@FunctionDescriptor@23@@Z,
 00726f60,,,??0?$BoundFuncDesc@VPartInstance@RBX@@$$A6A?AV?$shared_ptr@$$CBV?$vector@V?$shared_ptr@VInstance@RBX@@@boost@@V?$allocator@V?$shared_ptr@VInstance@RBX@@@boost@@@std@@@std@@@boost@@_N@Z$00@Reflection@RBX@@QAE@P8PartInstance@2@AE?AV?$shared_ptr@$$CBV?$vector@V?$shared_ptr@VInstance@RBX@@@boost@@V?$allocator@V?$shared_ptr@VInstance@RBX@@@boost@@@std@@@std@@@boost@@_N@ZPBD20W4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
 00727020,,,?call@?$Call1Helper@VPartInstance@RBX@@P812@AE?AV?$shared_ptr@$$CBV?$vector@V?$shared_ptr@VInstance@RBX@@@boost@@V?$allocator@V?$shared_ptr@VInstance@RBX@@@boost@@@std@@@std@@@boost@@_N@Z_NV34@@Reflection@RBX@@SAXPAVPartInstance@3@P843@AE?AV?$shared_ptr@$$CBV?$vector@V?$shared_ptr@VInstance@RBX@@@boost@@V?$allocator@V?$shared_ptr@VInstance@RBX@@@boost@@@std@@@std@@@boost@@_N@ZAAVVariant@23@AB_N@Z,
@@ -8543,7 +8515,6 @@ address,type,size,symbol,name
 0072e9a0,,,??0?$FuncDesc@VRunService@RBX@@@Reflection@RBX@@IAE@PBDW4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
 0072ea60,,,??$?0V?$bind_t@XV?$mf2@XVGenericSlotWrapper@Reflection@RBX@@ABNABN@_mfi@boost@@V?$list3@V?$value@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@@_bi@3@@_bi@boost@@@?$function2@XNN@boost@@QAE@V?$bind_t@XV?$mf2@XVGenericSlotWrapper@Reflection@RBX@@ABNABN@_mfi@boost@@V?$list3@V?$value@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@@_bi@3@@_bi@1@H@Z,
 0072eb20,,,??0?$EventDesc@VRunService@RBX@@$$A6AXNN@ZV?$signal@$$A6AXNN@Z@rbx@@PQ12@V34@@Reflection@RBX@@QAE@PQRunService@2@V?$signal@$$A6AXNN@Z@rbx@@PBD11W4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
-0072ec90,,,??0?$TypeRegistrar@VCellID@RBX@@@Reflection@RBX@@AAE@H@Z,
 0072ed70,,,?connectGeneric@?$EventDescImpl@$00VRunService@RBX@@$$A6AXN@ZV?$signal@$$A6AXN@Z@rbx@@PQ12@V34@@Reflection@RBX@@UBE?AVconnection@signals@rbx@@PAVDescribedBase@23@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@Z,
 0072eea0,,,??0?$BoundFuncDesc@VRunService@RBX@@$$A6AXXZ$0A@@Reflection@RBX@@QAE@P8RunService@2@AEXXZPBDW4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
 0072ef10,,,??$?0V?$bind_t@XV?$mf2@XVGenericSlotWrapper@Reflection@RBX@@ABNABN@_mfi@boost@@V?$list3@V?$value@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@@_bi@3@@_bi@boost@@@?$function@$$A6AXNN@Z@boost@@QAE@V?$bind_t@XV?$mf2@XVGenericSlotWrapper@Reflection@RBX@@ABNABN@_mfi@boost@@V?$list3@V?$value@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@@_bi@3@@_bi@1@H@Z,
@@ -8606,7 +8577,6 @@ address,type,size,symbol,name
 0073bd30,library,,?dispose@?$sp_counted_impl_p@V?$basic_stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@detail@boost@@UAEXXZ,
 0073c240,library,,??$sp_pointer_construct@V?$basic_stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@detail@boost@@YAXPAV?$shared_ptr@V?$basic_stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@PAV?$basic_stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAVshared_count@01@@Z,
 0073c700,library,,??$?0V?$basic_stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@?$shared_ptr@V?$basic_stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@boost@@QAE@PAV?$basic_stringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z,
-0073d4e0,,,??$connect@V?$bind_t@XV?$mf0@XVAnimationTrack@RBX@@@_mfi@boost@@V?$list1@V?$value@PAVAnimationTrack@RBX@@@_bi@boost@@@_bi@3@@_bi@boost@@@?$signal@$$A6AXXZ@signals@rbx@@QAE?AVconnection@12@ABV?$bind_t@XV?$mf0@XVAnimationTrack@RBX@@@_mfi@boost@@V?$list1@V?$value@PAVAnimationTrack@RBX@@@_bi@boost@@@_bi@3@@_bi@boost@@@Z,
 0073d550,,,?reserve_for_insert@?$table@U?$map@V?$allocator@U?$pair@$$CBVPropertyKey@detail@PropSync@Network@RBX@@VMasterItem@2345@@std@@@std@@VPropertyKey@detail@PropSync@Network@RBX@@VMasterItem@4567@U?$hash@VPropertyKey@detail@PropSync@Network@RBX@@@boost@@U?$equal_to@VPropertyKey@detail@PropSync@Network@RBX@@@2@@detail@unordered@boost@@@detail@unordered@boost@@QAEXI@Z,
 0073da60,,,??$assign_to@V?$bind_t@XP6AXV?$weak_ptr@VInstance@RBX@@@boost@@@ZV?$list1@V?$value@V?$weak_ptr@VInstance@RBX@@@boost@@@_bi@boost@@@_bi@2@@_bi@boost@@@?$basic_vtable0@X@function@detail@boost@@ABE_NV?$bind_t@XP6AXV?$weak_ptr@VInstance@RBX@@@boost@@@ZV?$list1@V?$value@V?$weak_ptr@VInstance@RBX@@@boost@@@_bi@boost@@@_bi@2@@_bi@3@AATfunction_buffer@123@Ufunction_obj_tag@123@@Z,
 0073db90,,,??$assign_to@V?$bind_t@XP6AXV?$weak_ptr@VInstance@RBX@@@boost@@@ZV?$list1@V?$value@V?$weak_ptr@VInstance@RBX@@@boost@@@_bi@boost@@@_bi@2@@_bi@boost@@@?$basic_vtable0@X@function@detail@boost@@QBE_NV?$bind_t@XP6AXV?$weak_ptr@VInstance@RBX@@@boost@@@ZV?$list1@V?$value@V?$weak_ptr@VInstance@RBX@@@boost@@@_bi@boost@@@_bi@2@@_bi@3@AATfunction_buffer@123@@Z,
@@ -8619,7 +8589,6 @@ address,type,size,symbol,name
 0073f110,,,??0?$FuncDesc@VStatsService@Stats@RBX@@@Reflection@RBX@@IAE@PBDW4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
 0073f1d0,,,??$?0VStatsService@Stats@RBX@@@?$BoundProp@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@$00@Reflection@RBX@@QAE@PBD0PQStatsService@Stats@2@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UAttributes@PropertyDescriptor@12@W4Permissions@Security@2@@Z,
 0073f330,,,??$?0VStatsService@Stats@RBX@@@?$BoundProp@N$00@Reflection@RBX@@QAE@PBD0PQStatsService@Stats@2@NUAttributes@PropertyDescriptor@12@W4Permissions@Security@2@@Z,
-0073fdf0,,,??$?0PBD@?$FactoryProduct@VRemoteFunction@RBX@@VInstance@2@$E?sRemoteFunction@2@3QBDBV32@@RBX@@IAE@PBD@Z,
 0073feb0,,,??0?$BoundFuncDesc@VStatsService@Stats@RBX@@$$A6AXXZ$0A@@Reflection@RBX@@QAE@P8StatsService@Stats@2@AEXXZPBDW4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
 0073ff20,,,??0?$BoundFuncDesc@VStatsService@Stats@RBX@@$$A6AXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z$00@Reflection@RBX@@QAE@P8StatsService@Stats@2@AEXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@ZPBD2W4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
 00740330,,,??_E?$TypedStatsItem@_N@Stats@RBX@@WBM@AEPAXI@Z,
@@ -8650,7 +8619,6 @@ address,type,size,symbol,name
 007439e0,,,??_E?$FactoryProduct@VExtrudedPartInstance@RBX@@VPartInstance@2@$E?sExtrudedPart@2@3QBDBVInstance@2@@RBX@@OIM@AEPAXI@Z,
 007439f0,,,??_E?$DescribedCreatable@VExtrudedPartInstance@RBX@@VPartInstance@2@$E?sExtrudedPart@2@3QBDB$0BL@$0A@@RBX@@WBI@AEPAXI@Z,
 00743a10,,,??_E?$DescribedCreatable@VExtrudedPartInstance@RBX@@VPartInstance@2@$E?sExtrudedPart@2@3QBDB$0BL@$0A@@RBX@@UAEPAXI@Z,
-00743bd0,,,?setTextureId@FileMesh@RBX@@UAEXABVContentId@2@@Z,
 00743ce0,,,?get@?$TypedPropertyDescriptor@VProtectedString@RBX@@@Reflection@RBX@@QBE?AVProtectedString@3@PBVDescribedBase@23@@Z,
 00743dd0,,,??_E?$DescribedCreatable@VFileMesh@RBX@@VDataModelMesh@2@$E?sFileMesh@2@3QBDB$0BL@$0A@@RBX@@WBI@AEPAXI@Z,
 00743de0,,,??_E?$DescribedCreatable@VFileMesh@RBX@@VDataModelMesh@2@$E?sFileMesh@2@3QBDB$0BL@$0A@@RBX@@WBM@AEPAXI@Z,
@@ -8818,7 +8786,6 @@ address,type,size,symbol,name
 00754320,,,?size@?$vector@UCallbackWrapper@AsyncHttpQueue@RBX@@V?$allocator@UCallbackWrapper@AsyncHttpQueue@RBX@@@std@@@std@@QBEIXZ,
 00754610,,,?getNumSurfaces@Poly@RBX@@UBEHXZ,
 00754630,,,?isSpanningTreeJoint@Joint@RBX@@SA_NPBVEdge@2@@Z,
-00754830,,,?getFirst@EdgeList@RBX@@QBEPAVEdge@2@XZ,
 00754850,,,?getConstNextJoint@Primitive@RBX@@QBEPBVJoint@2@PBV32@@Z,
 00754d90,,,?nextSpanningEdgeFromJoint@Primitive@RBX@@AAEPAVSpanningEdge@2@PAVJoint@2@@Z,
 00754f80,,,?getMoment@Block@RBX@@EBE?AVMatrix3@G3D@@M@Z,
@@ -8956,7 +8923,6 @@ address,type,size,symbol,name
 0075f1e0,,,??_G?$DescribedCreatable@VSpotLight@RBX@@VLight@2@$E?sSpotLight@2@3QBDB$0BL@$0A@@RBX@@UAEPAXI@Z,
 0075f220,,,?setPartLocked@MegaClusterInstance@RBX@@UAEX_N@Z,
 0075f230,,,?setName@MegaClusterInstance@RBX@@UAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z,
-0075fab0,library,,?zwzz@Quat@G3D@@QBE?AVVector4@2@XZ,
 0075fc70,,,??_E?$FactoryProduct@VMegaClusterInstance@RBX@@VPartInstance@2@$E?sMegaCluster@2@3QBDBVInstance@2@@RBX@@OBM@AEPAXI@Z,
 0075fc80,,,??5StringReadBuffer@RBX@@QAEAAV01@AAE@Z,
 00760b20,,,?declareSignature@?$BoundFuncDesc@VMegaClusterInstance@RBX@@$$A6A?AV?$shared_ptr@$$CBUTuple@Reflection@RBX@@@boost@@HHH@Z$02@Reflection@RBX@@AAEXPBDVVariant@23@0101@Z,
@@ -9242,8 +9208,6 @@ address,type,size,symbol,name
 0076f550,,,??$callDoDeclare@$E?sCFrameValue@RBX@@3QBDB@Name@RBX@@SAXXZ,
 0076f560,,,??$callDoDeclare@$E?sColor3Value@RBX@@3QBDB@Name@RBX@@SAXXZ,
 0076f570,,,??$callDoDeclare@$E?sBrickColorValue@RBX@@3QBDB@Name@RBX@@SAXXZ,
-0076f580,,,??$callDoDeclare@$E?sIntConstrainedValue@RBX@@3QBDB@Name@RBX@@SAXXZ,
-0076f590,,,??$callDoDeclare@$E?sDoubleConstrainedValue@RBX@@3QBDB@Name@RBX@@SAXXZ,
 0076f5d0,,,?getClassName@Creator@?$FactoryProduct@VBillboardGui@RBX@@VGuiLayerCollector@2@$E?sAdornmentGui@2@3QBDBVInstance@2@@RBX@@QBEABVName@3@XZ,
 0076f640,,,?getClassName@Creator@?$FactoryProduct@VCustomEventReceiver@RBX@@VInstance@2@$E?sCustomEventReceiver@2@3QBDBV32@@RBX@@QBEABVName@3@XZ,
 0076f6b0,,,?getClassName@Creator@?$FactoryProduct@VCustomEvent@RBX@@VInstance@2@$E?sCustomEvent@2@3QBDBV32@@RBX@@QBEABVName@3@XZ,
@@ -9830,7 +9794,6 @@ address,type,size,symbol,name
 00786390,,,??1?$signal@$$A6AXVBrickColor@RBX@@@Z@signals@rbx@@QAE@XZ,
 00786420,,,??1Creator@?$FactoryProduct@V?$Value@VBrickColor@RBX@@$E?sBrickColorValue@2@3QBDB@RBX@@VInstance@2@$E?sBrickColorValue@2@3QBDBV32@@RBX@@QAE@XZ,
 007864a0,,,??0Creator@?$FactoryProduct@VIntConstrainedValue@RBX@@VInstance@2@$E?sIntConstrainedValue@2@3QBDBV32@@RBX@@QAE@XZ,
-007866f0,,,??$?0PAVIntConstrainedValue@RBX@@VDeleter@?$Creatable@VInstance@RBX@@@1@@shared_count@detail@boost@@QAE@PAVIntConstrainedValue@RBX@@VDeleter@?$Creatable@VInstance@RBX@@@4@@Z,
 00786780,,,?static_getCreator@?$FactoryProduct@VIntConstrainedValue@RBX@@VInstance@2@$E?sIntConstrainedValue@2@3QBDBV32@@RBX@@KAABVCreator@12@XZ,
 007867e0,,,?getClassName@?$FactoryProduct@VIntConstrainedValue@RBX@@VInstance@2@$E?sIntConstrainedValue@2@3QBDBV32@@RBX@@UBEABVName@2@XZ,
 007867f0,,,??$?0VIntConstrainedValue@RBX@@VDeleter@?$Creatable@VInstance@RBX@@@1@@?$shared_ptr@VIntConstrainedValue@RBX@@@boost@@QAE@PAVIntConstrainedValue@RBX@@VDeleter@?$Creatable@VInstance@RBX@@@3@@Z,
@@ -10077,8 +10040,6 @@ address,type,size,symbol,name
 0078d530,,,??$create@V?$Value@VCoordinateFrame@G3D@@$E?sCFrameValue@RBX@@3QBDB@RBX@@@?$Creatable@VInstance@RBX@@@RBX@@SA?AV?$shared_ptr@V?$Value@VCoordinateFrame@G3D@@$E?sCFrameValue@RBX@@3QBDB@RBX@@@boost@@XZ,
 0078d5b0,,,??$create@V?$Value@VColor3@G3D@@$E?sColor3Value@RBX@@3QBDB@RBX@@@?$Creatable@VInstance@RBX@@@RBX@@SA?AV?$shared_ptr@V?$Value@VColor3@G3D@@$E?sColor3Value@RBX@@3QBDB@RBX@@@boost@@XZ,
 0078d630,,,??$create@V?$Value@VBrickColor@RBX@@$E?sBrickColorValue@2@3QBDB@RBX@@@?$Creatable@VInstance@RBX@@@RBX@@SA?AV?$shared_ptr@V?$Value@VBrickColor@RBX@@$E?sBrickColorValue@2@3QBDB@RBX@@@boost@@XZ,
-0078d6b0,,,??$create@VIntConstrainedValue@RBX@@@?$Creatable@VInstance@RBX@@@RBX@@SA?AV?$shared_ptr@VIntConstrainedValue@RBX@@@boost@@XZ,
-0078d730,,,??$create@VDoubleConstrainedValue@RBX@@@?$Creatable@VInstance@RBX@@@RBX@@SA?AV?$shared_ptr@VDoubleConstrainedValue@RBX@@@boost@@XZ,
 0078d7b0,,,?convertToValue@?$EnumDesc@W4RuntimeUndoBehavior@ChangeHistoryService@RBX@@@Reflection@RBX@@UBE_NIAAVVariant@23@@Z,
 0078d8a0,,,?convertToValue@?$EnumDesc@W4SizeConstraint@GuiObject@RBX@@@Reflection@RBX@@UBE_NIAAVVariant@23@@Z,
 0078d8f0,,,?convertToValue@?$EnumDesc@W4TweenEasingStyle@GuiObject@RBX@@@Reflection@RBX@@UBE_NIAAVVariant@23@@Z,
@@ -10163,7 +10124,6 @@ address,type,size,symbol,name
 00794430,,,?getClassName@?$FactoryProduct@VBasicPartInstance@RBX@@VFormFactorPart@2@$E?sBasicPart@2@3QBDBVInstance@2@@RBX@@UBEABVName@2@XZ,
 00794a60,,,??_E?$NonFactoryProduct@VPartInstance@RBX@@$E?sRightAngleRamp@2@3QBDB@RBX@@WBI@AEPAXI@Z,
 00794a70,,,??_E?$DescribedNonCreatable@VPyramidInstance@RBX@@VPartInstance@2@$E?sPyramid@2@3QBDB$0BL@$0A@@RBX@@WBM@AEPAXI@Z,
-00794aa0,,,??0?$DescribedNonCreatable@VFormFactorPart@RBX@@VPartInstance@2@$E?sFormFactorPart@2@3QBDB$0BL@$0A@@RBX@@IAE@XZ,
 00794b40,,,??0?$FactoryProduct@VBasicPartInstance@RBX@@VFormFactorPart@2@$E?sBasicPart@2@3QBDBVInstance@2@@RBX@@IAE@XZ,
 00794bd0,,,??0?$DescribedCreatable@VBasicPartInstance@RBX@@VFormFactorPart@2@$E?sBasicPart@2@3QBDB$0BL@$0A@@RBX@@IAE@XZ,
 00794ca0,,,??_E?$DescribedCreatable@VBasicPartInstance@RBX@@VFormFactorPart@2@$E?sBasicPart@2@3QBDB$0BL@$0A@@RBX@@WBM@AEPAXI@Z,
@@ -10192,11 +10152,9 @@ address,type,size,symbol,name
 007959e0,,,?getValue@?$GetSetImpl@P8Light@RBX@@BE?AVColor3@G3D@@XZP812@AEXV34@@Z@?$PropDescriptor@VLight@RBX@@VColor3@G3D@@@Reflection@RBX@@UBE?AVColor3@G3D@@PBVDescribedBase@34@@Z,
 00795a20,,,??1?$FactoryProduct@VSparkles@RBX@@VInstance@2@$E?sSparkles@2@3QBDBV32@@RBX@@MAE@XZ,
 00795a40,,,?static_getCreator@?$FactoryProduct@VSparkles@RBX@@VInstance@2@$E?sSparkles@2@3QBDBV32@@RBX@@KAABVCreator@12@XZ,
-00795aa0,,,??$getset@P8Sparkles@RBX@@BE?AVColor3@G3D@@XZP812@AEXV34@@Z@?$PropDescriptor@VSparkles@RBX@@VColor3@G3D@@@Reflection@RBX@@SA?AV?$auto_ptr@VGetSet@?$TypedPropertyDescriptor@VColor3@G3D@@@Reflection@RBX@@@std@@P8Sparkles@2@BE?AVColor3@G3D@@XZP852@AEXV67@@Z@Z,
 00795b00,,,?getClassName@?$FactoryProduct@VSparkles@RBX@@VInstance@2@$E?sSparkles@2@3QBDBV32@@RBX@@UBEABVName@2@XZ,
 00795b10,,,??$?0PBD@?$Described@VSparkles@RBX@@$E?sSparkles@2@3QBDBV?$FactoryProduct@VSparkles@RBX@@VInstance@2@$E?sSparkles@2@3QBDBV32@@2@$0BL@$0A@@Reflection@RBX@@QAE@PBD@Z,
 00795b80,,,??$?0VSparkles@RBX@@@?$BoundProp@_N$00@Reflection@RBX@@QAE@PBD0PQSparkles@2@_NUAttributes@PropertyDescriptor@12@W4Permissions@Security@2@@Z,
-00795ce0,,,??$?0P8Sparkles@RBX@@BE?AVColor3@G3D@@XZP801@AEXV23@@Z@?$PropDescriptor@VSparkles@RBX@@VColor3@G3D@@@Reflection@RBX@@QAE@PBD0P8Sparkles@2@BE?AVColor3@G3D@@XZP832@AEXV45@@ZUAttributes@PropertyDescriptor@12@W4Permissions@Security@2@@Z,
 00795e00,,,??_E?$FactoryProduct@VSparkles@RBX@@VInstance@2@$E?sSparkles@2@3QBDBV32@@RBX@@OBI@AEPAXI@Z,
 00795ed0,,,??_ESparkles@RBX@@WBI@AEPAXI@Z,
 00795ee0,,,??_ESparkles@RBX@@WBM@AEPAXI@Z,
@@ -10351,13 +10309,9 @@ address,type,size,symbol,name
 0079fba0,,,??$?0V?$shared_ptr@$$CBV?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@@std@@@2@@std@@@boost@@@Type@Reflection@RBX@@IAE@PBDPAV?$shared_ptr@$$CBV?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@@std@@@2@@std@@@boost@@@Z,
 007a02e0,,,??$sp_pointer_construct@$$CBV?$unordered_map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@boost@@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@@std@@@2@@unordered@boost@@V123@@detail@boost@@YAXPAV?$shared_ptr@$$CBV?$unordered_map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@boost@@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@@std@@@2@@unordered@boost@@@1@PAV?$unordered_map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@boost@@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@@std@@@2@@unordered@1@AAVshared_count@01@@Z,
 007a0350,,,??$?0V?$unordered_map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@boost@@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@@std@@@2@@unordered@boost@@@?$shared_ptr@V?$unordered_map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@boost@@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@@std@@@2@@unordered@boost@@@boost@@QAE@PAV?$unordered_map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@boost@@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@@std@@@2@@unordered@1@@Z,
-007a0510,,,?setFontSize@TextBox@RBX@@QAEXW4FontSize@TextService@2@@Z,
-007a0570,,,?setTextColor3@TextBox@RBX@@QAEXVColor3@G3D@@@Z,
 007a05f0,,,?setTextTransparency@GuiTextButton@RBX@@QAEXM@Z,
-007a0620,,,??0?$list@VChatMessage@Network@RBX@@V?$allocator@VChatMessage@Network@RBX@@@std@@@std@@QAE@XZ,
 007a0650,,,?setTextStrokeColor3@TextBox@RBX@@QAEXVColor3@G3D@@@Z,
 007a0700,,,?setTextScale@TextBox@RBX@@QAEX_N@Z,
-007a0810,,,?setText@TextBox@RBX@@QAEXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z,
 007a0910,,,?getClassNameUnconstructed@Creator@?$FactoryProduct@VAdvLuaDragger@RBX@@VInstance@2@$E?sAdvLuaDragger@2@3QBDBV32@@RBX@@ABEABVName@3@XZ,
 007a0a40,,,?getValue@?$GetSetImpl@P8GuiTextMixin@RBX@@BE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZP8GuiTextButton@2@AEXV34@@Z@?$PropDescriptor@VGuiTextButton@RBX@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Reflection@RBX@@UBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBVDescribedBase@34@@Z,
 007a0ad0,,,?setValue@?$GetSetImpl@P8GuiTextMixin@RBX@@BE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZP8GuiTextButton@2@AEXV34@@Z@?$PropDescriptor@VGuiTextButton@RBX@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Reflection@RBX@@UBEXPAVDescribedBase@34@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z,
@@ -10373,11 +10327,7 @@ address,type,size,symbol,name
 007a0ea0,,,??$getset@P8GuiTextMixin@RBX@@BE?AW4YAlignment@TextService@2@XZP8GuiTextButton@2@AEXW4342@@Z@?$PropDescriptor@VGuiTextButton@RBX@@W4YAlignment@TextService@2@@Reflection@RBX@@SA?AV?$auto_ptr@VGetSet@?$TypedPropertyDescriptor@W4YAlignment@TextService@RBX@@@Reflection@RBX@@@std@@P8GuiTextMixin@2@BE?AW4YAlignment@TextService@2@XZP8GuiTextButton@2@AEXW4672@@Z@Z,
 007a0ef0,,,??$getset@P8GuiTextButton@RBX@@BE?AVVector2@G3D@@XZH@?$PropDescriptor@VGuiTextButton@RBX@@VVector2@G3D@@@Reflection@RBX@@SA?AV?$auto_ptr@VGetSet@?$TypedPropertyDescriptor@VVector2@G3D@@@Reflection@RBX@@@std@@P8GuiTextButton@2@BE?AVVector2@G3D@@XZH@Z,
 007a0f40,,,??$getset@P8GuiTextButton@RBX@@BE_NXZH@?$PropDescriptor@VGuiTextButton@RBX@@_N@Reflection@RBX@@SA?AV?$auto_ptr@VGetSet@?$TypedPropertyDescriptor@_N@Reflection@RBX@@@std@@P8GuiTextButton@2@BE_NXZH@Z,
-007a1410,,,??$?0P8GuiTextMixin@RBX@@BE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZP8TextBox@1@AEXV23@@Z@?$PropDescriptor@VTextBox@RBX@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Reflection@RBX@@QAE@PBD0P8GuiTextMixin@2@BE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZP8TextBox@2@AEXV45@@ZUAttributes@PropertyDescriptor@12@W4Permissions@Security@2@@Z,
-007a1520,,,??$?0P8GuiTextMixin@RBX@@BE?AW4FontSize@TextService@1@XZP8TextBox@1@AEXW4231@@Z@?$EnumPropDescriptor@VTextBox@RBX@@W4FontSize@TextService@2@@Reflection@RBX@@QAE@PBD0P8GuiTextMixin@2@BE?AW4FontSize@TextService@2@XZP8TextBox@2@AEXW4452@@ZUAttributes@PropertyDescriptor@12@W4Permissions@Security@2@@Z,
 007a1680,,,??$convert@V?$shared_ptr@$$CBV?$unordered_map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@boost@@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@@std@@@2@@unordered@boost@@@boost@@@Variant@Reflection@RBX@@QAEAAV?$shared_ptr@$$CBV?$unordered_map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@boost@@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@VVariant@Reflection@RBX@@@std@@@2@@unordered@boost@@@boost@@XZ,
-007a17e0,,,?setFontSize@GuiTextButton@RBX@@QAEXW4FontSize@TextService@2@@Z,
-007a1a00,,,?setTextStrokeColor3@GuiTextButton@RBX@@QAEXVColor3@G3D@@@Z,
 007a1b10,,,??$?0P8GuiTextMixin@RBX@@BE_NXZP8GuiTextButton@1@AEX_N@Z@?$PropDescriptor@VGuiTextButton@RBX@@_N@Reflection@RBX@@QAE@PBD0P8GuiTextMixin@2@BE_NXZP8GuiTextButton@2@AEX_N@ZUAttributes@PropertyDescriptor@12@W4Permissions@Security@2@@Z,
 007a1c20,,,??$?0P8GuiTextMixin@RBX@@BE?AW4XAlignment@TextService@1@XZP8GuiTextButton@1@AEXW4231@@Z@?$EnumPropDescriptor@VGuiTextButton@RBX@@W4XAlignment@TextService@2@@Reflection@RBX@@QAE@PBD0P8GuiTextMixin@2@BE?AW4XAlignment@TextService@2@XZP8GuiTextButton@2@AEXW4452@@ZUAttributes@PropertyDescriptor@12@W4Permissions@Security@2@@Z,
 007a1ee0,,,??0Item@SignatureDescriptor@Reflection@RBX@@QAE@PBVName@3@PBVType@23@@Z,
@@ -11572,7 +11522,6 @@ address,type,size,symbol,name
 00837190,,,??0FWService@RBX@@QAE@XZ,
 008372a0,,,??_EChangeHistoryService@RBX@@WBI@AEPAXI@Z,
 008372b0,,,??_EChangeHistoryService@RBX@@WBM@AEPAXI@Z,
-008375f0,,,??0?$BoundFuncDesc@VChangeHistoryService@RBX@@$$A6AX_N@Z$00@Reflection@RBX@@QAE@P8ChangeHistoryService@2@AEX_N@ZPBD2W4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
 00837690,,,?updateClusterData@Item@ChangeHistoryService@RBX@@QAEXABVId@SpatialRegion@3@ABVVector3int16@G3D@@ABTCell@Voxel@3@ABW4CellMaterial@93@@Z,
 00837730,,,??0?$BoundFuncDesc@VChangeHistoryService@RBX@@$$A6AXXZ$0A@@Reflection@RBX@@QAE@P8ChangeHistoryService@2@AEXXZPBDW4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
 008377a0,,,??0?$BoundFuncDesc@VChangeHistoryService@RBX@@$$A6A?AV?$shared_ptr@$$CBUTuple@Reflection@RBX@@@boost@@XZ$0A@@Reflection@RBX@@QAE@P8ChangeHistoryService@2@AE?AV?$shared_ptr@$$CBUTuple@Reflection@RBX@@@boost@@XZPBDW4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
@@ -11855,7 +11804,6 @@ address,type,size,symbol,name
 00857170,,,??$?0PAV?$FilteredSelection@VPVInstance@RBX@@@RBX@@VDeleter@?$Creatable@VInstance@RBX@@@1@@shared_count@detail@boost@@QAE@PAV?$FilteredSelection@VPVInstance@RBX@@@RBX@@VDeleter@?$Creatable@VInstance@RBX@@@4@@Z,
 00857290,,,??$?0PAV?$FilteredSelection@VInstance@RBX@@@RBX@@VDeleter@?$Creatable@VInstance@RBX@@@1@@shared_count@detail@boost@@QAE@PAV?$FilteredSelection@VInstance@RBX@@@RBX@@VDeleter@?$Creatable@VInstance@RBX@@@4@@Z,
 00857900,library,,??$for_each@V?$_Vector_iterator@V?$shared_ptr@Vthread@boost@@@boost@@V?$allocator@V?$shared_ptr@Vthread@boost@@@boost@@@std@@@std@@V?$bind_t@XP6AXV?$shared_ptr@Vthread@boost@@@boost@@@ZV?$list1@U?$arg@$00@boost@@@_bi@2@@_bi@boost@@@std@@YA?AV?$bind_t@XP6AXV?$shared_ptr@Vthread@boost@@@boost@@@ZV?$list1@U?$arg@$00@boost@@@_bi@2@@_bi@boost@@V?$_Vector_iterator@V?$shared_ptr@Vthread@boost@@@boost@@V?$allocator@V?$shared_ptr@Vthread@boost@@@boost@@@std@@@0@0V123@@Z,
-00857960,,,??$_Destroy_range@V?$allocator@UTouchPair@RBX@@@std@@@std@@YAXPAUTouchPair@RBX@@0AAV?$allocator@UTouchPair@RBX@@@0@@Z,
 00857a10,,,??_E?$FilteredSelection@VPVInstance@RBX@@@RBX@@WBI@AEPAXI@Z,
 00857a20,,,??_E?$FilteredSelection@VPVInstance@RBX@@@RBX@@WBM@AEPAXI@Z,
 00857c10,,,??1?$FilteredSelection@VPVInstance@RBX@@@RBX@@UAE@XZ,
@@ -12654,7 +12602,6 @@ address,type,size,symbol,name
 008a4fc0,,,??RArgumentPusher@Lua@RBX@@QAEHV?$shared_ptr@V?$function@$$A6A?AV?$shared_ptr@$$CBUTuple@Reflection@RBX@@@boost@@V12@@Z@boost@@@boost@@@Z,
 008a5120,,,??$getValue@VRegion3@RBX@@@?$Bridge@VRegion3@RBX@@$00@Lua@RBX@@SA_NPAUlua_State@@IAAVRegion3@2@@Z,
 008a51a0,,,??$getPtr@V?$shared_ptr@VDescribedBase@Reflection@RBX@@@boost@@@?$SharedPtrBridge@VInstance@RBX@@@Lua@RBX@@SA_NPAUlua_State@@IAAV?$shared_ptr@VDescribedBase@Reflection@RBX@@@boost@@@Z,
-008a5220,,,?safe_static_init_mutex@slot@?$signal@$$A6AXM@Z@signals@rbx@@SAXXZ,
 008a5530,,,??$get_deleter@V?$sp_ms_deleter@$$CBV?$vector@VVariant@Reflection@RBX@@V?$allocator@VVariant@Reflection@RBX@@@std@@@std@@@detail@rbx@@$$CBV?$vector@VVariant@Reflection@RBX@@V?$allocator@VVariant@Reflection@RBX@@@std@@@std@@@boost@@YAPAV?$sp_ms_deleter@$$CBV?$vector@VVariant@Reflection@RBX@@V?$allocator@VVariant@Reflection@RBX@@@std@@@std@@@detail@rbx@@ABV?$shared_ptr@$$CBV?$vector@VVariant@Reflection@RBX@@V?$allocator@VVariant@Reflection@RBX@@@std@@@std@@@0@@Z,
 008a56f0,,,??$?4VCellID@RBX@@@?$placement_any@VRegion3@RBX@@@rbx@@QAEAAV01@ABVCellID@RBX@@@Z,
 008a57c0,,,??$getValue@VVariant@Reflection@RBX@@@?$Bridge@VVector3int16@G3D@@$00@Lua@RBX@@SA_NPAUlua_State@@IAAVVariant@Reflection@2@@Z,
@@ -12882,7 +12829,6 @@ address,type,size,symbol,name
 008bb3e0,,,??0?$Described@VKeyframe@RBX@@$E?sKeyframe@2@3QBDBV?$FactoryProduct@VKeyframe@RBX@@VInstance@2@$E?sKeyframe@2@3QBDBV32@@2@$0BL@$0A@@Reflection@RBX@@QAE@XZ,
 008bb450,,,??0?$FuncDesc@VKeyframe@RBX@@@Reflection@RBX@@IAE@PBDW4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
 008bb570,,,??0?$BoundFuncDesc@VKeyframe@RBX@@$$A6A?AV?$shared_ptr@$$CBV?$vector@V?$shared_ptr@VInstance@RBX@@@boost@@V?$allocator@V?$shared_ptr@VInstance@RBX@@@boost@@@std@@@std@@@boost@@XZ$0A@@Reflection@RBX@@QAE@P8Keyframe@2@AE?AV?$shared_ptr@$$CBV?$vector@V?$shared_ptr@VInstance@RBX@@@boost@@V?$allocator@V?$shared_ptr@VInstance@RBX@@@boost@@@std@@@std@@@boost@@XZPBDW4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
-008bb5e0,,,??$?4W4UserInputType@InputObject@RBX@@@Variant@Reflection@RBX@@QAEAAV012@ABW4UserInputType@InputObject@2@@Z,
 008bb710,,,?onChildRemoved@Keyframe@RBX@@MAEXPAVInstance@2@@Z,
 008bb7d0,,,?invalidateCache@KeyframeSequence@RBX@@QAEXXZ,
 008bbc40,,,??1?$Described@VKeyframeSequence@RBX@@$E?sKeyframeSequence@2@3QBDBV?$FactoryProduct@VKeyframeSequence@RBX@@VInstance@2@$E?sKeyframeSequence@2@3QBDBV32@@2@$0BL@$0A@@Reflection@RBX@@UAE@XZ,
@@ -13379,11 +13325,9 @@ address,type,size,symbol,name
 0090c720,,,??_GEffect@RBX@@UAEPAXI@Z,
 0090caa0,library,,??$fill@PAFF@std@@YAXPAF0ABF@Z,
 0090cac0,,,??$_Uninit_copy@PAVVector3int16@G3D@@PAV12@V?$allocator@VVector3int16@G3D@@@std@@@std@@YAPAVVector3int16@G3D@@PAV12@00AAV?$allocator@VVector3int16@G3D@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z,
-0090caf0,library,,?xxzw@Quat@G3D@@QBE?AVVector4@2@XZ,
 0090cb20,library,,?erase@?$vector@FV?$allocator@F@std@@@std@@QAE?AV?$_Vector_iterator@FV?$allocator@F@std@@@2@V?$_Vector_const_iterator@FV?$allocator@F@std@@@2@0@Z,
 0090ce60,library,,??$_Umove@PAF@?$vector@FV?$allocator@F@std@@@std@@IAEPAFPAF00@Z,
 0090d350,library,,?_Ufill@?$vector@FV?$allocator@F@std@@@std@@IAEPAFPAFIABF@Z,
-0090d720,library,,??$_Allocate@F@std@@YAPAFIPAF@Z,
 0090e3d0,,,??0ContentId@RBX@@QAE@XZ,
 0090e4a0,,,?getDataSize@?$TypedPropertyDescriptor@VContentId@RBX@@@Reflection@RBX@@UBEHPBVDescribedBase@23@@Z,
 0090e4d0,,,?setStringValue@?$TypedPropertyDescriptor@VContentId@RBX@@@Reflection@RBX@@UBE_NPAVDescribedBase@23@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z,
@@ -13510,7 +13454,6 @@ address,type,size,symbol,name
 00916cd0,,,?getClassName@?$FactoryProduct@VHttpService@RBX@@VInstance@2@$E?sHttpService@2@3QBDBV32@@RBX@@UBEABVName@2@XZ,
 00916fc0,,,??$?0VHttpService@RBX@@@?$BoundProp@_N$00@Reflection@RBX@@QAE@PBD0PQHttpService@2@_NUAttributes@PropertyDescriptor@12@W4Permissions@Security@2@@Z,
 00917120,,,??0?$Described@VHttpService@RBX@@$E?sHttpService@2@3QBDBV?$FactoryProduct@VHttpService@RBX@@VInstance@2@$E?sHttpService@2@3QBDBV32@@2@$0L@$0A@@Reflection@RBX@@QAE@XZ,
-00917190,,,?pushRegion3@Region3Bridge@Lua@RBX@@SAXPAUlua_State@@ABVRegion3@3@@Z,
 00917310,,,?convertToValue@?$StringConverter@W4HttpContentType@HttpService@RBX@@@RBX@@SA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAW4HttpContentType@HttpService@2@@Z,
 00917600,,,?call@?$Call1Helper@VCollectionService@RBX@@P812@AE?AV?$shared_ptr@$$CBV?$vector@V?$shared_ptr@VInstance@RBX@@@boost@@V?$allocator@V?$shared_ptr@VInstance@RBX@@@boost@@@std@@@std@@@boost@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@ZV56@V34@@Reflection@RBX@@SAXPAVCollectionService@3@P843@AE?AV?$shared_ptr@$$CBV?$vector@V?$shared_ptr@VInstance@RBX@@@boost@@V?$allocator@V?$shared_ptr@VInstance@RBX@@@boost@@@std@@@std@@@boost@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@ZAAVVariant@23@ABV78@@Z,
 009176b0,,,?execute@?$BoundFuncDesc@VCollectionService@RBX@@$$A6A?AV?$shared_ptr@$$CBV?$vector@V?$shared_ptr@VInstance@RBX@@@boost@@V?$allocator@V?$shared_ptr@VInstance@RBX@@@boost@@@std@@@std@@@boost@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z$00@Reflection@RBX@@UBEXPAVDescribedBase@23@AAVArguments@FunctionDescriptor@23@@Z,
@@ -13638,7 +13581,6 @@ address,type,size,symbol,name
 0091f1b0,,,??R?$mf1@XV?$SeatImpl@VPartInstance@RBX@@@RBX@@V?$shared_ptr@VInstance@RBX@@@boost@@@_mfi@boost@@QBEXPAV?$SeatImpl@VPartInstance@RBX@@@RBX@@V?$shared_ptr@VInstance@RBX@@@2@@Z,
 0091f260,,,??1?$Described@VFlagStand@RBX@@$E?sFlagStand@2@3QBDBV?$FactoryProduct@VFlagStand@RBX@@VBasicPartInstance@2@$E?sFlagStand@2@3QBDBVInstance@2@@2@$0BL@$0A@@Reflection@RBX@@UAE@XZ,
 0091f270,,,?static_getCreator@?$FactoryProduct@VFlagStand@RBX@@VBasicPartInstance@2@$E?sFlagStand@2@3QBDBVInstance@2@@RBX@@KAABVCreator@12@XZ,
-0091f2d0,,,??$getset@P8FlagStand@RBX@@BE?AVBrickColor@2@XZP812@AEXV32@@Z@?$PropDescriptor@VFlagStand@RBX@@VBrickColor@2@@Reflection@RBX@@SA?AV?$auto_ptr@VGetSet@?$TypedPropertyDescriptor@VBrickColor@RBX@@@Reflection@RBX@@@std@@P8FlagStand@2@BE?AVBrickColor@2@XZP852@AEXV62@@Z@Z,
 0091f370,,,?getClassName@?$FactoryProduct@VFlagStand@RBX@@VBasicPartInstance@2@$E?sFlagStand@2@3QBDBVInstance@2@@RBX@@UBEABVName@2@XZ,
 0091f380,,,?className@?$NonFactoryProduct@VInstance@RBX@@$E?sFlagStandService@2@3QBDB@RBX@@SAABVName@2@XZ,
 0091f440,,,??_EFlagStandService@RBX@@WBI@AEPAXI@Z,
@@ -13924,7 +13866,6 @@ address,type,size,symbol,name
 0092f390,,,??$?0V?$bind_t@XV?$mf3@XVGenericSlotWrapper@Reflection@RBX@@ABW4Axis@Vector3@G3D@@ABMABM@_mfi@boost@@V?$list4@V?$value@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@U?$arg@$02@3@@_bi@3@@_bi@boost@@@?$function3@XW4Axis@Vector3@G3D@@MM@boost@@QAE@V?$bind_t@XV?$mf3@XVGenericSlotWrapper@Reflection@RBX@@ABW4Axis@Vector3@G3D@@ABMABM@_mfi@boost@@V?$list4@V?$value@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@U?$arg@$02@3@@_bi@3@@_bi@1@H@Z,
 0092f450,,,??$?0V?$bind_t@XV?$mf3@XVGenericSlotWrapper@Reflection@RBX@@ABW4Axis@Vector3@G3D@@ABMABM@_mfi@boost@@V?$list4@V?$value@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@U?$arg@$02@3@@_bi@3@@_bi@boost@@@?$function@$$A6AXW4Axis@Vector3@G3D@@MM@Z@boost@@QAE@V?$bind_t@XV?$mf3@XVGenericSlotWrapper@Reflection@RBX@@ABW4Axis@Vector3@G3D@@ABMABM@_mfi@boost@@V?$list4@V?$value@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@_bi@boost@@U?$arg@$00@3@U?$arg@$01@3@U?$arg@$02@3@@_bi@3@@_bi@1@H@Z,
 0092f510,,,?connectGeneric@?$EventDescImpl@$02VArcHandles@RBX@@$$A6AXW4Axis@Vector3@G3D@@MM@ZV?$remote_signal@$$A6AXW4Axis@Vector3@G3D@@MM@Z@rbx@@PQ12@V67@@Reflection@RBX@@UBE?AVconnection@signals@rbx@@PAVDescribedBase@23@V?$shared_ptr@VGenericSlotWrapper@Reflection@RBX@@@boost@@@Z,
-0092f6d0,,,??0?$EventDesc@VArcHandles@RBX@@$$A6AXW4Axis@Vector3@G3D@@@ZV?$remote_signal@$$A6AXW4Axis@Vector3@G3D@@@Z@rbx@@PQ12@V67@@Reflection@RBX@@QAE@PQArcHandles@2@V?$remote_signal@$$A6AXW4Axis@Vector3@G3D@@@Z@rbx@@PBD1W4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
 0092f7b0,,,??$cast_unk0x0058f560@W4Axis@Vector3@G3D@@@Variant@Reflection@RBX@@QBE?AW4Axis@Vector3@G3D@@XZ,
 00930110,,,??_E?$DescribedCreatable@VWedge@PART@RBX@@VFormFactorPart@3@$E?sWedge@23@3QBDB$0BL@$0A@@RBX@@WBM@AEPAXI@Z,
 00930120,,,??_EWedge@PART@RBX@@WIM@AEPAXI@Z,
@@ -14001,7 +13942,6 @@ address,type,size,symbol,name
 00933d10,,,?delayedReparentToWorkspace@SkateboardPlatform@RBX@@CAXV?$weak_ptr@VModelInstance@RBX@@@boost@@0@Z,
 00933e50,,,?onLocalNotPlatformStanding@SkateboardPlatform@RBX@@AAEXPAVHumanoid@2@@Z,
 009342d0,,,??$?0P8SkateboardPlatform@RBX@@BEHXZP801@AEXH@Z@?$PropDescriptor@VSkateboardPlatform@RBX@@H@Reflection@RBX@@QAE@PBD0P8SkateboardPlatform@2@BEHXZP832@AEXH@ZUAttributes@PropertyDescriptor@12@W4Permissions@Security@2@@Z,
-00934410,,,??0?$list@V?$shared_ptr@VLibraryStateObject@LibraryService@RBX@@@boost@@V?$allocator@V?$shared_ptr@VLibraryStateObject@LibraryService@RBX@@@boost@@@std@@@std@@QAE@XZ,
 009346d0,,,??$?0P8SkateboardPlatform@RBX@@BEPAVSkateboardController@1@XZH@?$RefPropDescriptor@VSkateboardPlatform@RBX@@VSkateboardController@2@@Reflection@RBX@@QAE@PBD0P8SkateboardPlatform@2@BEPAVSkateboardController@2@XZHUAttributes@PropertyDescriptor@12@W4Permissions@Security@2@@Z,
 00934820,,,??$polymorphic_cast@PAVSkateboardController@RBX@@VDescribedBase@Reflection@2@@boost@@YAPAVSkateboardController@RBX@@PAVDescribedBase@Reflection@2@@Z,
 00934870,,,?setRefValue@?$RefPropDescriptor@VSkateboardPlatform@RBX@@VSkateboardController@2@@Reflection@RBX@@UBEXPAVDescribedBase@23@0@Z,
@@ -14039,7 +13979,6 @@ address,type,size,symbol,name
 00937a50,,,?static_getCreator@?$FactoryProduct@VSurfaceSelection@RBX@@VPartAdornment@2@$E?sSurfaceSelection@2@3QBDBVInstance@2@@RBX@@KAABVCreator@12@XZ,
 00937ab0,,,?getClassName@?$FactoryProduct@VSurfaceSelection@RBX@@VPartAdornment@2@$E?sSurfaceSelection@2@3QBDBVInstance@2@@RBX@@UBEABVName@2@XZ,
 00937af0,,,??$?0PBD@?$Described@VSurfaceSelection@RBX@@$E?sSurfaceSelection@2@3QBDBV?$FactoryProduct@VSurfaceSelection@RBX@@VPartAdornment@2@$E?sSurfaceSelection@2@3QBDBVInstance@2@@2@$0BL@$0A@@Reflection@RBX@@QAE@PBD@Z,
-00937b70,,,??$weak_equal@VInstance@RBX@@@RBX@@YA_NABV?$weak_ptr@VInstance@RBX@@@boost@@0@Z,
 00937d20,,,??_E?$FactoryProduct@VSurfaceSelection@RBX@@VPartAdornment@2@$E?sSurfaceSelection@2@3QBDBVInstance@2@@RBX@@OBM@AEPAXI@Z,
 00937d30,,,??_G?$FactoryProduct@VSurfaceSelection@RBX@@VPartAdornment@2@$E?sSurfaceSelection@2@3QBDBVInstance@2@@RBX@@MAEPAXI@Z,
 00937e20,,,?setValue@?$GetSetImpl@P8SelectionPointLasso@RBX@@BE?AVVector3@G3D@@XZP812@AEXV34@@Z@?$PropDescriptor@VSelectionPointLasso@RBX@@VVector3@G3D@@@Reflection@RBX@@UBEXPAVDescribedBase@34@ABVVector3@G3D@@@Z,
@@ -14091,7 +14030,6 @@ address,type,size,symbol,name
 0093a400,,,?getCycleOffset@FloorWire@RBX@@QBEMXZ,
 0093a9b0,,,??$getset@P8FloorWire@RBX@@BEPAVPartInstance@2@XZP812@AEXPAV32@@Z@?$PropDescriptor@VFloorWire@RBX@@PAVPartInstance@2@@Reflection@RBX@@SA?AV?$auto_ptr@VGetSet@?$TypedPropertyDescriptor@PAVPartInstance@RBX@@@Reflection@RBX@@@std@@P8FloorWire@2@BEPAVPartInstance@2@XZP852@AEXPAV62@@Z@Z,
 0093aa70,,,??$getset@P8FloorWire@RBX@@BE?AVVector2@G3D@@XZP812@AEXV34@@Z@?$PropDescriptor@VFloorWire@RBX@@VVector2@G3D@@@Reflection@RBX@@SA?AV?$auto_ptr@VGetSet@?$TypedPropertyDescriptor@VVector2@G3D@@@Reflection@RBX@@@std@@P8FloorWire@2@BE?AVVector2@G3D@@XZP852@AEXV67@@Z@Z,
-0093aad0,,,??RFindHeaviest@RBX@@QAEXPAVSpanningNode@1@PAVSpanningEdge@1@@Z,
 0093ab30,,,??_E?$FactoryProduct@VFloorWire@RBX@@VGuiBase3d@2@$E?sFloorWire@2@3QBDBVInstance@2@@RBX@@OBI@AEPAXI@Z,
 0093ab40,,,??_E?$DescribedCreatable@VFloorWire@RBX@@VGuiBase3d@2@$E?sFloorWire@2@3QBDB$0BL@$0A@@RBX@@WBM@AEPAXI@Z,
 0093ab50,,,?static_getCreator@?$FactoryProduct@VFloorWire@RBX@@VGuiBase3d@2@$E?sFloorWire@2@3QBDBVInstance@2@@RBX@@KAABVCreator@12@XZ,
@@ -18597,7 +18535,6 @@ address,type,size,symbol,name
 00a5aca0,library,,,??__Eposix_category@system@boost@@YAXXZ
 00a5acb0,library,,,??__Eerrno_ecat@system@boost@@YAXXZ
 00a5acc0,library,,,??__Enative_ecat@system@boost@@YAXXZ
-00a5ad80,,,??$?0P8FaceInstance@RBX@@BE?AW4NormalId@1@XZP801@AEXW421@@Z@?$EnumPropDescriptor@VFaceInstance@RBX@@W4NormalId@2@@Reflection@RBX@@QAE@PBD0P8FaceInstance@2@BE?AW4NormalId@2@XZP832@AEXW442@@ZUAttributes@PropertyDescriptor@12@W4Permissions@Security@2@@Z,
 00a5adc0,,,,??__E?creatorPrivate@?$FactoryProduct@VTaskSchedulerSettings@RBX@@VItem@GlobalAdvancedSettings@2@$E?sTaskSchedulerSettings@2@3QBDBVInstance@2@@RBX@@0VCreator@12@B@@YAXXZ
 00a5ade0,,,,??__E?creatorPrivate@?$FactoryProduct@VReflection@Metadata@1RBX@@VInstance@3@$E?sReflection@213@3QBDBV43@@RBX@@0VCreator@12@B@@YAXXZ
 00a5ae00,,,,??__E?creatorPrivate@?$FactoryProduct@VClasses@Metadata@Reflection@RBX@@VInstance@4@$E?sClasses@234@3QBDBV54@@RBX@@0VCreator@12@B@@YAXXZ
@@ -18692,7 +18629,6 @@ address,type,size,symbol,name
 00a5c240,,,,??__E?prop_resolution@CRenderSettingsItem@@2V?$EnumPropDescriptor@VCRenderSettingsItem@@W4ResolutionPreset@CRenderSettings@RBX@@@Reflection@RBX@@A@@YAXXZ
 00a5c2d0,library,,,??__Eprop_textureCacheSize@@YAXXZ
 00a5c330,library,,,??__Eprop_meshCacheSize@@YAXXZ
-00a5c390,,,,RBX::staticDoFilterRequest
 00a5c430,library,,,??__Eposix_category@system@boost@@YAXXZ
 00a5c440,library,,,??__Eerrno_ecat@system@boost@@YAXXZ
 00a5c450,library,,,??__Enative_ecat@system@boost@@YAXXZ
@@ -19529,7 +19465,6 @@ address,type,size,symbol,name
 00a6b890,,,,??__Efunc_panUnits@RBX@@YAXXZ
 00a6b8d0,,,,??__Efunc_tiltUnits@RBX@@YAXXZ
 00a6b910,,,,??__Efunc_interpolateCamera@RBX@@YAXXZ
-00a6b9f0,,,??0?$EventDesc@VHandles@RBX@@$$A6AXW4NormalId@2@@ZV?$remote_signal@$$A6AXW4NormalId@RBX@@@Z@rbx@@PQ12@V45@@Reflection@RBX@@QAE@PQHandles@2@V?$remote_signal@$$A6AXW4NormalId@RBX@@@Z@rbx@@PBD1W4Permissions@Security@2@UAttributes@Descriptor@12@@Z,
 00a6ba20,,,,??__E?prop_Image@ImageLabel@RBX@@2V?$PropDescriptor@VImageLabel@RBX@@VContentId@2@@Reflection@2@A@@YAXXZ
 00a6ba80,,,??$_Fill@PAUCachedKeyframe@KeyframeSequence@RBX@@U123@@std@@YAXPAUCachedKeyframe@KeyframeSequence@RBX@@0ABU123@@Z,
 00a6bb10,library,,,??__Eposix_category@system@boost@@YAXXZ
@@ -20155,7 +20090,6 @@ address,type,size,symbol,name
 00a7ec00,,,,??__Efunc_setJoinAfterMoveTarget@RBX@@YAXXZ
 00a7ec40,,,,??__Efunc_showPermissibleJoints@RBX@@YAXXZ
 00a7ed00,,,?safe_static_do_get_mutex@slot@?$signal@$$A6AXPAVPrimitive@RBX@@@Z@signals@rbx@@SAPAVmutex@boost@@XZ,
-00a7ee00,,,?safe_static_init_mutex@slot@?$signal@$$A6AXPAVPrimitive@RBX@@@Z@signals@rbx@@SAXXZ,
 00a7ee90,,,,??__E?creatorPrivate@?$FactoryProduct@VDebugSettings@RBX@@VItem@GlobalAdvancedSettings@2@$E?sDebugSettings@2@3QBDBVInstance@2@@RBX@@0VCreator@12@B@@YAXXZ
 00a7f260,,,?forceRegistration@?$Described@VLocalWorkspace@RBX@@$E?sLocalWorkspace@2@3QBDBV?$NonFactoryProduct@VInstance@RBX@@$E?sLocalWorkspace@2@3QBDB@2@$00$0A@@Reflection@RBX@@AAEXXZ,
 00a7f350,,,,??__EdescDescription@RBX@@YAXXZ
@@ -20720,7 +20654,6 @@ address,type,size,symbol,name
 00a8fd30,,,,??__F?registrar@?$EnumRegistrar@W4GraphicsMode@CRenderSettings@RBX@@@Reflection@RBX@@2V123@A@@YAXXZ
 00a8fd40,library,,,??__EAssertsIniter@FLog@@YAXXZ
 00a8fd70,,,,??__F?registrar@?$EnumRegistrar@W4AntialiasingMode@CRenderSettings@RBX@@@Reflection@RBX@@2V123@A@@YAXXZ
-00a8fd90,,,,??__F?registrar@?$EnumRegistrar@W4ShadowMode@CRenderSettings@RBX@@@Reflection@RBX@@2V123@A@@YAXXZ
 00a8fdb0,,,??1?$Described@VRootInstance@RBX@@$E?sRootInstance@2@3QBDBVModelInstance@2@$0BL@$0A@@Reflection@RBX@@UAE@XZ,
 00a8fdc0,,,,??__F?registrar@?$TypeRegistrar@W4ShadowMode@CRenderSettings@RBX@@@Reflection@RBX@@2V123@A@@YAXXZ
 00a8fde0,library,,,??__Fprop_ShowAggregation@@YAXXZ
@@ -20792,7 +20725,6 @@ address,type,size,symbol,name
 00a907a0,,,,??__F?storage@?$singleton_pool@VBallBlockContact@RBX@@$0DA@Udefault_user_allocator_malloc_free@boost@@Vmutex@4@$0CA@$0A@@boost@@0V?$aligned_storage@$0CE@$03@2@A@@YAXXZ
 00a90800,,,??__FdescribedClassDescriptor@?1??classDescriptor@?$Described@VTexture@RBX@@$E?sTexture@2@3QBDBV?$FactoryProduct@VTexture@RBX@@VDecal@2@$E?sTexture@2@3QBDBVInstance@2@@2@$0BL@$0A@@Reflection@RBX@@SAAAVClassDescriptor@23@XZ@YAXXZ,
 00a90830,,,,??__FversionB@Network@RBX@@YAXXZ
-00a90840,,,,??__E?creatorPrivate@?$FactoryProduct@VMessage@RBX@@VInstance@2@$E?sMessage@2@3QBDBV32@@RBX@@0VCreator@12@B@@YAXXZ
 00a90860,,,,??__F?registrar@?$ClassRegistrar@VGuidRegistryService@Network@RBX@@@Reflection@RBX@@2V123@A@@YAXXZ
 00a90880,,,,??__F?registrar@?$ClassRegistrar@VReplicator@Network@RBX@@@Reflection@RBX@@2V123@A@@YAXXZ
 00a908a0,,,,??__F?registrar@?$ClassRegistrar@VPeer@Network@RBX@@@Reflection@RBX@@2V123@A@@YAXXZ
@@ -21052,7 +20984,6 @@ address,type,size,symbol,name
 00a92cf0,,,,??__Ffunc_isA@RBX@@YAXXZ
 00a92d00,,,,??__Fevent_childAdded@RBX@@YAXXZ
 00a92d20,,,,??__F?lockGuard@Http@RBX@@0VMutexGuard@12@A@@YAXXZ
-00a92ed0,,,??$?0P8TextureTrail@RBX@@BE?AVContentId@1@XZP801@AEXV21@@Z@?$PropDescriptor@VTextureTrail@RBX@@VContentId@2@@Reflection@RBX@@QAE@PBD0P8TextureTrail@2@BE?AVContentId@2@XZP832@AEXV42@@ZUAttributes@PropertyDescriptor@12@W4Permissions@Security@2@@Z,
 00a92fa0,,,??__Ftype@?1??singleton@?$RefType@PAVWorkspace@RBX@@@Reflection@RBX@@SAABVType@23@XZ@YAXXZ,
 00a92fb0,,,,??__Fprop_workspace@RBX@@YAXXZ
 00a92fd0,,,,??__Fprop_Workspace@RBX@@YAXXZ
@@ -21483,7 +21414,6 @@ address,type,size,symbol,name
 00a97a80,,,,??__Fprop_SkyLf@RBX@@YAXXZ
 00a97aa0,,,,??__Fprop_SkyUp@RBX@@YAXXZ
 00a97b10,,,??__FdescribedClassDescriptor@?1??classDescriptor@?$Described@VCacheableContentProvider@RBX@@$E?sCacheableContentProvider@2@3QBDBV?$NonFactoryProduct@VInstance@RBX@@$E?sCacheableContentProvider@2@3QBDB@2@$0BB@$0A@@Reflection@RBX@@SAAAVClassDescriptor@23@XZ@YAXXZ,
-00a97b50,,,,??__F?registrar@?$TypeRegistrar@VContentId@RBX@@@Reflection@RBX@@2V123@A@@YAXXZ
 00a97b60,,,,??__F?registrar@?$ClassRegistrar@VProfilingItem@@@Reflection@RBX@@2V123@A@@YAXXZ
 00a97b90,,,,??__F?registrar@?$ClassRegistrar@VItem@Stats@RBX@@@Reflection@RBX@@2V123@A@@YAXXZ
 00a97ba0,,,,??__Fprop_MinReportInterval@Stats@RBX@@YAXXZ
@@ -21494,7 +21424,6 @@ address,type,size,symbol,name
 00a97c70,,,,??__Ffunc_GetValue@Stats@RBX@@YAXXZ
 00a97cb0,library,,,??__ELuaProfilerHooksIniter@FFlag@@YAXXZ
 00a97d30,,,??__Fs@?1??doGetSingleton@?$Singleton@$$CBV?$EnumDesc@W4VisualTrussStyle@ExtrudedPartInstance@RBX@@@Reflection@RBX@@@Reflection@RBX@@CAABV?$EnumDesc@W4VisualTrussStyle@ExtrudedPartInstance@RBX@@@23@XZ@YAXXZ,
-00a97d60,,,,??__Fprop_ProcessorTime@RBX@@YAXXZ
 00a97da0,,,,??__Fdesc_meshType@RBX@@YAXXZ
 00a97dc0,,,??__Fs@?1??singleton@?$typed_holder@W4MeshType@SpecialShape@RBX@@@implementation@rbx@@SAPBV123@XZ@YAXXZ,
 00a97dd0,,,??__Fs@?1??doGetSingleton@?$Singleton@$$CBV?$EnumDesc@W4MeshType@SpecialShape@RBX@@@Reflection@RBX@@@Reflection@RBX@@CAABV?$EnumDesc@W4MeshType@SpecialShape@RBX@@@23@XZ@YAXXZ,
@@ -21780,7 +21709,6 @@ address,type,size,symbol,name
 00a9a760,,,??__Fs@?1??doGetSingleton@?$Singleton@$$CBV?$EnumDesc@W4PrivilegeType@PersonalServerService@RBX@@@Reflection@RBX@@@Reflection@RBX@@CAABV?$EnumDesc@W4PrivilegeType@PersonalServerService@RBX@@@23@XZ@YAXXZ,
 00a9a770,,,??__Fs@?1??doGetSingleton@?$Singleton@$$CBV?$EnumDesc@W4StuffType@SocialService@RBX@@@Reflection@RBX@@@Reflection@RBX@@CAABV?$EnumDesc@W4StuffType@SocialService@RBX@@@23@XZ@YAXXZ,
 00a9a780,,,??__Fs@?1??doGetSingleton@?$Singleton@$$CBV?$EnumDesc@W4Priority@KeyframeSequence@RBX@@@Reflection@RBX@@@Reflection@RBX@@CAABV?$EnumDesc@W4Priority@KeyframeSequence@RBX@@@23@XZ@YAXXZ,
-00a9a790,,,?adjustSpeed@AnimationTrackState@RBX@@QAEXM@Z,
 00a9a7a0,,,??__Fs@?1??doGetSingleton@?$Singleton@$$CBV?$EnumDesc@W4Axis@Vector3@G3D@@@Reflection@RBX@@@Reflection@RBX@@CAABV?$EnumDesc@W4Axis@Vector3@G3D@@@23@XZ@YAXXZ,
 00a9a7b0,,,??__Fs@?1??doGetSingleton@?$Singleton@$$CBV?$EnumDesc@W4SurfaceConstraint@Legacy@RBX@@@Reflection@RBX@@@Reflection@RBX@@CAABV?$EnumDesc@W4SurfaceConstraint@Legacy@RBX@@@23@XZ@YAXXZ,
 00a9a7d0,,,??__Fs@?1??doGetSingleton@?$Singleton@$$CBV?$EnumDesc@W4JointType@Joint@RBX@@@Reflection@RBX@@@Reflection@RBX@@CAABV?$EnumDesc@W4JointType@Joint@RBX@@@23@XZ@YAXXZ,
@@ -21998,7 +21926,6 @@ address,type,size,symbol,name
 00a9c940,,,,??__Ffunc_LoadAsset@RBX@@YAXXZ
 00a9c980,,,,??__Ffunc_GetFreeModels@RBX@@YAXXZ
 00a9ca00,,,,??__FsingleChat@RBX@@YAXXZ
-00a9ca30,,,,??__F?registrar@?$EnumRegistrar@W4CameraType@Camera@RBX@@@Reflection@RBX@@2V123@A@@YAXXZ
 00a9ca50,,,,??__Ffunc_SetHasBadgeUrl@RBX@@YAXXZ
 00a9ca70,,,,??__Ffunc_SetLegalUrl@RBX@@YAXXZ
 00a9ca80,,,,??__Ffunc_IsLegal@RBX@@YAXXZ
@@ -22097,7 +22024,6 @@ address,type,size,symbol,name
 00a9db70,,,??__Ftype@?1??singleton@?$RefType@PAVScript@RBX@@@Reflection@RBX@@SAABVType@23@XZ@YAXXZ,
 00a9db80,,,,??__Fprop_IsPaused@Scripting@RBX@@YAXXZ
 00a9dba0,,,,??__Fprop_IsDebugging@Scripting@RBX@@YAXXZ
-00a9dc60,library,,,??__F?storage@?$singleton_pool@VXmlAttribute@@$0BI@Udefault_user_allocator_malloc_free@boost@@Vmutex@3@$0CA@$0A@@boost@@0V?$aligned_storage@$0CE@$03@2@A@@YAXXZ
 00a9dcc0,,,?_Buy@?$vector@VVertex@POLY@RBX@@V?$allocator@VVertex@POLY@RBX@@@std@@@std@@IAE_NI@Z,
 00a9dce0,,,,??__Fprop_ScriptPath@Scripting@RBX@@YAXXZ
 00a9dd00,,,,??__Fprop_CurrentLine@Scripting@RBX@@YAXXZ
@@ -22128,8 +22054,6 @@ address,type,size,symbol,name
 00a9e240,,,,??__FpropTorque@RBX@@YAXXZ
 00a9e2a0,,,,??__E?storage@?$singleton_pool@VCornerWedgeMesh@POLY@RBX@@$0DM@Udefault_user_allocator_malloc_free@boost@@Vmutex@5@$0CA@$0A@@boost@@0V?$aligned_storage@$0CE@$03@2@A@@YAXXZ
 00a9e2c0,,,,??__E?storage@?$singleton_pool@VBlockMesh@POLY@RBX@@$0DA@Udefault_user_allocator_malloc_free@boost@@Vmutex@5@$0CA@$0A@@boost@@0V?$aligned_storage@$0CE@$03@2@A@@YAXXZ
-00a9e300,,,,??__F?storage@?$singleton_pool@VMegaClusterMesh@POLY@RBX@@$0DM@Udefault_user_allocator_malloc_free@boost@@Vmutex@5@$0CA@$0A@@boost@@0V?$aligned_storage@$0CE@$03@2@A@@YAXXZ
-00a9e320,,,,??__F?storage@?$singleton_pool@VRightAngleRampMesh@POLY@RBX@@$0DM@Udefault_user_allocator_malloc_free@boost@@Vmutex@5@$0CA@$0A@@boost@@0V?$aligned_storage@$0CE@$03@2@A@@YAXXZ
 00a9e380,,,,??__Ftype@?1???$getSingleton@VCellID@RBX@@@Type@Reflection@RBX@@SAABV012@XZ@YAXXZ
 00a9e390,,,,??__Ftype@?1???$getSingleton@VSurface@RBX@@@Type@Reflection@RBX@@SAABV012@XZ@YAXXZ
 00a9e6b0,,,,??__F?storage@?$singleton_pool@VSimBody@RBX@@$0BDE@Udefault_user_allocator_malloc_free@boost@@Vmutex@4@$0CA@$0A@@boost@@0V?$aligned_storage@$0CE@$03@2@A@@YAXXZ
@@ -22148,7 +22072,6 @@ address,type,size,symbol,name
 00a9ea60,,,,??__Ffunc_SetValue@RBX@@YAXXZ
 00a9ea80,,,,??__Fevent_ReceiverConnected@RBX@@YAXXZ
 00a9eac0,,,,??__Ffunc_SetKeyDown@RBX@@YAXXZ
-00a9ead0,,,??__Fvalue@?1??safe_static_do_get_staticData@?$GeometryPool@UVector3_2Ints@RBX@@VPrismMesh@POLY@2@UVector3_2IntsComparer@2@@RBX@@CAPAVStaticData@12@XZ@YAXXZ,
 00a9ec00,,,,??__Ffunc_StartRecording@RBX@@YAXXZ
 00a9ec10,,,,??__Ffunc_StopRecording@RBX@@YAXXZ
 00a9ec20,,,,??__Ffunc_PressKey@RBX@@YAXXZ
@@ -22159,7 +22082,6 @@ address,type,size,symbol,name
 00a9ed00,,,,??__Ffunc_signalDialogChoice@RBX@@YAXXZ
 00a9ed20,,,,??__Fprop_ResponseDialog@RBX@@YAXXZ
 00a9ed40,,,,??__Fprop_UserDialog@RBX@@YAXXZ
-00a9ed90,,,??0?$FactoryProduct@VVirtualUser@RBX@@VInstance@2@$E?sVirtualUser@2@3QBDBV32@@RBX@@IAE@XZ,
 00a9ede0,,,,??__Fprop_ExplosionType@RBX@@YAXXZ
 00a9ee60,,,,??__E?storage@?$singleton_pool@VBallVertexConnector@RBX@@$0BCA@Udefault_user_allocator_malloc_free@boost@@Vmutex@4@$0CA@$0A@@boost@@0V?$aligned_storage@$0CE@$03@2@A@@YAXXZ
 00a9ee70,,,??__Ftype@?1??singleton@?$RefType@PAVHole@RBX@@@Reflection@RBX@@SAABVType@23@XZ@YAXXZ,
@@ -22189,7 +22111,6 @@ address,type,size,symbol,name
 00a9f5a0,,,,??__Fprop_Faces@RBX@@YAXXZ
 00a9f5c0,,,,??__F?prop_MouseEnterConnectionCount@Handles@RBX@@2V?$BoundProp@H$00@Reflection@2@A@@YAXXZ
 00a9f620,,,?onServiceProvider@VirtualUser@RBX@@MAEXPAVServiceProvider@2@0@Z,
-00a9f670,,,?deleteAllConnectors@CellMeshContact@RBX@@EAEXXZ,
 00a9f6f0,,,,??__Fprop_Axes@RBX@@YAXXZ
 00a9f710,,,,??__F?prop_MouseEnterConnectionCount@ArcHandles@RBX@@2V?$BoundProp@H$00@Reflection@2@A@@YAXXZ
 00a9f750,,,,??__E?storage@?$singleton_pool@VFaceVertexConnector@RBX@@$0BDA@Udefault_user_allocator_malloc_free@boost@@Vmutex@4@$0CA@$0A@@boost@@0V?$aligned_storage@$0CE@$03@2@A@@YAXXZ
@@ -22198,7 +22119,6 @@ address,type,size,symbol,name
 00a9f7a0,,,??__Ftype@?1??singleton@?$RefType@PAVHumanoid@RBX@@@Reflection@RBX@@SAABVType@23@XZ@YAXXZ,
 00a9f7b0,,,??__Ftype@?1??singleton@?$RefType@PAVSkateboardController@RBX@@@Reflection@RBX@@SAABVType@23@XZ@YAXXZ,
 00a9f8f0,,,,??__FpropSteer@RBX@@YAXXZ
-00a9f940,,,,??__F?creatorPrivate@?$FactoryProduct@VModelInstance@RBX@@VPVInstance@2@$E?sModel@2@3QBDBVInstance@2@@RBX@@0VCreator@12@B@@YAXXZ
 00a9f980,,,,??__Fprop_Part@RBX@@YAXXZ
 00a9f9a0,,,,??__Fprop_Point@RBX@@YAXXZ
 00a9fa60,,,??1BuoyancyCornerWedgeContact@RBX@@UAE@XZ,

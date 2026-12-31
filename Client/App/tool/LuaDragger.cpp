@@ -270,7 +270,7 @@ void LuaDragger::axisRotate(Vector3::Axis axis)
 		break;
 	}
 }
-// STUB: PLAYER 0x0094f5e0
+// FUNCTION: PLAYER 0x0094f5e0
 // FUNCTION: STUDIO 0x0097d870
 void LuaDragger::rotateOnSnapFace(Vector3::Axis axis, const Matrix3& rotMatrix) {
 	if (dragPhase == DRAGGING){

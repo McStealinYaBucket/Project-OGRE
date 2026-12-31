@@ -60,7 +60,7 @@ void PolyContact::putAllConnectorsInKernel()
 		}
 	}
 }
-// STUB: PLAYER 0x009a5940
+// FUNCTION: PLAYER 0x009a5940
 // FUNCTION: STUDIO 0x00a5d3f0
 bool PolyContact::stepContact() 
 {
@@ -76,7 +76,7 @@ bool PolyContact::stepContact()
 		return false;
 	}
 }
-// STUB: PLAYER 0x009a5c00
+// FUNCTION: PLAYER 0x009a5c00
 // FUNCTION: STUDIO 0x00a5d6b0
 bool PolyContact::computeIsColliding(float overlapIgnored)
 {
@@ -107,7 +107,7 @@ void PolyContact::updateClosestFeatures()
 	RBXASSERT(polyConnectors.size() <= 8);
 }
 
-// STUB: PLAYER 0x009a55a0
+// FUNCTION: PLAYER 0x009a55a0
 // FUNCTION: STUDIO 0x00a5d050
 float PolyContact::worstFeatureOverlap()
 {
